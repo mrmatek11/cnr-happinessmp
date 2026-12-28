@@ -9,7 +9,7 @@ io.open = function(name, mode)
   return f
 end
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "shared/text_party", "shared/text_admin",
-  "server/core", "server/sha256", "server/data", "server/party", "server/admin")
+  "server/core", "server/sha256", "server/data", "server/role", "server/account", "server/party", "server/admin")
 assert(Mock.log:find(": 2", 1, true), Mock.log)
 CnR.levelUp, CnR.enterProgress, CnR.inChase = function() end, function() end, function() end
 

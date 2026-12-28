@@ -10,6 +10,19 @@ Zasada: jedna rzecz na raz, potem sprawdzenie w grze. Nowe zabawy dopiero, gdy p
 4. **Bitwy cywilów o sklepy.** Zrobione, do sprawdzenia w grze: czy koło 25 m przy drzwiach starcza na walkę, czy w środku nie ma gwiazdek i czy przychodzi udział z napadu. Biorą udział tylko miejsca na zewnątrz (ubrania, salony, lakiernia, sklepy z bronią).
 5. **Wyścigi.** Zrobione: szybkie auto nie omija punktów, nagroda reżysera wymaga dwóch na mecie z różnych IP, stojący zawodnik nie blokuje wypłaty. Potem stałe trasy z rekordami.
 
+## Co przyciągnie graczy
+
+Najwięcej tracimy na pustym serwerze i na nowych, którzy nie wiedzą, co robić. Kolejność według tego, ile daje w stosunku do pracy. Jedna rzecz na raz, po sprawdzeniu w grze.
+
+1. **Pierwsze kroki.** Nowe konto dostaje trzy krótkie zadania pod przyciskami: przywołaj auto, zrób kurs, okradnij sklep. Każde płaci, a po trzecim jest większa nagroda. Oprzeć na wyzwaniach dnia (`server/progress.lua`), raz na konto.
+2. **Godzina zdarzeń.** Codziennie o stałej porze (na przykład 20:00) przez godzinę zdarzenia idą częściej i lepiej płacą. Godzina widoczna w Rozrywce i w opisie serwera, żeby ludzie wchodzili naraz. Oprzeć na reżyserze (`server/director.lua`).
+3. **Rekordy wyścigów.** Kilka stałych tras, najlepszy czas i nick rekordzisty w menu. Działa też, gdy ktoś gra sam.
+4. **Tytuł za wygrany tydzień.** Pierwszy w rankingu tygodnia ma przez następny tydzień tytuł przy nicku. Ranking już jest.
+5. **Fale bandytów dla ekipy.** Wspólna walka i podział nagrody, dla znajomych, którzy nie chcą walczyć ze sobą.
+6. **Własne miejsca na mapie.** Tor albo arena z obiektów, które gra już ma: `CreateObject`, `SetObjectRotation`, `FreezeObjectPosition`, układ w configu, każdy klient stawia je u siebie blisko gracza. Gracze nic nie pobierają. Zacząć od jednego miejsca i sprawdzić kolizje we dwóch. Nowe modele 3D przez addony dopiero potem: wymagają programu 3D i pobierania przed wejściem.
+
+Bez nagród za zapraszanie: łatwo je farmić drugim kontem.
+
 ## Przegląd skryptu
 
 Każdą część czytamy w całości. Wynik to lista błędów z plikiem, linią i sposobem odtworzenia. Najpierw poprawki błędów, potem uproszczenia.

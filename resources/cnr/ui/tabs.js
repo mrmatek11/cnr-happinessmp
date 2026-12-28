@@ -1,0 +1,418 @@
+"use strict";
+// Treść zakładek menu i logowania: VIEWS[zakładka]() zwraca elementy.
+
+const st = () => S.state || {};
+const roleName = role => t("role_" + (role || "none"));
+const needClean = () => st().stars > 0 ? t("ui_need_clean") : null;
+function xpInfo() {
+  const s = st(), max = s.level >= num(S.catalog.maxLevel);
+  return { max, ratio: max ? 1 : (s.xp - s.levelXp) / (s.nextXp - s.levelXp), left: Math.max(0, s.nextXp - s.xp) };
+}
+
+function carInfo() {
+  const owned = list(obj(S.cars).list);
+  const base = obj(S.catalog.slots);
+  const slots = num(obj(S.cars).slots) || num(base.base) + (base.every ? Math.floor(num(st().level) / base.every) : 0);
+  return { owned, slots, free: Math.max(0, slots - owned.length), has: key => owned.some(c => c.key === key) };
+}
+
+// czemu nie można czegoś kupić (null = można)
+function buyReason(thing) {
+  const s = st();
+  if (num(s.level) < thing.level) return t("ui_need_level", thing.level);
+  if (num(s.money) < thing.price) return t("ui_need_money", money(thing.price - num(s.money)));
+  return null;
+}
+
+// wszystko, co odblokowuje poziom: [{level, name}]
+function unlocks() {
+  const c = S.catalog, role = st().role || "civ", out = [];
+  for (const items of [c.cars, c.weapons, c.goods]) {
+    for (const thing of list(items)) out.push({ level: thing.level, name: t("item_" + thing.key) });
+  }
+  for (const skin of list(obj(c.skins)[role])) out.push({ level: skin.level, name: t("skin_" + skin.model) });
+  const every = obj(c.slots).every;
+  for (let l = every; every && l <= num(c.maxLevel); l += every) out.push({ level: l, name: t("ui_slot_unlock") });
+  return out;
+}
+
+function unlockList(entries, level, k) {
+  const levels = [...new Set(entries.map(e => e.level))].sort((a, b) => a - b);
+  return h("ul.unlocks", { "data-k": k }, levels.map(l => h("li", { "data-k": k + l, class: l <= level ? "got" : "" },
+    h("b", null, t("ui_level_short", l)),
+    h("span", null, entries.filter(e => e.level === l).map(e => e.name).join(", ")))));
+}
+
+function shelf(things, kind, blocked) {
+  return h("ul.items", { "data-k": kind }, things.map(thing => {
+    const reason = blocked || buyReason(thing);
+    return item(thing.key, kind, thing.key, t("item_" + thing.key),
+      [num(st().level) < thing.level && lock(thing.level), h("b", null, money(thing.price))],
+      { reason, desc: t("ui_hint_" + kind) });
+  }));
+}
+
+// wiersz wyzwania albo osiągnięcia z paskiem postępu
+const taskRow = (task, label) => h("li.task", { "data-k": task.key, class: task.progress >= task.goal ? "done" : "" },
+  h("div.line", null, h("span", null, label), h("b", null, t("ui_progress", task.progress, task.goal))),
+  bar(task.progress / task.goal),
+  h("small", null, `${money(task.money)} · ${task.xp} XP`));
+
+function serviceBlock() {
+  const role = st().role;
+  const reason = !role ? t("ui_need_role") : role === "civ" && obj(S.job).kind !== "courier" ? t("ui_service_note") : null;
+  return h("ul.items", { "data-k": "service" },
+    role === "cop" && (S.menu === "police" || S.menu === "base") && item("gear", "gear", "", t("ui_gear"), null, { desc: t("ui_gear_note") }),
+    item("service", "service", "", t("ui_service"), null, { reason, desc: t("ui_service_note") }));
+}
+
+const VIEWS = {
+  profile() {
+    const s = st(), x = xpInfo(), all = unlocks();
+    const next = [...new Set(all.map(e => e.level).filter(l => l > s.level))].sort((a, b) => a - b).slice(0, 3);
+    return [
+      h("div.hero", null, h("strong.big", null, t("ui_level", s.level)), h("span", null, roleName(s.role))),
+      bar(x.ratio),
+      note(x.max ? t("ui_max_level") : t("ui_next_xp", x.left), "xp"),
+      !s.stars && S.catalog.useKey && h("p.lead", { "data-k": "base" },
+        h("strong", null, t("ui_base")), h("br"), t("ui_base_use", S.catalog.useKey)),
+      !x.max && next.length ? [head(t("ui_next_unlocks")), unlockList(all.filter(e => next.includes(e.level)), s.level, "next")] : null,
+      head(t("ui_all_unlocks")),
+      unlockList(all, s.level, "all"),
+    ];
+  },
+
+  daily() {
+    const d = S.daily;
+    if (!d) return [note(t("ui_loading"))];
+    const day = obj(d.day), all = obj(d.all);
+    return [
+      h("div.hero", null,
+        h("strong.big", null, `x${dec(num(day.bonus))}`),
+        h("span", null, h("small", null, t("ui_bonus_today")), t("day_" + day.key))),
+      h("ul.tasks", null, list(d.tasks).map(task => taskRow(task, t("daily_" + task.key, task.goal)))),
+      h("div.task.set", { class: all.done ? "done" : "" },
+        h("div.line", null, h("span", null, t("ui_set_bonus")), h("b", null, all.done ? t("ui_set_done") : `${money(all.money)} · ${num(all.xp)} XP`)),
+        h("small", null, t("ui_streak", num(d.streak)))),
+      note(t("ui_time_left", clock(S.dailyEnds - Date.now())), "left"),
+    ];
+  },
+
+  achievements() {
+    const d = S.achievements;
+    if (!d) return [note(t("ui_loading"))];
+    return [
+      head(t("ach_week")),
+      list(d.top).map(board => {
+        const rows = list(board.rows);
+        return h("div.task", { "data-k": board.key }, h("strong", null, t("ach_" + board.key)),
+          !rows.length && h("div", null, t("ach_empty")),
+          rows.map((r, i) => h("div.line", null, h("bdi", null, `${i + 1}. ${r.name}`), h("b", null, r.score))));
+      }),
+      head(t("ui_tab_achievements")),
+      h("ul.tasks", null, list(d.tasks).map(a => taskRow(a, t("ach_title", t("ach_" + a.key), a.tier)))),
+    ];
+  },
+
+  // stan i redzone przychodzą przy otwarciu zakładki, odpowiedzi na przyciski jako toast
+  fun() {
+    const civ = st().role === "civ" ? null : t("ui_need_civ");
+    const start = civ || needClean();
+    const ev = S.events, rz = S.redzones, left = (ends, unit) => Math.ceil(Math.max(0, ends - Date.now()) / unit);
+    return [
+      head(t("ui_fun_events")),
+      h("p.lead", { "data-k": "now" }, !ev ? t("ui_loading") : rich(ev.kind
+        ? t("events_now", t("activity_" + ev.kind), left(S.eventsEnds, 60000))
+        : t("events_next", Math.max(1, left(S.eventsEnds, 60000))))),
+      head(t("ui_tab_fun")),
+      h("ul.items.two", { "data-k": "fun" },
+        S.timers.race ? item("race", "fun", "cnr:race:quit", t("ui_fun_race_quit"), null)
+          : item("race", "fun", "cnr:race", t("ui_fun_race"), null, { reason: civ, desc: t("ui_fun_race_note") }),
+        !S.timers.waves && item("waves", "fun", "cnr:waves", t("ui_fun_waves"), null, { reason: start, desc: t("ui_fun_waves_note") }),
+        item("hill", "fun", "cnr:hill", t("ui_fun_hill"), null),
+        item("case", "fun", "cnr:case", t("ui_fun_case"), null),
+        item("market", "fun", "cnr:blackmarket", t("ui_fun_market"), null),
+        item("manhunt", "fun", "cnr:manhunt", t("ui_fun_manhunt"), null, { desc: t("ui_fun_manhunt_note") })),
+      head(t("ui_fun_redzone")),
+      !rz ? note(t("ui_loading"), "rz") : [
+        h("p.lead", { "data-k": "rz" }, rich(rz.ms
+          ? t(rz.closing ? "rz_info_closing" : "rz_info", left(S.zoneEnds, 1000), rz.metres ?? "?")
+          : t("rz_none"))),
+        list(rz.always).map(a => h("p.note.tight", { "data-k": "rz" + a.key }, rich(t("rz_always_" + a.key, a.metres ?? "?")))),
+        list(rz.top).map((r, i) => h("div.line", { "data-k": "top" + i },
+          h("bdi", null, `${i + 1}. ${r.name}`), h("b", null, r.kills))),
+      ],
+    ];
+  },
+
+  work() {
+    const s = st(), kind = JOBS[s.role], job = filled(S.job);
+    if (!kind) return [note(t("ui_need_role"))];
+    return [
+      head(t("ui_job_now")),
+      h("p.lead", null, job ? rich(job.text) : t("ui_job_" + kind)),
+      h("ul.items", { "data-k": "job" }, job ? item("job", "quit", "", t("ui_job_quit"), null)
+        : [kind, SERVICE_JOBS[s.role]].filter(Boolean).map(k => item(k === kind ? "job" : k, "job", k,
+          t(k === kind ? "ui_job_start" : "ui_job_" + k), null, { reason: needClean() })),
+        s.role === "civ" && !job && item("smuggle", "smuggle", "", t("ui_smuggle"), null, { reason: needClean() })),
+      head(t("ui_tab_service")),
+      serviceBlock(),
+      s.role === "civ" && [
+        head(t("ui_export")),
+        filled(S.export)
+          ? [h("p.lead", null, t("ui_export_wanted", S.export.model)), note(t("ui_reward", money(S.export.reward)), "reward")]
+          : note(t("ui_export_none"), "noexport"),
+      ],
+    ];
+  },
+
+  service: () => [serviceBlock()],
+
+  mycars() {
+    const s = st(), { owned, slots, free } = carInfo(), civ = s.role === "civ";
+    const canSell = S.menu === "dealer" || S.menu === "base";
+    const reason = civ ? null : t("ui_need_civ");
+    return [
+      head(t("ui_tab_mycars"), t("ui_slots", free, slots)),
+      !civ && note(reason, "civ"),
+      !owned.length && note(t("ui_no_cars"), "none"),
+      !canSell && civ && free > 0 && !s.stars && S.catalog.useKey && note(t("ui_base_cars", S.catalog.useKey), "base"),
+      h("ul.rows", null, owned.map(car => {
+        const price = Math.floor(num(list(S.catalog.cars).find(c => c.key === car.key)?.price) * num(S.catalog.sell));
+        const name = [h("i.dot", { style: `background:${colourHex(car.colour)}` }), t("item_" + car.key)];
+        if (S.confirm === "sell:" + car.key) {
+          return row(car.key, name, t("ui_sell_confirm", money(price)),
+            button(t("ui_sell"), "sell", car.key, { cls: "danger" }), button(t("ui_cancel"), "unconfirm", ""));
+        }
+        return row(car.key, name, null,
+          button(t("ui_call"), "callcar", car.key, { reason: reason || needClean() }),
+          canSell && button(t("ui_sell"), "confirm", "sell:" + car.key, { reason }));
+      })),
+      !canSell && owned.length ? note(t("ui_sell_where"), "where") : null,
+    ];
+  },
+
+  cars() {
+    const s = st(), { owned, slots, free, has } = carInfo();
+    const cars = list(S.catalog.cars).filter(c => c.group === S.filter);
+    const car = cars.find(c => c.key === S.car) || cars[0];
+    if (car) S.car = car.key;
+    if (S.colour === null && list(S.catalog.colours)[0]) S.colour = list(S.catalog.colours)[0][0];
+    const reason = !car ? null : s.role !== "civ" ? t("ui_need_civ") : has(car.key) ? t("ui_need_owned")
+      : num(s.level) < car.level ? t("ui_need_level", car.level)
+      : owned.length >= slots ? t("ui_need_slot") : buyReason(car);
+    return [
+      h("div.seg", { "data-k": "seg" }, list(S.catalog.carGroups).map(f => button(t("ui_" + f), "filter", f, { pressed: S.filter === f }))),
+      h("ul.items.pick", { "data-k": "pick-" + S.filter }, cars.map(c => item(c.key, "car", c.key, t("item_" + c.key),
+        has(c.key) ? h("em.own", null, t("ui_owned"))
+          : [num(s.level) < c.level && lock(c.level), h("b", null, money(c.price))],
+        { pressed: c.key === S.car, desc: t("ui_hint_car") }))),
+      car && h("div.buy", { "data-k": "buy" },
+        h("div.line", null, h("small", null, t("ui_colour")), h("small", null, t("ui_slots", free, slots))),
+        h("div.swatches", null, list(S.catalog.colours).map(([n]) => h("button.swatch", {
+          type: "button", "data-act": "colour", "data-arg": n, "data-k": "c" + n, "aria-pressed": String(n === S.colour),
+          "aria-label": `${t("ui_colour")} ${n}`, style: `--c:${colourHex(n)}`,
+        }))),
+        button(`${t("ui_buy")}: ${t("item_" + car.key)} · ${money(car.price)}`, "buycar", car.key, { reason, k: "buycar", cls: "wide" }),
+        reason && h("p.reason", { "data-k": "why" }, reason)),
+    ];
+  },
+
+  weapons() {
+    return [head(t("ui_tab_weapons"), money(st().money)),
+      S.menu === "market"
+        ? shelf(list(S.catalog.weapons).map(w => ({ ...w, price: Math.floor(w.price * S.catalog.market.price) })), "weapon",
+          st().stars > S.catalog.market.stars ? t("ui_need_market", S.catalog.market.stars) : null)
+        : shelf(list(S.catalog.weapons), "weapon", needClean())];
+  },
+
+  goods() {
+    const here = list(S.catalog.goods).filter(g => S.menu === "base" || obj(g.places)[S.menu]);
+    return [head(t("ui_tab_goods"), money(st().money)), shelf(here, "goods")];
+  },
+
+  outfits() {
+    const role = st().role;
+    if (!role) return [note(t("ui_need_role"))];
+    const current = obj(S.skin).role === role ? S.skin.id : null;
+    if (S.menu === "police" && role !== "cop") return [note(t("ui_need_cop"))];
+    const onlyBase = role !== "civ" && S.menu !== "base" && S.menu !== "police" ? t("ui_need_base") : null;
+    const skins = list(obj(S.catalog.skins)[role]);
+    const chosen = skins.find(s => s.id === S.outfit) || skins[0];
+    const reason = skin => skin.id === current ? t("ui_wearing") : onlyBase || buyReason(skin);
+    const hint = t(role === "civ" ? "ui_hint_outfit" : "ui_hint_uniform");
+    const price = skin => skin.price ? money(skin.price) : t("ui_free");
+    return [
+      head(t("ui_tab_outfits"), money(st().money)),
+      h("ul.items.pick", null, skins.map(skin => {
+        const worn = skin.id === current;
+        return item("s" + skin.id, "outfit", skin.id, t("skin_" + skin.model),
+          worn ? h("em.own", null, t("ui_wearing"))
+            : [num(st().level) < skin.level && lock(skin.level), h("b", null, price(skin))],
+          { pressed: skin === chosen, tabindex: skin === chosen ? 0 : -1, off: worn, reason: worn ? null : reason(skin), desc: hint });
+      })),
+      chosen && h("div.buy", null, button(
+        `${t(role !== "civ" ? "ui_uniform" : chosen.price ? "ui_buy_outfit" : "ui_wear")} · ${price(chosen)}`,
+        "skin", chosen.id, { reason: reason(chosen), k: "wear", cls: "wide" })),
+    ];
+  },
+
+  look() {
+    if (st().role !== "civ") return [note(t("ui_need_civ"))];
+    const parts = list(S.look?.parts);
+    if (!parts.length) return [note(t("ui_look_empty"))];
+    return [
+      head(t("ui_tab_look"), money(st().money)),
+      h("ul.rows", null, parts.map(p => {
+        const options = list(p.options);
+        const textures = options.find(o => o.id === p.drawable)?.count;
+        const pick = (kind, count) => {
+          const label = t("ui_" + kind) + " " + p[kind];
+          const arrow = (text, step) => button(text, "look", [kind, p.id, step].join(":"), { desc: label });
+          return count > 1 ? [arrow("‹", -1), label, arrow("›", 1)] : label;
+        };
+        return row("part" + p.id, t("ui_part_" + p.id), null, pick("drawable", options.length), pick("texture", textures));
+      })),
+      button(t("ui_look_save", money(S.look.price)), "saveLook", null, { cls: "wide" }),
+    ];
+  },
+
+  bank() {
+    const s = st();
+    const reason = !s.cash ? t("ui_no_cash") : needClean();
+    return [
+      h("div.figures", null,
+        h("div", null, h("small", null, t("ui_bank")), h("strong.big.green", null, money(s.money))),
+        h("div", null, h("small", null, t("ui_cash")), h("strong.big", null, money(s.cash)))),
+      h("ul.items", null, item("dep", "deposit", "", t("ui_deposit"), h("b", null, money(s.cash)), { reason, desc: t("ui_bank_note") })),
+      note(reason || t("ui_bank_note"), "why"),
+      S.menu === "bank" && s.role === "civ" && h("ul.items", { "data-k": "heist" },
+        item("heist", "fun", "cnr:heist", t("ui_heist"), null, { desc: t("ui_heist_note") })),
+    ];
+  },
+
+  role() {
+    const s = st();
+    const blocked = needClean() || (filled(S.job) ? t("ui_need_job") : null);
+    return [
+      h("ul.items.roles", null, (S.menu === "police" ? ["civ", "cop"] : ["civ", "cop", "med"]).map(role => item(role, "role", role,
+        [t("role_" + role), h("small", null, t(`ui_role_${role}_desc`))],
+        s.role === role ? h("em.own", null, t("ui_current_role")) : null,
+        { off: s.role === role, reason: s.role === role ? null : blocked }))),
+      blocked && note(blocked, "why"),
+      s.role && s.role !== "civ" ? [head(t("ui_tab_service")), serviceBlock()] : null,
+    ];
+  },
+
+  party() {
+    const p = obj(S.party), members = list(p.members), me = p.me;
+    const myName = obj(S.account).name, inParty = members.length > 0, leader = inParty && p.leader === me;
+    const room = members.length < num(S.catalog.partySize);
+    const others = list(S.players).filter(q => q.name !== myName && !members.some(m => m.id === q.id));
+    const inv = liveInvite();
+    return [
+      inv && h("div.invited", { "data-k": "inv" }, h("p", null, t("ui_invite", inv.name)), button(t("ui_accept"), "accept", "")),
+      head(t("ui_members"), inParty ? `${members.length} / ${num(S.catalog.partySize)}` : null),
+      !inParty && note(t("ui_no_party"), "noparty"),
+      inParty && h("ul.rows", { "data-k": "members" }, members.map(m => row("m" + m.id,
+        [h("bdi", null, m.name), m.id === p.leader && h("span.tag", null, t("ui_leader")), m.id === me && h("span.tag", null, t("ui_you"))],
+        `${roleName(m.role)} · ${t("ui_level_short", m.level)}${m.id === me ? "" : " · " + distance(m.distance)}`,
+        leader && m.id !== me && button(t("ui_kick"), "kick", m.id)))),
+      inParty && h("form.chat", { "data-form": "chat", "data-k": "chat", autocomplete: "off" },
+        h("input", { name: "chat", maxlength: 120, placeholder: t("ui_chat"), "aria-label": t("ui_chat") }),
+        button(t("ui_send"), "none", "", { submit: true })),
+      inParty && h("div.actions", { "data-k": "leave" }, S.confirm === "leave"
+        ? [h("span", null, t("ui_leave_confirm")), button(t("ui_leave"), "leave", "", { cls: "danger" }), button(t("ui_cancel"), "unconfirm", "")]
+        : button(t("ui_leave"), "confirm", "leave")),
+      head(t("ui_players")),
+      !others.length && note(t("ui_no_players"), "nobody"),
+      h("ul.rows", { "data-k": "players" }, others.map(q => row("p" + q.id, h("bdi", null, q.name),
+        `${roleName(q.role)} · ${t("ui_level_short", q.level)}`,
+        q.party ? h("span.tag", null, t("ui_in_party"))
+          : (!inParty || leader) && room && button(t("ui_invite_btn"), "invite", q.id)))),
+    ];
+  },
+
+  wanted() {
+    const wanted = list(S.wanted);
+    return [
+      head(t("ui_tab_wanted")),
+      st().role === "cop" && h("ul.items", { "data-k": "backup" }, item("backup", "fun", "cnr:backup", t("ui_backup"), null)),
+      !wanted.length && note(t("ui_no_wanted"), "none"),
+      h("ul.rows", null, wanted.map(w => row("w" + w.id,
+        [h("i.dot", { style: /^[0-9A-Fa-f]{6}$/.test(w.colour) ? `background:#${w.colour}` : null }), h("bdi", null, w.name), h("small.id", null, "ID " + w.id)],
+        rich(w.text), stars(w.stars, num(S.catalog.maxStars))))),
+    ];
+  },
+
+  settings() {
+    return [
+      head(t("ui_language")),
+      langSwitch(),
+      head(t("ui_keys")),
+      h("dl.keys", null, [[S.catalog.menuKey, "ui_key_menu"], [S.catalog.useKey, "ui_key_use"], ["Esc", "ui_key_close"]]
+        .map(([key, label]) => [h("dt", null, h("kbd", null, key)), h("dd", null, t(label))])),
+      head(t("ui_password_change")),
+      h("form", { "data-form": "auth", "data-mode": "password", "data-k": "password", novalidate: true },
+        passwordField("p0", "ui_password_old", "current-password"),
+        passwordField("p1", "ui_password_new", "new-password"),
+        passwordField("p2", "ui_password2", "new-password"),
+        h("p.error", { "data-k": "err", role: "alert" }, S.error),
+        button(t("ui_password_change"), "none", "", { submit: true })),
+      head(t("ui_help")),
+      h("ul.help", null, ["ui_help_menu", "ui_help_rob", "ui_help_chat", "help_data"].map(k => h("li", { "data-k": k }, rich(t(k))))),
+    ];
+  },
+
+  admin() {
+    const a = obj(S.admin), players = list(a.players), bans = list(a.bans);
+    const act = (key, ...what) => { // groźne rzeczy dopiero po drugim kliknięciu
+      const arg = [key, ...what].join(":"), ask = what[0] === "ban" || what[0] === "reset";
+      const sure = ask && S.confirm === arg;
+      return button(sure ? `${t("ui_admin_" + key)}: ${t("ui_admin_sure")}` : t("ui_admin_" + key),
+        ask && !sure ? "confirm" : "admin", arg, { k: key, cls: sure ? "danger" : "" });
+    };
+    return [
+      h("form", { "data-form": "admin", "data-k": "admin", autocomplete: "off" },
+        h("label", { "data-k": "who" }, h("span", null, t("ui_admin_who")), h("input", { name: "who", maxlength: 64 })),
+        h("label", { "data-k": "reason" }, h("span", null, t("ui_admin_reason")), h("input", { name: "reason", maxlength: 100 }))),
+      h("div.actions", { "data-k": "acts" }, act("kick", "kick", 0), act("mute", "mute", 10), act("unmute", "mute", 0),
+        act("ban1", "ban", 1), act("ban7", "ban", 7), act("ban0", "ban", 0), act("reset", "reset", 0)),
+      head(t("ui_players"), players.length),
+      h("ul.rows", { "data-k": "players" }, players.map(p => row("p" + p.id, h("bdi", null, p.name),
+        ["ID " + p.id, p.guest && t("ui_admin_guest"), p.muted && t("ui_admin_muted")].filter(Boolean).join(" · "),
+        button(t("ui_admin_select"), "select", p.id)))),
+      head(t("ui_admin_bans"), bans.length),
+      !bans.length && note(t("ui_admin_no_bans"), "nobans"),
+      h("ul.rows", { "data-k": "bans" }, bans.map(b => row("b" + b.name, h("bdi", null, b.name),
+        [b.left > 0 ? t("ui_admin_days", Math.ceil(b.left / 86400)) : t("ui_admin_ever"), b.reason].filter(Boolean).join(" · "),
+        button(t("ui_admin_unban"), "unban", b.name)))),
+    ];
+  },
+};
+
+function passwordField(name, label, auto) {
+  return h("label", { "data-k": name }, h("span", null, t(label)),
+    h("input", { type: "password", name, autocomplete: auto, maxlength: num(S.catalog.passwordMax) + 1 }));
+}
+
+const langSwitch = () => h("div.seg", { "data-k": "lang" },
+  [["pl", "Polski"], ["en", "English"]].map(([id, name]) => button(name, "lang", id, { pressed: S.lang === id })));
+
+function loginView() {
+  const acc = S.account;
+  if (!acc) return [note(t("ui_connecting"))];
+  const mode = S.mode || (acc.exists ? "login" : "register");
+  return [
+    langSwitch(),
+    h("div.seg", null, ["login", "register"].map(m => button(t("ui_" + m), "mode", m, { pressed: mode === m }))),
+    h("div.who", null, h("small", null, t("ui_account")), h("bdi", null, acc.name)),
+    h("form", { "data-form": "auth", "data-mode": mode, novalidate: true },
+      passwordField("p1", "ui_password", mode === "login" ? "current-password" : "new-password"),
+      mode === "register" && passwordField("p2", "ui_password2", "new-password"),
+      h("p.error", { "data-k": "err", role: "alert" }, S.error),
+      button(t(`ui_${mode}_go`), "none", "", { submit: true, k: "go", cls: "wide" })),
+    mode === "login" && h("p.legal", { "data-k": "forgot" }, t("ui_forgot")),
+    h("p.legal", { "data-k": "notice" }, rich(t("data_notice"))),
+  ];
+}

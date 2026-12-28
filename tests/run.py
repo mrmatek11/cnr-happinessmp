@@ -32,6 +32,17 @@ def syntax(path):
         raise SyntaxError(err)
 
 
+def packed():
+    """Plik spoza meta.xml działa w testach, a w grze go nie ma."""
+    for folder in root.glob("resources/*/meta.xml"):
+        listed = re.findall(r'src="([^"]+)"', folder.read_text(encoding="utf-8"))
+        page = folder.parent / "ui"
+        used = {f"ui/{name}" for name in re.findall(r'(?:src|href)="([^"]+)"', (page / "index.html").read_text(encoding="utf-8"))}
+        lua = {p.relative_to(folder.parent).as_posix() for p in folder.parent.rglob("*.lua")}
+        wrong = (used | lua) - set(listed) | {name for name in listed if not (folder.parent / name).is_file()}
+        assert len(listed) == len(set(listed)) and not wrong, sorted(wrong)
+
+
 def definitions():
     path = root / "tests" / "hmp-definitions.lua"
     if not path.exists():
@@ -121,6 +132,7 @@ def run_lua(path, database):
 defs = definitions()
 for f in sorted([*root.glob("resources/**/*.lua"), *root.glob("tests/**/*.lua")]):
     run(f"syntax {f.relative_to(root)}", lambda: syntax(f))
+run("meta.xml", packed)
 if defs:
     for f in sorted(root.glob("resources/**/*.lua")):
         run(f"api {f.relative_to(root)}", lambda: api(f))

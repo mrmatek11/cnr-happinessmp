@@ -28,8 +28,7 @@ end
 local function score()
   local here = {}
   for _, player in pairs(CnR.players) do
-    if player.account and player.role == "civ" and not player.dead and not CnR.jailed(player)
-        and CnR.near(player, hill, hill.cfg.radius) then
+    if player.role == "civ" and CnR.able(player) and CnR.near(player, hill, hill.cfg.radius) then
       here[#here + 1] = player
     end
   end
@@ -88,12 +87,9 @@ end
 function CnR.battleCut(robber, placeId, cash)
   local own = owners[Config.places[placeId]]
   if not own or System.GetTime() >= own.endsAt then return end
-  local owner
-  for _, player in pairs(CnR.players) do
-    if player.account == own.account then owner = player end
-  end
+  local owner = CnR.byAccount(own.account)
   if not owner or owner.role ~= "civ" or robber.account == own.account or own.friends[robber.account]
-    or CnR.sameParty(owner, robber) or Player.GetIP(owner.id) == Player.GetIP(robber.id) then return end
+    or CnR.linked(owner, robber) then return end
   local cut = math.min(math.floor(cash * Config.battle.cut), Config.battle.cap - own.paid)
   if cut <= 0 or not CnR.pairReady("battle", owner, robber) then return end
   own.paid, owner.loot = own.paid + cut, owner.loot + cut
@@ -137,5 +133,5 @@ CnR.on("cnr:hill", {}, {}, function(player)
   if not pos then return CnR.say(player, "work_no_pos") end
   local entry = hill.seen[player.account]
   CnR.say(player, hill.kind .. "_info", math.floor(CnR.distance(pos, hill)), entry and entry.score or 0,
-    math.ceil((hill.endsAt - System.GetTime()) / Config.minute))
+    CnR.minutesLeft(hill.endsAt))
 end)

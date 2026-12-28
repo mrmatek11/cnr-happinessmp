@@ -6,7 +6,7 @@ local ORDER_VALID = 10000    -- tyle po rozkazie przyjmujemy "wstałem"
 -- medyk, który zaraz może pomóc
 local function medicNear(player)
   for _, p in pairs(CnR.players) do
-    if p.role == "med" and p ~= player and not p.dead and not CnR.jailed(p)
+    if p.role == "med" and p ~= player and CnR.able(p)
       and CnR.near(player, p, Config.medic.nearDistance) then return p end
   end
 end

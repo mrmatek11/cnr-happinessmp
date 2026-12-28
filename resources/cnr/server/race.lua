@@ -283,7 +283,7 @@ if CnR.addActivity then
     if race then return false end
     local starts = {}
     for _, p in pairs(CnR.players) do
-      if p.account and p.role == "civ" and not p.dead and not CnR.jailed(p) and now - p.movedAt < Config.police.afk then
+      if p.role == "civ" and CnR.able(p) and CnR.active(p) then
         local pos = CnR.position(p)
         starts[#starts + 1] = pos and startNear(pos)
       end

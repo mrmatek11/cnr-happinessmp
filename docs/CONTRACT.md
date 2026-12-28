@@ -8,7 +8,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 2. Każde zdarzenie klient -> serwer idzie przez `CnR.on` (server/core.lua). Zakaz gołego `Events.Subscribe(..., true)` na serwerze.
 3. Zdarzenia wbudowane (`playerDisconnect`, `playerDamage`) subskrybujemy **bez** `true`, żeby klient nie mógł ich udać.
 4. Klient nigdy nie wysyła kwot, XP, nagród ani liczby gwiazdek. Wysyła tylko zamiar i ID.
-5. SQL tylko z `?` i tylko w server/data.lua (także `owed` wyścigów), a dla tabeli `daily` w server/progress.lua, `achievements` i `weekly` w server/achievements.lua, `bans` w server/admin.lua i `place_fixes` w server/places.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
+5. SQL tylko z `?` i tylko w server/data.lua (także `owed` wyścigów), server/account.lua i server/role.lua, a dla tabeli `daily` w server/progress.lua, `achievements` i `weekly` w server/achievements.lua, `bans` w server/admin.lua i `place_fixes` w server/places.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
 6. Czas: `System.GetTime()` w ms. Każda pętla ma `Thread.Pause`.
 7. Kasa, XP, gwiazdki i stan rannego zmieniają się tylko przez funkcje z punktu 4.
 8. Liczby są tylko w shared/config.lua, teksty dla gracza tylko w shared/locale.lua i shared/text_*.lua (pl i en).
@@ -35,7 +35,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/places.lua, client/places.lua, shared/text_places.lua | /place, poprawki po ID także przy wyłączonym dev | wspólne |
 | server/bots.lua, client/bots.lua | przydział patroli i lokalny pościg | 2. Policja |
 | server/dev.lua, client/dev.lua | komendy testowe, działają tylko przy `Config.dev` | wspólne |
-| server/sha256.lua, server/data.lua, client/data.lua | baza, konto, role, stroje, kasa, XP, HUD zapasowy | 1. Dane |
+| server/sha256.lua, server/data.lua, server/account.lua, server/role.lua, client/data.lua | baza, kasa i XP (data), rejestracja i logowanie (account), role i stroje (role), HUD zapasowy | 1. Dane |
 | server/robbery.lua | napady: łup, wspólnicy, alarm, sprzedawca z bronią | 2. Policja |
 | server/police.lua, client/police.lua | gwiazdki, mandat, areszt, obrażenia, nagroda za głowę | 2. Policja |
 | server/medic.lua, client/medic.lua | śmierć, wezwania, podnoszenie, szpital | 3. Medyk |
@@ -52,7 +52,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/admin.lua, client/admin.lua, shared/text_admin.lua | administracja: wyrzucenie, ban, wyciszenie, reset hasła; komenda zmiany hasła | 9. Administracja |
 | client/npc.lua | ludzie w miejscach i przy celach zadań, znaczniki miejsc, napad przez celowanie | 7. Pedy |
 | client/preview.lua | podgląd auta w salonie i kamera na postać | 7. Pedy |
-| ui/index.html, ui/style.css, ui/app.js, shared/text_ui.lua | strona GUI i jej teksty | 8. GUI |
+| ui/index.html, ui/style.css, ui/base.js, ui/tabs.js, ui/app.js, shared/text_ui.lua | strona GUI i jej teksty: base.js stan i klocki, tabs.js zakładki, app.js HUD, sterowanie i dane | 8. GUI |
 
 Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` (liczby: `Config`). Funkcje z innych plików wołać dopiero w trakcie działania, nie przy ładowaniu.
 
@@ -101,13 +101,19 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.canChat(player)` | core | sprawdza wyciszenie i powiadamia wyciszonego |
 | `CnR.cleanChat(text)` | core | usuwa klamry i skrajne odstępy na czacie ekipy i w radiu |
 | `CnR.banned(player)` -> bool | admin | woła core przy wejściu: zbanowanego wyrzuca i zwraca true |
-| `CnR.findAccount(name)` -> wiersz/nil, `CnR.resetPassword(row)` -> hasło | data | konto po nicku; nowe losowe hasło, odblokowuje IP gracza czekającego na logowanie |
+| `CnR.findAccount(name)` -> wiersz/nil, `CnR.resetPassword(row)` -> hasło | account | konto po nicku; nowe losowe hasło, odblokowuje IP gracza czekającego na logowanie |
 | `CnR.near(a, b, dist)` | core | a, b = gracz albo {x,y,z}; false przy starej pozycji |
 | `CnR.allowTeleport(player, x, y, z)` | core | przed każdym przeniesieniem przez serwer |
 | `CnR.setOwed(account, kwota)`, `CnR.collect(player)` | data | pieniądze z wyścigu należne kontu (tabela `owed`); collect kasuje wiersz i płaci przez addMoney |
 | `CnR.collectRace(player)`, `CnR.stopPlaceRace(place)` | race | po logowaniu (chyba że trwa wyścig z wpisowym tego konta); poprawka miejsca z trasy odwołuje wyścig i zwraca wpisowe |
 | `CnR.send(player, name, ...)` | core | zdarzenie do gracza |
 | `CnR.sendRole(role, name, ...)` | core | zdarzenie do wszystkich z daną rolą |
+| `CnR.able(player)` -> bool | core | gra swoją rolą: zalogowany, na nogach, poza więzieniem |
+| `CnR.active(player)` -> bool | core | ruszał się w ciągu `police.afk` |
+| `CnR.byAccount(id)` -> gracz/nil | core | zalogowany gracz z tym kontem |
+| `CnR.linked(a, b)` -> bool | core | ta sama ekipa albo ten sam IP: bez nagrody jednego za drugiego |
+| `CnR.minutesLeft(endsAt)` -> liczba | core | ile minut zostało, w górę |
+| `CnR.dress(player)` | role | model, ubranie i broń roli |
 | `CnR.free(player)` -> bool | core | zalogowany, na nogach, bez więzienia, zadania, napadu i wyścigu: może wejść w zdarzenie |
 | `CnR.placesWhere(fits)` -> lista, `CnR.pick(lista)` -> element/nil | core | włączone miejsca na zewnątrz spełniające fits(place); losowy element |
 | `CnR.say(player, key, ...)`, `CnR.sayRole(role, key, ...)`, `CnR.sayAll(key, ...)` | core | przetłumaczony komunikat: powiadomienie albo czat, zależnie od `CnR.onChat(key)` |

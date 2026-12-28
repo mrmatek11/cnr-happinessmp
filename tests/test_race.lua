@@ -1,6 +1,6 @@
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "shared/text_police",
   "shared/text_medic", "shared/text_work", "shared/text_party", "shared/text_progress", "shared/text_achievements",
-  "shared/text_race", "server/core", "server/sha256", "server/data", "server/progress", "server/achievements",
+  "shared/text_race", "server/core", "server/sha256", "server/data", "server/role", "server/account", "server/progress", "server/achievements",
   "server/party", "server/police", "server/robbery", "server/medic", "server/director", "server/case", "server/work")
 local activity
 CnR.addActivity = function(kind, fits, start, running)

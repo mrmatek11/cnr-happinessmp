@@ -3,7 +3,7 @@ Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "
 -- baza z pierwszej paczki: bez koloru auta
 Database.Execute([[CREATE TABLE cars (id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL, car_key TEXT NOT NULL,
   UNIQUE (account_id, car_key))]], {})
-Mock.load("server/data")
+Mock.load("server/data", "server/role", "server/account")
 
 local mates, ups = {}, {}
 CnR.mates = function() return mates end

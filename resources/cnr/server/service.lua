@@ -81,7 +81,7 @@ CnR.every(Config.tick, function()
       if job.deadline and now >= job.deadline then
         CnR.endJob(player)
         CnR.say(player, "blood_late")
-      elseif not player.dead and not CnR.jailed(player) and now - job.legAt >= job.minTime
+      elseif CnR.able(player) and now - job.legAt >= job.minTime
           and CnR.near(player, job, cfg.radius) then
         arrived(player, job)
       end

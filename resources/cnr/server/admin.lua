@@ -124,9 +124,8 @@ function actions.reset(admin, player, row)
   if not row then return "admin_not_found" end
   if row.id == admin.account then return "admin_reset_self" end
   local password = CnR.resetPassword(row)
-  for _, p in pairs(CnR.players) do
-    if p.account == row.id then Player.Kick(p.id, CnR.t(p.lang, "admin_reset_kick")) end
-  end
+  local online = CnR.byAccount(row.id)
+  if online then Player.Kick(online.id, CnR.t(online.lang, "admin_reset_kick")) end
   return "admin_reset_done", row.name, password
 end
 

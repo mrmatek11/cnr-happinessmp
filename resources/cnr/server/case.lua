@@ -58,7 +58,7 @@ CnR.on("cnr:case", {}, {}, function(player)
   local x, y, _, radius = CnR.caseHint(event)
   -- odległość tylko do środka koła: odległość do celu z trzech miejsc zdradziłaby punkt
   local far = math.floor(math.sqrt((pos.x - x) ^ 2 + (pos.y - y) ^ 2))
-  local left = math.ceil((event.endsAt - System.GetTime()) / Config.minute)
+  local left = CnR.minutesLeft(event.endsAt)
   if radius == 0 then return CnR.say(player, "case_point", far, left) end
   CnR.say(player, "case_circle", radius, far, left)
 end)

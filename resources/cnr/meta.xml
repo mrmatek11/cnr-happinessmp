@@ -21,6 +21,8 @@
     <script type="server" src="server/core.lua"/>
     <script type="server" src="server/sha256.lua"/>
     <script type="server" src="server/data.lua"/>
+    <script type="server" src="server/role.lua"/>
+    <script type="server" src="server/account.lua"/>
     <script type="server" src="server/progress.lua"/>
     <script type="server" src="server/achievements.lua"/>
     <script type="server" src="server/party.lua"/>
@@ -69,5 +71,7 @@
     <file src="ui/index.html"/>
     <file src="ui/fonts.css"/>
     <file src="ui/style.css"/>
+    <file src="ui/base.js"/>
+    <file src="ui/tabs.js"/>
     <file src="ui/app.js"/>
 </meta>

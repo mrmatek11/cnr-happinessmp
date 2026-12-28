@@ -112,7 +112,7 @@ end
 function CnR.redzoneKill(killer, target)
   if target.zoneKilled then return end
   target.zoneKilled = true -- strzały w leżącego nic już nie dają
-  if CnR.sameParty(killer, target) or Player.GetIP(killer.id) == Player.GetIP(target.id)
+  if CnR.linked(killer, target)
     or not CnR.pairReady("redzone", killer, target) then return CnR.say(killer, "rz_no_reward", target.name) end
 
   local n = (killer.zoneStreak or 0) + 1

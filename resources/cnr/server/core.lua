@@ -45,7 +45,7 @@ end
 
 function CnR.canChat(player)
   if not CnR.muted(player) then return true end
-  CnR.say(player, "muted", math.ceil((player.cooldowns.mute - System.GetTime()) / Config.minute))
+  CnR.say(player, "muted", CnR.minutesLeft(player.cooldowns.mute))
   return false
 end
 
@@ -53,10 +53,35 @@ function CnR.cleanChat(text)
   return text:gsub("[{}]", ""):match("^%s*(.-)%s*$")
 end
 
--- zalogowany, na nogach i bez zajęcia: może wejść w zdarzenie
-function CnR.free(player)
+-- gra swoją rolą: zalogowany, na nogach i poza więzieniem
+function CnR.able(player)
   return player.account ~= nil and player.role ~= nil and not player.dead and not CnR.jailed(player)
-    and not player.job and not player.rob and not player.race
+end
+
+-- i bez zajęcia: może wejść w zdarzenie
+function CnR.free(player)
+  return CnR.able(player) and not player.job and not player.rob and not player.race
+end
+
+-- ruszał się niedawno; stojący nie liczą się do składu
+function CnR.active(player)
+  return System.GetTime() - player.movedAt < Config.police.afk
+end
+
+-- zalogowany gracz z tym kontem albo nil
+function CnR.byAccount(id)
+  for _, player in pairs(CnR.players) do
+    if player.account == id then return player end
+  end
+end
+
+-- ta sama ekipa albo ten sam adres: nagroda jednego za drugiego byłaby farmieniem
+function CnR.linked(a, b)
+  return CnR.sameParty(a, b) or Player.GetIP(a.id) == Player.GetIP(b.id)
+end
+
+function CnR.minutesLeft(endsAt)
+  return math.ceil((endsAt - System.GetTime()) / Config.minute)
 end
 
 -- włączone miejsca na zewnątrz (za ladą nic się nie dzieje), dla których fits(place) jest prawdą

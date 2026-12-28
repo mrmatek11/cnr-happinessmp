@@ -6,9 +6,9 @@ local last, previous, skipped
 
 -- aktywni gracze według ról; kto stoi dłużej niż police.afk, ten się nie liczy
 function CnR.online()
-  local now, n = System.GetTime(), { civ = 0, cop = 0, med = 0, total = 0 }
+  local n = { civ = 0, cop = 0, med = 0, total = 0 }
   for _, player in pairs(CnR.players) do
-    if player.account and player.role and now - player.movedAt < Config.police.afk then
+    if player.account and player.role and CnR.active(player) then
       n[player.role], n.total = n[player.role] + 1, n.total + 1
     end
   end
@@ -85,5 +85,5 @@ CnR.on("cnr:events", { CnR.oneOf({ "menu", "chat" }) }, {}, function(player, mod
     return CnR.say(player, "events_now", CnR.t(player.lang, "activity_" .. activity.kind),
       math.ceil((msLeft or 0) / Config.minute))
   end
-  CnR.say(player, "events_next", math.max(1, math.ceil((nextAt - System.GetTime()) / Config.minute)))
+  CnR.say(player, "events_next", math.max(1, CnR.minutesLeft(nextAt)))
 end)

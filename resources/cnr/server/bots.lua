@@ -2,10 +2,9 @@
 local cfg, patrols = Config.bots, {}
 local peds, cars = 0, 0
 
-local function copNear(target, now)
+local function copNear(target)
   for _, p in pairs(CnR.players) do
-    if p.account and p.role == "cop" and not p.dead and not CnR.jailed(p)
-      and now - p.movedAt < Config.police.afk and CnR.near(p, target, Config.police.chaseDistance) then
+    if p.role == "cop" and CnR.able(p) and CnR.active(p) and CnR.near(p, target, Config.police.chaseDistance) then
       return true
     end
   end
@@ -43,7 +42,7 @@ local function update(p, now)
   s = s or {}
   patrols[p] = s
 
-  if not CnR.position(p) or (not s.test and copNear(p, now)) then
+  if not CnR.position(p) or (not s.test and copNear(p)) then
     if p.botLevel then s.retry = true end
     s.since = nil
     return withdraw(p)

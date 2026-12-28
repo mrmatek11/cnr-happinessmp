@@ -62,7 +62,7 @@ CnR.every(Config.tick, function()
       if elapsed >= job.deadline then
         CnR.endJob(player)
         CnR.say(player, "smuggle_late")
-      elseif not player.dead and not CnR.jailed(player) and CnR.near(player, job, Config.job.radius) then
+      elseif CnR.able(player) and CnR.near(player, job, Config.job.radius) then
         if job.kind == "pickup" then
           load(player, now)
         elseif elapsed >= job.minTime then

@@ -128,7 +128,7 @@ CnR.on("cnr:manhunt", {}, {}, function(player)
     announce(cfg.duration)
     CnR.sayAll("manhunt_start", player.name)
   elseif hunt then
-    CnR.say(player, "manhunt_info", CnR.runner.name, math.ceil((hunt.endsAt - now) / Config.minute))
+    CnR.say(player, "manhunt_info", CnR.runner.name, CnR.minutesLeft(hunt.endsAt))
   else
     CnR.say(player, "manhunt_none")
   end
