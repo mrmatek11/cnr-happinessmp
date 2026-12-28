@@ -59,7 +59,11 @@ end
 local function prizes(r)
   local pay, done = {}, r.finished
   if #done == 0 then return pay end
-  if r.starters == 1 then
+  local rival -- pierwszy na mecie z innego IP; kolega stojący na starcie nie daje nagrody serwera
+  for i = 2, #done do
+    if done[i].raceIp ~= done[1].raceIp then rival = done[i] break end
+  end
+  if r.starters == 1 or r.server and not rival then
     if CnR.ready(done[1], "race:solo", cfg.soloCooldown) then pay[done[1]] = cfg.solo end
     return pay
   end
@@ -72,7 +76,7 @@ local function prizes(r)
     -- nagroda serwera ma limity przeciw farmieniu; pula graczy to ich własne pieniądze
     if not r.server or CnR.ready(done[i], "reward:race", Config.rewardCooldown) then pay[done[i]] = money end
   end
-  if not r.server or CnR.pairReady("race", done[1], done[1] == r.first and r.second or r.first) then
+  if not r.server or CnR.pairReady("race", done[1], rival) then
     pay[done[1]] = rest
   end
   return pay
@@ -122,6 +126,7 @@ local function join(player)
     race.stakes[player.account] = fee
   end
   player.race = { next = 2 } -- numer następnego punktu w race.route
+  player.raceIp = Player.GetIP(player.id) -- przy wypłacie gracza może już nie być
   race.racers[#race.racers + 1] = player
   point(player, "start", race.route[1], race.gatherEnds)
   CnR.say(player, "race_joined", #race.racers)
@@ -176,11 +181,12 @@ local function go(now)
     if not atStart(race.racers[i]) then out(race.racers[i], "race_missed") end
   end
   race.phase, race.starters, race.endsAt = "go", #race.racers, now + race.limit
-  race.first, race.second = race.racers[1], race.racers[2]
-  if race.starters == 1 and race.stakes[race.first.account] then -- czasówka solo: bez puli
+  race.closeAt = race.endsAt
+  local first = race.racers[1]
+  if race.starters == 1 and race.stakes[first.account] then -- czasówka solo: bez puli
     race.stakes = {}
-    CnR.collect(race.first)
-    CnR.say(race.first, "race_solo")
+    CnR.collect(first)
+    CnR.say(first, "race_solo")
   end
   for _, player in ipairs(race.racers) do
     player.race.at = now
@@ -198,7 +204,7 @@ local function reached(player, now)
   race.passed[i] = (race.passed[i] or 0) + 1
   if i < #route then
     entry.next, entry.at = i + 1, at
-    point(player, i + 1 < #route and "cp" or "finish", route[i + 1], race.endsAt)
+    point(player, i + 1 < #route and "cp" or "finish", route[i + 1], race.closeAt)
     return CnR.say(player, "race_checkpoint", i - 1, #route - 2, race.passed[i], race.starters)
   end
   race.finished[#race.finished + 1] = player
@@ -206,10 +212,27 @@ local function reached(player, now)
     if other == player then table.remove(race.racers, k) break end
   end
   clear(player)
+  if #race.finished == 1 then -- kto stoi, nie blokuje wypłaty ani następnego wyścigu
+    race.closeAt = math.min(race.endsAt, now + cfg.overtime)
+    for _, p in ipairs(race.racers) do
+      point(p, p.race.next < #route and "cp" or "finish", route[p.race.next], race.closeAt)
+    end
+  end
   local time = (at - (race.endsAt - race.limit)) / 1000
   for _, list in ipairs({ race.finished, race.racers }) do
     for _, p in ipairs(list) do CnR.say(p, "race_result", player.name, #race.finished, race.starters, time) end
   end
+end
+
+-- pozycja przychodzi co sekundę, więc liczy się odcinek od poprzedniej: szybkie auto przeskoczyłoby punkt
+local function crossed(player, spot)
+  local b = CnR.position(player)
+  if not b then return false end
+  local a = player.prev and b.at - player.prev.at <= 2 * Config.pos.interval and player.prev or b
+  local dx, dy = b.x - a.x, b.y - a.y
+  local len = dx * dx + dy * dy
+  local t = len > 0 and math.max(0, math.min(1, ((spot.x - a.x) * dx + (spot.y - a.y) * dy) / len)) or 0
+  return CnR.distance({ x = a.x + t * dx, y = a.y + t * dy, z = a.z + t * (b.z - a.z) }, spot) <= cfg.radius
 end
 
 CnR.every(Config.tick, function()
@@ -246,12 +269,12 @@ CnR.every(Config.tick, function()
   if race.phase == "go" then
     local arrived = {}
     for _, p in ipairs(race.racers) do
-      if p.onFoot == false and CnR.near(p, race.route[p.race.next], cfg.radius) then arrived[#arrived + 1] = p end
+      if p.onFoot == false and crossed(p, race.route[p.race.next]) then arrived[#arrived + 1] = p end
     end
     -- w jednym takcie pierwszy ten, czyja pozycja przyszła wcześniej
     table.sort(arrived, function(a, b) return a.pos.at < b.pos.at end)
     for _, p in ipairs(arrived) do reached(p, now) end
-    if #race.racers == 0 or now >= race.endsAt then finish() end
+    if #race.racers == 0 or now >= race.closeAt then finish() end
   end
 end)
 

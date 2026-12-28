@@ -106,7 +106,7 @@ end)
 -- serwer pisze prosto do strony (wyzwania, ekipa, lista aut)
 CnR.hear("cnr:ui", function(name, data)
   if name == "account" then account = data end
-  if name == "invite" and not ready and data.name then CnR.show("party_invited", data.name, data.ms // 1000) end
+  if name == "invite" and (not ready or CnR.menu) and data.name then CnR.show("party_invited", data.name, data.ms // 1000) end
   CnR.ui(name, data)
 end)
 

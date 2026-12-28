@@ -111,7 +111,7 @@ end
 
 -- wołać przy każdym przeniesieniu przez serwer: następna pozycja musi być blisko celu
 function CnR.allowTeleport(player, x, y, z)
-  player.pos = { x = x, y = y, z = z, at = System.GetTime() }
+  player.prev, player.pos = nil, { x = x, y = y, z = z, at = System.GetTime() }
 end
 
 -- pozycja punktu albo gracza; nil, gdy gracz nie ma świeżej
@@ -243,7 +243,7 @@ CnR.on("cnr:pos", { coord, coord, coord, CnR.oneOf({ true, false }) }, { guest =
   if old and CnR.distance(old, new) > Config.pos.maxSpeed * seconds + Config.pos.slack * math.min(1, seconds) then return end
   player.speed = old and now > old.at and CnR.distance(old, new) / seconds or 0
   if player.speed > 1 then player.movedAt = now end
-  player.pos, player.onFoot = new, onFoot
+  player.prev, player.pos, player.onFoot = old, new, onFoot
 end)
 
 CnR.on("cnr:lang", { CnR.oneOf({ "pl", "en" }) }, { guest = true }, function(player, lang)

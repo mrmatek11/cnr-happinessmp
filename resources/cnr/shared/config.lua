@@ -239,6 +239,7 @@ Config = {
         legMin = 300, legMax = 1200, radius = 30,
         time = 60000, speed = 8,    -- limit = time + trasa w linii prostej przy tylu m/s
         shares = { { 100 }, { 70, 30 }, { 60, 30, 10 } }, -- procenty puli przy 2, 3, 4+ na starcie
+        overtime = 90000,           -- tyle mają pozostali po pierwszym na mecie
         solo = 150, soloCooldown = 600000,
         cooldown = 300000,          -- między wyścigami otwartymi przez jednego gracza
     },

@@ -1,8 +1,8 @@
 CnR.addTexts({
   help_race = { pl = "{33CCFF}Wyścigi (cywil): /race otwiera albo dołącza, /race quit", en = "{33CCFF}Races (civilian): /race opens or joins, /race quit" },
   race_open = { pl = "{FFCC00}Wyścig uliczny! Wpisowe $%d. Dołącz w M > Rozrywka (%d s).", en = "{FFCC00}Street race! Entry fee $%d. Join in M > Fun (%d s)." },
-  race_open_free = { pl = "{FFCC00}Darmowy wyścig, nagroda $%d! Dołącz w M > Rozrywka (%d s).", en = "{FFCC00}Free race, prize $%d! Join in M > Fun (%d s)." },
-  race_no_reward = { pl = "Bez nagrody: za wcześnie na kolejną.", en = "No reward: too soon for another one." },
+  race_open_free = { pl = "{FFCC00}Darmowy wyścig, nagroda $%d, gdy dojedzie dwóch! Dołącz w M > Rozrywka (%d s).", en = "{FFCC00}Free race, prize $%d if two finish! Join in M > Fun (%d s)." },
+  race_no_reward = { pl = "Bez nagrody: za wcześnie na kolejną albo nikt inny nie dojechał.", en = "No reward: too soon for another one, or nobody else finished." },
   race_joined = { pl = "{55FF55}Jesteś w wyścigu (zawodników: %d). Rezygnacja: M > Rozrywka.", en = "{55FF55}You are in the race (racers: %d). Leave in M > Fun." },
   race_late = { pl = "{FF5555}Na ten wyścig już za późno.", en = "{FF5555}Too late for this race." },
   race_busy = { pl = "{FF5555}Najpierw skończ wyścig albo zrezygnuj (M > Rozrywka).", en = "{FF5555}Finish or leave the race first (M > Fun)." },

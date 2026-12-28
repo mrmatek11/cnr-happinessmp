@@ -9,6 +9,8 @@ end
 Mock.load("server/race")
 
 local cfg = Config.race
+local overtime = cfg.overtime
+cfg.overtime = 3600000 -- w testach zawodnicy jadą po kolei, nie naraz
 Config.event.kinds = { "hot" } -- znaleźne za walizkę na trasie zmieniałoby kwoty
 
 local function auth(n, action)
@@ -322,6 +324,51 @@ directed()
 assert(a.money == cfg.prize - cfg.prize * 30 // 100 and b.money == cfg.prize * 30 // 100 and c.money == 0)
 directed() -- ta sama para: zwycięzca nic nie dostaje
 assert(a.money == 0)
+
+-- nagroda serwera: kolega, który tylko stoi, jej nie daje, a po dogrywce nie blokuje następnego wyścigu
+local function pair(second)
+  for _, p in ipairs({ a, b }) do
+    money(p, 0)
+    p.movedAt = Mock.now
+    at(p, Config.spawn)
+  end
+  assert(activity.start(Mock.now))
+  fire(a, "cnr:race") fire(b, "cnr:race")
+  local start = target(a)
+  at(a, start) at(b, start)
+  stay({ a, b }, cfg.join + cfg.countdown + 1000)
+  drive(a)
+  if second then drive(b) end
+end
+Mock.now = Mock.now + Config.pairCooldown
+cfg.overtime = overtime
+pair()
+assert(b.race and Mock.last(2, "cnr:race")[5] <= overtime and a.money == 0)
+stay({ a, b }, overtime + Config.tick)
+assert(not activity.running() and not b.race and a.money == cfg.solo and b.money == 0)
+cfg.overtime = 3600000
+Mock.now = Mock.now + cfg.soloCooldown
+local ip = Player.GetIP
+Player.GetIP = function() return "1.2.3.4" end
+pair(true)
+assert(a.money == cfg.solo and b.money == 0, "drugie konto z tego samego IP")
+Player.GetIP = ip
+pair(true)
+assert(a.money == cfg.prize, "prawdziwy rywal")
+
+-- szybkie auto: punkt leży między dwiema pozycjami, żadna nie jest w kole
+begin({ a, b })
+local cp = target(a)
+Mock.now = Mock.now + math.ceil(CnR.distance(a.pos, cp) / Config.job.maxSpeed * 1000)
+CnR.allowTeleport(a, cp.x - 35.0, cp.y, cp.z)
+Mock.now = Mock.now + Config.pos.interval
+Mock.fire(1, "cnr:pos", cp.x + 35.0, cp.y, cp.z, false)
+assert(not CnR.near(a, cp, cfg.radius) and a.race.next == 2)
+Mock.run(Config.tick)
+assert(a.race.next == 3, "punkt przejechany między pozycjami")
+fire(a, "cnr:race:quit") fire(b, "cnr:race:quit")
+Mock.run(Config.tick)
+
 -- nikt się nie zapisał: znika po czasie na zapisy
 a.movedAt = Mock.now
 at(a, Config.spawn)

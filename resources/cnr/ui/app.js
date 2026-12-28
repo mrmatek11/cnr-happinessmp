@@ -348,7 +348,7 @@ const VIEWS = {
             button(t("ui_sell"), "sell", car.key, { cls: "danger" }), button(t("ui_cancel"), "unconfirm", ""));
         }
         return row(car.key, name, null,
-          button(t("ui_call"), "callcar", car.key, { reason }),
+          button(t("ui_call"), "callcar", car.key, { reason: reason || needClean() }),
           canSell && button(t("ui_sell"), "confirm", "sell:" + car.key, { reason }));
       })),
       !canSell && owned.length ? note(t("ui_sell_where"), "where") : null,

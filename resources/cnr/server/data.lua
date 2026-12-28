@@ -377,10 +377,16 @@ CnR.on("cnr:bank", {}, { alive = true }, function(player)
   CnR.say(player, "bank_done", cash)
 end)
 
-CnR.onLeave(function(player)
+local function save(player)
   if not player.account then return end
   -- wyjście rannego kosztuje tyle, co szpital
   if player.dead then player.loot = math.min(player.loot, player.keptLoot or 0) end
   Database.Execute("UPDATE accounts SET stars = ?, bounty = ?, cash = ?, seen_at = ? WHERE id = ?",
     { player.stars, player.bounty, player.loot, os.time(), player.account })
+end
+CnR.onLeave(save)
+-- przeładowanie trybu: nikt nie wychodzi, a stan graczy jest tylko w pamięci
+Events.Subscribe("resourceStop", function(name)
+  if name ~= "cnr" then return end
+  for _, player in pairs(CnR.players) do save(player) end
 end)

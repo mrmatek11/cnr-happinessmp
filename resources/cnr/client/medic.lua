@@ -39,6 +39,7 @@ end)
 CnR.hear("cnr:med:wait", function(msLeft, name)
   CnR.waiting = System.GetTime() + msLeft
   CnR.ui("dead", { text = CnR.t(CnR.lang, "med_wait", name), ms = msLeft })
+  if not (CnR.uiReady and CnR.uiReady()) then CnR.show("med_wait", name) end -- bez strony nie ma nakładki
 end)
 
 -- `down = true` po rozkazie: pętla wyśle cnr:med:up, także gdy gra odrodziła nas wcześniej sama.
