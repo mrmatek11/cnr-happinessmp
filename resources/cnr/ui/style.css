@@ -128,7 +128,8 @@ main { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: .7
 footer, .controls { flex: none; padding: .35rem 1.1rem; border-top: .15rem solid var(--accent); background: #000; font-size: .9rem; color: #cfd3da; }
 footer { min-height: 2.15rem; }
 footer:empty { min-height: 0; padding: 0; }
-main[data-k="body-outfits"] + footer { min-height: 2.15rem; }
+/* panel stoi na dole: bez stałej wysokości przycisk uciekałby spod kursora w trakcie kliknięcia */
+.left footer { min-height: 2.15rem; }
 main[data-k="body-cars"] + footer { min-height: 3.4rem; }
 footer + .controls { border: 0; color: var(--dim); }
 footer.bad { color: var(--bad); }

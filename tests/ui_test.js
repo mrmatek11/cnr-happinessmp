@@ -482,6 +482,7 @@ const tests = {
     await tab(page, "outfits");
     ok((await text(page, "main")).includes(lua.pl.ui_need_cop), "cywil nie dostanie munduru");
     await emit(page, "state", state({ role: "cop" }));
+    await calls(page);
     await page.click("[data-k=s2] .item");
     eq(await calls(page), [], "wybór stroju bez zdarzenia");
     ok((await text(page, "[data-act=skin]")).includes(lua.pl.ui_uniform), "przycisk stroju");

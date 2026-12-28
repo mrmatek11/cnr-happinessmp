@@ -75,9 +75,7 @@ To nasze pomysły, a wszystko, co dotyczy natyw GTA IV i HappinessMP, jest **do 
 | Meta z garażem | L | kryjówka kupowana za kasę z gry, bezpieczny łup, więcej aut | wnętrza i ich synchronizacja |
 | Gangi | L | stała ekipa z nazwą, kasą i terenem | potrzebuje wielu graczy |
 
-Gotowe do sprawdzenia w grze: 12 osiągnięć po trzy stopnie i tygodniowe pierwsze piątki za areszty, podniesienia i napady. Na mały serwer dalej warto dodać gorącą dzielnicę i skok na bank w ekipie.
-Następne na mały serwer: **osiągnięcia, gorąca dzielnica**.
-Na mały serwer zostały **osiągnięcia i skok na bank w ekipie**.
+Osiągnięcia, gorąca dzielnica, czarny rynek, skok na bank i patrole botów są gotowe i czekają na sprawdzenie w grze.
 Okradanie graczy i płatny zabójca dopiero wtedy, gdy na serwerze są stali gracze.
 
 ### 4. Technika, gdy zrobi się tłoczno
