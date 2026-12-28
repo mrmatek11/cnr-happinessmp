@@ -590,7 +590,7 @@ function render() {
 
 // pierwsze pole, potem wybrany wiersz, potem pierwsza rzecz do kliknięcia
 function focusFirst() {
-  for (const q of ["main input:not([name=p0])", "main .pick [aria-pressed=true]", "main .item", "main button", "nav [aria-selected=true]", ".close"]) {
+  for (const q of ["main input:not([data-mode=password] input)", "main .pick [aria-pressed=true]", "main .item", "main button", "nav [aria-selected=true]", ".close"]) {
     const el = document.querySelector("#app " + q);
     if (!el) continue;
     S.unfocused = !el.closest("main"); // treści jeszcze nie ma: zaznaczymy ją, gdy przyjdzie
