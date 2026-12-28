@@ -41,6 +41,7 @@ const { catalog } = lua;
 
 // liczba argumentów zdarzeń z punktu 5 kontraktu
 const ARGS = {
+  "cnr:achievements": 1,
   "cnr:auth": 2, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
   "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 0, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
   "cnr:job:quit": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
@@ -207,6 +208,24 @@ const tests = {
     await menu(page, "login");
     eq(await page.locator("input[name=p1]").inputValue(), "", "zamknięcie czyści hasło");
     eq(page.errors, [], "błędy JS");
+    await page.close();
+  },
+
+  async "osiągnięcia i ranking tygodnia"() {
+    const page = await open(1280, 720, "en");
+    await fill(page);
+    await menu(page, "main");
+    await calls(page);
+    await tab(page, "achievements");
+    eq(await sends(page), [["cnr:achievements", "menu"]], "tylko odczyt");
+    await emit(page, "achievements", {
+      tasks: { 1: { key: "rob", tier: 2, progress: 4, goal: 10, money: 900, xp: 120 } },
+      top: { 1: { key: "arrest", rows: { 1: { name: XSS, score: 17 } } }, 2: { key: "revive", rows: null } },
+    });
+    const body = await text(page, "main");
+    for (const part of [XSS, "17", lua.en.ach_empty, "4 of 10", "120 XP"]) ok(body.includes(part), part);
+    eq(await page.locator("main img").count(), 0, "nick jako tekst");
+    await noOverflow(page, "achievements");
     await page.close();
   },
 

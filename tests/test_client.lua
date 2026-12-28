@@ -48,6 +48,11 @@ Mock.builtin("scriptInit")
 Client.ready()
 local catalog = Client.shown("catalog")
 assert(catalog.menuKey == "F6" and catalog.useKey == "F7")
+for _, mode in ipairs({ "achievements", "top" }) do
+  command("/" .. mode)
+  local _, last = sent("cnr:achievements")
+  assert(last.args[1] == mode)
+end
 
 -- sam mock: liczba, nil i typ argumentu
 fresh(true)

@@ -289,6 +289,21 @@ Config = {
         chatLength = 120, chatBytes = 480, -- także radio (UTF-8)
     },
 
+    achievements = {
+        kinds = { "rob", "arrest", "revive", "courier", "export", "escape", "patrol", "patient", "convoy" },
+        groups = {
+            { key = "jobs", kinds = { courier = true, patrol = true, patient = true } },
+            { key = "aid", kinds = { patient = true, revive = true } },
+            { key = "crime", kinds = { rob = true, escape = true, export = true } },
+        },
+        tiers = {
+            { goal = 3, groupGoal = 10, money = 300, xp = 40 },
+            { goal = 10, groupGoal = 50, money = 900, xp = 120 },
+            { goal = 50, groupGoal = 100, money = 2500, xp = 350 },
+        },
+        weekly = { "arrest", "revive", "rob" }, limit = 5,
+    },
+
     -- Wyzwania dnia: z każdej grupy jedno, codziennie następne. Każde da się zrobić samemu na pustym serwerze.
     daily = {
         groups = {

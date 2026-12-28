@@ -9,6 +9,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 3. Zdarzenia wbudowane (`playerDisconnect`, `playerDamage`) subskrybujemy **bez** `true`, żeby klient nie mógł ich udać.
 4. Klient nigdy nie wysyła kwot, XP, nagród ani liczby gwiazdek. Wysyła tylko zamiar i ID.
 5. SQL tylko z `?` i tylko w server/data.lua, a dla tabeli `daily` w server/progress.lua i `bans` w server/admin.lua i `place_fixes` w server/places.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
+5. SQL tylko z `?` i tylko w server/data.lua, a dla tabeli `daily` w server/progress.lua, `achievements` i `weekly` w server/achievements.lua i `bans` w server/admin.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
 6. Czas: `System.GetTime()` w ms. Każda pętla ma `Thread.Pause`.
 7. Kasa, XP, gwiazdki i stan rannego zmieniają się tylko przez funkcje z punktu 4.
 8. Liczby są tylko w shared/config.lua, teksty dla gracza tylko w shared/locale.lua i shared/text_*.lua (pl i en).
@@ -34,6 +35,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/medic.lua, client/medic.lua | śmierć, wezwania, podnoszenie, szpital | 3. Medyk |
 | server/work.lua, client/work.lua | auta, broń, zakupy, zadania, eksport, zdarzenia | 4. Auta i prace |
 | server/progress.lua, shared/text_progress.lua | wyzwania dnia, bonus dnia, mnożnik nagród, nagroda za awans | 5. Postęp |
+| server/achievements.lua, shared/text_achievements.lua | osiągnięcia i ranking tygodnia | 5. Postęp |
 | server/party.lua, client/party.lua, shared/text_party.lua | ekipy | 6. Ekipa |
 | server/admin.lua, client/admin.lua, shared/text_admin.lua | administracja: wyrzucenie, ban, wyciszenie, reset hasła; komenda zmiany hasła | 9. Administracja |
 | client/npc.lua | ludzie w miejscach i przy celach zadań, znaczniki miejsc, napad przez celowanie, podgląd auta w salonie | 7. Pedy |
@@ -101,6 +103,8 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.carsOf(player)` -> lista {car_key, colour}, `CnR.addCar(player, key, colour)` -> bool, `CnR.removeCar(player, key)` -> bool | data | auta w bazie |
 | `CnR.bonus(player, kind)` -> liczba | progress | mnożnik kasy i XP: bonus dnia razy bonus poziomu; kind jak w `CnR.did` |
 | `CnR.did(player, kind)` | progress | gracz zrobił rzecz, za którą serwer właśnie dał nagrodę; liczy wyzwania dnia. kind: courier, patrol, patient, export, rob, escape, arrest, revive, convoy |
+| `CnR.dayNumber(t)` | progress | numer dnia z lokalnej daty serwera |
+| `CnR.recordAction(player, kind)` | achievements | tylko z `CnR.did`, przed limitem dziennym. Nagroda raz za próg na konto. Areszty i podniesienia po limicie pary, napady jak w wyzwaniach (co najmniej połowa). Tydzień od poniedziałku, przy remisie niższe ID konta wyżej |
 | `CnR.levelUp(player, level)` | progress | woła data przy każdym nowym poziomie: nagroda, `cnr:levelup` |
 | `CnR.enterProgress(player)` | progress | woła data po zalogowaniu: wysyła wyzwania dnia |
 | `CnR.sameParty(a, b)` -> bool | party | dwaj różni gracze z jednej ekipy |
@@ -152,6 +156,7 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:lang` | "pl"/"en" | guest | - |
 | `cnr:hello` | - | guest | strona GUI jest gotowa: serwer odsyła `account` i, po zalogowaniu, cały stan |
 | `cnr:auth` | "login"/"register", hasło:string | guest | próby na IP, jedna sesja na konto |
+| `cnr:achievements` | "menu"/"achievements"/"top" | - | tylko odczyt dla zalogowanego. Zakładka Osiągnięcia w `main` albo czat (`/achievements`, `/top`) |
 | `cnr:password` | stare, nowe:string | - | długość, stare hasło, wspólny z logowaniem limit prób na IP |
 | `cnr:admin` | akcja, kto:string, liczba:int, powód:string (może być "") | - | nick zalogowanego jest w `admins.txt`; akcje: kick, mute (minuty, 0 zdejmuje), ban (dni, 0 na zawsze), unban, reset; "kto" z samych cyfr = ID gracza na serwerze, inaczej nick; innego administratora nie da się wyrzucić, wyciszyć ani zbanować |
 | `cnr:role:pick` | role | alive | baza, a dla cywila i policji też "police", brak pościgu i gwiazdek, brak zadania, limit policji |
@@ -236,6 +241,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `catalog` | {cars, weapons, goods: [{key, kind, price, level, bike?, places?: {typ: true}}], skins: {civ, cop, med: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, passwordMin, passwordMax, menuKey, useKey} | ui.lua |
 | `account` | {name, exists} | serwer data |
 | `state` | {role, money, cash, xp, level, stars, levelXp, nextXp}; pierwszy `state` = zalogowany; role "" = brak | ui.lua |
+| `achievements` | {tasks: [{key, tier, progress, goal, money, xp}], top: [{key, rows: [{name, score}]}]} najbliższy lub ostatni próg i pierwsza piątka tygodnia przy otwarciu zakładki | serwer achievements |
 | `cars` | {list: [{key, colour}], slots} | serwer data |
 | `skin` | {role, id} obecny strój | serwer data |
 | `look` | {price, parts: [{id, drawable, texture, options: [{id, count}]}]} tylko części z wyborem, count = liczba tekstur | klient data |
@@ -305,6 +311,14 @@ CREATE TABLE IF NOT EXISTS weapons (        -- kupiona broń
 CREATE TABLE IF NOT EXISTS skins (          -- ostatni strój dla każdej roli
   account_id INTEGER NOT NULL, role TEXT NOT NULL, skin INTEGER NOT NULL,
   PRIMARY KEY (account_id, role)
+);
+CREATE TABLE IF NOT EXISTS achievements (
+  account_id INTEGER NOT NULL, key TEXT NOT NULL, progress INTEGER NOT NULL,
+  PRIMARY KEY (account_id, key)
+);
+CREATE TABLE IF NOT EXISTS weekly (
+  week INTEGER NOT NULL, key TEXT NOT NULL, account_id INTEGER NOT NULL, score INTEGER NOT NULL,
+  PRIMARY KEY (week, key, account_id)
 );
 CREATE TABLE IF NOT EXISTS daily (          -- key = wyzwanie, a "all" = komplet
   account_id INTEGER NOT NULL, day INTEGER NOT NULL, key TEXT NOT NULL,

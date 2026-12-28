@@ -4,7 +4,7 @@
 
 const TABS = {
   login: [],
-  main: ["profile", "daily", "work", "mycars", "party", "wanted", "settings", "admin"],
+  main: ["profile", "daily", "achievements", "work", "mycars", "party", "wanted", "settings", "admin"],
   base: ["role", "cars", "mycars", "weapons", "outfits", "look", "bank"],
   dealer: ["cars", "mycars"], guns: ["weapons", "goods"], clothes: ["outfits", "look"], bank: ["bank"],
   food: ["goods"], shop: ["goods"], bar: ["goods"], club: ["goods"],
@@ -249,6 +249,26 @@ const VIEWS = {
         h("div.line", null, h("span", null, t("ui_set_bonus")), h("b", null, all.done ? t("ui_set_done") : `${money(all.money)} · ${num(all.xp)} XP`)),
         h("small", null, t("ui_streak", num(d.streak)))),
       note(t("ui_time_left", clock(S.dailyEnds - Date.now())), "left"),
+    ];
+  },
+
+  achievements() {
+    const d = S.achievements;
+    if (!d) return [note(t("ui_loading"))];
+    return [
+      head(t("ach_week")),
+      list(d.top).map(board => {
+        const rows = list(board.rows);
+        return h("div.task", { "data-k": board.key }, h("strong", null, t("ach_" + board.key)),
+          !rows.length && h("div", null, t("ach_empty")),
+          rows.map((r, i) => h("div.line", null, h("bdi", null, `${i + 1}. ${r.name}`), h("b", null, r.score))));
+      }),
+      head(t("ui_tab_achievements")),
+      h("ul.tasks", null, list(d.tasks).map(a =>
+        h("li.task", { "data-k": a.key, class: a.progress >= a.goal ? "done" : "" },
+          h("div.line", null, h("span", null, t("ach_title", t("ach_" + a.key), a.tier)),
+            h("b", null, t("ui_progress", a.progress, a.goal))),
+          bar(a.progress / a.goal), h("small", null, `${money(a.money)} · ${a.xp} XP`)))),
     ];
   },
 
@@ -647,6 +667,7 @@ function setTab(tab) {
   if (S.tab === "look" && tab !== S.tab) call("look", "cancel");
   S.outfit = null;
   S.tab = tab; S.confirm = null; S.error = "";
+  if (tab === "achievements") send("cnr:achievements", "menu");
   render();
   focusFirst();
 }
@@ -813,6 +834,7 @@ const RECEIVE = {
   skin: d => { S.skin = d; },
   look: d => { S.look = d; },
   daily: d => { S.daily = d.day ? d : null; S.dailyEnds = Date.now() + num(d.left) * 1000; },
+  achievements: d => { S.achievements = d; },
   party: d => { S.party = d; },
   invite: d => {
     S.invite = d; S.inviteEnds = Date.now() + num(d.ms);

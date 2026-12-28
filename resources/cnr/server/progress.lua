@@ -14,6 +14,8 @@ local function dayNumber(t)
   return 365 * y + y // 4 - y // 100 + y // 400 + (153 * ((t.month + 9) % 12) + 2) // 5 + t.day
 end
 
+CnR.dayNumber = dayNumber
+
 local function challenges(day)
   local list = {}
   for i, group in ipairs(Config.daily.groups) do list[i] = group[day % #group + 1] end
@@ -74,6 +76,7 @@ end
 
 function CnR.did(player, kind)
   if not player.account then return end
+  CnR.recordAction(player, kind)
   local day = dayNumber(os.date("*t"))
   for _, c in ipairs(challenges(day)) do
     if c.key == kind then

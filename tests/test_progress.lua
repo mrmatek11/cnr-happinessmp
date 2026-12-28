@@ -14,6 +14,7 @@ at(3, 1)
 Mock.load("shared/config", "shared/util", "shared/locale", "server/core", "shared/text_data",
   "shared/text_progress", "server/progress")
 
+function CnR.recordAction() end -- osobno w test_achievements
 local money, xp = {}, {}
 function CnR.addMoney(player, delta) assert(math.type(delta) == "integer"); money[#money + 1] = delta return true end
 function CnR.addXp(player, amount, own) assert(math.type(amount) == "integer" and own == true); xp[#xp + 1] = amount end

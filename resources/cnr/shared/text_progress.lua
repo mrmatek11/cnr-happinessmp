@@ -1,7 +1,7 @@
 CnR.addTexts({
   help_progress = {
-    pl = "{33CCFF}Wyzwania i bonus dnia: menu (klawisz M). Komplet daje premię, większą za każdy kolejny dzień.",
-    en = "{33CCFF}Daily challenges and bonus: the menu (M key). A full set pays extra, more for every day in a row.",
+    pl = "{33CCFF}Wyzwania i bonus dnia w menu (M). Premia za komplet rośnie z serią. Osiągnięcia /achievements, ranking /top.",
+    en = "{33CCFF}Daily challenges and bonus in the menu (M). A full set pays more with each streak day. /achievements, /top",
   },
 
   daily_courier = { pl = "Kursy kurierskie (cywil): %d", en = "Courier deliveries (civilian): %d" },

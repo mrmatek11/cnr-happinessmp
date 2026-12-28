@@ -8,6 +8,7 @@
     <script type="shared" src="shared/text_work.lua"/>
     <script type="shared" src="shared/text_party.lua"/>
     <script type="shared" src="shared/text_progress.lua"/>
+    <script type="shared" src="shared/text_achievements.lua"/>
     <script type="shared" src="shared/text_admin.lua"/>
     <script type="shared" src="shared/text_places.lua"/>
     <script type="shared" src="shared/text_ui.lua"/>
@@ -16,6 +17,7 @@
     <script type="server" src="server/sha256.lua"/>
     <script type="server" src="server/data.lua"/>
     <script type="server" src="server/progress.lua"/>
+    <script type="server" src="server/achievements.lua"/>
     <script type="server" src="server/party.lua"/>
     <script type="server" src="server/radio.lua"/>
     <script type="server" src="server/police.lua"/>

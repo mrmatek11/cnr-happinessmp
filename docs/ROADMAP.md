@@ -28,7 +28,7 @@ O więzieniu i o tym, co gracze chwalą lub krytykują na tym serwerze, nic nie 
 | Poziomy odblokowują prace, auta, broń | W/basics/levels.md | tak: auta, broń, stroje, miejsca na auta, premia |
 | Wypłaty, bank, długi | W/basics/money.md | gotówka i bank tak, reszta nie |
 | Telefon, nieruchomości (garaże, magazyny) | W/faq.md, W/index.md | nie |
-| Wyzwania dzienne, osiągnięcia | https://discord.do/cops-and-robbers-v/ (tylko streszczenie wyszukiwarki) | wyzwania tak, osiągnięcia nie |
+| Wyzwania dzienne, osiągnięcia | https://discord.do/cops-and-robbers-v/ (tylko streszczenie wyszukiwarki) | są oba, także ranking tygodnia |
 
 ## Co dodać dalej
 
@@ -60,8 +60,6 @@ To nasze pomysły, a wszystko, co dotyczy natyw GTA IV i HappinessMP, jest **do 
 | Co | Rozmiar | Jak | Ryzyko |
 |---|---|---|---|
 | Gorąca dzielnica | S | co pewien czas jedna okolica płaci więcej; nowy rodzaj w `cnr:event` | rysowanie obszaru na radarze |
-| Osiągnięcia | S | "100 napadów", "50 aresztów"; liczniki obok `CnR.did` | brak |
-| Rankingi tygodnia w menu | S | najwięcej zarobił, aresztował, uratował | kasa z farmienia psuje ranking |
 | Taksówka | S | nowy rodzaj w `Config.jobs`, pasażer przez `CnR.npcAt` | pasażer musi umieć wsiąść |
 | Wypłata co 15 minut dla policji i medyków | S | daje powód, by grać rolą służbową | nie płacić stojącym (jest już `police.afk`) |
 | **Gotowe** – radio policji | S | `/radio` i `/backup` ze znacznikiem | brak |
@@ -73,7 +71,7 @@ To nasze pomysły, a wszystko, co dotyczy natyw GTA IV i HappinessMP, jest **do 
 | Meta z garażem | L | kryjówka kupowana za kasę z gry, bezpieczny łup, więcej aut | wnętrza i ich synchronizacja |
 | Gangi | L | stała ekipa z nazwą, kasą i terenem | potrzebuje wielu graczy |
 
-Najlepsze trzy na mały serwer: **osiągnięcia, gorąca dzielnica, skok na bank w ekipie**.
+Gotowe do sprawdzenia w grze: 12 osiągnięć po trzy stopnie i tygodniowe pierwsze piątki za areszty, podniesienia i napady. Na mały serwer dalej warto dodać gorącą dzielnicę i skok na bank w ekipie.
 Okradanie graczy i płatny zabójca dopiero wtedy, gdy na serwerze są stali gracze.
 
 ### 4. Technika, gdy zrobi się tłoczno

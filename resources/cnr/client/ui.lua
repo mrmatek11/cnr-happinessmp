@@ -196,3 +196,5 @@ Events.Subscribe("scriptInit", function()
 end)
 
 CnR.command("/menu", function() CnR.openMenu("main") end)
+CnR.command("/achievements", function() Events.CallRemote("cnr:achievements", { "achievements" }) end)
+CnR.command("/top", function() Events.CallRemote("cnr:achievements", { "top" }) end)

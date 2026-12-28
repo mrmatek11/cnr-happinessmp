@@ -2,8 +2,10 @@
 if not Mock.real then
   Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "shared/text_police", "shared/text_medic",
     "shared/text_work", "shared/text_party", "shared/text_progress", "server/core", "server/sha256", "server/data", "server/progress", "server/party", "server/police", "server/medic", "server/work", "server/dev")
+  Mock.load("shared/text_achievements", "server/achievements")
 end
 -- premie dnia i awansu ma test_progress; tutaj kwoty mają nie zależeć od daty
+for _, tier in ipairs(Config.achievements.tiers) do tier.money, tier.xp = 0, 0 end
 Config.levelBonus, Config.levelReward = 0, 0
 for _, day in ipairs(Config.days) do day.bonus = 1 end
 for _, group in ipairs(Config.daily.groups) do
@@ -109,6 +111,14 @@ go(1, job)
 play(30000)
 act(1, "cnr:job:reach") act(1, "cnr:job:reach")
 assert(not thief.job and thief.money == cash + job.pay, "kurs")
+
+-- Tylko ukończone akcje, mimo prób z więzienia i powtórzonych zgłoszeń.
+act(1, "cnr:achievements", "menu")
+local stats = Mock.ui(1, "achievements")
+assert(stats.top[1].rows[1].score == 1 and stats.top[2].rows[1].score == 1 and stats.top[3].rows[1].score == 2)
+for _, task in ipairs(stats.tasks) do
+  if task.key == "courier" then assert(task.progress == 1) end
+end
 
 -- auto: kupno w bazie, zapis w koncie
 CnR.addMoney(thief, 1000)

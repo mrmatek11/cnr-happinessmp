@@ -112,6 +112,7 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 10g | Cywil w sklepie i bazie: zmień wariant i teksturę, wyjdź, spróbuj zapisu z gwiazdką, potem zapisz bez niej. Zmień strój i wróć, sprawdź szpital i ponowne logowanie. | Wyjście i odmowa cofają podgląd. Opłata raz, ubrania wracają tylko z właściwym strojem, broń zostaje. |
 | 10c | Dwóch graczy: menu, Ekipa, zaproś, `/accept`, potem strzel do kolegi | Widać go na mapie i liście. Strzał nie rani. |
 | 10d | Menu, Wyzwania; zrób kurs | Pasek postępu rośnie. Po awansie widać, co się odblokowało. |
+| 10d1 | Na nowym koncie ukończ trzy napady, otwórz Osiągnięcia i porównaj z `/achievements` i `/top`. Zaloguj się ponownie | Za trzeci napad komunikat, $300 i 40 XP za osiągnięcie tylko raz. Postęp zostaje, w poniedziałek zeruje się tylko ranking. |
 | 10e | Dopisz się do `admins.txt`, zakładka Admin: wycisz, wyrzuć i zbanuj drugiego klienta na 1 dzień, potem zdejmij bana | Wyciszony nie może pisać. Wyrzucony widzi powód, a zbanowany nie wejdzie ponownie. (Drugi klient ma Twoje Rockstar ID, więc ban obejmie tylko jego konto.) |
 | 10f | „New password” dla drugiego konta, zaloguj się nim, potem zmień je w Settings | Stare hasło nie działa, nowe działa. |
 | 11 | Poczekaj 10 minut | Zdarzenie: konwój z gotówką albo otwarty bank. |

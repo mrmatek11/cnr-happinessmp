@@ -134,7 +134,7 @@ send(2, "cnr:med:down")
 wait(6000); here(1, 0.0); here(2, 1.0)
 send(1, "cnr:med:revive", 2)
 send(2, "cnr:med:up")
-assert(not t.dead and m.money == 200, "limit na parę")
+assert(not t.dead and m.money == 200 and did["1revive"] == 1, "limit na parę")
 
 -- za szybko po śmierci: bez nagrody
 send(2, "cnr:med:down")
