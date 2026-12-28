@@ -35,6 +35,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/police.lua, client/police.lua | gwiazdki, napady, mandat, areszt, obrażenia, nagroda za głowę | 2. Policja |
 | server/medic.lua, client/medic.lua | śmierć, wezwania, podnoszenie, szpital | 3. Medyk |
 | server/work.lua, client/work.lua | auta, broń, zakupy, zadania, eksport, zdarzenia | 4. Auta i prace |
+| server/service.lua, shared/text_service.lua | zadania służb z etapami: transport krwi i poszukiwanie świadka | 4. Auta i prace |
 | server/progress.lua, shared/text_progress.lua | wyzwania dnia, bonus dnia, mnożnik nagród, nagroda za awans | 5. Postęp |
 | server/achievements.lua, shared/text_achievements.lua | osiągnięcia i ranking tygodnia | 5. Postęp |
 | server/party.lua, client/party.lua, shared/text_party.lua | ekipy | 6. Ekipa |
@@ -68,7 +69,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | rob | table/nil | trwający napad: placeId, kind, startedAt, paidAt, shownAt, total, cash, given, clerk (wspólna reakcja miejsca do odejścia ostatniego rabusia) |
 | job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp |
 | rob | table/nil | trwający napad: placeId, kind, startedAt, paidAt, shownAt, total, cash, given |
-| job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp. Skok (server/heist.lua): heist = true, kind = vault albo delivery, startedAt, share (łup przy dostawie) |
+| job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp. Skok (server/heist.lua): heist = true, kind = vault albo delivery, startedAt, share (łup przy dostawie). Zadanie z etapami (server/service.lua): service = true, task = blood albo witness, kind = blood, blooddrop albo witness, stop, km, legAt, minTime, deadline |
 | hot | bool/nil | miał co najmniej 2 gwiazdki od ostatniego wyczyszczenia; tylko police.lua |
 | leaving | bool/nil | właśnie wychodzi z serwera; ustawia core, czyta police |
 | skin | int | numer stroju z `Config.skins[role]` dla obecnej roli |
@@ -200,8 +201,8 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:weapon:buy` | weaponKey | alive | poziom i kasa; baza lub "guns" bez gwiazdek, albo dzisiejszy handlarz (tylko cywil do market.stars, zniżka) |
 | `cnr:hot` | - | - | /hot podaje czas i premię albo brak zdarzenia |
 | `cnr:blackmarket` | - | - | /blackmarket daje wskazówkę raz na konto i dzień |
-| `cnr:job:start` | kind | alive | rola, brak zadania, brak gwiazdek |
-| `cnr:job:reach` | - | alive | odległość do celu i minimalny czas |
+| `cnr:job:start` | kind z `Config.jobs` albo `Config.service` | alive | rola, brak zadania, brak gwiazdek. Czat: `/job`, `/blood`, `/witness` |
+| `cnr:job:reach` | - | alive | odległość do celu i minimalny czas; dla zadań z etapami ignorowane, bo serwer sam sprawdza w tick pozycję, minimalny czas etapu i termin |
 | `cnr:job:quit` | - | - | ma zadanie |
 | `cnr:export:start` | - | civ, alive | wolny, daleko od doków, przerwa po poprzedniej dostawie |
 | `cnr:party:invite` | target:int | - | zalogowany, wolne miejsce, cel bez ekipy; zapraszać może tylko lider; bez ekipy powstaje nowa |
@@ -245,7 +246,7 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:car:spawn` | model, colour | postaw auto przy graczu, poprzednie usuń; colour = -1: zostaw fabryczny |
 | `cnr:goods:give` | goodsKey | dodaj zdrowie, pancerz albo napraw auto |
 | `cnr:weapon:give` | weaponId, ammo | daj broń |
-| `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault i delivery także czas etapu, kind = "" usuwa |
+| `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery i blooddrop także czas etapu, kind = "" usuwa |
 | `cnr:export` | model | poszukiwane auto, tylko dla cywilów |
 | `cnr:event` | kind, x, y, z, msLeft | bank, convoy lub hot (środek koła o promieniu event.hotRadius); msLeft = 0 kończy |
 | `cnr:market` | placeId | tylko w pobliżu pokaż handlarza bez znacznika; 0 usuwa. /weapons pokazuje ceny, /weapon kupuje |
@@ -275,7 +276,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `export` | {model, reward} | work.lua |
 | `open` | {menu}; {} = zamknij | ui.lua |
 | `prompt` | {text, key}; bez text = schowaj | ui.lua |
-| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery | ui.lua |
+| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop | ui.lua |
 | `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
 | `dead` | {text, ms} = nakładka rannego z odliczaniem (ms może nie być); {} = koniec | medic.lua |
 | `toast` | {text} komunikat w menu, z kodami `{RRGGBB}` | main.lua |

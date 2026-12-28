@@ -131,6 +131,8 @@ local texts = {
   ui_job_courier = { pl = "Dowieź paczkę w wyznaczone miejsce.", en = "Deliver a parcel to the marked spot." },
   ui_job_patrol = { pl = "Pojedź na zgłoszenie na mieście.", en = "Answer a call in the city." },
   ui_job_patient = { pl = "Pojedź do pacjenta w terenie.", en = "Visit a patient in the field." },
+  ui_job_blood = { pl = "Transport krwi", en = "Blood run" },
+  ui_job_witness = { pl = "Poszukaj świadka", en = "Find a witness" },
   ui_job_start = { pl = "Rozpocznij zadanie", en = "Start job" },
   ui_job_quit = { pl = "Porzuć zadanie", en = "Quit job" },
   ui_gear = { pl = "Pobierz broń służbową", en = "Collect service weapons" },

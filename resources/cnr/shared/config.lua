@@ -274,6 +274,11 @@ Config = {
         patrol  = { role = "cop" }, -- zgłoszenie na mieście
         patient = { role = "med" }, -- pacjent w terenie
     },
+    -- zadania z etapami (server/service.lua), płatne jak job; counts = jako co liczą się w wyzwaniach i premiach
+    service = {
+        blood = { role = "med", counts = "patient", speed = 15, extra = 60000 }, -- czas dostawy = droga / speed + extra
+        witness = { role = "cop", counts = "patrol", stops = 3 },
+    },
     job = {
         minDistance = 250, maxDistance = 1500, -- odległość celu od gracza
         radius = 25,
@@ -377,7 +382,7 @@ Config = {
             garage = { "M_Y_MECHANIC_02" }, dealer = { "M_Y_BUSINESS_02", "M_M_BUSINESS_03" }, guns = { "M_M_GUNNUT_01" },
             bank = { "F_Y_BANK_01" }, hospital = { "F_Y_NURSE" }, police = { "M_M_FATCOP_01" }, base = { "M_M_LAWYER_01" },
             docks = { "M_Y_DODGY_01" }, courier = { "M_M_SELLER_01", "F_M_BUSINESS_01" }, patient = { "M_M_GENBUM_01", "F_O_MAID_01" },
-            patrol = { "M_Y_STREETPUNK_04" },
+            patrol = { "M_Y_STREETPUNK_04" }, witness = { "M_M_GENBUM_01", "F_O_MAID_01" },
         },
     },
 }

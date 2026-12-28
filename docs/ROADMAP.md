@@ -63,6 +63,7 @@ To nasze pomysły, a wszystko, co dotyczy natyw GTA IV i HappinessMP, jest **do 
 | **Gotowe** – gorąca dzielnica | S | `/hot`, premia przy rozliczeniu napadu | sprawdzić koło na radarze |
 | Osiągnięcia | S | "100 napadów", "50 aresztów"; liczniki obok `CnR.did` | brak |
 | Rankingi tygodnia w menu | S | najwięcej zarobił, aresztował, uratował | kasa z farmienia psuje ranking |
+| **Gotowe** – transport krwi i poszukiwanie świadka | S | `/blood` (medyk) i `/witness` (policja), etapy pilnuje serwer | sprawdzić czas dostawy i miejsca w grze |
 | Taksówka | S | nowy rodzaj w `Config.jobs`, pasażer przez `CnR.npcAt` | pasażer musi umieć wsiąść |
 | Wypłata co 15 minut dla policji i medyków | S | daje powód, by grać rolą służbową | nie płacić stojącym (jest już `police.afk`) |
 | **Gotowe** – radio policji | S | `/radio` i `/backup` ze znacznikiem | brak |

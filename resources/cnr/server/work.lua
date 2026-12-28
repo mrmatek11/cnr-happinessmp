@@ -116,6 +116,7 @@ local function pickTarget(from)
   if #fitting > 0 then return fitting[math.random(#fitting)] end
   return nearest
 end
+CnR.pickTarget = pickTarget
 
 local function endJob(player)
   if not player.job then return end
@@ -125,6 +126,7 @@ local function endJob(player)
 end
 
 CnR.onReset(endJob)
+CnR.endJob = endJob
 
 -- czego nie wolno zaczynać w trakcie innych rzeczy; true = powiedziano graczowi, czemu nie
 local function occupied(player)
@@ -145,11 +147,12 @@ local function startJob(player, kind, target, pay, xp)
 end
 
 CnR.on("cnr:job:start", { CnR.str(16) }, { alive = true }, function(player, kind)
-  local job = Config.jobs[kind]
+  local job = Config.jobs[kind] or Config.service[kind]
   if not job then return end
   if player.role ~= job.role then return CnR.say(player, "job_wrong_role") end
   if player.stars > 0 then return CnR.say(player, "job_wanted") end
   if occupied(player) then return end
+  if Config.service[kind] then return CnR.startService(player, kind) end
   local target = pickTarget(player.pos)
   if not target then return end
   if not CnR.ready(player, "job", Config.job.cooldown) then return CnR.say(player, "wait") end
@@ -193,7 +196,7 @@ end)
 CnR.on("cnr:job:reach", {}, { alive = true }, function(player)
   local job = player.job
   -- bez komunikatu: klient zgłasza sam, a pozycja na serwerze bywa o sekundę w tyle
-  if not job or job.heist or not CnR.near(player, job, Config.job.radius) then return end
+  if not job or job.heist or job.service or not CnR.near(player, job, Config.job.radius) then return end
   local left = job.startedAt + job.minTime - System.GetTime()
   if left > 0 then return CnR.say(player, "job_too_fast", math.ceil(left / 1000)) end
   endJob(player) -- najpierw kasujemy, potem płacimy: wypłata tylko raz

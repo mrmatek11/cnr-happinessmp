@@ -6,6 +6,7 @@
     <script type="shared" src="shared/text_police.lua"/>
     <script type="shared" src="shared/text_medic.lua"/>
     <script type="shared" src="shared/text_work.lua"/>
+    <script type="shared" src="shared/text_service.lua"/>
     <script type="shared" src="shared/text_party.lua"/>
     <script type="shared" src="shared/text_progress.lua"/>
     <script type="shared" src="shared/text_achievements.lua"/>
@@ -25,6 +26,7 @@
     <script type="server" src="server/medic.lua"/>
     <script type="server" src="server/market.lua"/>
     <script type="server" src="server/work.lua"/>
+    <script type="server" src="server/service.lua"/>
     <script type="server" src="server/heist.lua"/>
     <script type="server" src="server/admin.lua"/>
     <script type="server" src="server/places.lua"/>

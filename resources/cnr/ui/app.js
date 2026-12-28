@@ -14,6 +14,7 @@ const TABS = {
 const tabsOf = menu => TABS[menu].filter(tab => tab !== "admin" || S.admin);
 const HELP = ["help", "help_data", "help_police", "help_medic", "help_work", "help_party", "help_progress"];
 const JOBS = { civ: "courier", cop: "patrol", med: "patient" };
+const SERVICE_JOBS = { cop: "witness", med: "blood" };
 const EMPTY_CATALOG = { cars: [], weapons: [], goods: [], skins: {}, colours: [] };
 const INFO_MS = 6000; // tyle widać poziom i XP po zmianie
 
@@ -286,7 +287,8 @@ const VIEWS = {
       head(t("ui_job_now")),
       h("p.lead", null, job ? rich(job.text) : t("ui_job_" + kind)),
       h("ul.items", { "data-k": "job" }, job ? item("job", "quit", "", t("ui_job_quit"), null)
-        : item("job", "job", kind, t("ui_job_start"), null, { reason: s.stars > 0 ? t("ui_need_clean") : null })),
+        : [kind, SERVICE_JOBS[s.role]].filter(Boolean).map(k => item(k === kind ? "job" : k, "job", k,
+          t(k === kind ? "ui_job_start" : "ui_job_" + k), null, { reason: s.stars > 0 ? t("ui_need_clean") : null }))),
       head(t("ui_tab_service")),
       serviceBlock(),
       s.role === "civ" && [
