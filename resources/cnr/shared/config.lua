@@ -501,6 +501,10 @@ Config = {
             { { key = "patrol", goal = 3, money = 600, xp = 80 }, { key = "patient", goal = 3, money = 600, xp = 80 } },
         },
         allMoney = 1500, allXp = 150, -- za komplet
+        -- pierwsze kroki: raz na konto, w kolejności pokazywanej w menu
+        first = { { key = "car", goal = 1, money = 300, xp = 30 }, { key = "courier", goal = 1, money = 300, xp = 30 },
+          { key = "rob", goal = 1, money = 400, xp = 40 } },
+        firstMoney = 1000, firstXp = 100,
         streakBonus = 0.1, maxStreak = 7, -- każdy kolejny dzień z kompletem podnosi nagrodę za komplet
     },
     -- Bonus dnia tygodnia (1 = niedziela): mnoży kasę i XP za podane rzeczy.

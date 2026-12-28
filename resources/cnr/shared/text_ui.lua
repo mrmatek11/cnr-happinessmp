@@ -28,6 +28,10 @@ local texts = {
   ui_hint_keys = { pl = "Strzałki: wybór · Enter: zatwierdź · Esc: zamknij", en = "Arrows: select · Enter: confirm · Esc: close" },
 
   ui_tab_profile = { pl = "Profil", en = "Profile" },
+  ui_first = { pl = "Pierwsze kroki", en = "First steps" },
+  ui_first_note = { pl = "Jako cywil weź kurs w zakładce Praca i przywołaj auto. Potem okradnij sklep.", en = "As a civilian, start a delivery in the Work tab and call a car. Then rob a store." },
+  ui_first_all = { pl = "Za wszystkie trzy", en = "For all three" },
+  ui_today = { pl = "Na dziś", en = "Today" },
   ui_tab_daily = { pl = "Wyzwania", en = "Daily" },
   ui_tab_work = { pl = "Praca", en = "Work" },
   place_market = { pl = "Czarny rynek", en = "Black market" },

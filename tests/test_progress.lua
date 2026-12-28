@@ -15,6 +15,8 @@ Mock.load("shared/config", "shared/util", "shared/locale", "server/core", "share
   "shared/text_progress", "server/progress")
 
 function CnR.recordAction() end -- osobno w test_achievements
+local first = Config.daily.first
+Config.daily.first = {} -- pierwsze kroki osobno na końcu
 local money, xp = {}, {}
 function CnR.addMoney(player, delta) assert(math.type(delta) == "integer"); money[#money + 1] = delta return true end
 function CnR.addXp(player, amount, own) assert(math.type(amount) == "integer" and own == true); xp[#xp + 1] = amount end
@@ -156,4 +158,25 @@ local args = Mock.last(1, "cnr:levelup")
 assert(args[1] == 4 and args[2] == 400)
 CnR.levelUp({ id = 2, cooldowns = {} }, 4)
 assert(#money == 1)
+
+-- pierwsze kroki: raz na konto, niezależnie od dnia, z premią za wszystkie
+Config.daily.first = first
+at(3, 3)
+Mock.builtin("playerDisconnect", 1)
+p = Mock.join(1, "civ")
+money, xp = {}, {}
+CnR.enterProgress(p)
+assert(said("trzy łatwe zadania") == 1 and #daily().first.tasks == #first)
+local want = Config.daily.firstMoney
+for i, c in ipairs(first) do
+  assert(CnR.t("pl", "daily_" .. c.key, 1) ~= "daily_" .. c.key)
+  want = want + c.money
+  local before = total(money)
+  CnR.did(p, c.key)
+  assert(total(money) - before == c.money + (i == #first and Config.daily.firstMoney or 0), c.key)
+end
+assert(total(money) == want and daily().first == nil and said("Pierwsze kroki za Tobą") == 1)
+at(3, 6)
+CnR.did(p, "car")
+assert(total(money) == want, "następnego dnia już nie")
 os.date = realDate

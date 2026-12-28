@@ -1,4 +1,4 @@
--- Wyzwania dnia, bonus dnia, mnożnik nagród i nagroda za awans.
+-- Pierwsze kroki, wyzwania dnia, bonus dnia, mnożnik nagród i nagroda za awans.
 -- ponytail: stare wiersze daily zostają (najwyżej 5 na gracza dziennie); czyścić, gdyby baza urosła
 Database.Execute([[CREATE TABLE IF NOT EXISTS daily (
   account_id INTEGER NOT NULL, day INTEGER NOT NULL, key TEXT NOT NULL,
@@ -47,14 +47,23 @@ local function setReward(before)
   return math.floor(Config.daily.allMoney * factor + 0.5), math.floor(Config.daily.allXp * factor + 0.5)
 end
 
-local function sendDaily(player)
-  local now = os.date("*t")
-  local day = dayNumber(now)
+-- pierwsze kroki leżą w tej samej tabeli pod dniem 0
+local function firstLeft(player)
+  return #Config.daily.first > 0 and progressOf(player, 0, "all") == 0
+end
+
+local function tasksOf(player, day, list)
   local tasks = {}
-  for i, c in ipairs(challenges(day)) do
+  for i, c in ipairs(list) do
     tasks[i] = { key = c.key, goal = c.goal, money = c.money, xp = c.xp,
       progress = math.min(progressOf(player, day, c.key), c.goal) }
   end
+  return tasks
+end
+
+local function sendDaily(player)
+  local now = os.date("*t")
+  local day = dayNumber(now)
   local before, done = streakBefore(player, day), progressOf(player, day, "all") > 0
   local money, xp = setReward(before)
   local bonus = Config.days[now.wday]
@@ -62,45 +71,63 @@ local function sendDaily(player)
   CnR.sendUi(player, "daily", {
     day = { key = bonus.key, bonus = bonus.bonus }, left = midnight - os.time(now),
     streak = done and math.min(before + 1, Config.daily.maxStreak) or before,
-    tasks = tasks, all = { money = money, xp = xp, done = done },
+    tasks = tasksOf(player, day, challenges(day)), all = { money = money, xp = xp, done = done },
+    first = firstLeft(player) and { tasks = tasksOf(player, 0, Config.daily.first),
+      money = Config.daily.firstMoney, xp = Config.daily.firstXp } or nil,
   })
 end
 
-local function finishSet(player, day)
-  for _, c in ipairs(challenges(day)) do
-    if progressOf(player, day, c.key) < c.goal then return end
+-- czy właśnie domknięty: wiersz "all" powstaje raz, więc i premia jest raz
+local function setDone(player, day, list)
+  for _, c in ipairs(list) do
+    if progressOf(player, day, c.key) < c.goal then return false end
   end
-  -- wiersz "all" powstaje raz, więc i premia jest raz
-  if Database.Execute("INSERT OR IGNORE INTO daily (account_id, day, key, progress) VALUES (?, ?, ?, ?)",
-    { player.account, day, "all", 1 }) ~= 1 then return end
-  local before = streakBefore(player, day)
-  local money, xp = setReward(before)
-  CnR.addMoney(player, money)
-  CnR.addXp(player, xp, true)
-  CnR.say(player, "daily_all", money, xp, math.min(before + 1, Config.daily.maxStreak))
+  return Database.Execute("INSERT OR IGNORE INTO daily (account_id, day, key, progress) VALUES (?, ?, ?, ?)",
+    { player.account, day, "all", 1 }) == 1
 end
 
-function CnR.did(player, kind)
-  if not player.account then return end
-  CnR.recordAction(player, kind)
-  local day = dayNumber(os.date("*t"))
-  for _, c in ipairs(challenges(day)) do
+local function reward(player, money, xp)
+  CnR.addMoney(player, money)
+  CnR.addXp(player, xp, true)
+end
+
+-- postęp w zadaniu z listy; false, gdy go tam nie ma albo jest już skończone
+local function advance(player, day, list, kind)
+  for _, c in ipairs(list) do
     if c.key == kind then
       Database.Execute("INSERT OR IGNORE INTO daily (account_id, day, key) VALUES (?, ?, ?)",
         { player.account, day, kind })
       -- warunek w UPDATE: po osiągnięciu celu nic się nie zmienia, więc nagroda jest raz
       if Database.Execute("UPDATE daily SET progress = progress + 1 "
         .. "WHERE account_id = ? AND day = ? AND key = ? AND progress < ?",
-        { player.account, day, kind, c.goal }) ~= 1 then return end
+        { player.account, day, kind, c.goal }) ~= 1 then return false end
       if progressOf(player, day, kind) >= c.goal then
-        CnR.addMoney(player, c.money)
-        CnR.addXp(player, c.xp, true)
+        reward(player, c.money, c.xp)
         CnR.say(player, "daily_done", CnR.t(player.lang, "daily_" .. kind, c.goal), c.money, c.xp)
-        finishSet(player, day)
       end
-      return sendDaily(player)
+      return true
     end
   end
+  return false
+end
+
+function CnR.did(player, kind)
+  if not player.account then return end
+  CnR.recordAction(player, kind)
+  local cfg, day = Config.daily, CnR.today()
+  local first = advance(player, 0, cfg.first, kind)
+  if first and setDone(player, 0, cfg.first) then
+    reward(player, cfg.firstMoney, cfg.firstXp)
+    CnR.say(player, "first_all", cfg.firstMoney, cfg.firstXp)
+  end
+  local today = advance(player, day, challenges(day), kind)
+  if today and setDone(player, day, challenges(day)) then
+    local before = streakBefore(player, day)
+    local money, xp = setReward(before)
+    reward(player, money, xp)
+    CnR.say(player, "daily_all", money, xp, math.min(before + 1, cfg.maxStreak))
+  end
+  if first or today then sendDaily(player) end
 end
 
 function CnR.bonus(player, kind)
@@ -121,6 +148,7 @@ function CnR.enterProgress(player)
   sendDaily(player)
   if greeted[player] then return end
   greeted[player] = true
+  if firstLeft(player) then return CnR.say(player, "first_hello") end
   local day = Config.days[os.date("*t").wday]
   CnR.say(player, "daily_hello", CnR.t(player.lang, "day_" .. day.key), math.floor((day.bonus - 1) * 100 + 0.5))
 end

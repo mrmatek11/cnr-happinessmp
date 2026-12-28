@@ -4,6 +4,12 @@ CnR.addTexts({
     en = "{33CCFF}Daily challenges and bonus in the menu (M). A full set pays more with each streak day. /achievements, /top",
   },
 
+  first_hello = {
+    pl = "{FFCC00}Na start masz trzy łatwe zadania z nagrodami. Są w M > Wyzwania.",
+    en = "{FFCC00}You have three easy starter tasks with rewards. See M > Daily.",
+  },
+  first_all = { pl = "{55FF55}Pierwsze kroki za Tobą! Premia: $%d, %d XP.", en = "{55FF55}Starter tasks complete! Bonus: $%d, %d XP." },
+  daily_car = { pl = "Przywołane auta (w pracy kuriera masz służbowe): %d", en = "Cars called (couriers get a company car): %d" },
   daily_courier = { pl = "Kursy kurierskie (cywil): %d", en = "Courier deliveries (civilian): %d" },
   daily_rob = { pl = "Napady (cywil): %d", en = "Robberies (civilian): %d" },
   daily_escape = { pl = "Ucieczki przed policją (cywil): %d", en = "Escapes from the police (civilian): %d" },

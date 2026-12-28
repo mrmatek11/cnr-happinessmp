@@ -9,6 +9,7 @@ end
 for _, tier in ipairs(Config.achievements.tiers) do tier.money, tier.xp = 0, 0 end
 Config.levelBonus, Config.levelReward = 0, 0
 for _, day in ipairs(Config.days) do day.bonus = 1 end
+Config.daily.first = {}
 for _, group in ipairs(Config.daily.groups) do
   for _, c in ipairs(group) do c.money, c.xp = 0, 0 end
 end

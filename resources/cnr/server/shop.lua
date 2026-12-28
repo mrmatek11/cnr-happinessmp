@@ -59,6 +59,7 @@ CnR.on("cnr:car:call", { CnR.str(16) }, { role = "civ", alive = true }, function
   if CnR.inChase(player) then return CnR.say(player, "car_chase") end
   if not CnR.ready(player, "car", Config.carCooldown) then return CnR.say(player, "wait") end
   CnR.send(player, "cnr:car:spawn", car.model, owned.colour)
+  CnR.did(player, "car")
 end)
 
 local garages = { cop = "police", med = "hospital" }
@@ -78,6 +79,7 @@ CnR.on("cnr:car:service", {}, { alive = true }, function(player)
   if not best then return CnR.say(player, "low_level", list[1].level) end
   if not CnR.ready(player, "car", Config.carCooldown) then return CnR.say(player, "wait") end
   CnR.send(player, "cnr:car:spawn", best.model, -1)
+  CnR.did(player, "car")
 end)
 
 CnR.on("cnr:weapon:buy", { CnR.str(16) }, { alive = true }, function(player, key)

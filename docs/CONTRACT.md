@@ -348,7 +348,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `cars` | {list: [{key, colour}], slots} | serwer data |
 | `skin` | {role, id} obecny strój | serwer data |
 | `look` | {price, parts: [{id, drawable, texture, options: [{id, count}]}]} tylko części z wyborem, count = liczba tekstur | klient data |
-| `daily` | {day: {key, bonus}, left: sekundy do północy, streak, tasks: [{key, progress, goal, money, xp}], all: {money, xp, done}} | serwer progress |
+| `daily` | {day: {key, bonus}, left: sekundy do północy, streak, tasks: [{key, progress, goal, money, xp}], all: {money, xp, done}, first?: {tasks, money, xp}} (first = pierwsze kroki, dopóki nieskończone) | serwer progress |
 | `party` | {me: id, leader: id, members: [{id, name, role, level, stars, dead, distance}]}; bez ekipy {} | serwer party |
 | `invite` | {id, name, ms}; {} = koniec | serwer party |
 | `players` | [{id, name, role, level, party: bool}] wszyscy zalogowani, co 5 s | serwer party |
@@ -426,7 +426,7 @@ CREATE TABLE IF NOT EXISTS weekly (
   week INTEGER NOT NULL, key TEXT NOT NULL, account_id INTEGER NOT NULL, score INTEGER NOT NULL,
   PRIMARY KEY (week, key, account_id)
 );
-CREATE TABLE IF NOT EXISTS daily (          -- key = wyzwanie, a "all" = komplet
+CREATE TABLE IF NOT EXISTS daily (          -- key = wyzwanie, a "all" = komplet; day 0 = pierwsze kroki
   account_id INTEGER NOT NULL, day INTEGER NOT NULL, key TEXT NOT NULL,
   progress INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (account_id, day, key)

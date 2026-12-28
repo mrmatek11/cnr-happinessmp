@@ -61,6 +61,7 @@ const sample = {
     tasks: [{ key: "courier", progress: 3, goal: 3, money: 600, xp: 80 }, { key: "rob", progress: 1, goal: 2, money: 700, xp: 100 },
       { key: "patient", progress: 0, goal: 3, money: 600, xp: 80 }],
     all: { money: 1800, xp: 180, done: false },
+    first: { tasks: { 1: { key: "car", progress: 1, goal: 1, money: 300, xp: 30 }, 2: { key: "rob", progress: 0, goal: 1, money: 400, xp: 40 } }, money: 1000, xp: 100 },
   },
   party: { me: 1, leader: 1, members: [
     { id: 1, name: "Niko", role: "civ", level: 8, stars: 0, dead: false, distance: 0 },

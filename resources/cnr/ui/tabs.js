@@ -85,8 +85,14 @@ const VIEWS = {
   daily() {
     const d = S.daily;
     if (!d) return [note(t("ui_loading"))];
-    const day = obj(d.day), all = obj(d.all);
+    const day = obj(d.day), all = obj(d.all), first = filled(d.first);
     return [
+      first && [
+        head(t("ui_first")), note(t("ui_first_note"), "first"),
+        h("ul.tasks", { "data-k": "firsttasks" }, list(first.tasks).map(task => taskRow(task, t("daily_" + task.key, task.goal)))),
+        h("div.line", { "data-k": "firstall" }, h("span", null, t("ui_first_all")), h("b", null, `${money(first.money)} · ${num(first.xp)} XP`)),
+        head(t("ui_today")),
+      ],
       h("div.hero", null,
         h("strong.big", null, `x${dec(num(day.bonus))}`),
         h("span", null, h("small", null, t("ui_bonus_today")), t("day_" + day.key))),
