@@ -148,7 +148,8 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:auth` | "login"/"register", hasło:string | guest | próby na IP, jedna sesja na konto |
 | `cnr:password` | stare, nowe:string | - | długość, stare hasło, wspólny z logowaniem limit prób na IP |
 | `cnr:admin` | akcja, kto:string, liczba:int, powód:string (może być "") | - | nick zalogowanego jest w `admins.txt`; akcje: kick, mute (minuty, 0 zdejmuje), ban (dni, 0 na zawsze), unban, reset; "kto" z samych cyfr = ID gracza na serwerze, inaczej nick; innego administratora nie da się wyrzucić, wyciszyć ani zbanować |
-| `cnr:role:pick` | role | alive | baza, brak pościgu i gwiazdek, brak zadania, limit policji |
+| `cnr:role:pick` | role | alive | baza, a dla cywila i policji też "police", brak pościgu i gwiazdek, brak zadania, limit policji |
+| `cnr:gear` | - | cop, alive | baza albo "police", cooldown; oddaje broń służbową z amunicją |
 | `cnr:bank` | - | alive | bank albo baza, brak gwiazdek, ma gotówkę |
 | `cnr:rob:start` | placeId:int | civ, alive | typ do obrabowania, odległość, cooldown miejsca i gracza, najwyżej `robbers` naraz; łup liczy serwer |
 | `cnr:crime:report` | rodzaj z `Config.crimes` z `report = true` | civ, alive | cooldown rodzaju; bez nagrody |
@@ -159,7 +160,7 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:med:up` | - | - | tylko po rozkazie serwera (revived albo hospital) |
 | `cnr:med:revive` | target:int | med, alive | cel ranny, blisko, nie on sam |
 | `cnr:med:respawn` | - | - | ranny od `respawnAfter` |
-| `cnr:skin` | numer:int | alive | rola; cywil w sklepie z ubraniami lub bazie, służby w bazie; poziom, kasa |
+| `cnr:skin` | numer:int | alive | rola; cywil w sklepie z ubraniami lub bazie, służby w bazie, policja też w "police"; poziom, kasa |
 | `cnr:car:buy` | carKey, colour:int | civ, alive | salon albo baza, poziom, wolne miejsce, kasa, jeszcze nie ma |
 | `cnr:car:sell` | carKey | civ, alive | salon albo baza, właściciel |
 | `cnr:goods:buy` | goodsKey | alive | typ miejsca z `places` albo baza, poziom, kasa |
@@ -236,7 +237,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 
 Ze strony: `["send", zdarzenie, argumenty...]` = zdarzenie do serwera z punktu 5, `["close"]`, `["lang", "pl"|"en"]`, `["preview", carKey, colour]` i `["preview"]` = pokaż lub schowaj auto w salonie.
 
-Menu (`open.menu`) i zakładki: `login`; `main` (profil z poziomem i odblokowaniami, wyzwania dnia, praca, auta, ekipa, poszukiwani, ustawienia ze zmianą hasła i pomoc, dla administratora także Admin); `base` (rola, auta, moje auta, broń, stroje, bank); `dealer` (auta, moje auta); `guns` (broń, zakupy); `clothes` (stroje); `bank`; `food`, `shop`, `bar`, `club`, `hospital`, `police`, `garage` (zakupy; `garage` także moje auta; `police` i `hospital` także auto służbowe).
+Menu (`open.menu`) i zakładki: `login`; `main` (profil z poziomem i odblokowaniami, wyzwania dnia, praca, auta, ekipa, poszukiwani, ustawienia ze zmianą hasła i pomoc, dla administratora także Admin); `base` (rola, auta, moje auta, broń, stroje, bank); `dealer` (auta, moje auta); `guns` (broń, zakupy); `clothes` (stroje); `bank`; `food`, `shop`, `bar`, `club`, `hospital`, `police`, `garage` (zakupy; `garage` także moje auta; `police` i `hospital` także auto służbowe, a `police` też rola, stroje i broń służbowa).
 Nazwy: auto = `item_<key>`, broń i zakupy = `item_<key>`, strój = `skin_<MODEL>`, rola = `role_<rola>`, wyzwanie = `daily_<key>`, bonus dnia = `day_<key>`, miejsce = `place_<typ>`.
 
 ## 8. Baza (SQLite, `cnr.db`)

@@ -8,7 +8,7 @@ const TABS = {
   base: ["role", "cars", "mycars", "weapons", "outfits", "bank"],
   dealer: ["cars", "mycars"], guns: ["weapons", "goods"], clothes: ["outfits"], bank: ["bank"],
   food: ["goods"], shop: ["goods"], bar: ["goods"], club: ["goods"],
-  hospital: ["goods", "service"], police: ["goods", "service"], garage: ["goods", "mycars"],
+  hospital: ["goods", "service"], police: ["role", "outfits", "goods", "service"], garage: ["goods", "mycars"],
 };
 // zakładkę admina widzi tylko ktoś, komu serwer przysłał jej dane
 const tabsOf = menu => TABS[menu].filter(tab => tab !== "admin" || S.admin);
@@ -210,6 +210,7 @@ function serviceBlock() {
   const role = st().role;
   const reason = !role ? t("ui_need_role") : role === "civ" && obj(S.job).kind !== "courier" ? t("ui_service_note") : null;
   return h("ul.items", { "data-k": "service" },
+    role === "cop" && (S.menu === "police" || S.menu === "base") && item("gear", "gear", "", t("ui_gear"), null, { desc: t("ui_gear_note") }),
     item("service", "service", "", t("ui_service"), null, { reason, desc: t("ui_service_note") }));
 }
 
@@ -333,7 +334,8 @@ const VIEWS = {
     const role = st().role;
     if (!role) return [note(t("ui_need_role"))];
     const current = obj(S.skin).role === role ? S.skin.id : null;
-    const onlyBase = role !== "civ" && S.menu !== "base" ? t("ui_need_base") : null;
+    if (S.menu === "police" && role !== "cop") return [note(t("ui_need_cop"))];
+    const onlyBase = role !== "civ" && S.menu !== "base" && S.menu !== "police" ? t("ui_need_base") : null;
     const hint = t(role === "civ" ? "ui_hint_outfit" : "ui_hint_uniform");
     return [
       head(t("ui_tab_outfits"), money(st().money)),
@@ -363,7 +365,7 @@ const VIEWS = {
     const s = st();
     const blocked = s.stars > 0 ? t("ui_need_clean") : filled(S.job) ? t("ui_need_job") : null;
     return [
-      h("ul.items.roles", null, ["civ", "cop", "med"].map(role => item(role, "role", role,
+      h("ul.items.roles", null, (S.menu === "police" ? ["civ", "cop"] : ["civ", "cop", "med"]).map(role => item(role, "role", role,
         [t("role_" + role), h("small", null, t(`ui_role_${role}_desc`))],
         s.role === role ? h("em.own", null, t("ui_current_role")) : null,
         { off: s.role === role, reason: s.role === role ? null : blocked }))),
@@ -642,6 +644,7 @@ const ACTIONS = {
   job: arg => send("cnr:job:start", arg),
   quit: () => send("cnr:job:quit"),
   service: () => send("cnr:car:service"),
+  gear: () => send("cnr:gear"),
   invite: arg => send("cnr:party:invite", Number(arg)),
   accept: () => send("cnr:party:accept"),
   kick: arg => send("cnr:party:kick", Number(arg)),

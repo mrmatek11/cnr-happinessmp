@@ -140,6 +140,7 @@ Config = {
         -- dozwolona reakcja: poniżej arrestStars tylko mandat, od lethalStars także broń
         arrestStars = 2, lethalStars = 3,
         ticketTime = 15000, fine = 150, ticketXp = 20,
+        gearCooldown = 60000,       -- co tyle wolno dobrać broń służbową
         arrestTime = 3000,
         arrestDistance = 3,
         footSpeed = 8,              -- m/s; szybszy cel w aucie nie daje się aresztować

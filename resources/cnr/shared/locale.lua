@@ -37,7 +37,7 @@ CnR.addTexts({
   not_now = { pl = "{FF5555}Nie teraz: jesteś ranny albo w więzieniu.", en = "{FF5555}Not now: you are injured or in jail." },
   no_target = { pl = "{FF5555}Nie ma takiego gracza.", en = "{FF5555}No such player." },
   too_far = { pl = "{FF5555}Jesteś za daleko.", en = "{FF5555}You are too far away." },
-  not_in_base = { pl = "{FF5555}Musisz być w bazie.", en = "{FF5555}You have to be in the base." },
+  not_in_base = { pl = "{FF5555}Musisz być w bazie (policja: także na komisariacie).", en = "{FF5555}You have to be in the base (police: or at the station)." },
   wait = { pl = "{FF5555}Za wcześnie. Spróbuj za chwilę.", en = "{FF5555}Too soon. Try again in a moment." },
   no_money = { pl = "{FF5555}Za mało pieniędzy.", en = "{FF5555}Not enough money." },
   low_level = { pl = "{FF5555}Potrzebny poziom %d.", en = "{FF5555}Level %d required." },

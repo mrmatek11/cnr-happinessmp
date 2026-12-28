@@ -17,6 +17,7 @@ CnR.addTexts({
     pl = "{33CCFF}Role (w bazie): /role civ (cywil), /role cop (policjant), /role med (medyk)",
     en = "{33CCFF}Roles (in the base): /role civ (civilian), /role cop (police), /role med (medic)",
   },
+  gear_done = { pl = "{55FF55}Pobrano broń służbową.", en = "{55FF55}Service weapons collected." },
   role_usage = { pl = "Użycie: /role civ|cop|med", en = "Usage: /role civ|cop|med" },
   role_civ = { pl = "Cywil", en = "Civilian" },
   role_cop = { pl = "Policjant", en = "Police" },

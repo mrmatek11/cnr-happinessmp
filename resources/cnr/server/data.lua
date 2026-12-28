@@ -70,6 +70,12 @@ function CnR.atPlace(player, kind)
   return false
 end
 
+-- służba zaczyna się i przebiera w bazie, a policja także na komisariacie
+local function atStation(player, role)
+  if role == "med" then return CnR.inBase(player) end
+  return CnR.atPlace(player, "police")
+end
+
 function CnR.addMoney(player, delta)
   delta = math.tointeger(delta)
   if not delta or not player.account then return false end
@@ -145,7 +151,7 @@ CnR.on("cnr:skin", { CnR.int(1) }, { alive = true }, function(player, id)
   local skin = player.role and Config.skins[player.role][id]
   if not skin or id == player.skin then return end
   if player.role == "civ" and not CnR.atPlace(player, "clothes") then return CnR.say(player, "skin_where") end
-  if player.role ~= "civ" and not CnR.inBase(player) then return CnR.say(player, "not_in_base") end
+  if player.role ~= "civ" and not atStation(player, player.role) then return CnR.say(player, "not_in_base") end
   if player.stars > 0 then return CnR.say(player, "skin_wanted") end
   if player.level < skin.level then return CnR.say(player, "low_level", skin.level) end
   if skin.price > 0 and not CnR.addMoney(player, -skin.price) then return CnR.say(player, "no_money") end
@@ -277,7 +283,7 @@ end)
 CnR.on("cnr:role:pick", { CnR.oneOf({ "civ", "cop", "med" }) }, { alive = true }, function(player, role)
   local name = CnR.t(player.lang, "role_" .. role)
   if player.role == role then return CnR.say(player, "role_same", name) end
-  if not CnR.inBase(player) then return CnR.say(player, "not_in_base") end
+  if not atStation(player, role) then return CnR.say(player, "not_in_base") end
   if player.stars > 0 then return CnR.say(player, "role_wanted") end
   if CnR.inChase(player) then return CnR.say(player, "role_chase") end
   if player.job then return CnR.say(player, "role_job") end
@@ -296,6 +302,14 @@ CnR.on("cnr:role:pick", { CnR.oneOf({ "civ", "cop", "med" }) }, { alive = true }
   dress(player)
   CnR.sendState(player)
   CnR.say(player, "role_now", name)
+end)
+
+-- broń służbowa i amunicja od nowa
+CnR.on("cnr:gear", {}, { role = "cop", alive = true }, function(player)
+  if not atStation(player, "cop") then return CnR.say(player, "not_in_base") end
+  if not CnR.ready(player, "gear", Config.police.gearCooldown) then return CnR.say(player, "wait") end
+  dress(player)
+  CnR.say(player, "gear_done")
 end)
 
 -- gotówkę z ręki można stracić, w banku jest bezpieczna

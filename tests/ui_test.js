@@ -42,7 +42,7 @@ const { catalog } = lua;
 // liczba argumentów zdarzeń z punktu 5 kontraktu
 const ARGS = {
   "cnr:auth": 2, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
-  "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
+  "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 0, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
   "cnr:job:quit": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
   "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4,
 };
@@ -403,6 +403,18 @@ const tests = {
     await emit(page, "job", {});
     await page.click(".roles [data-arg=med]");
     eq(await sends(page), [["cnr:role:pick", "med"]], "wybór roli");
+
+    await menu(page, "police");
+    eq(await page.locator(".roles .item").count(), 2, "komisariat: cywil i policjant");
+    await tab(page, "outfits");
+    ok((await text(page, "main")).includes(lua.pl.ui_need_cop), "cywil nie dostanie munduru");
+    await emit(page, "state", state({ role: "cop" }));
+    await page.click("[data-k=s2] .item");
+    eq(await sends(page), [["cnr:skin", 2]], "mundur na komisariacie");
+    await tab(page, "service");
+    await page.click("[data-act=gear]");
+    eq(await sends(page), [["cnr:gear"]], "broń służbowa");
+    await emit(page, "state", state());
 
     await menu(page, "main");
     await tab(page, "work");

@@ -153,6 +153,34 @@ assert(a.skin == 3 and a.money == 0)
 wait(); Mock.fire(1, "cnr:role:pick", "cop")
 assert(a.role == "cop" and a.skin == 2, "służba pamięta swój strój")
 
+-- komisariat: rola policjanta, mundur i broń służbowa bez wracania do bazy
+local station
+for _, place in ipairs(Config.places) do if place.kind == "police" then station = place end end
+local function go(p) wait(600000); Mock.fire(1, "cnr:pos", p.x, p.y, p.z, true) end
+go(station); Mock.sent = {}
+Mock.fire(1, "cnr:gear")
+assert(Mock.last(1, "cnr:role")[1] == "cop" and said(1, "gear_done"))
+wait(); Mock.fire(1, "cnr:gear")
+assert(said(1, "wait"), "broń nie co chwilę")
+wait(); Mock.fire(1, "cnr:skin", 1)
+assert(a.skin == 1)
+wait(); Mock.fire(1, "cnr:skin", 2)
+assert(a.skin == 2)
+pick(1, "med")
+assert(a.role == "cop" and said(1, "not_in_base"), "medykiem zostaje się w bazie")
+pick(1, "civ")
+assert(a.role == "civ")
+Mock.sent = {}; wait(); Mock.fire(1, "cnr:gear")
+assert(not Mock.last(1, "cnr:role") and said(1, "wrong_role"))
+go(station) -- stara pozycja jest nieważna
+pick(1, "cop")
+assert(a.role == "cop" and a.skin == 2)
+go({ x = station.x + 100, y = station.y, z = station.z })
+wait(Config.police.gearCooldown); Mock.fire(1, "cnr:pos", station.x + 100, station.y, station.z, true)
+Mock.fire(1, "cnr:gear")
+assert(said(1, "not_in_base"))
+go(s)
+
 -- broń zostaje na koncie, ale tylko dla cywila
 CnR.addWeapon(a, "uzi"); CnR.addWeapon(a, "uzi"); CnR.addWeapon(a, "nie-ma")
 Mock.sent = {}

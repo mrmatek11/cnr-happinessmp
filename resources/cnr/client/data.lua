@@ -17,6 +17,8 @@ CnR.command("/role", function(word)
   Events.CallRemote("cnr:role:pick", { role })
 end)
 
+CnR.command("/gear", function() Events.CallRemote("cnr:gear", {}) end)
+
 CnR.command("/skin", function(word)
   local id = math.tointeger(tonumber(word))
   if not id then return CnR.show("skin_usage") end
