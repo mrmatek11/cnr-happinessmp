@@ -61,6 +61,7 @@ To nasze pomysły, a wszystko, co dotyczy natyw GTA IV i HappinessMP, jest **do 
 |---|---|---|---|
 | Gorąca dzielnica | S | co pewien czas jedna okolica płaci więcej; nowy rodzaj w `cnr:event` | rysowanie obszaru na radarze |
 | **Gotowe** – gorąca dzielnica | S | `/hot`, premia przy rozliczeniu napadu | sprawdzić koło na radarze |
+| **Do testu w grze** – zaginiona walizka | M | `/case`, zdarzenie z coraz mniejszym kołem na radarze | koła na radarze; lista miejsc jest jawna w kliencie |
 | Osiągnięcia | S | "100 napadów", "50 aresztów"; liczniki obok `CnR.did` | brak |
 | Rankingi tygodnia w menu | S | najwięcej zarobił, aresztował, uratował | kasa z farmienia psuje ranking |
 | **Gotowe** – transport krwi i poszukiwanie świadka | S | `/blood` (medyk) i `/witness` (policja), etapy pilnuje serwer | sprawdzić czas dostawy i miejsca w grze |

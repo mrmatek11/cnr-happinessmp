@@ -233,8 +233,12 @@ local function loggedIn()
 end
 
 local function announce(msLeft)
+  local x, y, z, radius = event.x, event.y, event.z, 0
+  if event.kind == "case" then -- prawdziwego punktu nie wysyłamy, patrz server/case.lua
+    if msLeft > 0 then x, y, z, radius = CnR.caseHint(event) else x, y, z = 0.0, 0.0, 0.0 end
+  end
   for _, player in ipairs(loggedIn()) do
-    CnR.send(player, "cnr:event", event.kind, event.x, event.y, event.z, msLeft)
+    CnR.send(player, "cnr:event", event.kind, x, y, z, msLeft, radius)
   end
 end
 
@@ -264,6 +268,7 @@ local function eventPlace(kind)
   for _, place in ipairs(Config.places) do
     local fits = place.kind == "bank"
     if kind == "convoy" then fits = place.kind == "point" or place.kind == "shop" end
+    if kind == "case" then fits = place.kind ~= "base" end -- w bazie wchodzi się do gry
     if fits and not place.disabled then places[#places + 1] = place end
   end
   if #places > 0 then return places[math.random(#places)] end
@@ -277,12 +282,13 @@ local function startEvent(now)
   event = { target = place, kind = kind, x = place.x, y = place.y, z = place.z,
     endsAt = now + Config.event.duration, sentAt = now, since = {} }
   CnR.bankOpen = kind == "bank"
+  CnR.case = kind == "case" and event or nil
   announce(Config.event.duration)
 end
 
 local function stopEvent()
   announce(0)
-  event = nil
+  event, CnR.case = nil, nil
   CnR.bankOpen = false
 end
 
@@ -343,11 +349,16 @@ CnR.every(Config.tick, function()
   end
 
   if event then
-    local winner = event.kind == "convoy" and convoyWinner(now)
+    local winner, take
+    if event.kind == "convoy" then
+      winner, take = convoyWinner(now), takeConvoy
+    elseif event.kind == "case" and now < event.endsAt then
+      winner, take = CnR.caseFinder(event), CnR.takeCase
+    end
     if winner then
       -- najpierw koniec zdarzenia: błąd przy wypłacie nie da drugiej nagrody
       stopEvent()
-      takeConvoy(winner)
+      take(winner)
     elseif now >= event.endsAt then
       stopEvent()
     elseif now - event.sentAt >= 5000 then -- dla tych, którzy weszli w trakcie

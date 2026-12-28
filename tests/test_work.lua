@@ -193,6 +193,7 @@ assert(not civ.job, "przerwa po dostawie")
 civ.loot, civ.stars = 0, 0
 
 -- zdarzenia: czekamy na wybrany rodzaj
+Config.event.kinds = { "bank", "convoy", "hot" } -- walizkę sprawdza test_case.lua
 local function waitFor(kind)
   for _ = 1, 100 do
     Mock.sent = {}

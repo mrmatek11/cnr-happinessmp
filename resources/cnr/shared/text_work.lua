@@ -1,7 +1,7 @@
 CnR.addTexts({
   help_work = {
-    pl = "{33CCFF}/cars /buy AUTO /sell AUTO /car AUTO /service /weapons /weapon BROŃ /shop /get RZECZ /job /blood /witness /quit /export /smuggle /hot /blackmarket",
-    en = "{33CCFF}/cars /buy CAR /sell CAR /car CAR /service /weapons /weapon WEAPON /shop /get ITEM /job /blood /witness /quit /export /smuggle /hot /blackmarket",
+    pl = "{33CCFF}/cars /buy AUTO /sell AUTO /car AUTO /service /weapons /weapon BROŃ /shop /get RZECZ /job /blood /witness /quit /export /smuggle /hot /case /blackmarket",
+    en = "{33CCFF}/cars /buy CAR /sell CAR /car CAR /service /weapons /weapon WEAPON /shop /get ITEM /job /blood /witness /quit /export /smuggle /hot /case /blackmarket",
   },
   work_line = { pl = "  %s: $%d, poziom %d", en = "  %s: $%d, level %d" },
   work_no_role = { pl = "{FF5555}Najpierw wybierz rolę.", en = "{FF5555}Pick a role first." },
@@ -71,6 +71,23 @@ CnR.addTexts({
     en = "{FFCC00}Hot district on the radar for %d min! Robberies inside the circle pay +%d%% loot at settlement.",
   },
   hot_none = { pl = "Teraz nie ma gorącej dzielnicy.", en = "No hot district right now." },
+  event_case_area = {
+    pl = "{FFCC00}Zaginiona walizka! Szukaj w kole na radarze (promień %d m). Wskazówka: /case",
+    en = "{FFCC00}Lost briefcase! Search the circle on the radar (radius %d m). Hint: /case",
+  },
+  event_case = {
+    pl = "{FFCC00}Walizka jest już na mapie (%d min). Kto pierwszy, ten bierze!",
+    en = "{FFCC00}The briefcase is on the map now (%d min). First one there takes it!",
+  },
+  case_circle = {
+    pl = "Walizka: w kole o promieniu %d m, jego środek %d m od ciebie. Zostało %d min.",
+    en = "Briefcase: inside a %d m circle, its centre %d m away. %d min left.",
+  },
+  case_point = { pl = "Walizka: %d m od ciebie, patrz mapa. Zostało %d min.", en = "Briefcase: %d m away, see the map. %d min left." },
+  case_none = { pl = "Teraz nikt nie szuka walizki.", en = "No briefcase to look for right now." },
+  case_found = { pl = "{FFCC00}%s zgarnia zaginioną walizkę!", en = "{FFCC00}%s grabbed the lost briefcase!" },
+  case_secured = { pl = "{FFCC00}%s oddaje zaginioną walizkę.", en = "{FFCC00}%s handed in the lost briefcase." },
+  case_reward = { pl = "{55FF55}Znaleźne: $%d.", en = "{55FF55}Finder's reward: $%d." },
   market_talk = { pl = "Czarny rynek · cennik (do %d gwiazdek)", en = "Black market · prices (up to %d stars)" },
   market_list = { pl = "Czarny rynek · /weapon BROŃ", en = "Black market · /weapon WEAPON" },
   market_used = { pl = "Kolejna wskazówka jutro.", en = "Come back tomorrow for another hint." },

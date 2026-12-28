@@ -148,6 +148,7 @@ Config = {
         convoy    = { stars = { 3, 6 } },
         resist    = { stars = { 2, 2 } },   -- niezapłacony mandat
         smuggling = { stars = { 2, 3 } },   -- odebrany przemyt
+        case      = { stars = { 2, 4 } },   -- zabrana walizka
     },
     hunt = { stars = 6, bounty = 100, xp = 30 }, -- od tylu gwiazdek każdy widzi i może upolować; nagroda za gwiazdkę
     bots = {
@@ -321,7 +322,7 @@ Config = {
     },
 
     event = {
-        kinds = { "bank", "convoy", "hot" },
+        kinds = { "bank", "convoy", "hot", "case" },
         hotPlaces = { 11, 3, 9, 14 }, -- kluby na Algonquin, Broker, przy Middle Park, Bohan
         hotRadius = 300, hotBonus = 0.5,
         interval = 600000,          -- co ile zdarzenie na serwerze
@@ -330,6 +331,12 @@ Config = {
         radius = 10,
         convoyMin = 1500, convoyMax = 3000, convoyXp = 80,
         secureReward = 800, secureXp = 80, -- policjant zabezpiecza gotówkę
+        case = {                    -- zaginiona walizka; zabiera się ją z event.radius metrów
+            radii = { 600, 300, 150 }, -- kolejne koła, potem dokładny punkt; etapy trwają po równo
+            shift = 0.8,            -- o ile (część promienia) środek koła bywa odsunięty od walizki
+            cashMin = 1500, cashMax = 2500, xp = 60,
+            secureReward = 600, secureXp = 60, -- policjant albo medyk oddaje walizkę
+        },
     },
 
     moneyLog = 5000,                -- od tej kwoty logujemy wpływ lub wydatek

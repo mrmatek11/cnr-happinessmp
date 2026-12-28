@@ -39,6 +39,7 @@ end)
 
 CnR.command("/weapons", weapons)
 CnR.command("/hot", function() Events.CallRemote("cnr:hot", {}) end)
+CnR.command("/case", function() Events.CallRemote("cnr:case", {}) end)
 CnR.command("/blackmarket", function() Events.CallRemote("cnr:blackmarket", {}) end)
 CnR.command("/buy", function(key, colour)
   key, colour = key and key:lower(), math.tointeger(tonumber(colour or 0))
@@ -99,22 +100,29 @@ local function inModel(model)
 end
 
 -- serwer powtarza zdarzenie co kilka sekund; komunikat tylko przy pierwszym
-local district
+local district, districtKey
 local function clearDistrict()
   if district then Game.RemoveBlip(district) end
-  district = nil
+  district, districtKey = nil, nil
 end
 
 Events.Subscribe("resourceStop", function(name)
   if name == "cnr" then clearDistrict() end
 end)
 
-CnR.hear("cnr:event", function(kind, x, y, z, msLeft)
-  if msLeft == 0 or kind ~= "hot" then clearDistrict() end
-  if kind == "hot" and msLeft > 0 then
+CnR.hear("cnr:event", function(kind, x, y, z, msLeft, radius)
+  if kind == "hot" then radius = Config.event.hotRadius end
+  local area = msLeft > 0 and (radius or 0) > 0 -- koło: gorąca dzielnica i wskazówki walizki
+  local key = area and ("%s:%s:%s:%s"):format(kind, x, y, radius)
+  if key ~= districtKey then clearDistrict() end
+  if area then
     if not district then
-      district = Game.AddBlipForRadius(x + 0.0, y + 0.0, z + 0.0, Config.event.hotRadius)
-      CnR.show("event_hot", math.ceil(msLeft / Config.minute), Config.event.hotBonus * 100)
+      district, districtKey = Game.AddBlipForRadius(x + 0.0, y + 0.0, z + 0.0, radius), key
+      if kind == "hot" then
+        CnR.show("event_hot", math.ceil(msLeft / Config.minute), Config.event.hotBonus * 100)
+      else
+        CnR.show("event_case_area", radius)
+      end
     end
     return
   end

@@ -38,6 +38,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/medic.lua, client/medic.lua | śmierć, wezwania, podnoszenie, szpital | 3. Medyk |
 | server/work.lua, client/work.lua | auta, broń, zakupy, zadania, eksport, zdarzenia | 4. Auta i prace |
 | server/service.lua, shared/text_service.lua | zadania służb z etapami: transport krwi i poszukiwanie świadka | 4. Auta i prace |
+| server/case.lua | zdarzenie zaginiona walizka: wskazówki, znalazca, nagroda, /case | 4. Auta i prace |
 | server/progress.lua, shared/text_progress.lua | wyzwania dnia, bonus dnia, mnożnik nagród, nagroda za awans | 5. Postęp |
 | server/achievements.lua, shared/text_achievements.lua | osiągnięcia i ranking tygodnia | 5. Postęp |
 | server/party.lua, client/party.lua, shared/text_party.lua | ekipy | 6. Ekipa |
@@ -131,6 +132,8 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.vaultId`, `CnR.quitHeist(player)` | heist | bank zajęty do otwarcia sejfu lub nil, przerwanie udziału gracza |
 | `CnR.bankOpen` | police | bool ustawiany przez work: bank można obrabować tylko w czasie zdarzenia |
 | `CnR.hotBonus(placeId, cash)` | work | dodatkowy łup przy rozliczeniu napadu, raz od faktycznie zebranej kwoty, jeśli miejsce jest wtedy w gorącej dzielnicy |
+| `CnR.case` | work | trwające zdarzenie walizki (z prawdziwym punktem) albo nil |
+| `CnR.caseHint(event)` -> x, y, z, promień; `CnR.caseFinder(event)`, `CnR.takeCase(player)` | case | wskazówka (promień 0 = dokładny punkt), najbliższy gracz z rolą w `event.radius`, wypłata: cywil łup do ręki i gwiazdki, policjant i medyk mniejsza nagroda na konto |
 | `CnR.today()`, `CnR.claimHint(player, day)` | progress | numer lokalnego dnia i jednorazowy wpis "market" w daily |
 | `CnR.atMarket(player)` | market | świeża pozycja przy dzisiejszym handlarzu |
 | `CnR.setDead(player, bool)` | medic | jedyna droga zmiany stanu rannego |
@@ -208,6 +211,7 @@ Podwójne uderzenie: dwaj z ekipy, dwa różne miejsca, napady nakładające si�
 | `cnr:car:service` | - | alive | rola; baza, a dla policji też "police", dla medyka "hospital"; cywil tylko w czasie kursu; cooldown |
 | `cnr:weapon:buy` | weaponKey | alive | poziom i kasa; baza lub "guns" bez gwiazdek, albo dzisiejszy handlarz (tylko cywil do market.stars, zniżka) |
 | `cnr:hot` | - | - | /hot podaje czas i premię albo brak zdarzenia |
+| `cnr:case` | - | - | /case: promień koła, odległość do jego środka (nie do walizki) i czas, albo brak zdarzenia. Walizkę serwer przyznaje sam z pozycji, klient niczego nie zgłasza |
 | `cnr:blackmarket` | - | - | /blackmarket daje wskazówkę raz na konto i dzień |
 | `cnr:job:start` | kind z `Config.jobs` albo `Config.service` | alive | rola, brak zadania, brak gwiazdek. Czat: `/job`, `/blood`, `/witness` |
 | `cnr:job:reach` | - | alive | odległość do celu i minimalny czas; dla zadań z etapami ignorowane, bo serwer sam sprawdza w tick pozycję, minimalny czas etapu i termin |
@@ -258,7 +262,7 @@ Podwójne uderzenie: dwaj z ekipy, dwa różne miejsca, napady nakładające si�
 | `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery i blooddrop także czas etapu, kind = "" usuwa |
 | `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery, pickup i smuggle także czas etapu, kind = "" usuwa |
 | `cnr:export` | model | poszukiwane auto, tylko dla cywilów |
-| `cnr:event` | kind, x, y, z, msLeft | bank, convoy lub hot (środek koła o promieniu event.hotRadius); msLeft = 0 kończy |
+| `cnr:event` | kind, x, y, z, msLeft, radius | bank, convoy, hot (środek koła o promieniu event.hotRadius) lub case (radius > 0: koło z przesuniętym środkiem i z = 0; radius = 0: dokładny punkt); msLeft = 0 kończy |
 | `cnr:market` | placeId | tylko w pobliżu pokaż handlarza bez znacznika; 0 usuwa. /weapons pokazuje ceny, /weapon kupuje |
 
 ## 7. Strona GUI

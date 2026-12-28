@@ -6,7 +6,7 @@ function CnR.bonus() return 1 end
 function CnR.did(p, kind) did[p.id .. kind] = (did[p.id .. kind] or 0) + 1 end
 function CnR.addMoney(p, delta) p.money = p.money + delta return true end
 function CnR.addXp(p, n) p.xp = p.xp + n end
-Mock.load("server/work", "server/service")
+Mock.load("server/case", "server/work", "server/service")
 
 local function fire(id, name, ...)
   Mock.now = Mock.now + 600 -- cooldown strażnika zdarzeń
