@@ -102,6 +102,7 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 10 | Podejdź do sprzedawcy w salonie, E, wybierz auto i kolor, kup, potem „Moje auta” | Obok menu widać auto w wybranym kolorze. Po kupnie auto stoi przy Tobie, poprzednie znika. Po zamknięciu menu kamera wraca. |
 | 10a | Obejrzyj ludzi w kilku miejscach | Stoją na ziemi, nie uciekają, obracają się do Ciebie. Zapisz miejsca, w których wiszą w powietrzu albo w ścianie. |
 | 10b | Sklep z ubraniami: kup strój | Zmienia się postać, broń zostaje. |
+| 10g | Cywil w sklepie i bazie: zmień wariant i teksturę, wyjdź, spróbuj zapisu z gwiazdką, potem zapisz bez niej. Zmień strój i wróć, sprawdź szpital i ponowne logowanie. | Wyjście i odmowa cofają podgląd. Opłata raz, ubrania wracają tylko z właściwym strojem, broń zostaje. |
 | 10c | Dwóch graczy: menu, Ekipa, zaproś, `/accept`, potem strzel do kolegi | Widać go na mapie i liście. Strzał nie rani. |
 | 10d | Menu, Wyzwania; zrób kurs | Pasek postępu rośnie. Po awansie widać, co się odblokowało. |
 | 10e | Dopisz się do `admins.txt`, zakładka Admin: wycisz, wyrzuć i zbanuj drugiego klienta na 1 dzień, potem zdejmij bana | Wyciszony nie może pisać. Wyrzucony widzi powód, a zbanowany nie wejdzie ponownie. (Drugi klient ma Twoje Rockstar ID, więc ban obejmie tylko jego konto.) |

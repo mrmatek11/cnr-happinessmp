@@ -192,6 +192,38 @@ assert(Mock.last(1, "cnr:weapon:give")[1] == Config.weapons.uzi.id)
 Mock.fire(1, "cnr:pos", s.x, s.y, s.z, true)
 pick(1, "cop")
 
+-- Ubrania cywila: cena z serwera, osobno dla każdego stroju.
+local parts = "0:1:0,10:15:25"
+local function buyLook(value, ...)
+  wait()
+  Mock.fire(1, "cnr:pos", s.x, s.y, s.z, true)
+  Mock.fire(1, "cnr:look", value, ...)
+end
+CnR.addMoney(a, Config.look.price)
+buyLook(parts)
+assert(a.money == Config.look.price)
+pick(1, "civ")
+skin(2)
+for _, value in ipairs({ "", "1:2", "1:2:3,", ",1:2:3", "1:2:3,,2:3:4", "1:2:3,1:0:0", "11:0:0", "1:16:0",
+  "1:0:26", "1:-1:0", "1:01:0", "1:0:1.5", "1:0:0x", string.rep("0", Config.look.maxLength) .. ":0:0", false }) do
+  buyLook(value)
+end
+buyLook(parts, 0)
+a.dead = true; buyLook(parts); a.dead = false
+a.stars = 1; buyLook(parts); a.stars = 0
+a.pos = nil; wait(); Mock.fire(1, "cnr:look", parts)
+assert(a.money == Config.look.price and not Mock.last(1, "cnr:look:saved"))
+buyLook(parts)
+assert(a.money == 0 and Mock.last(1, "cnr:look:saved")[1] == parts)
+buyLook("0:0:0")
+assert(said(1, "no_money"))
+skin(1)
+assert(Mock.last(1, "cnr:role")[3] == "")
+skin(2)
+assert(Mock.last(1, "cnr:role")[3] == parts)
+pick(1, "cop")
+assert(Mock.last(1, "cnr:role")[3] == "")
+
 -- strona GUI pyta o stan
 wait(); Mock.fire(1, "cnr:hello")
 assert(Mock.ui(1, "account").exists and a.entered == 2)
@@ -211,6 +243,7 @@ assert(b.account and b.stars == 2 and b.role == "civ" and b.lastCrimeAt == Mock.
 assert(row("Ala").cash == 0, "gotówka jest w ręku, więc awaria jej nie podwoi")
 assert(b.cooldowns.robbery and b.money == 0 and b.level == 4 and heard(2, "auth_welcome", "ALA"))
 assert(Mock.last(2, "cnr:role")[1] == "civ")
+assert(Mock.last(2, "cnr:role")[3] == parts)
 
 -- bank: tylko na miejscu i bez gwiazdek, wpłata raz
 local function bank() wait(); Mock.fire(2, "cnr:bank") end

@@ -48,6 +48,7 @@ Config = {
     },
     -- Stroje: numer = pozycja na liście, nowe dopisywać na końcu. Pierwszy jest domyślny.
     -- Cywil kupuje je w sklepie z ubraniami, służby dostają swoje za darmo w bazie.
+    look = { price = 50, maxLength = 96, lastPart = 10, lastDrawable = 15, lastTexture = 25 },
     skins = {
         civ = {
             { model = "M_Y_MULTIPLAYER",   level = 1,  price = 0 },

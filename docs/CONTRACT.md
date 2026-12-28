@@ -150,6 +150,7 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:admin` | akcja, kto:string, liczba:int, powód:string (może być "") | - | nick zalogowanego jest w `admins.txt`; akcje: kick, mute (minuty, 0 zdejmuje), ban (dni, 0 na zawsze), unban, reset; "kto" z samych cyfr = ID gracza na serwerze, inaczej nick; innego administratora nie da się wyrzucić, wyciszyć ani zbanować |
 | `cnr:role:pick` | role | alive | baza, a dla cywila i policji też "police", brak pościgu i gwiazdek, brak zadania, limit policji |
 | `cnr:gear` | - | cop, alive | baza albo "police", cooldown; oddaje broń służbową z amunicją |
+| `cnr:look` | jeden tekst: części C:D:T rozdzielone przecinkiem | civ, alive | Config.look: limit długości, różne części 0–10, wariant 0–15, tekstura 0–25, liczby dziesiętne bez zer wiodących. Bez gwiazdek, sklep z ubraniami lub baza, stała cena |
 | `cnr:bank` | - | alive | bank albo baza, brak gwiazdek, ma gotówkę |
 | `cnr:rob:start` | placeId:int | civ, alive | typ do obrabowania, odległość, cooldown miejsca i gracza, najwyżej `robbers` naraz; łup liczy serwer |
 | `cnr:crime:report` | rodzaj z `Config.crimes` z `report = true` | civ, alive | cooldown rodzaju; bez nagrody |
@@ -186,7 +187,8 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:ui` | name, data:table | dane dla strony, bez zmian (punkt 7) |
 | `cnr:mute` | ms | tyle nie wolno pisać na czacie; 0 = już wolno |
 | `cnr:state` | role, money, xp, level, stars, loot | cały HUD; role = "" przed wyborem |
-| `cnr:role` | role, model | zmień model i daj broń z `Config.roles` do swojego poziomu |
+| `cnr:role` | role, model, look | po zmianie modelu załóż ubrania ("" = brak), potem daj broń do swojego poziomu |
+| `cnr:look:saved` | look | potwierdzenie zakupu. Klient cofa podgląd przy wysłaniu, zakłada dopiero potwierdzone ubrania |
 | `cnr:levelup` | level, reward | awans: klient sam wylicza z configu, co się odblokowało |
 | `cnr:party` | id, name, x, y, z, active | pozycja członka ekipy na mapę; active = false usuwa |
 | `cnr:wanted` | target, name, stars, visible, x, y, z | do wszystkich (kolor nicku); visible i pozycja tylko dla policji, a od `hunt.stars` dla każdego; stars = 0 usuwa |
@@ -219,6 +221,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `state` | {role, money, cash, xp, level, stars, levelXp, nextXp}; pierwszy `state` = zalogowany; role "" = brak | ui.lua |
 | `cars` | {list: [{key, colour}], slots} | serwer data |
 | `skin` | {role, id} obecny strój | serwer data |
+| `look` | {price, parts: [{id, drawable, texture, options: [{id, count}]}]} tylko części z wyborem, count = liczba tekstur | klient data |
 | `daily` | {day: {key, bonus}, left: sekundy do północy, streak, tasks: [{key, progress, goal, money, xp}], all: {money, xp, done}} | serwer progress |
 | `party` | {me: id, leader: id, members: [{id, name, role, level, stars, dead, distance}]}; bez ekipy {} | serwer party |
 | `invite` | {id, name, ms}; {} = koniec | serwer party |
@@ -237,7 +240,9 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 
 Ze strony: `["send", zdarzenie, argumenty...]` = zdarzenie do serwera z punktu 5, `["close"]`, `["lang", "pl"|"en"]`, `["preview", carKey, colour]` i `["preview"]` = pokaż lub schowaj auto w salonie.
 
-Menu (`open.menu`) i zakładki: `login`; `main` (profil z poziomem i odblokowaniami, wyzwania dnia, praca, auta, ekipa, poszukiwani, ustawienia ze zmianą hasła i pomoc, dla administratora także Admin); `base` (rola, auta, moje auta, broń, stroje, bank); `dealer` (auta, moje auta); `guns` (broń, zakupy); `clothes` (stroje); `bank`; `food`, `shop`, `bar`, `club`, `hospital`, `police`, `garage` (zakupy; `garage` także moje auta; `police` i `hospital` także auto służbowe, a `police` też rola, stroje i broń służbowa).
+Ze strony: `["look", "drawable"|"texture", część, krok]` (krok ±1), `["look", "save"|"cancel"]`. Komendy: `/look C D T`, `/look save`. Przy zamknięciu menu klient woła `CnR.cancelLook()`.
+
+Menu (`open.menu`) i zakładki: `login`; `main` (profil z poziomem i odblokowaniami, wyzwania dnia, praca, auta, ekipa, poszukiwani, ustawienia ze zmianą hasła i pomoc, dla administratora także Admin); `base` (rola, auta, moje auta, broń, stroje, ubrania (`look`), bank); `dealer` (auta, moje auta); `guns` (broń, zakupy); `clothes` (stroje, ubrania (`look`)); `bank`; `food`, `shop`, `bar`, `club`, `hospital`, `police`, `garage` (zakupy; `garage` także moje auta; `police` i `hospital` także auto służbowe, a `police` też rola, stroje i broń służbowa).
 Nazwy: auto = `item_<key>`, broń i zakupy = `item_<key>`, strój = `skin_<MODEL>`, rola = `role_<rola>`, wyzwanie = `daily_<key>`, bonus dnia = `day_<key>`, miejsce = `place_<typ>`.
 
 ## 8. Baza (SQLite, `cnr.db`)
@@ -267,6 +272,10 @@ CREATE TABLE IF NOT EXISTS cars (
   car_key TEXT NOT NULL,
   colour INTEGER NOT NULL DEFAULT 0,
   UNIQUE (account_id, car_key)
+);
+CREATE TABLE IF NOT EXISTS looks (
+  account_id INTEGER NOT NULL, skin INTEGER NOT NULL, parts TEXT NOT NULL,
+  PRIMARY KEY (account_id, skin)
 );
 CREATE TABLE IF NOT EXISTS weapons (        -- kupiona broń
   account_id INTEGER NOT NULL, weapon TEXT NOT NULL,

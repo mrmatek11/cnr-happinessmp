@@ -185,6 +185,56 @@ local function says(text)
   return not Mock.canceled
 end
 assert(says("hej"))
+
+-- Ubrania: brak wariantu 1, jedna część bez wyboru, reszta bez plików.
+Client.ready()
+local draw, texture = 0, 0
+local natives = Client.natives
+natives.GetNumberOfCharDrawableVariations = function(_, c) return c == 2 and 2 or c == 3 and 1 or 0 end
+natives.GetNumberOfCharTextureVariations = function(_, c, d) return d == 0 and 1 or d == 2 and 2 or 0 end
+natives.GetCharDrawableVariation = function() return draw end
+natives.GetCharTextureVariation = function() return texture end
+natives.SetCharComponentVariation = function(char, c, d, t)
+  assert(char == 1 and c == 2 and d ~= 1)
+  draw, texture = d, t
+end
+Mock.fire(0, "cnr:state", "civ", 100, 0, 1, 0, 0)
+local loaded = false
+natives.HasModelLoaded = function() return loaded end
+local armed = called("GiveWeaponToChar")
+Mock.fire(0, "cnr:role", "civ", Config.skins.civ[1].model, "2:15:25,9:1:1")
+Mock.fire(0, "cnr:weapon:give", Config.weapons.uzi.id, Config.weapons.uzi.ammo)
+Mock.run(100)
+assert(draw == 0 and called("GiveWeaponToChar") == armed)
+loaded = true
+natives.GiveWeaponToChar = function() assert(draw == 2 and texture == 1, "ubrania przed bronią") end
+Mock.run(100)
+assert(called("GiveWeaponToChar") > armed)
+natives.GiveWeaponToChar = nil
+assert(draw == 2 and texture == 1 and #Client.shown("look").parts == 1)
+CnR.openMenu("clothes")
+Client.fromPage("look", "drawable", 2, 1)
+assert(draw == 0 and texture == 0)
+CnR.closeMenu()
+assert(draw == 2 and texture == 1)
+Client.fromPage("look", "texture", 2, -1)
+assert(texture == 0)
+Client.fromPage("look", "cancel")
+assert(texture == 1)
+command("/look 2 1 0")
+assert(draw == 2 and lastChat() == CnR.t(CnR.lang, "look_usage"))
+command("/look 2 0 0")
+assert(draw == 0 and sent("cnr:look") == 0)
+command("/look save")
+local purchases, purchase = sent("cnr:look")
+assert(purchases == 1 and #purchase.args == 1 and purchase.args[1] == "2:0:0")
+assert(draw == 2 and texture == 1, "bez potwierdzenia wraca zapisany wygląd")
+Mock.fire(0, "cnr:look:saved", purchase.args[1])
+assert(draw == 0 and texture == 0)
+draw = 2
+Mock.fire(0, "cnr:med:hospital", 1, 2, 3, 0)
+Mock.run(600)
+assert(draw == 0)
 Mock.fire(0, "cnr:mute", 600000)
 assert(not says("hej") and says("/help"))
 Mock.fire(0, "cnr:mute", 0)

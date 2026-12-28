@@ -5,8 +5,8 @@
 const TABS = {
   login: [],
   main: ["profile", "daily", "work", "mycars", "party", "wanted", "settings", "admin"],
-  base: ["role", "cars", "mycars", "weapons", "outfits", "bank"],
-  dealer: ["cars", "mycars"], guns: ["weapons", "goods"], clothes: ["outfits"], bank: ["bank"],
+  base: ["role", "cars", "mycars", "weapons", "outfits", "look", "bank"],
+  dealer: ["cars", "mycars"], guns: ["weapons", "goods"], clothes: ["outfits", "look"], bank: ["bank"],
   food: ["goods"], shop: ["goods"], bar: ["goods"], club: ["goods"],
   hospital: ["goods", "service"], police: ["role", "outfits", "goods", "service"], garage: ["goods", "mycars"],
 };
@@ -349,6 +349,26 @@ const VIEWS = {
     ];
   },
 
+  look() {
+    if (st().role !== "civ") return [note(t("ui_need_civ"))];
+    const parts = list(S.look?.parts);
+    if (!parts.length) return [note(t("ui_look_empty"))];
+    return [
+      head(t("ui_tab_look"), money(st().money)),
+      h("ul.rows", null, parts.map(p => {
+        const options = list(p.options);
+        const textures = options.find(o => o.id === p.drawable)?.count;
+        const pick = (kind, count) => {
+          const label = t("ui_" + kind) + " " + p[kind];
+          const arrow = (text, step) => button(text, "look", [kind, p.id, step].join(":"), { desc: label });
+          return count > 1 ? [arrow("‹", -1), label, arrow("›", 1)] : label;
+        };
+        return row("part" + p.id, t("ui_part_" + p.id), null, pick("drawable", options.length), pick("texture", textures));
+      })),
+      button(t("ui_look_save", money(S.look.price)), "saveLook", null, { cls: "wide" }),
+    ];
+  },
+
   bank() {
     const s = st();
     const reason = !s.cash ? t("ui_no_cash") : s.stars > 0 ? t("ui_need_clean") : null;
@@ -612,6 +632,7 @@ function openMenu(name) {
 }
 
 function setTab(tab) {
+  if (S.tab === "look" && tab !== S.tab) call("look", "cancel");
   S.tab = tab; S.confirm = null; S.error = "";
   render();
   focusFirst();
@@ -639,6 +660,11 @@ const ACTIONS = {
   weapon: arg => send("cnr:weapon:buy", arg),
   goods: arg => send("cnr:goods:buy", arg),
   skin: arg => send("cnr:skin", Number(arg)),
+  look: arg => {
+    const [kind, id, step] = arg.split(":");
+    call("look", kind, Number(id), Number(step));
+  },
+  saveLook: () => call("look", "save"),
   deposit: () => send("cnr:bank"),
   role: arg => send("cnr:role:pick", arg),
   job: arg => send("cnr:job:start", arg),
@@ -769,6 +795,7 @@ const RECEIVE = {
   },
   cars: d => { S.cars = d; },
   skin: d => { S.skin = d; },
+  look: d => { S.look = d; },
   daily: d => { S.daily = d.day ? d : null; S.dailyEnds = Date.now() + num(d.left) * 1000; },
   party: d => { S.party = d; },
   invite: d => {

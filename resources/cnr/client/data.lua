@@ -37,10 +37,114 @@ CnR.command("/stats", function()
   Chat.AddMessage(hudLine())
 end)
 
+local look, parts, saved = Config.look, {}, ""
+
+local function packLook()
+  local out = {}
+  for i, p in ipairs(parts) do out[i] = p.id .. ":" .. p.drawable .. ":" .. p.texture end
+  return table.concat(out, ",")
+end
+
+local function showLook()
+  CnR.ui("look", { parts = parts, price = look.price })
+end
+
+local function wear(p, option, texture)
+  local _, char = CnR.me()
+  p.drawable, p.texture = option.id, math.min(texture, option.count - 1)
+  Game.SetCharComponentVariation(char, p.id, p.drawable, p.texture)
+end
+
+local function applyLook(value)
+  for c, d, t in value:gmatch("(%d+):(%d+):(%d+)") do
+    for _, p in ipairs(parts) do
+      if p.id == tonumber(c) then
+        local chosen = p.options[1]
+        for _, option in ipairs(p.options) do
+          if option.id <= tonumber(d) then chosen = option end
+        end
+        wear(p, chosen, tonumber(t))
+      end
+    end
+  end
+  saved = packLook()
+  showLook()
+end
+
+local function readLook(value)
+  local _, char = CnR.me()
+  parts = {}
+  for c = 0, look.lastPart do
+    local count = Game.GetNumberOfCharDrawableVariations(char, c)
+    local options = {}
+    -- Numeracja plików może mieć dziury. Brakujący wariant ma zero tekstur.
+    for d = 0, look.lastDrawable do
+      if #options == count then break end
+      local n = Game.GetNumberOfCharTextureVariations(char, c, d)
+      if n > 0 then options[#options + 1] = { id = d, count = math.min(n, look.lastTexture + 1) } end
+    end
+    if #options > 1 or options[1] and options[1].count > 1 then
+      parts[#parts + 1] = { id = c, options = options, drawable = Game.GetCharDrawableVariation(char, c),
+        texture = Game.GetCharTextureVariation(char, c) }
+    end
+  end
+  applyLook(value or "")
+end
+
+function CnR.cancelLook()
+  if packLook() ~= saved then applyLook(saved) end
+end
+
+CnR.hear("cnr:look:saved", applyLook)
+
+local function changeLook(action, id, step, texture)
+  if action == "cancel" then return CnR.cancelLook() end
+  if CnR.state.role ~= "civ" then return CnR.show("ui_need_civ") end
+  if action == "save" then
+    local value = packLook()
+    if value == saved then return CnR.show("look_usage") end
+    CnR.cancelLook() -- strażnik może odrzucić zakup bez odpowiedzi
+    return Events.CallRemote("cnr:look", { value })
+  end
+  for _, p in ipairs(parts) do
+    if p.id == id then
+      for i, option in ipairs(p.options) do
+        if action == "set" and option.id == step and texture and texture >= 0 and texture < option.count then
+          wear(p, option, texture)
+          return showLook()
+        elseif p.drawable == option.id and (step == 1 or step == -1) then
+          if action == "drawable" then
+            wear(p, p.options[(i - 1 + step) % #p.options + 1], 0)
+            return showLook()
+          elseif action == "texture" then
+            wear(p, option, (p.texture + step) % option.count)
+            return showLook()
+          end
+        end
+      end
+    end
+  end
+  CnR.show("look_usage")
+end
+
+CnR.onPage("look", function(action, id, step)
+  if action ~= "set" then changeLook(action, id, step) end
+end)
+
+CnR.command("/look", function(c, d, t, extra)
+  if c == "save" and not d then return changeLook("save") end
+  if extra or not t or not c:match("^%d+$") or not d:match("^%d+$") or not t:match("^%d+$") then
+    return CnR.show("look_usage")
+  end
+  changeLook("set", tonumber(c), tonumber(d), tonumber(t))
+end)
+
+local dressing
 local bought = {} -- id -> ammo; zmiana stroju i szpital zabierają broń, więc oddajemy ją
 
 function CnR.giveWeapon(id, ammo)
   bought[id] = ammo
+  if dressing then return end
   Thread.Create(function()
     local model = Game.GetWeapontypeModel(id)
     Game.RequestModel(model)
@@ -58,7 +162,7 @@ local function rearm()
 end
 
 local lastRole
-CnR.hear("cnr:role", function(name, model)
+CnR.hear("cnr:role", function(name, model, value)
   local role = Config.roles[name]
   if not role then return end
   if name ~= lastRole then bought = {} end
@@ -66,11 +170,21 @@ CnR.hear("cnr:role", function(name, model)
   for _, weapon in ipairs(role.weapons) do
     if CnR.state.level >= weapon.level then bought[weapon.id] = weapon.ammo end
   end
-  local weapons = bought
+  parts, saved = {}, ""
+  showLook()
+  local busy = dressing
+  dressing = { model = model, look = value }
+  if busy then return end
   Thread.Create(function()
     while not CnR.spawned do Thread.Pause(100) end -- spawn ustawia własny model
-    CnR.setModel(model) -- przed bronią, bo zmiana modelu ją zabiera
-    if weapons ~= bought then return end -- w czasie ładowania rola zmieniła się jeszcze raz
+    local request
+    repeat
+      request = dressing
+      CnR.setModel(request.model) -- podczas ładowania gracz mógł wybrać kolejny strój
+      if request ~= dressing then Thread.Pause(0) end
+    until request == dressing
+    dressing = nil
+    if lastRole == "civ" then readLook(request.look) end
     rearm()
   end)
 end)
@@ -84,6 +198,8 @@ end)
 CnR.hear("cnr:med:hospital", function()
   Thread.Create(function()
     Thread.Pause(500) -- najpierw medic.lua stawia gracza na nogi
+    if dressing then return end
+    if lastRole == "civ" then readLook(saved) end
     rearm()
   end)
 end)

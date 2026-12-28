@@ -292,6 +292,29 @@ const tests = {
     }
   },
 
+  async "ubrania: zagnieżdżone listy, klawiatura i mysz"() {
+    const page = await open();
+    await fill(page);
+    await emit(page, "state", state({ role: "civ" }));
+    await emit(page, "look", { price: 50, parts: { 1: { id: 2, drawable: 3, texture: 1,
+      options: { 1: { id: 0, count: 1 }, 2: { id: 3, count: 2 } } } } });
+    await menu(page, "clothes");
+    await tab(page, "look");
+    await noMissing(page, "ubrania");
+    await noOverflow(page, "ubrania");
+    await calls(page);
+    await page.keyboard.press("Enter");
+    await page.click('[data-arg="texture:2:1"]');
+    await page.click("[data-act=saveLook]");
+    await tab(page, "outfits");
+    eq(await calls(page), [["look", "drawable", 2, -1], ["look", "texture", 2, 1], ["look", "save"], ["look", "cancel"]], "podgląd i zapis");
+    await menu(page, "base");
+    await tab(page, "look");
+    await emit(page, "state", state({ role: "med" }));
+    ok((await text(page, "main")).includes(lua.pl.ui_need_civ), "tylko cywil");
+    await page.close();
+  },
+
   async "kupno auta: stany przycisku i podgląd"() {
     const page = await open();
     await fill(page);

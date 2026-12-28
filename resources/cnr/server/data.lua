@@ -23,6 +23,10 @@ Database.Execute([[CREATE TABLE IF NOT EXISTS skins (
   account_id INTEGER NOT NULL, role TEXT NOT NULL, skin INTEGER NOT NULL,
   PRIMARY KEY (account_id, role)
 )]], {})
+Database.Execute([[CREATE TABLE IF NOT EXISTS looks (
+  account_id INTEGER NOT NULL, skin INTEGER NOT NULL, parts TEXT NOT NULL,
+  PRIMARY KEY (account_id, skin)
+)]], {})
 Database.Execute([[CREATE TABLE IF NOT EXISTS weapons (
   account_id INTEGER NOT NULL, weapon TEXT NOT NULL,
   PRIMARY KEY (account_id, weapon)
@@ -138,7 +142,9 @@ local function dress(player)
   local row = Database.Select("SELECT skin FROM skins WHERE account_id = ? AND role = ?", { player.account, player.role })[1]
   local skins = Config.skins[player.role]
   player.skin = row and skins[row.skin] and row.skin or 1
-  CnR.send(player, "cnr:role", player.role, skins[player.skin].model)
+  local look = player.role == "civ" and Database.Select("SELECT parts FROM looks WHERE account_id = ? AND skin = ?",
+    { player.account, player.skin })[1]
+  CnR.send(player, "cnr:role", player.role, skins[player.skin].model, look and look.parts or "")
   CnR.sendUi(player, "skin", { role = player.role, id = player.skin })
   if player.role ~= "civ" then return end
   for _, owned in ipairs(Database.Select("SELECT weapon FROM weapons WHERE account_id = ?", { player.account })) do
@@ -146,6 +152,25 @@ local function dress(player)
     if weapon then CnR.send(player, "cnr:weapon:give", weapon.id, weapon.ammo) end
   end
 end
+
+local look = Config.look
+CnR.on("cnr:look", { CnR.str(look.maxLength) }, { role = "civ", alive = true }, function(player, parts)
+  local seen = {}
+  for part in (parts .. ","):gmatch("(.-),") do
+    local c, d, t = part:match("^(%d+):(%d+):(%d+)$")
+    c, d, t = tonumber(c), tonumber(d), tonumber(t)
+    if not c or c > look.lastPart or d > look.lastDrawable or t > look.lastTexture or seen[c] then return end
+    if part ~= c .. ":" .. d .. ":" .. t then return end
+    seen[c] = true
+  end
+  if player.stars > 0 then return CnR.say(player, "skin_wanted") end
+  if not CnR.atPlace(player, "clothes") then return CnR.say(player, "skin_where") end
+  if not CnR.addMoney(player, -look.price) then return CnR.say(player, "no_money") end
+  Database.Execute("INSERT OR REPLACE INTO looks (account_id, skin, parts) VALUES (?, ?, ?)",
+    { player.account, player.skin, parts })
+  CnR.send(player, "cnr:look:saved", parts)
+  CnR.say(player, "skin_done", look.price)
+end)
 
 CnR.on("cnr:skin", { CnR.int(1) }, { alive = true }, function(player, id)
   local skin = player.role and Config.skins[player.role][id]

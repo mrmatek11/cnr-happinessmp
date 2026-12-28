@@ -26,6 +26,7 @@ function CnR.addAction(fn) actions[#actions + 1] = fn end
 function CnR.openMenu(name)
   if not ready then return CnR.show("ui_missing") end
   if not CnR.logged then name = "login" end
+  if CnR.menu and CnR.menu ~= name and CnR.cancelLook then CnR.cancelLook() end
   CnR.menu = name
   CnR.ui("open", { menu = name })
   WebUI.SetFocus(page)
@@ -33,6 +34,7 @@ end
 
 function CnR.closeMenu()
   if not CnR.menu then return end
+  if CnR.cancelLook then CnR.cancelLook() end
   CnR.menu = nil
   CnR.ui("open", {})
   WebUI.SetFocus(-1)
