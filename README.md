@@ -4,7 +4,7 @@ Tryb gry Cops and Robbers (policjanci i złodzieje) dla serwera HappinessMP (mul
 
 ## Status
 
-Kod etapów 1-6 jest napisany. Logika serwera przeszła testy, także na prawdziwym serwerze HappinessMP 2.6.1 z udawanymi graczami. **Nic nie zostało jeszcze sprawdzone w grze.**
+Kod etapów 1-6, GUI, ekipy, wyzwania dnia, poziomy z odblokowaniami, stroje i salon są napisane. Logika serwera przeszła testy, także na prawdziwym serwerze HappinessMP 2.6.1 z udawanymi graczami. **Nic nie zostało jeszcze sprawdzone w grze.**
 
 ## Instalacja (Windows)
 
@@ -30,7 +30,13 @@ Po zmianach w `addons/` zatrzymaj serwer całkowicie i uruchom go ponownie. Nigd
 ```
 pip install lupa
 python tests/run.py
+node tests/ui_test.js        # strona GUI, wymaga playwright
 ```
+
+## Sterowanie
+
+**E** rozmowa, zakupy, mandat, areszt, podniesienie rannego. **M** menu. **Esc** zamyka. Wszystko działa też komendami (`/help`), na wypadek gdyby strona GUI się nie wczytała.
+Napad: wyceluj bronią w sprzedawcę albo wpisz `/rob`.
 
 ## Test w grze
 
@@ -40,11 +46,11 @@ Wystarczy jeden PC. `settings.example.xml` ma włączony tryb `developer`: poł�
 
 | # | Co zrobić | Co powinno się stać |
 |---|---|---|
-| 1 | Wejdź na serwer | Postać stoi na mapie, widać powitanie i polskie znaki. |
-| 2 | `/register haslo123` | Konto utworzone, na ekranie widać bank, gotówkę i poziom. (Limit: 3 nowe konta na godzinę z jednego IP; restart serwera go zeruje.) |
-| 3 | `/kill` i nic nie rób przez 60 s | `[TEST] smierc wykryta`, potem co 15 s `nadal lezy`. Jeśli pojawi się `gra odrodzila sama`, zapisz po ilu sekundach. |
-| 4 | `/self`, gdy leżysz | `OK: podniesiony przez skrypt`. Możesz chodzić i strzelać. Zapisz, czy została broń. |
-| 5 | Drugi klient: `/register`, `/role med`. Pierwszy: `/kill`. Medyk podchodzi i wpisuje `/revive` | Ranny wstaje, **a medyk widzi, że stoi i się rusza**. Medyk dostaje $200. |
+| 1 | Wejdź na serwer | Postać stoi na mapie, otwiera się okno logowania z polskimi znakami. Jeśli okna nie ma, wyślij log i graj dalej komendami. |
+| 2 | Załóż konto w oknie (albo `/register haslo123`) | Konto utworzone, otwiera się wybór roli, a po prawej u góry widać bank. (Limit: 3 nowe konta na godzinę z jednego IP; restart serwera go zeruje.) |
+| 3 | Bez medyka w pobliżu: `/kill` | Po około 3 s wstajesz w szpitalu, znika $100 i gotówka z ręki. Masz nadal broń. Jeśli w logu jest `gra odrodzila sama`, zapisz to. |
+| 4 | `/kill` i szybko `/self` | `OK: podniesiony przez skrypt`. Możesz chodzić i strzelać. |
+| 5 | Drugi klient: `/register`, `/role med`. Pierwszy: `/kill`. Medyk stoi bliżej niż 200 m, podchodzi i naciska E (albo `/revive`) | Ranny leży i czeka, potem wstaje, **a medyk widzi, że stoi i się rusza**. Medyk dostaje $200. |
 
 Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Medyk dostanie wtedy inną wersję.
 
@@ -53,7 +59,7 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | # | Co zrobić | Co powinno się stać |
 |---|---|---|
 | 6 | Wyjdź, wejdź, `/login haslo123` | Pieniądze i poziom zostały. |
-| 7 | `/role civ`, jedź do ikony sklepu, `/rob` | Odliczanie 30 s, gwiazdki, policja dostaje alarm. Gotówka rośnie co sekundę i zostaje, gdy uciekniesz wcześniej. |
+| 7 | `/role civ`, jedź do ikony sklepu, `/rob` albo wyceluj w sprzedawcę | Sprzedawca podnosi ręce. Odliczanie 30 s, gwiazdki, policja dostaje alarm. Gotówka rośnie co sekundę i zostaje, gdy uciekniesz wcześniej. |
 | 7a | Odjedź ponad 200 m, poczekaj, aż gwiazdki znikną, i wpisz `/bank` w bazie | Gwiazdka znika co minutę. Gotówka przechodzi do banku. |
 | 7b | Drugi cywil wpisuje `/rob` w tym samym miejscu | Obaj mają swój łup, każdy o 25% większy. |
 | 8 | Drugi klient `/role cop` w bazie, podejdź do poszukiwanego, `/arrest` | Po 3 s areszt, złodziej traci gotówkę i trafia do więzienia na 30 s. |
@@ -62,7 +68,11 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 8c | `/wanted` i nick poszukiwanego | Lista w kolorach. Zapisz, jaki kolor ma nick nad głową i znacznik; numery sprawdzisz przez `/colour N`. |
 | 8d | Cywil: `/export`, ukradnij z ulicy podany model | Trasa do doków, gwiazdka, po dojeździe $1500 gotówki. Zapisz, czy takie auta w ogóle jeżdżą. |
 | 9 | `/job` w każdej roli | Cel z trasą na mapie, wypłata po dojeździe. |
-| 10 | `/cars`, `/buy KLUCZ`, `/car KLUCZ`, `/service`, `/weapon KLUCZ` | Auto stoi przy Tobie, poprzednie znika. |
+| 10 | Podejdź do sprzedawcy w salonie, E, wybierz auto i kolor, kup, potem „Moje auta” | Obok menu widać auto w wybranym kolorze. Po kupnie auto stoi przy Tobie, poprzednie znika. Po zamknięciu menu kamera wraca. |
+| 10a | Obejrzyj ludzi w kilku miejscach | Stoją na ziemi, nie uciekają, obracają się do Ciebie. Zapisz miejsca, w których wiszą w powietrzu albo w ścianie. |
+| 10b | Sklep z ubraniami: kup strój | Zmienia się postać, broń zostaje. |
+| 10c | Dwóch graczy: menu, Ekipa, zaproś, `/accept`, potem strzel do kolegi | Widać go na mapie i liście. Strzał nie rani. |
+| 10d | Menu, Wyzwania; zrób kurs | Pasek postępu rośnie. Po awansie widać, co się odblokowało. |
 | 11 | Poczekaj 10 minut | Zdarzenie: konwój z gotówką albo otwarty bank. |
 | 12 | Stań przy sklepie, którego brakuje, i wpisz `/mark clothes` (typy: food, shop, clothes, bar, club, garage, dealer, guns) | W logu jest gotowa linia do `Config.places`. Wyślij mi log, a dodam wszystkie. |
 

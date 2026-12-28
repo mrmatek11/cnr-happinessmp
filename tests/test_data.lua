@@ -1,5 +1,14 @@
 -- Baza, konto, role, kasa i XP na prawdziwym SQLite.
-Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "server/core", "server/sha256", "server/data")
+Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "shared/text_progress", "server/core", "server/sha256")
+-- baza z pierwszej paczki: bez koloru auta
+Database.Execute([[CREATE TABLE cars (id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL, car_key TEXT NOT NULL,
+  UNIQUE (account_id, car_key))]], {})
+Mock.load("server/data")
+
+local mates, ups = {}, {}
+CnR.mates = function() return mates end
+CnR.levelUp = function(p, level) ups[#ups + 1] = p.id .. ":" .. level end
+CnR.enterProgress = function(p) p.entered = (p.entered or 0) + 1 end
 
 local function sha(text, hex) assert(CnR.sha256(text) == hex, "sha256 dla " .. #text .. " bajtów") end
 sha("", "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
@@ -45,7 +54,8 @@ local function leave(id) Mock.builtin("playerDisconnect", id, "x", 0) end
 local function row(name) return Database.Select("SELECT * FROM accounts WHERE name = ?", { name })[1] end
 
 -- poziomy i limit policji
-assert(CnR.levelFor(0) == 1 and CnR.levelFor(499) == 1 and CnR.levelFor(500) == 2 and CnR.levelFor(1500) == 3)
+assert(CnR.levelFor(0) == 1 and CnR.levelFor(99) == 1 and CnR.levelFor(100) == 2 and CnR.levelFor(1000) == 5)
+for level = 1, Config.maxLevel do assert(CnR.levelFor(CnR.xpFor(level)) == level) end
 assert(CnR.levelFor(10 ^ 9 // 1) == Config.maxLevel)
 assert(CnR.canBeCop(0, 1) and not CnR.canBeCop(1, 2) and not CnR.canBeCop(1, 5) and CnR.canBeCop(1, 6))
 
@@ -80,14 +90,30 @@ assert(CnR.addMoney(a, -600) and a.money == 0 and row("Ala").money == 0)
 assert(not CnR.addMoney(b, 100), "bez konta")
 assert(Mock.last(1, "cnr:state")[2] == 0)
 
-CnR.addXp(a, 499)
-assert(a.level == 1)
-CnR.addXp(a, 1)
-assert(a.level == 2 and row("Ala").xp == 500 and said(1, "level_up", 2))
+CnR.addXp(a, 99)
+assert(a.level == 1 and #ups == 0)
+CnR.addXp(a, 401)
+assert(a.level == 3 and row("Ala").xp == 500 and table.concat(ups, " ") == "1:2 1:3", "każdy poziom ma nagrodę")
 
-assert(CnR.addCar(a, "futo") and not CnR.addCar(a, "futo") and CnR.addCar(a, "comet"))
+-- ekipa: część XP tylko dla tych obok, bez dalszego podziału
+b.account, b.xp, b.level, b.money, mates = 999, 0, 1, 0, { b }
+CnR.addXp(a, 100)
+assert(b.xp == 0, "bez pozycji nic")
+CnR.allowTeleport(a, 0, 0, 0); CnR.allowTeleport(b, Config.party.shareDistance - 1, 0, 0)
+CnR.addXp(a, 100)
+assert(b.xp == 100 * Config.party.share and a.xp == 700)
+CnR.addXp(a, 100, true)
+assert(b.xp == 100 * Config.party.share, "own nie dzieli")
+b.dead = true; CnR.addXp(a, 100); b.dead = false
+assert(b.xp == 100 * Config.party.share)
+b.account, mates, a.pos, b.pos = nil, {}, nil, nil
+
+assert(CnR.addCar(a, "futo", 5) and not CnR.addCar(a, "futo", 6) and CnR.addCar(a, "comet", 0))
 local cars = CnR.carsOf(a)
-assert(#cars == 2 and cars[1].car_key == "futo" and cars[2].id)
+assert(#cars == 2 and cars[1].car_key == "futo" and cars[1].colour == 5)
+assert(CnR.removeCar(a, "comet") and not CnR.removeCar(a, "comet") and #CnR.carsOf(a) == 1)
+CnR.sendCars(a)
+assert(Mock.ui(1, "cars").list[1].key == "futo" and Mock.ui(1, "cars").slots == CnR.carSlots(a))
 
 -- rola
 local function pick(id, role) wait(); Mock.fire(id, "cnr:role:pick", role) end
@@ -105,9 +131,42 @@ a.job = nil
 wait(); Mock.fire(1, "cnr:pos", s.x, s.y, s.z, true)
 pick(1, "cop")
 assert(a.role == "cop" and resets == 1 and Mock.last(1, "cnr:role")[1] == "cop" and Mock.last(1, "cnr:state")[1] == "cop")
-assert(a.money == 0 and a.xp == 500, "zmiana roli nic nie daje")
+assert(a.money == 0 and a.xp == 900, "zmiana roli nic nie daje")
+assert(Mock.last(1, "cnr:role")[2] == Config.skins.cop[1].model)
 pick(1, "cop")
 assert(said(1, "role_same", "Policjant") and resets == 1)
+
+-- stroje: poziom, kasa, zapis osobno dla roli
+local function skin(id) wait(); Mock.fire(1, "cnr:pos", s.x, s.y, s.z, true); Mock.fire(1, "cnr:skin", id) end
+skin(#Config.skins.cop + 1); skin(4)
+assert(a.skin == 1 and said(1, "low_level", 8))
+skin(2)
+assert(a.skin == 2 and Mock.last(1, "cnr:role")[2] == Config.skins.cop[2].model and Mock.ui(1, "skin").id == 2)
+pick(1, "civ")
+assert(a.skin == 1)
+skin(3)
+assert(a.skin == 1 and said(1, "no_money"))
+CnR.addMoney(a, 100); a.stars = 1; skin(3)
+assert(a.skin == 1 and a.money == 100 and said(1, "skin_wanted"))
+a.stars = 0; skin(3); skin(3)
+assert(a.skin == 3 and a.money == 0)
+wait(); Mock.fire(1, "cnr:role:pick", "cop")
+assert(a.role == "cop" and a.skin == 2, "służba pamięta swój strój")
+
+-- broń zostaje na koncie, ale tylko dla cywila
+CnR.addWeapon(a, "uzi"); CnR.addWeapon(a, "uzi"); CnR.addWeapon(a, "nie-ma")
+Mock.sent = {}
+skin(1)
+assert(a.skin == 1 and not Mock.last(1, "cnr:weapon:give"))
+skin(2)
+pick(1, "civ")
+assert(Mock.last(1, "cnr:weapon:give")[1] == Config.weapons.uzi.id)
+Mock.fire(1, "cnr:pos", s.x, s.y, s.z, true)
+pick(1, "cop")
+
+-- strona GUI pyta o stan
+wait(); Mock.fire(1, "cnr:hello")
+assert(Mock.ui(1, "account").exists and a.entered == 2)
 local c = join(3, "Ola")
 auth(3, "register", "secret3")
 wait(); Mock.fire(3, "cnr:pos", s.x, s.y, s.z, true)
@@ -122,7 +181,7 @@ assert(row("Ala").stars == 2 and row("Ala").cash == 999)
 auth(2, "login", "secret1") -- konto wolne po wyjściu
 assert(b.account and b.stars == 2 and b.role == "civ" and b.lastCrimeAt == Mock.now and b.bounty == 1 and b.loot == 999)
 assert(row("Ala").cash == 0, "gotówka jest w ręku, więc awaria jej nie podwoi")
-assert(b.cooldowns.robbery and b.money == 0 and b.level == 2 and heard(2, "auth_welcome", "ALA"))
+assert(b.cooldowns.robbery and b.money == 0 and b.level == 4 and heard(2, "auth_welcome", "ALA"))
 assert(Mock.last(2, "cnr:role")[1] == "civ")
 
 -- bank: tylko na miejscu i bez gwiazdek, wpłata raz

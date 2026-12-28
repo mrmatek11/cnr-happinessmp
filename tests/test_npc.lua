@@ -1,0 +1,251 @@
+-- client/npc.lua na udawanym świecie: zbiory żywych pedów i aut.
+dofile(ROOT .. "/tests/mock_client.lua")
+
+local me, peds, cars, cams, loaded, weapon, aimed, menus, actions, pages, nextHandle
+
+local function count(set)
+  local n = 0
+  for _ in pairs(set) do n = n + 1 end
+  return n
+end
+local function only(set) local k, v = next(set); assert(k and not next(set, k)); return v, k end
+
+local function fresh()
+  Client.reset()
+  me = { x = 5000.0, y = 0.0, z = 0.0, inCar = false, dead = false }
+  peds, cars, cams, loaded, weapon, aimed, nextHandle = {}, {}, { active = false }, true, 0, nil, 100
+  menus, actions, pages = {}, {}, {}
+  local n = Client.natives
+  local function handle() nextHandle = nextHandle + 1; return nextHandle end
+  n.GetCharCoordinates = function() return me.x, me.y, me.z end
+  n.IsCharInAnyCar = function() return me.inCar end
+  n.IsPlayerDead = function() return me.dead end
+  n.HasModelLoaded = function() return loaded end
+  n.CreateChar = function(_, model, x, y, z, networked)
+    assert(not networked)
+    local h = handle()
+    peds[h] = { model = model, x = x, y = y, z = z }
+    return h
+  end
+  n.DeleteChar = function(h) assert(peds[h], "drugi raz kasowany ped"); peds[h] = nil; return 0 end
+  n.DoesCharExist = function(h) return peds[h] ~= nil end
+  n.TaskHandsUp = function(h, ms) peds[h].hands = ms end
+  n.TaskStandStill = function(h) peds[h].hands = nil end
+  n.TaskCower = function(h) peds[h].cower = true end
+  n.SetCharHeading = function(h, heading) peds[h].heading = heading end
+  n.GetCurrentCharWeapon = function() return true, weapon end
+  n.IsPlayerFreeAimingAtChar = function(_, h) return h == aimed end
+  n.CreateCar = function(model, x, y, z, networked)
+    assert(not networked)
+    local h = handle()
+    cars[h] = { model = model, x = x, y = y, z = z }
+    return h
+  end
+  n.DeleteCar = function(h) assert(cars[h]); cars[h] = nil; return 0 end
+  n.DoesVehicleExist = function(h) return cars[h] ~= nil end
+  n.ChangeCarColour = function(h, a) cars[h].colour = a end
+  n.FreezeCarPosition = function(h, on) cars[h].frozen = on end
+  n.GetClosestCarNodeWithHeading = function(x, y, z) return true, x + 8.0, y, z, 90.0 end
+  n.CreateCam = function() local h = handle(); cams[h] = {}; return h end
+  n.DestroyCam = function(h) assert(cams[h]); cams[h] = nil end
+  n.SetCamPos = function(h, x, y) cams[h].x, cams[h].y = x, y end
+  n.PointCamAtCoord = function(h, x, y) cams[h].tx, cams[h].ty = x, y end
+  n.ActivateScriptedCams = function(on) cams.active = on end
+
+  Mock.load("shared/config", "shared/util", "shared/locale", "client/main")
+  CnR.addTexts({ ui_talk = { pl = "Pogadaj: %s", en = "Talk: %s" }, ui_rob_hint = { pl = "celuj", en = "aim" } })
+  for kind in pairs(Config.npc.models) do CnR.addTexts({ ["place_" .. kind] = { pl = kind, en = kind } }) end
+  CnR.addAction = function(fn) actions[#actions + 1] = fn end
+  CnR.onPage = function(name, fn) pages[name] = fn end
+  CnR.openMenu = function(name) menus[#menus + 1] = name; CnR.menu = name end
+  Mock.load("client/npc")
+  Mock.builtin("scriptInit")
+  CnR.spawned = true
+  Mock.run(1000)
+end
+
+local function placeOf(kind)
+  for id, p in ipairs(Config.places) do if p.kind == kind then return id, p end end
+end
+local function go(p, dx) me.x, me.y, me.z = p.x + (dx or 0.0), p.y, p.z; Mock.run(600) end
+local function pedAt(p)
+  local found, handle = nil, nil
+  for h, ped in pairs(peds) do
+    if ped.x == p.x and ped.y == p.y then assert(not found, "dwa pedy w jednym miejscu"); found, handle = ped, h end
+  end
+  return found, handle
+end
+local function sent(name) return Client.count(Client.sent, name) end
+local function prompt() return actions[1]() end
+
+-- znaczniki: każde miejsce ze sprite'em, krótki zasięg
+fresh()
+local shops = 0
+for _, p in ipairs(Config.places) do if p.kind ~= "point" then shops = shops + 1 end end
+assert(Client.count(Client.calls, "Game.AddBlipForCoord") == shops)
+assert(Client.count(Client.calls, "Game.SetBlipAsShortRange") == shops)
+assert(count(peds) == 0 and Client.count(Client.calls, "Game.DrawCheckpoint") == 0)
+
+-- jeden ped na miejsce, histereza, stały model, heading
+local id, shop = placeOf("shop")
+go(shop, 30.0)
+local ped, h = pedAt(shop)
+assert(ped and ped.heading == nil, "daleko się nie obraca")
+local model = ped.model
+Mock.run(2000)
+local _, h2 = pedAt(shop)
+assert(h2 == h)
+go(shop, Config.npc.distance + 5.0)
+assert(pedAt(shop), "histereza")
+go(shop, Config.npc.distance + 15.0)
+assert(not pedAt(shop))
+go(shop, 2.0)
+ped = assert(pedAt(shop))
+assert(ped.model == model and math.abs(ped.heading - 270.0) < 1, "twarzą do gracza na wschodzie")
+assert(Client.count(Client.calls, "Game.DrawCheckpoint") > 0)
+-- zniknął w grze: wraca
+local _, gone = pedAt(shop)
+peds[gone] = nil
+Mock.run(600)
+assert(pedAt(shop))
+
+-- wyjście w czasie ładowania i powrót: nigdy dwóch
+go({ x = 5000.0, y = 0.0, z = 0.0 })
+assert(count(peds) == 0)
+loaded = false
+go(shop)
+go({ x = 5000.0, y = 0.0, z = 0.0 })
+loaded = true
+Mock.run(1000)
+assert(count(peds) == 0, "ped dla miejsca poza zasięgiem")
+loaded = false
+go(shop); go({ x = 5000.0, y = 0.0, z = 0.0 }); go(shop)
+loaded = true
+Mock.run(1000)
+assert(pedAt(shop))
+
+-- rozmowa
+local a = assert(prompt())
+assert(a.text == "Pogadaj: shop", a.text)
+a.run()
+assert(menus[1] == "shop")
+CnR.menu = nil
+CnR.state.stars = 1
+assert(not prompt(), "poszukiwany nie gada")
+CnR.state.stars = 0
+me.inCar = true
+assert(not prompt())
+me.inCar = false
+go(shop, 4.0)
+assert(not prompt(), "za daleko")
+go(shop, 2.0)
+
+-- napad: tylko cywil z bronią, który celuje
+local _, target = pedAt(shop)
+CnR.state.role = "civ"
+aimed = target
+Mock.run(1000)
+assert(sent("cnr:rob:start") == 0, "pięści")
+weapon, aimed = 7, nil
+Mock.run(1000)
+assert(sent("cnr:rob:start") == 0, "bez celowania")
+assert(prompt().text == "Pogadaj: shop · celuj")
+CnR.state.role = "cop"
+aimed = target
+Mock.run(1000)
+assert(sent("cnr:rob:start") == 0, "policjant")
+CnR.state.role = "civ"
+Mock.run(500)
+local n, last = sent("cnr:rob:start")
+assert(n == 1 and last.args[1] == id)
+assert(not peds[target].hands, "ręce dopiero na słowo serwera")
+Mock.run(1000)
+assert(sent("cnr:rob:start") == 1, "limit 2 s")
+Mock.run(1500)
+assert(sent("cnr:rob:start") == 2)
+Mock.fire(0, "cnr:rob", id, 30000)
+assert(peds[target].hands == 30000 and not prompt())
+Mock.run(5000)
+assert(sent("cnr:rob:start") == 2, "nie w czasie napadu")
+aimed = nil
+Mock.fire(0, "cnr:rob", id, 0)
+assert(not peds[target].hands and prompt())
+
+-- ped przy celu zadania
+go({ x = 5000.0, y = 0.0, z = 0.0 })
+CnR.npcAt("courier", 5010, 0, 0)
+Mock.run(600)
+assert(count(peds) == 1)
+CnR.npcAt("courier", 5010, 0, 0)
+Mock.run(600)
+assert(count(peds) == 1)
+CnR.npcAt("patient", 5020, 0, 0)
+Mock.run(600)
+assert(only(peds).cower and only(peds).x == 5020.0 and not prompt())
+CnR.npcAt(nil)
+assert(count(peds) == 0)
+
+-- podgląd auta
+local colour, other = Config.carColours[5][1], Config.carColours[2][1]
+local function clean() return count(cars) == 0 and count(cams) == 1 and not cams.active end -- 1 = pole active
+pages.preview("futo", colour)
+Mock.run(500)
+assert(clean(), "bez menu")
+CnR.menu = "dealer"
+pages.preview("tank", colour)
+pages.preview("futo", 999)
+pages.preview("futo", "x")
+Mock.run(500)
+assert(clean(), "zły klucz albo kolor")
+loaded = false
+local keys = { "futo", "comet" }
+for i = 1, 10 do pages.preview(keys[i % 2 + 1], colour); Mock.run(50) end
+loaded = true
+Mock.run(500)
+assert(count(cars) == 1 and count(cams) == 2 and cams.active)
+local car = only(cars)
+assert(car.model == Game.GetHashKey("FUTO") and car.colour == colour and car.frozen)
+-- auto po prawej stronie kadru: (auto - punkt patrzenia) zgodne z prawą stroną kamery
+local cam
+for k, v in pairs(cams) do if k ~= "active" then cam = v end end
+local vx, vy = cam.tx - cam.x, cam.ty - cam.y
+assert((car.x - cam.tx) * vy - (car.y - cam.ty) * vx > 0, "auto po lewej")
+local made = Client.count(Client.calls, "Game.CreateCar")
+pages.preview("futo", other)
+Mock.run(500)
+assert(only(cars).colour == other and Client.count(Client.calls, "Game.CreateCar") == made, "sam kolor bez nowego auta")
+for i = 1, 10 do pages.preview(keys[i % 2 + 1], colour) end
+Mock.run(500)
+assert(count(cars) == 1 and count(cams) == 2)
+pages.preview()
+assert(clean())
+pages.preview("comet", colour); Mock.run(500)
+CnR.menu = nil
+Mock.run(500)
+assert(clean(), "zamknięte menu")
+CnR.menu = "base"
+loaded = false
+pages.preview("comet", colour); Mock.run(100)
+pages.preview()
+loaded = true
+Mock.run(500)
+assert(clean(), "zamknięty w czasie ładowania")
+pages.preview("comet", colour); Mock.run(500)
+me.dead = true
+Mock.run(500)
+assert(clean(), "śmierć")
+me.dead = false
+Config.preview = false
+pages.preview("comet", colour); Mock.run(500)
+assert(clean())
+Config.preview = true
+
+-- resourceStop
+go(shop, 2.0)
+pages.preview("comet", colour); Mock.run(500)
+assert(count(peds) > 0 and count(cars) == 1)
+Mock.builtin("resourceStop", "inny")
+assert(count(cars) == 1)
+Mock.builtin("resourceStop", "cnr")
+Mock.run(2000)
+assert(count(peds) == 0 and clean() and Client.count(Client.calls, "Game.RemoveBlip") == shops)

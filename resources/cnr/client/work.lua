@@ -23,7 +23,14 @@ end
 
 CnR.command("/cars", function() list(Config.cars, "car_list") end)
 CnR.command("/weapons", function() list(Config.weapons, "weapon_list") end)
-choose("/buy", Config.cars, "cnr:car:buy", "car_buy_usage")
+CnR.command("/buy", function(key, colour)
+  key, colour = key and key:lower(), math.tointeger(tonumber(colour or 0))
+  if not Config.cars[key] or not colour then return CnR.show("car_buy_usage") end
+  Events.CallRemote("cnr:car:buy", { key, colour })
+end)
+choose("/sell", Config.cars, "cnr:car:sell", "car_sell_usage")
+choose("/get", Config.goods, "cnr:goods:buy", "goods_usage")
+CnR.command("/shop", function() list(Config.goods, "goods_list") end)
 choose("/car", Config.cars, "cnr:car:call", "car_call_usage")
 choose("/weapon", Config.weapons, "cnr:weapon:buy", "weapon_usage")
 CnR.command("/service", function() Events.CallRemote("cnr:car:service", {}) end)
@@ -38,7 +45,9 @@ end)
 CnR.hear("cnr:job", function(kind, x, y, z)
   CnR.unmark("job")
   targets.job = nil
-  if kind == "" then return end
+  CnR.npcAt(kind ~= "" and kind or nil, x, y, z)
+  if kind == "" then return CnR.ui("job", {}) end
+  CnR.ui("job", { kind = kind, text = CnR.t(CnR.lang, "job_short_" .. kind) })
   targets.job = { x = x + 0.0, y = y + 0.0, z = z + 0.0, size = 5.0, model = kind == "export" and exportCar or nil }
   CnR.marker("job", x, y, z, 0, true)
   CnR.show("job_new_" .. kind)
@@ -48,6 +57,7 @@ end)
 CnR.hear("cnr:export", function(model)
   if model == exportCar then return end
   exportCar, offered = model, false
+  CnR.ui("export", { model = model, reward = Config.export.reward })
   CnR.show("export_car", model, Config.export.reward)
 end)
 
@@ -81,7 +91,20 @@ CnR.hear("cnr:weapon:give", function(id, ammo)
   CnR.giveWeapon(id, ammo)
 end)
 
-CnR.hear("cnr:car:spawn", function(name)
+CnR.hear("cnr:goods:give", function(key)
+  local goods, _, char = Config.goods[key], CnR.me()
+  if goods.health then
+    Game.SetCharHealth(char, math.min(Config.medic.health, Game.GetCharHealth(char) + goods.health))
+  elseif goods.armour then
+    Game.AddArmourToChar(char, math.max(0, goods.armour - Game.GetCharArmour(char)))
+  elseif Game.IsCharInAnyCar(char) then
+    Game.FixCar(Game.GetCarCharIsUsing(char))
+  elseif car and Game.DoesVehicleExist(car) then
+    Game.FixCar(car)
+  end
+end)
+
+CnR.hear("cnr:car:spawn", function(name, colour)
   Thread.Create(function()
     local model = CnR.loadModel(name)
     if car and Game.DoesVehicleExist(car) then Game.DeleteCar(car) end
@@ -93,6 +116,7 @@ CnR.hear("cnr:car:spawn", function(name)
     car = Game.CreateCar(model, x, y, z, true)
     Game.SetCarHeading(car, heading)
     Game.SetCarOnGroundProperly(car)
+    if colour >= 0 then Game.ChangeCarColour(car, colour, colour) end
     Game.MarkModelAsNoLongerNeeded(model)
   end)
 end)

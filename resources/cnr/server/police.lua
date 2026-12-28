@@ -26,6 +26,7 @@ function CnR.addCrime(player, crime, verified)
   local before = player.stars
   if before < crime.stars[2] then player.stars = math.max(crime.stars[1], before + 1) end
   if verified then player.bounty = player.bounty + player.stars - before end
+  if player.stars >= 2 then player.hot = true end
   player.lastCrimeAt, player.crimeAt = System.GetTime(), player.pos
   if player.stars >= police.arrestStars then endTicket(player) end
   CnR.sendState(player)
@@ -34,7 +35,7 @@ function CnR.addCrime(player, crime, verified)
 end
 
 function CnR.clearStars(player, keepLoot)
-  player.stars, player.bounty = 0, 0
+  player.stars, player.bounty, player.hot = 0, 0, nil
   if not keepLoot then player.loot = 0 end
   endTicket(player)
   CnR.sendState(player)
@@ -64,6 +65,7 @@ local function decay(player, now)
   if player.crimeAt and CnR.near(player, player.crimeAt, wanted.decayDistance) then return end
   player.lastCrimeAt = now
   if player.stars == 1 then
+    if player.hot then CnR.did(player, "escape") end -- ucieczka z jedną gwiazdką się nie liczy
     CnR.clearStars(player, true)
     return CnR.say(player, "police_got_away", player.loot)
   end
@@ -94,6 +96,7 @@ local function growRob(player, now)
   if now >= rob.shownAt + 1000 then
     rob.shownAt = now
     CnR.sendState(player)
+    CnR.sendUi(player, "rob", { cash = rob.given })
   end
 end
 
@@ -106,10 +109,12 @@ local function endRob(player)
     System.GetTime() + math.floor(robbery.placeCooldown * share))
   player.lastCrimeAt = System.GetTime()
   CnR.send(player, "cnr:rob", rob.placeId, 0)
+  CnR.sendUi(player, "rob", {})
   if robbersAt(rob.placeId) == 0 then CnR.sendRole("cop", "cnr:alarm", rob.placeId, false) end
   CnR.sendState(player)
   CnR.say(player, "police_rob_done", rob.given)
-  CnR.addXp(player, math.floor(rob.kind.xp * share))
+  CnR.addXp(player, math.floor(rob.kind.xp * share * rob.bonus))
+  if share >= 0.5 then CnR.did(player, "rob") end
 end
 
 CnR.on("cnr:rob:start", { CnR.int(1, #Config.places) }, { role = "civ", alive = true }, function(player, placeId)
@@ -124,8 +129,9 @@ CnR.on("cnr:rob:start", { CnR.int(1, #Config.places) }, { role = "civ", alive = 
   end
   if not CnR.ready(player, "rob", robbery.playerCooldown) then return CnR.say(player, "wait") end
 
-  player.rob = { placeId = placeId, kind = kind, startedAt = now, paidAt = now, shownAt = now,
-    total = math.random(kind.min, kind.max), cash = 0, given = 0 }
+  local bonus = CnR.bonus(player, "rob")
+  player.rob = { placeId = placeId, kind = kind, startedAt = now, paidAt = now, shownAt = now, bonus = bonus,
+    total = math.random(kind.min, kind.max) * bonus, cash = 0, given = 0 }
   CnR.addCrime(player, kind, true)
   CnR.send(player, "cnr:rob", placeId, kind.time)
   CnR.say(player, "police_rob_start")
@@ -161,7 +167,7 @@ CnR.on("cnr:ticket:pay", {}, { alive = true }, function(player)
   if CnR.players[cop.id] ~= cop then return end
   CnR.say(cop, "police_ticket_done", player.name)
   -- tylko XP: grzywna dla policjanta byłaby przelewem między kontami
-  if CnR.pairReady("ticket", cop, player) then CnR.addXp(cop, police.ticketXp) end
+  if not CnR.sameParty(cop, player) and CnR.pairReady("ticket", cop, player) then CnR.addXp(cop, police.ticketXp) end
 end)
 
 -- powód odmowy (klucz tekstu) albo nil
@@ -175,6 +181,13 @@ local function refusal(cop, target)
   if not CnR.near(cop, target, police.arrestDistance) then return "too_far" end
   -- onFoot to tylko słowo celu, więc wolne lub stojące auto nie chroni
   if not target.onFoot and target.speed > police.footSpeed then return "police_too_fast" end
+end
+
+function CnR.arrested(player)
+  for _, arrest in pairs(arrests) do
+    if arrest.target == player then return true end
+  end
+  return false
 end
 
 local function endArrest(cop, key)
@@ -199,10 +212,13 @@ end
 local function finishArrest(cop, target)
   endArrest(cop)
   local bounty = target.bounty
-  if bounty > 0 and CnR.pairReady("bounty", cop, target) then
-    CnR.addMoney(cop, bounty * police.bounty)
-    CnR.addXp(cop, bounty * police.bountyXp)
-    CnR.say(cop, "police_reward", target.name, bounty * police.bounty)
+  if bounty > 0 and not CnR.sameParty(cop, target) and CnR.pairReady("bounty", cop, target) then
+    local bonus = CnR.bonus(cop, "arrest")
+    local money = math.floor(bounty * police.bounty * bonus)
+    CnR.addMoney(cop, money)
+    CnR.addXp(cop, math.floor(bounty * police.bountyXp * bonus))
+    CnR.say(cop, "police_reward", target.name, money)
+    CnR.did(cop, "arrest")
   else
     CnR.say(cop, "police_no_reward", target.name)
   end
@@ -244,10 +260,11 @@ end)
 -- wbudowane zdarzenie: bez `true`
 Events.Subscribe("playerDamage", function(targetID)
   local attacker, target = CnR.players[Events.GetSource()], CnR.players[targetID]
-  if not attacker or not target or attacker == target then return end
+  if not attacker or not target then return Events.Cancel() end -- klient, który pominął cnr:join
+  if attacker == target then return end
   local hunted, civ = target.stars >= hunt.stars, attacker.role == "civ"
   local allowed = civ or hunted or attacker.role == "cop" and target.stars >= police.lethalStars
-  if not (attacker.account and target.account) or CnR.jailed(attacker) or CnR.jailed(target) or not allowed then
+  if not (attacker.account and target.account) or CnR.sameParty(attacker, target) or CnR.jailed(attacker) or CnR.jailed(target) or not allowed then
     return Events.Cancel()
   end
 
@@ -273,7 +290,7 @@ function CnR.killed(target)
   if target.stars == 0 then return end
 
   local money = target.bounty * (hunted and hunt.bounty or police.killBounty)
-  if money > 0 and CnR.pairReady("bounty", killer, target) then
+  if money > 0 and not CnR.sameParty(killer, target) and CnR.pairReady("bounty", killer, target) then
     CnR.addMoney(killer, money)
     CnR.addXp(killer, target.bounty * (hunted and hunt.xp or police.killXp))
     CnR.say(killer, "police_kill_reward", target.name, money)
@@ -284,7 +301,20 @@ end
 
 -- wspólne ----------------------------------------------------------------
 
+-- wyjście z gry nie ratuje przed aresztem ani mandatem
+local function caughtLeaving(player)
+  player.leaving = nil -- finishArrest znowu woła CnR.reset
+  for cop, arrest in pairs(arrests) do
+    if arrest.target == player and not refusal(cop, player) then return finishArrest(cop, player) end
+  end
+  if player.ticket then
+    endTicket(player)
+    CnR.addCrime(player, Config.crimes.resist, true)
+  end
+end
+
 CnR.onReset(function(player)
+  if player.leaving then caughtLeaving(player) end
   if player.rob then endRob(player) end
   if not player.dead then endTicket(player) end -- "jestem ranny" nie anuluje mandatu
   for cop, arrest in pairs(arrests) do

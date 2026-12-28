@@ -97,8 +97,13 @@ function CnR.send(player, name, ...)
   if Player.IsConnected(player.id) then Events.CallRemote(name, player.id, { ... }) end
 end
 
+-- dane prosto dla strony GUI gracza; nazwy i kształt są w kontrakcie
+function CnR.sendUi(player, name, data)
+  CnR.send(player, "cnr:ui", name, data)
+end
+
 function CnR.say(player, key, ...)
-  if Player.IsConnected(player.id) then Chat.SendMessage(player.id, CnR.t(player.lang, key, ...)) end
+  CnR.send(player, "cnr:say", CnR.t(player.lang, key, ...))
 end
 
 function CnR.sendRole(role, name, ...)
@@ -165,6 +170,7 @@ end
 Events.Subscribe("playerDisconnect", function(serverID)
   local player = CnR.players[serverID]
   if not player then return end
+  player.leaving = true
   CnR.reset(player)
   callAll(leaveCallbacks, "onLeave", player)
   CnR.players[serverID] = nil

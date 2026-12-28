@@ -32,6 +32,10 @@ CnR.addTexts({
   bank_wanted = { pl = "{FF5555}Najpierw zgub gwiazdki.", en = "{FF5555}Lose your stars first." },
   bank_empty = { pl = "Nie masz gotówki przy sobie.", en = "You carry no cash." },
   bank_done = { pl = "{55FF55}Wpłacono $%d.", en = "{55FF55}Deposited $%d." },
+  skin_usage = { pl = "Użycie: /skin NUMER (stroje w menu)", en = "Usage: /skin NUMBER (outfits in the menu)" },
+  skin_where = { pl = "{FF5555}Ubrania kupisz w sklepie z ubraniami albo w bazie.", en = "{FF5555}Buy outfits at a clothes shop or in the base." },
+  skin_wanted = { pl = "{FF5555}Poszukiwany nie zmieni stroju.", en = "{FF5555}You cannot change your outfit while wanted." },
+  skin_done = { pl = "{55FF55}Nowy strój. Zapłacono $%d.", en = "{55FF55}New outfit. Paid $%d." },
   level_up = { pl = "{FFCC00}Awans! Poziom %d.", en = "{FFCC00}Level up! Level %d." },
   -- HUD bez polskich liter: czcionka gry może ich nie mieć
   hud = {

@@ -11,16 +11,24 @@ function CnR.t(lang, key, ...)
   return string.format(versions[lang] or versions.en, ...)
 end
 
+-- wszystkie teksty w jednym języku, dla strony GUI
+function CnR.allTexts(lang)
+  local list = {}
+  for key, versions in pairs(texts) do list[key] = versions[lang] or versions.en end
+  return list
+end
+
 CnR.addTexts({
   welcome = {
-    pl = "{33CCFF}CnR Liberty City. Wpisz /register HASŁO albo /login HASŁO. Komendy: /help",
-    en = "{33CCFF}CnR Liberty City. Type /register PASSWORD or /login PASSWORD. Commands: /help",
+    pl = "{33CCFF}CnR Liberty City. Menu: klawisz M. Gdy menu nie działa: /help",
+    en = "{33CCFF}CnR Liberty City. Menu: the M key. If the menu does not work: /help",
   },
   data_notice = {
     pl = "{AAAAAA}Serwer zapisuje: nick, Rockstar ID, skrót hasła, postęp, auta i daty wejść. Adres IP trzyma tylko w pamięci, do ochrony kont. Użyj hasła, którego nie masz nigdzie indziej. Gra od 18 lat.",
     en = "{AAAAAA}The server stores: nick, Rockstar ID, password hash, progress, cars and login dates. Your IP address is kept in memory only, to protect accounts. Use a password you use nowhere else. 18+ only.",
   },
-  help = { pl = "{33CCFF}/help /lang pl|en", en = "{33CCFF}/help /lang pl|en" },
+  ui_missing = { pl = "{FF5555}Menu jeszcze się nie wczytało. Komendy: /help", en = "{FF5555}The menu has not loaded yet. Commands: /help" },
+  help = { pl = "{33CCFF}/menu /help /lang pl|en", en = "{33CCFF}/menu /help /lang pl|en" },
   unknown_command = { pl = "{FF5555}Nie ma takiej komendy. Lista: /help", en = "{FF5555}Unknown command. List: /help" },
   lang_usage = { pl = "Użycie: /lang pl albo /lang en", en = "Usage: /lang pl or /lang en" },
   lang_set = { pl = "Język: polski", en = "Language: English" },

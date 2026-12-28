@@ -16,8 +16,21 @@ Database.Execute([[CREATE TABLE IF NOT EXISTS cars (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   account_id INTEGER NOT NULL,
   car_key TEXT NOT NULL,
+  colour INTEGER NOT NULL DEFAULT 0,
   UNIQUE (account_id, car_key)
 )]], {})
+Database.Execute([[CREATE TABLE IF NOT EXISTS skins (
+  account_id INTEGER NOT NULL, role TEXT NOT NULL, skin INTEGER NOT NULL,
+  PRIMARY KEY (account_id, role)
+)]], {})
+Database.Execute([[CREATE TABLE IF NOT EXISTS weapons (
+  account_id INTEGER NOT NULL, weapon TEXT NOT NULL,
+  PRIMARY KEY (account_id, weapon)
+)]], {})
+-- baza z pierwszej paczki nie miała koloru auta
+if #Database.Select("SELECT name FROM pragma_table_info('cars') WHERE name = ?", { "colour" }) == 0 then
+  Database.Execute("ALTER TABLE cars ADD COLUMN colour INTEGER NOT NULL DEFAULT 0", {})
+end
 
 local failures, newAccounts = {}, {} -- IP -> { count, since }
 local accountCooldowns = {} -- id konta -> cooldowns, żeby ponowne wejście ich nie czyściło
@@ -31,7 +44,7 @@ end
 
 function CnR.levelFor(xp)
   local level = 1
-  while level < Config.maxLevel and xp >= Config.levelXp * (level + 1) * level do level = level + 1 end
+  while level < Config.maxLevel and xp >= CnR.xpFor(level + 1) do level = level + 1 end
   return level
 end
 
@@ -48,7 +61,7 @@ function CnR.inBase(player)
   return CnR.near(player, Config.spawn, Config.baseRadius)
 end
 
--- baza zastępuje bank i sklep z bronią
+-- baza zastępuje każdy sklep
 function CnR.atPlace(player, kind)
   if CnR.inBase(player) then return true end
   for _, place in ipairs(Config.places) do
@@ -68,25 +81,79 @@ function CnR.addMoney(player, delta)
   return true
 end
 
-function CnR.addXp(player, amount)
+-- own = true: tylko dla niego, bez części dla ekipy
+function CnR.addXp(player, amount, own)
   amount = math.tointeger(amount)
   if not amount or amount <= 0 or not player.account then return end
   Database.Execute("UPDATE accounts SET xp = xp + ? WHERE id = ?", { amount, player.account })
   player.xp = player.xp + amount
-  local level = CnR.levelFor(player.xp)
-  if level > player.level then CnR.say(player, "level_up", level) end
-  player.level = level
+  local before = player.level
+  player.level = CnR.levelFor(player.xp)
   CnR.sendState(player)
+  for level = before + 1, player.level do CnR.levelUp(player, level) end
+  if player.level > before then CnR.sendCars(player) end -- mogło dojść miejsce na auto
+  if own then return end
+  for _, mate in ipairs(CnR.mates(player)) do
+    if not mate.dead and CnR.near(player, mate, Config.party.shareDistance) then
+      CnR.addXp(mate, math.floor(amount * Config.party.share), true)
+    end
+  end
 end
 
 function CnR.carsOf(player)
-  return Database.Select("SELECT id, car_key FROM cars WHERE account_id = ? ORDER BY id", { player.account })
+  return Database.Select("SELECT car_key, colour FROM cars WHERE account_id = ? ORDER BY id", { player.account })
 end
 
-function CnR.addCar(player, key)
-  return Database.Execute("INSERT OR IGNORE INTO cars (account_id, car_key) VALUES (?, ?)",
-    { player.account, key }) == 1
+function CnR.addCar(player, key, colour)
+  return Database.Execute("INSERT OR IGNORE INTO cars (account_id, car_key, colour) VALUES (?, ?, ?)",
+    { player.account, key, colour }) == 1
 end
+
+function CnR.removeCar(player, key)
+  return Database.Execute("DELETE FROM cars WHERE account_id = ? AND car_key = ?", { player.account, key }) == 1
+end
+
+function CnR.addWeapon(player, key)
+  Database.Execute("INSERT OR IGNORE INTO weapons (account_id, weapon) VALUES (?, ?)", { player.account, key })
+end
+
+function CnR.carSlots(player)
+  return Config.carSlots.base + player.level // Config.carSlots.every
+end
+
+function CnR.sendCars(player)
+  local list = {}
+  for i, car in ipairs(CnR.carsOf(player)) do list[i] = { key = car.car_key, colour = car.colour } end
+  CnR.sendUi(player, "cars", { list = list, slots = CnR.carSlots(player) })
+end
+
+-- model i broń roli, w ostatnim stroju
+local function dress(player)
+  local row = Database.Select("SELECT skin FROM skins WHERE account_id = ? AND role = ?", { player.account, player.role })[1]
+  local skins = Config.skins[player.role]
+  player.skin = row and skins[row.skin] and row.skin or 1
+  CnR.send(player, "cnr:role", player.role, skins[player.skin].model)
+  CnR.sendUi(player, "skin", { role = player.role, id = player.skin })
+  if player.role ~= "civ" then return end
+  for _, owned in ipairs(Database.Select("SELECT weapon FROM weapons WHERE account_id = ?", { player.account })) do
+    local weapon = Config.weapons[owned.weapon] -- nil, gdy broń zniknęła z configu
+    if weapon then CnR.send(player, "cnr:weapon:give", weapon.id, weapon.ammo) end
+  end
+end
+
+CnR.on("cnr:skin", { CnR.int(1) }, { alive = true }, function(player, id)
+  local skin = player.role and Config.skins[player.role][id]
+  if not skin or id == player.skin then return end
+  if player.role == "civ" and not CnR.atPlace(player, "clothes") then return CnR.say(player, "skin_where") end
+  if player.role ~= "civ" and not CnR.inBase(player) then return CnR.say(player, "not_in_base") end
+  if player.stars > 0 then return CnR.say(player, "skin_wanted") end
+  if player.level < skin.level then return CnR.say(player, "low_level", skin.level) end
+  if skin.price > 0 and not CnR.addMoney(player, -skin.price) then return CnR.say(player, "no_money") end
+  Database.Execute("INSERT OR REPLACE INTO skins (account_id, role, skin) VALUES (?, ?, ?)",
+    { player.account, player.role, id })
+  dress(player)
+  CnR.say(player, "skin_done", skin.price)
+end)
 
 local function hashPassword(salt, password)
   local hash = salt .. password
@@ -113,11 +180,22 @@ local function enter(player, row)
   Database.Execute("UPDATE accounts SET seen_at = ?, cash = 0 WHERE id = ?", { os.time(), row.id })
   if player.stars > 0 then -- poszukiwany po powrocie nadal jest poszukiwany
     player.lastCrimeAt, player.role = System.GetTime(), "civ"
-    CnR.send(player, "cnr:role", "civ")
   end
-  CnR.sendState(player)
+  CnR.sendState(player) -- przed strojem: broń służbowa zależy od poziomu
+  if player.role then dress(player) end
+  CnR.sendCars(player)
+  CnR.enterProgress(player)
   if CnR.jailed(player) then CnR.jail(player, player.cooldowns.jail - System.GetTime()) end
 end
+
+-- strona GUI jest gotowa (także po przeładowaniu)
+CnR.on("cnr:hello", {}, { guest = true }, function(player)
+  CnR.sendUi(player, "account", { name = player.name, exists = findAccount(player.name) ~= nil })
+  if not player.account then return end
+  CnR.sendState(player)
+  CnR.sendCars(player)
+  CnR.enterProgress(player)
+end)
 
 CnR.on("cnr:auth", { CnR.oneOf({ "login", "register" }), CnR.str(256) }, { guest = true },
   function(player, action, password)
@@ -176,7 +254,7 @@ CnR.on("cnr:role:pick", { CnR.oneOf({ "civ", "cop", "med" }) }, { alive = true }
   end
   CnR.reset(player)
   player.role = role
-  CnR.send(player, "cnr:role", role)
+  dress(player)
   CnR.sendState(player)
   CnR.say(player, "role_now", name)
 end)

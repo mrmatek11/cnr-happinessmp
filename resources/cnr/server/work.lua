@@ -9,37 +9,69 @@ end
 
 local function ownedCar(player, key)
   for _, car in ipairs(CnR.carsOf(player)) do
-    if car.car_key == key then return true end
+    if car.car_key == key then return car end
   end
 end
 
-CnR.on("cnr:car:buy", { CnR.str(16) }, { role = "civ", alive = true }, function(player, key)
+local colours = {}
+for i, colour in ipairs(Config.carColours) do colours[i] = colour[1] end
+
+CnR.on("cnr:car:buy", { CnR.str(16), CnR.oneOf(colours) }, { role = "civ", alive = true }, function(player, key, colour)
   local car = Config.cars[key]
   if not car then return end
-  if not CnR.inBase(player) then return CnR.say(player, "not_in_base") end
+  if not CnR.atPlace(player, "dealer") then return CnR.say(player, "car_where") end
   if not enoughLevel(player, car.level) then return end
   if ownedCar(player, key) then return CnR.say(player, "car_owned") end
+  if #CnR.carsOf(player) >= CnR.carSlots(player) then return CnR.say(player, "car_slots", CnR.carSlots(player)) end
   if not CnR.addMoney(player, -car.price) then return CnR.say(player, "no_money") end
-  if not CnR.addCar(player, key) then return CnR.addMoney(player, car.price) end
-  CnR.say(player, "car_bought", key, car.price)
+  if not CnR.addCar(player, key, colour) then return CnR.addMoney(player, car.price) end
+  CnR.sendCars(player)
+  CnR.say(player, "car_bought", CnR.t(player.lang, "item_" .. key), car.price)
+end)
+
+CnR.on("cnr:car:sell", { CnR.str(16) }, { role = "civ", alive = true }, function(player, key)
+  local car = Config.cars[key]
+  if not car then return end
+  if not CnR.atPlace(player, "dealer") then return CnR.say(player, "car_where") end
+  -- najpierw usunięcie: drugie zgłoszenie nic już nie sprzeda
+  if not CnR.removeCar(player, key) then return CnR.say(player, "car_not_owned") end
+  local price = math.floor(car.price * Config.carSell)
+  CnR.addMoney(player, price)
+  CnR.sendCars(player)
+  CnR.say(player, "car_sold", CnR.t(player.lang, "item_" .. key), price)
+end)
+
+CnR.on("cnr:goods:buy", { CnR.str(16) }, { alive = true }, function(player, key)
+  local goods = Config.goods[key]
+  if not goods then return end
+  local here = false
+  for kind in pairs(goods.places) do here = here or CnR.atPlace(player, kind) end
+  if not here then return CnR.say(player, "goods_where") end
+  if not enoughLevel(player, goods.level) then return end
+  if not CnR.addMoney(player, -goods.price) then return CnR.say(player, "no_money") end
+  CnR.send(player, "cnr:goods:give", key)
+  CnR.say(player, "goods_bought", CnR.t(player.lang, "item_" .. key), goods.price)
 end)
 
 CnR.on("cnr:car:call", { CnR.str(16) }, { role = "civ", alive = true }, function(player, key)
   local car = Config.cars[key]
   if not car then return end
-  if not ownedCar(player, key) then return CnR.say(player, "car_not_owned") end
+  local owned = ownedCar(player, key)
+  if not owned then return CnR.say(player, "car_not_owned") end
   if CnR.inChase(player) then return CnR.say(player, "car_chase") end
   if not CnR.ready(player, "car", Config.carCooldown) then return CnR.say(player, "wait") end
-  CnR.send(player, "cnr:car:spawn", car.model)
+  CnR.send(player, "cnr:car:spawn", car.model, owned.colour)
 end)
+
+local garages = { cop = "police", med = "hospital" }
 
 CnR.on("cnr:car:service", {}, { alive = true }, function(player)
   local list = Config.serviceCars[player.role]
   if not list then return CnR.say(player, "work_no_role") end
   if player.role == "civ" then
     if not (player.job and player.job.kind == "courier") then return CnR.say(player, "car_no_courier") end
-  elseif not CnR.inBase(player) then
-    return CnR.say(player, "not_in_base")
+  elseif not CnR.atPlace(player, garages[player.role]) then
+    return CnR.say(player, "car_service_where")
   end
   local best
   for _, car in ipairs(list) do
@@ -47,7 +79,7 @@ CnR.on("cnr:car:service", {}, { alive = true }, function(player)
   end
   if not best then return CnR.say(player, "low_level", list[1].level) end
   if not CnR.ready(player, "car", Config.carCooldown) then return CnR.say(player, "wait") end
-  CnR.send(player, "cnr:car:spawn", best.model)
+  CnR.send(player, "cnr:car:spawn", best.model, -1)
 end)
 
 CnR.on("cnr:weapon:buy", { CnR.str(16) }, { alive = true }, function(player, key)
@@ -57,8 +89,9 @@ CnR.on("cnr:weapon:buy", { CnR.str(16) }, { alive = true }, function(player, key
   if player.stars > 0 then return CnR.say(player, "weapon_wanted") end
   if not enoughLevel(player, weapon.level) then return end
   if not CnR.addMoney(player, -weapon.price) then return CnR.say(player, "no_money") end
+  CnR.addWeapon(player, key)
   CnR.send(player, "cnr:weapon:give", weapon.id, weapon.ammo)
-  CnR.say(player, "weapon_bought", key, weapon.price)
+  CnR.say(player, "weapon_bought", CnR.t(player.lang, "item_" .. key), weapon.price)
 end)
 
 -- Zadania
@@ -98,7 +131,7 @@ local function startJob(player, kind, target, pay, xp)
     kind = kind, x = target.x, y = target.y, z = target.z,
     startedAt = System.GetTime(),
     minTime = CnR.distance(player.pos, target) / Config.job.maxSpeed * 1000,
-    pay = math.floor(pay), xp = math.floor(xp),
+    pay = math.floor(pay * CnR.bonus(player, kind)), xp = math.floor(xp * CnR.bonus(player, kind)),
   }
   send(player, kind, target.x, target.y, target.z)
 end
@@ -165,6 +198,7 @@ CnR.on("cnr:job:reach", {}, { alive = true }, function(player)
     CnR.say(player, "job_done", job.pay, job.xp)
   end
   CnR.addXp(player, job.xp)
+  CnR.did(player, job.kind)
 end)
 
 CnR.on("cnr:job:quit", {}, {}, function(player)
@@ -214,19 +248,20 @@ local function stopEvent()
 end
 
 local function takeConvoy(player)
-  local e = Config.event
+  local e, bonus = Config.event, CnR.bonus(player, "convoy")
   if player.role == "civ" then
-    local cash = math.random(e.convoyMin, e.convoyMax)
+    local cash = math.floor(math.random(e.convoyMin, e.convoyMax) * bonus)
     player.loot = player.loot + cash
     CnR.addCrime(player, Config.crimes.convoy, true)
-    CnR.addXp(player, e.convoyXp)
+    CnR.addXp(player, math.floor(e.convoyXp * bonus))
     CnR.sayAll("convoy_robbed", player.name)
     CnR.say(player, "convoy_loot", cash)
   else
-    CnR.addMoney(player, e.secureReward)
-    CnR.addXp(player, e.secureXp)
+    CnR.addMoney(player, math.floor(e.secureReward * bonus))
+    CnR.addXp(player, math.floor(e.secureXp * bonus))
     CnR.sayAll("convoy_secured", player.name)
   end
+  CnR.did(player, "convoy")
 end
 
 -- kto najdłużej stoi przy gotówce co najmniej holdTime; wyjście z kręgu zeruje czas

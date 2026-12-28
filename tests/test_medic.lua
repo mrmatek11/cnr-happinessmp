@@ -7,6 +7,11 @@ function CnR.addMoney(p, delta)
 end
 function CnR.addXp(p, n) p.xp = p.xp + n end
 function CnR.sendState() end
+function CnR.bonus() return 1 end
+local did = {}
+function CnR.did(p, kind) did[p.id .. kind] = (did[p.id .. kind] or 0) + 1 end
+local arrested = false
+function CnR.arrested() return arrested end
 local deaths = 0
 function CnR.killed() deaths = deaths + 1 end
 
@@ -35,11 +40,60 @@ local function here(id, x) wait(); Mock.fire(id, "cnr:pos", x, 0.0, 0.0, true) e
 local m = Mock.join(1, "med", 0.0)
 local t = Mock.join(2, "civ", 1.0)
 
--- śmierć
+-- pozycje przychodzą co sekundę
+local places = {}
+local function run(ms)
+  for _ = 1, math.ceil(ms / 1000) do
+    for id, x in pairs(places) do CnR.allowTeleport(CnR.players[id], x, 0.0, 0.0) end
+    Mock.run(1000)
+  end
+end
+
+-- medyka obok nie ma: szpital zaraz po respawnDelay, rachunek raz
+t.money, t.loot, t.stars = 500, 70, 1
+places = { [1] = Config.medic.nearDistance + 50, [2] = 1.0 }
+run(1000)
 send(2, "cnr:med:down")
+run(1000)
+assert(t.dead and not Mock.last(2, "cnr:med:hospital"), "chwila na policzenie strzału")
+run(3000)
+assert(Mock.last(2, "cnr:med:hospital") and not Mock.last(1, "cnr:med:call"))
+assert(t.money == 500 - Config.medic.hospitalFee and t.loot == 0 and t.stars == 1)
+run(12000)
+assert(count(2, "cnr:med:hospital") == 2 and t.money == 400, "ponowny rozkaz bez drugiego rachunku")
+send(2, "cnr:med:up")
+assert(not t.dead)
+
+-- w trakcie aresztu nie ucieka do szpitala
+arrested = true
+send(2, "cnr:med:down"); run(6000)
+wait(Config.medic.respawnAfter); Mock.fire(2, "cnr:med:respawn")
+assert(count(2, "cnr:med:hospital") == 2)
+arrested = false; run(1000)
+assert(count(2, "cnr:med:hospital") == 3)
+send(2, "cnr:med:up")
+
+-- medyk obok: ranny czeka, a gdy medyk odejdzie, od razu szpital
+places[1] = 0.0
+send(2, "cnr:med:down"); run(4000)
+assert(Mock.last(2, "cnr:med:wait")[2] == "nick1" and Mock.last(1, "cnr:med:call")[6])
+places[1] = 1000; run(1000)
+assert(count(2, "cnr:med:hospital") == 4)
+send(2, "cnr:med:up")
+m.dead, m.deadAt = true, Mock.now + 1e6; places[1] = 0.0
+send(2, "cnr:med:down"); run(4000)
+assert(count(2, "cnr:med:hospital") == 5, "ranny medyk nie pomoże")
+m.dead = false
+send(2, "cnr:med:up")
+t.money, t.loot, t.stars, Mock.chat, Mock.sent, resets, deaths = 0, 0, 0, {}, {}, 0, 0
+
+-- śmierć
+run(3000)
+send(2, "cnr:med:down")
+run(4000)
 local c = Mock.last(1, "cnr:med:call")
 assert(t.dead and resets == 1 and c[1] == 2 and c[2] == "nick2" and c[3] == 1.0 and c[6] == true)
-assert(said(1, "med_call", "nick2", 2, 2) == 1 and said(2, "med_called", 30) == 1)
+assert(said(1, "med_call", "nick2", 2, 2) == 1 and count(2, "cnr:med:wait") == 1)
 local diedAt = t.deadAt
 send(2, "cnr:med:down")
 assert(t.deadAt == diedAt and resets == 1 and deaths == 1, "powtórka bez skutku")
@@ -63,14 +117,14 @@ here(2, 1.0)
 local m2 = Mock.join(3, "med", 0.0)
 here(2, 2.0)
 Mock.run(3100)
-assert(Mock.last(3, "cnr:med:call")[3] == 2.0)
+assert(Mock.last(3, "cnr:med:call")[3] == 2.0 and m2)
 
 -- wypłata dopiero po potwierdzeniu
 here(1, 0.0); here(2, 1.0)
 send(1, "cnr:med:revive", 2)
 assert(Mock.last(2, "cnr:med:revived") and t.dead and m.money == 0, "przed potwierdzeniem")
 send(2, "cnr:med:up")
-assert(not t.dead and m.money == 200 and m.xp == 40)
+assert(not t.dead and m.money == 200 and m.xp == 40 and did["1revive"] == 1)
 assert(Mock.last(1, "cnr:med:call")[6] == false)
 send(2, "cnr:med:up")
 assert(m.money == 200, "raz")
@@ -115,7 +169,8 @@ send(2, "cnr:med:up")
 assert(not t.dead)
 
 -- wyjście rannego zdejmuje wezwanie
-send(2, "cnr:med:down")
+places = { [1] = 0.0, [2] = 1.0 }
+send(2, "cnr:med:down"); run(4000)
 Mock.builtin("playerDisconnect", 2)
 assert(Mock.last(1, "cnr:med:call")[6] == false)
 
@@ -124,7 +179,7 @@ Mock.subs, Mock.threads, CnR = {}, {}, nil
 local sent, raised, shown, blips = {}, {}, {}, {}
 local dead = false
 Events.CallRemote = function(name, args) sent[#sent + 1] = { name = name, args = args } end
-Chat.AddMessage = function(text) shown[#shown + 1] = text end
+Chat = { AddMessage = function(text) shown[#shown + 1] = text end }
 Game = {
   GetPlayerId = function() return 0 end,
   GetPlayerChar = function() return 1 end,
@@ -140,7 +195,11 @@ Game = {
   ChangeBlipSprite = function() end,
   RemoveBlip = function(b) blips[b] = false end,
 }
-Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_medic", "client/main", "client/medic")
+Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_medic", "client/main")
+local actions, page = {}, {}
+CnR.ui = function(name, data) page[name] = data end
+CnR.addAction = function(fn) actions[#actions + 1] = fn end
+Mock.load("client/medic")
 for _, sub in ipairs(Mock.subs.scriptInit) do
   if sub ~= Mock.subs.scriptInit[1] then sub.fn() end -- bez pętli z main (cnr:pos)
 end
@@ -181,3 +240,16 @@ Mock.fire(0, "cnr:med:call", 5, "b", 11, 20, 30, false)
 Mock.fire(0, "cnr:role", "civ")
 command("/revive")
 assert(#sent == before and blips[1] == false and blips[2] == false)
+
+-- czekanie na medyka: szpital do wyboru dopiero po czasie, po wstaniu znika
+dead = true
+Mock.run(500)
+assert(page.dead.text and not actions[1]())
+Mock.fire(0, "cnr:med:wait", 2000, "Ola")
+assert(page.dead.ms == 2000 and not actions[1]())
+Mock.run(2500)
+actions[1]().run()
+assert(sent[#sent].name == "cnr:med:respawn")
+dead = false
+Mock.run(500)
+assert(not page.dead.text and not actions[1]())

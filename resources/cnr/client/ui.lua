@@ -1,0 +1,196 @@
+-- Most między grą a stroną ui/index.html: HUD, menu, podpowiedzi i klawisze.
+-- Strona tylko wyświetla i zgłasza zamiary; o wszystkim decyduje serwer.
+CnR.menu = nil          -- nazwa otwartego menu albo nil
+
+local page, ready, account, greeted
+local kept = {}         -- ostatnie dane dla strony: po jej przeładowaniu idą jeszcze raz
+local once = { toast = true, levelup = true }
+local actions, handlers, timers = {}, {}, {}
+local keys = Config.keys
+
+function CnR.uiReady() return ready end
+
+-- CnR.ui("job", { text = "..." }): dane dla strony; nazwy i kształt są w kontrakcie
+function CnR.ui(name, data)
+  if not once[name] then kept[name] = data end
+  if ready then WebUI.CallEvent(page, "cnr", { name, data }) end
+end
+
+-- zdarzenie ze strony: Events.Call("cnr:ui:page", ["nazwa", ...])
+function CnR.onPage(name, fn) handlers[name] = fn end
+
+-- Podpowiedź przy klawiszu akcji. fn() -> nil albo { text = "...", run = function }.
+-- Pierwsza niepusta wygrywa, więc liczy się kolejność ładowania plików.
+function CnR.addAction(fn) actions[#actions + 1] = fn end
+
+function CnR.openMenu(name)
+  if not ready then return CnR.show("ui_missing") end
+  if not CnR.logged then name = "login" end
+  CnR.menu = name
+  CnR.ui("open", { menu = name })
+  WebUI.SetFocus(page)
+end
+
+function CnR.closeMenu()
+  if not CnR.menu then return end
+  CnR.menu = nil
+  CnR.ui("open", {})
+  WebUI.SetFocus(-1)
+end
+
+-- Odliczanie na ekranie; msLeft = 0 kończy.
+function CnR.timer(key, msLeft)
+  timers[key] = msLeft > 0 and System.GetTime() + msLeft or nil
+  CnR.ui("timer", { key = key, ms = msLeft })
+end
+
+local function sorted(items, kind)
+  local list = {}
+  for key, item in pairs(items) do
+    list[#list + 1] = { key = key, kind = kind, price = item.price, level = item.level, bike = item.bike,
+      places = item.places }
+  end
+  table.sort(list, function(a, b)
+    if a.level ~= b.level then return a.level < b.level end
+    return a.price < b.price
+  end)
+  return list
+end
+
+-- wszystko, co strona musi wiedzieć z configu
+local function catalog()
+  local skins = {}
+  for role, list in pairs(Config.skins) do
+    skins[role] = {}
+    for i, skin in ipairs(list) do
+      skins[role][i] = { id = i, model = skin.model, price = skin.price, level = skin.level }
+    end
+  end
+  return {
+    cars = sorted(Config.cars, "car"), weapons = sorted(Config.weapons, "weapon"), goods = sorted(Config.goods, "goods"),
+    skins = skins, colours = Config.carColours, sell = Config.carSell, slots = Config.carSlots,
+    maxLevel = Config.maxLevel, maxStars = #Config.wanted.levels, partySize = Config.party.size,
+    passwordMin = Config.account.minPassword, passwordMax = Config.account.maxPassword,
+    menuKey = keys.menu.name, useKey = keys.use.name,
+  }
+end
+
+local function sendTexts()
+  CnR.ui("texts", { lang = CnR.lang, list = CnR.allTexts(CnR.lang) })
+end
+
+CnR.hear("cnr:state", function(role, money, xp, level, stars, loot)
+  CnR.logged = true
+  CnR.ui("state", { role = role, money = money, cash = loot, xp = xp, level = level, stars = stars,
+    levelXp = CnR.xpFor(level), nextXp = CnR.xpFor(level + 1) })
+  if CnR.menu == "login" then
+    CnR.closeMenu()
+    if role == "" then CnR.openMenu("base") end
+  end
+end)
+
+-- serwer pisze prosto do strony (wyzwania, ekipa, lista aut)
+CnR.hear("cnr:ui", function(name, data)
+  if name == "account" then account = data end
+  CnR.ui(name, data)
+end)
+
+CnR.hear("cnr:levelup", function(level, reward)
+  local new = {}
+  for _, list in ipairs({ sorted(Config.cars, "car"), sorted(Config.weapons, "weapon"), sorted(Config.goods, "goods") }) do
+    for _, item in ipairs(list) do
+      if item.level == level then new[#new + 1] = { key = item.key, kind = item.kind } end
+    end
+  end
+  for role, list in pairs(Config.skins) do
+    for _, skin in ipairs(list) do
+      if skin.level == level and role == CnR.state.role then new[#new + 1] = { key = skin.model, kind = "skin" } end
+    end
+  end
+  CnR.ui("levelup", { level = level, reward = reward, new = new })
+end)
+
+Events.Subscribe("cnr:ui:page", function(name, ...)
+  if WebUI.GetEventSource() ~= page then return end
+  if handlers[name] then handlers[name](...) end
+end)
+
+-- zamiar dla serwera; serwer i tak sprawdza wszystko sam
+CnR.onPage("send", function(event, ...)
+  if type(event) == "string" and event:sub(1, 4) == "cnr:" then Events.CallRemote(event, { ... }) end
+end)
+CnR.onPage("close", CnR.closeMenu)
+CnR.onPage("lang", function(lang)
+  CnR.setLang(lang)
+  sendTexts()
+end)
+
+Events.Subscribe("webUIReady", function(id)
+  if id ~= page then return end
+  ready = true
+  CnR.ui("catalog", catalog())
+  sendTexts()
+  for name, data in pairs(kept) do
+    if name ~= "catalog" and name ~= "texts" then CnR.ui(name, data) end
+  end
+end)
+
+local function pressed(key) return Game.IsGameKeyboardKeyJustPressed(key.id) end
+
+Events.Subscribe("scriptInit", function()
+  local width, height = Game.GetScreenResolution()
+  page = WebUI.Create("resource://cnr/ui/index.html", width, height, true)
+  WebUI.SetZIndex(page, -1) -- pod czatem
+
+  Thread.Create(function()
+    local nextScan, nextSlow, action, shown = 0, 0, nil, nil
+    while true do
+      local now = System.GetTime()
+      if CnR.spawned and ready then
+        if now >= nextScan then
+          nextScan, action = now + 200, nil
+          if not CnR.menu then
+            for _, fn in ipairs(actions) do
+              action = fn()
+              if action then break end
+            end
+          end
+          local text = action and action.text
+          if text ~= shown then
+            shown = text
+            CnR.ui("prompt", { text = text, key = keys.use.name })
+          end
+        end
+        if account and not greeted then
+          greeted = true
+          if not CnR.logged then CnR.openMenu("login") end
+        end
+        if not CnR.menu and not Chat.IsInputActive() and not Game.IsPauseMenuActive() then
+          if action and pressed(keys.use) then action.run()
+          elseif pressed(keys.menu) then CnR.openMenu("main") end
+        end
+      end
+
+      if now >= nextSlow then
+        nextSlow = now + 1000
+        if ready and not account then Events.CallRemote("cnr:hello", {}) end
+        local w, h = Game.GetScreenResolution()
+        if w ~= width or h ~= height then
+          width, height = w, h
+          WebUI.SetSize(page, w, h)
+        end
+        for key, endsAt in pairs(timers) do
+          if now >= endsAt then
+            timers[key] = nil
+          elseif not ready then -- strona się nie wczytała: zwykły napis z gry
+            Game.PrintStringWithLiteralStringNow("STRING",
+              ("%s: %d s"):format(CnR.t(CnR.lang, "timer_" .. key), math.ceil((endsAt - now) / 1000)), 1000, 1)
+          end
+        end
+      end
+      Thread.Pause(0)
+    end
+  end)
+end)
+
+CnR.command("/menu", function() CnR.openMenu("main") end)

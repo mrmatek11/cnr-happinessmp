@@ -26,13 +26,62 @@ Config = {
         newPerIp = 3, newWindow = 3600000, -- najwyżej tyle nowych kont z jednego IP w tym czasie
         startMoney = 500,
     },
-    levelXp = 250,                  -- poziom n wymaga levelXp * n * (n - 1) XP
-    maxLevel = 50,
 
-    roles = {
-        civ = { model = "M_Y_MULTIPLAYER", weapons = {} },
-        cop = { model = "M_Y_COP", weapons = { { id = 3, ammo = 1 }, { id = 7, ammo = 120 } } },
-        med = { model = "M_Y_PMEDIC", weapons = {} },
+    -- Klawisze GUI; numery: https://happinessmp.net/docs/game/keys
+    keys = { use = { id = 18, name = "E" }, menu = { id = 50, name = "M" } },
+    preview = true,                 -- podgląd auta w salonie kamerą ze skryptu; false, gdyby kamera sprawiała kłopoty
+
+    -- poziomy
+    levelXp = 50,                   -- poziom n wymaga levelXp * n * (n - 1) XP: 2 = 100, 5 = 1000, 10 = 4500, 25 = 30000
+    maxLevel = 50,
+    levelReward = 100,              -- awans płaci levelReward * nowy poziom
+    levelBonus = 0.01,              -- każdy poziom powyżej 1 podnosi wypłaty i XP o tyle
+    carSlots = { base = 1, every = 3 }, -- miejsca na auta: base + poziom // every
+
+    roles = {                       -- broń służbowa z level przychodzi dopiero na tym poziomie
+        civ = { weapons = {} },
+        cop = { weapons = {
+            { id = 3, ammo = 1, level = 1 }, { id = 7, ammo = 120, level = 1 }, { id = 11, ammo = 40, level = 4 },
+            { id = 13, ammo = 240, level = 8 }, { id = 15, ammo = 240, level = 14 },
+        } },
+        med = { weapons = {} },
+    },
+    -- Stroje: numer = pozycja na liście, nowe dopisywać na końcu. Pierwszy jest domyślny.
+    -- Cywil kupuje je w sklepie z ubraniami, służby dostają swoje za darmo w bazie.
+    skins = {
+        civ = {
+            { model = "M_Y_MULTIPLAYER",   level = 1,  price = 0 },
+            { model = "F_Y_MULTIPLAYER",   level = 1,  price = 0 },
+            { model = "M_Y_GENSTREET_11",  level = 1,  price = 100 },
+            { model = "F_Y_STREET_02",     level = 1,  price = 100 },
+            { model = "M_Y_SKATEBIKE_01",  level = 2,  price = 200 },
+            { model = "F_Y_PCOOL_01",      level = 3,  price = 300 },
+            { model = "M_Y_STREETPUNK_02", level = 4,  price = 400 },
+            { model = "M_Y_THIEF",         level = 6,  price = 700 },
+            { model = "F_Y_BUSINESS_01",   level = 8,  price = 1200 },
+            { model = "M_Y_BUSINESS_01",   level = 8,  price = 1200 },
+            { model = "M_Y_HARDMAN_01",    level = 11, price = 2000 },
+            { model = "M_Y_DEALER",        level = 14, price = 3000 },
+            { model = "F_Y_SOCIALITE",     level = 17, price = 5000 },
+            { model = "M_Y_GMAF_HI_01",    level = 20, price = 8000 },
+            { model = "M_M_GRU2_HI_01",    level = 24, price = 12000 },
+            { model = "M_O_MPMOBBOSS",     level = 30, price = 25000 },
+        },
+        cop = {
+            { model = "M_Y_COP",         level = 1,  price = 0 },
+            { model = "M_M_FATCOP_01",   level = 2,  price = 0 },
+            { model = "M_Y_COP_TRAFFIC", level = 4,  price = 0 },
+            { model = "M_Y_STROOPER",    level = 8,  price = 0 },
+            { model = "M_M_FBI",         level = 12, price = 0 },
+            { model = "M_Y_SWAT",        level = 18, price = 0 },
+        },
+        med = {
+            { model = "M_Y_PMEDIC",        level = 1,  price = 0 },
+            { model = "F_Y_NURSE",         level = 2,  price = 0 },
+            { model = "M_M_DOC_SCRUBS_01", level = 4,  price = 0 },
+            { model = "F_Y_DOCTOR_01",     level = 7,  price = 0 },
+            { model = "M_M_DOCTOR_01",     level = 10, price = 0 },
+        },
     },
     weapons = {                     -- id z dokumentacji HappinessMP; kupno w bazie albo w miejscu typu "guns"
         bat     = { id = 1,  ammo = 1,   price = 100,   level = 1 },
@@ -42,8 +91,17 @@ Config = {
         uzi     = { id = 12, ammo = 300, price = 2500,  level = 6 },
         deagle  = { id = 9,  ammo = 80,  price = 3000,  level = 8 },
         mp5     = { id = 13, ammo = 300, price = 4500,  level = 10 },
+        molotov = { id = 5,  ammo = 5,   price = 5000,  level = 12 },
         ak47    = { id = 14, ammo = 240, price = 8000,  level = 14 },
         m4      = { id = 15, ammo = 240, price = 10000, level = 16 },
+        sniper  = { id = 17, ammo = 30,  price = 15000, level = 20 },
+    },
+    goods = {                       -- drobne zakupy; places = typy miejsc, w których są w ofercie
+        snack  = { places = { food = true, bar = true, club = true }, price = 30, level = 1, health = 60 },
+        medkit = { places = { shop = true, hospital = true }, price = 120, level = 1, health = 200 },
+        light  = { places = { guns = true, police = true }, price = 400,  level = 3, armour = 50 },
+        heavy  = { places = { guns = true, police = true }, price = 1000, level = 7, armour = 100 },
+        repair = { places = { garage = true }, price = 250, level = 1, repair = true },
     },
 
     wanted = {
@@ -97,7 +155,7 @@ Config = {
         radius = 10,                -- znacznik napadu
         placeCooldown = 600000,     -- przerwa miejsca po całym napadzie; po krótszym odpowiednio mniej
         playerCooldown = 60000,     -- przerwa gracza po napadzie
-        robbers = 2, partnerBonus = 0.25, -- wspólnik: każdy z dwóch ma swój łup, większy o tyle
+        robbers = 4, partnerBonus = 0.25, -- razem: każdy ma swój łup, większy o tyle
         -- Każdy typ z tej listy da się obrabować; nowy typ = nowa linia.
         -- Łup rośnie równo przez cały time, a min-max to łup za cały napad.
         kinds = {
@@ -117,27 +175,49 @@ Config = {
         reviveDistance = 3,
         health = 200,               -- zdrowie po podniesieniu (poniżej 100 gracz ginie)
         minDown = 5000,             -- szybsze podniesienie nie daje nagrody
-        respawnAfter = 30000,       -- potem ranny może wybrać szpital
+        nearDistance = 200,         -- medyk w tym promieniu: ranny czeka na niego; inaczej od razu szpital
+        respawnDelay = 3000,        -- "od razu": tyle leży, żeby serwer zdążył policzyć strzał zabójcy
+        respawnAfter = 30000,       -- mimo medyka obok ranny może wtedy wybrać szpital
         hospitalFee = 100,
         reward = 200, xp = 40,
     },
     pairCooldown = 600000,          -- ta sama para graczy: nagroda za areszt, zabicie lub podniesienie najwyżej tak często
     rewardCooldown = 30000,         -- a jeden gracz: nagroda tego samego rodzaju najwyżej tak często
 
-    cars = {                        -- prywatne auta cywila
-        faggio   = { model = "FAGGIO",   price = 800,    level = 1 },
-        blista   = { model = "BLISTA",   price = 2500,   level = 1 },
-        futo     = { model = "FUTO",     price = 5000,   level = 3 },
-        pcj      = { model = "PCJ",      price = 7000,   level = 4 },
-        sabre    = { model = "SABRE",    price = 12000,  level = 6 },
-        sultan   = { model = "SULTAN",   price = 20000,  level = 8 },
-        patriot  = { model = "PATRIOT",  price = 35000,  level = 11 },
-        sultanrs = { model = "SULTANRS", price = 50000,  level = 14 },
-        comet    = { model = "COMET",    price = 80000,  level = 18 },
-        infernus = { model = "INFERNUS", price = 150000, level = 25 },
+    -- Prywatne auta cywila, kupowane w salonie. bike = zakładka z motorami.
+    cars = {
+        faggio   = { model = "FAGGIO",      price = 800,    level = 1, bike = true },
+        manana   = { model = "MANANA",      price = 1800,   level = 1 },
+        blista   = { model = "BLISTA",      price = 2500,   level = 1 },
+        sanchez  = { model = "SANCHEZ",     price = 4000,   level = 2, bike = true },
+        futo     = { model = "FUTO",        price = 5000,   level = 3 },
+        pcj      = { model = "PCJ",         price = 7000,   level = 4, bike = true },
+        vigero   = { model = "VIGERO",      price = 9500,   level = 5 },
+        sabre    = { model = "SABRE",       price = 12000,  level = 6 },
+        nrg      = { model = "NRG900",      price = 16000,  level = 7, bike = true },
+        sultan   = { model = "SULTAN",      price = 20000,  level = 8 },
+        cavalcade = { model = "CAVALCADE",  price = 27000,  level = 9 },
+        patriot  = { model = "PATRIOT",     price = 35000,  level = 11 },
+        feltzer  = { model = "FELTZER",     price = 43000,  level = 12 },
+        sultanrs = { model = "SULTANRS",    price = 50000,  level = 14 },
+        supergt  = { model = "SUPERGT",     price = 65000,  level = 16 },
+        comet    = { model = "COMET",       price = 80000,  level = 18 },
+        hellfury = { model = "HELLFURY",    price = 90000,  level = 19, bike = true },
+        cognoscenti = { model = "COGNOSCENTI", price = 100000, level = 20 },
+        turismo  = { model = "TURISMO",     price = 125000, level = 22 },
+        infernus = { model = "INFERNUS",    price = 150000, level = 25 },
+        stretch  = { model = "STRETCH",     price = 250000, level = 30 },
+    },
+    carSell = 0.5,                  -- tyle ceny wraca przy sprzedaży
+    -- numer koloru z gry -> RGB z https://happinessmp.net/docs/game/vehicle
+    carColours = {
+        { 0, "0A0A0A" }, { 133, "FFFFFF" }, { 25, "B6B6B6" }, { 3, "58595A" }, { 27, "E20606" }, { 35, "9E0000" },
+        { 131, "FC2600" }, { 132, "FC6D00" }, { 89, "F5890F" }, { 127, "D78E10" }, { 91, "8E8C46" }, { 59, "47783C" },
+        { 51, "2E5B20" }, { 53, "304F45" }, { 118, "0F6A89" }, { 128, "2A77A1" }, { 63, "4C75B7" }, { 74, "0E316D" },
+        { 124, "86446E" }, { 101, "7C1B44" }, { 90, "917347" }, { 106, "624428" },
     },
     serviceCars = {                 -- darmowe auta służbowe; najwyższe dostępne na danym poziomie
-        cop = { { model = "POLICE", level = 1 }, { model = "POLICE2", level = 5 }, { model = "POLPATRIOT", level = 10 }, { model = "FBI", level = 15 } },
+        cop = { { model = "POLICE", level = 1 }, { model = "POLICE2", level = 5 }, { model = "POLPATRIOT", level = 10 }, { model = "FBI", level = 15 }, { model = "NOOSE", level = 20 } },
         med = { { model = "AMBULANCE", level = 1 } },
         civ = { { model = "BURRITO", level = 1 } }, -- tylko w czasie kursu kuriera
     },
@@ -161,7 +241,7 @@ Config = {
     -- Eksport: ukradnij z ulicy poszukiwane auto i dowieź do doków. Nie dawać tu aut z cars ani serviceCars.
     export = {
         models = { "SENTINEL", "FEROCI", "ORACLE", "BANSHEE", "COQUETTE", "PRES", "SCHAFTER", "HUNTLEY", "DUKES", "ADMIRAL" },
-        docks = { x = 732.3, y = 1581.3, z = 2.7 }, -- NIESPRAWDZONE w grze; nowe miejsce: /mark
+        docks = { x = 732.3, y = 1581.3, z = 2.7 }, -- to samo co miejsce "docks" niżej; NIESPRAWDZONE w grze
         minDistance = 400,          -- bliżej doków kradzież się nie liczy
         reward = 1500, xp = 60,     -- gotówka do ręki
         cooldown = 300000,          -- przerwa gracza po dostawie
@@ -177,11 +257,56 @@ Config = {
         convoyMin = 1500, convoyMax = 3000, convoyXp = 80,
         secureReward = 800, secureXp = 80, -- policjant zabezpiecza gotówkę
     },
+
+    party = {
+        size = 4,
+        inviteTime = 60000,         -- tyle ważne jest zaproszenie
+        broadcast = 2000,           -- co ile członkowie dostają swoje pozycje
+        shareDistance = 150, share = 0.25, -- członek w tym promieniu dostaje taką część XP kolegi
+        chatLength = 120,
+    },
+
+    -- Wyzwania dnia: z każdej grupy jedno, codziennie następne. Każde da się zrobić samemu na pustym serwerze.
+    daily = {
+        groups = {
+            { { key = "courier", goal = 3, money = 600, xp = 80 }, { key = "courier", goal = 5, money = 1100, xp = 130 } },
+            { { key = "rob", goal = 2, money = 700, xp = 100 }, { key = "escape", goal = 1, money = 500, xp = 80 },
+              { key = "export", goal = 1, money = 800, xp = 100 } },
+            { { key = "patrol", goal = 3, money = 600, xp = 80 }, { key = "patient", goal = 3, money = 600, xp = 80 } },
+        },
+        allMoney = 1500, allXp = 150, -- za komplet
+        streakBonus = 0.1, maxStreak = 7, -- każdy kolejny dzień z kompletem podnosi nagrodę za komplet
+    },
+    -- Bonus dnia tygodnia (1 = niedziela): mnoży kasę i XP za podane rzeczy.
+    days = {
+        { key = "all",     bonus = 1.25 }, -- bez kinds = wszystko
+        { key = "courier", bonus = 1.5, kinds = { courier = true } },
+        { key = "export",  bonus = 1.5, kinds = { export = true } },
+        { key = "medic",   bonus = 1.5, kinds = { patient = true, revive = true } },
+        { key = "police",  bonus = 1.5, kinds = { patrol = true, arrest = true } },
+        { key = "rob",     bonus = 1.5, kinds = { rob = true } },
+        { key = "convoy",  bonus = 2,   kinds = { convoy = true } },
+    },
+
+    -- Ludzie za ladą i na mieście. Stoją tylko u klienta, serwer o nich nie wie.
+    npc = {
+        distance = 60,              -- dalej znikają
+        talk = 3,                   -- z tylu metrów działa klawisz
+        models = {                  -- typ miejsca -> możliwe modele (wybór stały dla miejsca)
+            food = { "M_M_SHORTORDER", "F_Y_WAITRESS_01" }, shop = { "M_Y_SHOPASST_01", "M_M_KOREACOOK_01" },
+            clothes = { "F_Y_SHOP_03", "F_Y_SHOP_04" }, bar = { "M_Y_BARMAN_01" }, club = { "M_Y_BOUNCER_01", "M_Y_BOUNCER_02" },
+            garage = { "M_Y_MECHANIC_02" }, dealer = { "M_Y_BUSINESS_02", "M_M_BUSINESS_03" }, guns = { "M_M_GUNNUT_01" },
+            bank = { "F_Y_BANK_01" }, hospital = { "F_Y_NURSE" }, police = { "M_M_FATCOP_01" }, base = { "M_M_LAWYER_01" },
+            docks = { "M_Y_DODGY_01" }, courier = { "M_M_SELLER_01", "F_M_BUSINESS_01" }, patient = { "M_M_GENBUM_01", "F_O_MAID_01" },
+            patrol = { "M_Y_STREETPUNK_04" },
+        },
+    },
 }
 
 -- Miejsca na mapie. ID = numer na liście: nowe dopisywać na końcu, starych nie przestawiać.
 -- Źródło: publiczna lista gist.github.com/Origintk/07e4ed40de71a5069563f5edc4f8aff6.
 -- NIESPRAWDZONE w grze. Nowe miejsca zbiera komenda /mark TYP.
+-- W miejscu stoi człowiek z Config.npc.models; heading (opcjonalny) = w którą stronę patrzy.
 Config.places = {
     { kind = "clothes",  x = -34.5,   y = 1853.8, z = 25.4 },
     { kind = "clothes",  x = 248.6,   y = -163.0, z = 14.8 },
@@ -219,9 +344,12 @@ Config.places = {
     { kind = "point",    x = 929.1,   y = 1952.2, z = 14.8 },
     { kind = "point",    x = 1248.9,  y = 168.2,  z = 20.4 },
     { kind = "point",    x = 1271.9,  y = 1194.4, z = 27.1 },
-    { kind = "point",    x = 732.3,   y = 1581.3, z = 2.7 },
+    { kind = "docks",    x = 732.3,   y = 1581.3, z = 2.7 },   -- cel eksportu
     { kind = "point",    x = 2535.8,  y = 968.0,  z = 6.1 },
     { kind = "point",    x = -1490.8, y = 836.9,  z = 25.4 },
     { kind = "point",    x = -804.4,  y = 1905.5, z = 24.3 },
     { kind = "point",    x = -702.3,  y = 1444.6, z = 22.7 },
+    { kind = "guns",     x = -32.0,   y = 734.4,  z = 14.1 },  -- handlarz na parkingu, nie wnętrze sklepu
+    { kind = "guns",     x = 856.7,   y = 1957.7, z = 11.7 },
+    { kind = "base",     x = -226.4,  y = 428.0,  z = 14.82 }, -- 4 m przed startem
 }

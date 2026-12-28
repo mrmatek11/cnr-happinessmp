@@ -4,12 +4,25 @@ Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "
 local cars, carFails = {}, false
 function CnR.inBase(p) return p.base == true end
 function CnR.carsOf(p) return cars[p.id] or {} end
-function CnR.addCar(p, key)
+function CnR.addCar(p, key, colour)
   if carFails then return false end
   cars[p.id] = cars[p.id] or {}
-  table.insert(cars[p.id], { id = 77, car_key = key })
+  table.insert(cars[p.id], { car_key = key, colour = colour })
   return true
 end
+function CnR.removeCar(p, key)
+  for i, car in ipairs(cars[p.id] or {}) do
+    if car.car_key == key then table.remove(cars[p.id], i) return true end
+  end
+  return false
+end
+function CnR.carSlots(p) return p.slots or 9 end
+function CnR.sendCars() end
+local guns = {}
+function CnR.addWeapon(_, key) guns[key] = true end
+function CnR.bonus() return 1 end
+local did = {}
+function CnR.did(p, kind) did[p.id .. kind] = (did[p.id .. kind] or 0) + 1 end
 function CnR.addMoney(p, delta)
   if p.money + delta < 0 then return false end
   p.money = p.money + delta
@@ -35,20 +48,36 @@ civ.base, civ.money = true, 1000
 
 -- auta
 civ.base = false
-fire(1, "cnr:car:buy", "faggio")
+fire(1, "cnr:car:buy", "faggio", Config.carColours[2][1])
 assert(civ.money == 1000 and not cars[1], "kupno poza bazą")
 civ.base = true
-fire(1, "cnr:car:buy", "futo")
+fire(1, "cnr:car:buy", "futo", Config.carColours[2][1])
 assert(civ.money == 1000, "za niski poziom")
 carFails = true
-fire(1, "cnr:car:buy", "faggio")
+fire(1, "cnr:car:buy", "faggio", Config.carColours[2][1])
 assert(civ.money == 1000, "zwrot, gdy baza nie zapisała auta")
 carFails = false
-fire(1, "cnr:car:buy", "faggio")
+fire(1, "cnr:car:buy", "faggio", Config.carColours[2][1])
 assert(civ.money == 200 and #cars[1] == 1)
 civ.money = 5000
-fire(1, "cnr:car:buy", "faggio")
+fire(1, "cnr:car:buy", "faggio", Config.carColours[2][1])
 assert(civ.money == 5000 and #cars[1] == 1, "drugi raz to samo auto")
+civ.slots = 1
+fire(1, "cnr:car:buy", "manana", Config.carColours[2][1])
+assert(civ.money == 5000 and #cars[1] == 1, "brak miejsca")
+civ.slots = 9
+fire(1, "cnr:car:buy", "manana", 9999)
+assert(#cars[1] == 1, "kolor spoza listy")
+fire(1, "cnr:car:buy", "manana", Config.carColours[2][1])
+fire(1, "cnr:car:sell", "manana"); fire(1, "cnr:car:sell", "manana")
+assert(#cars[1] == 1 and civ.money == 5000 - Config.cars.manana.price + Config.cars.manana.price * Config.carSell, "sprzedaż raz")
+
+-- drobne zakupy
+civ.money = Config.goods.snack.price
+fire(1, "cnr:goods:buy", "nic"); fire(1, "cnr:goods:buy", "heavy")
+assert(not Mock.last(1, "cnr:goods:give"))
+fire(1, "cnr:goods:buy", "snack"); fire(1, "cnr:goods:buy", "snack")
+assert(civ.money == 0 and Mock.last(1, "cnr:goods:give")[1] == "snack")
 fire(1, "cnr:car:call", "blista")
 assert(not spawned(1), "cudze auto")
 civ.chase = true
@@ -56,7 +85,7 @@ fire(1, "cnr:car:call", "faggio")
 assert(not spawned(1), "w pościgu")
 civ.chase = false
 fire(1, "cnr:car:call", "faggio")
-assert(spawned(1) == "FAGGIO")
+assert(spawned(1) == "FAGGIO" and Mock.last(1, "cnr:car:spawn")[2] == Config.carColours[2][1])
 fire(1, "cnr:car:service")
 assert(spawned(1) == "FAGGIO", "cywil bez kursu nie ma auta służbowego")
 
@@ -80,6 +109,7 @@ fire(1, "cnr:weapon:buy", "pistol")
 assert(civ.money == 1000, "poziom")
 fire(1, "cnr:weapon:buy", "bat")
 fire(1, "cnr:weapon:buy", "bat") -- dokupienie amunicji
+assert(guns.bat and not guns.pistol)
 assert(civ.money == 800 and Mock.last(1, "cnr:weapon:give")[1] == Config.weapons.bat.id)
 
 -- zadania
@@ -113,6 +143,7 @@ at(civ, job)
 fire(1, "cnr:job:reach")
 fire(1, "cnr:job:reach")
 assert(civ.money == job.pay and civ.xp == job.xp and not civ.job, "wypłata dokładnie raz")
+assert(did["1courier"] == 1)
 
 local function startJob()
   Mock.now = Mock.now + Config.job.cooldown
@@ -214,15 +245,16 @@ assert(cop.money == Config.event.secureReward)
 if DEFS then
   dofile(ROOT .. "/tests/mock_client.lua")
   Client.reset()
-  Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "client/main", "client/work")
+  Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "client/main", "client/ui", "client/work")
   local given
   function CnR.giveWeapon(id) given = id end
+  function CnR.npcAt() end
   local function hear(name, ...) for _, sub in ipairs(Mock.subs[name]) do sub.fn(...) end end
   local function command(text) hear("chatCommand", text) end
 
   Mock.builtin("scriptInit")
   CnR.spawned, CnR.state.role = true, "civ"
-  for _, text in ipairs({ "/cars", "/weapons", "/buy FAGGIO", "/car nic", "/weapon bat", "/service", "/job", "/quit" }) do
+  for _, text in ipairs({ "/cars", "/weapons", "/buy FAGGIO", "/sell nic", "/get snack", "/shop", "/car nic", "/weapon bat", "/service", "/job", "/quit" }) do
     command(text)
   end
   assert(Client.count(Client.sent, "cnr:car:buy") == 1 and Client.count(Client.sent, "cnr:car:call") == 0)
@@ -230,11 +262,13 @@ if DEFS then
 
   hear("cnr:weapon:give", 7, 120)
   assert(given == 7)
-  hear("cnr:car:spawn", "FAGGIO")
+  hear("cnr:car:spawn", "FAGGIO", Config.carColours[2][1])
   Mock.run(500)
-  hear("cnr:car:spawn", "FAGGIO")
+  hear("cnr:car:spawn", "FAGGIO", -1)
   Mock.run(500)
   assert(Client.count(Client.calls, "Game.CreateCar") == 2 and Client.count(Client.calls, "Game.DeleteCar") == 1)
+  assert(Client.count(Client.calls, "Game.ChangeCarColour") == 1, "-1 = kolor fabryczny")
+  for key in pairs(Config.goods) do hear("cnr:goods:give", key) end
 
   -- eksport: jedno zgłoszenie na wejście do auta, cel zaliczony tylko w tym aucie
   local inside = false

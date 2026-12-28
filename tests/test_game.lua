@@ -1,8 +1,15 @@
 -- Cała rozgrywka na wszystkich modułach serwera naraz, przez te same zdarzenia, które wysyła klient.
 if not Mock.real then
   Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "shared/text_police", "shared/text_medic",
-    "shared/text_work", "server/core", "server/sha256", "server/data", "server/police", "server/medic", "server/work", "server/dev")
+    "shared/text_work", "shared/text_party", "shared/text_progress", "server/core", "server/sha256", "server/data", "server/progress", "server/party", "server/police", "server/medic", "server/work", "server/dev")
 end
+-- premie dnia i awansu ma test_progress; tutaj kwoty mają nie zależeć od daty
+Config.levelBonus, Config.levelReward = 0, 0
+for _, day in ipairs(Config.days) do day.bonus = 1 end
+for _, group in ipairs(Config.daily.groups) do
+  for _, c in ipairs(group) do c.money, c.xp = 0, 0 end
+end
+Config.daily.allMoney, Config.daily.allXp = 0, 0
 math.randomseed(1) -- losowe łupy i zdarzenia mają być powtarzalne
 local base, spots = Config.spawn, {}
 
@@ -107,7 +114,7 @@ assert(not thief.job and thief.money == cash + job.pay, "kurs")
 CnR.addMoney(thief, 1000)
 go(1, base)
 cash = thief.money
-act(1, "cnr:car:buy", "faggio")
+act(1, "cnr:car:buy", "faggio", Config.carColours[2][1])
 act(1, "cnr:car:call", "faggio")
 assert(thief.money == cash - Config.cars.faggio.price and Mock.last(1, "cnr:car:spawn")[1] == "FAGGIO")
 

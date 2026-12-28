@@ -3,6 +3,14 @@ local RESEND = 3000          -- co ile medycy dostają otwarte wezwania (ruch zn
 local ANNOUNCE = 3000        -- nie częściej ogłaszamy tego samego rannego na czacie
 local ORDER_VALID = 10000    -- tyle po rozkazie przyjmujemy "wstałem"
 
+-- medyk, który zaraz może pomóc
+local function medicNear(player)
+  for _, p in pairs(CnR.players) do
+    if p.role == "med" and p ~= player and not p.dead and not CnR.jailed(p)
+      and CnR.near(player, p, Config.medic.nearDistance) then return p end
+  end
+end
+
 local function medics(except)
   local list = {}
   for _, p in pairs(CnR.players) do
@@ -22,18 +30,22 @@ end
 
 function CnR.setDead(player, dead)
   if player.dead == dead then return end
-  player.dead, player.orderedAt, player.reviver, player.billed = dead, nil, nil, false
+  player.dead, player.orderedAt, player.reviver, player.billed, player.waiting = dead, nil, nil, false, false
   if not dead then return call(player, false) end
 
   player.deadAt = System.GetTime()
   CnR.killed(player)
   CnR.reset(player)
-  call(player, true)
+end
 
-  local helpers = medics(player)
-  CnR.say(player, #helpers > 0 and "med_called" or "med_nobody", Config.medic.respawnAfter // 1000)
-  if #helpers > 0 and CnR.ready(player, "med_announce", ANNOUNCE) then
-    for _, medic in ipairs(helpers) do CnR.say(medic, "med_call", player.name, player.id, player.id) end
+local function wait(player, medic)
+  player.waiting = true
+  local left = math.max(1, player.deadAt + Config.medic.respawnAfter - System.GetTime())
+  CnR.send(player, "cnr:med:wait", left, medic.name)
+  CnR.say(player, "med_called", medic.name, math.ceil(left / 1000))
+  call(player, true)
+  if CnR.ready(player, "med_announce", ANNOUNCE) then
+    for _, p in ipairs(medics(player)) do CnR.say(p, "med_call", player.name, player.id, player.id) end
   end
 end
 
@@ -61,9 +73,12 @@ CnR.on("cnr:med:up", {}, {}, function(player)
   if not reviver or not reviver.earns then return end
   local medic = reviver.medic
   if CnR.players[medic.id] ~= medic or not CnR.pairReady("revive", medic, player) then return end
-  CnR.addMoney(medic, Config.medic.reward)
-  CnR.addXp(medic, Config.medic.xp)
-  CnR.say(medic, "med_reward", Config.medic.reward, Config.medic.xp)
+  local bonus = CnR.bonus(medic, "revive")
+  local money, xp = math.floor(Config.medic.reward * bonus), math.floor(Config.medic.xp * bonus)
+  CnR.addMoney(medic, money)
+  CnR.addXp(medic, xp)
+  CnR.say(medic, "med_reward", money, xp)
+  CnR.did(medic, "revive")
 end)
 
 CnR.on("cnr:med:revive", { CnR.int(0) }, { role = "med", alive = true }, function(player, id)
@@ -77,11 +92,7 @@ CnR.on("cnr:med:revive", { CnR.int(0) }, { role = "med", alive = true }, functio
   target.reviver = { medic = player, earns = System.GetTime() - target.deadAt >= Config.medic.minDown }
 end)
 
-CnR.on("cnr:med:respawn", {}, {}, function(player)
-  if not player.dead then return CnR.say(player, "med_you_not_down") end
-  local left = player.deadAt + Config.medic.respawnAfter - System.GetTime()
-  if left > 0 then return CnR.say(player, "med_respawn_wait", math.ceil(left / 1000)) end
-
+local function toHospital(player)
   -- jeden rachunek na śmierć: gdy wstanie się nie uda, ponowne /respawn jest darmowe
   if not player.billed then
     player.billed = true
@@ -96,6 +107,26 @@ CnR.on("cnr:med:respawn", {}, {}, function(player)
   local h = CnR.jailed(player) and Config.jail or Config.hospital
   CnR.allowTeleport(player, h.x, h.y, h.z)
   order(player, "cnr:med:hospital", h.x, h.y, h.z, h.heading)
+end
+
+CnR.on("cnr:med:respawn", {}, {}, function(player)
+  if not player.dead then return CnR.say(player, "med_you_not_down") end
+  if CnR.arrested(player) then return CnR.say(player, "not_now") end
+  local left = player.deadAt + Config.medic.respawnAfter - System.GetTime()
+  if left > 0 then return CnR.say(player, "med_respawn_wait", math.ceil(left / 1000)) end
+  toHospital(player)
+end)
+
+-- Od razu do szpitala, chyba że medyk jest obok albo właśnie trwa areszt.
+CnR.every(Config.tick, function()
+  local now = System.GetTime()
+  for _, player in pairs(CnR.players) do
+    if player.dead and now - player.deadAt >= Config.medic.respawnDelay
+      and now - (player.orderedAt or -ORDER_VALID) >= ORDER_VALID and not CnR.arrested(player) then
+      local medic = medicNear(player)
+      if not medic then toHospital(player) elseif not player.waiting then wait(player, medic) end
+    end
+  end
 end)
 
 CnR.onLeave(function(player)
@@ -104,6 +135,6 @@ end)
 
 CnR.every(RESEND, function()
   for _, player in pairs(CnR.players) do
-    if player.dead then call(player, true) end
+    if player.waiting then call(player, true) end
   end
 end)

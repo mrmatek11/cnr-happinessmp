@@ -1,7 +1,8 @@
 -- Udawane API klienta HappinessMP, ładowane po mock.lua (stamtąd: wątki, czas, Mock.run/builtin/fire/load).
 -- Każda funkcja z definicji ma atrapę, która sprawdza liczbę i typy argumentów.
 -- Test podmienia pojedyncze: Client.natives.GetCharHealth = function(char) return 50 end
-Client = { natives = {}, sent = {}, chat = {}, log = {}, calls = {} }
+Client = { natives = {}, sent = {}, chat = {}, log = {}, calls = {}, page = {} }
+local PAGE = 77 -- numer strony GUI
 
 local file = assert(io.open(DEFS, "rb"))
 local source = file:read("a")
@@ -81,12 +82,26 @@ local function defaults()
     if not hashes[s] then nextHash = nextHash + 1; hashes[s] = nextHash end
     return hashes[s]
   end
+  n.GetScreenResolution = function() return 1920, 1080 end
+  n.IsGameKeyboardKeyJustPressed = function(key)
+    local down = Client.key == key
+    if down then Client.key = nil end
+    return down
+  end
 end
 defaults()
 
 Chat = stubs("Chat", { AddMessage = function(text) Client.chat[#Client.chat + 1] = text end })
 Player = stubs("Player", { GetRockstarID = function() return 7 end, GetServerID = function() return 1 end })
-Text, WebUI, Gizmo, Resource = stubs("Text", {}), stubs("WebUI", {}), stubs("Gizmo", {}), stubs("Resource", {})
+Text, Gizmo, Resource = stubs("Text", {}), stubs("Gizmo", {}), stubs("Resource", {})
+WebUI = stubs("WebUI", {
+  Create = function() return PAGE end,
+  GetEventSource = function() return PAGE end,
+  CallEvent = function(_, name, args)
+    assert(name == "cnr" and type(args[1]) == "string" and type(args[2]) == "table", "WebUI: cnr, {nazwa, tabela}")
+    Client.page[#Client.page + 1] = { name = args[1], data = args[2] }
+  end,
+})
 -- ponytail: Timer nie odpala funkcji; dopisać, gdy któryś plik klienta zacznie go używać
 Timer = stubs("Timer", {})
 JSON = stubs("JSON", {})
@@ -116,7 +131,20 @@ end
 function Client.reset()
   defaults()
   Mock.subs, Mock.threads, CnR, Config = {}, {}, nil, nil
-  Client.sent, Client.chat, Client.log, Client.calls = {}, {}, {}, {}
+  Client.sent, Client.chat, Client.log, Client.calls, Client.page, Client.key = {}, {}, {}, {}, {}, nil
+end
+
+-- strona GUI się wczytała
+function Client.ready() Mock.builtin("webUIReady", PAGE) end
+
+-- zdarzenie ze strony: Client.fromPage("send", "cnr:bank")
+function Client.fromPage(...) Events.Call("cnr:ui:page", { ... }) end
+
+-- ostatnie dane wysłane do strony pod tą nazwą, albo nil
+function Client.shown(name)
+  for i = #Client.page, 1, -1 do
+    if Client.page[i].name == name then return Client.page[i].data end
+  end
 end
 
 -- ile razy, i ostatni wpis o tej nazwie (Client.sent albo Client.calls)

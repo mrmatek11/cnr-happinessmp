@@ -50,7 +50,7 @@ CnR.addTexts({
   police_jailed = { pl = "{FF5555}Trafiłeś do więzienia na %d s.", en = "{FF5555}You are in jail for %d s." },
   police_free = { pl = "{55FF55}Jesteś wolny.", en = "{55FF55}You are free." },
   police_no_wanted = { pl = "{FF5555}Nie znasz żadnego poszukiwanego.", en = "{FF5555}No wanted player known." },
-  police_rob_timer = { pl = "Napad: %d s", en = "Robbery: %d s" },
-  police_ticket_timer = { pl = "Mandat, /pay: %d s", en = "Ticket, /pay: %d s" },
-  police_arrest_timer = { pl = "Areszt: %d s", en = "Arrest: %d s" },
+  police_action_pay = { pl = "Zapłać mandat: $%d", en = "Pay the ticket: $%d" },
+  police_action_arrest = { pl = "Aresztuj: %s", en = "Arrest: %s" },
+  police_action_ticket = { pl = "Wystaw mandat: %s", en = "Write a ticket: %s" },
 })

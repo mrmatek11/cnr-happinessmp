@@ -9,10 +9,13 @@ end
 function Events.GetSource() return Mock.source end
 -- prawdziwy serwer 2.6.1 też rzuca błędem, gdy gracza już nie ma
 local function connected(id) assert(not Mock.kicked[id], "Client with ID " .. id .. " doesn't exist.") end
-function Events.CallRemote(name, id, args) connected(id) Mock.sent[#Mock.sent + 1] = { name = name, id = id, args = args } end
+function Events.CallRemote(name, id, args)
+  connected(id)
+  if name == "cnr:say" then Mock.chat[#Mock.chat + 1] = { id = id, text = args[1] } return end
+  Mock.sent[#Mock.sent + 1] = { name = name, id = id, args = args }
+end
 function Events.Cancel() Mock.canceled = true end
 
-Chat = { SendMessage = function(id, text) connected(id) Mock.chat[#Mock.chat + 1] = { id = id, text = text } end }
 Console = { Log = function(text) Mock.log = text end }
 Player = {
   GetName = function(id) return "nick" .. id end,
@@ -80,6 +83,14 @@ end
 function Mock.last(id, name)
   for i = #Mock.sent, 1, -1 do
     if Mock.sent[i].id == id and Mock.sent[i].name == name then return Mock.sent[i].args end
+  end
+end
+
+-- ostatnie dane dla strony GUI gracza: Mock.ui(1, "daily") -> tabela albo nil
+function Mock.ui(id, name)
+  for i = #Mock.sent, 1, -1 do
+    local e = Mock.sent[i]
+    if e.id == id and e.name == "cnr:ui" and e.args[1] == name then return e.args[2] end
   end
 end
 

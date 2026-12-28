@@ -1,11 +1,7 @@
--- sprite'y: https://happinessmp.net/docs/game/blips
-local sprites = { food = 57, shop = 78, clothes = 50, bar = 47, club = 51, garage = 79, dealer = 32, guns = 59, bank = 72 }
-local drawDistance = 60
-
 local wantedPlayers = {} -- serverID -> { name, stars, visible, x, y, z, at }
 local painted = {}       -- serverID -> { stars, original = kolor nicku sprzed gwiazdek }
 local alarms = {}        -- placeId -> true
-local timers = {}        -- klucz tekstu odliczania -> koniec
+local ticket            -- mam mandat do zapłaty
 local reported = {}
 
 -- najbliższe miejsce do obrabowania w promieniu; serwer i tak sprawdza sam
@@ -112,14 +108,32 @@ CnR.hear("cnr:alarm", function(placeId, active)
   CnR.marker("alarm:" .. placeId, place.x, place.y, place.z, 3)
 end)
 
-local function countdown(key, msLeft)
-  timers[key] = msLeft > 0 and System.GetTime() + msLeft or nil
-end
-CnR.hear("cnr:rob", function(_, msLeft) countdown("police_rob_timer", msLeft) end)
-CnR.hear("cnr:arrest", function(_, msLeft) countdown("police_arrest_timer", msLeft) end)
-CnR.hear("cnr:ticket", function(msLeft) countdown("police_ticket_timer", msLeft) end)
+CnR.hear("cnr:rob", function(_, msLeft) CnR.timer("rob", msLeft) end)
+CnR.hear("cnr:arrest", function(_, msLeft) CnR.timer("arrest", msLeft) end)
+CnR.hear("cnr:ticket", function(msLeft)
+  ticket = msLeft > 0
+  CnR.timer("ticket", msLeft)
+end)
+
+-- mandat dla mnie, a u policjanta: areszt albo mandat dla poszukiwanego obok
+CnR.addAction(function()
+  if ticket then
+    return { text = CnR.t(CnR.lang, "police_action_pay", Config.police.fine), run = function() Events.CallRemote("cnr:ticket:pay", {}) end }
+  end
+  local _, char = CnR.me()
+  if CnR.state.role ~= "cop" or Game.IsCharInAnyCar(char) then return end
+  local target = nearestWanted(function() return true end)
+  local w = target and wantedPlayers[target]
+  -- pozycja celu przychodzi co kilka sekund, więc podpowiedź działa z zapasem; odległość sprawdza serwer
+  if not w or CnR.distance(CnR.here(), w) > 3 * Config.police.arrestDistance then return end
+  local arrest = w.stars >= Config.police.arrestStars
+  return { text = CnR.t(CnR.lang, arrest and "police_action_arrest" or "police_action_ticket", w.name),
+    run = function() Events.CallRemote(arrest and "cnr:arrest:start" or "cnr:ticket:give", { target }) end }
+end)
 
 CnR.hear("cnr:jailed", function(x, y, z, heading, ms)
+  CnR.closeMenu()
+  CnR.timer("jail", ms)
   Thread.Create(function()
     Game.RequestCollisionAtPosn(x + 0.0, y + 0.0, z + 0.0)
     CnR.raise(x, y, z, heading)
@@ -133,17 +147,10 @@ end)
 Thread.Create(function()
   while not CnR.spawned do Thread.Pause(500) end
 
-  for _, place in ipairs(Config.places) do
-    if Config.robbery.kinds[place.kind] then
-      local blip = Game.AddBlipForCoord(place.x + 0.0, place.y + 0.0, place.z + 0.0)
-      Game.ChangeBlipSprite(blip, sprites[place.kind] or 3)
-      Game.SetBlipAsShortRange(blip, true)
-    end
-  end
   Game.ClearPlayerHasDamagedAtLeastOnePed(Game.GetPlayerId())
   Game.UsePlayerColourInsteadOfTeamColour(true) -- inaczej nick nie pokaże koloru gwiazdek
 
-  local nextSlow, near = 0, nil
+  local nextSlow, listed = 0, false
   while true do
     local now, civ = System.GetTime(), CnR.state.role == "civ"
     local id, char = CnR.me()
@@ -159,25 +166,19 @@ Thread.Create(function()
     if now >= nextSlow then
       nextSlow = now + 500
       Game.SetMaxWantedLevel(0) -- liczą się tylko nasze gwiazdki, bez policji z gry
-      near = nearestPlace(drawDistance)
       if CnR.state.role ~= "cop" then forgetAlarms() end
       for target, w in pairs(wantedPlayers) do -- serwer powtarza co wanted.broadcast; cisza = już go nie ma
         if now - w.at > 3 * Config.wanted.broadcast then forget(target) end
       end
-      for key, endsAt in pairs(timers) do
-        if now < endsAt then
-          local text = CnR.t(CnR.lang, key, math.ceil((endsAt - now) / 1000))
-          Game.PrintStringWithLiteralStringNow("STRING", text, 1000, 1)
-        end
+      local list = {}
+      for id, w in pairs(wantedPlayers) do
+        list[#list + 1] = { id = id, name = w.name, stars = w.stars, colour = Config.wanted.levels[w.stars].chat,
+          text = CnR.t(CnR.lang, reaction(w.stars)) }
       end
+      table.sort(list, function(a, b) return a.stars > b.stars or a.stars == b.stars and a.id < b.id end)
+      if #list > 0 or listed then CnR.ui("wanted", list) end
+      listed = #list > 0
     end
-
-    if near then
-      local place = Config.places[near]
-      -- z - 1: pozycja postaci jest ok. metr nad ziemią
-      Game.DrawCheckpoint(place.x + 0.0, place.y + 0.0, place.z - 1.0, 1.5, 255, 170, 0)
-    end
-    -- co klatkę, gdy rysujemy albo łapiemy krótki strzał
-    Thread.Pause((near or civ) and 0 or 500)
+    Thread.Pause(civ and 0 or 500) -- co klatkę, żeby złapać krótki strzał
   end
 end)

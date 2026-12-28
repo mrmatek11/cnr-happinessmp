@@ -4,8 +4,14 @@ CnR.state = { role = "", money = 0, xp = 0, level = 1, stars = 0, loot = 0 }
 
 local commands, markers = {}, {}
 
+-- komunikat na czat, a przy otwartym menu także w nim
+local function tell(text)
+  Chat.AddMessage(text)
+  if CnR.menu then CnR.ui("toast", { text = text }) end
+end
+
 function CnR.show(key, ...)
-  Chat.AddMessage(CnR.t(CnR.lang, key, ...))
+  tell(CnR.t(CnR.lang, key, ...))
 end
 
 function CnR.me()
@@ -113,6 +119,8 @@ Events.Subscribe("scriptInit", function()
   end)
 end)
 
+CnR.hear("cnr:say", tell)
+
 CnR.hear("cnr:state", function(role, money, xp, level, stars, loot)
   CnR.state = { role = role, money = money, xp = xp, level = level, stars = stars, loot = loot }
 end)
@@ -125,12 +133,13 @@ Events.Subscribe("chatCommand", function(text)
 end)
 
 CnR.command("/help", function()
-  for _, key in ipairs({ "help", "help_data", "help_police", "help_medic", "help_work" }) do CnR.show(key) end
+  for _, key in ipairs({ "help", "help_data", "help_police", "help_medic", "help_work", "help_party", "help_progress" }) do CnR.show(key) end
 end)
 
-CnR.command("/lang", function(lang)
+function CnR.setLang(lang)
   if lang ~= "pl" and lang ~= "en" then return CnR.show("lang_usage") end
   CnR.lang = lang
   Events.CallRemote("cnr:lang", { lang })
   CnR.show("lang_set")
-end)
+end
+CnR.command("/lang", CnR.setLang)

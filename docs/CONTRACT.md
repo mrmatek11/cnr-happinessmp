@@ -8,29 +8,34 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 2. Każde zdarzenie klient -> serwer idzie przez `CnR.on` (server/core.lua). Zakaz gołego `Events.Subscribe(..., true)` na serwerze.
 3. Zdarzenia wbudowane (`playerDisconnect`, `playerDamage`) subskrybujemy **bez** `true`, żeby klient nie mógł ich udać.
 4. Klient nigdy nie wysyła kwot, XP, nagród ani liczby gwiazdek. Wysyła tylko zamiar i ID.
-5. SQL tylko z `?` i tylko w server/data.lua.
+5. SQL tylko z `?` i tylko w server/data.lua, a dla tabeli `daily` w server/progress.lua.
 6. Czas: `System.GetTime()` w ms. Każda pętla ma `Thread.Pause`.
 7. Kasa, XP, gwiazdki i stan rannego zmieniają się tylko przez funkcje z punktu 4.
 8. Liczby są tylko w shared/config.lua, teksty dla gracza tylko w shared/locale.lua i shared/text_*.lua (pl i en).
 9. Lua 5.5: zmienna pętli `for` jest tylko do odczytu, `global` jest słowem kluczowym. Nie ma coroutine, package, require, dofile, loadfile.
-10. Argumenty zdarzeń to tylko liczby, tekst i bool. Liczba 3.0 dochodzi jako integer, więc klient dodaje `+ 0.0` do współrzędnych z serwera.
+10. Argumenty zdarzeń to tylko liczby, tekst i bool; tabele wolno wysyłać wyłącznie w `cnr:ui` i do strony. Liczba 3.0 dochodzi jako integer, więc klient dodaje `+ 0.0` do współrzędnych z serwera.
 11. Natywy (`Game.*`) tylko u klienta i tylko z listy https://happinessmp.net/natives. Sprawdza to `tests/run.py`.
-12. Nagroda nie zależy od samego zgłoszenia klienta: zawsze jest cooldown, minimalny czas albo limit na parę graczy.
+12. GUI (strona `ui/`) nic nie decyduje. Każda rzecz z GUI ma też komendę, bo strona może się nie wczytać.
+13. Nagroda nie zależy od samego zgłoszenia klienta: zawsze jest cooldown, minimalny czas albo limit na parę graczy.
 
 ## 2. Pliki i właściciele
 
 | Plik | Zawartość | Właściciel |
 |---|---|---|
-| shared/config.lua, shared/util.lua, shared/locale.lua | liczby, `CnR.distance(a, b)`, `CnR.t`, `CnR.addTexts`, teksty wspólne | wspólne |
-| shared/text_data.lua, text_police.lua, text_medic.lua, text_work.lua | teksty pl/en danej części, w tym `help_<część>` | jak część |
-| server/core.lua, client/main.lua | strażnik zdarzeń, pozycje, spawn, komendy, znaczniki | wspólne |
+| shared/config.lua, util.lua, locale.lua | liczby, `CnR.distance(a, b)`, `CnR.xpFor(poziom)`, `CnR.t`, `CnR.addTexts`, teksty wspólne | wspólne |
+| shared/text_<część>.lua | teksty pl/en danej części, w tym `help_<część>` | jak część |
+| server/core.lua, client/main.lua, client/ui.lua | strażnik zdarzeń, pozycje, spawn, komendy, znaczniki, most do GUI | wspólne |
 | server/dev.lua, client/dev.lua | komendy testowe, działają tylko przy `Config.dev` | wspólne |
-| server/sha256.lua, server/data.lua, client/data.lua | baza, konto, role, kasa, XP, HUD | 1. Dane |
+| server/sha256.lua, server/data.lua, client/data.lua | baza, konto, role, stroje, kasa, XP, HUD zapasowy | 1. Dane |
 | server/police.lua, client/police.lua | gwiazdki, napady, mandat, areszt, obrażenia, nagroda za głowę | 2. Policja |
 | server/medic.lua, client/medic.lua | śmierć, wezwania, podnoszenie, szpital | 3. Medyk |
-| server/work.lua, client/work.lua | auta, broń, zadania, eksport, zdarzenia | 4. Auta i prace |
+| server/work.lua, client/work.lua | auta, broń, zakupy, zadania, eksport, zdarzenia | 4. Auta i prace |
+| server/progress.lua, shared/text_progress.lua | wyzwania dnia, bonus dnia, mnożnik nagród, nagroda za awans | 5. Postęp |
+| server/party.lua, client/party.lua, shared/text_party.lua | ekipy | 6. Ekipa |
+| client/npc.lua | ludzie w miejscach i przy celach zadań, znaczniki miejsc, napad przez celowanie, podgląd auta w salonie | 7. Pedy |
+| ui/index.html, ui/style.css, ui/app.js, shared/text_ui.lua | strona GUI i jej teksty | 8. GUI |
 
-Kolejność ładowania: shared, core, sha256, data, police, medic, work, dev. Wszystko wisi na tabeli globalnej `CnR` (liczby: `Config`). Funkcje z innych plików wołać dopiero w trakcie działania, nie przy ładowaniu.
+Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` (liczby: `Config`). Funkcje z innych plików wołać dopiero w trakcie działania, nie przy ładowaniu.
 
 ## 3. Stan gracza (tylko serwer): `CnR.players[serverID]`
 
@@ -49,11 +54,15 @@ Kolejność ładowania: shared, core, sha256, data, police, medic, work, dev. Ws
 | loot | int | gotówka w ręku (łup, eksport); przepada przy areszcie, zabiciu za gwiazdki i w szpitalu; `/bank` zamienia ją na money |
 | pos, speed, onFoot | {x,y,z,at}, m/s, bool | ostatnia przyjęta pozycja; onFoot zgłasza klient |
 | dead, deadAt | bool, ms | ranny |
-| orderedAt, reviver, billed | ms, table, bool | tylko medic.lua: rozkaz wstania, kto podnosi, czy szpital już policzył |
+| orderedAt, reviver, billed, waiting | ms, table, bool, bool | tylko medic.lua: rozkaz wstania, kto podnosi, czy szpital już policzył, czy czeka na medyka |
 | movedAt | ms | ostatni ruch; stojący policjant nie zajmuje miejsca w limicie |
 | inJail | bool/nil | czeka na komunikat o wyjściu; sam koniec kary jest w cooldowns.jail |
 | rob | table/nil | trwający napad: placeId, kind, startedAt, paidAt, shownAt, total, cash, given |
 | job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp |
+| hot | bool/nil | miał co najmniej 2 gwiazdki od ostatniego wyczyszczenia; tylko police.lua |
+| leaving | bool/nil | właśnie wychodzi z serwera; ustawia core, czyta police |
+| skin | int | numer stroju z `Config.skins[role]` dla obecnej roli |
+| party | table/nil | wspólna tabela ekipy: `leader` = gracz, `members` = lista graczy; tylko party.lua |
 | cooldowns | table | nazwa -> czas; po zalogowaniu wspólne dla konta, przetrwa ponowne wejście |
 
 ## 4. API wewnętrzne serwera
@@ -67,20 +76,30 @@ Kolejność ładowania: shared, core, sha256, data, police, medic, work, dev. Ws
 | `CnR.allowTeleport(player, x, y, z)` | core | przed każdym przeniesieniem przez serwer |
 | `CnR.send(player, name, ...)` | core | zdarzenie do gracza |
 | `CnR.sendRole(role, name, ...)` | core | zdarzenie do wszystkich z daną rolą |
-| `CnR.say(player, key, ...)`, `CnR.sayAll(key, ...)` | core | przetłumaczony czat |
+| `CnR.say(player, key, ...)`, `CnR.sayAll(key, ...)` | core | przetłumaczony komunikat: czat, a przy otwartym menu także w nim |
+| `CnR.sendUi(player, name, data)` | core | dane prosto dla strony GUI, patrz punkt 7 |
 | `CnR.ready(player, key, ms)` -> bool | core | cooldown o dowolnej nazwie: true i zapis czasu, gdy wolno |
 | `CnR.pairReady(kind, earner, other)` -> bool | core | limit nagród na parę kont (`pairCooldown`) i na zarabiającego (`rewardCooldown`) |
 | `CnR.every(ms, fn)` | core | pętla serwera; błąd jest logowany i pętla działa dalej |
 | `CnR.onLeave(fn)` | core | `fn(player)` przed usunięciem gracza |
 | `CnR.onReset(fn)`, `CnR.reset(player)` | core | przerwanie bieżących działań: śmierć, areszt, zmiana roli, wyjście |
 | `CnR.addMoney(player, delta)` -> bool | data | zapis od razu w bazie; false, jeśli zabrakłoby kasy |
-| `CnR.addXp(player, amount)` | data | XP i poziom, komunikat o awansie |
+| `CnR.addXp(player, amount, own)` | data | XP i poziom; członkowie ekipy w pobliżu dostają część (`Config.party.share`), chyba że `own` = true |
 | `CnR.levelFor(xp)`, `CnR.canBeCop(copsNow, total)` | data | copsNow bez pytającego, total = zalogowani z pytającym |
 | `CnR.sendState(player)` | data | wysyła `cnr:state` |
 | `CnR.inBase(player)`, `CnR.atPlace(player, kind)` | data | w bazie; w bazie albo przy miejscu danego typu |
-| `CnR.carsOf(player)` -> lista {id, car_key}, `CnR.addCar(player, key)` -> bool | data | auta w bazie |
+| `CnR.carsOf(player)` -> lista {car_key, colour}, `CnR.addCar(player, key, colour)` -> bool, `CnR.removeCar(player, key)` -> bool | data | auta w bazie |
+| `CnR.bonus(player, kind)` -> liczba | progress | mnożnik kasy i XP: bonus dnia razy bonus poziomu; kind jak w `CnR.did` |
+| `CnR.did(player, kind)` | progress | gracz zrobił rzecz, za którą serwer właśnie dał nagrodę; liczy wyzwania dnia. kind: courier, patrol, patient, export, rob, escape, arrest, revive, convoy |
+| `CnR.levelUp(player, level)` | progress | woła data przy każdym nowym poziomie: nagroda, `cnr:levelup` |
+| `CnR.enterProgress(player)` | progress | woła data po zalogowaniu: wysyła wyzwania dnia |
+| `CnR.sameParty(a, b)` -> bool | party | dwaj różni gracze z jednej ekipy |
+| `CnR.mates(player)` -> lista | party | inni członkowie ekipy, bez niego |
 | `CnR.addCrime(player, crime, verified)` | police | `crime.stars = {od, do}`: podnosi co najmniej do "od", powyżej "do" nic nie dodaje; verified = potwierdził serwer, wtedy rośnie też bounty |
 | `CnR.clearStars(player, keepLoot)` | police | zeruje gwiazdki; bez keepLoot przepada też gotówka z ręki |
+| `CnR.arrested(player)` -> bool | police | ktoś właśnie go aresztuje |
+| `CnR.addWeapon(player, key)` | data | zapis kupionej broni; cywil dostaje ją przy wejściu i zmianie stroju |
+| `CnR.carSlots(player)`, `CnR.sendCars(player)` | data | miejsca na auta; lista aut dla strony |
 | `CnR.killed(player)` | police | woła medic przy śmierci: nagroda za głowę albo morderstwo |
 | `CnR.jail(player, ms)` | police | przenosi do więzienia; kara trwa także po ponownym wejściu |
 | `CnR.inChase(player)` | police | poszukiwany albo policjant blisko poszukiwanego |
@@ -89,6 +108,10 @@ Kolejność ładowania: shared, core, sha256, data, police, medic, work, dev. Ws
 | `CnR.revive(player)` | medic | rozkaz wstania w miejscu, bez nagrody |
 
 Wspólne u klienta (client/main.lua): `CnR.show(key, ...)`, `CnR.raise(x,y,z,heading)`, `CnR.spawn()`, `CnR.command(name, fn)` gdzie `fn(arg1, arg2, ...)` dostaje słowa po komendzie, `CnR.hear(name, fn)` = zdarzenie z serwera, `CnR.marker(key, x, y, z, sprite, route, colour)` i `CnR.unmark(key)` = znacznik na mapie, `CnR.me()` -> playerId, char, `CnR.here()` -> {x,y,z}, `CnR.loadModel(name)` -> hash i `CnR.setModel(name)` (oba tylko z wątku), `CnR.giveWeapon(id, ammo)` (client/data.lua), `CnR.state` = ostatnie `cnr:state` (role, money, xp, level, stars, loot).
+
+GUI u klienta (client/ui.lua): `CnR.ui(name, data)` = dane dla strony (punkt 7), `CnR.openMenu(name)`, `CnR.closeMenu()`, `CnR.menu` = nazwa otwartego menu albo nil, `CnR.timer(key, msLeft)` = odliczanie na ekranie (tekst `timer_<key>`, 0 kończy), `CnR.onPage(name, fn)` = zdarzenie ze strony, `CnR.addAction(fn)` = podpowiedź przy klawiszu akcji: `fn()` zwraca nil albo `{ text = "...", run = function }`, `CnR.uiReady()`.
+
+Pedy (client/npc.lua): `CnR.npcAt(kind, x, y, z)` stawia człowieka przy celu zadania (kind: courier, patient, patrol), `CnR.npcAt(nil)` go zabiera.
 
 ### Co wolno przy danej liczbie gwiazdek
 
@@ -102,6 +125,14 @@ Wspólne u klienta (client/main.lua): `CnR.show(key, ...)`, `CnR.raise(x,y,z,hea
 
 Oddanie napastnikowi przez `hitMemory` to obrona, nie przestępstwo. Medyk nie zadaje obrażeń nikomu poniżej 5 gwiazdek.
 
+### Śmierć
+
+Ranny leży `respawnDelay`, a potem serwer sam odsyła go do szpitala. Wyjątek: gdy w promieniu `nearDistance` jest medyk, który może pomóc (przytomny, wolny, ze świeżą pozycją), albo trwa areszt rannego. Wtedy ranny czeka, a gdy medyk odejdzie lub zniknie, jedzie do szpitala od razu. Po `respawnAfter` może wybrać szpital sam, także przy medyku.
+
+### Ekipa
+
+Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z gry = wyjście z ekipy). Członkowie: widzą się na mapie z każdej odległości, nie zadają sobie obrażeń, mają swój czat, dzielą XP w pobliżu i mogą razem rabować. Nie ma nagród za aresztowanie lub zabicie kogoś z własnej ekipy. Gdy lider wychodzi, liderem zostaje następny; ekipa jednoosobowa znika.
+
 ## 5. Zdarzenia klient -> serwer
 
 | Zdarzenie | Argumenty | Opts | Serwer sprawdza |
@@ -109,6 +140,7 @@ Oddanie napastnikowi przez `hitMemory` to obrona, nie przestępstwo. Medyk nie z
 | `cnr:join` | rockstarId:string, lang | guest | jedno wejście na połączenie |
 | `cnr:pos` | x, y, z:num, onFoot:bool | guest | zakres mapy i prędkość |
 | `cnr:lang` | "pl"/"en" | guest | - |
+| `cnr:hello` | - | guest | strona GUI jest gotowa: serwer odsyła `account` i, po zalogowaniu, cały stan |
 | `cnr:auth` | "login"/"register", hasło:string | guest | próby na IP, jedna sesja na konto |
 | `cnr:role:pick` | role | alive | baza, brak pościgu i gwiazdek, brak zadania, limit policji |
 | `cnr:bank` | - | alive | bank albo baza, brak gwiazdek, ma gotówkę |
@@ -121,22 +153,34 @@ Oddanie napastnikowi przez `hitMemory` to obrona, nie przestępstwo. Medyk nie z
 | `cnr:med:up` | - | - | tylko po rozkazie serwera (revived albo hospital) |
 | `cnr:med:revive` | target:int | med, alive | cel ranny, blisko, nie on sam |
 | `cnr:med:respawn` | - | - | ranny od `respawnAfter` |
-| `cnr:car:buy` | carKey | civ, alive | baza, poziom, kasa, jeszcze nie ma |
+| `cnr:skin` | numer:int | alive | rola; cywil w sklepie z ubraniami lub bazie, służby w bazie; poziom, kasa |
+| `cnr:car:buy` | carKey, colour:int | civ, alive | salon albo baza, poziom, wolne miejsce, kasa, jeszcze nie ma |
+| `cnr:car:sell` | carKey | civ, alive | salon albo baza, właściciel |
+| `cnr:goods:buy` | goodsKey | alive | typ miejsca z `places` albo baza, poziom, kasa |
 | `cnr:car:call` | carKey | civ, alive | właściciel w bazie, cooldown, bez pościgu |
-| `cnr:car:service` | - | alive | rola; cywil tylko w czasie kursu; cooldown |
+| `cnr:car:service` | - | alive | rola; baza, a dla policji też "police", dla medyka "hospital"; cywil tylko w czasie kursu; cooldown |
 | `cnr:weapon:buy` | weaponKey | alive | baza albo miejsce "guns", poziom, kasa |
 | `cnr:job:start` | kind | alive | rola, brak zadania, brak gwiazdek |
 | `cnr:job:reach` | - | alive | odległość do celu i minimalny czas |
 | `cnr:job:quit` | - | - | ma zadanie |
 | `cnr:export:start` | - | civ, alive | wolny, daleko od doków, przerwa po poprzedniej dostawie |
+| `cnr:party:invite` | target:int | - | zalogowany, wolne miejsce, cel bez ekipy; zapraszać może tylko lider; bez ekipy powstaje nowa |
+| `cnr:party:accept` | - | - | ważne zaproszenie, wolne miejsce |
+| `cnr:party:leave` | - | - | ma ekipę |
+| `cnr:party:kick` | target:int | - | lider, cel w jego ekipie |
+| `cnr:party:chat` | tekst:string | cooldown 1000 | ma ekipę; bez `{` i `}` |
 | `cnr:dev:self` | - | - | tylko przy `Config.dev`; jest ranny |
 
 ## 6. Zdarzenia serwer -> klient
 
 | Zdarzenie | Argumenty | Znaczenie |
 |---|---|---|
+| `cnr:say` | tekst | gotowy komunikat na czat |
+| `cnr:ui` | name, data:table | dane dla strony, bez zmian (punkt 7) |
 | `cnr:state` | role, money, xp, level, stars, loot | cały HUD; role = "" przed wyborem |
-| `cnr:role` | role | zmień model i daj broń z `Config.roles` |
+| `cnr:role` | role, model | zmień model i daj broń z `Config.roles` do swojego poziomu |
+| `cnr:levelup` | level, reward | awans: klient sam wylicza z configu, co się odblokowało |
+| `cnr:party` | id, name, x, y, z, active | pozycja członka ekipy na mapę; active = false usuwa |
 | `cnr:wanted` | target, name, stars, visible, x, y, z | do wszystkich (kolor nicku); visible i pozycja tylko dla policji, a od `hunt.stars` dla każdego; stars = 0 usuwa |
 | `cnr:ticket` | msLeft | mandat do zapłaty; 0 = koniec |
 | `cnr:alarm` | placeId, active | napad trwa albo się skończył |
@@ -145,14 +189,49 @@ Oddanie napastnikowi przez `hitMemory` to obrona, nie przestępstwo. Medyk nie z
 | `cnr:jailed` | x, y, z, heading, ms | przenieś i zablokuj ruch na ms |
 | `cnr:med:call` | target, name, x, y, z, active | wezwanie: dodaj albo usuń |
 | `cnr:med:revived` | - | wstań w miejscu |
+| `cnr:med:wait` | msLeft, name | medyk jest obok: czekaj, a po msLeft możesz wybrać szpital |
 | `cnr:med:hospital` | x, y, z, heading | odródź się w szpitalu |
-| `cnr:car:spawn` | model | postaw auto przy graczu, poprzednie usuń |
+| `cnr:car:spawn` | model, colour | postaw auto przy graczu, poprzednie usuń; colour = -1: zostaw fabryczny |
+| `cnr:goods:give` | goodsKey | dodaj zdrowie, pancerz albo napraw auto |
 | `cnr:weapon:give` | weaponId, ammo | daj broń |
 | `cnr:job` | kind, x, y, z | cel zadania; kind = "" usuwa |
 | `cnr:export` | model | poszukiwane auto, tylko dla cywilów |
 | `cnr:event` | kind, x, y, z, msLeft | zdarzenie; msLeft = 0 kończy |
 
-## 7. Baza (SQLite, `cnr.db`)
+## 7. Strona GUI
+
+Jedna przezroczysta strona na cały ekran: HUD i menu. Klient woła `WebUI.CallEvent(page, "cnr", { name, data })`, a strona subskrybuje **jedno** zdarzenie: `Events.Subscribe("cnr", (name, data) => ...)`. Strona odpowiada `Events.Call("cnr:ui:page", [name, ...])`.
+Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znieść wszędzie, gdzie jest lista. Każde dane mogą przyjść wiele razy i w dowolnej kolejności. Nicki graczy to obcy tekst: tylko `textContent`, nigdy `innerHTML`.
+
+| name | data | Kto wysyła |
+|---|---|---|
+| `texts` | {lang, list = {klucz: tekst}}; w tekstach `%s` i `%d` po kolei, `%%` = %, `{RRGGBB}` = kolor dalszej części | ui.lua |
+| `catalog` | {cars, weapons, goods: [{key, kind, price, level, bike?, places?: {typ: true}}], skins: {civ, cop, med: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, passwordMin, passwordMax, menuKey, useKey} | ui.lua |
+| `account` | {name, exists} | serwer data |
+| `state` | {role, money, cash, xp, level, stars, levelXp, nextXp}; pierwszy `state` = zalogowany; role "" = brak | ui.lua |
+| `cars` | {list: [{key, colour}], slots} | serwer data |
+| `skin` | {role, id} obecny strój | serwer data |
+| `daily` | {day: {key, bonus}, left: sekundy do północy, streak, tasks: [{key, progress, goal, money, xp}], all: {money, xp, done}} | serwer progress |
+| `party` | {me: id, leader: id, members: [{id, name, role, level, stars, dead, distance}]}; bez ekipy {} | serwer party |
+| `invite` | {id, name, ms}; {} = koniec | serwer party |
+| `players` | [{id, name, role, level, party: bool}] wszyscy zalogowani, co 5 s | serwer party |
+| `wanted` | [{id, name, stars, colour: "RRGGBB", text}] | police.lua |
+| `job` | {kind, text} albo {} | work.lua |
+| `export` | {model, reward} | work.lua |
+| `open` | {menu}; {} = zamknij | ui.lua |
+| `prompt` | {text, key}; bez text = schowaj | ui.lua |
+| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail | ui.lua |
+| `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
+| `dead` | {text, ms} = nakładka rannego z odliczaniem (ms może nie być); {} = koniec | medic.lua |
+| `toast` | {text} komunikat w menu, z kodami `{RRGGBB}` | main.lua |
+| `levelup` | {level, reward, new: [{key, kind}]}; kind: car, weapon, goods, skin | ui.lua |
+
+Ze strony: `["send", zdarzenie, argumenty...]` = zdarzenie do serwera z punktu 5, `["close"]`, `["lang", "pl"|"en"]`, `["preview", carKey, colour]` i `["preview"]` = pokaż lub schowaj auto w salonie.
+
+Menu (`open.menu`) i zakładki: `login`; `main` (profil z poziomem i odblokowaniami, wyzwania dnia, praca, auta, ekipa, poszukiwani, ustawienia i pomoc); `base` (rola, auta, moje auta, broń, stroje, bank); `dealer` (auta, moje auta); `guns` (broń, zakupy); `clothes` (stroje); `bank`; `food`, `shop`, `bar`, `club`, `hospital`, `police`, `garage` (zakupy; `garage` także moje auta; `police` i `hospital` także auto służbowe).
+Nazwy: auto = `item_<key>`, broń i zakupy = `item_<key>`, strój = `skin_<MODEL>`, rola = `role_<rola>`, wyzwanie = `daily_<key>`, bonus dnia = `day_<key>`, miejsce = `place_<typ>`.
+
+## 8. Baza (SQLite, `cnr.db`)
 
 ```sql
 CREATE TABLE IF NOT EXISTS accounts (
@@ -170,13 +249,29 @@ CREATE TABLE IF NOT EXISTS cars (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   account_id INTEGER NOT NULL,
   car_key TEXT NOT NULL,
+  colour INTEGER NOT NULL DEFAULT 0,
   UNIQUE (account_id, car_key)
+);
+CREATE TABLE IF NOT EXISTS weapons (        -- kupiona broń
+  account_id INTEGER NOT NULL, weapon TEXT NOT NULL,
+  PRIMARY KEY (account_id, weapon)
+);
+CREATE TABLE IF NOT EXISTS skins (          -- ostatni strój dla każdej roli
+  account_id INTEGER NOT NULL, role TEXT NOT NULL, skin INTEGER NOT NULL,
+  PRIMARY KEY (account_id, role)
+);
+CREATE TABLE IF NOT EXISTS daily (          -- key = wyzwanie, a "all" = komplet
+  account_id INTEGER NOT NULL, day INTEGER NOT NULL, key TEXT NOT NULL,
+  progress INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (account_id, day, key)
 );
 ```
 
+Baza z pierwszej paczki nie ma kolumny `cars.colour`; data.lua dodaje ją przy starcie.
+
 Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się przy wyjściu, więc rozłączenie nie jest ucieczką. Po wejściu `cash` w bazie jest zerowane: awaria serwera może zabrać gotówkę z ręki, ale jej nie podwoi. Pieniądze w banku zapisują się od razu.
 
-## 8. Zaufanie i konto
+## 9. Zaufanie i konto
 
 - **Konto = nick + hasło** (`/register`, `/login`). RockstarID zapisujemy tylko informacyjnie, bo klient może podać cudzy. Nick zna sam serwer (`Player.GetName`), a bez hasła nikt nie wejdzie na cudze konto.
 - W bazie jest sól i SHA-256 powtórzony `hashRounds` razy. 5 błędnych haseł blokuje adres IP, nie konto, więc nikt nie zablokuje cudzego konta.
@@ -188,7 +283,7 @@ Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się 
 - Pierwsza pozycja po wejściu jest przyjmowana bez sprawdzania, więc oszust może się przenieść przez ponowne wejście.
 - Ograniczenie: oszust może "jechać" do limitu prędkości bez auta i może kłamać, że nie jest ranny. Nagrody mają dlatego minimalny czas i cooldown.
 
-## 9. Do potwierdzenia w grze
+## 10. Do potwierdzenia w grze
 
 | Pytanie | Co zależy od odpowiedzi |
 |---|---|
@@ -203,4 +298,8 @@ Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się 
 | Czy `IsPedJacking` łapie kradzież auta? | gwiazdka za kradzież |
 | Czy czat i napis na ekranie pokazują polskie znaki? | teksty |
 | Co robi etykieta "STRING" i flaga 1 w `PrintStringWithLiteralStringNow`? | HUD |
+| Czy strona GUI się wczytuje, a klawisze E i M działają przez `IsGameKeyboardKeyJustPressed`? | całe GUI; zapas: komendy |
+| Czy ped z `CreateChar(1, ..., false)` stoi na ziemi i we właściwym miejscu? | ludzie za ladą |
+| Czy `IsPlayerFreeAimingAtChar` i `IsPlayerTargettingChar` widzą celowanie w peda? | napad przez celowanie; zapas: /rob |
+| Czy kamera ze skryptu pokazuje auto w salonie i wraca do gracza? | podgląd; wyłącznik: `Config.preview` |
 | Czy 200 to pełne zdrowie? (przykład: /heal ustawia 200, /kill 99) | zdrowie po podniesieniu |

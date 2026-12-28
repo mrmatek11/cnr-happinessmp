@@ -17,6 +17,12 @@ CnR.command("/role", function(word)
   Events.CallRemote("cnr:role:pick", { role })
 end)
 
+CnR.command("/skin", function(word)
+  local id = math.tointeger(tonumber(word))
+  if not id then return CnR.show("skin_usage") end
+  Events.CallRemote("cnr:skin", { id })
+end)
+
 local function hudLine()
   local s = CnR.state
   local role = CnR.t(CnR.lang, s.role == "" and "role_none" or "role_" .. s.role)
@@ -29,7 +35,10 @@ CnR.command("/stats", function()
   Chat.AddMessage(hudLine())
 end)
 
+local bought = {} -- id -> ammo; zmiana stroju i szpital zabierają broń, więc oddajemy ją
+
 function CnR.giveWeapon(id, ammo)
+  bought[id] = ammo
   Thread.Create(function()
     local model = Game.GetWeapontypeModel(id)
     Game.RequestModel(model)
@@ -40,13 +49,40 @@ function CnR.giveWeapon(id, ammo)
   end)
 end
 
-CnR.hear("cnr:role", function(name)
+local function rearm()
+  local _, char = CnR.me()
+  Game.RemoveAllCharWeapons(char) -- inaczej broń służbowa zostałaby po zmianie roli
+  for id, ammo in pairs(bought) do CnR.giveWeapon(id, ammo) end
+end
+
+local lastRole
+CnR.hear("cnr:role", function(name, model)
   local role = Config.roles[name]
   if not role then return end
+  if name ~= lastRole then bought = {} end
+  lastRole = name
+  for _, weapon in ipairs(role.weapons) do
+    if CnR.state.level >= weapon.level then bought[weapon.id] = weapon.ammo end
+  end
+  local weapons = bought
   Thread.Create(function()
     while not CnR.spawned do Thread.Pause(100) end -- spawn ustawia własny model
-    CnR.setModel(role.model) -- przed bronią, bo zmiana modelu ją zabiera
-    for _, weapon in ipairs(role.weapons) do CnR.giveWeapon(weapon.id, weapon.ammo) end
+    CnR.setModel(model) -- przed bronią, bo zmiana modelu ją zabiera
+    if weapons ~= bought then return end -- w czasie ładowania rola zmieniła się jeszcze raz
+    rearm()
+  end)
+end)
+
+CnR.hear("cnr:levelup", function(level)
+  for _, weapon in ipairs(Config.roles[CnR.state.role].weapons) do
+    if weapon.level == level then CnR.giveWeapon(weapon.id, weapon.ammo) end
+  end
+end)
+
+CnR.hear("cnr:med:hospital", function()
+  Thread.Create(function()
+    Thread.Pause(500) -- najpierw medic.lua stawia gracza na nogi
+    rearm()
   end)
 end)
 
@@ -55,7 +91,7 @@ local beforeLogin = CnR.state -- main.lua podmienia tabelę przy pierwszym cnr:s
 Events.Subscribe("scriptInit", function()
   Thread.Create(function()
     while true do
-      if CnR.state ~= beforeLogin then
+      if CnR.state ~= beforeLogin and not CnR.uiReady() then -- zapas, gdy strona GUI się nie wczyta
         -- ustawienia tekstu gra kasuje po każdym rysowaniu
         Game.SetTextScale(0.2, 0.35)
         Game.SetTextFont(0)

@@ -5,6 +5,11 @@ function CnR.sendState() end
 function CnR.addMoney(p, delta) p.money = p.money + delta; return true end
 function CnR.addXp(p, amount) p.xp = p.xp + amount end
 function CnR.setDead(p, dead) p.dead = dead end
+function CnR.bonus() return 1 end
+local did = {}
+function CnR.did(p, kind) did[p.id .. kind] = (did[p.id .. kind] or 0) + 1 end
+local party = {}
+function CnR.sameParty(a, b) return party[a] ~= nil and party[a] == party[b] end
 
 Mock.load("server/police")
 
@@ -122,6 +127,7 @@ run(1000)
 assert(civ.stars == 1 and civ.bounty == 1)
 run(61000)
 assert(civ.stars == 0 and civ.loot == total and civ.money == 0, "gotówka zostaje w ręku")
+assert(did["1rob"] == 1 and did["1escape"] == 1 and Mock.ui(1, "rob"))
 assert(said(civ, "police_got_away", total) and Mock.last(2, "cnr:wanted")[3] == 0 and not CnR.inChase(cop))
 civ.loot = 0
 
@@ -147,8 +153,11 @@ rob(civ, shop); rob(pal, shop)
 assert(civ.rob and pal.rob and said(civ, "police_partner", "nick3"))
 local third = Mock.join(4, "civ")
 send(third, shopAt)
+local limit = Config.robbery.robbers
+Config.robbery.robbers = 2
 rob(third, shop)
 assert(not third.rob)
+Config.robbery.robbers = limit
 local solo = pal.rob.total
 total = civ.rob.total
 run(29000)
@@ -240,8 +249,21 @@ run(11000)
 assert(not hit(other, civ) and other.stars == 0 and not hit(med, civ), "na 5 gwiazdek polują wszyscy")
 civ.cooldowns.jail = Mock.now + 1000
 assert(hit(other, civ) and hit(civ, other), "więzień")
-Mock.source = 99; Mock.builtin("playerDamage", 8, 7, 0, false, 0); Mock.source = nil -- nieznany gracz
+Mock.source, Mock.canceled = 99, false; Mock.builtin("playerDamage", 8, 7, 0, false, 0); Mock.source = nil
+assert(Mock.canceled, "klient bez cnr:join nie rani")
 reset(civ, cop, other, med, guest)
+
+-- ekipa: bez obrażeń, bez gwiazdek i bez nagród za swoich
+civ, cop, other = Mock.join(30, "civ", 0.0), Mock.join(31, "cop", 0.0), Mock.join(32, "civ", 0.0)
+party = { [civ] = 1, [cop] = 1, [other] = 1 }
+assert(hit(civ, other) and civ.stars == 0)
+CnR.addCrime(civ, crime(5), true)
+assert(hit(cop, civ))
+arrest(cop, 30)
+run(3500)
+assert(CnR.jailed(civ) and cop.money == 0 and not did["31arrest"])
+party = {}
+reset(civ, cop, other)
 
 -- zabicie: nagroda za głowę, morderstwo, limit pary ------------------------
 civ, cop, other = Mock.join(13, "civ", 0.0), Mock.join(14, "cop", 0.0), Mock.join(15, "civ", 0.0)
@@ -333,7 +355,7 @@ other.onFoot = false
 civ.dead = true
 CnR.reset(civ)
 run(3500)
-assert(cop.money == 300 and cop.xp == 80 and other.money == 0)
+assert(cop.money == 300 and cop.xp == 80 and other.money == 0 and did["19arrest"] == 1)
 assert(civ.stars == 0 and civ.bounty == 0 and civ.loot == 0 and civ.money == 0 and CnR.jailed(civ) and not civ.dead)
 assert(Mock.last(18, "cnr:jailed")[5] == 30000 and civ.pos.x == Config.jail.x)
 send(cop, Config.jail)
@@ -353,7 +375,7 @@ arrest(other, 18)
 run(3500)
 assert(CnR.jailed(civ) and other.money == 0 and other.xp == 0, "bez bounty")
 
--- cel wychodzi w trakcie aresztu: nic się nie wypłaca
+-- cel wychodzi w trakcie aresztu: areszt i tak się liczy (tu bez nagrody, bo ta sama para)
 run(31000)
 CnR.addCrime(civ, crime(2), true)
 send(cop, Config.jail)
@@ -362,6 +384,19 @@ civ.dead = true
 Mock.builtin("playerDisconnect", 18, "nick18", 2)
 run(4000)
 assert(cop.money == 300 and Mock.last(19, "cnr:arrest")[2] == 0)
+assert(CnR.jailed(civ) and civ.stars == 0 and civ.loot == 0, "wyjście nie ratuje przed aresztem")
+reset(cop, other)
+civ, cop, other = Mock.join(33, "civ", 0.0), Mock.join(34, "cop", 0.0), Mock.join(35, "cop", 0.0)
+CnR.addCrime(civ, crime(3), true)
+arrest(cop, 33); arrest(other, 33)
+Mock.builtin("playerDisconnect", 33, "nick33", 2)
+run(4000)
+assert(cop.money + other.money == 3 * Config.police.bounty, "nagroda raz, choć aresztowało dwóch")
+civ = Mock.join(36, "civ", 0.0)
+CnR.addCrime(civ, Config.crimes.shooting, false)
+ticket(cop, 36)
+Mock.builtin("playerDisconnect", 36, "nick36", 2)
+assert(civ.stars == 2, "wyjście nie kasuje mandatu")
 reset(cop, other)
 
 -- cisza poszukiwanego = wyrzucenie, także gdy nigdy nie wysłał pozycji ----------
@@ -380,7 +415,7 @@ assert(Mock.last(22, "cnr:wanted")[1] == 21 and Mock.last(22, "cnr:wanted")[3] =
 if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")
 Client.reset()
-Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_police", "client/main", "client/police")
+Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_police", "client/main", "client/ui", "client/police")
 local me = Config.places[4] -- food
 local shooting, locked, colours = false, nil, { [5] = 77, [6] = 78 }
 Client.natives.GetCharCoordinates = function() return me.x, me.y, me.z end
@@ -397,16 +432,24 @@ end
 local function command(text) remote("chatCommand", text) end
 local function lastSent(name) return select(2, Client.count(Client.sent, name)) end
 
+Mock.builtin("scriptInit")
 CnR.spawned, CnR.state.role = true, "civ"
 command("/rob"); command("/pay"); command("/wanted")
 assert(lastSent("cnr:rob:start").args[1] == 4 and lastSent("cnr:ticket:pay"))
 shooting = true
 Mock.run(2000)
 assert(Client.count(Client.sent, "cnr:crime:report") == 2, "strzał i kradzież, raz na cooldown")
-assert(Client.count(Client.calls, "Game.DrawCheckpoint") > 0)
 remote("cnr:rob", 4, 30000); remote("cnr:ticket", 15000)
 Mock.run(1000)
-assert(Client.count(Client.calls, "Game.PrintStringWithLiteralStringNow") > 0)
+assert(Client.count(Client.calls, "Game.PrintStringWithLiteralStringNow") > 0, "bez strony zwykły napis")
+Client.ready()
+assert(Client.shown("timer").ms)
+Mock.run(500)
+Client.key = Config.keys.use.id
+local pays = Client.count(Client.sent, "cnr:ticket:pay")
+Mock.run(300)
+assert(Client.count(Client.sent, "cnr:ticket:pay") == pays + 1, "E płaci mandat")
+remote("cnr:ticket", 0)
 
 CnR.state.role = "cop"
 command("/arrest")
@@ -419,6 +462,8 @@ remote("cnr:alarm", 4, true)
 command("/arrest"); command("/ticket")
 assert(lastSent("cnr:arrest:start").args[1] == 5 and lastSent("cnr:ticket:give").args[1] == 6, "komenda pasuje do gwiazdek")
 assert(colours[5] == levels[2].colour and colours[6] == levels[1].colour)
+Mock.run(600)
+assert(#Client.shown("wanted") == 2 and Client.shown("wanted")[1].id == 5)
 command("/wanted")
 assert(Client.said("{" .. levels[2].chat .. "}a (ID 5), gwiazdki: 2. " .. CnR.t("pl", "police_react_arrest")))
 remote("cnr:wanted", 6, "b", 0, false, 0, 0, 0)

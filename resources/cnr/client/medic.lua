@@ -14,6 +14,7 @@ Events.Subscribe("scriptInit", function()
     while true do
       if CnR.spawned then
         if isDead() then
+          if not down then CnR.ui("dead", { text = CnR.t(CnR.lang, "med_down") }) end
           down = true
           local now = System.GetTime()
           if now >= nextReport then
@@ -22,12 +23,19 @@ Events.Subscribe("scriptInit", function()
           end
         elseif down then
           down, nextReport = false, 0
+          CnR.waiting = nil
+          CnR.ui("dead", {})
           Events.CallRemote("cnr:med:up", {})
         end
       end
       Thread.Pause(100)
     end
   end)
+end)
+
+CnR.hear("cnr:med:wait", function(msLeft, name)
+  CnR.waiting = System.GetTime() + msLeft
+  CnR.ui("dead", { text = CnR.t(CnR.lang, "med_wait", name), ms = msLeft })
 end)
 
 -- `down = true` po rozkazie: pętla wyśle cnr:med:up, także gdy gra odrodziła nas wcześniej sama.
@@ -69,6 +77,17 @@ local function nearest()
   end
   return best
 end
+
+CnR.addAction(function()
+  if CnR.waiting and System.GetTime() >= CnR.waiting then
+    return { text = CnR.t(CnR.lang, "med_action_hospital"), run = function() Events.CallRemote("cnr:med:respawn", {}) end }
+  end
+  if CnR.state.role ~= "med" or isDead() then return end
+  local target = nearest()
+  if target and CnR.distance(CnR.here(), calls[target]) <= Config.medic.reviveDistance then
+    return { text = CnR.t(CnR.lang, "med_action_revive"), run = function() Events.CallRemote("cnr:med:revive", { target }) end }
+  end
+end)
 
 CnR.command("/revive", function(arg)
   local target

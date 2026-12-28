@@ -1,0 +1,597 @@
+// Test strony GUI: node tests/ui_test.js [folder na zrzuty]
+// Katalog i teksty są prawdziwe: z plików Lua przez lupa (PYTHON=... wskazuje interpreter z lupa).
+"use strict";
+const { chromium } = require("playwright");
+const { execFileSync } = require("child_process");
+const { mkdirSync } = require("fs");
+const path = require("path");
+const assert = require("assert/strict");
+
+const root = path.resolve(__dirname, "..");
+const shots = process.argv[2] && path.resolve(process.argv[2]);
+const python = process.env.PYTHON || "python3"; // z biblioteką lupa
+
+const DUMP = `
+import sys, json
+from pathlib import Path
+from lupa import lua55
+root = Path(sys.argv[1])
+lua = lua55.LuaRuntime()
+g = lua.globals()
+g.ROOT, g.DEFS = str(root), str(root / "tests" / "hmp-definitions.lua")
+dofile = lua.eval("dofile")
+dofile(str(root / "tests" / "mock.lua"))
+dofile(str(root / "tests" / "mock_client.lua"))
+lua.execute('Client.reset() Mock.load("shared/config", "shared/util", "shared/locale")')
+for f in sorted((root / "resources/cnr/shared").glob("text_*.lua")):
+    lua.eval('Mock.load')("shared/" + f.stem)
+lua.execute('Mock.load("client/main", "client/ui") Mock.builtin("scriptInit") Client.ready()')
+def plain(v):
+    if lua55.lua_type(v) != "table":
+        return v
+    d = {k: plain(x) for k, x in v.items()}
+    if d and sorted(d, key=str) == sorted(range(1, len(d) + 1), key=str):
+        return [d[i] for i in range(1, len(d) + 1)]
+    return d
+print(json.dumps({"catalog": plain(lua.eval('Client.shown("catalog")')),
+                  "pl": plain(lua.eval('CnR.allTexts("pl")')), "en": plain(lua.eval('CnR.allTexts("en")'))}))
+`;
+const lua = JSON.parse(execFileSync(python, ["-c", DUMP, root], { encoding: "utf8" }));
+const { catalog } = lua;
+
+// liczba argumentów zdarzeń z punktu 5 kontraktu
+const ARGS = {
+  "cnr:auth": 2, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
+  "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
+  "cnr:job:quit": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
+  "cnr:party:chat": 1,
+};
+const MENUS = ["main", "base", "dealer", "guns", "clothes", "bank", "food", "shop", "bar", "club", "hospital", "police", "garage"];
+const XSS = "<img src=x onerror=alert(1)>";
+
+const state = (over = {}) => ({ role: "civ", money: 24350, cash: 1280, xp: 3200, level: 8, stars: 0, levelXp: 2800, nextXp: 3600, ...over });
+const sample = {
+  state: state(),
+  account: { name: "Niko", exists: true },
+  cars: { list: [{ key: "faggio", colour: 27 }, { key: "blista", colour: 133 }], slots: 3 },
+  skin: { role: "civ", id: 1 },
+  daily: {
+    day: { key: "rob", bonus: 1.5 }, left: 7322, streak: 2,
+    tasks: [{ key: "courier", progress: 3, goal: 3, money: 600, xp: 80 }, { key: "rob", progress: 1, goal: 2, money: 700, xp: 100 },
+      { key: "patient", progress: 0, goal: 3, money: 600, xp: 80 }],
+    all: { money: 1800, xp: 180, done: false },
+  },
+  party: { me: 1, leader: 1, members: [
+    { id: 1, name: "Niko", role: "civ", level: 8, stars: 0, dead: false, distance: 0 },
+    { id: 2, name: "Roman_the_very_long_nickname_42", role: "med", level: 14, stars: 0, dead: true, distance: 85 },
+    { id: 3, name: XSS, role: "civ", level: 3, stars: 3, dead: false, distance: 1240 }] },
+  players: [{ id: 1, name: "Niko", role: "civ", level: 8, party: true }, { id: 4, name: "Brucie", role: "cop", level: 21, party: false },
+    { id: 5, name: XSS + "2", role: "civ", level: 2, party: false }, { id: 6, name: "Vlad", role: "", level: 1, party: true }],
+  wanted: [{ id: 3, name: XSS, stars: 3, colour: "FF9933", text: "Policja: areszt albo broń." },
+    { id: 9, name: "Dwayne", stars: 5, colour: "CC3333", text: "Każdy może upolować." }],
+  job: { kind: "courier", text: "Dowieź paczkę do znacznika" },
+  export: { model: "BANSHEE", reward: 1500 },
+};
+
+// udane tło gry: ciemne i jasne
+const BG = {
+  dark: "linear-gradient(transparent 62%, #14161a 62%), repeating-linear-gradient(90deg, #10141d 0 7vw, #1d2433 7vw 9vw, #0b0e15 9vw 16vw), #0b0e15",
+  bright: "linear-gradient(transparent 62%, #c9c2b4 62%), repeating-linear-gradient(90deg, #f4f1e8 0 6vw, #d7e6f5 6vw 11vw, #ffffff 11vw 17vw), #fff",
+};
+
+let browser, checks = 0;
+const ok = (cond, what) => { assert.ok(cond, what); checks++; };
+const eq = (a, b, what) => { assert.deepStrictEqual(a, b, what); checks++; };
+
+async function open(width = 1280, height = 720, lang = "pl") {
+  const page = await browser.newPage({ viewport: { width, height } });
+  page.errors = [];
+  page.on("pageerror", e => page.errors.push(String(e)));
+  page.on("console", m => { if (m.type() === "error" || m.type() === "warning") page.errors.push(m.text()); });
+  page.on("dialog", d => { page.errors.push("dialog: " + d.message()); d.dismiss(); });
+  await page.addInitScript(() => {
+    window.__calls = [];
+    const subs = {};
+    window.Events = { Subscribe: (n, fn) => { subs[n] = fn; }, Call: (n, args) => window.__calls.push([n, ...args]) };
+    window.__emit = (name, data) => subs.cnr(name, data);
+  });
+  await page.goto("file://" + path.join(root, "resources/cnr/ui/index.html"));
+  await emit(page, "catalog", catalog);
+  await emit(page, "texts", { lang, list: lua[lang] });
+  return page;
+}
+const emit = (page, name, data) => page.evaluate(([n, d]) => window.__emit(n, d), [name, data]);
+async function fill(page, extra = {}) {
+  for (const [name, data] of Object.entries({ ...sample, ...extra })) await emit(page, name, data);
+}
+const calls = page => page.evaluate(() => window.__calls.splice(0).map(c => c.slice(1)));
+const sends = async page => (await calls(page)).filter(c => c[0] === "send").map(c => c.slice(1));
+const text = (page, sel = "#app") => page.locator(sel).innerText();
+const menu = (page, name) => emit(page, "open", name ? { menu: name } : {});
+const tab = (page, name) => page.click(`nav [data-arg=${name}]`);
+
+// żaden klucz tekstu nie wychodzi na ekran (także w podpisach dla czytników i podpowiedziach pól)
+async function noMissing(page, where) {
+  const all = await page.evaluate(() => [document.getElementById("app").innerText,
+    ...[...document.querySelectorAll("[aria-label],[placeholder],[data-desc],[data-base]")].flatMap(e =>
+      ["aria-label", "placeholder", "data-desc", "data-base"].map(a => e.getAttribute(a) || ""))].join("\n"));
+  const bad = all.match(/\b(ui|item|skin|timer|place|role|daily|day|help)_[A-Za-z0-9_]+|\bundefined\b|\bNaN\b|\[object/g);
+  // "role_..." w nicku testowym nie występuje, więc każde trafienie to brakujący tekst
+  eq(bad, null, where);
+}
+
+async function noOverflow(page, where) {
+  const bad = await page.evaluate(() => {
+    const out = [];
+    if (document.documentElement.scrollWidth > innerWidth) out.push("document");
+    for (const el of document.querySelectorAll("#app main, #app nav, #app header, #app footer")) {
+      if (el.scrollWidth > el.clientWidth + 1) out.push(`${el.tagName} ${el.scrollWidth}>${el.clientWidth}`);
+    }
+    for (const el of document.querySelectorAll("#app *:not(.delta)")) {
+      const r = el.getBoundingClientRect();
+      if (r.width && (r.left < -1 || r.right > innerWidth + 1)) out.push(el.tagName + "." + el.getAttribute("class"));
+    }
+    const panel = document.querySelector("#app .panel")?.getBoundingClientRect();
+    if (panel && (panel.top < 0 || panel.bottom > innerHeight)) out.push("panel poza ekranem w pionie");
+    return out.slice(0, 5);
+  });
+  eq(bad, [], where);
+}
+
+async function shoot(page, name) {
+  if (!shots) return;
+  for (const [tone, bg] of Object.entries(BG)) {
+    await page.evaluate(css => document.documentElement.style.setProperty("background", css, "important"), bg);
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: path.join(shots, `${name}-${tone}.png`), animations: "disabled" });
+  }
+}
+
+const tests = {
+  async "logowanie i zasady hasła"() {
+    const page = await open();
+    await menu(page, "login");
+    ok((await text(page)).includes(lua.pl.ui_connecting), "bez account: łączenie");
+    eq(await page.locator(".corner").count(), 0, "przed zalogowaniem nie ma HUD");
+    await emit(page, "account", { name: "Niko", exists: false });
+    eq(await page.locator("input[type=password]").count(), 2, "nowe konto: dwa pola");
+    eq(await page.evaluate(() => document.activeElement.name), "p1", "pierwsze pole zaznaczone, choć konto przyszło po otwarciu");
+    await page.click("[data-arg=login]");
+    eq(await page.locator("input[type=password]").count(), 1, "przełącznik działa");
+    await emit(page, "account", { name: "Niko", exists: true });
+    await page.click("[data-arg=register]");
+    eq(await page.locator("input[type=password]").count(), 2, "wybór gracza zostaje po nowych danych");
+    ok((await text(page)).includes("Rockstar ID"), "informacja o danych");
+    await calls(page);
+
+    const tryPassword = async (a, b, error) => {
+      await page.fill("input[name=p1]", a);
+      await page.fill("input[name=p2]", b);
+      await page.press("input[name=p2]", "Enter");
+      if (error) {
+        eq(await text(page, ".error"), error, a);
+        eq(await sends(page), [], "złe hasło nie wychodzi");
+      }
+    };
+    const length = lua.pl.ui_pass_length.replace("%d", catalog.passwordMin).replace("%d", catalog.passwordMax);
+    await tryPassword("abc", "abc", length);
+    await tryPassword("a".repeat(catalog.passwordMax + 1), "a".repeat(catalog.passwordMax + 1), length);
+    await tryPassword("ab cdefg", "ab cdefg", lua.pl.ui_pass_spaces);
+    await tryPassword("sekret12", "sekret13", lua.pl.ui_pass_match);
+    await tryPassword("sekret12", "sekret12");
+    eq(await sends(page), [["cnr:auth", "register", "sekret12"]], "Enter wysyła");
+    eq(await page.locator("input[name=p1]").inputValue(), "", "hasło wyczyszczone");
+    eq(await page.locator("input[name=p2]").inputValue(), "", "powtórzenie wyczyszczone");
+    ok(!(await page.content()).includes("sekret12"), "hasła nie ma w DOM");
+    eq(await page.evaluate(() => localStorage.length + sessionStorage.length), 0, "nic nie zapisane");
+
+    await page.click("[data-arg=login]");
+    await page.fill("input[name=p1]", "sekret12");
+    await page.press("input[name=p1]", "Enter");
+    eq(await sends(page), [["cnr:auth", "login", "sekret12"]], "logowanie");
+    await page.fill("input[name=p1]", "sekret12");
+    await page.press("input[name=p1]", "Enter");
+    eq(await sends(page), [], "podwójne wysłanie w 600 ms zablokowane");
+    await emit(page, "toast", { text: lua.pl.auth_wrong });
+    ok((await text(page, ".toast")).includes("Złe hasło"), "odmowa serwera widoczna");
+    ok(!(await text(page, ".toast")).includes("{"), "kody kolorów nie są tekstem");
+
+    await page.fill("input[name=p1]", "zostaje");
+    await menu(page);
+    await menu(page, "login");
+    eq(await page.locator("input[name=p1]").inputValue(), "", "zamknięcie czyści hasło");
+    eq(page.errors, [], "błędy JS");
+    await page.close();
+  },
+
+  async "wszystkie menu w obu językach, zdarzenia z kontraktu"() {
+    for (const lang of ["pl", "en"]) {
+      for (const [role, over] of [["civ", {}], ["cop", {}], ["med", {}], ["", {}]]) {
+        const page = await open(1280, 720, lang);
+        await fill(page, { state: state({ role, ...over }), skin: { role, id: 1 } });
+        for (const key of ["rob", "arrest", "ticket", "jail"]) await emit(page, "timer", { key, ms: 30000 });
+        await emit(page, "rob", { cash: 450 });
+        await emit(page, "prompt", { text: lua[lang].ui_talk.replace("%s", lua[lang].place_bar), key: "E" });
+        await emit(page, "dead", { text: "{FFAA00}/respawn", ms: 20000 });
+        await emit(page, "invite", { id: 4, name: "Brucie", ms: 60000 });
+        await emit(page, "levelup", { level: 9, reward: 900, new: [{ key: "cavalcade", kind: "car" }, { key: "M_Y_SWAT", kind: "skin" }] });
+        await noMissing(page, `HUD ${lang} ${role}`);
+        for (const name of MENUS) {
+          await menu(page, name);
+          const tabs = await page.locator("nav [role=tab]").evaluateAll(els => els.map(e => e.dataset.arg));
+          for (const t of tabs.length ? tabs : [null]) {
+            if (t) await tab(page, t);
+            await noMissing(page, `${name}/${t} ${lang} ${role}`);
+            await noOverflow(page, `${name}/${t} ${lang} ${role}`);
+            ok(await page.evaluate(() => !!document.activeElement.closest(".panel")), `fokus w menu ${name}/${t}`);
+            // kliknij wszystko, co wysyła, i sprawdź liczbę argumentów
+            await page.evaluate(() => {
+              for (const el of [...document.querySelectorAll("#app main [data-act]")]) {
+                if (el.isConnected && !["lang", "confirm", "mode"].includes(el.dataset.act)) el.click();
+              }
+            });
+            for (const [event, ...args] of await sends(page)) {
+              eq(args.length, ARGS[event], `${event} w ${name}/${t}`);
+              ok(args.every(a => ["string", "number", "boolean"].includes(typeof a) && a === a), `typy ${event}`);
+            }
+          }
+          await menu(page);
+        }
+        eq(page.errors, [], `błędy JS ${lang} ${role}`);
+        await page.close();
+      }
+    }
+  },
+
+  async "kupno auta: stany przycisku i podgląd"() {
+    const page = await open();
+    await fill(page);
+    await calls(page);
+    await menu(page, "dealer");
+    const first = catalog.cars.find(c => !c.bike);
+    const colour = catalog.colours[0][0];
+    eq(await calls(page), [["preview", first.key, colour]], "wejście do salonu pokazuje auto");
+    const buy = page.locator("[data-act=buycar]");
+    const pick = key => page.click(`.pick [data-arg=${key}]`);
+    const reason = async (key, expected) => {
+      await pick(key);
+      eq(await buy.getAttribute("aria-disabled"), expected ? "true" : null, key);
+      eq(expected ? await text(page, ".reason") : "", expected, key);
+    };
+    await reason("blista", lua.pl.ui_need_owned);
+    await reason("cavalcade", lua.pl.ui_need_level.replace("%d", 9));
+    await reason("manana", "");
+    await emit(page, "state", state({ money: 100 }));
+    await reason("manana", lua.pl.ui_need_money.replace("%s", "$1\u00a0700"));
+    await buy.click({ force: true });
+    eq(await sends(page), [], "wyłączony przycisk nic nie wysyła");
+    await emit(page, "state", state());
+    await emit(page, "cars", { list: sample.cars.list, slots: 2 });
+    await reason("manana", lua.pl.ui_need_slot);
+    await emit(page, "cars", sample.cars);
+    await emit(page, "state", state({ role: "cop" }));
+    await reason("manana", lua.pl.ui_need_civ);
+    await emit(page, "state", state());
+    await calls(page);
+
+    await pick("futo");
+    eq(await calls(page), [["preview", "futo", colour]], "wybór auta");
+    await page.click(".swatch[data-arg='27']");
+    eq(await calls(page), [["preview", "futo", 27]], "wybór koloru");
+    await emit(page, "cars", sample.cars);
+    eq(await calls(page), [], "nowe dane nie powtarzają podglądu");
+    await page.click("[data-act=buycar]");
+    await page.click("[data-act=buycar]");
+    eq(await sends(page), [["cnr:car:buy", "futo", 27]], "jedno kupno mimo dwóch kliknięć");
+    await page.waitForTimeout(650);
+    await page.click("[data-act=buycar]");
+    eq(await sends(page), [["cnr:car:buy", "futo", 27]], "po 600 ms znów można");
+
+    await page.click("[data-arg=bikes]");
+    eq((await calls(page))[0][1], "faggio", "filtr motorów");
+    eq(await page.locator(".pick .item").count(), catalog.cars.filter(c => c.bike).length, "same motory");
+    await tab(page, "mycars");
+    eq(await calls(page), [["preview"]], "zmiana zakładki chowa auto");
+    await tab(page, "cars");
+    await calls(page);
+    await page.keyboard.press("Escape");
+    eq(await calls(page), [["close"], ["preview"]], "Escape zamyka i chowa auto");
+    eq(await page.locator(".panel").count(), 0, "menu zniknęło");
+    await page.keyboard.press("Escape");
+    eq(await calls(page), [], "bez menu Escape nic nie robi");
+    eq(page.errors, [], "błędy JS");
+    await page.close();
+  },
+
+  async "sprzedaż, sklepy, stroje, bank, rola, praca, ekipa"() {
+    const page = await open();
+    await fill(page);
+    await menu(page, "dealer");
+    await tab(page, "mycars");
+    await calls(page);
+    await page.click("[data-k=faggio] [data-act=confirm]");
+    ok((await text(page)).includes(lua.pl.ui_sell_confirm.replace("%s", "$400")), "potwierdzenie z ceną floor(cena * sell)");
+    eq(await sends(page), [], "bez potwierdzenia nie sprzedaje");
+    await page.click("[data-act=unconfirm]");
+    await page.click("[data-k=faggio] [data-act=confirm]");
+    await page.click("[data-act=sell]");
+    eq(await sends(page), [["cnr:car:sell", "faggio"]], "sprzedaż");
+    await menu(page, "garage");
+    await tab(page, "mycars");
+    eq(await page.locator("[data-act=confirm]").count(), 0, "w warsztacie nie ma sprzedaży");
+
+    await menu(page, "food");
+    eq(await page.locator(".items .item").count(), catalog.goods.filter(g => g.places.food).length, "tylko towary tego miejsca");
+    await page.keyboard.press("Enter");
+    eq(await sends(page), [["cnr:goods:buy", "snack"]], "Enter kupuje zaznaczone");
+
+    await menu(page, "guns");
+    const sniper = page.locator("[data-arg=sniper]");
+    eq(await sniper.getAttribute("aria-disabled"), "true", "za niski poziom");
+    await sniper.focus();
+    eq(await text(page, "footer"), lua.pl.ui_need_level.replace("%d", 20), "powód na dole");
+    eq(await page.locator("footer.bad").count(), 1, "powód wyróżniony");
+    await emit(page, "state", state({ stars: 2 }));
+    eq(await page.locator("[data-arg=pistol]").getAttribute("aria-disabled"), "true", "poszukiwany nie kupi broni");
+
+    await emit(page, "state", state());
+    await menu(page, "clothes");
+    ok((await text(page, "[data-k=s1]")).includes(lua.pl.ui_wearing), "obecny strój oznaczony");
+    await page.click("[data-k=s3] .item");
+    eq(await sends(page), [["cnr:skin", 3]], "zmiana stroju");
+    await emit(page, "state", state({ role: "cop" }));
+    eq(await page.locator("[data-k=s2] .item").getAttribute("aria-disabled"), "true", "strój służbowy tylko w bazie");
+
+    await emit(page, "state", state({ cash: 0 }));
+    await menu(page, "bank");
+    eq(await page.locator("[data-act=deposit]").getAttribute("aria-disabled"), "true", "nie ma czego wpłacić");
+    await emit(page, "state", state());
+    await page.click("[data-act=deposit]");
+    eq(await sends(page), [["cnr:bank"]], "wpłata");
+
+    await menu(page, "base");
+    eq(await page.locator(".roles .item").count(), 3, "trzy role");
+    await emit(page, "job", {});
+    await page.click(".roles [data-arg=med]");
+    eq(await sends(page), [["cnr:role:pick", "med"]], "wybór roli");
+
+    await menu(page, "main");
+    await tab(page, "work");
+    await page.click("[data-act=job]");
+    eq(await sends(page), [["cnr:job:start", "courier"]], "start zadania");
+    ok((await text(page, "main")).includes("BANSHEE"), "auto na eksport");
+    await emit(page, "job", sample.job);
+    await page.click("[data-act=quit]");
+    eq(await sends(page), [["cnr:job:quit"]], "porzucenie");
+
+    await tab(page, "party");
+    eq(await page.locator("[data-act=kick]").count(), 2, "lider wyrzuca");
+    eq(await page.locator("[data-act=invite]").count(), 2, "zaprosić można tylko wolnych");
+    await page.click("[data-act=invite][data-arg='4']");
+    await page.click("[data-act=kick][data-arg='2']");
+    await page.click("[data-act=confirm]");
+    await page.click("[data-act=leave]");
+    await page.fill("[name=chat]", "  {FF0000}na bank  ");
+    await page.press("[name=chat]", "Enter");
+    await emit(page, "invite", { id: 4, name: "Brucie", ms: 60000 });
+    await page.click("[data-act=accept]");
+    eq(await sends(page), [["cnr:party:invite", 4], ["cnr:party:kick", 2], ["cnr:party:leave"],
+      ["cnr:party:chat", "FF0000na bank"], ["cnr:party:accept"]], "ekipa");
+    await emit(page, "party", { ...sample.party, leader: 2 });
+    eq(await page.locator("[data-act=kick]").count(), 0, "nie lider nie wyrzuca");
+    await emit(page, "invite", {});
+    eq(await page.locator("[data-act=accept]").count(), 0, "koniec zaproszenia");
+    await tab(page, "settings");
+    await page.click("[data-act=lang][data-arg=en]");
+    eq((await calls(page)).pop(), ["lang", "en"], "zmiana języka");
+    eq(page.errors, [], "błędy JS");
+    await page.close();
+  },
+
+  async "obce nicki są tekstem"() {
+    const page = await open();
+    await fill(page);
+    for (const name of ["party", "wanted"]) {
+      await menu(page, "main");
+      await tab(page, name);
+      ok((await text(page, "main")).includes(XSS), name);
+    }
+    await menu(page);
+    ok((await text(page, ".mates")).includes(XSS), "HUD");
+    await emit(page, "invite", { id: 3, name: XSS, ms: 5000 });
+    ok((await text(page, ".invite")).includes(XSS), "zaproszenie");
+    eq(await page.locator("#app img").count(), 0, "żadnego <img>");
+    eq(page.errors, [], "błędy JS i okna alert");
+    await page.close();
+  },
+
+  async "puste listy jako {} [] null i dane w dowolnej kolejności"() {
+    for (const empty of [{}, [], null]) {
+      const page = await open();
+      await menu(page, "main"); // menu przed jakimikolwiek danymi
+      await emit(page, "account", { name: "Niko", exists: true });
+      await emit(page, "state", state({ role: "" }));
+      await emit(page, "cars", { list: empty, slots: 2 });
+      await emit(page, "party", { me: 1, leader: 1, members: empty });
+      await emit(page, "daily", { day: { key: "all", bonus: 1.25 }, left: 10, streak: 0, tasks: empty, all: { money: 1, xp: 1, done: false } });
+      for (const name of ["players", "wanted", "party", "job", "export", "invite", "rob", "dead", "prompt", "skin", "daily"]) {
+        if (name !== "daily") await emit(page, name, empty);
+      }
+      await emit(page, "levelup", { level: 2, reward: 200, new: empty });
+      await emit(page, "catalog", { ...catalog, goods: empty });
+      for (const name of MENUS) {
+        await menu(page, name);
+        for (const t of await page.locator("nav [role=tab]").evaluateAll(els => els.map(e => e.dataset.arg))) await tab(page, t);
+      }
+      await emit(page, "open", empty);
+      await emit(page, "nieznane", empty);
+      eq(page.errors, [], "błędy JS dla " + JSON.stringify(empty));
+      await page.close();
+    }
+  },
+
+  async "pisanie, fokus i przewijanie przetrwają nowe dane"() {
+    const page = await open();
+    await fill(page);
+    await menu(page, "main");
+    await tab(page, "party");
+    await page.fill("[name=chat]", "jedziemy na");
+    await page.evaluate(() => { const i = document.querySelector("[name=chat]"); i.focus(); i.setSelectionRange(2, 5); });
+    await page.locator("main").evaluate(m => { m.scrollTop = 120; });
+    const before = await page.locator("main").evaluate(m => m.scrollTop);
+    await fill(page, { players: [{ id: 7, name: "Nowy", role: "civ", level: 1, party: false }, ...sample.players] });
+    await emit(page, "open", { menu: "main" });
+    eq(await page.evaluate(() => {
+      const i = document.activeElement;
+      return [i.name, i.value, i.selectionStart, i.selectionEnd, document.querySelector("main").scrollTop];
+    }), ["chat", "jedziemy na", 2, 5, before], "pole, zaznaczenie i przewinięcie");
+
+    await menu(page, "dealer");
+    await page.click(".pick [data-arg=sultanrs]");
+    const top = await page.locator(".pick").evaluate(e => e.scrollTop);
+    ok(top > 0, "lista aut przewinięta");
+    await fill(page);
+    eq(await page.evaluate(() => [document.activeElement.dataset.arg, document.querySelector(".pick").scrollTop]), ["sultanrs", top], "salon");
+
+    await menu(page);
+    await emit(page, "account", { name: "Niko", exists: true });
+    await menu(page, "login");
+    await page.fill("[name=p1]", "w trakcie");
+    await emit(page, "texts", { lang: "en", list: lua.en });
+    await emit(page, "account", { name: "Niko", exists: true });
+    eq(await page.locator("[name=p1]").inputValue(), "w trakcie", "hasło w trakcie pisania");
+    eq(page.errors, [], "błędy JS");
+    await page.close();
+  },
+
+  async "klawiatura"() {
+    const page = await open();
+    await fill(page);
+    await menu(page, "base");
+    const focused = () => page.evaluate(() => document.activeElement.dataset.arg);
+    const selected = () => page.locator("nav [aria-selected=true]").getAttribute("data-arg");
+    eq(await focused(), "civ", "pierwsza pozycja zaznaczona");
+    await page.keyboard.press("ArrowDown");
+    eq(await focused(), "cop", "w dół");
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("ArrowUp");
+    eq(await focused(), "med", "zawija się");
+    await page.keyboard.press("ArrowRight");
+    eq(await selected(), "cars", "w prawo: następna zakładka");
+    await calls(page);
+    await page.keyboard.press("ArrowDown");
+    eq((await calls(page))[0][0], "preview", "samo zaznaczenie auta je pokazuje");
+    await page.keyboard.press("Enter");
+    eq(await sends(page), [], "Enter na aucie nie kupuje");
+    await page.keyboard.press("ArrowDown");
+    ok(await focused(), "dalej po liście");
+    await page.keyboard.press("ArrowLeft");
+    eq(await selected(), "role", "w lewo");
+    const ring = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
+    eq(ring, "solid", "widoczna ramka fokusu");
+    await page.close();
+  },
+
+  async "HUD: gwiazdki, kasa, poziom, odliczania, nakładki"() {
+    const page = await open();
+    await fill(page, { job: {}, party: {} });
+    eq(await page.locator(".corner .stars").count(), 0, "bez gwiazdek rząd ukryty");
+    ok((await text(page, ".money")).includes("$24\u00a0350"), "bank");
+    ok((await text(page, ".cash")).includes("$1\u00a0280"), "gotówka");
+    eq(await page.locator(".xp.show").count(), 1, "poziom widać po zalogowaniu");
+    await page.waitForTimeout(6500);
+    eq(await page.locator(".xp.show").count(), 0, "i gaśnie");
+    await emit(page, "state", state({ stars: 3, money: 24550, xp: 3250 }));
+    eq(await page.locator(".corner .stars .on").count(), 3, "trzy gwiazdki");
+    eq(await page.locator(".corner .stars .off").count(), catalog.maxStars - 3, "reszta blada");
+    eq(await text(page, ".delta"), "+$200", "zmiana kasy");
+    eq(await page.locator(".xp.show").count(), 1, "zmiana XP pokazuje pasek");
+    await page.waitForTimeout(2700);
+    eq(await page.locator(".delta").count(), 0, "zmiana znika");
+    await emit(page, "state", state({ money: 25830, cash: 0 }));
+    await emit(page, "state", state({ money: 24550, cash: 1280 }));
+    eq(await page.locator(".delta").count(), 0, "samo przesunięcie z ręki do banku nie jest zyskiem");
+    await emit(page, "timer", { key: "rob", ms: 1500 });
+    ok((await text(page, ".strips")).includes("0:02"), "odliczanie");
+    await page.waitForTimeout(1900);
+    eq(await page.locator(".strip").count(), 0, "koniec odliczania");
+    await emit(page, "prompt", { text: "Porozmawiaj: Bar", key: "E" });
+    eq(await text(page, ".prompt kbd"), "E", "klawisz");
+    await emit(page, "prompt", { key: "E" });
+    eq(await page.locator(".prompt").count(), 0, "bez tekstu nie ma podpowiedzi");
+    eq(await page.evaluate(() => getComputedStyle(document.querySelector(".corner")).pointerEvents), "none", "HUD nie łapie myszy");
+    eq(page.errors, [], "błędy JS");
+    await page.close();
+  },
+
+  async "układ 1280x720 i 3840x2160 oraz zrzuty"() {
+    for (const [w, h, suffix] of [[1280, 720, ""], [3840, 2160, "-4k"]]) {
+      for (const lang of ["pl", "en"]) {
+        const page = await open(w, h, lang);
+        const pic = name => lang === "pl" ? shoot(page, name + suffix) : null;
+        await fill(page, { job: { kind: "courier", text: lua[lang].ui_job_courier } });
+        await emit(page, "state", state({ money: 1284350, cash: 6400, stars: 3 }));
+        await emit(page, "timer", { key: "rob", ms: 42000 });
+        await emit(page, "timer", { key: "ticket", ms: 12000 });
+        await emit(page, "rob", { cash: 2450 });
+        await emit(page, "prompt", { text: lua[lang].ui_talk.replace("%s", lua[lang].place_bar), key: "E" });
+        await noOverflow(page, "HUD " + w);
+        await pic("hud");
+        await emit(page, "levelup", { level: 9, reward: 900, new: [{ key: "cavalcade", kind: "car" }, { key: "shotgun", kind: "weapon" }, { key: "M_Y_SWAT", kind: "skin" }] });
+        await emit(page, "invite", { id: 4, name: "Brucie", ms: 60000 });
+        await noOverflow(page, "baner " + w);
+        await pic("hud-levelup");
+        await emit(page, "dead", { text: lua[lang].med_wait.replace("%s", "Roman"), ms: 29000 });
+        await pic("hud-dead");
+        await emit(page, "dead", { text: lua[lang].med_down });
+        eq(await page.locator(".dead p").count(), 0, "tytuł się nie powtarza");
+        await emit(page, "prompt", { text: lua[lang].ui_talk.replace("%s", lua[lang].place_food) + " · " + lua[lang].ui_rob_hint, key: "E" });
+        eq(await page.locator(".prompt").evaluate(e => e.offsetHeight < 2.4 * parseFloat(getComputedStyle(e).fontSize)), true, "podpowiedź w jednej linii");
+        await noOverflow(page, "długa podpowiedź " + w);
+        await emit(page, "dead", {});
+        await emit(page, "invite", {});
+        for (const name of MENUS) {
+          await menu(page, name);
+          const tabs = await page.locator("nav [role=tab]").evaluateAll(els => els.map(e => e.dataset.arg));
+          for (const t of tabs.length ? tabs : [null]) {
+            if (t) await tab(page, t);
+            await noOverflow(page, `${w} ${lang} ${name}/${t}`);
+            // wszystkie zakładki raz; powtórki (food/shop/bar...) i 4K tylko dla przeglądu
+            if (!["shop", "bar", "club"].includes(name) && (!suffix || ["main", "dealer"].includes(name))) await pic(`${name}-${t || "one"}`);
+          }
+          await menu(page);
+        }
+        const fresh = await open(w, h, lang); // przed zalogowaniem: bez HUD
+        await menu(fresh, "login");
+        await emit(fresh, "account", { name: "Niko", exists: true });
+        await noOverflow(fresh, "login " + w);
+        if (lang === "pl") await shoot(fresh, "login" + suffix);
+        await emit(fresh, "account", { name: "Niko", exists: false });
+        if (lang === "pl") await shoot(fresh, "register" + suffix);
+        eq(fresh.errors, [], "błędy JS logowania");
+        await fresh.close();
+        eq(page.errors, [], "błędy JS " + w);
+        await page.close();
+      }
+    }
+  },
+};
+
+(async () => {
+  if (shots) mkdirSync(shots, { recursive: true });
+  browser = await chromium.launch();
+  let failed = 0;
+  for (const [name, fn] of Object.entries(tests)) {
+    const before = checks;
+    try {
+      await fn();
+      console.log(`ok   ${name} (${checks - before})`);
+    } catch (e) {
+      failed++;
+      console.log(`FAIL ${name}: ${e.message}`);
+      for (const context of browser.contexts()) await context.close().catch(() => {});
+    }
+  }
+  await browser.close();
+  process.exit(failed ? 1 : 0);
+})();

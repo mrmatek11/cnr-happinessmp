@@ -1,0 +1,32 @@
+CnR.addTexts({
+  help_progress = {
+    pl = "{33CCFF}Wyzwania i bonus dnia: menu (klawisz M). Komplet daje premię, większą za każdy kolejny dzień.",
+    en = "{33CCFF}Daily challenges and bonus: the menu (M key). A full set pays extra, more for every day in a row.",
+  },
+
+  daily_courier = { pl = "Kursy kurierskie (cywil): %d", en = "Courier deliveries (civilian): %d" },
+  daily_rob = { pl = "Napady (cywil): %d", en = "Robberies (civilian): %d" },
+  daily_escape = { pl = "Ucieczki przed policją (cywil): %d", en = "Escapes from the police (civilian): %d" },
+  daily_export = { pl = "Auta oddane na eksport (cywil): %d", en = "Cars delivered for export (civilian): %d" },
+  daily_patrol = { pl = "Zgłoszenia na mieście (policja): %d", en = "City calls (police): %d" },
+  daily_patient = { pl = "Pacjenci w terenie (medyk): %d", en = "Patients in the field (medic): %d" },
+
+  day_all = { pl = "więcej za wszystko", en = "more for everything" },
+  day_courier = { pl = "dzień kuriera", en = "courier day" },
+  day_export = { pl = "dzień eksportu", en = "export day" },
+  day_medic = { pl = "dzień medyka", en = "medic day" },
+  day_police = { pl = "dzień policji", en = "police day" },
+  day_rob = { pl = "dzień napadów", en = "robbery day" },
+  day_convoy = { pl = "dzień konwojów", en = "convoy day" },
+
+  daily_hello = {
+    pl = "{FFCC00}Bonus dnia: %s (+%d%%). Wyzwania znajdziesz w menu (M).",
+    en = "{FFCC00}Today's bonus: %s (+%d%%). Your challenges are in the menu (M).",
+  },
+  daily_done = { pl = "{55FF55}Wyzwanie zaliczone. %s. Nagroda: $%d, %d XP.", en = "{55FF55}Challenge complete. %s. Reward: $%d, %d XP." },
+  daily_all = {
+    pl = "{55FF55}Komplet wyzwań! Premia: $%d, %d XP. Dni z rzędu: %d.",
+    en = "{55FF55}All challenges done! Bonus: $%d, %d XP. Days in a row: %d.",
+  },
+  level_reward = { pl = "{55FF55}Nagroda za awans: $%d na konto.", en = "{55FF55}Level reward: $%d to your bank." },
+})
