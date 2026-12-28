@@ -106,11 +106,13 @@ Config = {
     },
 
     wanted = {
+        tag = { distance = 40, height = 1.5, offset = 0.045, scale = 0.35, alpha = 255, projection = 0, scan = 500 },
         -- jedna linia = jeden poziom gwiazdek; chat = kolor w czacie, colour = nick i znacznik (numery kolorów gry: /colour N)
         levels = {
             { chat = "FFFF66", colour = 10 },
             { chat = "FFCC33", colour = 11 },
             { chat = "FF9933", colour = 13 },
+            { chat = "FF7733", colour = 13 }, -- ten sam kolor gry co przy 3 gwiazdkach
             { chat = "FF5533", colour = 4 },
             { chat = "CC3333", colour = 6 },
         },
@@ -129,12 +131,12 @@ Config = {
         assault   = { stars = { 1, 2 }, cooldown = 20000, report = true }, -- pobicie przechodnia
         theft     = { stars = { 1, 3 }, cooldown = 20000, report = true }, -- kradzież auta
         attack    = { stars = { 2, 4 } },   -- atak na gracza
-        attackCop = { stars = { 3, 5 } },
-        murder    = { stars = { 3, 5 } },   -- zabicie gracza
-        convoy    = { stars = { 3, 5 } },
+        attackCop = { stars = { 3, 6 } },
+        murder    = { stars = { 3, 6 } },   -- zabicie gracza
+        convoy    = { stars = { 3, 6 } },
         resist    = { stars = { 2, 2 } },   -- niezapłacony mandat
     },
-    hunt = { stars = 5, bounty = 100, xp = 30 }, -- od tylu gwiazdek każdy widzi i może upolować; nagroda za gwiazdkę
+    hunt = { stars = 6, bounty = 100, xp = 30 }, -- od tylu gwiazdek każdy widzi i może upolować; nagroda za gwiazdkę
     police = {
         othersPerCop = 2,           -- innych graczy na jednego policjanta; 1 wolno zawsze
         afk = 600000,               -- policjant, który tyle stoi, nie zajmuje miejsca w limicie
@@ -169,7 +171,7 @@ Config = {
             garage  = { time = 40000, min = 500,  max = 900,  stars = { 2, 4 }, xp = 35 },
             dealer  = { time = 45000, min = 900,  max = 1500, stars = { 3, 4 }, xp = 50 },
             guns    = { time = 45000, min = 1000, max = 1800, stars = { 4, 5 }, xp = 60 },
-            bank    = { time = 60000, min = 4000, max = 7000, stars = { 5, 5 }, xp = 150, eventOnly = true },
+            bank    = { time = 60000, min = 4000, max = 7000, stars = { 5, 6 }, xp = 150, eventOnly = true },
         },
     },
 

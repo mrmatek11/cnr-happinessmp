@@ -68,7 +68,7 @@ const sample = {
   players: [{ id: 1, name: "Niko", role: "civ", level: 8, party: true }, { id: 4, name: "Brucie", role: "cop", level: 21, party: false },
     { id: 5, name: XSS + "2", role: "civ", level: 2, party: false }, { id: 6, name: "Vlad", role: "", level: 1, party: true }],
   wanted: [{ id: 3, name: XSS, stars: 3, colour: "FF9933", text: "Policja: areszt albo broń." },
-    { id: 9, name: "Dwayne", stars: 5, colour: "CC3333", text: "Każdy może upolować." }],
+    { id: 9, name: "Dwayne", stars: 6, colour: "CC3333", text: "Każdy może upolować." }],
   admin: { players: [{ id: 1, name: "Niko", guest: false, muted: false }, { id: 5, name: XSS, guest: false, muted: true },
     { id: 12, name: "Dimitri", guest: true, muted: false }],
   bans: [{ name: "Troll", left: 0, reason: "cheats" }, { name: XSS, left: 90000, reason: XSS }] },

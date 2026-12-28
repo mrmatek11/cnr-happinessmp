@@ -12,7 +12,7 @@ O więzieniu i o tym, co gracze chwalą lub krytykują na tym serwerze, nic nie 
 | Role: cywil, policjant, ratownik | W/basics/jobs.md | tak |
 | Inne prace: mechanik, płatny zabójca, lekarz, dilerzy | W/basics/jobs.md | nie |
 | Kurier | W/basics/jobs.md | tak |
-| Gwiazdki (0-5), gubienie przez dystans i czas | W/criminal/wanted-level.md | tak |
+| Gwiazdki (0-6) nad nickiem, gubienie przez dystans i czas | W/criminal/wanted-level.md | tak |
 | Mandat za 1 gwiazdkę | W/criminal/wanted-level.md | tak |
 | Długa lista przestępstw z widełkami gwiazdek | W/criminal/crimes.md | tak, 8 podstawowych i nieopłacony mandat |
 | Areszt | W/criminal/wanted-level.md | tak |
@@ -20,7 +20,7 @@ O więzieniu i o tym, co gracze chwalą lub krytykują na tym serwerze, nic nie 
 | Zgłoszenia dla policji, XP za dojazd | W/copguide/responding.md | częściowo (`cnr:alarm`) |
 | Napad: łup rośnie z zastraszaniem, wspólnik otwiera sejf | W/criminal/robbery.md | tak, bez sejfu |
 | Sprzedaż i złomowanie kradzionych aut, poszukiwane auto dnia | W/criminal/exporting.md | tak: jedno poszukiwane auto naraz |
-| Nagroda za głowę | W/criminal/bounties.md | tak, od 5 gwiazdek |
+| Nagroda za głowę | W/criminal/bounties.md | tak, od 6 gwiazdek |
 | Ekipy (własne radio, znaczniki na mapie) | W/basics/parties.md | tak: czat, znaczniki, część XP, wspólny napad |
 | Lista do zemsty | W/criminal/revenge.md | nie |
 | Śmierć: wezwanie ratownika lub szpital za opłatą | W/basics/death.md | tak |

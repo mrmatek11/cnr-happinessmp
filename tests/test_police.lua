@@ -15,8 +15,11 @@ Mock.load("server/police")
 
 -- config: żadne przestępstwo nie wychodzi poza listę poziomów
 local top = #Config.wanted.levels
+assert(top == 6 and Config.hunt.stars == top)
+local reachesTop = { attackCop = true, murder = true, convoy = true, bank = true }
 for _, list in ipairs({ Config.crimes, Config.robbery.kinds }) do
   for name, crime in pairs(list) do
+    assert((crime.stars[2] == top) == (reachesTop[name] == true), name)
     assert(crime.stars[1] >= 1 and crime.stars[1] <= crime.stars[2] and crime.stars[2] <= top, name)
   end
 end
@@ -219,7 +222,9 @@ run(2500)
 assert(Mock.last(6, "cnr:wanted")[4] == true and Mock.last(7, "cnr:wanted")[4] == false)
 assert(Mock.last(7, "cnr:wanted")[3] == 4 and Mock.last(5, "cnr:wanted")[4] == false)
 CnR.addCrime(civ, Config.crimes.convoy, true)
-assert(civ.stars == 5 and Mock.last(7, "cnr:wanted")[4] == true and said(pal, "police_hunted", "nick5"))
+assert(civ.stars == 5 and not Mock.last(7, "cnr:wanted")[4] and not said(pal, "police_hunted", "nick5"))
+CnR.addCrime(civ, Config.crimes.convoy, true)
+assert(civ.stars == top and Mock.last(7, "cnr:wanted")[4] == true and said(pal, "police_hunted", "nick5"))
 reset(civ, cop, pal)
 
 -- obrażenia: kto kogo może -----------------------------------------------
@@ -245,8 +250,10 @@ run(31000)
 assert(not hit(other, civ) and other.stars == 2, "po czasie to już atak, choć cel jest poszukiwany")
 CnR.clearStars(other, false)
 CnR.addCrime(civ, crime(5), true)
+assert(hit(med, civ), "przy 5 gwiazdkach medyk nie poluje")
+CnR.addCrime(civ, Config.crimes.attackCop, true)
 run(11000)
-assert(not hit(other, civ) and other.stars == 0 and not hit(med, civ), "na 5 gwiazdek polują wszyscy")
+assert(not hit(other, civ) and other.stars == 0 and not hit(med, civ), "na 6 gwiazdek polują wszyscy")
 civ.cooldowns.jail = Mock.now + 1000
 assert(hit(other, civ) and hit(civ, other), "więzień")
 Mock.source, Mock.canceled = 99, false; Mock.builtin("playerDamage", 8, 7, 0, false, 0); Mock.source = nil
@@ -257,7 +264,7 @@ reset(civ, cop, other, med, guest)
 civ, cop, other = Mock.join(30, "civ", 0.0), Mock.join(31, "cop", 0.0), Mock.join(32, "civ", 0.0)
 party = { [civ] = 1, [cop] = 1, [other] = 1 }
 assert(hit(civ, other) and civ.stars == 0)
-CnR.addCrime(civ, crime(5), true)
+CnR.addCrime(civ, crime(top), true)
 assert(hit(cop, civ))
 arrest(cop, 30)
 run(3500)
@@ -274,22 +281,22 @@ die(civ)
 assert(civ.stars == 3 and civ.loot == 900, "sam zginął: gwiazdki zostają")
 hit(cop, civ); die(civ)
 assert(civ.stars == 0 and civ.loot == 0 and cop.money == 3 * Config.police.killBounty)
-CnR.addCrime(civ, crime(5), true)
+CnR.addCrime(civ, crime(top), true)
 hit(other, civ); run(16000); die(civ)
-assert(civ.stars == 5 and other.money == 0, "trafienie było za dawno")
+assert(civ.stars == top and other.money == 0, "trafienie było za dawno")
 hit(other, civ); die(civ)
-assert(civ.stars == 0 and other.money == 5 * Config.hunt.bounty and other.stars == 0)
-CnR.addCrime(civ, crime(5), true)
+assert(civ.stars == 0 and other.money == top * Config.hunt.bounty and other.stars == 0)
+CnR.addCrime(civ, crime(top), true)
 run(31000)
 hit(other, civ); die(civ)
-assert(civ.stars == 0 and other.money == 5 * Config.hunt.bounty, "limit pary")
+assert(civ.stars == 0 and other.money == top * Config.hunt.bounty, "limit pary")
 run(31000)
-CnR.addCrime(civ, crime(5), true)
+CnR.addCrime(civ, crime(top), true)
 civ.dead, other.money = true, 0
 CnR.killed(civ); CnR.reset(civ)
 other.account = 99 -- inna para
 hit(other, civ)
-assert(civ.stars == 0 and other.money == 5 * Config.hunt.bounty, "śmierć zgłoszona przed strzałem nie chroni")
+assert(civ.stars == 0 and other.money == top * Config.hunt.bounty, "śmierć zgłoszona przed strzałem nie chroni")
 civ.dead = false
 run(31000)
 hit(other, civ); die(civ)
@@ -477,9 +484,52 @@ command("/arrest 5")
 assert(lastSent("cnr:arrest:start").args[1] == 5)
 
 -- przy ukrytej pozycji jest kolor, nie ma znacznika
+CnR.state.role = "civ"
 local blips = Client.count(Client.calls, "Game.AddBlipForCoord")
 remote("cnr:wanted", 5, "a", 3, false, 0, 0, 0)
 assert(colours[5] == levels[3].colour and Client.count(Client.calls, "Game.AddBlipForCoord") == blips)
+
+-- Cywil widzi napis bez pozycji z serwera, tylko nad żywą, widoczną postacią.
+local distance, exists, visible, dead = 10, true, true, false
+Client.natives.IsNetworkPlayerActive = function() return true end
+Client.natives.GetPlayerChar = function(id) return id + 1 end
+Client.natives.DoesCharExist = function() return exists end
+Client.natives.IsCharDead = function() return dead end
+Client.natives.IsNetworkPlayerVisible = function() return visible end
+Client.natives.GetCharCoordinates = function(ped)
+  return me.x + (ped == 1 and 0 or distance), me.y, me.z
+end
+Client.natives.GetViewportPositionOfCoord = function() return true, 0.4, 0.5 end
+local function draws() return Client.count(Client.calls, "Game.DisplayText") end
+Mock.run(600)
+local count, draw = draws()
+assert(count > 0 and draw.args[1] == 0.4 and draw.args[2] == 0.5 - Config.wanted.tag.offset)
+assert(select(2, Client.count(Client.calls, "Text.AddEntry")).args[2] == "3/6")
+distance = Config.wanted.tag.distance + 1
+Mock.run(600)
+assert(draws() == count, "za daleko")
+distance, exists = 10, false
+Mock.run(600)
+assert(draws() == count, "brak postaci")
+exists, visible = true, false
+Mock.run(600)
+assert(draws() == count, "za ścianą")
+visible, dead = true, true
+Mock.run(600)
+assert(draws() == count, "martwy")
+dead = false
+remote("cnr:wanted", 5, "a", top, true, 0, 0, 0)
+Mock.run(600)
+assert(draws() > count and select(2, Client.count(Client.calls, "Text.AddEntry")).args[2] == "6/6 BOUNTY")
+local rgb = select(2, Client.count(Client.calls, "Game.SetTextColour")).args
+assert(rgb[1] > rgb[2] and rgb[2] == rgb[3], "czerwony napis")
+CnR.lang = "pl"
+Mock.run(100)
+assert(select(2, Client.count(Client.calls, "Text.AddEntry")).args[2] == "6/6 NAGRODA")
+remote("cnr:wanted", 5, "a", 0, false, 0, 0, 0)
+count = draws()
+Mock.run(600)
+assert(draws() == count, "bez gwiazdek")
 
 remote("cnr:jailed", -222, 430, 14, 122, 3000)
 Mock.run(1000)

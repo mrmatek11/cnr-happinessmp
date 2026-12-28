@@ -39,6 +39,62 @@ local function paint(target, stars)
   painted[target] = stars > 0 and { stars = stars, original = original } or nil
 end
 
+-- Pozycja z mapy nie służy do rysowania nad nickiem. Liczy się tylko postać na tym kliencie.
+local tag, labels = Config.wanted.tag, {}
+local function tagPosition(target, self, me)
+  local ok, id = pcall(Player.GetIDFromServerID, target)
+  if not ok or not id or id < 0 or id == self or not Game.IsNetworkPlayerActive(id) then return end
+  local ped = Game.GetPlayerChar(id)
+  if not ped or ped <= 0 or not Game.DoesCharExist(ped) or Game.IsCharDead(ped) then return end
+  local x, y, z = Game.GetCharCoordinates(ped)
+  if CnR.distance(me, { x = x, y = y, z = z }) <= tag.distance then return id, x, y, z end
+end
+
+local function drawTag(stars, x, y, z)
+  -- Dokumentacja nie podaje jednostek ani znaczenia typu projekcji. Do sprawdzenia w grze.
+  local ok, sx, sy = Game.GetViewportPositionOfCoord(x, y, z + tag.height, tag.projection)
+  if not ok then return end
+  local key = "CNRW" .. CnR.lang .. stars
+  local label = labels[key]
+  if not label then
+    local text = stars >= Config.hunt.stars and "police_tag_hunt" or "police_tag"
+    Text.AddEntry(key, CnR.t(CnR.lang, text, stars, #Config.wanted.levels))
+    local r, g, b = Config.wanted.levels[stars].chat:match("(%x%x)(%x%x)(%x%x)")
+    label = { tonumber("0x" .. r), tonumber("0x" .. g), tonumber("0x" .. b) }
+    labels[key] = label
+  end
+  Game.SetTextCentre(true)
+  Game.SetTextScale(tag.scale, tag.scale)
+  Game.SetTextColour(label[1], label[2], label[3], tag.alpha)
+  Game.DisplayText(sx, sy - tag.offset, key)
+  Game.SetTextCentre(false)
+end
+
+Thread.Create(function()
+  local near, nextScan = {}, 0
+  while true do
+    if CnR.spawned and next(wantedPlayers) then
+      local now, self, me = System.GetTime(), Game.GetPlayerId(), CnR.here()
+      -- Pełna lista tylko co jakiś czas, co klatkę tylko pobliscy.
+      local scan = now >= nextScan
+      if scan then near, nextScan = {}, now + tag.scan end
+      for target in pairs(scan and wantedPlayers or near) do
+        local w = wantedPlayers[target]
+        if w then
+          local id, x, y, z = tagPosition(target, self, me)
+          near[target] = id
+          if id and Game.IsNetworkPlayerVisible(id) then drawTag(w.stars, x, y, z) end
+        else
+          near[target] = nil
+        end
+      end
+    else
+      near = {}
+    end
+    Thread.Pause(next(near) and 0 or tag.scan)
+  end
+end)
+
 local function forget(target)
   wantedPlayers[target] = nil
   CnR.unmark("wanted:" .. target)

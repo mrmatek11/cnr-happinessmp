@@ -49,7 +49,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | account | int/nil | id w bazie, nil = niezalogowany |
 | role | "civ"/"cop"/"med"/nil | nil do pierwszego wyboru |
 | money, xp, level | int | kopia bazy; money = bank, nie da się go stracić przez areszt |
-| stars | 0-5 | gwiazdki; tyle, ile linii ma `Config.wanted.levels` |
+| stars | 0-6 | gwiazdki; tyle, ile linii ma `Config.wanted.levels` |
 | bounty | int | gwiazdki potwierdzone przez serwer (napad, atak na gracza); podstawa nagrody za areszt i za głowę |
 | lastCrimeAt, crimeAt | ms, {x,y,z} | czas i miejsce ostatniego przestępstwa, do wygasania gwiazdek |
 | hitBy | {by, at}/nil | kto ostatnio trafił; do obrony i do ustalenia zabójcy |
@@ -129,10 +129,10 @@ Pedy (client/npc.lua): `CnR.npcAt(kind, x, y, z)` stawia człowieka przy celu za
 | 0 | nic, obrażenia od policji są blokowane | atak to przestępstwo |
 | 1 | tylko mandat; niezapłacony daje 2 gwiazdki | jak wyżej |
 | 2 | areszt, bez strzelania | jak wyżej |
-| 3-4 | areszt albo broń; zabicie płaci gorzej | jak wyżej |
-| 5 | jak wyżej | każdy widzi go na mapie i może upolować za nagrodę |
+| 3-5 | areszt albo broń; zabicie płaci gorzej | jak wyżej |
+| 6 | jak wyżej | każdy widzi go na mapie i może upolować za nagrodę |
 
-Oddanie napastnikowi przez `hitMemory` to obrona, nie przestępstwo. Medyk nie zadaje obrażeń nikomu poniżej 5 gwiazdek.
+Oddanie napastnikowi przez `hitMemory` to obrona, nie przestępstwo. Medyk nie zadaje obrażeń nikomu poniżej 6 gwiazdek. Do 6 prowadzą tylko atak na policjanta, morderstwo, konwój i napad na bank.
 
 ### Śmierć
 
@@ -198,7 +198,7 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:look:saved` | look | potwierdzenie zakupu. Klient cofa podgląd przy wysłaniu, zakłada dopiero potwierdzone ubrania |
 | `cnr:levelup` | level, reward | awans: klient sam wylicza z configu, co się odblokowało |
 | `cnr:party` | id, name, x, y, z, active | pozycja członka ekipy na mapę; active = false usuwa |
-| `cnr:wanted` | target, name, stars, visible, x, y, z | do wszystkich (kolor nicku); visible i pozycja tylko dla policji, a od `hunt.stars` dla każdego; stars = 0 usuwa |
+| `cnr:wanted` | target, name, stars, visible, x, y, z | do wszystkich (kolor nicku i poziom nad nim dla widocznych, żywych graczy w zasięgu `Config.wanted.tag.distance`, bez siebie; od `hunt.stars` czerwony napis z nagrodą); visible i pozycja tylko dla policji, a od `hunt.stars` dla każdego; stars = 0 usuwa |
 | `cnr:ticket` | msLeft | mandat do zapłaty; 0 = koniec |
 | `cnr:backup` | id, x, y, z | wezwanie wsparcia na mapie przez `Config.radio.duration` |
 | `cnr:alarm` | placeId, active | napad trwa albo się skończył |
@@ -327,6 +327,7 @@ Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się 
 | Czy gra sama odradza gracza i po ilu sekundach? (w przykładzie robi to skrypt) | czas na dojazd medyka |
 | Czy po podniesieniu zostaje broń? | trzeba ją oddać albo nie |
 | Czy współrzędne z `Config.places` są trafne i czy da się wejść do środka? | napady; promień to na razie 10 m |
+| Czy `GetViewportPositionOfCoord` i `DisplayText` mają te same jednostki? | sprawdź tryb projekcji, odstęp nad nickiem i zasłanianie przez ściany |
 | Jakie numery kolorów daje `SetPlayerColour` i `ChangeBlipColour`? (`/colour N`) | kolor nicku i znacznika; kolor w `/wanted` działa niezależnie |
 | Czy po ulicach jeżdżą auta z `Config.export.models` i czy `IsCharInModel` je rozpoznaje? | eksport |
 | Czy do doków z `Config.export.docks` da się dojechać? | eksport |

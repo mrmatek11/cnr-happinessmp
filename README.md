@@ -102,6 +102,7 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 8b | Policjant strzela do gracza z 0-2 gwiazdkami, a potem z 3 | Najpierw brak obrażeń, od 3 gwiazdek obrażenia działają. |
 | 8c | `/wanted` i nick poszukiwanego | Lista w kolorach. Zapisz, jaki kolor ma nick nad głową i znacznik; numery sprawdzisz przez `/colour N`. |
 | 8d | Cywil: `/export`, ukradnij z ulicy podany model | Trasa do doków, gwiazdka, po dojeździe $1500 gotówki. Zapisz, czy takie auta w ogóle jeżdżą. |
+| 8e | Drugi cywil obserwuje gracza przy 0, 5 i 6 gwiazdkach, zza ściany i z ponad 40 m. Zmień język. | Nad nickiem z bliska kolejno brak napisu, 5/6 i czerwone 6/6 NAGRODA lub BOUNTY. Za ścianą i z daleka napis znika. Dopiero przy 6 cel jest na mapie cywila i daje nagrodę. |
 | 9 | `/job` w każdej roli | Cel z trasą na mapie, wypłata po dojeździe. |
 | 10 | Podejdź do sprzedawcy w salonie, E, wybierz auto i kolor, kup, potem „Moje auta” | Obok menu widać auto w wybranym kolorze. Po kupnie auto stoi przy Tobie, poprzednie znika. Po zamknięciu menu kamera wraca. |
 | 10a | Obejrzyj ludzi w kilku miejscach | Stoją na ziemi, nie uciekają, obracają się do Ciebie. Zapisz miejsca, w których wiszą w powietrzu albo w ścianie. |
