@@ -1,7 +1,7 @@
 -- Prawdziwy strażnik, baza wskazówek, rozliczenie napadu i zakup broni.
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "shared/text_police",
   "server/core", "server/progress", "server/police", "server/market")
-Config.event.kinds, Config.event.hotPlaces = { "hot" }, { 5 }
+Config.event.kinds, Config.event.hotPlaces = { "hot" }, { 3 }
 Mock.load("server/work")
 
 function CnR.sendState() end
@@ -71,7 +71,7 @@ assert(CnR.hotBonus(3, 100) == 0)
 Mock.now = Mock.now + Config.event.interval
 Mock.run(500)
 local e = Mock.last(1, "cnr:event")
-assert(e[1] == "hot" and e[2] == Config.places[5].x and not CnR.bankOpen)
+assert(e[1] == "hot" and e[2] == Config.places[3].x and not CnR.bankOpen)
 assert(CnR.hotBonus(4, 100) == 0)
 fire("cnr:hot")
 assert(Mock.chat[#Mock.chat].text:find("Gorąca"))
@@ -91,25 +91,25 @@ assert(not p.rob and p.loot == loot)
 
 -- Zdarzenie wygasa przed wypłatą, nawet przed następnym obiegiem pętli.
 Mock.now = Mock.now + Config.robbery.playerCooldown
-at(Config.places[5])
-fire("cnr:rob:start", 5)
+at(Config.places[8])
+fire("cnr:rob:start", 8)
 Mock.run(2000)
 local partial = p.rob.given
 assert(partial > 0)
 Mock.now = Mock.now + Config.event.duration
 CnR.reset(p)
-assert(p.loot == loot + partial and CnR.hotBonus(5, 100) == 0)
+assert(p.loot == loot + partial and CnR.hotBonus(8, 100) == 0)
 fire("cnr:hot")
 assert(Mock.chat[#Mock.chat].text == CnR.t("pl", "hot_none"))
 
 -- Zabicie za gwiazdki zabiera też premię.
 Mock.run(500)
 Mock.now = Mock.now + Config.event.interval
-at(Config.places[9])
+at(Config.places[15])
 Mock.run(500)
-fire("cnr:rob:start", 9)
+fire("cnr:rob:start", 15)
 Mock.run(2000)
-assert(p.rob.given > 0 and CnR.hotBonus(9, p.rob.given) > 0)
+assert(p.rob.given > 0 and CnR.hotBonus(15, p.rob.given) > 0)
 CnR.clearStars(p, false)
 CnR.reset(p)
 assert(p.loot == 0)

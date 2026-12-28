@@ -296,17 +296,17 @@ Config = {
 
     market = {
         stars = 3, price = 0.75,
-        -- ID miejsc typu point i wskazówki do nich.
+        -- ID miejsc typu point i wskazówki (dzielnice) do nich.
         spots = {
-            { id = 31, hint = "market_bars" }, { id = 33, hint = "market_garage" },
-            { id = 28, hint = "market_bank" }, { id = 39, hint = "market_cars" },
-            { id = 27, hint = "market_clothes" },
+            { id = 31, hint = "market_slopes" }, { id = 33, hint = "market_exchange" },
+            { id = 28, hint = "market_bohan" }, { id = 39, hint = "market_leftwood" },
+            { id = 27, hint = "market_lancaster" },
         },
     },
 
     event = {
         kinds = { "bank", "convoy", "hot" },
-        hotPlaces = { 13, 5, 21, 20 }, -- środki skupisk lokali
+        hotPlaces = { 11, 3, 9, 14 }, -- kluby na Algonquin, Broker, przy Middle Park, Bohan
         hotRadius = 300, hotBonus = 0.5,
         interval = 600000,          -- co ile zdarzenie na serwerze
         duration = 300000,
@@ -383,52 +383,51 @@ Config = {
 }
 
 -- Miejsca na mapie. ID = numer na liście: nowe dopisywać na końcu, starych nie przestawiać.
--- Źródło: publiczna lista gist.github.com/Origintk/07e4ed40de71a5069563f5edc4f8aff6.
--- NIESPRAWDZONE w grze. Nowe miejsca zbiera komenda /mark TYP.
+-- Źródło: pliki mapy gry (wejścia do prawdziwych lokali, punkty ze skryptów ulicznych). Marker stoi 2 m przed drzwiami.
+-- Drzwi mogą być zamknięte w multi, NIESPRAWDZONE w grze. Poprawki: /place, nowe miejsca: /mark TYP.
 -- W miejscu stoi człowiek z Config.npc.models; heading (opcjonalny) = w którą stronę patrzy.
 Config.places = {
-    { kind = "clothes",  x = -34.5,   y = 1853.8, z = 25.4 },
-    { kind = "clothes",  x = 248.6,   y = -163.0, z = 14.8 },
-    { kind = "clothes",  x = 1135.5,  y = 51.0,   z = 15.8 },
-    { kind = "food",     x = 3.6,     y = 531.2,  z = 14.7 },
-    { kind = "food",     x = 1133.5,  y = 9.6,    z = 15.4 },
-    { kind = "food",     x = 1716.7,  y = 548.2,  z = 25.0 },
-    { kind = "food",     x = -1005.2, y = 1565.0, z = 19.8 },
-    { kind = "bar",      x = -204.7,  y = 951.0,  z = 9.8 },
-    { kind = "bar",      x = 1164.0,  y = 3.2,    z = 15.3 },
-    { kind = "bar",      x = 1411.3,  y = 1235.4, z = 36.0 },
-    { kind = "club",     x = -228.3,  y = 647.0,  z = 9.9 },
-    { kind = "club",     x = -160.3,  y = 885.0,  z = 14.0 },
-    { kind = "club",     x = -204.7,  y = 851.4,  z = 11.1 },
-    { kind = "club",     x = 1379.8,  y = 2160.0, z = 16.7 },
-    { kind = "club",     x = -1352.8, y = 519.9,  z = 10.1 },
-    { kind = "shop",     x = 75.2,    y = 869.9,  z = 14.8 },
-    { kind = "shop",     x = 1017.2,  y = -50.2,  z = 9.4 },
-    { kind = "dealer",   x = 286.0,   y = 1307.9, z = 14.6 },
-    { kind = "dealer",   x = -827.9,  y = 1951.2, z = 24.5 },
-    { kind = "dealer",   x = -1243.6, y = 1617.8, z = 23.1 },
-    { kind = "garage",   x = 941.6,   y = 1989.2, z = 14.7 },
-    { kind = "bank",     x = 207.4,   y = 27.6,   z = 14.8 },
-    -- cele zadań, nie do obrabowania
-    { kind = "hospital", x = 1432.9,  y = 690.2,  z = 32.6 },
-    { kind = "hospital", x = -1076.6, y = 1774.3, z = 22.4 },
-    { kind = "police",   x = 329.5,   y = 1717.7, z = 15.9 },
-    { kind = "point",    x = 151.1,   y = 1316.0, z = 18.6 },
-    { kind = "point",    x = 1194.4,  y = 199.8,  z = 19.5 },
-    { kind = "point",    x = 301.8,   y = 42.9,   z = 14.8 },
-    { kind = "point",    x = 22.9,    y = 393.3,  z = 14.5 },
-    { kind = "point",    x = 254.2,   y = 1619.0, z = 10.6 },
-    { kind = "point",    x = -340.5,  y = 970.5,  z = 4.9 },
-    { kind = "point",    x = -224.2,  y = 731.9,  z = 9.8 },
-    { kind = "point",    x = 929.1,   y = 1952.2, z = 14.8 },
-    { kind = "point",    x = 1248.9,  y = 168.2,  z = 20.4 },
-    { kind = "point",    x = 1271.9,  y = 1194.4, z = 27.1 },
-    { kind = "docks",    x = 732.3,   y = 1581.3, z = 2.7 },   -- cel eksportu
-    { kind = "point",    x = 2535.8,  y = 968.0,  z = 6.1 },
-    { kind = "point",    x = -1490.8, y = 836.9,  z = 25.4 },
-    { kind = "point",    x = -804.4,  y = 1905.5, z = 24.3 },
-    { kind = "point",    x = -702.3,  y = 1444.6, z = 22.7 },
-    { kind = "guns",     x = -32.0,   y = 734.4,  z = 14.1 },  -- handlarz na parkingu, nie wnętrze sklepu
-    { kind = "guns",     x = 856.7,   y = 1957.7, z = 11.7 },
-    { kind = "base",     x = -226.4,  y = 428.0,  z = 14.82 }, -- 4 m przed startem
+    { kind = "clothes",  x = 10.8, y = -657.2, z = 14.9 }, -- Perseus
+    { kind = "clothes",  x = 22.3, y = 811.5, z = 14.8 }, -- Perseus
+    { kind = "clothes",  x = 894.3, y = -442.8, z = 15.9 }, -- rosyjski sklep z ubraniami
+    { kind = "food",     x = -176.1, y = 279.6, z = 14.8 }, -- Burger Shot
+    { kind = "food",     x = 1643.1, y = 234.0, z = 25.2 }, -- Burger Shot
+    { kind = "food",     x = 1101.6, y = 1582.6, z = 16.9 }, -- Burger Shot
+    { kind = "food",     x = -998.1, y = 1622.9, z = 24.3 }, -- Burger Shot
+    { kind = "bar",      x = 926.4, y = -489.3, z = 15.5 }, -- bar Vlada
+    { kind = "bar",      x = 34.7, y = 982.7, z = 14.5 }, -- Superstar Cafe
+    { kind = "bar",      x = 1198.9, y = -680.3, z = 16.4 }, -- kręgielnia
+    { kind = "club",     x = -442.3, y = 357.7, z = 11.7 }, -- Hercules
+    { kind = "club",     x = -488.6, y = 163.1, z = 7.7 }, -- Maisonette 9
+    { kind = "club",     x = -398.4, y = 395.6, z = 14.4 }, -- Bahama Mamas
+    { kind = "club",     x = 1202.7, y = 1713.7, z = 15.7 }, -- Triangle Club
+    { kind = "club",     x = 957.5, y = -291.1, z = 19.9 }, -- Perestroika
+    { kind = "shop",     x = 1079.6, y = 654.7, z = 38.7 }, -- pralnia
+    { kind = "shop",     x = -341.4, y = 1393.3, z = 12.9 }, -- kafejka internetowa
+    { kind = "dealer",   x = 51.0, y = 808.0, z = 15.5 }, -- salon
+    { kind = "dealer",   x = -1081.0, y = 1468.0, z = 24.0 }, -- salon
+    { kind = "dealer",   x = -1487.0, y = 1131.0, z = 23.0 }, -- salon
+    { kind = "garage",   x = 1055.5, y = -285.5, z = 21.3 }, -- lakiernia
+    { kind = "bank",     x = -29.9, y = -468.4, z = 15.4 }, -- bank ze skarbcem
+    { kind = "hospital", x = 1249.4, y = 173.1, z = 33.0 }, -- Schottler
+    { kind = "hospital", x = -1372.7, y = 1262.5, z = 23.0 }, -- szpital w Alderney
+    { kind = "police",   x = -411.7, y = 1125.7, z = 13.4 }, -- parking komisariatu
+    { kind = "point",    x = -220.3, y = 217.9, z = 14.7 }, -- bankomat
+    { kind = "point",    x = 50.0, y = 1110.1, z = 14.7 }, -- bankomat
+    { kind = "point",    x = 573.8, y = 1399.5, z = 11.0 }, -- bankomat
+    { kind = "point",    x = 1197.9, y = 635.8, z = 38.7 }, -- bankomat
+    { kind = "point",    x = 1318.6, y = -26.5, z = 27.2 }, -- bankomat
+    { kind = "point",    x = 1158.4, y = -232.7, z = 22.0 }, -- bankomat
+    { kind = "point",    x = 937.2, y = -554.9, z = 13.1 }, -- bankomat
+    { kind = "point",    x = 213.8, y = -519.9, z = 9.1 }, -- bankomat
+    { kind = "point",    x = -250.1, y = 1372.9, z = 25.0 }, -- bankomat
+    { kind = "point",    x = -393.5, y = 1202.8, z = 14.8 }, -- bankomat
+    { kind = "docks",    x = 729.6, y = 52.6, z = 6.9 }, -- drzwi w dokach Broker
+    { kind = "point",    x = 1633.3, y = 437.3, z = 29.2 }, -- bankomat
+    { kind = "point",    x = 1789.7, y = 843.1, z = 16.6 }, -- bankomat
+    { kind = "point",    x = -1151.0, y = 1281.2, z = 23.6 }, -- bankomat
+    { kind = "point",    x = -1242.9, y = 1124.7, z = 19.6 }, -- bankomat
+    { kind = "guns",     x = 1055.4, y = 86.1, z = 34.2 }, -- sklep z bronią, Broker
+    { kind = "guns",     x = 71.0, y = -343.1, z = 11.2 }, -- sklep z bronią, Chinatown
+    { kind = "base",     x = -226.4, y = 428.0, z = 14.82 }, -- 4 m przed startem
 }
