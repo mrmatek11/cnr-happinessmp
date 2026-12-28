@@ -101,6 +101,4 @@ CnR.command("/revive", function(arg)
   Events.CallRemote("cnr:med:revive", { target })
 end)
 
-CnR.command("/respawn", function()
-  Events.CallRemote("cnr:med:respawn", {})
-end)
+CnR.sends("/respawn", "cnr:med:respawn")

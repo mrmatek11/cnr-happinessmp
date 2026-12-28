@@ -43,7 +43,8 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/achievements.lua, shared/text_achievements.lua | osiągnięcia i ranking tygodnia | 5. Postęp |
 | server/party.lua, client/party.lua, shared/text_party.lua | ekipy | 6. Ekipa |
 | server/admin.lua, client/admin.lua, shared/text_admin.lua | administracja: wyrzucenie, ban, wyciszenie, reset hasła; komenda zmiany hasła | 9. Administracja |
-| client/npc.lua | ludzie w miejscach i przy celach zadań, znaczniki miejsc, napad przez celowanie, podgląd auta w salonie | 7. Pedy |
+| client/npc.lua | ludzie w miejscach i przy celach zadań, znaczniki miejsc, napad przez celowanie | 7. Pedy |
+| client/preview.lua | podgląd auta w salonie i kamera na postać | 7. Pedy |
 | ui/index.html, ui/style.css, ui/app.js, shared/text_ui.lua | strona GUI i jej teksty | 8. GUI |
 
 Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` (liczby: `Config`). Funkcje z innych plików wołać dopiero w trakcie działania, nie przy ładowaniu.
@@ -139,11 +140,13 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.setDead(player, bool)` | medic | jedyna droga zmiany stanu rannego |
 | `CnR.revive(player)` | medic | rozkaz wstania w miejscu, bez nagrody |
 
-Wspólne u klienta (client/main.lua): `CnR.show(key, ...)`, `CnR.raise(x,y,z,heading)`, `CnR.spawn()`, `CnR.command(name, fn)` gdzie `fn(arg1, arg2, ...)` dostaje słowa po komendzie, `CnR.hear(name, fn)` = zdarzenie z serwera, `CnR.marker(key, x, y, z, sprite, route, colour)` i `CnR.unmark(key)` = znacznik na mapie, `CnR.me()` -> playerId, char, `CnR.here()` -> {x,y,z}, `CnR.loadModel(name, hash?)` -> hash albo nil po błędzie lub przekroczeniu `Config.modelTimeout`, `CnR.setModel(name)` -> bool (oba tylko z wątku), `CnR.giveWeapon(id, ammo)` (client/data.lua), `CnR.state` = ostatnie `cnr:state` (role, money, xp, level, stars, loot).
+Wspólne u klienta (client/main.lua): `CnR.show(key, ...)`, `CnR.raise(x,y,z,heading)`, `CnR.spawn()`, `CnR.command(name, fn)` gdzie `fn(arg1, arg2, ...)` dostaje słowa po komendzie, `CnR.sends(komenda, zdarzenie, ...)` = komenda, która tylko wysyła zdarzenie z tymi argumentami, `CnR.hear(name, fn)` = zdarzenie z serwera, `CnR.marker(key, x, y, z, sprite, route, colour)` i `CnR.unmark(key)` = znacznik na mapie, `CnR.me()` -> playerId, char, `CnR.here()` -> {x,y,z}, `CnR.loadModel(name, hash?)` -> hash albo nil po błędzie lub przekroczeniu `Config.modelTimeout`, `CnR.setModel(name)` -> bool (oba tylko z wątku), `CnR.giveWeapon(id, ammo)` (client/data.lua), `CnR.state` = ostatnie `cnr:state` (role, money, xp, level, stars, loot).
 
 GUI u klienta (client/ui.lua): `CnR.ui(name, data)` = dane dla strony (punkt 7), `CnR.openMenu(name)`, `CnR.closeMenu()`, `CnR.menu` = nazwa otwartego menu albo nil, `CnR.timer(key, msLeft)` = odliczanie na ekranie (tekst `timer_<key>`, 0 kończy), `CnR.onPage(name, fn)` = zdarzenie ze strony, `CnR.addAction(fn)` = podpowiedź przy klawiszu akcji: `fn()` zwraca nil albo `{ text = "...", run = function }`, `CnR.uiReady()`.
 
 Pedy (client/npc.lua): `CnR.npcAt(kind, x, y, z)` stawia człowieka przy celu zadania (kind: courier, patient, patrol), `CnR.npcAt(nil)` go zabiera.
+
+Podgląd (client/preview.lua): `CnR.closePreview()`, a dla pętli z npc.lua `CnR.checkPreview()`, `CnR.characterView()` i `CnR.updateCharacter()`.
 
 ### Co wolno przy danej liczbie gwiazdek
 

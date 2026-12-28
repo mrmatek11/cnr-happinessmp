@@ -59,7 +59,7 @@ local function fresh()
   CnR.addAction = function(fn) actions[#actions + 1] = fn end
   CnR.onPage = function(name, fn) pages[name] = fn end
   CnR.openMenu = function(name) menus[#menus + 1] = name; CnR.menu = name end
-  Mock.load("client/npc")
+  Mock.load("client/preview", "client/npc")
   Mock.builtin("scriptInit")
   CnR.spawned = true
   Mock.run(1000)

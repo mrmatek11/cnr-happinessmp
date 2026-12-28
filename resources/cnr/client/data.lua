@@ -17,7 +17,7 @@ CnR.command("/role", function(word)
   Events.CallRemote("cnr:role:pick", { role })
 end)
 
-CnR.command("/gear", function() Events.CallRemote("cnr:gear", {}) end)
+CnR.sends("/gear", "cnr:gear")
 
 CnR.command("/skin", function(word)
   local id = math.tointeger(tonumber(word))
@@ -31,7 +31,7 @@ local function hudLine()
   return CnR.t(CnR.lang, "hud", s.money, s.level, s.xp, role, s.stars, s.loot)
 end
 
-CnR.command("/bank", function() Events.CallRemote("cnr:bank", {}) end)
+CnR.sends("/bank", "cnr:bank")
 
 CnR.command("/stats", function()
   Chat.AddMessage(hudLine())

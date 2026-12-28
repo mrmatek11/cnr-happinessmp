@@ -50,9 +50,7 @@ CnR.command("/kill", function()
   Game.SetCharHealth(char, 99)
 end)
 
-CnR.command("/self", function()
-  Events.CallRemote("cnr:dev:self", {})
-end)
+CnR.sends("/self", "cnr:dev:self")
 
 CnR.command("/spawn", function()
   Thread.Create(CnR.spawn)

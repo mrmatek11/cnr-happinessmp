@@ -37,8 +37,8 @@ end
 
 withTarget("/invite", "cnr:party:invite", "party_usage_invite")
 withTarget("/kick", "cnr:party:kick", "party_usage_kick")
-CnR.command("/accept", function() Events.CallRemote("cnr:party:accept", {}) end)
-CnR.command("/leave", function() Events.CallRemote("cnr:party:leave", {}) end)
+CnR.sends("/accept", "cnr:party:accept")
+CnR.sends("/leave", "cnr:party:leave")
 CnR.command("/p", function(...)
   local text = table.concat({ ... }, " ")
   if text == "" then return CnR.show("party_usage_chat") end

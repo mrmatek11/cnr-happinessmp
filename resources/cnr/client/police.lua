@@ -145,7 +145,7 @@ local function copCommand(name, event, fits)
 end
 copCommand("/arrest", "cnr:arrest:start", function(stars) return stars >= Config.police.arrestStars end)
 copCommand("/ticket", "cnr:ticket:give", function(stars) return stars < Config.police.arrestStars end)
-CnR.command("/pay", function() Events.CallRemote("cnr:ticket:pay", {}) end)
+CnR.sends("/pay", "cnr:ticket:pay")
 
 -- co wolno policji przy tylu gwiazdkach
 local function reaction(stars)

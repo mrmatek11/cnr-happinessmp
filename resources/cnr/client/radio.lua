@@ -6,7 +6,7 @@ CnR.command("/radio", function(...)
   if text == "" then return CnR.show("radio_usage") end
   Events.CallRemote("cnr:radio", { text })
 end)
-CnR.command("/backup", function() Events.CallRemote("cnr:backup", {}) end)
+CnR.sends("/backup", "cnr:backup")
 
 CnR.hear("cnr:backup", function(id, x, y, z)
   local key = "backup" .. id

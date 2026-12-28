@@ -30,6 +30,12 @@ function CnR.command(name, fn)
   commands[name] = fn
 end
 
+-- komenda, która tylko zgłasza zamiar serwerowi
+function CnR.sends(command, event, ...)
+  local args = { ... }
+  CnR.command(command, function() Events.CallRemote(event, args) end)
+end
+
 function CnR.hear(name, fn)
   Events.Subscribe(name, fn, true)
 end

@@ -44,6 +44,7 @@
     <script type="client" src="client/bots.lua"/>
     <script type="client" src="client/party.lua"/>
     <script type="client" src="client/radio.lua"/>
+    <script type="client" src="client/preview.lua"/>
     <script type="client" src="client/npc.lua"/>
     <script type="client" src="client/places.lua"/>
     <script type="client" src="client/work.lua"/>

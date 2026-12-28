@@ -46,9 +46,9 @@ CnR.addAction(function()
 end)
 
 CnR.command("/weapons", weapons)
-CnR.command("/hot", function() Events.CallRemote("cnr:hot", {}) end)
-CnR.command("/case", function() Events.CallRemote("cnr:case", {}) end)
-CnR.command("/blackmarket", function() Events.CallRemote("cnr:blackmarket", {}) end)
+CnR.sends("/hot", "cnr:hot")
+CnR.sends("/case", "cnr:case")
+CnR.sends("/blackmarket", "cnr:blackmarket")
 CnR.command("/buy", function(key, colour)
   key, colour = key and key:lower(), math.tointeger(tonumber(colour or 0))
   if not Config.cars[key] or not colour then return CnR.show("car_buy_usage") end
@@ -59,13 +59,13 @@ choose("/get", Config.goods, "cnr:goods:buy", "goods_usage")
 CnR.command("/shop", function() list(Config.goods, "goods_list") end)
 choose("/car", Config.cars, "cnr:car:call", "car_call_usage")
 choose("/weapon", Config.weapons, "cnr:weapon:buy", "weapon_usage")
-CnR.command("/service", function() Events.CallRemote("cnr:car:service", {}) end)
-CnR.command("/quit", function() Events.CallRemote("cnr:job:quit", {}) end)
-CnR.command("/heist", function() Events.CallRemote("cnr:heist", {}) end)
+CnR.sends("/service", "cnr:car:service")
+CnR.sends("/quit", "cnr:job:quit")
+CnR.sends("/heist", "cnr:heist")
 for _, kind in ipairs({ "blood", "witness" }) do
-  CnR.command("/" .. kind, function() Events.CallRemote("cnr:job:start", { kind }) end)
+  CnR.sends("/" .. kind, "cnr:job:start", kind)
 end
-CnR.command("/smuggle", function() Events.CallRemote("cnr:smuggle", {}) end)
+CnR.sends("/smuggle", "cnr:smuggle")
 CnR.command("/job", function()
   for kind, job in pairs(Config.jobs) do
     if job.role == CnR.state.role then return Events.CallRemote("cnr:job:start", { kind }) end
