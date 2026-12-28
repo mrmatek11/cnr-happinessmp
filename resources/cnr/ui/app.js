@@ -4,7 +4,7 @@
 
 const TABS = {
   login: [],
-  main: ["profile", "daily", "achievements", "work", "mycars", "party", "wanted", "settings", "admin"],
+  main: ["profile", "daily", "achievements", "work", "fun", "mycars", "party", "wanted", "settings", "admin"],
   base: ["role", "cars", "mycars", "weapons", "outfits", "look", "bank"],
   dealer: ["cars", "mycars"], guns: ["weapons", "goods"], clothes: ["outfits", "look"], bank: ["bank"],
   food: ["goods"], shop: ["goods"], bar: ["goods"], club: ["goods"],
@@ -275,6 +275,23 @@ const VIEWS = {
       }),
       head(t("ui_tab_achievements")),
       h("ul.tasks", null, list(d.tasks).map(a => taskRow(a, t("ach_title", t("ach_" + a.key), a.tier)))),
+    ];
+  },
+
+  // odpowiedzi serwera (odległość, czas, wynik) przychodzą jako toast
+  fun() {
+    const civ = st().role === "civ" ? null : t("ui_need_civ");
+    const start = civ || needClean();
+    return [
+      head(t("ui_tab_fun")),
+      h("ul.items", { "data-k": "fun" },
+        item("events", "fun", "cnr:events", t("ui_fun_events"), null),
+        item("redzone", "fun", "cnr:redzone:info", t("ui_fun_redzone"), null),
+        S.timers.race ? item("race", "fun", "cnr:race:quit", t("ui_fun_race_quit"), null)
+          : item("race", "fun", "cnr:race", t("ui_fun_race"), null, { reason: civ, desc: t("ui_fun_race_note") }),
+        !S.timers.waves && item("waves", "fun", "cnr:waves", t("ui_fun_waves"), null, { reason: start, desc: t("ui_fun_waves_note") }),
+        item("hill", "fun", "cnr:hill", t("ui_fun_hill"), null),
+        item("manhunt", "fun", "cnr:manhunt", t("ui_fun_manhunt"), null, { desc: t("ui_fun_manhunt_note") })),
     ];
   },
 
@@ -630,7 +647,7 @@ function view() {
       h("span", null, t("ui_invite_how", S.catalog.menuKey)),
       bar((S.inviteEnds - now) / inv.ms, "drain")),
     menu(),
-    S.toast && h("div.toast", { "data-k": "toast", role: "status" }, rich(S.toast)));
+    S.toast && h("div.toast", { "data-k": "toast", role: "status" }, S.toast.map(line => h("div", null, rich(line)))));
 }
 
 // opis zaznaczonego wiersza na dole menu
@@ -719,6 +736,7 @@ const ACTIONS = {
   job: arg => send("cnr:job:start", arg),
   quit: () => send("cnr:job:quit"),
   smuggle: () => send("cnr:smuggle"),
+  fun: arg => send(arg),
   service: () => send("cnr:car:service"),
   gear: () => send("cnr:gear"),
   invite: arg => send("cnr:party:invite", Number(arg)),
@@ -889,7 +907,13 @@ const RECEIVE = {
   },
   rob: d => { S.rob = d.cash === undefined ? null : d; },
   dead: d => { S.dead = d.text ? d : null; S.deadEnds = d.ms > 0 ? Date.now() + d.ms : 0; },
-  toast: d => { S.toast = d.text; later("toast", 4500, () => { S.toast = null; }); },
+  // odpowiedź z kilku linii przychodzi naraz: pokazujemy całą
+  toast: d => {
+    const now = Date.now();
+    S.toast = [...(S.toast && now - S.toastAt < 300 ? S.toast : []), d.text].slice(-9);
+    S.toastAt = now;
+    later("toast", 3500 + 1000 * S.toast.length, () => { S.toast = null; });
+  },
   levelup: d => { S.levelup = d; later("levelup", 7000, () => { S.levelup = null; }); },
 };
 const LISTS = new Set(["players", "wanted"]); // te przychodzą jako lista, reszta jako obiekt

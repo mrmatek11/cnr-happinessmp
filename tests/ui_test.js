@@ -44,7 +44,7 @@ const ARGS = {
   "cnr:achievements": 1,
   "cnr:auth": 2, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
   "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 0, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
-  "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
+  "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:events": 0, "cnr:redzone:info": 0, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
   "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4,
 };
 const MENUS = ["main", "base", "dealer", "guns", "clothes", "bank", "food", "shop", "bar", "club", "hospital", "police", "garage"];
@@ -506,6 +506,23 @@ const tests = {
     await emit(page, "job", sample.job);
     await page.click("[data-act=quit]");
     eq(await sends(page), [["cnr:job:quit"]], "porzucenie");
+
+    await tab(page, "fun");
+    for (const event of ["cnr:events", "cnr:redzone:info", "cnr:race", "cnr:waves", "cnr:hill", "cnr:manhunt"]) {
+      await page.click(`[data-act=fun][data-arg="${event}"]`);
+      eq(await sends(page), [[event]], event);
+    }
+    await emit(page, "toast", { text: "linia A" });
+    await emit(page, "toast", { text: "linia B" });
+    ok(/linia A\s+linia B/.test(await text(page, ".toast")), "odpowiedź z kilku linii widoczna w całości");
+    await emit(page, "timer", { key: "race", ms: 60000 });
+    await page.click("[data-act=fun][data-arg='cnr:race:quit']");
+    eq(await sends(page), [["cnr:race:quit"]], "rezygnacja z wyścigu");
+    await emit(page, "timer", { key: "race", ms: 0 });
+    await emit(page, "state", state({ role: "cop" }));
+    await page.click("[data-act=fun][data-arg='cnr:race']", { force: true });
+    eq(await sends(page), [], "policjant się nie ściga");
+    await emit(page, "state", state());
 
     await tab(page, "party");
     eq(await page.locator("[data-act=kick]").count(), 2, "lider wyrzuca");
