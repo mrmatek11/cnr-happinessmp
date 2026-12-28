@@ -15,6 +15,7 @@
     <script type="shared" src="shared/text_places.lua"/>
     <script type="shared" src="shared/text_waves.lua"/>
     <script type="shared" src="shared/text_redzone.lua"/>
+    <script type="shared" src="shared/text_director.lua"/>
     <script type="shared" src="shared/text_ui.lua"/>
 
     <script type="server" src="server/core.lua"/>
@@ -39,6 +40,8 @@
     <script type="server" src="server/race.lua"/>
     <script type="server" src="server/doublehit.lua"/>
     <script type="server" src="server/redzone.lua"/>
+    <script type="server" src="server/hill.lua"/>
+    <script type="server" src="server/manhunt.lua"/>
     <script type="server" src="server/admin.lua"/>
     <script type="server" src="server/places.lua"/>
     <script type="server" src="server/backup.lua"/>

@@ -7,7 +7,7 @@ function CnR.sendState() end
 function CnR.bonus() return 1 end
 function CnR.addXp(p, xp) p.xp = p.xp + xp; paid[#paid + 1] = p end
 function CnR.addMoney(p, delta) p.money = p.money + delta; return true end
-Mock.load("server/work")
+Mock.load("server/director", "server/work")
 
 local cfg, duration = Config.event.case, Config.event.duration
 local civ, cop = Mock.join(1, "civ"), Mock.join(2, "cop")
@@ -15,7 +15,7 @@ local function at(p, x, y, z) CnR.allowTeleport(p, x, y, z) end
 local function away(p) at(p, 9000.0, 9000.0, 0.0) end
 local function stay(ms, ...)
   for _ = 1, ms // 500 do
-    for _, p in ipairs({ ... }) do CnR.allowTeleport(p, p.pos.x, p.pos.y, p.pos.z) end
+    for _, p in ipairs({ ... }) do CnR.allowTeleport(p, p.pos.x, p.pos.y, p.pos.z); p.movedAt = Mock.now end
     Mock.run(500)
   end
 end

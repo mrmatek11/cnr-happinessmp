@@ -35,7 +35,8 @@ function CnR.atPlace(p) return p.base == true end
 function CnR.sendState() end
 
 function CnR.atMarket() return false end
-Mock.load("server/work", "server/shop")
+Mock.load("server/director", "server/work", "server/shop")
+Config.event.kinds = { "bank", "convoy", "hot" } -- walizkę sprawdza test_case.lua
 
 local function fire(id, name, ...)
   Mock.now = Mock.now + 600 -- cooldown strażnika zdarzeń
@@ -203,12 +204,14 @@ assert(not civ.job, "przerwa po dostawie")
 civ.loot, civ.stars = 0, 0
 
 -- zdarzenia: czekamy na wybrany rodzaj
-Config.event.kinds = { "bank", "convoy", "hot" } -- walizkę sprawdza test_case.lua
 local function waitFor(kind)
   for _ = 1, 100 do
     Mock.sent = {}
     local start = Mock.now
-    repeat Mock.run(1000) until Mock.last(1, "cnr:event") or Mock.now - start > Config.event.interval + 1000
+    repeat
+      for _, p in pairs(CnR.players) do p.movedAt = Mock.now end -- reżyser pomija stojących
+      Mock.run(1000)
+    until Mock.last(1, "cnr:event") or Mock.now - start > Config.director.pause + 1000
     local e = assert(Mock.last(1, "cnr:event"), "brak zdarzenia")
     if e[1] == kind and e[5] == Config.event.duration then return e end
     Mock.run(Config.event.duration + 1000)

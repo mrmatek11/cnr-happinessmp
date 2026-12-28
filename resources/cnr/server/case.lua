@@ -34,7 +34,7 @@ end
 
 -- cywil bierze gotówkę do ręki i robi się poszukiwany; policjant i medyk oddają walizkę za mniejszą nagrodę
 function CnR.takeCase(player)
-  local bonus = CnR.bonus(player, "case")
+  local bonus = CnR.bonus(player, "case") * CnR.crowd()
   if player.role == "civ" then
     local cash = math.floor(math.random(cfg.cashMin, cfg.cashMax) * bonus)
     player.loot = player.loot + cash

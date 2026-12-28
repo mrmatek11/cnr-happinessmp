@@ -1,7 +1,7 @@
 -- Cała rozgrywka na wszystkich modułach serwera naraz, przez te same zdarzenia, które wysyła klient.
 if not Mock.real then
   Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "shared/text_police", "shared/text_medic",
-    "shared/text_work", "shared/text_party", "shared/text_progress", "server/core", "server/sha256", "server/data", "server/progress", "server/party", "server/police", "server/medic", "server/market", "server/case", "server/work", "server/shop", "server/dev")
+    "shared/text_work", "shared/text_party", "shared/text_progress", "server/core", "server/sha256", "server/data", "server/progress", "server/party", "server/police", "server/medic", "server/market", "server/case", "server/director", "server/work", "server/shop", "server/dev")
   Mock.load("shared/text_achievements", "server/achievements")
   Config.event.kinds = { "bank", "convoy", "hot" } -- znaleziona walizka zmieniałaby kwoty w tym teście
 end
@@ -176,6 +176,7 @@ assert(not back.rob, "ponowne wejście nie kasuje cooldownu")
 local seen = {}
 table.insert(Config.event.kinds, "case")
 for _ = 1, 400 do
+  for _, p in pairs(CnR.players) do p.movedAt = Mock.now end -- reżyser pomija stojących
   play(60000)
   local e = Mock.last(2, "cnr:event")
   if e and e[5] > 0 then seen[e[1]] = true end

@@ -414,7 +414,6 @@ Config = {
         kinds = { "bank", "convoy", "hot", "case" },
         hotPlaces = { 11, 3, 9, 14 }, -- kluby na Algonquin, Broker, przy Middle Park, Bohan
         hotRadius = 300, hotBonus = 0.5,
-        interval = 600000,          -- co ile zdarzenie na serwerze
         duration = 300000,
         holdTime = 20000,           -- tyle trzeba stać przy gotówce z konwoju
         radius = 10,
@@ -426,6 +425,26 @@ Config = {
             cashMin = 1500, cashMax = 2500, xp = 60,
             secureReward = 600, secureXp = 60, -- policjant albo medyk oddaje walizkę
         },
+    },
+
+    director = {
+        pause = 180000,             -- przerwa między zdarzeniami
+        -- nagrody zdarzeń: +perPlayer za każdego aktywnego ponad freePlayers, najwyżej maxBonus
+        freePlayers = 4, perPlayer = 0.03, maxBonus = 0.3,
+    },
+    hill = {                        -- król wzgórza: punkt za sekundę
+        radius = 25, duration = 300000,
+        minScore = 60,              -- poniżej bez nagrody
+        cash = { 1500, 900, 500 }, xp = { 80, 50, 30 }, -- miejsca 1-3, gotówka do ręki
+    },
+    manhunt = {                     -- obława
+        players = 3, accept = 20000, duration = 240000,
+        update = 3000,              -- co ile pozycja uciekającego
+        still = 45000,              -- tyle bez ruchu albo w bazie = przegrana
+        lateHit = 3000,             -- tyle po śmierci czekamy na spóźnione trafienie
+        cooldown = 1800000,         -- ten sam gracz znów może uciekać
+        reward = 800, xp = 60,      -- za zatrzymanie, na konto
+        prize = 2000, prizeXp = 100, -- za przetrwanie, do ręki
     },
 
     moneyLog = 5000,                -- od tej kwoty logujemy wpływ lub wydatek

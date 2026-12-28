@@ -1,7 +1,7 @@
 CnR.addTexts({
   help_work = {
-    pl = "{33CCFF}/cars GRUPA /buy AUTO /sell AUTO /car AUTO /service /weapons /weapon BROŃ /shop /get RZECZ /job /blood /witness /quit /export /smuggle /hot /case /blackmarket",
-    en = "{33CCFF}/cars GROUP /buy CAR /sell CAR /car CAR /service /weapons /weapon WEAPON /shop /get ITEM /job /blood /witness /quit /export /smuggle /hot /case /blackmarket",
+    pl = "{33CCFF}/cars GRUPA /buy AUTO /sell AUTO /car AUTO /service /weapons /weapon BROŃ /shop /get RZECZ /job /blood /witness /quit /export /smuggle /hot /case /blackmarket /events /hill /manhunt",
+    en = "{33CCFF}/cars GROUP /buy CAR /sell CAR /car CAR /service /weapons /weapon WEAPON /shop /get ITEM /job /blood /witness /quit /export /smuggle /hot /case /blackmarket /events /hill /manhunt",
   },
   work_line = { pl = "  %s: $%d, poziom %d", en = "  %s: $%d, level %d" },
   work_no_role = { pl = "{FF5555}Najpierw wybierz rolę.", en = "{FF5555}Pick a role first." },

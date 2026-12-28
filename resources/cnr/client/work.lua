@@ -48,6 +48,7 @@ end)
 CnR.command("/weapons", weapons)
 CnR.sends("/hot", "cnr:hot")
 CnR.sends("/case", "cnr:case")
+for _, name in ipairs({ "events", "hill", "manhunt" }) do CnR.sends("/" .. name, "cnr:" .. name) end
 CnR.sends("/blackmarket", "cnr:blackmarket")
 CnR.command("/buy", function(key, colour)
   key, colour = key and key:lower(), math.tointeger(tonumber(colour or 0))
@@ -120,7 +121,7 @@ end)
 
 CnR.hear("cnr:event", function(kind, x, y, z, msLeft, radius)
   if kind == "hot" then radius = Config.event.hotRadius end
-  local area = msLeft > 0 and (radius or 0) > 0 -- koło: gorąca dzielnica i wskazówki walizki
+  local area = msLeft > 0 and (radius or 0) > 0 and kind ~= "hill" -- koło: gorąca dzielnica i wskazówki walizki
   local key = area and ("%s:%s:%s:%s"):format(kind, x, y, radius)
   if key ~= districtKey then clearDistrict() end
   if area then
@@ -134,6 +135,7 @@ CnR.hear("cnr:event", function(kind, x, y, z, msLeft, radius)
     end
     return
   end
+  if kind == "hill" or kind == "manhunt" then CnR.timer(kind, math.max(0, msLeft)) end
   if msLeft <= 0 then
     CnR.unmark("event")
     targets.event = nil
@@ -143,8 +145,10 @@ CnR.hear("cnr:event", function(kind, x, y, z, msLeft, radius)
     CnR.unmark("event")
     CnR.show("event_" .. kind, math.ceil(msLeft / 60000))
   end
-  targets.event = { kind = kind, x = x + 0.0, y = y + 0.0, z = z + 0.0, size = Config.event.radius + 0.0 }
-  CnR.marker("event", x, y, z, 1, true)
+  -- uciekający się rusza: sam znacznik, bez koła na ziemi i bez trasy
+  local size = kind ~= "manhunt" and (kind == "hill" and radius or Config.event.radius) + 0.0 or nil
+  targets.event = { kind = kind, x = x + 0.0, y = y + 0.0, z = z + 0.0, size = size }
+  CnR.marker("event", x, y, z, 1, size ~= nil)
 end)
 
 CnR.hear("cnr:weapon:give", function(id, ammo)
@@ -196,7 +200,7 @@ Events.Subscribe("scriptInit", function()
         local here = CnR.here()
         for key, t in pairs(targets) do
           local d = CnR.distance(here, t)
-          if d < 100 then
+          if d < 100 and t.size then
             drawing = true
             Game.DrawCheckpoint(t.x, t.y, t.z - 1.0, t.size, 255, 200, 0)
           end

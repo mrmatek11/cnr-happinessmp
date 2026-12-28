@@ -2,7 +2,7 @@
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "shared/text_police",
   "server/core", "server/progress", "server/police", "server/market")
 Config.event.kinds, Config.event.hotPlaces = { "hot" }, { 3 }
-Mock.load("server/work", "server/shop")
+Mock.load("server/director", "server/work", "server/shop")
 
 function CnR.sendState() end
 function CnR.bonus() return 1 end
@@ -68,7 +68,8 @@ assert(Mock.chat[#Mock.chat].text == CnR.t("pl", spots[(day + 1) % #spots + 1].h
 
 -- Napad w sąsiednim lokalu, premia dopiero przy rozliczeniu.
 assert(CnR.hotBonus(3, 100) == 0)
-Mock.now = Mock.now + Config.event.interval
+Mock.now = Mock.now + Config.director.pause
+p.movedAt = Mock.now
 Mock.run(500)
 local e = Mock.last(1, "cnr:event")
 assert(e[1] == "hot" and e[2] == Config.places[3].x and not CnR.bankOpen)
@@ -104,7 +105,8 @@ assert(Mock.chat[#Mock.chat].text == CnR.t("pl", "hot_none"))
 
 -- Zabicie za gwiazdki zabiera też premię.
 Mock.run(500)
-Mock.now = Mock.now + Config.event.interval
+Mock.now = Mock.now + Config.director.pause
+p.movedAt = Mock.now
 at(Config.places[15])
 Mock.run(500)
 fire("cnr:rob:start", 15)

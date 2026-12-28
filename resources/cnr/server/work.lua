@@ -123,7 +123,6 @@ end)
 -- Zdarzenia na serwerze
 
 local event -- {kind, x, y, z, endsAt, sentAt, since = {[player] = ms}}
-local nextAt = System.GetTime() + Config.event.interval
 
 local function loggedIn()
   local list = {}
@@ -138,9 +137,7 @@ local function announce(msLeft)
   if event.kind == "case" then -- prawdziwego punktu nie wysyłamy, patrz server/case.lua
     if msLeft > 0 then x, y, z, radius = CnR.caseHint(event) else x, y, z = 0.0, 0.0, 0.0 end
   end
-  for _, player in ipairs(loggedIn()) do
-    CnR.send(player, "cnr:event", event.kind, x, y, z, msLeft, radius)
-  end
+  CnR.sendEvent(event.kind, x, y, z, msLeft, radius)
 end
 
 local function hotLeft()
@@ -150,7 +147,7 @@ end
 
 function CnR.hotBonus(placeId, cash)
   if hotLeft() == 0 or not CnR.near(Config.places[placeId], event, Config.event.hotRadius) then return 0 end
-  return math.floor(cash * Config.event.hotBonus)
+  return math.floor(cash * Config.event.hotBonus * CnR.crowd())
 end
 
 CnR.on("cnr:hot", {}, {}, function(player)
@@ -175,16 +172,15 @@ local function eventPlace(kind)
   if #places > 0 then return places[math.random(#places)] end
 end
 
-local function startEvent(now)
-  local kinds = Config.event.kinds
-  local kind = kinds[math.random(#kinds)]
+local function startEvent(kind, now)
   local place = eventPlace(kind)
-  if not place then return end
+  if not place then return false end
   event = { target = place, kind = kind, x = place.x, y = place.y, z = place.z,
     endsAt = now + Config.event.duration, sentAt = now, since = {} }
   CnR.bankOpen = kind == "bank"
   CnR.case = kind == "case" and event or nil
   announce(Config.event.duration)
+  return true
 end
 
 local function stopEvent()
@@ -206,7 +202,7 @@ function CnR.stopPlaceWork(place)
 end
 
 local function takeConvoy(player)
-  local e, bonus = Config.event, CnR.bonus(player, "convoy")
+  local e, bonus = Config.event, CnR.bonus(player, "convoy") * CnR.crowd()
   if player.role == "civ" then
     local cash = math.floor(math.random(e.convoyMin, e.convoyMax) * bonus)
     player.loot = player.loot + cash
@@ -268,9 +264,21 @@ CnR.every(Config.tick, function()
       announce(event.endsAt - now)
     end
   end
-
-  if now >= nextAt then
-    nextAt = now + Config.event.interval
-    if not event and #loggedIn() > 0 then startEvent(now) end
-  end
 end)
+
+-- kiedy które zdarzenie ma sens; wybiera server/director.lua
+local function enabled(kind) return CnR.oneOf(Config.event.kinds)(kind) end
+local function needsCiv(online) return online.civ >= 1 end
+for _, spec in ipairs({
+  { "bank", needsCiv }, { "hot", needsCiv },
+  { "convoy", function(online) return online.total >= 2 end },
+  { "case", function(online) return online.total >= 1 end },
+}) do
+  local kind, fits = spec[1], spec[2]
+  CnR.addActivity(kind, function(online) return enabled(kind) ~= nil and fits(online) end,
+    function(now) return startEvent(kind, now) end,
+    function()
+      if not event or event.kind ~= kind then return false end
+      return true, math.max(0, event.endsAt - System.GetTime())
+    end)
+end

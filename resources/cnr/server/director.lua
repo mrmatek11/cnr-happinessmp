@@ -1,5 +1,8 @@
--- Reżyser: kto jest online i co z tego można teraz uruchomić.
+-- Reżyser: kto jest online i co z tego można teraz uruchomić. Jedna rzecz naraz, przerwa, następna.
+local cfg = Config.director
 local activities = {}
+local nextAt = System.GetTime() + cfg.pause
+local last, previous, skipped
 
 -- aktywni gracze według ról; kto stoi dłużej niż police.afk, ten się nie liczy
 function CnR.online()
@@ -12,7 +15,71 @@ function CnR.online()
   return n
 end
 
--- fits(online) -> czy ma sens przy takim składzie; start(now) -> true, gdy ruszyło; running() -> czy trwa
+-- mnożnik nagród zdarzeń: więcej aktywnych graczy = trochę więcej
+function CnR.crowd()
+  return 1 + math.min(cfg.maxBonus, cfg.perPlayer * math.max(0, CnR.online().total - cfg.freePlayers))
+end
+
+-- fits(online) -> czy ma sens przy takim składzie; start(now) -> true, gdy ruszyło;
+-- running() -> czy trwa[, ile ms zostało]
 function CnR.addActivity(kind, fits, start, running)
   activities[#activities + 1] = { kind = kind, fits = fits, start = start, running = running }
 end
+
+-- cnr:event do wszystkich zalogowanych
+function CnR.sendEvent(kind, x, y, z, msLeft, radius)
+  for _, player in pairs(CnR.players) do
+    if player.account then CnR.send(player, "cnr:event", kind, x, y, z, msLeft, radius) end
+  end
+end
+
+-- ruszone zdarzenie jednak się nie odbyło (nikt nie przyjął zaproszenia): od razu inne
+function CnR.skipActivity()
+  skipped, last, nextAt = last, previous, System.GetTime()
+end
+
+local function current()
+  for _, activity in ipairs(activities) do
+    local on, msLeft = activity.running()
+    if on then return activity, msLeft end
+  end
+end
+
+-- losowe z pasujących; poprzednie tylko wtedy, gdy żadne inne nie ruszy
+local function startNext(now, online)
+  local pool, again = {}, nil
+  for _, activity in ipairs(activities) do
+    if activity ~= skipped and activity.fits(online) then
+      if activity == last then again = activity else pool[#pool + 1] = activity end
+    end
+  end
+  skipped = nil
+  while #pool > 0 or again do
+    local activity
+    if #pool > 0 then activity = table.remove(pool, math.random(#pool)) else activity, again = again, nil end
+    if activity.start(now) then
+      previous, last = last, activity
+      return
+    end
+  end
+end
+
+CnR.every(Config.tick, function()
+  local now, online = System.GetTime(), CnR.online()
+  -- w trakcie i na pustym serwerze przerwa liczy się od nowa
+  if current() or online.total == 0 then
+    nextAt = now + cfg.pause
+  elseif now >= nextAt then
+    nextAt = now + cfg.pause
+    startNext(now, online)
+  end
+end)
+
+CnR.on("cnr:events", {}, {}, function(player)
+  local activity, msLeft = current()
+  if activity then
+    return CnR.say(player, "events_now", CnR.t(player.lang, "activity_" .. activity.kind),
+      math.ceil((msLeft or 0) / Config.minute))
+  end
+  CnR.say(player, "events_next", math.max(1, math.ceil((nextAt - System.GetTime()) / Config.minute)))
+end)

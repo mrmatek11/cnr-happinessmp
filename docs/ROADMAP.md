@@ -68,6 +68,7 @@ To nasze pomysły, a wszystko, co dotyczy natyw GTA IV i HappinessMP, jest **do 
 | **Gotowe** – transport krwi i poszukiwanie świadka | S | `/blood` (medyk) i `/witness` (policja), etapy pilnuje serwer | sprawdzić czas dostawy i miejsca w grze |
 | Taksówka | S | nowy rodzaj w `Config.jobs`, pasażer przez `CnR.npcAt` | pasażer musi umieć wsiąść |
 | Wypłata co 15 minut dla policji i medyków | S | daje powód, by grać rolą służbową | nie płacić stojącym (jest już `police.afk`) |
+| **Do testu w grze** – reżyser zdarzeń, król wzgórza, obława | M | `/events`, `/hill`, `/manhunt`; zdarzenia dobierane do tego, kto jest online | przerwa, promień, kwoty; koło i znacznik uciekającego |
 | **Gotowe** – radio policji | S | `/radio` i `/backup` ze znacznikiem | brak |
 | **Do testu w grze** – lokalne patrole policji | L | pościg przy braku graczy na służbie, `/testbots N` | jazda, obrażenia, widoczność u drugiego gracza i sprzątanie po rozłączeniu |
 | Paliwo i tuning aut | M | kolory już są; warsztat jako nowe menu | natywy tuningu |

@@ -161,8 +161,9 @@ local function startRob(player, placeId, force)
     clerk = { id = nextRobId, drawAt = armed and now + Config.clerk.delay, dead = false }
   end
   local bonus = CnR.bonus(player, "rob")
+  local crowd = kind.eventOnly and CnR.crowd and CnR.crowd() or 1 -- bank ze zdarzenia
   player.rob = { clerk = clerk, placeId = placeId, kind = kind, startedAt = now, paidAt = now, shownAt = now, bonus = bonus,
-    total = math.random(kind.min, kind.max) * bonus, cash = 0, given = 0 }
+    total = math.random(kind.min, kind.max) * bonus * crowd, cash = 0, given = 0 }
   CnR.addCrime(player, kind, true)
   local delay = clerk.drawAt and math.max(0, clerk.drawAt - now) or -1
   CnR.send(player, "cnr:rob", placeId, kind.time, clerk.id, delay, clerk.dead)
@@ -315,7 +316,7 @@ Events.Subscribe("playerDamage", function(targetID)
   local attacker, target = CnR.players[Events.GetSource()], CnR.players[targetID]
   if not attacker or not target then return Events.Cancel() end -- klient, który pominął cnr:join
   if attacker == target then return end
-  local hunted, civ = target.stars >= hunt.stars, attacker.role == "civ"
+  local hunted, civ = target.stars >= hunt.stars or target == CnR.runner, attacker.role == "civ"
   local allowed = civ or hunted or attacker.role == "cop" and target.stars >= police.lethalStars
   if not (attacker.account and target.account) or CnR.sameParty(attacker, target) or CnR.jailed(attacker) or CnR.jailed(target) or not allowed then
     return Events.Cancel()
