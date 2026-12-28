@@ -260,8 +260,21 @@ Config = {
     },
 
     redzone = {                     -- walki cywilów, gdy nie ma policji (server/redzone.lua)
-        places = { 8, 31, 41, 39 },  -- ID miejsc na środek strefy, z dala od startu
+        places = { 28, 37, 41, 39 },  -- ID miejsc na środek strefy, z dala od startu
         radius = 200, move = 600000, broadcast = 5000,
+        -- stałe strefy, także przy policji; obiekty z plików mapy, up = wstanie na punktach dróg z mapy
+        always = {
+            { key = "casino", x = -1240.0, y = 1884.0, z = 6.4, radius = 110, up = { -- stare kasyno, Alderney
+                { x = -1183.5, y = 1904.4, z = 6.5 }, { x = -1304.3, y = 1916.9, z = 6.4 }, { x = -1275.3, y = 1843.0, z = 6.5 } } },
+            { key = "sprunk", x = -1572.0, y = 161.0, z = 13.0, radius = 100, up = { -- stara fabryka Sprunka, Alderney
+                { x = -1488.5, y = 205.5, z = 10.8 }, { x = -1630.7, y = 181.2, z = 12.5 }, { x = -1585.6, y = 67.5, z = 10.3 } } },
+            { key = "airport", x = 2151.0, y = 794.0, z = 5.8, radius = 150, up = { -- hangar na lotnisku Francis
+                { x = 2240.1, y = 850.0, z = 5.8 }, { x = 2038.2, y = 878.7, z = 6.9 }, { x = 2199.4, y = 660.0, z = 6.1 } } },
+            { key = "swings", x = 1215.0, y = -492.0, z = 14.0, radius = 80, up = { -- huśtawki, Firefly Projects
+                { x = 1280.1, y = -456.9, z = 15.1 }, { x = 1183.2, y = -461.6, z = 14.0 }, { x = 1201.1, y = -553.5, z = 14.0 } } },
+            { key = "funfair", x = 1015.0, y = -660.0, z = 14.2, radius = 100, up = { -- wesołe miasteczko, Firefly Island
+                { x = 1087.8, y = -616.5, z = 13.5 }, { x = 954.4, y = -622.3, z = 14.3 }, { x = 1083.2, y = -642.9, z = 13.4 } } },
+        },
         quiet = 120000, civs = 2,   -- tyle bez policji i tylu cywilów, żeby ruszyła
         closing = 60000,
         cash = 150, xp = 15,        -- za zabójstwo, do ręki; limit pary jak przy innych nagrodach

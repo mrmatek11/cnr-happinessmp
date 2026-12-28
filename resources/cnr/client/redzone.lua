@@ -1,5 +1,6 @@
 -- Redzone u klienta: koło na radarze i odliczanie w środku. O wszystkim decyduje serwer.
 local blip, key, timed
+local fixed = {} -- koła stałych stref z configu
 
 local function clear()
   if blip then Game.RemoveBlip(blip) end
@@ -22,7 +23,18 @@ CnR.hear("cnr:redzone", function(x, y, z, radius, msLeft, inside)
 end)
 
 Events.Subscribe("resourceStop", function(name)
-  if name == "cnr" then clear() end
+  if name ~= "cnr" then return end
+  clear()
+  for _, id in ipairs(fixed) do Game.RemoveBlip(id) end
 end)
 
 CnR.sends("/redzone", "cnr:redzone:info")
+
+Events.Subscribe("scriptInit", function()
+  Thread.Create(function()
+    while not CnR.spawned do Thread.Pause(500) end
+    for i, p in ipairs(Config.redzone.always) do
+      fixed[i] = Game.AddBlipForRadius(p.x + 0.0, p.y + 0.0, p.z + 0.0, p.radius)
+    end
+  end)
+end)

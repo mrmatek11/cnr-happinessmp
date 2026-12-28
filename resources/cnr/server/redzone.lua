@@ -1,19 +1,29 @@
--- Redzone: bez policji cywile biją się o kasę w kole. Reguły trafień woła police.lua, śmierć medic.lua.
+-- Redzone: cywile biją się o kasę w kole. Stałe strefy są zawsze, ruchoma tylko bez policji. Reguły trafień woła police.lua, śmierć medic.lua.
 local cfg = Config.redzone
-local zone        -- { id, place, moveAt, closeAt, score = {[konto]}, armed = {[konto]}, leader }
+local zone        -- ruchoma: { id, place, radius, moveAt, closeAt }
+local score, best = {}, nil -- zabójstwa kont od startu serwera; gracz z najdłuższą serią
 local quietSince  -- od kiedy nie ma policji
 local sentAt = 0
 
+local always = {}
+for i, place in ipairs(cfg.always) do always[i] = { place = place, radius = place.radius } end
+
+-- strefa, w której stoi cywil, albo nil
 local function inside(player)
-  return zone ~= nil and player.role == "civ" and CnR.near(player, zone.place, cfg.radius)
+  if player.role ~= "civ" then return end
+  if zone and CnR.near(player, zone.place, zone.radius) then return zone end
+  for _, area in ipairs(always) do
+    if CnR.near(player, area.place, area.radius) then return area end
+  end
 end
-CnR.inRedzone = inside
+function CnR.inRedzone(player) return inside(player) ~= nil end
 
 local function timeLeft(now) return math.max(1, (zone.closeAt or zone.moveAt) - now) end
 
-local function send(player, now)
+local function send(player, now) -- stałe strefy klient zna z configu
+  if not zone then return end
   local p = zone.place
-  CnR.send(player, "cnr:redzone", p.x, p.y, p.z, cfg.radius, timeLeft(now), player.inZone == true)
+  CnR.send(player, "cnr:redzone", p.x, p.y, p.z, cfg.radius, timeLeft(now), player.inZone == zone)
 end
 
 local function forget(player)
@@ -38,26 +48,25 @@ end
 local function open(now)
   local id = pickPlace()
   if not id then return end
-  zone = { score = {}, armed = {} }
+  zone = { radius = cfg.radius }
   move(now, id)
   CnR.sayAll("rz_open")
 end
 
 local function close()
+  zone, quietSince = nil, nil
   for _, player in pairs(CnR.players) do
     CnR.send(player, "cnr:redzone", 0.0, 0.0, 0.0, cfg.radius, 0, false)
-    forget(player)
+    if not inside(player) then forget(player) end
   end
-  zone, quietSince = nil, nil
   CnR.sayAll("rz_closed")
 end
 
-local function enter(player, now)
-  player.inZone = true
+local function enter(player, area, now)
+  player.inZone = area
   CnR.say(player, "rz_in")
-  local account, gun = player.account, Config.weapons[cfg.gun.weapon]
-  if not player.dead and not zone.armed[account] and CnR.ready(player, "zone_gun", cfg.gun.cooldown) then
-    zone.armed[account] = true
+  local gun = Config.weapons[cfg.gun.weapon]
+  if not player.dead and CnR.ready(player, "zone_gun", cfg.gun.cooldown) then
     CnR.send(player, "cnr:weapon:give", gun.id, gun.ammo)
     CnR.say(player, "rz_gun")
   end
@@ -69,10 +78,13 @@ local function watch(player, now)
   -- stara pozycja cywila nic nie zmienia, żeby zgubiony pakiet nie kasował serii
   if player.role == "civ" and not CnR.position(player) then return end
   if here and not player.inZone then
-    enter(player, now)
+    enter(player, here, now)
   elseif not here and player.inZone then
     forget(player) -- kto wyszedł, ma kasę ze strefy bezpieczną
     CnR.say(player, "rz_out")
+    send(player, now)
+  elseif here ~= player.inZone then -- z jednej strefy prosto w drugą
+    player.inZone = here
     send(player, now)
   elseif player.zoneCash then
     player.zoneCash = math.min(player.zoneCash, player.loot) -- po /bank albo grzywnie nie ma czego tracić
@@ -80,19 +92,18 @@ local function watch(player, now)
 end
 
 local function leader()
-  local best = zone.leader
+  local old = best
   if best and (CnR.players[best.id] ~= best or (best.zoneStreak or 0) < cfg.leader) then best = nil end
   for _, player in pairs(CnR.players) do
     local n = player.zoneStreak or 0
     if n >= cfg.leader and (not best or n > best.zoneStreak) then best = player end
   end
-  if best and best ~= zone.leader then CnR.sayAll("rz_leader", best.name, best.zoneStreak, cfg.bounty) end
-  zone.leader = best
+  if best and best ~= old then CnR.sayAll("rz_leader", best.name, best.zoneStreak, cfg.bounty) end
 end
 
 -- Zabójstwo potwierdzone przez CnR.killed. Nagroda i seria tylko w limicie pary, nigdy z tego samego IP.
 function CnR.redzoneKill(killer, target)
-  if not zone or target.zoneKilled then return end
+  if target.zoneKilled then return end
   target.zoneKilled = true -- strzały w leżącego nic już nie dają
   if CnR.sameParty(killer, target) or Player.GetIP(killer.id) == Player.GetIP(target.id)
     or not CnR.pairReady("redzone", killer, target) then return CnR.say(killer, "rz_no_reward", target.name) end
@@ -105,15 +116,15 @@ function CnR.redzoneKill(killer, target)
     if n == step[1] then CnR.sayAll("rz_streak", killer.name, n) end
   end
   local cash = math.floor(cfg.cash * factor)
-  if target == zone.leader then
-    cash, zone.leader = cash + cfg.bounty, nil
+  if target == best then
+    cash, best = cash + cfg.bounty, nil
     CnR.sayAll("rz_bounty", killer.name, target.name, cfg.bounty)
   end
   target.zoneStreak = nil -- zanim wybierzemy nowego lidera
   killer.loot, killer.zoneCash = killer.loot + cash, (killer.zoneCash or 0) + cash
-  local score = zone.score[killer.account] or { kills = 0 }
-  score.name, score.kills = killer.name, score.kills + 1
-  zone.score[killer.account] = score
+  local row = score[killer.account] or { kills = 0 }
+  row.name, row.kills = killer.name, row.kills + 1
+  score[killer.account] = row
   CnR.say(killer, "rz_kill", target.name, cash, n)
   CnR.addXp(killer, cfg.xp) -- wysyła też nowy stan z łupem
   leader()
@@ -122,16 +133,18 @@ end
 -- Woła CnR.setDead przed CnR.killed. Zwraca środek strefy, gdy to śmierć na zasadach strefy:
 -- poszukiwany, więzień i aresztowany idą zwykłą drogą, więc śmierć nie jest ucieczką.
 function CnR.redzoneDeath(player)
-  if player.stars > 0 or CnR.jailed(player) or CnR.arrested(player) or not inside(player) then return end
+  local area = inside(player)
+  if not area or player.stars > 0 or CnR.jailed(player) or CnR.arrested(player) then return end
   local lost = math.min(player.loot, player.zoneCash or 0)
   player.loot, player.zoneCash = player.loot - lost, nil
   CnR.sendState(player)
   CnR.say(player, "rz_died", lost)
-  return zone.place
+  return area.place
 end
 
 -- prawdziwe miejsce przy brzegu strefy, a gdy żadnego nie ma: środek; nil = zwykły szpital
 function CnR.redzoneSpot(centre)
+  if centre.up then return centre.up[math.random(#centre.up)] end
   local list = {}
   for _, place in ipairs(Config.places) do
     if place ~= centre and not place.disabled and not place.inside and math.abs(CnR.distance(centre, place) - cfg.radius) <= cfg.edge then
@@ -150,25 +163,33 @@ function CnR.redzoneShield(attacker, target)
 end
 
 CnR.on("cnr:redzone:info", {}, {}, function(player)
-  if not zone then return CnR.say(player, "rz_none") end
-  local distance = CnR.near(player, player, 0) and math.floor(CnR.distance(player.pos, zone.place)) or "?"
-  CnR.say(player, zone.closeAt and "rz_info_closing" or "rz_info", math.ceil(timeLeft(System.GetTime()) / 1000), distance)
+  local here = CnR.near(player, player, 0) and player.pos
+  local function metres(place) return here and math.floor(CnR.distance(here, place)) or "?" end
+  if zone then
+    CnR.say(player, zone.closeAt and "rz_info_closing" or "rz_info", math.ceil(timeLeft(System.GetTime()) / 1000), metres(zone.place))
+  else
+    CnR.say(player, "rz_none")
+  end
+  for _, area in ipairs(always) do
+    CnR.say(player, "rz_always_" .. area.place.key, metres(area.place))
+  end
   local top = {}
-  for _, score in pairs(zone.score) do top[#top + 1] = score end
+  for _, row in pairs(score) do top[#top + 1] = row end
   table.sort(top, function(a, b) return a.kills > b.kills or a.kills == b.kills and a.name < b.name end)
   for i = 1, math.min(3, #top) do CnR.say(player, "rz_top", i, top[i].name, top[i].kills) end
 end)
 
 CnR.onLeave(function(player)
-  if zone and zone.leader == player then zone.leader = nil end
+  if best == player then best = nil end
 end)
 
-CnR.every(Config.tick, function()
-  local now, online = System.GetTime(), CnR.online()
+-- otwieranie, przenosiny i zamykanie ruchomej strefy
+local function roam(now)
+  local online = CnR.online()
   quietSince = online.cop == 0 and (quietSince or now) or nil
   if not zone then
     if quietSince and now - quietSince >= cfg.quiet and online.civ >= cfg.civs then open(now) end
-    if not zone then return end
+    return
   end
 
   if zone.closeAt then
@@ -187,7 +208,11 @@ CnR.every(Config.tick, function()
       zone.moveAt = now + cfg.move
     end
   end
+end
 
+CnR.every(Config.tick, function()
+  local now = System.GetTime()
+  roam(now)
   for _, player in pairs(CnR.players) do
     if player.account then watch(player, now) end
   end

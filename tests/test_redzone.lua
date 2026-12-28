@@ -266,3 +266,25 @@ local opened = #Mock.chat
 for _, p in ipairs({ b, c, d, f }) do p.role = "med" end
 run(cfg.closing + 1000)
 assert(said(a, "rz_few", cfg.closing // 1000) and not a.inZone and #Mock.chat > opened)
+
+-- stała strefa: działa przy policji i bez strefy ruchomej, wstaje się na jej punktach
+do
+  for _, p in pairs(CnR.players) do if p.dead then up(p) end end
+  local z = cfg.always[1]
+  local guard = join(21, "cop", 1000)
+  local x, y = join(22, "civ"), join(23, "civ")
+  for _, p in ipairs({ x, y }) do where[p.id] = { z.x, z.y, z.z } end
+  run(cfg.closing + 3000)
+  fresh()
+  x.protectUntil, y.protectUntil = nil, nil
+  assert(guard.role == "cop" and CnR.inRedzone(x) and x.inZone.place == z and not CnR.inRedzone(guard))
+  assert(hit(x, y))
+  die(y)
+  assert(x.stars == 0 and y.dead, "bez gwiazdek przy policji")
+  local spot, h = false, up(y)
+  for _, p in ipairs(z.up) do
+    if p.x == h[1] and p.y == h[2] then spot = true end
+    assert(CnR.distance(p, z) <= z.radius)
+  end
+  assert(spot, "wstanie na punkcie strefy")
+end

@@ -80,7 +80,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp. Skok (server/heist.lua): heist = true, kind = vault albo delivery, startedAt, share (łup przy dostawie). Zadanie z etapami (server/service.lua): service = true, task = blood albo witness, kind = blood, blooddrop albo witness, stop, km, legAt, minTime, deadline |
 | job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp. Skok (server/heist.lua): heist = true, kind = vault albo delivery, startedAt, share (łup przy dostawie) |
 | doubleRob | table/nil | ostatni napad doprowadzony co najmniej do połowy: placeId, from, to, given. Zapisuje police.lua, zużywa albo przy resecie kasuje doublehit.lua |
-| inZone, zoneCash, zoneStreak | bool/nil, int/nil, int/nil | w redzone; kasa za zabójstwa od wejścia (przepada przy śmierci tam); seria. Tylko redzone.lua |
+| inZone, zoneCash, zoneStreak | strefa/nil, int/nil, int/nil | w redzone; kasa za zabójstwa od wejścia (przepada przy śmierci tam); seria. Tylko redzone.lua |
 | zoneDeath, zoneKilled, protectUntil | miejsce/nil, bool/nil, ms | śmierć na zasadach strefy (środek koła), strefa już policzyła zabójstwo, ochrona po wstaniu; czyści je medic.lua |
 | race | {next, at}/nil | udział w wyścigu: numer następnego punktu trasy i czas poprzedniego; tylko server/race.lua |
 | hot | bool/nil | miał co najmniej 2 gwiazdki od ostatniego wyczyszczenia; tylko police.lua |
@@ -180,6 +180,8 @@ Po 15 s bez aktywnego policjanta do 150 m serwer przydziela lokalny patrol wedł
 Ranny leży `respawnDelay`, a potem serwer sam odsyła go do szpitala. Wyjątek: gdy w promieniu `nearDistance` jest medyk, który może pomóc (przytomny, wolny, ze świeżą pozycją), albo trwa areszt rannego. Wtedy ranny czeka, a gdy medyk odejdzie lub zniknie, jedzie do szpitala od razu. Po `respawnAfter` może wybrać szpital sam, także przy medyku.
 
 ### Redzone
+
+Stałe strefy (`redzone.always`: kasyno, fabryka Sprunka, lotnisko, huśtawki, wesołe miasteczko) działają zawsze, także przy policji, z tymi samymi zasadami; wstaje się na punktach `up`. Klient rysuje je z configu. Reszta akapitu o starcie i zamykaniu dotyczy strefy ruchomej.
 
 Startuje sama, gdy `redzone.quiet` nie ma policji (wg `CnR.online()`) i jest co najmniej `redzone.civs` cywilów. Środek to miejsce z `redzone.places`, promień `redzone.radius`, nowe co `redzone.move`. Policjant na służbie albo za mało cywilów: ostrzeżenie i zamknięcie po `redzone.closing`.
 
