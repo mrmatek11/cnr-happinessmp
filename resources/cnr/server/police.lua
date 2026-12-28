@@ -1,27 +1,44 @@
-local wanted, robbery, police = Config.wanted, Config.robbery, Config.police
+local wanted, robbery, police, hunt = Config.wanted, Config.robbery, Config.police, Config.hunt
 local placeFree = {} -- placeId -> od kiedy znów można rabować
 local arrests = {}   -- policjant -> { target, endsAt }
 
-local function tellCops(player, stars, pos)
-  CnR.sendRole("cop", "cnr:wanted", player.id, player.name, stars, pos.x, pos.y, pos.z)
+-- gwiazdki --------------------------------------------------------------
+
+-- Liczbę gwiazdek (kolor nicku) znają wszyscy, pozycję tylko policja, a od hunt.stars każdy.
+local function showWanted(player)
+  for _, other in pairs(CnR.players) do
+    local visible = player.pos ~= nil and player.stars > 0 and other ~= player
+      and (other.role == "cop" or player.stars >= hunt.stars)
+    local x, y, z = 0, 0, 0
+    if visible then x, y, z = player.pos.x, player.pos.y, player.pos.z end
+    CnR.send(other, "cnr:wanted", player.id, player.name, player.stars, visible, x, y, z)
+  end
 end
 
-local nowhere = { x = 0.0, y = 0.0, z = 0.0 }
+local function endTicket(player)
+  if not player.ticket then return end
+  player.ticket = nil
+  CnR.send(player, "cnr:ticket", 0)
+end
 
-function CnR.addStars(player, n, verified)
+function CnR.addCrime(player, crime, verified)
   if player.role ~= "civ" then return end
-  player.stars = math.min(player.stars + n, wanted.max)
-  if verified then player.bounty = math.min(player.bounty + n, wanted.max) end
-  player.lastCrimeAt = System.GetTime()
+  local before = player.stars
+  if before < crime.stars[2] then player.stars = math.max(crime.stars[1], before + 1) end
+  if verified then player.bounty = player.bounty + player.stars - before end
+  player.lastCrimeAt, player.crimeAt = System.GetTime(), player.pos
+  if player.stars >= police.arrestStars then endTicket(player) end
   CnR.sendState(player)
+  showWanted(player)
+  if before < hunt.stars and player.stars >= hunt.stars then CnR.sayAll("police_hunted", player.name) end
 end
 
 function CnR.clearStars(player, keepLoot)
-  local loot = player.loot
-  player.stars, player.bounty, player.loot = 0, 0, 0
-  if keepLoot and loot > 0 then CnR.addMoney(player, loot) end
-  tellCops(player, 0, nowhere)
+  player.stars, player.bounty = 0, 0
+  if not keepLoot then player.loot = 0 end
+  endTicket(player)
   CnR.sendState(player)
+  showWanted(player)
 end
 
 local function copNear(player)
@@ -41,24 +58,56 @@ function CnR.inChase(player)
   return false
 end
 
--- napad ---------------------------------------------------------------
-
-local function endRob(player)
-  local placeId = player.rob.placeId
-  player.rob = nil
-  CnR.send(player, "cnr:rob", placeId, 0)
-  CnR.sendRole("cop", "cnr:alarm", placeId, false)
+local function decay(player, now)
+  if now - player.lastCrimeAt < wanted.decayTime or player.rob or player.dead then return end
+  if not CnR.near(player, player, 0) or copNear(player) then return end -- "blisko siebie" = świeża pozycja
+  if player.crimeAt and CnR.near(player, player.crimeAt, wanted.decayDistance) then return end
+  player.lastCrimeAt = now
+  if player.stars == 1 then
+    CnR.clearStars(player, true)
+    return CnR.say(player, "police_got_away", player.loot)
+  end
+  player.stars = player.stars - 1
+  player.bounty = math.min(player.bounty, player.stars)
+  CnR.sendState(player)
 end
 
-local function finishRob(player)
-  local kind = robbery.kinds[Config.places[player.rob.placeId].kind]
-  local loot = math.random(kind.min, kind.max)
-  endRob(player)
-  player.loot = player.loot + loot
+-- napad -----------------------------------------------------------------
+
+local function robbersAt(placeId)
+  local n = 0
+  for _, player in pairs(CnR.players) do
+    if player.rob and player.rob.placeId == placeId then n = n + 1 end
+  end
+  return n
+end
+
+-- Łup rośnie cały czas i od razu jest w ręku, więc gracz sam wybiera, kiedy uciec.
+local function growRob(player, now)
+  local rob = player.rob
+  local passed = math.min(now, rob.startedAt + rob.kind.time) - rob.paidAt
+  local bonus = robbersAt(rob.placeId) > 1 and robbery.partnerBonus or 0
+  rob.paidAt = rob.paidAt + passed
+  rob.cash = rob.cash + rob.total * passed / rob.kind.time * (1 + bonus)
+  local cash = math.floor(rob.cash + 0.5)
+  player.loot, rob.given = player.loot + cash - rob.given, cash
+  if now >= rob.shownAt + 1000 then
+    rob.shownAt = now
+    CnR.sendState(player)
+  end
+end
+
+local function endRob(player)
+  local rob = player.rob
+  local share = (rob.paidAt - rob.startedAt) / rob.kind.time
+  player.rob = nil
+  placeFree[rob.placeId] = System.GetTime() + math.floor(robbery.placeCooldown * share)
   player.lastCrimeAt = System.GetTime()
-  CnR.addXp(player, kind.xp)
+  CnR.send(player, "cnr:rob", rob.placeId, 0)
+  if robbersAt(rob.placeId) == 0 then CnR.sendRole("cop", "cnr:alarm", rob.placeId, false) end
   CnR.sendState(player)
-  CnR.say(player, "police_rob_done", loot)
+  CnR.say(player, "police_rob_done", rob.given)
+  CnR.addXp(player, math.floor(rob.kind.xp * share))
 end
 
 CnR.on("cnr:rob:start", { CnR.int(1, #Config.places) }, { role = "civ", alive = true }, function(player, placeId)
@@ -68,26 +117,56 @@ CnR.on("cnr:rob:start", { CnR.int(1, #Config.places) }, { role = "civ", alive = 
   if kind.eventOnly and not CnR.bankOpen then return CnR.say(player, "police_rob_closed") end
   if not CnR.near(player, place, robbery.radius) then return CnR.say(player, "too_far") end
   if player.rob or player.job then return CnR.say(player, "police_busy") end
-  if now < (placeFree[placeId] or 0) then return CnR.say(player, "police_rob_empty") end
+  if now < (placeFree[placeId] or 0) or robbersAt(placeId) >= robbery.robbers then
+    return CnR.say(player, "police_rob_empty")
+  end
   if not CnR.ready(player, "rob", robbery.playerCooldown) then return CnR.say(player, "wait") end
 
-  placeFree[placeId] = now + robbery.placeCooldown
-  player.rob = { placeId = placeId, endsAt = now + kind.time }
-  CnR.addStars(player, kind.stars, true)
+  player.rob = { placeId = placeId, kind = kind, startedAt = now, paidAt = now, shownAt = now,
+    total = math.random(kind.min, kind.max), cash = 0, given = 0 }
+  CnR.addCrime(player, kind, true)
   CnR.send(player, "cnr:rob", placeId, kind.time)
   CnR.say(player, "police_rob_start")
   CnR.sendRole("cop", "cnr:alarm", placeId, true)
   for _, other in pairs(CnR.players) do
     if other.role == "cop" then CnR.say(other, "police_alarm", player.name) end
+    if other ~= player and other.rob and other.rob.placeId == placeId then CnR.say(other, "police_partner", player.name) end
   end
 end)
 
--- areszt --------------------------------------------------------------
+-- mandat, areszt, więzienie ---------------------------------------------
+
+CnR.on("cnr:ticket:give", { CnR.int(0) }, { role = "cop", alive = true }, function(cop, targetId)
+  local target = CnR.players[targetId]
+  if not target or target.stars == 0 then return CnR.say(cop, "police_not_wanted") end
+  if target.stars >= police.arrestStars then return CnR.say(cop, "police_use_arrest") end
+  if target.dead or target.ticket then return CnR.say(cop, "police_busy") end
+  if not CnR.near(cop, target, police.arrestDistance) then return CnR.say(cop, "too_far") end
+  target.ticket = { cop = cop, endsAt = System.GetTime() + police.ticketTime }
+  CnR.send(target, "cnr:ticket", police.ticketTime)
+  CnR.say(target, "police_ticket_you", cop.name, police.fine, police.ticketTime // 1000)
+  CnR.say(cop, "police_ticket_sent", target.name)
+end)
+
+CnR.on("cnr:ticket:pay", {}, { alive = true }, function(player)
+  if not player.ticket then return CnR.say(player, "police_no_ticket") end
+  local cop, fine = player.ticket.cop, math.min(police.fine, player.money)
+  CnR.addMoney(player, -fine)
+  CnR.clearStars(player, true)
+  CnR.say(player, "police_ticket_paid", fine)
+  if CnR.players[cop.id] ~= cop then return end
+  CnR.say(cop, "police_ticket_done", player.name)
+  -- tylko XP: grzywna dla policjanta byłaby przelewem między kontami
+  if CnR.pairReady("ticket", cop, player) then CnR.addXp(cop, police.ticketXp) end
+end)
 
 -- powód odmowy (klucz tekstu) albo nil
 local function refusal(cop, target)
+  if CnR.players[target.id] ~= target or not target.account then return "no_target" end
   if target == cop or target.stars == 0 then return "police_not_wanted" end
-  if cop.dead or target.dead or CnR.jailed(target) then return "police_cant_arrest" end
+  if target.stars < police.arrestStars then return "police_ticket_only" end
+  -- rannego wolno aresztować: "jestem ranny" zgłasza jego klient, więc nie może to chronić
+  if cop.dead or CnR.jailed(target) then return "police_cant_arrest" end
   if not cop.onFoot then return "police_on_foot" end
   if not CnR.near(cop, target, police.arrestDistance) then return "too_far" end
   -- onFoot to tylko słowo celu, więc wolne lub stojące auto nie chroni
@@ -105,35 +184,38 @@ local function endArrest(cop, key)
   end
 end
 
+function CnR.jail(player, ms)
+  local jail = Config.jail
+  player.cooldowns.jail, player.inJail = System.GetTime() + ms, true
+  CnR.allowTeleport(player, jail.x, jail.y, jail.z)
+  CnR.send(player, "cnr:jailed", jail.x, jail.y, jail.z, jail.heading, ms)
+  CnR.say(player, "police_jailed", math.ceil(ms / 1000))
+end
+
 local function finishArrest(cop, target)
   endArrest(cop)
   local bounty = target.bounty
-  if bounty > 0 and CnR.pairReady("arrest", cop, target) then
+  if bounty > 0 and CnR.pairReady("bounty", cop, target) then
     CnR.addMoney(cop, bounty * police.bounty)
     CnR.addXp(cop, bounty * police.bountyXp)
     CnR.say(cop, "police_reward", target.name, bounty * police.bounty)
   else
     CnR.say(cop, "police_no_reward", target.name)
   end
-
   CnR.reset(target)
   CnR.clearStars(target, false)
-  target.jailedUntil = System.GetTime() + police.jailTime
-  local jail = Config.jail
-  CnR.allowTeleport(target, jail.x, jail.y, jail.z)
-  CnR.send(target, "cnr:jailed", jail.x, jail.y, jail.z, jail.heading, police.jailTime)
-  CnR.say(target, "police_jailed", police.jailTime // 1000)
+  CnR.setDead(target, false) -- więzienie samo stawia na nogi
+  CnR.jail(target, police.jailTime)
 end
 
+-- Kilku policjantów może aresztować naraz, wygrywa pierwszy. Blokada "już aresztowany" pozwalałaby
+-- wspólnikowi w mundurze chronić złodzieja.
 CnR.on("cnr:arrest:start", { CnR.int(0) }, { role = "cop", alive = true }, function(cop, targetId)
   local target = CnR.players[targetId]
-  if not target or not target.account then return CnR.say(cop, "no_target") end
+  if not target then return CnR.say(cop, "no_target") end
   local key = refusal(cop, target)
   if key then return CnR.say(cop, key) end
   if arrests[cop] then return CnR.say(cop, "police_busy") end
-  for _, arrest in pairs(arrests) do
-    if arrest.target == target then return CnR.say(cop, "police_busy") end
-  end
 
   arrests[cop] = { target = target, endsAt = System.GetTime() + police.arrestTime }
   CnR.send(cop, "cnr:arrest", target.id, police.arrestTime)
@@ -141,75 +223,97 @@ CnR.on("cnr:arrest:start", { CnR.int(0) }, { role = "cop", alive = true }, funct
   CnR.say(target, "police_arrest_you", cop.name)
 end)
 
--- wspólne -------------------------------------------------------------
+-- walka między graczami --------------------------------------------------
 
-CnR.onReset(function(player)
-  if player.rob then
-    endRob(player)
-    CnR.say(player, "police_rob_broken")
-  end
-  for cop, arrest in pairs(arrests) do
-    if cop == player or arrest.target == player then endArrest(cop, "police_arrest_broken") end
-  end
-end)
-
-CnR.onLeave(function(player)
-  if player.stars > 0 then tellCops(player, 0, nowhere) end
-end)
+local reported = {}
+for kind, crime in pairs(Config.crimes) do
+  if crime.report then reported[#reported + 1] = kind end
+end
 
 -- zgłasza klient, więc nigdy nagroda ani bounty
-local crimes = {}
-for kind in pairs(Config.crimes) do crimes[#crimes + 1] = kind end
-
 -- cooldown 0: strzał i pobicie przychodzą naraz, a spam hamuje CnR.ready
-CnR.on("cnr:crime:report", { CnR.oneOf(crimes) }, { role = "civ", alive = true, cooldown = 0 }, function(player, kind)
+CnR.on("cnr:crime:report", { CnR.oneOf(reported) }, { role = "civ", alive = true, cooldown = 0 }, function(player, kind)
   local crime = Config.crimes[kind]
-  if CnR.ready(player, "crime:" .. kind, crime.cooldown) then CnR.addStars(player, crime.stars, false) end
+  if CnR.ready(player, "crime:" .. kind, crime.cooldown) then CnR.addCrime(player, crime, false) end
 end)
 
 -- wbudowane zdarzenie: bez `true`
 Events.Subscribe("playerDamage", function(targetID)
   local attacker, target = CnR.players[Events.GetSource()], CnR.players[targetID]
-  if not (attacker and attacker.account and target and target.account) then return end
-  if CnR.jailed(target) or (attacker.role == "cop" and target.stars == 0) then return Events.Cancel() end
-  if attacker.role == "civ" and attacker ~= target and target.stars == 0
-    and CnR.ready(attacker, "damage", wanted.damageCooldown) then
-    CnR.addStars(attacker, 1, true)
+  if not attacker or not target or attacker == target then return end
+  local hunted, civ = target.stars >= hunt.stars, attacker.role == "civ"
+  local allowed = civ or hunted or attacker.role == "cop" and target.stars >= police.lethalStars
+  if not (attacker.account and target.account) or CnR.jailed(attacker) or CnR.jailed(target) or not allowed then
+    return Events.Cancel()
+  end
+
+  local now, hit = System.GetTime(), attacker.hitBy
+  local crime = civ and not hunted
+  -- oddanie napastnikowi to obrona, ale nie wobec policjanta
+  if crime and hit and hit.by == target and now - hit.at <= wanted.hitMemory and target.role ~= "cop" then return end
+  target.hitBy = { by = attacker, at = now }
+  if crime and CnR.ready(attacker, "damage", wanted.damageCooldown) then
+    CnR.addCrime(attacker, target.role == "cop" and Config.crimes.attackCop or Config.crimes.attack, true)
+  end
+end)
+
+-- Wołane przy śmierci gracza (medic.lua). Zabójcą jest ten, czyje trafienie serwer widział ostatnio.
+function CnR.killed(target)
+  local hit, now = target.hitBy, System.GetTime()
+  target.hitBy = nil
+  if not hit or now - hit.at > wanted.killWindow or CnR.players[hit.by.id] ~= hit.by then return end
+  local killer, hunted = hit.by, target.stars >= hunt.stars
+  if killer.role == "civ" and not hunted then return CnR.addCrime(killer, Config.crimes.murder, true) end
+  if target.stars == 0 then return end
+
+  local money = target.bounty * (hunted and hunt.bounty or police.killBounty)
+  if money > 0 and CnR.pairReady("bounty", killer, target) then
+    CnR.addMoney(killer, money)
+    CnR.addXp(killer, target.bounty * (hunted and hunt.xp or police.killXp))
+    CnR.say(killer, "police_kill_reward", target.name, money)
+  end
+  CnR.clearStars(target, false)
+  CnR.say(target, "police_killed", killer.name)
+end
+
+-- wspólne ----------------------------------------------------------------
+
+CnR.onReset(function(player)
+  if player.rob then endRob(player) end
+  endTicket(player)
+  for cop, arrest in pairs(arrests) do
+    if cop == player or arrest.target == player and not player.dead then endArrest(cop, "police_arrest_broken") end
+  end
+end)
+
+CnR.onLeave(function(player)
+  if player.stars == 0 then return end
+  for _, other in pairs(CnR.players) do
+    CnR.send(other, "cnr:wanted", player.id, player.name, 0, false, 0, 0, 0)
   end
 end)
 
 CnR.every(Config.tick, function()
   local now = System.GetTime()
   for _, player in pairs(CnR.players) do
-    if player.jailedUntil and now >= player.jailedUntil then
-      player.jailedUntil = nil
+    if player.inJail and not CnR.jailed(player) then
+      player.inJail = nil
       CnR.say(player, "police_free")
     end
-
+    if player.ticket and now >= player.ticket.endsAt then
+      endTicket(player)
+      CnR.addCrime(player, Config.crimes.resist, true)
+      CnR.say(player, "police_ticket_ignored")
+    end
     if player.rob then
-      if player.dead or not CnR.near(player, Config.places[player.rob.placeId], robbery.radius) then
+      if CnR.near(player, Config.places[player.rob.placeId], robbery.radius) then
+        growRob(player, now)
+        if now >= player.rob.startedAt + player.rob.kind.time then endRob(player) end
+      else
         endRob(player)
-        CnR.say(player, "police_rob_broken")
-      elseif now >= player.rob.endsAt then
-        finishRob(player)
       end
     end
-
-    if player.stars > 0 then
-      if now - player.lastCrimeAt >= wanted.decayTime and not player.rob and not player.dead
-        and player.pos and now - player.pos.at <= Config.pos.maxAge and not copNear(player) then
-        player.lastCrimeAt = now
-        if player.stars > 1 then
-          player.stars = player.stars - 1
-          player.bounty = math.min(player.bounty, player.stars)
-          CnR.sendState(player)
-        else
-          local loot = player.loot
-          CnR.clearStars(player, true)
-          if loot > 0 then CnR.say(player, "police_got_away", loot) end
-        end
-      end
-    end
+    if player.stars > 0 then decay(player, now) end
   end
 
   for cop, arrest in pairs(arrests) do
@@ -225,11 +329,11 @@ end)
 CnR.every(wanted.broadcast, function()
   local now = System.GetTime()
   for _, player in pairs(CnR.players) do
-    if player.stars > 0 and player.pos then
-      if now - player.pos.at >= wanted.silentKick then
+    if player.stars > 0 then
+      if now - (player.pos and player.pos.at or player.lastCrimeAt) >= wanted.silentKick then
         Player.Kick(player.id, CnR.t(player.lang, "police_silent_kick"))
       else
-        tellCops(player, player.stars, player.pos)
+        showWanted(player)
       end
     end
   end

@@ -50,17 +50,10 @@ CnR.on("cnr:car:service", {}, { alive = true }, function(player)
   CnR.send(player, "cnr:car:spawn", best.model)
 end)
 
-local function atGunShop(player)
-  if CnR.inBase(player) then return true end
-  for _, place in ipairs(Config.places) do
-    if place.kind == "guns" and CnR.near(player, place, Config.robbery.radius) then return true end
-  end
-end
-
 CnR.on("cnr:weapon:buy", { CnR.str(16) }, { alive = true }, function(player, key)
   local weapon = Config.weapons[key]
   if not weapon then return end
-  if not atGunShop(player) then return CnR.say(player, "weapon_where") end
+  if not CnR.atPlace(player, "guns") then return CnR.say(player, "weapon_where") end
   if player.stars > 0 then return CnR.say(player, "weapon_wanted") end
   if not enoughLevel(player, weapon.level) then return end
   if not CnR.addMoney(player, -weapon.price) then return CnR.say(player, "no_money") end
@@ -92,29 +85,67 @@ end
 
 CnR.onReset(endJob)
 
+-- czego nie wolno zaczynać w trakcie innych rzeczy; true = powiedziano graczowi, czemu nie
+local function occupied(player)
+  local key = player.job and "job_busy" or player.rob and "job_rob"
+    or not CnR.near(player, player, 0) and "work_no_pos" -- "blisko siebie" = ma świeżą pozycję
+  if key then CnR.say(player, key) end
+  return key
+end
+
+local function startJob(player, kind, target, pay, xp)
+  player.job = {
+    kind = kind, x = target.x, y = target.y, z = target.z,
+    startedAt = System.GetTime(),
+    minTime = CnR.distance(player.pos, target) / Config.job.maxSpeed * 1000,
+    pay = math.floor(pay), xp = math.floor(xp),
+  }
+  send(player, kind, target.x, target.y, target.z)
+end
+
 CnR.on("cnr:job:start", { CnR.str(16) }, { alive = true }, function(player, kind)
   local job = Config.jobs[kind]
   if not job then return end
   if player.role ~= job.role then return CnR.say(player, "job_wrong_role") end
-  if player.job then return CnR.say(player, "job_busy") end
   if player.stars > 0 then return CnR.say(player, "job_wanted") end
-  if player.rob then return CnR.say(player, "job_rob") end
-  -- gracz "blisko siebie" = ma świeżą pozycję
-  if not CnR.near(player, player, 0) then return CnR.say(player, "work_no_pos") end
+  if occupied(player) then return end
   local target = pickTarget(player.pos)
   if not target then return end
   if not CnR.ready(player, "job", Config.job.cooldown) then return CnR.say(player, "wait") end
 
-  local meters = CnR.distance(player.pos, target)
-  local km = meters / 1000
-  player.job = {
-    kind = kind, x = target.x, y = target.y, z = target.z,
-    startedAt = System.GetTime(),
-    minTime = meters / Config.job.maxSpeed * 1000,
-    pay = math.floor(Config.job.base + Config.job.perKm * km),
-    xp = math.floor(Config.job.xpBase + Config.job.xpPerKm * km),
-  }
-  send(player, kind, target.x, target.y, target.z)
+  local km = CnR.distance(player.pos, target) / 1000
+  startJob(player, kind, target, Config.job.base + Config.job.perKm * km, Config.job.xpBase + Config.job.xpPerKm * km)
+end)
+
+-- Eksport: jedno poszukiwane auto naraz. Serwer nie widzi modelu auta, więc ufa klientowi; chroni przed tym
+-- minimalny czas dojazdu i przerwa po dostawie.
+local export, exportCar = Config.export, nil
+local exportUntil = 0
+
+local function announceExport()
+  CnR.sendRole("civ", "cnr:export", exportCar)
+end
+
+local function newExport()
+  local others = {}
+  for _, model in ipairs(export.models) do
+    if model ~= exportCar then others[#others + 1] = model end
+  end
+  exportCar, exportUntil = others[math.random(#others)], System.GetTime() + export.rotate
+  announceExport()
+end
+
+CnR.every(export.broadcast, function() -- powtarzane dla tych, którzy weszli później
+  if System.GetTime() >= exportUntil then newExport() else announceExport() end
+end)
+
+CnR.on("cnr:export:start", {}, { role = "civ", alive = true }, function(player)
+  if occupied(player) then return end
+  if CnR.near(player, export.docks, export.minDistance) then return CnR.say(player, "export_too_close") end
+  if System.GetTime() < (player.cooldowns.export or 0) then return CnR.say(player, "wait") end
+  startJob(player, "export", export.docks, export.reward, export.xp)
+  local theft = Config.crimes.theft
+  if CnR.ready(player, "crime:theft", theft.cooldown) then CnR.addCrime(player, theft, false) end
 end)
 
 CnR.on("cnr:job:reach", {}, { alive = true }, function(player)
@@ -124,9 +155,16 @@ CnR.on("cnr:job:reach", {}, { alive = true }, function(player)
   local left = job.startedAt + job.minTime - System.GetTime()
   if left > 0 then return CnR.say(player, "job_too_fast", math.ceil(left / 1000)) end
   endJob(player) -- najpierw kasujemy, potem płacimy: wypłata tylko raz
-  CnR.addMoney(player, job.pay)
+  if job.kind == "export" then
+    player.cooldowns.export = System.GetTime() + export.cooldown
+    player.loot = player.loot + job.pay
+    newExport()
+    CnR.say(player, "export_done", job.pay, job.xp)
+  else
+    CnR.addMoney(player, job.pay)
+    CnR.say(player, "job_done", job.pay, job.xp)
+  end
   CnR.addXp(player, job.xp)
-  CnR.say(player, "job_done", job.pay, job.xp)
 end)
 
 CnR.on("cnr:job:quit", {}, {}, function(player)
@@ -180,7 +218,7 @@ local function takeConvoy(player)
   if player.role == "civ" then
     local cash = math.random(e.convoyMin, e.convoyMax)
     player.loot = player.loot + cash
-    CnR.addStars(player, e.convoyStars, true)
+    CnR.addCrime(player, Config.crimes.convoy, true)
     CnR.addXp(player, e.convoyXp)
     CnR.sayAll("convoy_robbed", player.name)
     CnR.say(player, "convoy_loot", cash)

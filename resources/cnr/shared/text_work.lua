@@ -1,7 +1,7 @@
 CnR.addTexts({
   help_work = {
-    pl = "{33CCFF}/cars /buy AUTO /car AUTO /service /weapons /weapon BROŃ /job /quit",
-    en = "{33CCFF}/cars /buy CAR /car CAR /service /weapons /weapon WEAPON /job /quit",
+    pl = "{33CCFF}/cars /buy AUTO /car AUTO /service /weapons /weapon BROŃ /job /quit /export",
+    en = "{33CCFF}/cars /buy CAR /car CAR /service /weapons /weapon WEAPON /job /quit /export",
   },
   work_line = { pl = "  %s: $%d, poziom %d", en = "  %s: $%d, level %d" },
   work_no_role = { pl = "{FF5555}Najpierw wybierz rolę.", en = "{FF5555}Pick a role first." },
@@ -35,6 +35,12 @@ CnR.addTexts({
   job_new_patrol = { pl = "{33CCFF}Zgłoszenie na mieście. Jedź do znacznika.", en = "{33CCFF}Call from the city. Drive to the marker." },
   job_new_patient = { pl = "{33CCFF}Pacjent czeka. Jedź do znacznika.", en = "{33CCFF}A patient is waiting. Drive to the marker." },
 
+  job_new_export = { pl = "{33CCFF}Masz poszukiwane auto! Dowieź je do doków, trasa jest na mapie.", en = "{33CCFF}You have the wanted car! Take it to the docks, see the route on the map." },
+  export_car = { pl = "{FFCC00}Eksport: szukamy auta %s. Ukradnij je z ulicy i dowieź do doków za $%d.", en = "{FFCC00}Export: we need a %s. Steal one from the street and take it to the docks for $%d." },
+  export_none = { pl = "Eksport jest tylko dla cywilów.", en = "Export is for civilians only." },
+  export_too_close = { pl = "{FF5555}To auto stoi za blisko doków. Znajdź inne.", en = "{FF5555}This car was too close to the docks. Find another one." },
+  export_done = { pl = "{55FF55}Auto oddane: $%d gotówką, %d XP. Wpłata: /bank", en = "{55FF55}Car delivered: $%d in cash, %d XP. Deposit: /bank" },
+
   event_bank = { pl = "{FFCC00}Zdarzenie: bank otwarty na napad przez %d min!", en = "{FFCC00}Event: the bank can be robbed for %d min!" },
   event_convoy = {
     pl = "{FFCC00}Zdarzenie: porzucony transport gotówki (%d min). Stań przy nim, żeby go przejąć.",
@@ -42,6 +48,6 @@ CnR.addTexts({
   },
   event_end = { pl = "{FFCC00}Zdarzenie zakończone.", en = "{FFCC00}The event is over." },
   convoy_robbed = { pl = "{FFCC00}%s zgarnia gotówkę z transportu!", en = "{FFCC00}%s grabbed the cash from the transport!" },
-  convoy_loot = { pl = "{55FF55}Łup: $%d. Zgub gwiazdki, żeby go zachować.", en = "{55FF55}Loot: $%d. Lose your stars to keep it." },
+  convoy_loot = { pl = "{55FF55}Łup: $%d. Zgub gwiazdki i wpłać go: /bank", en = "{55FF55}Loot: $%d. Lose your stars, then deposit it: /bank" },
   convoy_secured = { pl = "{FFCC00}%s zabezpiecza transport gotówki.", en = "{FFCC00}%s secured the cash transport." },
 })

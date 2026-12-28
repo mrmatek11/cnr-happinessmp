@@ -1,6 +1,7 @@
 -- Auta, broń, zadania i zdarzenia u klienta: komendy, znaczniki, stawianie auta.
 
-local targets = {} -- "job" i "event" -> {kind, x, y, z, size}
+local targets = {} -- "job" i "event" -> {kind, x, y, z, size, model}
+local exportCar, offered -- model na eksport; offered = serwer już wie, że w nim siedzimy
 local car          -- przywołane auto; nowe usuwa poprzednie
 
 -- sortowane po cenie
@@ -38,10 +39,28 @@ CnR.hear("cnr:job", function(kind, x, y, z)
   CnR.unmark("job")
   targets.job = nil
   if kind == "" then return end
-  targets.job = { x = x + 0.0, y = y + 0.0, z = z + 0.0, size = 5.0 }
+  targets.job = { x = x + 0.0, y = y + 0.0, z = z + 0.0, size = 5.0, model = kind == "export" and exportCar or nil }
   CnR.marker("job", x, y, z, 0, true)
   CnR.show("job_new_" .. kind)
 end)
+
+-- serwer powtarza model co kilka sekund; komunikat tylko przy zmianie
+CnR.hear("cnr:export", function(model)
+  if model == exportCar then return end
+  exportCar, offered = model, false
+  CnR.show("export_car", model, Config.export.reward)
+end)
+
+CnR.command("/export", function()
+  if CnR.state.role ~= "civ" or not exportCar then return CnR.show("export_none") end
+  offered = false -- jeśli siedzimy w tym aucie, zgłosimy je jeszcze raz
+  CnR.show("export_car", exportCar, Config.export.reward)
+end)
+
+local function inModel(model)
+  local _, char = CnR.me()
+  return Game.IsCharInModel(char, Game.GetHashKey(model))
+end
 
 -- serwer powtarza zdarzenie co kilka sekund; komunikat tylko przy pierwszym
 CnR.hear("cnr:event", function(kind, x, y, z, msLeft)
@@ -83,6 +102,11 @@ Events.Subscribe("scriptInit", function()
     local reportedAt = 0
     while true do
       local drawing = false
+      if CnR.spawned and CnR.state.role == "civ" and exportCar and not targets.job then
+        local inside = inModel(exportCar)
+        if inside and not offered then Events.CallRemote("cnr:export:start", {}) end
+        offered = inside
+      end
       if CnR.spawned and (targets.job or targets.event) then
         local here = CnR.here()
         for key, t in pairs(targets) do
@@ -91,7 +115,8 @@ Events.Subscribe("scriptInit", function()
             drawing = true
             Game.DrawCheckpoint(t.x, t.y, t.z - 1.0, t.size, 255, 200, 0)
           end
-          if key == "job" and d <= Config.job.radius and System.GetTime() - reportedAt >= 2000 then
+          if key == "job" and d <= Config.job.radius and System.GetTime() - reportedAt >= 2000
+            and (not t.model or inModel(t.model)) then
             reportedAt = System.GetTime()
             Events.CallRemote("cnr:job:reach", {})
           end

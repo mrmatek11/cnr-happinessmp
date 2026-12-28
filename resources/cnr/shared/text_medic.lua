@@ -16,7 +16,7 @@ CnR.addTexts({
     en = "{FFAA00}No medics online. /respawn works in %d s.",
   },
   med_respawn_wait = { pl = "{FF5555}/respawn zadziała za %d s.", en = "{FF5555}/respawn works in %d s." },
-  med_hospital = { pl = "Szpital: rachunek $%d.", en = "Hospital: the bill is $%d." },
+  med_hospital = { pl = "Szpital: rachunek $%d. Gotówka z ręki przepadła.", en = "Hospital: the bill is $%d. The cash you carried is gone." },
   med_reward = { pl = "{55FF55}Postawiłeś rannego na nogi: $%d, %d XP.", en = "{55FF55}Revive completed: $%d, %d XP." },
   med_not_down = { pl = "{FF5555}Ten gracz nie jest ranny.", en = "{FF5555}That player is not injured." },
   med_you_not_down = { pl = "{FF5555}Nie jesteś ranny.", en = "{FF5555}You are not injured." },

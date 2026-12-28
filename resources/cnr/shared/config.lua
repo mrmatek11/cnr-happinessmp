@@ -23,6 +23,7 @@ Config = {
         hashRounds = 500,           -- powtórzenia SHA-256
         tries = 5,                  -- błędne hasła z jednego IP...
         lockTime = 600000,          -- ...i blokada tego IP
+        newPerIp = 3, newWindow = 3600000, -- najwyżej tyle nowych kont z jednego IP w tym czasie
         startMoney = 500,
     },
     levelXp = 250,                  -- poziom n wymaga levelXp * n * (n - 1) XP
@@ -46,42 +47,69 @@ Config = {
     },
 
     wanted = {
-        max = 6,
+        -- jedna linia = jeden poziom gwiazdek; chat = kolor w czacie, colour = nick i znacznik (numery kolorów gry: /colour N)
+        levels = {
+            { chat = "FFFF66", colour = 10 },
+            { chat = "FFCC33", colour = 11 },
+            { chat = "FF9933", colour = 13 },
+            { chat = "FF5533", colour = 4 },
+            { chat = "CC3333", colour = 6 },
+        },
         decayTime = 60000,          -- tyle bez przestępstwa i z dala od policji = jedna gwiazdka mniej
+        decayDistance = 200,        -- i tak daleko od miejsca ostatniego przestępstwa
         broadcast = 2000,           -- co ile policja dostaje pozycje poszukiwanych
         silentKick = 60000,         -- poszukiwany, który tyle nie wysyła pozycji, wylatuje z serwera
-        damageCooldown = 10000,     -- postrzelenie gracza daje gwiazdkę najwyżej tak często
+        damageCooldown = 10000,     -- atak na gracza daje gwiazdkę najwyżej tak często
+        hitMemory = 30000,          -- tak długo wolno oddać napastnikowi bez gwiazdek (obrona)
+        killWindow = 15000,         -- śmierć w tym czasie po trafieniu = zabił ten, kto trafił
     },
-    crimes = {                      -- zgłasza klient, więc dają tylko gwiazdki, nigdy nagrodę
-        shooting = { stars = 1, cooldown = 20000 },
-        assault  = { stars = 1, cooldown = 20000 },
+    -- stars = {od, do}: przestępstwo podnosi co najmniej do "od", a powyżej "do" już nic nie dodaje.
+    -- Napady mają swoje gwiazdki w robbery.kinds.
+    crimes = {
+        shooting  = { stars = { 1, 2 }, cooldown = 20000, report = true }, -- report: zgłasza klient, więc bez nagrody
+        assault   = { stars = { 1, 2 }, cooldown = 20000, report = true }, -- pobicie przechodnia
+        theft     = { stars = { 1, 3 }, cooldown = 20000, report = true }, -- kradzież auta
+        attack    = { stars = { 2, 4 } },   -- atak na gracza
+        attackCop = { stars = { 3, 5 } },
+        murder    = { stars = { 3, 5 } },   -- zabicie gracza
+        convoy    = { stars = { 3, 5 } },
+        resist    = { stars = { 2, 2 } },   -- niezapłacony mandat
     },
+    hunt = { stars = 5, bounty = 100, xp = 30 }, -- od tylu gwiazdek każdy widzi i może upolować; nagroda za gwiazdkę
     police = {
         othersPerCop = 2,           -- innych graczy na jednego policjanta; 1 wolno zawsze
+        afk = 600000,               -- policjant, który tyle stoi, nie zajmuje miejsca w limicie
+        -- dozwolona reakcja: poniżej arrestStars tylko mandat, od lethalStars także broń
+        arrestStars = 2, lethalStars = 3,
+        ticketTime = 15000, fine = 150, ticketXp = 20,
         arrestTime = 3000,
         arrestDistance = 3,
         footSpeed = 8,              -- m/s; szybszy cel w aucie nie daje się aresztować
         chaseDistance = 150,        -- poszukiwany bliżej = trwa pościg
         jailTime = 30000,
-        bounty = 150, bountyXp = 40, -- za każdą gwiazdkę zdobytą napadem lub atakiem na gracza
+        bounty = 150, bountyXp = 40, -- areszt: za każdą gwiazdkę potwierdzoną przez serwer
+        killBounty = 50, killXp = 10, -- zabicie płaci gorzej niż areszt
     },
     jail     = { x = -222.98, y = 430.16, z = 14.82, heading = 122.23 }, -- na razie = start; kandydat: -890.1, 118.7, 3.1
     hospital = { x = -222.98, y = 430.16, z = 14.82, heading = 122.23 }, -- na razie = start; kandydat: 1432.9, 690.2, 32.6
 
     robbery = {
         radius = 10,                -- znacznik napadu
-        placeCooldown = 600000,     -- przerwa miejsca po napadzie
+        placeCooldown = 600000,     -- przerwa miejsca po całym napadzie; po krótszym odpowiednio mniej
         playerCooldown = 60000,     -- przerwa gracza po napadzie
-        kinds = {                   -- każdy typ z tej listy da się obrabować; nowy typ = nowa linia
-            food    = { time = 30000, min = 200,  max = 400,  stars = 1, xp = 20 },
-            shop    = { time = 30000, min = 300,  max = 500,  stars = 2, xp = 25 },
-            clothes = { time = 30000, min = 400,  max = 700,  stars = 2, xp = 30 },
-            bar     = { time = 30000, min = 300,  max = 600,  stars = 2, xp = 25 },
-            club    = { time = 40000, min = 600,  max = 1000, stars = 3, xp = 40 },
-            garage  = { time = 40000, min = 500,  max = 900,  stars = 2, xp = 35 },
-            dealer  = { time = 45000, min = 900,  max = 1500, stars = 3, xp = 50 },
-            guns    = { time = 45000, min = 1000, max = 1800, stars = 4, xp = 60 },
-            bank    = { time = 60000, min = 4000, max = 7000, stars = 5, xp = 150, eventOnly = true },
+        robbers = 2, partnerBonus = 0.25, -- wspólnik: każdy z dwóch ma swój łup, większy o tyle
+        -- Każdy typ z tej listy da się obrabować; nowy typ = nowa linia.
+        -- Łup rośnie równo przez cały time, a min-max to łup za cały napad.
+        kinds = {
+            food    = { time = 30000, min = 200,  max = 400,  stars = { 2, 3 }, xp = 20 },
+            shop    = { time = 30000, min = 300,  max = 500,  stars = { 2, 3 }, xp = 25 },
+            clothes = { time = 30000, min = 400,  max = 700,  stars = { 2, 3 }, xp = 30 },
+            bar     = { time = 30000, min = 300,  max = 600,  stars = { 2, 3 }, xp = 25 },
+            club    = { time = 40000, min = 600,  max = 1000, stars = { 3, 4 }, xp = 40 },
+            garage  = { time = 40000, min = 500,  max = 900,  stars = { 2, 4 }, xp = 35 },
+            dealer  = { time = 45000, min = 900,  max = 1500, stars = { 3, 4 }, xp = 50 },
+            guns    = { time = 45000, min = 1000, max = 1800, stars = { 4, 5 }, xp = 60 },
+            bank    = { time = 60000, min = 4000, max = 7000, stars = { 5, 5 }, xp = 150, eventOnly = true },
         },
     },
 
@@ -93,7 +121,8 @@ Config = {
         hospitalFee = 100,
         reward = 200, xp = 40,
     },
-    pairCooldown = 600000,          -- ta sama para graczy: nagroda za areszt lub podniesienie najwyżej tak często
+    pairCooldown = 600000,          -- ta sama para graczy: nagroda za areszt, zabicie lub podniesienie najwyżej tak często
+    rewardCooldown = 30000,         -- a jeden gracz: nagroda tego samego rodzaju najwyżej tak często
 
     cars = {                        -- prywatne auta cywila
         faggio   = { model = "FAGGIO",   price = 800,    level = 1 },
@@ -126,7 +155,18 @@ Config = {
         timeout = 900000,
         base = 50, perKm = 220,     -- wypłata = base + perKm * km
         xpBase = 5, xpPerKm = 20,
-        cooldown = 5000,
+        cooldown = 60000,           -- między początkami zadań
+    },
+
+    -- Eksport: ukradnij z ulicy poszukiwane auto i dowieź do doków. Nie dawać tu aut z cars ani serviceCars.
+    export = {
+        models = { "SENTINEL", "FEROCI", "ORACLE", "BANSHEE", "COQUETTE", "PRES", "SCHAFTER", "HUNTLEY", "DUKES", "ADMIRAL" },
+        docks = { x = 732.3, y = 1581.3, z = 2.7 }, -- NIESPRAWDZONE w grze; nowe miejsce: /mark
+        minDistance = 400,          -- bliżej doków kradzież się nie liczy
+        reward = 1500, xp = 60,     -- gotówka do ręki
+        cooldown = 300000,          -- przerwa gracza po dostawie
+        rotate = 900000,            -- co ile zmienia się poszukiwane auto
+        broadcast = 10000,
     },
 
     event = {
@@ -134,7 +174,7 @@ Config = {
         duration = 300000,
         holdTime = 20000,           -- tyle trzeba stać przy gotówce z konwoju
         radius = 10,
-        convoyMin = 1500, convoyMax = 3000, convoyStars = 3, convoyXp = 80,
+        convoyMin = 1500, convoyMax = 3000, convoyXp = 80,
         secureReward = 800, secureXp = 80, -- policjant zabezpiecza gotówkę
     },
 }

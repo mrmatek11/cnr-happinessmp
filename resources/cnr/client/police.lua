@@ -2,9 +2,10 @@
 local sprites = { food = 57, shop = 78, clothes = 50, bar = 47, club = 51, garage = 79, dealer = 32, guns = 59, bank = 72 }
 local drawDistance = 60
 
-local wantedPlayers = {} -- serverID -> { x, y, z }
+local wantedPlayers = {} -- serverID -> { name, stars, visible, x, y, z, at }
+local painted = {}       -- serverID -> { stars, original = kolor nicku sprzed gwiazdek }
 local alarms = {}        -- placeId -> true
-local timers = {}        -- "police_rob_timer" / "police_arrest_timer" -> koniec
+local timers = {}        -- klucz tekstu odliczania -> koniec
 local reported = {}
 
 -- najbliższe miejsce do obrabowania w promieniu; serwer i tak sprawdza sam
@@ -26,10 +27,36 @@ local function report(kind)
   Events.CallRemote("cnr:crime:report", { kind })
 end
 
-local function forgetPoliceMarkers()
-  for id in pairs(wantedPlayers) do CnR.unmark("wanted:" .. id) end
+local function forgetAlarms()
   for id in pairs(alarms) do CnR.unmark("alarm:" .. id) end
-  wantedPlayers, alarms = {}, {}
+  alarms = {}
+end
+
+-- nick w kolorze gwiazdek, tylko na tym ekranie; GetIDFromServerID działa tylko dla graczy w tej samej sesji
+local function paint(target, stars)
+  local paintedNow = painted[target]
+  if (paintedNow and paintedNow.stars or 0) == stars then return end
+  local ok, id = pcall(Player.GetIDFromServerID, target)
+  if not ok or not id or id < 0 then painted[target] = nil return end
+  local original = paintedNow and paintedNow.original or Game.GetPlayerColour(id)
+  Game.SetPlayerColour(id, stars > 0 and Config.wanted.levels[stars].colour or original)
+  painted[target] = stars > 0 and { stars = stars, original = original } or nil
+end
+
+local function forget(target)
+  wantedPlayers[target] = nil
+  CnR.unmark("wanted:" .. target)
+  paint(target, 0)
+end
+
+-- najbliższy poszukiwany, którego gwiazdki spełniają warunek
+local function nearestWanted(fits)
+  local me, target, best = CnR.here(), nil, math.huge
+  for id, w in pairs(wantedPlayers) do
+    local d = w.visible and fits(w.stars) and CnR.distance(me, w) or math.huge
+    if d < best then target, best = id, d end
+  end
+  return target
 end
 
 CnR.command("/rob", function()
@@ -38,26 +65,41 @@ CnR.command("/rob", function()
   Events.CallRemote("cnr:rob:start", { placeId })
 end)
 
-CnR.command("/arrest", function(arg)
-  local target = math.tointeger(tonumber(arg))
-  if not arg then
-    local me, best = CnR.here(), math.huge
-    for id, pos in pairs(wantedPlayers) do
-      local d = CnR.distance(me, pos)
-      if d < best then target, best = id, d end
-    end
+local function copCommand(name, event, fits)
+  CnR.command(name, function(arg)
+    local target
+    if arg then target = math.tointeger(tonumber(arg)) else target = nearestWanted(fits) end
+    if not target then return CnR.show(arg and "no_target" or "police_no_wanted") end
+    Events.CallRemote(event, { target })
+  end)
+end
+copCommand("/arrest", "cnr:arrest:start", function(stars) return stars >= Config.police.arrestStars end)
+copCommand("/ticket", "cnr:ticket:give", function(stars) return stars < Config.police.arrestStars end)
+CnR.command("/pay", function() Events.CallRemote("cnr:ticket:pay", {}) end)
+
+-- co wolno policji przy tylu gwiazdkach
+local function reaction(stars)
+  if stars >= Config.hunt.stars then return "police_react_hunt" end
+  if stars >= Config.police.lethalStars then return "police_react_lethal" end
+  return stars >= Config.police.arrestStars and "police_react_arrest" or "police_react_ticket"
+end
+
+CnR.command("/wanted", function()
+  if not next(wantedPlayers) then return CnR.show("police_no_wanted") end
+  for id, w in pairs(wantedPlayers) do
+    CnR.show("police_wanted_line", Config.wanted.levels[w.stars].chat, w.name, id, w.stars, CnR.t(CnR.lang, reaction(w.stars)))
   end
-  if not target then return CnR.show(arg and "no_target" or "police_no_wanted") end
-  Events.CallRemote("cnr:arrest:start", { target })
 end)
 
-CnR.hear("cnr:wanted", function(target, name, stars, x, y, z)
-  if stars == 0 then
-    wantedPlayers[target] = nil
-    return CnR.unmark("wanted:" .. target)
+CnR.hear("cnr:wanted", function(target, name, stars, visible, x, y, z)
+  if stars == 0 then return forget(target) end
+  wantedPlayers[target] = { name = name, stars = stars, visible = visible, x = x, y = y, z = z, at = System.GetTime() }
+  paint(target, stars)
+  if visible then
+    CnR.marker("wanted:" .. target, x, y, z, 6, false, Config.wanted.levels[stars].colour)
+  else
+    CnR.unmark("wanted:" .. target)
   end
-  wantedPlayers[target] = { x = x, y = y, z = z }
-  CnR.marker("wanted:" .. target, x, y, z, 6)
 end)
 
 CnR.hear("cnr:alarm", function(placeId, active)
@@ -70,13 +112,12 @@ CnR.hear("cnr:alarm", function(placeId, active)
   CnR.marker("alarm:" .. placeId, place.x, place.y, place.z, 3)
 end)
 
-CnR.hear("cnr:rob", function(_, msLeft)
-  timers.police_rob_timer = msLeft > 0 and System.GetTime() + msLeft or nil
-end)
-
-CnR.hear("cnr:arrest", function(_, msLeft)
-  timers.police_arrest_timer = msLeft > 0 and System.GetTime() + msLeft or nil
-end)
+local function countdown(key, msLeft)
+  timers[key] = msLeft > 0 and System.GetTime() + msLeft or nil
+end
+CnR.hear("cnr:rob", function(_, msLeft) countdown("police_rob_timer", msLeft) end)
+CnR.hear("cnr:arrest", function(_, msLeft) countdown("police_arrest_timer", msLeft) end)
+CnR.hear("cnr:ticket", function(msLeft) countdown("police_ticket_timer", msLeft) end)
 
 CnR.hear("cnr:jailed", function(x, y, z, heading, ms)
   Thread.Create(function()
@@ -100,6 +141,7 @@ Thread.Create(function()
     end
   end
   Game.ClearPlayerHasDamagedAtLeastOnePed(Game.GetPlayerId())
+  Game.UsePlayerColourInsteadOfTeamColour(true) -- inaczej nick nie pokaże koloru gwiazdek
 
   local nextSlow, near = 0, nil
   while true do
@@ -107,6 +149,7 @@ Thread.Create(function()
     local id, char = CnR.me()
 
     if civ and Game.IsCharShooting(char) then report("shooting") end
+    if civ and Game.IsPedJacking(char) then report("theft") end
     -- flagę czyścimy zawsze, żeby nie przeszła ze zmianą roli
     if Game.HasPlayerDamagedAtLeastOnePed(id) then
       Game.ClearPlayerHasDamagedAtLeastOnePed(id)
@@ -117,7 +160,10 @@ Thread.Create(function()
       nextSlow = now + 500
       Game.SetMaxWantedLevel(0) -- liczą się tylko nasze gwiazdki, bez policji z gry
       near = nearestPlace(drawDistance)
-      if CnR.state.role ~= "cop" then forgetPoliceMarkers() end
+      if CnR.state.role ~= "cop" then forgetAlarms() end
+      for target, w in pairs(wantedPlayers) do -- serwer powtarza co wanted.broadcast; cisza = już go nie ma
+        if now - w.at > 3 * Config.wanted.broadcast then forget(target) end
+      end
       for key, endsAt in pairs(timers) do
         if now < endsAt then
           local text = CnR.t(CnR.lang, key, math.ceil((endsAt - now) / 1000))

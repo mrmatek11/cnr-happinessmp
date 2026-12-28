@@ -17,7 +17,8 @@ function CnR.addMoney(p, delta)
 end
 function CnR.addXp(p, n) p.xp = p.xp + n end
 function CnR.inChase(p) return p.chase == true end
-function CnR.addStars(p, n) p.stars = p.stars + n end
+function CnR.addCrime(p, crime) p.stars = p.stars + crime.stars[1] end
+function CnR.atPlace(p) return p.base == true end
 function CnR.sendState() end
 
 Mock.load("server/work")
@@ -130,6 +131,35 @@ startJob()
 Mock.run(Config.job.timeout + 1000)
 assert(not civ.job and civ.money == paid, "limit czasu bez wypłaty")
 
+-- eksport: jedno auto naraz, daleko od doków, gotówka do ręki raz i przerwa po dostawie
+for _, model in ipairs(Config.export.models) do
+  for _, car in pairs(Config.cars) do assert(car.model ~= model, "własne auto na eksport: " .. model) end
+end
+Mock.run(Config.export.broadcast)
+local docks, wantedCar = Config.export.docks, Mock.last(1, "cnr:export")[1]
+assert(not Mock.last(2, "cnr:export"), "tylko cywile")
+civ.money, civ.loot, civ.stars = 0, 0, 0
+at(civ, docks)
+fire(1, "cnr:export:start")
+assert(not civ.job, "za blisko")
+at(civ, Config.spawn)
+fire(2, "cnr:export:start")
+fire(1, "cnr:export:start")
+assert(civ.job.kind == "export" and civ.stars == 1 and not cop.job)
+Mock.now = Mock.now + 5000
+at(civ, docks)
+fire(1, "cnr:job:reach")
+assert(civ.job, "za szybko")
+Mock.now = Mock.now + math.ceil(civ.job.minTime)
+at(civ, docks)
+fire(1, "cnr:job:reach"); fire(1, "cnr:job:reach")
+assert(civ.loot == Config.export.reward and civ.money == 0 and not civ.job)
+assert(Mock.last(1, "cnr:export")[1] ~= wantedCar, "po dostawie nowe auto")
+at(civ, Config.spawn)
+fire(1, "cnr:export:start")
+assert(not civ.job, "przerwa po dostawie")
+civ.loot, civ.stars = 0, 0
+
 -- zdarzenia: czekamy na wybrany rodzaj
 local function waitFor(kind)
   for _ = 1, 100 do
@@ -170,7 +200,7 @@ stand(Config.event.holdTime - 2000, civ)
 assert(civ.loot == 0, "wyjście z kręgu zeruje czas")
 stand(4000, civ, cop)
 assert(civ.loot >= Config.event.convoyMin and civ.loot <= Config.event.convoyMax)
-assert(civ.stars == Config.event.convoyStars and civ.money == 0)
+assert(civ.stars == Config.crimes.convoy.stars[1] and civ.money == 0)
 local loot = civ.loot
 stand(Config.event.holdTime + 2000, civ, cop)
 assert(civ.loot == loot and cop.money == 0, "jeden zwycięzca")
@@ -205,6 +235,29 @@ if DEFS then
   hear("cnr:car:spawn", "FAGGIO")
   Mock.run(500)
   assert(Client.count(Client.calls, "Game.CreateCar") == 2 and Client.count(Client.calls, "Game.DeleteCar") == 1)
+
+  -- eksport: jedno zgłoszenie na wejście do auta, cel zaliczony tylko w tym aucie
+  local inside = false
+  Client.natives.IsCharInModel = function() return inside end
+  local function offers() return (Client.count(Client.sent, "cnr:export:start")) end
+  hear("cnr:export", "ORACLE"); hear("cnr:export", "ORACLE")
+  Mock.run(2000)
+  assert(offers() == 0)
+  inside = true
+  Mock.run(3000)
+  assert(offers() == 1)
+  command("/export")
+  Mock.run(1000)
+  assert(offers() == 2, "/export zgłasza ponownie")
+  hear("cnr:job", "export", 0, 0, 0)
+  inside = false
+  Mock.run(3000)
+  assert(Client.count(Client.sent, "cnr:job:reach") == 0, "bez auta")
+  inside = true
+  Mock.run(1000)
+  assert(Client.count(Client.sent, "cnr:job:reach") == 1)
+  hear("cnr:job", "", 0, 0, 0)
+  inside, Client.sent, Client.calls = false, {}, {}
 
   hear("cnr:job", "courier", 0, 0, 0) -- gracz stoi w celu (atrapa daje 0,0,0)
   hear("cnr:event", "convoy", 1, 1, 1, 300000)

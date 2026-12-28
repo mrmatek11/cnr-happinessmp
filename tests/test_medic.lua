@@ -7,6 +7,8 @@ function CnR.addMoney(p, delta)
 end
 function CnR.addXp(p, n) p.xp = p.xp + n end
 function CnR.sendState() end
+local deaths = 0
+function CnR.killed() deaths = deaths + 1 end
 
 local resets = 0
 CnR.onReset(function() resets = resets + 1 end)
@@ -40,7 +42,7 @@ assert(t.dead and resets == 1 and c[1] == 2 and c[2] == "nick2" and c[3] == 1.0 
 assert(said(1, "med_call", "nick2", 2, 2) == 1 and said(2, "med_called", 30) == 1)
 local diedAt = t.deadAt
 send(2, "cnr:med:down")
-assert(t.deadAt == diedAt and resets == 1, "powtórka bez skutku")
+assert(t.deadAt == diedAt and resets == 1 and deaths == 1, "powtórka bez skutku")
 
 -- bez rozkazu nie wstaje
 send(2, "cnr:med:up")

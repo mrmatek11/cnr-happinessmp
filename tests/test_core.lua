@@ -1,4 +1,4 @@
-Config = { pos = { maxSpeed = 10, maxAge = 5000, slack = 2, limit = 1000 }, defaultCooldown = 100, pairCooldown = 5000 }
+Config = { pos = { maxSpeed = 10, maxAge = 5000, slack = 2, limit = 1000 }, defaultCooldown = 100, pairCooldown = 5000, rewardCooldown = 1000 }
 dofile(ROOT .. "/resources/cnr/shared/util.lua")
 CnR.t = function(lang, key, ...) return lang .. ":" .. key .. ":" .. table.concat({ ... }, ",") end
 dofile(ROOT .. "/resources/cnr/server/core.lua")
@@ -138,7 +138,7 @@ assert(p.lang == "en")
 local free, any = 0, 0
 CnR.on("t:free", {}, { alive = true, cooldown = 0 }, function() free = free + 1 end)
 CnR.on("t:any", {}, { cooldown = 0 }, function() any = any + 1 end)
-p.account, p.jailedUntil = 5, Mock.now + 1000
+p.account, p.cooldowns.jail = 5, Mock.now + 1000
 Mock.fire(1, "t:free"); Mock.fire(1, "t:any")
 assert(free == 0 and any == 1, "więzień")
 wait(1000)
@@ -168,9 +168,12 @@ assert(CnR.ready(p, "job", 1000))
 q.account = 6
 assert(CnR.pairReady("arrest", p, q) and not CnR.pairReady("arrest", p, q))
 assert(CnR.pairReady("revive", p, q), "inny rodzaj")
+assert(not CnR.pairReady("arrest", p, { account = 7 }), "ten sam zarabiający za szybko")
+wait(1000)
 assert(CnR.pairReady("arrest", p, { account = 7 }), "inna para")
-assert(not CnR.pairReady("arrest", { id = 9, account = 5 }, { id = 10, account = 6 }), "to samo konto po wejściu")
-wait(4999)
+assert(not CnR.pairReady("arrest", { id = 9, account = 5, cooldowns = {} }, { id = 10, account = 6 }), "to samo konto po wejściu")
+assert(not CnR.pairReady("arrest", { id = 10, account = 6, cooldowns = {} }, { id = 9, account = 5 }), "zamiana ról")
+wait(3999)
 assert(not CnR.pairReady("arrest", p, q))
 wait(1)
 assert(CnR.pairReady("arrest", p, q))

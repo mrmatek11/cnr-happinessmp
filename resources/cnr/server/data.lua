@@ -8,7 +8,8 @@ Database.Execute([[CREATE TABLE IF NOT EXISTS accounts (
   salt TEXT NOT NULL, hash TEXT NOT NULL,
   money INTEGER NOT NULL CHECK (money >= 0),
   xp INTEGER NOT NULL DEFAULT 0,
-  stars INTEGER NOT NULL DEFAULT 0,
+  stars INTEGER NOT NULL DEFAULT 0, bounty INTEGER NOT NULL DEFAULT 0,
+  cash INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL, seen_at INTEGER NOT NULL
 )]], {})
 Database.Execute([[CREATE TABLE IF NOT EXISTS cars (
@@ -18,8 +19,15 @@ Database.Execute([[CREATE TABLE IF NOT EXISTS cars (
   UNIQUE (account_id, car_key)
 )]], {})
 
-local failures = {}         -- IP -> { count, since }
+local failures, newAccounts = {}, {} -- IP -> { count, since }
 local accountCooldowns = {} -- id konta -> cooldowns, żeby ponowne wejście ich nie czyściło
+
+-- licznik dla IP; po upływie `window` liczy od nowa
+local function counter(list, ip, window)
+  local now = System.GetTime()
+  if not list[ip] or now - list[ip].since >= window then list[ip] = { count = 0, since = now } end
+  return list[ip]
+end
 
 function CnR.levelFor(xp)
   local level = 1
@@ -38,6 +46,15 @@ end
 
 function CnR.inBase(player)
   return CnR.near(player, Config.spawn, Config.baseRadius)
+end
+
+-- baza zastępuje bank i sklep z bronią
+function CnR.atPlace(player, kind)
+  if CnR.inBase(player) then return true end
+  for _, place in ipairs(Config.places) do
+    if place.kind == kind and CnR.near(player, place, Config.robbery.radius) then return true end
+  end
+  return false
 end
 
 function CnR.addMoney(player, delta)
@@ -78,7 +95,7 @@ local function hashPassword(salt, password)
 end
 
 local function findAccount(name)
-  return Database.Select("SELECT id, salt, hash, money, xp, stars FROM accounts WHERE name = ?", { name })[1]
+  return Database.Select("SELECT id, salt, hash, money, xp, stars, bounty, cash FROM accounts WHERE name = ?", { name })[1]
 end
 
 local function inUse(id)
@@ -89,15 +106,17 @@ end
 
 local function enter(player, row)
   player.account, player.money, player.xp, player.stars = row.id, row.money, row.xp, row.stars
-  player.level, player.bounty = CnR.levelFor(row.xp), 0
+  player.level, player.bounty, player.loot = CnR.levelFor(row.xp), row.bounty, row.cash
   accountCooldowns[row.id] = accountCooldowns[row.id] or player.cooldowns
   player.cooldowns = accountCooldowns[row.id]
-  Database.Execute("UPDATE accounts SET seen_at = ? WHERE id = ?", { os.time(), row.id })
+  -- gotówka jest teraz w ręku; zostawiona w bazie wróciłaby drugi raz po awarii serwera
+  Database.Execute("UPDATE accounts SET seen_at = ?, cash = 0 WHERE id = ?", { os.time(), row.id })
   if player.stars > 0 then -- poszukiwany po powrocie nadal jest poszukiwany
     player.lastCrimeAt, player.role = System.GetTime(), "civ"
     CnR.send(player, "cnr:role", "civ")
   end
   CnR.sendState(player)
+  if CnR.jailed(player) then CnR.jail(player, player.cooldowns.jail - System.GetTime()) end
 end
 
 CnR.on("cnr:auth", { CnR.oneOf({ "login", "register" }), CnR.str(256) }, { guest = true },
@@ -108,14 +127,15 @@ CnR.on("cnr:auth", { CnR.oneOf({ "login", "register" }), CnR.str(256) }, { guest
       return CnR.say(player, "auth_length", account.minPassword, account.maxPassword)
     end
     local ip = Player.GetIP(player.id)
-    local now = System.GetTime()
-    local failed = failures[ip]
-    if not failed or now - failed.since >= account.lockTime then failed = { count = 0, since = now } end
+    local failed = counter(failures, ip, account.lockTime)
     if failed.count >= account.tries then return CnR.say(player, "auth_locked") end
     local row = findAccount(player.name)
 
     if action == "register" then
       if row then return CnR.say(player, "auth_exists") end
+      local new = counter(newAccounts, ip, account.newWindow)
+      if new.count >= account.newPerIp then return CnR.say(player, "auth_too_many") end
+      new.count = new.count + 1
       -- sól ma być tylko niepowtarzalna, nie tajna
       local salt = ("%016x%016x"):format(math.random(0), math.random(0))
       local created = os.time()
@@ -127,8 +147,7 @@ CnR.on("cnr:auth", { CnR.oneOf({ "login", "register" }), CnR.str(256) }, { guest
     else
       if not row or hashPassword(row.salt, password) ~= row.hash then
         -- udane logowanie nie zeruje licznika: własnym kontem dałoby się go czyścić między próbami
-        failed.count, failed.since = failed.count + 1, now
-        failures[ip] = failed
+        failed.count, failed.since = failed.count + 1, System.GetTime()
         return CnR.say(player, "auth_wrong")
       end
       if inUse(row.id) then return CnR.say(player, "auth_in_use") end
@@ -150,7 +169,7 @@ CnR.on("cnr:role:pick", { CnR.oneOf({ "civ", "cop", "med" }) }, { alive = true }
     for _, other in pairs(CnR.players) do
       if other.account then
         total = total + 1
-        if other.role == "cop" then cops = cops + 1 end
+        if other.role == "cop" and System.GetTime() - other.movedAt < Config.police.afk then cops = cops + 1 end
       end
     end
     if not CnR.canBeCop(cops, total) then return CnR.say(player, "role_cop_full") end
@@ -162,8 +181,19 @@ CnR.on("cnr:role:pick", { CnR.oneOf({ "civ", "cop", "med" }) }, { alive = true }
   CnR.say(player, "role_now", name)
 end)
 
+-- gotówkę z ręki można stracić, w banku jest bezpieczna
+CnR.on("cnr:bank", {}, { alive = true }, function(player)
+  if not CnR.atPlace(player, "bank") then return CnR.say(player, "bank_where") end
+  if player.stars > 0 then return CnR.say(player, "bank_wanted") end
+  local cash = player.loot
+  if cash == 0 then return CnR.say(player, "bank_empty") end
+  player.loot = 0 -- najpierw zero: błąd bazy nie może podwoić kasy
+  CnR.addMoney(player, cash)
+  CnR.say(player, "bank_done", cash)
+end)
+
 CnR.onLeave(function(player)
   if not player.account then return end
-  Database.Execute("UPDATE accounts SET stars = ?, seen_at = ? WHERE id = ?",
-    { player.stars, os.time(), player.account })
+  Database.Execute("UPDATE accounts SET stars = ?, bounty = ?, cash = ?, seen_at = ? WHERE id = ?",
+    { player.stars, player.bounty, player.loot, os.time(), player.account })
 end)

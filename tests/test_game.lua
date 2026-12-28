@@ -43,7 +43,7 @@ assert(thief.role == "civ" and cop.role == "cop" and medic.role == nil, "przy 3 
 act(3, "cnr:role:pick", "med")
 assert(medic.role == "med")
 
--- napad i udana ucieczka: łup staje się kasą dopiero po zgubieniu gwiazdek
+-- napad i udana ucieczka: łup jest bezpieczny dopiero w banku
 local shop = Config.places[1]
 go(1, shop)
 act(1, "cnr:rob:start", 1)
@@ -51,8 +51,15 @@ assert(thief.rob and thief.stars == 2 and Mock.last(2, "cnr:alarm")[2] == true)
 play(31000)
 assert(not thief.rob and thief.loot >= 400 and thief.money == 500)
 local loot = thief.loot
+go(1, base)
+act(1, "cnr:bank")
+assert(thief.loot == loot, "poszukiwany nie wpłaca")
+go(1, { x = 1500, y = 1500, z = 20 })
 play(130000)
-assert(thief.stars == 0 and thief.loot == 0 and thief.money == 500 + loot, "ucieczka")
+assert(thief.stars == 0 and thief.loot == loot and thief.money == 500, "ucieczka")
+go(1, base)
+act(1, "cnr:bank")
+assert(thief.loot == 0 and thief.money == 500 + loot, "wpłata")
 
 -- drugi napad kończy się aresztem: łup przepada, policjant dostaje nagrodę raz
 go(1, Config.places[2])
@@ -102,19 +109,45 @@ act(1, "cnr:car:buy", "faggio")
 act(1, "cnr:car:call", "faggio")
 assert(thief.money == cash - Config.cars.faggio.price and Mock.last(1, "cnr:car:spawn")[1] == "FAGGIO")
 
+-- eksport: kradzież daleko od doków, gotówka po dojeździe, wpłata po zgubieniu gwiazdek
+play(Config.export.broadcast)
+go(1, Config.places[1])
+act(1, "cnr:export:start")
+assert(thief.job.kind == "export" and thief.stars == 1)
+go(1, Config.export.docks)
+play(60000)
+act(1, "cnr:job:reach")
+assert(thief.loot == Config.export.reward and not thief.job)
+
+-- mandat za jedną gwiazdkę
+CnR.clearStars(thief, true)
+play(21000)
+act(1, "cnr:crime:report", "shooting")
+go(2, Config.export.docks, 1.0)
+cash = thief.money
+act(2, "cnr:ticket:give", 1)
+act(1, "cnr:ticket:pay")
+assert(thief.stars == 0 and thief.money == cash - Config.police.fine and thief.loot == Config.export.reward)
+go(1, base)
+act(1, "cnr:bank")
+assert(thief.loot == 0 and thief.money == cash - Config.police.fine + Config.export.reward)
+
 -- wyjście w trakcie napadu: alarm gaśnie, po powrocie zostają gwiazdki, kasa, auto i cooldown
 go(1, Config.places[3])
 Mock.run(60000) play(2000)
 act(1, "cnr:rob:start", 3)
 assert(thief.rob)
 local money, xp = thief.money, thief.xp
+play(10000)
+local cashInHand = thief.loot
+assert(cashInHand > 0)
 leave(1)
 assert(CnR.players[1] == nil and Mock.last(2, "cnr:alarm")[2] == false)
 assert(not enter(1, "login", "zlehaslo").account)
 act(1, "cnr:auth", "login", "tajne123")
 local back = CnR.players[1]
-assert(back.account and back.stars == 2 and back.role == "civ" and back.loot == 0)
-assert(back.money == money and back.xp == xp and #CnR.carsOf(back) == 1)
+assert(back.account and back.stars == 2 and back.role == "civ" and back.loot == cashInHand)
+assert(back.money == money and back.xp >= xp and #CnR.carsOf(back) == 1)
 go(1, Config.places[4])
 act(1, "cnr:rob:start", 4)
 assert(not back.rob, "ponowne wejście nie kasuje cooldownu")

@@ -23,6 +23,8 @@ local function hudLine()
   return CnR.t(CnR.lang, "hud", s.money, s.level, s.xp, role, s.stars, s.loot)
 end
 
+CnR.command("/bank", function() Events.CallRemote("cnr:bank", {}) end)
+
 CnR.command("/stats", function()
   Chat.AddMessage(hudLine())
 end)

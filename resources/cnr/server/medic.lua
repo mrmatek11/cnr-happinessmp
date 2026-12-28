@@ -26,6 +26,7 @@ function CnR.setDead(player, dead)
   if not dead then return call(player, false) end
 
   player.deadAt = System.GetTime()
+  CnR.killed(player)
   CnR.reset(player)
   call(player, true)
 

@@ -26,9 +26,9 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/core.lua, client/main.lua | strażnik zdarzeń, pozycje, spawn, komendy, znaczniki | wspólne |
 | server/dev.lua, client/dev.lua | komendy testowe, działają tylko przy `Config.dev` | wspólne |
 | server/sha256.lua, server/data.lua, client/data.lua | baza, konto, role, kasa, XP, HUD | 1. Dane |
-| server/police.lua, client/police.lua | gwiazdki, napady, areszt | 2. Policja |
+| server/police.lua, client/police.lua | gwiazdki, napady, mandat, areszt, obrażenia, nagroda za głowę | 2. Policja |
 | server/medic.lua, client/medic.lua | śmierć, wezwania, podnoszenie, szpital | 3. Medyk |
-| server/work.lua, client/work.lua | auta, broń, zadania, zdarzenia | 4. Auta i prace |
+| server/work.lua, client/work.lua | auta, broń, zadania, eksport, zdarzenia | 4. Auta i prace |
 
 Kolejność ładowania: shared, core, sha256, data, police, medic, work, dev. Wszystko wisi na tabeli globalnej `CnR` (liczby: `Config`). Funkcje z innych plików wołać dopiero w trakcie działania, nie przy ładowaniu.
 
@@ -40,16 +40,19 @@ Kolejność ładowania: shared, core, sha256, data, police, medic, work, dev. Ws
 | rockstarId | string | zgłoszony przez klienta, niepewny; tylko informacja |
 | account | int/nil | id w bazie, nil = niezalogowany |
 | role | "civ"/"cop"/"med"/nil | nil do pierwszego wyboru |
-| money, xp, level | int | kopia bazy |
-| stars | 0-6 | gwiazdki |
-| bounty | int | gwiazdki potwierdzone przez serwer (napad, atak na gracza); podstawa nagrody za areszt |
-| lastCrimeAt | ms | do wygasania gwiazdek |
-| loot | int | łup; przepada przy areszcie i w szpitalu, staje się kasą, gdy gwiazdki spadną do 0 |
+| money, xp, level | int | kopia bazy; money = bank, nie da się go stracić przez areszt |
+| stars | 0-5 | gwiazdki; tyle, ile linii ma `Config.wanted.levels` |
+| bounty | int | gwiazdki potwierdzone przez serwer (napad, atak na gracza); podstawa nagrody za areszt i za głowę |
+| lastCrimeAt, crimeAt | ms, {x,y,z} | czas i miejsce ostatniego przestępstwa, do wygasania gwiazdek |
+| hitBy | {by, at}/nil | kto ostatnio trafił; do obrony i do ustalenia zabójcy |
+| ticket | {cop, endsAt}/nil | niezapłacony mandat |
+| loot | int | gotówka w ręku (łup, eksport); przepada przy areszcie, zabiciu za gwiazdki i w szpitalu; `/bank` zamienia ją na money |
 | pos, speed, onFoot | {x,y,z,at}, m/s, bool | ostatnia przyjęta pozycja; onFoot zgłasza klient |
 | dead, deadAt | bool, ms | ranny |
 | orderedAt, reviver, billed | ms, table, bool | tylko medic.lua: rozkaz wstania, kto podnosi, czy szpital już policzył |
-| jailedUntil | ms/nil | w więzieniu do tego czasu |
-| rob | table/nil | trwający napad: placeId, endsAt |
+| movedAt | ms | ostatni ruch; stojący policjant nie zajmuje miejsca w limicie |
+| inJail | bool/nil | czeka na komunikat o wyjściu; sam koniec kary jest w cooldowns.jail |
+| rob | table/nil | trwający napad: placeId, kind, startedAt, paidAt, shownAt, total, cash, given |
 | job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp |
 | cooldowns | table | nazwa -> czas; po zalogowaniu wspólne dla konta, przetrwa ponowne wejście |
 
@@ -66,7 +69,7 @@ Kolejność ładowania: shared, core, sha256, data, police, medic, work, dev. Ws
 | `CnR.sendRole(role, name, ...)` | core | zdarzenie do wszystkich z daną rolą |
 | `CnR.say(player, key, ...)`, `CnR.sayAll(key, ...)` | core | przetłumaczony czat |
 | `CnR.ready(player, key, ms)` -> bool | core | cooldown o dowolnej nazwie: true i zapis czasu, gdy wolno |
-| `CnR.pairReady(kind, a, b)` -> bool | core | limit nagród na parę kont (`Config.pairCooldown`) |
+| `CnR.pairReady(kind, earner, other)` -> bool | core | limit nagród na parę kont (`pairCooldown`) i na zarabiającego (`rewardCooldown`) |
 | `CnR.every(ms, fn)` | core | pętla serwera; błąd jest logowany i pętla działa dalej |
 | `CnR.onLeave(fn)` | core | `fn(player)` przed usunięciem gracza |
 | `CnR.onReset(fn)`, `CnR.reset(player)` | core | przerwanie bieżących działań: śmierć, areszt, zmiana roli, wyjście |
@@ -74,16 +77,30 @@ Kolejność ładowania: shared, core, sha256, data, police, medic, work, dev. Ws
 | `CnR.addXp(player, amount)` | data | XP i poziom, komunikat o awansie |
 | `CnR.levelFor(xp)`, `CnR.canBeCop(copsNow, total)` | data | copsNow bez pytającego, total = zalogowani z pytającym |
 | `CnR.sendState(player)` | data | wysyła `cnr:state` |
-| `CnR.inBase(player)` | data | czy stoi w bazie |
+| `CnR.inBase(player)`, `CnR.atPlace(player, kind)` | data | w bazie; w bazie albo przy miejscu danego typu |
 | `CnR.carsOf(player)` -> lista {id, car_key}, `CnR.addCar(player, key)` -> bool | data | auta w bazie |
-| `CnR.addStars(player, n, verified)` | police | verified = potwierdził serwer; wtedy rośnie też bounty |
-| `CnR.clearStars(player, keepLoot)` | police | keepLoot = true zamienia łup na kasę, inaczej łup przepada |
+| `CnR.addCrime(player, crime, verified)` | police | `crime.stars = {od, do}`: podnosi co najmniej do "od", powyżej "do" nic nie dodaje; verified = potwierdził serwer, wtedy rośnie też bounty |
+| `CnR.clearStars(player, keepLoot)` | police | zeruje gwiazdki; bez keepLoot przepada też gotówka z ręki |
+| `CnR.killed(player)` | police | woła medic przy śmierci: nagroda za głowę albo morderstwo |
+| `CnR.jail(player, ms)` | police | przenosi do więzienia; kara trwa także po ponownym wejściu |
 | `CnR.inChase(player)` | police | poszukiwany albo policjant blisko poszukiwanego |
 | `CnR.bankOpen` | police | bool ustawiany przez work: bank można obrabować tylko w czasie zdarzenia |
 | `CnR.setDead(player, bool)` | medic | jedyna droga zmiany stanu rannego |
 | `CnR.revive(player)` | medic | rozkaz wstania w miejscu, bez nagrody |
 
-Wspólne u klienta (client/main.lua): `CnR.show(key, ...)`, `CnR.raise(x,y,z,heading)`, `CnR.spawn()`, `CnR.command(name, fn)` gdzie `fn(arg1, arg2, ...)` dostaje słowa po komendzie, `CnR.hear(name, fn)` = zdarzenie z serwera, `CnR.marker(key, x, y, z, sprite, route)` i `CnR.unmark(key)` = znacznik na mapie, `CnR.me()` -> playerId, char, `CnR.here()` -> {x,y,z}, `CnR.loadModel(name)` -> hash i `CnR.setModel(name)` (oba tylko z wątku), `CnR.giveWeapon(id, ammo)` (client/data.lua), `CnR.state` = ostatnie `cnr:state` (role, money, xp, level, stars, loot).
+Wspólne u klienta (client/main.lua): `CnR.show(key, ...)`, `CnR.raise(x,y,z,heading)`, `CnR.spawn()`, `CnR.command(name, fn)` gdzie `fn(arg1, arg2, ...)` dostaje słowa po komendzie, `CnR.hear(name, fn)` = zdarzenie z serwera, `CnR.marker(key, x, y, z, sprite, route, colour)` i `CnR.unmark(key)` = znacznik na mapie, `CnR.me()` -> playerId, char, `CnR.here()` -> {x,y,z}, `CnR.loadModel(name)` -> hash i `CnR.setModel(name)` (oba tylko z wątku), `CnR.giveWeapon(id, ammo)` (client/data.lua), `CnR.state` = ostatnie `cnr:state` (role, money, xp, level, stars, loot).
+
+### Co wolno przy danej liczbie gwiazdek
+
+| Gwiazdki | Policja | Inni gracze |
+|---|---|---|
+| 0 | nic, obrażenia od policji są blokowane | atak to przestępstwo |
+| 1 | tylko mandat; niezapłacony daje 2 gwiazdki | jak wyżej |
+| 2 | areszt, bez strzelania | jak wyżej |
+| 3-4 | areszt albo broń; zabicie płaci gorzej | jak wyżej |
+| 5 | jak wyżej | każdy widzi go na mapie i może upolować za nagrodę |
+
+Oddanie napastnikowi przez `hitMemory` to obrona, nie przestępstwo. Medyk nie zadaje obrażeń nikomu poniżej 5 gwiazdek.
 
 ## 5. Zdarzenia klient -> serwer
 
@@ -94,9 +111,12 @@ Wspólne u klienta (client/main.lua): `CnR.show(key, ...)`, `CnR.raise(x,y,z,hea
 | `cnr:lang` | "pl"/"en" | guest | - |
 | `cnr:auth` | "login"/"register", hasło:string | guest | próby na IP, jedna sesja na konto |
 | `cnr:role:pick` | role | alive | baza, brak pościgu i gwiazdek, brak zadania, limit policji |
-| `cnr:rob:start` | placeId:int | civ, alive | typ do obrabowania, odległość, cooldown miejsca i gracza; koniec liczy serwer |
-| `cnr:crime:report` | rodzaj z `Config.crimes` | civ, alive | cooldown rodzaju; bez nagrody |
-| `cnr:arrest:start` | target:int | cop, alive | cel z gwiazdkami, blisko i wolno przez cały czas |
+| `cnr:bank` | - | alive | bank albo baza, brak gwiazdek, ma gotówkę |
+| `cnr:rob:start` | placeId:int | civ, alive | typ do obrabowania, odległość, cooldown miejsca i gracza, najwyżej `robbers` naraz; łup liczy serwer |
+| `cnr:crime:report` | rodzaj z `Config.crimes` z `report = true` | civ, alive | cooldown rodzaju; bez nagrody |
+| `cnr:ticket:give` | target:int | cop, alive | cel z gwiazdkami poniżej `arrestStars`, blisko, bez innego mandatu |
+| `cnr:ticket:pay` | - | alive | ma mandat |
+| `cnr:arrest:start` | target:int | cop, alive | cel z co najmniej `arrestStars`, blisko i wolno przez cały czas; ranny też |
 | `cnr:med:down` | - | - | nie jest już ranny |
 | `cnr:med:up` | - | - | tylko po rozkazie serwera (revived albo hospital) |
 | `cnr:med:revive` | target:int | med, alive | cel ranny, blisko, nie on sam |
@@ -108,6 +128,7 @@ Wspólne u klienta (client/main.lua): `CnR.show(key, ...)`, `CnR.raise(x,y,z,hea
 | `cnr:job:start` | kind | alive | rola, brak zadania, brak gwiazdek |
 | `cnr:job:reach` | - | alive | odległość do celu i minimalny czas |
 | `cnr:job:quit` | - | - | ma zadanie |
+| `cnr:export:start` | - | civ, alive | wolny, daleko od doków, przerwa po poprzedniej dostawie |
 | `cnr:dev:self` | - | - | tylko przy `Config.dev`; jest ranny |
 
 ## 6. Zdarzenia serwer -> klient
@@ -116,7 +137,8 @@ Wspólne u klienta (client/main.lua): `CnR.show(key, ...)`, `CnR.raise(x,y,z,hea
 |---|---|---|
 | `cnr:state` | role, money, xp, level, stars, loot | cały HUD; role = "" przed wyborem |
 | `cnr:role` | role | zmień model i daj broń z `Config.roles` |
-| `cnr:wanted` | target, name, stars, x, y, z | znacznik dla policji; stars = 0 usuwa |
+| `cnr:wanted` | target, name, stars, visible, x, y, z | do wszystkich (kolor nicku); visible i pozycja tylko dla policji, a od `hunt.stars` dla każdego; stars = 0 usuwa |
+| `cnr:ticket` | msLeft | mandat do zapłaty; 0 = koniec |
 | `cnr:alarm` | placeId, active | napad trwa albo się skończył |
 | `cnr:rob` | placeId, msLeft | początek; msLeft = 0 to koniec lub przerwanie |
 | `cnr:arrest` | otherId, msLeft | do obu stron; 0 = koniec lub przerwanie |
@@ -127,6 +149,7 @@ Wspólne u klienta (client/main.lua): `CnR.show(key, ...)`, `CnR.raise(x,y,z,hea
 | `cnr:car:spawn` | model | postaw auto przy graczu, poprzednie usuń |
 | `cnr:weapon:give` | weaponId, ammo | daj broń |
 | `cnr:job` | kind, x, y, z | cel zadania; kind = "" usuwa |
+| `cnr:export` | model | poszukiwane auto, tylko dla cywilów |
 | `cnr:event` | kind, x, y, z, msLeft | zdarzenie; msLeft = 0 kończy |
 
 ## 7. Baza (SQLite, `cnr.db`)
@@ -139,7 +162,8 @@ CREATE TABLE IF NOT EXISTS accounts (
   salt TEXT NOT NULL, hash TEXT NOT NULL,
   money INTEGER NOT NULL CHECK (money >= 0),
   xp INTEGER NOT NULL DEFAULT 0,
-  stars INTEGER NOT NULL DEFAULT 0,
+  stars INTEGER NOT NULL DEFAULT 0, bounty INTEGER NOT NULL DEFAULT 0,
+  cash INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL, seen_at INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS cars (
@@ -150,7 +174,7 @@ CREATE TABLE IF NOT EXISTS cars (
 );
 ```
 
-Poziom wynika z XP. Gwiazdki zapisują się przy wyjściu, więc rozłączenie nie jest ucieczką. Łup przepada przy wyjściu.
+Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się przy wyjściu, więc rozłączenie nie jest ucieczką. Po wejściu `cash` w bazie jest zerowane: awaria serwera może zabrać gotówkę z ręki, ale jej nie podwoi. Pieniądze w banku zapisują się od razu.
 
 ## 8. Zaufanie i konto
 
@@ -158,6 +182,9 @@ Poziom wynika z XP. Gwiazdki zapisują się przy wyjściu, więc rozłączenie n
 - W bazie jest sól i SHA-256 powtórzony `hashRounds` razy. 5 błędnych haseł blokuje adres IP, nie konto, więc nikt nie zablokuje cudzego konta.
 - Hasło idzie przez sieć tak, jak wszystkie zdarzenia HappinessMP, a dokumentacja nie obiecuje szyfrowania. Gracz ma użyć hasła, którego nie używa nigdzie indziej.
 - Skok szybszy niż `pos.maxSpeed` jest odrzucany, stara pozycja starzeje się i wszystko, co wymaga odległości, odmawia.
+- Najwyżej `newPerIp` nowych kont z jednego IP na `newWindow`, żeby nie opłacało się farmić na świeżych kontach.
+- Model auta na eksport zna tylko klient. Chroni minimalny czas dojazdu i przerwa po dostawie.
+- Pierwsza pozycja po wejściu jest przyjmowana bez sprawdzania, więc oszust może się przenieść przez ponowne wejście.
 - Ograniczenie: oszust może "jechać" do limitu prędkości bez auta i może kłamać, że nie jest ranny. Nagrody mają dlatego minimalny czas i cooldown.
 
 ## 9. Do potwierdzenia w grze
@@ -169,6 +196,10 @@ Poziom wynika z XP. Gwiazdki zapisują się przy wyjściu, więc rozłączenie n
 | Czy gra sama odradza gracza i po ilu sekundach? (w przykładzie robi to skrypt) | czas na dojazd medyka |
 | Czy po podniesieniu zostaje broń? | trzeba ją oddać albo nie |
 | Czy współrzędne z `Config.places` są trafne i czy da się wejść do środka? | napady; promień to na razie 10 m |
+| Jakie numery kolorów daje `SetPlayerColour` i `ChangeBlipColour`? (`/colour N`) | kolor nicku i znacznika; kolor w `/wanted` działa niezależnie |
+| Czy po ulicach jeżdżą auta z `Config.export.models` i czy `IsCharInModel` je rozpoznaje? | eksport |
+| Czy do doków z `Config.export.docks` da się dojechać? | eksport |
+| Czy `IsPedJacking` łapie kradzież auta? | gwiazdka za kradzież |
 | Czy czat i napis na ekranie pokazują polskie znaki? | teksty |
 | Co robi etykieta "STRING" i flaga 1 w `PrintStringWithLiteralStringNow`? | HUD |
 | Czy 200 to pełne zdrowie? (przykład: /heal ustawia 200, /kill 99) | zdrowie po podniesieniu |

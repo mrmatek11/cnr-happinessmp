@@ -1,17 +1,27 @@
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_police", "server/core")
 
--- atrapy modułu danych
+-- atrapy modułów danych i medyka
 function CnR.sendState() end
 function CnR.addMoney(p, delta) p.money = p.money + delta; return true end
 function CnR.addXp(p, amount) p.xp = p.xp + amount end
+function CnR.setDead(p, dead) p.dead = dead end
 
 Mock.load("server/police")
 
+-- config: żadne przestępstwo nie wychodzi poza listę poziomów
+local top = #Config.wanted.levels
+for _, list in ipairs({ Config.crimes, Config.robbery.kinds }) do
+  for name, crime in pairs(list) do
+    assert(crime.stars[1] >= 1 and crime.stars[1] <= crime.stars[2] and crime.stars[2] <= top, name)
+  end
+end
+assert(Config.police.bounty > Config.hunt.bounty and Config.hunt.bounty > Config.police.killBounty, "areszt płaci najlepiej")
+
+local used = {}
 local function place(kind)
   for id, p in ipairs(Config.places) do
-    if p.kind == kind and not (Mock.used or {})[id] then
-      Mock.used = Mock.used or {}
-      Mock.used[id] = true
+    if p.kind == kind and not used[id] then
+      used[id] = true
       return id, p
     end
   end
@@ -19,6 +29,7 @@ local function place(kind)
 end
 
 local function send(p, x, y, z, onFoot)
+  if type(x) == "table" then x, y, z = x.x, x.y, x.z end
   CnR.allowTeleport(p, x, y, z)
   p.speed, p.onFoot = 0, onFoot ~= false
 end
@@ -55,10 +66,12 @@ end
 
 local function rob(p, id) run(600); Mock.fire(p.id, "cnr:rob:start", id) end
 local function arrest(cop, target) run(600); Mock.fire(cop.id, "cnr:arrest:start", target) end
+local function ticket(cop, target) run(600); Mock.fire(cop.id, "cnr:ticket:give", target) end
+local function crime(stars) return { stars = { stars, top } } end
 
--- napad: odmowy, łup, gwiazdki, ucieczka
-local civ, cop = Mock.join(1, "civ"), Mock.join(2, "cop")
-send(cop, 9000, 0, 0)
+-- napad: odmowy ----------------------------------------------------------
+local civ, cop, pal = Mock.join(1, "civ"), Mock.join(2, "cop"), Mock.join(3, "civ")
+send(cop, 9000, 0, 0); send(pal, 8000, 0, 0)
 local food, at = place("food")
 local bank, bankAt = place("bank")
 local hospital = place("hospital")
@@ -66,7 +79,7 @@ local hospital = place("hospital")
 send(civ, at.x + 50, at.y, at.z)
 rob(civ, food)
 assert(not civ.rob and said(civ, "too_far"))
-send(civ, at.x, at.y, at.z)
+send(civ, at)
 rob(cop, food)
 assert(not cop.rob, "policjant nie rabuje")
 rob(civ, hospital)
@@ -75,187 +88,317 @@ civ.job = {}
 rob(civ, food)
 assert(not civ.rob and said(civ, "police_busy"))
 civ.job = nil
-send(civ, bankAt.x, bankAt.y, bankAt.z)
+send(civ, bankAt)
 rob(civ, bank)
 assert(not civ.rob and said(civ, "police_rob_closed"))
 
-send(civ, at.x, at.y, at.z)
+-- cały napad: łup rośnie do pełnego
+send(civ, at)
 rob(civ, food)
-assert(civ.rob and civ.stars == 1 and civ.bounty == 1)
+assert(civ.rob and civ.stars == 2 and civ.bounty == 2)
 assert(Mock.last(2, "cnr:alarm")[2] == true and Mock.last(1, "cnr:rob")[2] == 30000)
-run(29000)
-assert(civ.loot == 0)
-run(2000)
-assert(not civ.rob and civ.loot >= 200 and civ.loot <= 400 and civ.xp == 20 and civ.money == 0)
-assert(Mock.last(2, "cnr:alarm")[2] == false and Mock.last(2, "cnr:wanted")[3] == 1)
-local loot = civ.loot
+local total = civ.rob.total
+run(15000)
+assert(math.abs(civ.loot - total / 2) < total * 0.02, "połowa czasu, połowa łupu")
+run(16000)
+assert(not civ.rob and civ.loot == total and total >= 200 and total <= 400 and civ.xp == 20 and civ.money == 0)
+assert(Mock.last(2, "cnr:alarm")[2] == false and said(civ, "police_rob_done", total))
 rob(civ, food)
 assert(not civ.rob and said(civ, "police_rob_empty"), "miejsce odpoczywa")
 
--- policjant w pobliżu i stara pozycja wstrzymują wygasanie
-send(cop, at.x + 100, at.y, at.z)
+-- gwiazdki spadają tylko z dala od policji i od miejsca napadu, ze świeżą pozycją
 run(90000)
-assert(civ.stars == 1 and CnR.inChase(civ) and CnR.inChase(cop))
+assert(civ.stars == 2 and civ.loot == total, "stoi na miejscu przestępstwa")
+send(civ, at.x + 1000, at.y, at.z)
+send(cop, at.x + 1100, at.y, at.z)
+run(3000)
+assert(civ.stars == 2 and CnR.inChase(civ) and CnR.inChase(cop))
 send(cop, 9000, 0, 0)
 civ.silent, civ.pos.at = true, Mock.now - 6000
 Mock.run(2000)
-assert(civ.stars == 1, "stara pozycja")
+assert(civ.stars == 2, "stara pozycja")
 civ.silent = false
 run(1000)
-assert(civ.stars == 0 and civ.loot == 0 and civ.money == loot and said(civ, "police_got_away", loot))
-assert(Mock.last(2, "cnr:wanted")[3] == 0 and not CnR.inChase(cop))
-
--- przerwany napad nie daje łupu; cooldown gracza
-local food2, at2 = place("food")
-send(civ, at2.x, at2.y, at2.z)
-rob(civ, food2)
-send(civ, at2.x + 30, at2.y, at2.z)
-run(500)
-assert(not civ.rob and civ.loot == 0 and Mock.last(1, "cnr:rob")[2] == 0)
+assert(civ.stars == 1 and civ.bounty == 1)
 run(61000)
-local food3, at3 = place("food")
-send(civ, at3.x, at3.y, at3.z)
-rob(civ, food3)
-run(100)
+assert(civ.stars == 0 and civ.loot == total and civ.money == 0, "gotówka zostaje w ręku")
+assert(said(civ, "police_got_away", total) and Mock.last(2, "cnr:wanted")[3] == 0 and not CnR.inChase(cop))
+civ.loot = 0
+
+-- wcześniejsza ucieczka: część łupu, a miejsce odpoczywa krócej
+local shop, shopAt = place("shop")
+send(civ, shopAt)
+rob(civ, shop)
+total = civ.rob.total
+run(10000)
+send(civ, shopAt.x + 500, shopAt.y, shopAt.z)
+run(500)
+assert(not civ.rob and math.abs(civ.loot - total / 3) < total * 0.02 and Mock.last(1, "cnr:rob")[2] == 0)
+send(pal, shopAt)
+run(100000)
+rob(pal, shop)
+assert(not pal.rob and said(pal, "police_rob_empty"))
+run(110000)
+
+-- wspólnik: własny łup o partnerBonus większy, trzeci się nie zmieści
+civ.loot = 0
+send(civ, shopAt)
+rob(civ, shop); rob(pal, shop)
+assert(civ.rob and pal.rob and said(civ, "police_partner", "nick3"))
+local third = Mock.join(4, "civ")
+send(third, shopAt)
+rob(third, shop)
+assert(not third.rob)
+local solo = pal.rob.total
+total = civ.rob.total
+run(29000)
+assert(pal.rob and Mock.last(2, "cnr:alarm")[2] == true)
+run(3000)
+assert(not civ.rob and not pal.rob and Mock.last(2, "cnr:alarm")[2] == false)
+assert(civ.loot > total * 1.2 and civ.loot <= total * 1.25 + 1 and pal.loot > solo * 1.2)
+rob(third, shop)
+assert(not third.rob, "nie da się dołączać bez końca")
+
+-- śmierć kończy napad; cooldown gracza
+run(61000)
+local food2, at2 = place("food")
+send(civ, at2)
+rob(civ, food2)
 assert(civ.rob, "po przerwie gracza")
 civ.dead = true
-run(500)
+CnR.reset(civ)
 civ.dead = false
-assert(not civ.rob and civ.loot == 0)
-local food4, at4 = place("food")
-send(civ, at4.x, at4.y, at4.z)
-rob(civ, food4)
+assert(not civ.rob)
+rob(civ, food2)
 assert(not civ.rob and said(civ, "wait"))
-reset(civ, cop)
+reset(civ, cop, pal, third)
 
--- zgłoszenia klienta: tylko gwiazdki, z cooldownem, do maksimum
-civ = Mock.join(3, "civ", 0.0)
-Mock.fire(3, "cnr:crime:report", "shooting")
-Mock.fire(3, "cnr:crime:report", "assault")
-Mock.fire(3, "cnr:crime:report", "shooting")
+-- przestępstwa: minimum i maksimum, zgłoszenia klienta bez bounty --------
+civ, cop, pal = Mock.join(5, "civ", 0.0), Mock.join(6, "cop", 0.0), Mock.join(7, "civ", 0.0)
+Mock.fire(5, "cnr:crime:report", "shooting")
+Mock.fire(5, "cnr:crime:report", "assault")
+Mock.fire(5, "cnr:crime:report", "shooting")
 assert(civ.stars == 2 and civ.bounty == 0 and civ.money == 0)
-CnR.addStars(civ, 10, true)
-assert(civ.stars == 6 and civ.bounty == 6)
-CnR.clearStars(civ, false)
+run(21000)
+Mock.fire(5, "cnr:crime:report", "shooting")
+assert(civ.stars == 2, "powyżej maksimum nic nie dodaje")
+Mock.fire(5, "cnr:crime:report", "murder")
+assert(civ.stars == 2, "tego klient nie zgłasza")
+Mock.fire(5, "cnr:crime:report", "theft")
+assert(civ.stars == 3 and civ.bounty == 0)
+CnR.addCrime(civ, Config.crimes.convoy, true)
+assert(civ.stars == 4 and civ.bounty == 1)
 
--- obrażenia
-cop = Mock.join(4, "cop", 0.0)
-local other = Mock.join(5, "civ", 0.0)
+-- pozycję zna policja; przy maksimum gwiazdek każdy
+run(2500)
+assert(Mock.last(6, "cnr:wanted")[4] == true and Mock.last(7, "cnr:wanted")[4] == false)
+assert(Mock.last(7, "cnr:wanted")[3] == 4 and Mock.last(5, "cnr:wanted")[4] == false)
+CnR.addCrime(civ, Config.crimes.convoy, true)
+assert(civ.stars == 5 and Mock.last(7, "cnr:wanted")[4] == true and said(pal, "police_hunted", "nick5"))
+reset(civ, cop, pal)
+
+-- obrażenia: kto kogo może -----------------------------------------------
+civ, cop = Mock.join(8, "civ", 0.0), Mock.join(9, "cop", 0.0)
+local other, med, guest = Mock.join(10, "civ", 0.0), Mock.join(11, "med", 0.0), Mock.join(12, "civ", 0.0)
+guest.account = nil
 local function hit(a, b)
-  Mock.canceled, Mock.source = false, a
-  Mock.builtin("playerDamage", b, 7, 0, false, 0)
+  Mock.canceled, Mock.source = false, a.id
+  Mock.builtin("playerDamage", b.id, 7, 0, false, 0)
   Mock.source = nil
   return Mock.canceled
 end
-assert(hit(4, 3) and cop.stars == 0, "policjant w niewinnego")
-assert(not hit(3, 5) and civ.stars == 1 and civ.bounty == 1)
-assert(not hit(3, 5) and civ.stars == 1, "cooldown")
+assert(hit(cop, civ) and hit(med, civ) and hit(guest, civ) and hit(civ, guest))
+assert(not hit(civ, other) and civ.stars == 2 and civ.bounty == 2 and hit(cop, civ), "2 gwiazdki: tylko areszt")
+assert(not hit(other, civ) and other.stars == 0, "obrona")
+assert(not hit(civ, other) and civ.stars == 2, "cooldown")
 run(11000)
-assert(not hit(5, 3) and other.stars == 0, "w poszukiwanego bez gwiazdki")
-assert(not hit(4, 3), "policjant w poszukiwanego")
-assert(not hit(3, 99) and not hit(99, 3))
-other.jailedUntil = Mock.now + 1000
-assert(hit(3, 5) and civ.stars == 1, "więzień")
+assert(not hit(civ, other) and civ.stars == 3, "obrona ofiary nie usprawiedliwia napastnika")
+assert(not hit(cop, civ) and hit(med, civ), "od 3 gwiazdek policja strzela, medyk nie")
+run(11000)
+assert(not hit(civ, cop) and civ.stars == 4, "strzał do policjanta to nie obrona")
+run(31000)
+assert(not hit(other, civ) and other.stars == 2, "po czasie to już atak, choć cel jest poszukiwany")
+CnR.clearStars(other, false)
+CnR.addCrime(civ, crime(5), true)
+run(11000)
+assert(not hit(other, civ) and other.stars == 0 and not hit(med, civ), "na 5 gwiazdek polują wszyscy")
+civ.cooldowns.jail = Mock.now + 1000
+assert(hit(other, civ) and hit(civ, other), "więzień")
+Mock.source = 99; Mock.builtin("playerDamage", 8, 7, 0, false, 0); Mock.source = nil -- nieznany gracz
+reset(civ, cop, other, med, guest)
+
+-- zabicie: nagroda za głowę, morderstwo, limit pary ------------------------
+civ, cop, other = Mock.join(13, "civ", 0.0), Mock.join(14, "cop", 0.0), Mock.join(15, "civ", 0.0)
+local function die(p) p.dead = true; CnR.killed(p); CnR.reset(p); p.dead = false end
+CnR.addCrime(civ, crime(3), true)
+civ.loot = 900
+die(civ)
+assert(civ.stars == 3 and civ.loot == 900, "sam zginął: gwiazdki zostają")
+hit(cop, civ); die(civ)
+assert(civ.stars == 0 and civ.loot == 0 and cop.money == 3 * Config.police.killBounty)
+CnR.addCrime(civ, crime(5), true)
+hit(other, civ); run(16000); die(civ)
+assert(civ.stars == 5 and other.money == 0, "trafienie było za dawno")
+hit(other, civ); die(civ)
+assert(civ.stars == 0 and other.money == 5 * Config.hunt.bounty and other.stars == 0)
+CnR.addCrime(civ, crime(5), true)
+run(31000)
+hit(other, civ); die(civ)
+assert(civ.stars == 0 and other.money == 5 * Config.hunt.bounty, "limit pary")
+run(31000)
+hit(other, civ); die(civ)
+assert(other.stars == 3, "zabicie niewinnego to morderstwo")
 reset(civ, cop, other)
 
--- areszt
-civ, cop, other = Mock.join(6, "civ", 0.0), Mock.join(7, "cop", 0.0), Mock.join(8, "cop", 0.0)
+-- mandat -------------------------------------------------------------------
+civ, cop = Mock.join(16, "civ", 0.0), Mock.join(17, "cop", 0.0)
+civ.money, civ.loot = 1000, 70
+ticket(cop, 16); assert(said(cop, "police_not_wanted"))
+CnR.addCrime(civ, Config.crimes.shooting, false)
+arrest(cop, 16); assert(said(cop, "police_ticket_only") and count(17, "cnr:arrest") == 0)
+Mock.fire(16, "cnr:ticket:pay"); assert(civ.stars == 1 and said(civ, "police_no_ticket"))
+ticket(cop, 16)
+Mock.fire(16, "cnr:ticket:pay")
+assert(civ.stars == 0 and civ.money == 1000 - Config.police.fine and civ.loot == 70)
+assert(cop.money == 0 and cop.xp == Config.police.ticketXp, "grzywna nie jest przelewem")
+CnR.addCrime(civ, Config.crimes.shooting, false)
+ticket(cop, 16)
+run(Config.police.ticketTime + 500)
+assert(civ.stars == 2 and not civ.ticket and said(civ, "police_ticket_ignored"))
+ticket(cop, 16); assert(said(cop, "police_use_arrest"))
+reset(civ, cop)
+
+-- areszt ---------------------------------------------------------------------
+civ, cop, other = Mock.join(18, "civ", 0.0), Mock.join(19, "cop", 0.0), Mock.join(20, "cop", 0.0)
 arrest(cop, 99); assert(said(cop, "no_target"))
-arrest(cop, 6); assert(said(cop, "police_not_wanted"))
-CnR.addStars(civ, 2, true)
+arrest(cop, 18); assert(said(cop, "police_not_wanted"))
+CnR.addCrime(civ, crime(2), true)
 civ.loot = 500
 cop.onFoot = false
-arrest(cop, 6); assert(said(cop, "police_on_foot") and count(7, "cnr:arrest") == 0)
+arrest(cop, 18); assert(said(cop, "police_on_foot") and count(19, "cnr:arrest") == 0)
 cop.onFoot = true
 civ.onFoot, civ.speed = false, 20
-arrest(cop, 6); assert(said(cop, "police_too_fast") and count(7, "cnr:arrest") == 0)
+arrest(cop, 18); assert(said(cop, "police_too_fast") and count(19, "cnr:arrest") == 0)
 civ.speed = 2 -- wolne auto nie chroni
-arrest(cop, 6); assert(Mock.last(7, "cnr:arrest")[2] == 3000 and Mock.last(6, "cnr:arrest")[1] == 7)
-arrest(other, 6); assert(said(other, "police_busy"))
+arrest(cop, 18); assert(Mock.last(19, "cnr:arrest")[2] == 3000 and Mock.last(18, "cnr:arrest")[1] == 19)
 send(civ, 10, 0, 0)
 run(500)
-assert(Mock.last(7, "cnr:arrest")[2] == 0 and civ.stars == 2 and cop.money == 0, "ucieczka")
+assert(Mock.last(19, "cnr:arrest")[2] == 0 and civ.stars == 2 and cop.money == 0, "ucieczka")
 send(civ, 0, 0, 0)
-arrest(cop, 6)
+arrest(cop, 18)
 CnR.reset(cop)
 run(4000)
-assert(civ.stars == 2 and not civ.jailedUntil, "reset policjanta")
-arrest(cop, 6)
+assert(civ.stars == 2 and not CnR.jailed(civ), "reset policjanta")
+
+-- drugi policjant nie blokuje, a "jestem ranny" nie chroni
+arrest(other, 18)
+arrest(cop, 18)
+other.onFoot = false
+civ.dead = true
+CnR.reset(civ)
 run(3500)
-assert(cop.money == 300 and cop.xp == 80)
-assert(civ.stars == 0 and civ.bounty == 0 and civ.loot == 0 and civ.money == 0 and civ.jailedUntil)
-assert(Mock.last(6, "cnr:jailed")[5] == 30000 and civ.pos.x == Config.jail.x)
-send(cop, Config.jail.x, Config.jail.y, Config.jail.z)
-arrest(cop, 6); assert(not civ.rob and count(6, "cnr:jailed") == 1)
+assert(cop.money == 300 and cop.xp == 80 and other.money == 0)
+assert(civ.stars == 0 and civ.bounty == 0 and civ.loot == 0 and civ.money == 0 and CnR.jailed(civ) and not civ.dead)
+assert(Mock.last(18, "cnr:jailed")[5] == 30000 and civ.pos.x == Config.jail.x)
+send(cop, Config.jail)
+arrest(cop, 18); assert(count(18, "cnr:jailed") == 1)
 run(31000)
-assert(not civ.jailedUntil and said(civ, "police_free"))
+assert(not CnR.jailed(civ) and said(civ, "police_free"))
 
 -- ta sama para drugi raz i same zgłoszenia klienta: bez nagrody
-CnR.addStars(civ, 2, true)
-arrest(cop, 6)
+CnR.addCrime(civ, crime(2), true)
+arrest(cop, 18)
 run(3500)
-assert(civ.jailedUntil and cop.money == 300, "limit pary")
+assert(CnR.jailed(civ) and cop.money == 300, "limit pary")
 run(31000)
-CnR.addStars(civ, 3, false)
-send(other, Config.jail.x, Config.jail.y, Config.jail.z)
-arrest(other, 6)
+CnR.addCrime(civ, crime(3), false)
+send(other, Config.jail)
+arrest(other, 18)
 run(3500)
-assert(civ.jailedUntil and other.money == 0 and other.xp == 0, "bez bounty")
-reset(civ, cop, other)
+assert(CnR.jailed(civ) and other.money == 0 and other.xp == 0, "bez bounty")
 
--- cisza poszukiwanego = wyrzucenie; wyjście czyści znacznik u policji
-civ, cop = Mock.join(9, "civ", 0.0), Mock.join(10, "cop", 500.0)
-CnR.addStars(civ, 1, false)
+-- cel wychodzi w trakcie aresztu: nic się nie wypłaca
+run(31000)
+CnR.addCrime(civ, crime(2), true)
+send(cop, Config.jail)
+arrest(cop, 18)
+civ.dead = true
+Mock.builtin("playerDisconnect", 18, "nick18", 2)
+run(4000)
+assert(cop.money == 300 and Mock.last(19, "cnr:arrest")[2] == 0)
+reset(cop, other)
+
+-- cisza poszukiwanego = wyrzucenie, także gdy nigdy nie wysłał pozycji ----------
+civ, cop, other = Mock.join(21, "civ", 0.0), Mock.join(22, "cop", 500.0), Mock.join(23, "civ")
+CnR.addCrime(civ, crime(1), false)
+CnR.addCrime(other, crime(1), false)
 civ.silent = true
 run(30000)
-assert(not Mock.kicked[9] and Mock.last(10, "cnr:wanted")[1] == 9, "ostatnia znana pozycja")
+assert(not Mock.kicked[21] and not Mock.kicked[23], "ostatnia znana pozycja")
 run(33000)
-assert(Mock.kicked[9])
-Mock.builtin("playerDisconnect", 9, "nick9", 2)
-assert(Mock.last(10, "cnr:wanted")[3] == 0)
+assert(Mock.kicked[21] and Mock.kicked[23])
+Mock.builtin("playerDisconnect", 21, "nick21", 2)
+assert(Mock.last(22, "cnr:wanted")[1] == 21 and Mock.last(22, "cnr:wanted")[3] == 0)
 
--- klient: liczba i typy argumentów natyw, komendy, więzienie
+-- klient: liczba i typy argumentów natyw, komendy, więzienie --------------------
 if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")
 Client.reset()
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_police", "client/main", "client/police")
 local me = Config.places[4] -- food
-local shooting, locked = false, nil
+local shooting, locked, colours = false, nil, { [5] = 77, [6] = 78 }
 Client.natives.GetCharCoordinates = function() return me.x, me.y, me.z end
 Client.natives.IsCharShooting = function() return shooting end
+Client.natives.IsPedJacking = function() return shooting end
 Client.natives.SetPlayerControlForNetwork = function(_, on) locked = not on end
+Client.natives.GetPlayerColour = function(id) return colours[id] end
+Client.natives.SetPlayerColour = function(id, colour) colours[id] = colour end
+Player.GetIDFromServerID = function(id) return id end
 
 local function remote(name, ...)
   for _, sub in ipairs(Mock.subs[name]) do sub.fn(...) end
 end
 local function command(text) remote("chatCommand", text) end
+local function lastSent(name) return select(2, Client.count(Client.sent, name)) end
 
 CnR.spawned, CnR.state.role = true, "civ"
-command("/rob")
-local _, sent = Client.count(Client.sent, "cnr:rob:start")
-assert(sent.args[1] == 4)
+command("/rob"); command("/pay"); command("/wanted")
+assert(lastSent("cnr:rob:start").args[1] == 4 and lastSent("cnr:ticket:pay"))
 shooting = true
 Mock.run(2000)
-assert(Client.count(Client.sent, "cnr:crime:report") == 1, "raz na cooldown")
+assert(Client.count(Client.sent, "cnr:crime:report") == 2, "strzał i kradzież, raz na cooldown")
 assert(Client.count(Client.calls, "Game.DrawCheckpoint") > 0)
-remote("cnr:rob", 4, 30000)
+remote("cnr:rob", 4, 30000); remote("cnr:ticket", 15000)
 Mock.run(1000)
 assert(Client.count(Client.calls, "Game.PrintStringWithLiteralStringNow") > 0)
 
 CnR.state.role = "cop"
 command("/arrest")
 assert(Client.count(Client.sent, "cnr:arrest:start") == 0)
-remote("cnr:wanted", 5, "a", 2, math.floor(me.x) + 100, 0, 0) -- liczby z sieci bywają integer
-remote("cnr:wanted", 6, "b", 2, math.floor(me.x) + 1, math.floor(me.y), math.floor(me.z))
+local levels = Config.wanted.levels
+local function show5() remote("cnr:wanted", 5, "a", 2, true, math.floor(me.x) + 100, 0, 0) end -- liczby z sieci bywają integer
+show5()
+remote("cnr:wanted", 6, "b", 1, true, math.floor(me.x) + 1, math.floor(me.y), math.floor(me.z))
 remote("cnr:alarm", 4, true)
-command("/arrest")
-local _, arrestSent = Client.count(Client.sent, "cnr:arrest:start")
-assert(arrestSent.args[1] == 6, "najbliższy")
-remote("cnr:wanted", 6, "b", 0, 0, 0, 0)
+command("/arrest"); command("/ticket")
+assert(lastSent("cnr:arrest:start").args[1] == 5 and lastSent("cnr:ticket:give").args[1] == 6, "komenda pasuje do gwiazdek")
+assert(colours[5] == levels[2].colour and colours[6] == levels[1].colour)
+command("/wanted")
+assert(Client.said("{" .. levels[2].chat .. "}a (ID 5), gwiazdki: 2. " .. CnR.t("pl", "police_react_arrest")))
+remote("cnr:wanted", 6, "b", 0, false, 0, 0, 0)
 remote("cnr:alarm", 4, false)
+assert(colours[6] == 78, "dawny kolor nicku")
+for _ = 1, 5 do show5(); Mock.run(2000) end
+assert(colours[5] == levels[2].colour)
+Mock.run(7000)
+assert(colours[5] == 77, "bez powtórek z serwera znika sam")
 command("/arrest 5")
-_, arrestSent = Client.count(Client.sent, "cnr:arrest:start")
-assert(arrestSent.args[1] == 5)
+assert(lastSent("cnr:arrest:start").args[1] == 5)
+
+-- przy ukrytej pozycji jest kolor, nie ma znacznika
+local blips = Client.count(Client.calls, "Game.AddBlipForCoord")
+remote("cnr:wanted", 5, "a", 3, false, 0, 0, 0)
+assert(colours[5] == levels[3].colour and Client.count(Client.calls, "Game.AddBlipForCoord") == blips)
 
 remote("cnr:jailed", -222, 430, 14, 122, 3000)
 Mock.run(1000)

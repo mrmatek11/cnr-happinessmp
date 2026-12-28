@@ -17,8 +17,8 @@ CnR.addTexts({
     en = "{33CCFF}CnR Liberty City. Type /register PASSWORD or /login PASSWORD. Commands: /help",
   },
   data_notice = {
-    pl = "{AAAAAA}Serwer zapisuje: nick, Rockstar ID, skrót hasła, postęp, auta i daty wejść. Użyj hasła, którego nie masz nigdzie indziej. Gra od 18 lat.",
-    en = "{AAAAAA}The server stores: nick, Rockstar ID, password hash, progress, cars and login dates. Use a password you use nowhere else. 18+ only.",
+    pl = "{AAAAAA}Serwer zapisuje: nick, Rockstar ID, skrót hasła, postęp, auta i daty wejść. Adres IP trzyma tylko w pamięci, do ochrony kont. Użyj hasła, którego nie masz nigdzie indziej. Gra od 18 lat.",
+    en = "{AAAAAA}The server stores: nick, Rockstar ID, password hash, progress, cars and login dates. Your IP address is kept in memory only, to protect accounts. Use a password you use nowhere else. 18+ only.",
   },
   help = { pl = "{33CCFF}/help /lang pl|en", en = "{33CCFF}/help /lang pl|en" },
   unknown_command = { pl = "{FF5555}Nie ma takiej komendy. Lista: /help", en = "{FF5555}Unknown command. List: /help" },

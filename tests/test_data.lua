@@ -116,13 +116,34 @@ assert(c.role == nil and said(3, "role_cop_full"), "limit policji")
 
 -- cooldowny i gwiazdki przetrwają ponowne wejście
 a.cooldowns.robbery = Mock.now + 100000
-a.stars, a.loot = 2, 999
+a.stars, a.bounty, a.loot = 2, 1, 999
 leave(1)
-assert(row("Ala").stars == 2)
+assert(row("Ala").stars == 2 and row("Ala").cash == 999)
 auth(2, "login", "secret1") -- konto wolne po wyjściu
-assert(b.account and b.stars == 2 and b.role == "civ" and b.lastCrimeAt == Mock.now and b.bounty == 0 and b.loot == 0)
+assert(b.account and b.stars == 2 and b.role == "civ" and b.lastCrimeAt == Mock.now and b.bounty == 1 and b.loot == 999)
+assert(row("Ala").cash == 0, "gotówka jest w ręku, więc awaria jej nie podwoi")
 assert(b.cooldowns.robbery and b.money == 0 and b.level == 2 and heard(2, "auth_welcome", "ALA"))
 assert(Mock.last(2, "cnr:role")[1] == "civ")
+
+-- bank: tylko na miejscu i bez gwiazdek, wpłata raz
+local function bank() wait(); Mock.fire(2, "cnr:bank") end
+bank()
+assert(said(2, "bank_where") and b.loot == 999)
+wait(); Mock.fire(2, "cnr:pos", s.x, s.y, s.z, true)
+bank()
+assert(said(2, "bank_wanted") and b.loot == 999)
+b.stars, b.bounty = 0, 0
+bank(); bank()
+assert(b.loot == 0 and b.money == 999 and row("Ala").money == 999 and said(2, "bank_empty"))
+
+-- więzienie trwa także po ponownym wejściu
+local jailed
+CnR.jail = function(player, ms) jailed = ms end
+b.cooldowns.jail = Mock.now + 20000
+leave(2)
+join(2, "ALA")
+auth(2, "login", "secret1")
+assert(jailed == 19000)
 leave(2)
 
 -- blokada IP po złych hasłach; ten sam komunikat dla braku konta
@@ -144,3 +165,26 @@ assert(not d.account, "ponowne wejście nie zdejmuje blokady")
 wait(Config.account.lockTime)
 auth(4, "login", "secret1")
 assert(d.account, "po czasie wolno")
+
+-- nowe konta z jednego IP: najwyżej newPerIp
+Player.GetIP = function() return "10.9.9.9" end
+for i = 1, Config.account.newPerIp + 1 do
+  local fresh = join(20 + i, "fresh" .. i)
+  auth(20 + i, "register", "secret9")
+  assert((fresh.account ~= nil) == (i <= Config.account.newPerIp), "konto " .. i)
+end
+wait(Config.account.newWindow)
+auth(20 + Config.account.newPerIp + 1, "register", "secret9")
+assert(CnR.players[20 + Config.account.newPerIp + 1].account)
+
+-- stojący policjant zwalnia miejsce w limicie; z 3 graczami wolno mieć jednego
+for id in pairs(CnR.players) do if id < 20 then leave(id) end end
+local cop, next = CnR.players[21], CnR.players[22]
+CnR.players[24], chase = nil, false
+wait(10000); Mock.fire(21, "cnr:pos", s.x, s.y, s.z, true); Mock.fire(22, "cnr:pos", s.x, s.y, s.z, true)
+pick(21, "cop"); cop.movedAt = Mock.now
+pick(22, "cop")
+assert(cop.role == "cop" and not next.role)
+wait(Config.police.afk); Mock.fire(22, "cnr:pos", s.x, s.y, s.z, true)
+pick(22, "cop")
+assert(next.role == "cop")

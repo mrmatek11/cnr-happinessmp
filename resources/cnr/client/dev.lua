@@ -32,7 +32,7 @@ local function watchDeath()
 end
 
 Events.Subscribe("scriptInit", function()
-  log("komendy testowe: /id /kill /self /spawn /mark TYP")
+  log("komendy testowe: /id /kill /self /spawn /mark TYP /colour N")
   Thread.Create(function()
     while true do
       if CnR.spawned then watchDeath() end
@@ -56,6 +56,15 @@ end)
 
 CnR.command("/spawn", function()
   Thread.Create(CnR.spawn)
+end)
+
+-- Do wybrania numerów w Config.wanted.levels: maluje znacznik obok gracza i jego nick.
+CnR.command("/colour", function(word)
+  local n = math.tointeger(tonumber(word)) or 0
+  local pos = CnR.here()
+  CnR.marker("colour", pos.x + 20, pos.y, pos.z, 6, false, n)
+  Game.SetPlayerColour(Game.GetPlayerId(), n)
+  log("kolor %d: znacznik na mapie i nick (nick widzi drugi klient tylko po swojej komendzie)", n)
 end)
 
 -- Zapisuje w logu gry gotową linię do Config.places.

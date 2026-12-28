@@ -36,7 +36,7 @@ function CnR.oneOf(list)
 end
 
 function CnR.jailed(player)
-  return System.GetTime() < (player.jailedUntil or 0)
+  return System.GetTime() < (player.cooldowns.jail or 0) -- w cooldowns, więc ponowne wejście nie skraca kary
 end
 
 local function refuse(player, key)
@@ -119,13 +119,15 @@ function CnR.ready(player, key, ms)
   return true
 end
 
--- Nagroda dla tej samej pary kont najwyżej raz na Config.pairCooldown, żeby dwóch znajomych jej nie farmiło.
+-- Nagroda za gracza `other` dla `earner`: jedna para kont raz na pairCooldown, a jeden zarabiający raz na
+-- rewardCooldown. Bez tego opłacałoby się farmić ze znajomym albo na świeżych kontach.
 -- ponytail: wpisy znikają dopiero po restarcie serwera; czyścić, gdyby par były dziesiątki tysięcy
-function CnR.pairReady(kind, a, b)
+function CnR.pairReady(kind, earner, other)
   -- min/max: zamiana ról nie daje parze drugiego limitu
-  local key = ("%s:%d:%d"):format(kind, math.min(a.account, b.account), math.max(a.account, b.account))
+  local key = ("%s:%d:%d"):format(kind, math.min(earner.account, other.account),
+    math.max(earner.account, other.account))
   local now = System.GetTime()
-  if now < (pairTimes[key] or 0) then return false end
+  if now < (pairTimes[key] or 0) or not CnR.ready(earner, "reward:" .. kind, Config.rewardCooldown) then return false end
   pairTimes[key] = now + Config.pairCooldown
   return true
 end
@@ -177,19 +179,22 @@ CnR.on("cnr:join", { CnR.str(64), toLang }, { guest = true, join = true }, funct
   player.name = Player.GetName(player.id):gsub("[{}]", "") -- bez kodów kolorów {RRGGBB} w cudzym czacie
   player.rockstarId, player.lang = rockstarId, lang
   player.stars, player.bounty, player.loot, player.dead, player.speed = 0, 0, 0, false, 0
+  player.movedAt = System.GetTime()
   CnR.players[player.id] = player
 end)
 
 local coord = CnR.num(-Config.pos.limit, Config.pos.limit)
 
--- domyślny cooldown zostaje: bez niego spam dodawałby `slack` metrów na każde wywołanie
 CnR.on("cnr:pos", { coord, coord, coord, CnR.oneOf({ true, false }) }, { guest = true }, function(player, x, y, z, onFoot)
   local now = System.GetTime()
   local new = { x = x, y = y, z = z, at = now }
   local old = player.pos
   -- czas liczony od ostatniej PRZYJĘTEJ pozycji, więc uczciwy gracz po teleporcie sam wraca
-  if old and CnR.distance(old, new) > Config.pos.maxSpeed * (now - old.at) / 1000 + Config.pos.slack then return end
-  player.speed = old and now > old.at and CnR.distance(old, new) * 1000 / (now - old.at) or 0
+  local seconds = old and (now - old.at) / 1000
+  -- zapas też rośnie z czasem, inaczej częste zgłoszenia podnosiłyby limit prędkości
+  if old and CnR.distance(old, new) > Config.pos.maxSpeed * seconds + Config.pos.slack * math.min(1, seconds) then return end
+  player.speed = old and now > old.at and CnR.distance(old, new) / seconds or 0
+  if player.speed > 1 then player.movedAt = now end
   player.pos, player.onFoot = new, onFoot
 end)
 
