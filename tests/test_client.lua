@@ -167,3 +167,25 @@ Mock.builtin("scriptInit")
 Mock.builtin("sessionInit")
 Mock.run(10000)
 assert(CnR.spawned)
+
+-- administracja: komendy, wyciszenie na czacie
+command("/admin ban Troll 7 za dużo krzyku")
+local call = Client.sent[#Client.sent]
+assert(call.name == "cnr:admin" and table.concat(call.args, "|") == "ban|Troll|7|za dużo krzyku")
+command("/admin kick 3")
+assert(table.concat(Client.sent[#Client.sent].args, "|") == "kick|3|0|")
+local before = #Client.sent
+command("/admin") command("/admin ban Troll dużo") command("/password jedno")
+assert(#Client.sent == before)
+command("/password stare nowe")
+assert(table.concat(Client.sent[#Client.sent].args, "|") == "stare|nowe")
+local function says(text)
+  Mock.canceled = false
+  Mock.builtin("chatSubmit", text)
+  return not Mock.canceled
+end
+assert(says("hej"))
+Mock.fire(0, "cnr:mute", 600000)
+assert(not says("hej") and says("/help"))
+Mock.fire(0, "cnr:mute", 0)
+assert(says("hej"))

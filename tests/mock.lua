@@ -95,7 +95,10 @@ function Mock.ui(id, name)
 end
 
 function Mock.load(...)
-  for _, file in ipairs({ ... }) do dofile(ROOT .. "/resources/cnr/" .. file .. ".lua") end
+  for _, file in ipairs({ ... }) do
+    dofile(ROOT .. "/resources/cnr/" .. file .. ".lua")
+    if file == "server/core" then CnR.banned = function() return false end end -- prawdziwe daje server/admin
+  end
 end
 
 -- gracz gotowy do gry bez przechodzenia przez logowanie

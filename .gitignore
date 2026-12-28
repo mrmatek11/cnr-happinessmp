@@ -4,3 +4,4 @@ settings.xml
 *.db-wal
 *.db-shm
 tests/hmp-definitions.lua
+admins.txt

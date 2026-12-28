@@ -1,7 +1,7 @@
 CnR.addTexts({
   help_data = {
-    pl = "{33CCFF}/register HASŁO /login HASŁO /role civ|cop|med /bank (wpłać gotówkę) /stats",
-    en = "{33CCFF}/register PASSWORD /login PASSWORD /role civ|cop|med /bank (deposit cash) /stats",
+    pl = "{33CCFF}/register HASŁO /login HASŁO /role civ|cop|med /bank (wpłać gotówkę) /stats /password STARE NOWE",
+    en = "{33CCFF}/register PASSWORD /login PASSWORD /role civ|cop|med /bank (deposit cash) /stats /password OLD NEW",
   },
   auth_usage = { pl = "Użycie: %s HASŁO (bez spacji)", en = "Usage: %s PASSWORD (no spaces)" },
   auth_length = { pl = "{FF5555}Hasło musi mieć od %d do %d znaków.", en = "{FF5555}The password must be %d to %d characters long." },

@@ -25,11 +25,35 @@ Serwer publiczny dodatkowo:
 - wpisz `listingkey` z https://happinessmp.net/portal (od 1.01.2027 bez niego serwera nie ma na liście),
 - poinformuj graczy, że HappinessMP jest od 18 lat (zasady operatora) i jakie dane zbiera serwer.
 
-Po zmianach w `addons/` zatrzymaj serwer całkowicie i uruchom go ponownie. Nigdy nie commituj `settings.xml` ani plików `*.db`.
+Po zmianach w `addons/` zatrzymaj serwer całkowicie i uruchom go ponownie. Nigdy nie commituj `settings.xml`, `admins.txt` ani plików `*.db`.
 
 Domyślny język zmienisz w `resources/cnr/shared/config.lua` (`lang`).
 
 Czcionki w GUI (Antonio, Kaushan Script, Bowlby One) są na wolnej licencji SIL OFL, jej treść jest w `resources/cnr/ui/FONTS-LICENSE.txt`. Pricedown, znany z logo GTA, nie pozwala na dołączanie do gier. Gracz, który ma go zainstalowanego w systemie, zobaczy nim kasę.
+
+## Administracja
+
+1. Najpierw załóż konto w grze. **Kolejność jest ważna:** wpisany nick bez konta mógłby zarejestrować ktoś obcy i zostać administratorem.
+2. W folderze serwera, obok `cnr.db`, utwórz plik `admins.txt` i wpisz swój nick. Jeden nick w wierszu. Uważaj, żeby Windows nie zapisał go jako `admins.txt.txt`.
+3. Po zalogowaniu w menu (M) pojawi się zakładka **Admin**. Zmiany w pliku działają od razu, bez restartu.
+
+| Komenda | Co robi |
+|---|---|
+| `/admin` | pomoc i lista graczy z ID |
+| `/admin kick KTO POWÓD` | wyrzuca |
+| `/admin mute KTO MINUTY` | wycisza, 0 zdejmuje |
+| `/admin ban KTO DNI POWÓD` | ban, 0 = na zawsze; działa też na kogoś, kogo nie ma na serwerze |
+| `/admin unban NICK` | zdejmuje bana |
+| `/admin reset KTO` | nowe losowe hasło, widzisz je tylko Ty |
+| `/password STARE NOWE` | każdy gracz zmienia swoje hasło |
+
+`KTO` to ID albo nick. Nick ze spacją wpisz w zakładce Admin. Każde użycie jest w logu serwera, bez haseł.
+Zanim zresetujesz komuś hasło, upewnij się, że to jego konto. Zapomniane hasło administratora: załóż drugie konto, dopisz je do `admins.txt` i zresetuj pierwsze.
+Ban obejmuje konto i Rockstar ID. Rockstar ID podaje klient gry, więc ktoś z przerobionym klientem może go obejść. Wyciszenie zwykłego czatu też działa po stronie gracza; na oszusta zostaje ban.
+
+## FusionFix
+
+HappinessMP przyjmuje FusionFix **5.1.1**, a starsze odrzuca ([wpis z października](https://happinessmp.net/blog/update-10-07)). Później wyszedł 5.1.2, o którym HappinessMP nic nie pisze. Jeśli gra nie działa z FusionFix, zainstaluj dokładnie [5.1.1](https://github.com/ThirteenAG/GTAIV.EFLC.FusionFix/releases/tag/v5.1.1), a gdy i to nie pomoże, usuń go. Tryb CnR go nie potrzebuje.
 
 ## Testy
 
@@ -79,11 +103,13 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 10b | Sklep z ubraniami: kup strój | Zmienia się postać, broń zostaje. |
 | 10c | Dwóch graczy: menu, Ekipa, zaproś, `/accept`, potem strzel do kolegi | Widać go na mapie i liście. Strzał nie rani. |
 | 10d | Menu, Wyzwania; zrób kurs | Pasek postępu rośnie. Po awansie widać, co się odblokowało. |
+| 10e | Dopisz się do `admins.txt`, zakładka Admin: wycisz, wyrzuć i zbanuj drugiego klienta na 1 dzień, potem zdejmij bana | Wyciszony nie może pisać. Wyrzucony widzi powód, a zbanowany nie wejdzie ponownie. (Drugi klient ma Twoje Rockstar ID, więc ban obejmie tylko jego konto.) |
+| 10f | „New password” dla drugiego konta, zaloguj się nim, potem zmień je w Settings | Stare hasło nie działa, nowe działa. |
 | 11 | Poczekaj 10 minut | Zdarzenie: konwój z gotówką albo otwarty bank. |
 | 12 | Stań przy sklepie, którego brakuje, i wpisz `/mark clothes` (typy: food, shop, clothes, bar, club, garage, dealer, guns) | W logu jest gotowa linia do `Config.places`. Wyślij mi log, a dodam wszystkie. |
 
 ## Opis na listę serwerów
 
-> **PL:** Cops and Robbers w Liberty City. Otwarty świat bez rund: rabuj sklepy, uciekaj, wpłacaj gotówkę albo łap złodziei. Prywatne auta, broń i poziomy zapisują się na stałe. Polski i angielski, 18+. Serwer zapisuje nick, Rockstar ID, skrót hasła, postęp, auta i daty wejść.
+> **PL:** Cops and Robbers w Liberty City. Otwarty świat bez rund: rabuj sklepy, uciekaj, wpłacaj gotówkę albo łap złodziei. Prywatne auta, broń i poziomy zapisują się na stałe. Polski i angielski, 18+. Serwer zapisuje nick, Rockstar ID, skrót hasła, postęp, auta, daty wejść i bany.
 >
-> **EN:** Cops and Robbers in Liberty City. Open world, no rounds: rob stores, run, bank your cash, or catch the robbers. Your cars, weapon unlocks and levels are saved. Polish and English, 18+. The server stores your nick, Rockstar ID, password hash, progress, cars and login dates.
+> **EN:** Cops and Robbers in Liberty City. Open world, no rounds: rob stores, run, bank your cash, or catch the robbers. Your cars, weapon unlocks and levels are saved. Polish and English, 18+. The server stores your nick, Rockstar ID, password hash, progress, cars, login dates and bans.

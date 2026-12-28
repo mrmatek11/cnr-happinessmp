@@ -8,7 +8,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 2. Każde zdarzenie klient -> serwer idzie przez `CnR.on` (server/core.lua). Zakaz gołego `Events.Subscribe(..., true)` na serwerze.
 3. Zdarzenia wbudowane (`playerDisconnect`, `playerDamage`) subskrybujemy **bez** `true`, żeby klient nie mógł ich udać.
 4. Klient nigdy nie wysyła kwot, XP, nagród ani liczby gwiazdek. Wysyła tylko zamiar i ID.
-5. SQL tylko z `?` i tylko w server/data.lua, a dla tabeli `daily` w server/progress.lua.
+5. SQL tylko z `?` i tylko w server/data.lua, a dla tabeli `daily` w server/progress.lua i `bans` w server/admin.lua.
 6. Czas: `System.GetTime()` w ms. Każda pętla ma `Thread.Pause`.
 7. Kasa, XP, gwiazdki i stan rannego zmieniają się tylko przez funkcje z punktu 4.
 8. Liczby są tylko w shared/config.lua, teksty dla gracza tylko w shared/locale.lua i shared/text_*.lua (pl i en).
@@ -32,6 +32,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/work.lua, client/work.lua | auta, broń, zakupy, zadania, eksport, zdarzenia | 4. Auta i prace |
 | server/progress.lua, shared/text_progress.lua | wyzwania dnia, bonus dnia, mnożnik nagród, nagroda za awans | 5. Postęp |
 | server/party.lua, client/party.lua, shared/text_party.lua | ekipy | 6. Ekipa |
+| server/admin.lua, client/admin.lua, shared/text_admin.lua | administracja: wyrzucenie, ban, wyciszenie, reset hasła; komenda zmiany hasła | 9. Administracja |
 | client/npc.lua | ludzie w miejscach i przy celach zadań, znaczniki miejsc, napad przez celowanie, podgląd auta w salonie | 7. Pedy |
 | ui/index.html, ui/style.css, ui/app.js, shared/text_ui.lua | strona GUI i jej teksty | 8. GUI |
 
@@ -42,7 +43,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | Pole | Typ | Znaczenie |
 |---|---|---|
 | id, name, lang | int, string, "pl"/"en" | nick jest bez `{` i `}` |
-| rockstarId | string | zgłoszony przez klienta, niepewny; tylko informacja |
+| rockstarId | string | zgłoszony przez klienta, niepewny; tylko informacja i bany |
 | account | int/nil | id w bazie, nil = niezalogowany |
 | role | "civ"/"cop"/"med"/nil | nil do pierwszego wyboru |
 | money, xp, level | int | kopia bazy; money = bank, nie da się go stracić przez areszt |
@@ -72,6 +73,9 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.on(name, checks, opts, fn)` | core | `fn(player, ...)`; opts: `cooldown`, `role`, `alive` (nie ranny i nie w więzieniu), `guest` (wolno bez konta). Odmowę z powodu konta, roli lub stanu gracz widzi na czacie |
 | `CnR.int(min,max)`, `CnR.num(min,max)`, `CnR.str(maxLen)`, `CnR.oneOf(list)` | core | sprawdzanie argumentu |
 | `CnR.jailed(player)` | core | czy siedzi w więzieniu |
+| `CnR.muted(player)` | core | czy jest wyciszony; czas w `cooldowns.mute` |
+| `CnR.banned(player)` -> bool | admin | woła core przy wejściu: zbanowanego wyrzuca i zwraca true |
+| `CnR.findAccount(name)` -> wiersz/nil, `CnR.resetPassword(row)` -> hasło | data | konto po nicku; nowe losowe hasło, odblokowuje IP gracza czekającego na logowanie |
 | `CnR.near(a, b, dist)` | core | a, b = gracz albo {x,y,z}; false przy starej pozycji |
 | `CnR.allowTeleport(player, x, y, z)` | core | przed każdym przeniesieniem przez serwer |
 | `CnR.send(player, name, ...)` | core | zdarzenie do gracza |
@@ -142,6 +146,8 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:lang` | "pl"/"en" | guest | - |
 | `cnr:hello` | - | guest | strona GUI jest gotowa: serwer odsyła `account` i, po zalogowaniu, cały stan |
 | `cnr:auth` | "login"/"register", hasło:string | guest | próby na IP, jedna sesja na konto |
+| `cnr:password` | stare, nowe:string | - | długość, stare hasło, wspólny z logowaniem limit prób na IP |
+| `cnr:admin` | akcja, kto:string, liczba:int, powód:string (może być "") | - | nick zalogowanego jest w `admins.txt`; akcje: kick, mute (minuty, 0 zdejmuje), ban (dni, 0 na zawsze), unban, reset; "kto" z samych cyfr = ID gracza na serwerze, inaczej nick; innego administratora nie da się wyrzucić, wyciszyć ani zbanować |
 | `cnr:role:pick` | role | alive | baza, brak pościgu i gwiazdek, brak zadania, limit policji |
 | `cnr:bank` | - | alive | bank albo baza, brak gwiazdek, ma gotówkę |
 | `cnr:rob:start` | placeId:int | civ, alive | typ do obrabowania, odległość, cooldown miejsca i gracza, najwyżej `robbers` naraz; łup liczy serwer |
@@ -177,6 +183,7 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 |---|---|---|
 | `cnr:say` | tekst | gotowy komunikat na czat |
 | `cnr:ui` | name, data:table | dane dla strony, bez zmian (punkt 7) |
+| `cnr:mute` | ms | tyle nie wolno pisać na czacie; 0 = już wolno |
 | `cnr:state` | role, money, xp, level, stars, loot | cały HUD; role = "" przed wyborem |
 | `cnr:role` | role, model | zmień model i daj broń z `Config.roles` do swojego poziomu |
 | `cnr:levelup` | level, reward | awans: klient sam wylicza z configu, co się odblokowało |
@@ -215,6 +222,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `party` | {me: id, leader: id, members: [{id, name, role, level, stars, dead, distance}]}; bez ekipy {} | serwer party |
 | `invite` | {id, name, ms}; {} = koniec | serwer party |
 | `players` | [{id, name, role, level, party: bool}] wszyscy zalogowani, co 5 s | serwer party |
+| `admin` | {players: [{id, name, guest, muted}], bans: [{name, reason, left: sekundy, 0 = na zawsze}]} tylko do administratorów, co 5 s; odsłania zakładkę Admin | serwer admin |
 | `wanted` | [{id, name, stars, colour: "RRGGBB", text}] | police.lua |
 | `job` | {kind, text} albo {} | work.lua |
 | `export` | {model, reward} | work.lua |
@@ -228,7 +236,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 
 Ze strony: `["send", zdarzenie, argumenty...]` = zdarzenie do serwera z punktu 5, `["close"]`, `["lang", "pl"|"en"]`, `["preview", carKey, colour]` i `["preview"]` = pokaż lub schowaj auto w salonie.
 
-Menu (`open.menu`) i zakładki: `login`; `main` (profil z poziomem i odblokowaniami, wyzwania dnia, praca, auta, ekipa, poszukiwani, ustawienia i pomoc); `base` (rola, auta, moje auta, broń, stroje, bank); `dealer` (auta, moje auta); `guns` (broń, zakupy); `clothes` (stroje); `bank`; `food`, `shop`, `bar`, `club`, `hospital`, `police`, `garage` (zakupy; `garage` także moje auta; `police` i `hospital` także auto służbowe).
+Menu (`open.menu`) i zakładki: `login`; `main` (profil z poziomem i odblokowaniami, wyzwania dnia, praca, auta, ekipa, poszukiwani, ustawienia ze zmianą hasła i pomoc, dla administratora także Admin); `base` (rola, auta, moje auta, broń, stroje, bank); `dealer` (auta, moje auta); `guns` (broń, zakupy); `clothes` (stroje); `bank`; `food`, `shop`, `bar`, `club`, `hospital`, `police`, `garage` (zakupy; `garage` także moje auta; `police` i `hospital` także auto służbowe).
 Nazwy: auto = `item_<key>`, broń i zakupy = `item_<key>`, strój = `skin_<MODEL>`, rola = `role_<rola>`, wyzwanie = `daily_<key>`, bonus dnia = `day_<key>`, miejsce = `place_<typ>`.
 
 ## 8. Baza (SQLite, `cnr.db`)
@@ -244,6 +252,13 @@ CREATE TABLE IF NOT EXISTS accounts (
   stars INTEGER NOT NULL DEFAULT 0, bounty INTEGER NOT NULL DEFAULT 0,
   cash INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL, seen_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS bans (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL COLLATE NOCASE,
+  account_id INTEGER NOT NULL, rockstar_id TEXT NOT NULL, -- 0 i '' = nie dotyczy
+  until INTEGER NOT NULL,                                 -- 0 = na zawsze
+  reason TEXT NOT NULL, admin TEXT NOT NULL, created_at INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS cars (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -303,3 +318,5 @@ Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się 
 | Czy `IsPlayerFreeAimingAtChar` i `IsPlayerTargettingChar` widzą celowanie w peda? | napad przez celowanie; zapas: /rob |
 | Czy kamera ze skryptu pokazuje auto w salonie i wraca do gracza? | podgląd; wyłącznik: `Config.preview` |
 | Czy 200 to pełne zdrowie? (przykład: /heal ustawia 200, /kill 99) | zdrowie po podniesieniu |
+| Czy powód z `Player.Kick` widać u wyrzuconego gracza? | tekst bana; zapas: wpis w logu serwera |
+| Czy `Events.Cancel` w `chatSubmit` zatrzymuje wiadomość? | wyciszenie na zwykłym czacie |

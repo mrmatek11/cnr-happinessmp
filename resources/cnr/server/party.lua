@@ -143,6 +143,7 @@ end)
 -- zapas bajtów na polskie litery; przycinamy do chatLength znaków
 CnR.on("cnr:party:chat", { CnR.str(cfg.chatLength * 4) }, { cooldown = 1000 }, function(player, text)
   if not player.party then return CnR.say(player, "party_none") end
+  if CnR.muted(player) then return CnR.say(player, "muted", math.ceil((player.cooldowns.mute - System.GetTime()) / 60000)) end
   text = text:gsub("[{}]", ""):match("^%s*(.-)%s*$")
   if text == "" then return CnR.say(player, "party_usage_chat") end
   local cut = utf8.offset(text, cfg.chatLength + 1)

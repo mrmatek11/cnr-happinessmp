@@ -39,6 +39,10 @@ function CnR.jailed(player)
   return System.GetTime() < (player.cooldowns.jail or 0) -- w cooldowns, więc ponowne wejście nie skraca kary
 end
 
+function CnR.muted(player)
+  return System.GetTime() < (player.cooldowns.mute or 0) -- jak wyżej
+end
+
 local function refuse(player, key)
   if CnR.ready(player, "refused", 2000) then CnR.say(player, key) end
 end
@@ -184,6 +188,7 @@ CnR.on("cnr:join", { CnR.str(64), toLang }, { guest = true, join = true }, funct
   if CnR.players[player.id] then return end
   player.name = Player.GetName(player.id):gsub("[{}]", "") -- bez kodów kolorów {RRGGBB} w cudzym czacie
   player.rockstarId, player.lang = rockstarId, lang
+  if CnR.banned(player) then return end
   player.stars, player.bounty, player.loot, player.dead, player.speed = 0, 0, 0, false, 0
   player.movedAt = System.GetTime()
   CnR.players[player.id] = player

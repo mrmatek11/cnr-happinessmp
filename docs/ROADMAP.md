@@ -49,8 +49,7 @@ To nasze pomysły, a wszystko, co dotyczy natyw GTA IV i HappinessMP, jest **do 
 
 | Co | Rozmiar | Po co |
 |---|---|---|
-| Komendy admina: wyrzuć, zbanuj, wycisz, obejrzyj gracza; lista adminów na serwerze | M | teraz nie ma czym zatrzymać trolla |
-| Zmiana hasła i reset hasła przez admina | S | zapomniane hasło = stracone konto |
+| Tryb obserwowania gracza dla admina | M | widać, kto oszukuje; wyrzucanie, bany i reset hasła już są |
 | Kopia `cnr.db` raz dziennie | S | jedna awaria dysku kasuje postęp wszystkich |
 | Dziennik dużych wpłat i nagród | S | widać oszustów, a pozycję gracza da się podrobić |
 | `dev = false`, `secret`, `listingkey` | S | opis w README |

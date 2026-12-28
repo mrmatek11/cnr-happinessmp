@@ -24,8 +24,8 @@ CnR.addTexts({
     en = "{33CCFF}CnR Liberty City. Menu: the M key. If the menu does not work: /help",
   },
   data_notice = {
-    pl = "{AAAAAA}Serwer zapisuje: nick, Rockstar ID, skrót hasła, postęp, auta i daty wejść. Adres IP trzyma tylko w pamięci, do ochrony kont. Użyj hasła, którego nie masz nigdzie indziej. Gra od 18 lat.",
-    en = "{AAAAAA}The server stores: nick, Rockstar ID, password hash, progress, cars and login dates. Your IP address is kept in memory only, to protect accounts. Use a password you use nowhere else. 18+ only.",
+    pl = "{AAAAAA}Serwer zapisuje: nick, Rockstar ID, skrót hasła, postęp, auta, daty wejść i bany. Adres IP trzyma tylko w pamięci, do ochrony kont. Użyj hasła, którego nie masz nigdzie indziej. Gra od 18 lat.",
+    en = "{AAAAAA}The server stores: nick, Rockstar ID, password hash, progress, cars, login dates and bans. Your IP address is kept in memory only, to protect accounts. Use a password you use nowhere else. 18+ only.",
   },
   ui_missing = { pl = "{FF5555}Menu jeszcze się nie wczytało. Komendy: /help", en = "{FF5555}The menu has not loaded yet. Commands: /help" },
   help = { pl = "{33CCFF}/menu /help /lang pl|en", en = "{33CCFF}/menu /help /lang pl|en" },

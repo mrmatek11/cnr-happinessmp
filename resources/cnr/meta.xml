@@ -8,6 +8,7 @@
     <script type="shared" src="shared/text_work.lua"/>
     <script type="shared" src="shared/text_party.lua"/>
     <script type="shared" src="shared/text_progress.lua"/>
+    <script type="shared" src="shared/text_admin.lua"/>
     <script type="shared" src="shared/text_ui.lua"/>
 
     <script type="server" src="server/core.lua"/>
@@ -18,6 +19,7 @@
     <script type="server" src="server/police.lua"/>
     <script type="server" src="server/medic.lua"/>
     <script type="server" src="server/work.lua"/>
+    <script type="server" src="server/admin.lua"/>
     <script type="server" src="server/dev.lua"/>
 
     <script type="client" src="client/main.lua"/>
@@ -28,6 +30,7 @@
     <script type="client" src="client/party.lua"/>
     <script type="client" src="client/npc.lua"/>
     <script type="client" src="client/work.lua"/>
+    <script type="client" src="client/admin.lua"/>
     <script type="client" src="client/dev.lua"/>
 
     <file src="ui/index.html"/>

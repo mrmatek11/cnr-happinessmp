@@ -161,8 +161,32 @@ local function hashPassword(salt, password)
   return hash
 end
 
+-- sól ma być tylko niepowtarzalna, nie tajna
+local function newSalt() return ("%016x%016x"):format(math.random(0), math.random(0)) end
+
+local function setPassword(id, password)
+  local salt = newSalt()
+  Database.Execute("UPDATE accounts SET salt = ?, hash = ? WHERE id = ?", { salt, hashPassword(salt, password), id })
+end
+
 local function findAccount(name)
-  return Database.Select("SELECT id, salt, hash, money, xp, stars, bounty, cash FROM accounts WHERE name = ?", { name })[1]
+  return Database.Select("SELECT id, name, rockstar_id, salt, hash, money, xp, stars, bounty, cash FROM accounts WHERE name = ?", { name })[1]
+end
+
+CnR.findAccount = findAccount
+
+-- hasło tymczasowe dla gracza, który zapomniał swojego
+function CnR.resetPassword(row)
+  local letters, password = "abcdefghjkmnpqrstuvwxyz23456789", "" -- bez znaków, które się mylą
+  for _ = 1, 10 do
+    local i = math.random(#letters)
+    password = password .. letters:sub(i, i)
+  end
+  setPassword(row.id, password)
+  for _, other in pairs(CnR.players) do -- zgadywał hasło, więc jego IP może być zablokowane
+    if not other.account and other.name:lower() == row.name:lower() then failures[Player.GetIP(other.id)] = nil end
+  end
+  return password
 end
 
 local function inUse(id)
@@ -186,6 +210,7 @@ local function enter(player, row)
   CnR.sendCars(player)
   CnR.enterProgress(player)
   if CnR.jailed(player) then CnR.jail(player, player.cooldowns.jail - System.GetTime()) end
+  if CnR.muted(player) then CnR.send(player, "cnr:mute", player.cooldowns.mute - System.GetTime()) end
 end
 
 -- strona GUI jest gotowa (także po przeładowaniu)
@@ -214,9 +239,7 @@ CnR.on("cnr:auth", { CnR.oneOf({ "login", "register" }), CnR.str(256) }, { guest
       local new = counter(newAccounts, ip, account.newWindow)
       if new.count >= account.newPerIp then return CnR.say(player, "auth_too_many") end
       new.count = new.count + 1
-      -- sól ma być tylko niepowtarzalna, nie tajna
-      local salt = ("%016x%016x"):format(math.random(0), math.random(0))
-      local created = os.time()
+      local salt, created = newSalt(), os.time()
       Database.Insert("INSERT INTO accounts (name, rockstar_id, salt, hash, money, created_at, seen_at) "
         .. "VALUES (?, ?, ?, ?, ?, ?, ?)",
         { player.name, player.rockstarId, salt, hashPassword(salt, password), account.startMoney, created, created })
@@ -234,6 +257,22 @@ CnR.on("cnr:auth", { CnR.oneOf({ "login", "register" }), CnR.str(256) }, { guest
     end
     CnR.say(player, "role_hint")
   end)
+
+CnR.on("cnr:password", { CnR.str(256), CnR.str(256) }, {}, function(player, old, new)
+  local account = Config.account
+  if #new < account.minPassword or #new > account.maxPassword then
+    return CnR.say(player, "auth_length", account.minPassword, account.maxPassword)
+  end
+  local failed = counter(failures, Player.GetIP(player.id), account.lockTime)
+  if failed.count >= account.tries then return CnR.say(player, "auth_locked") end
+  local row = findAccount(player.name)
+  if hashPassword(row.salt, old) ~= row.hash then
+    failed.count, failed.since = failed.count + 1, System.GetTime()
+    return CnR.say(player, "password_wrong")
+  end
+  setPassword(row.id, new)
+  CnR.say(player, "password_done")
+end)
 
 CnR.on("cnr:role:pick", { CnR.oneOf({ "civ", "cop", "med" }) }, { alive = true }, function(player, role)
   local name = CnR.t(player.lang, "role_" .. role)

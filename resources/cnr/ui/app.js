@@ -4,12 +4,14 @@
 
 const TABS = {
   login: [],
-  main: ["profile", "daily", "work", "mycars", "party", "wanted", "settings"],
+  main: ["profile", "daily", "work", "mycars", "party", "wanted", "settings", "admin"],
   base: ["role", "cars", "mycars", "weapons", "outfits", "bank"],
   dealer: ["cars", "mycars"], guns: ["weapons", "goods"], clothes: ["outfits"], bank: ["bank"],
   food: ["goods"], shop: ["goods"], bar: ["goods"], club: ["goods"],
   hospital: ["goods", "service"], police: ["goods", "service"], garage: ["goods", "mycars"],
 };
+// zakładkę admina widzi tylko ktoś, komu serwer przysłał jej dane
+const tabsOf = menu => TABS[menu].filter(tab => tab !== "admin" || S.admin);
 const HELP = ["help", "help_data", "help_police", "help_medic", "help_work", "help_party", "help_progress"];
 const JOBS = { civ: "courier", cop: "patrol", med: "patient" };
 const EMPTY_CATALOG = { cars: [], weapons: [], goods: [], skins: {}, colours: [] };
@@ -96,7 +98,7 @@ const call = (...args) => window.Events.Call("cnr:ui:page", args);
 
 const sentAt = {};
 function send(event, ...args) {
-  const key = event + JSON.stringify(event === "cnr:auth" ? args.slice(0, 1) : args); // hasła nie zapamiętujemy
+  const key = event + JSON.stringify(event === "cnr:auth" ? args.slice(0, 1) : event === "cnr:password" ? "" : args); // hasła nie zapamiętujemy
   if (Date.now() - (sentAt[key] || 0) < 600) return false; // podwójne kliknięcie
   sentAt[key] = Date.now();
   call("send", event, ...args);
@@ -417,27 +419,64 @@ const VIEWS = {
       head(t("ui_keys")),
       h("dl.keys", null, [[S.catalog.menuKey, "ui_key_menu"], [S.catalog.useKey, "ui_key_use"], ["Esc", "ui_key_close"]]
         .map(([key, label]) => [h("dt", null, h("kbd", null, key)), h("dd", null, t(label))])),
+      head(t("ui_password_change")),
+      h("form", { "data-form": "auth", "data-mode": "password", "data-k": "password", novalidate: true },
+        passwordField("p0", "ui_password_old", "current-password"),
+        passwordField("p1", "ui_password_new", "new-password"),
+        passwordField("p2", "ui_password2", "new-password"),
+        h("p.error", { "data-k": "err", role: "alert" }, S.error),
+        button(t("ui_password_change"), "none", "", { submit: true })),
       head(t("ui_commands")),
       h("ul.help", null, HELP.filter(k => S.texts[k] !== undefined).map(k => h("li", { "data-k": k }, rich(S.texts[k])))),
     ];
   },
+
+  admin() {
+    const a = obj(S.admin), players = list(a.players), bans = list(a.bans);
+    const act = (key, ...what) => { // groźne rzeczy dopiero po drugim kliknięciu
+      const arg = [key, ...what].join(":"), ask = what[0] === "ban" || what[0] === "reset";
+      const sure = ask && S.confirm === arg;
+      return button(sure ? `${t("ui_admin_" + key)}: ${t("ui_admin_sure")}` : t("ui_admin_" + key),
+        ask && !sure ? "confirm" : "admin", arg, { k: key, cls: sure ? "danger" : "" });
+    };
+    return [
+      h("form", { "data-form": "admin", "data-k": "admin", autocomplete: "off" },
+        h("label", { "data-k": "who" }, h("span", null, t("ui_admin_who")), h("input", { name: "who", maxlength: 64 })),
+        h("label", { "data-k": "reason" }, h("span", null, t("ui_admin_reason")), h("input", { name: "reason", maxlength: 100 }))),
+      h("div.actions", { "data-k": "acts" }, act("kick", "kick", 0), act("mute", "mute", 10), act("unmute", "mute", 0),
+        act("ban1", "ban", 1), act("ban7", "ban", 7), act("ban0", "ban", 0), act("reset", "reset", 0)),
+      head(t("ui_players"), players.length),
+      h("ul.rows", { "data-k": "players" }, players.map(p => row("p" + p.id, h("bdi", null, p.name),
+        ["ID " + p.id, p.guest && t("ui_admin_guest"), p.muted && t("ui_admin_muted")].filter(Boolean).join(" · "),
+        button(t("ui_admin_select"), "select", p.id)))),
+      head(t("ui_admin_bans"), bans.length),
+      !bans.length && note(t("ui_admin_no_bans"), "nobans"),
+      h("ul.rows", { "data-k": "bans" }, bans.map(b => row("b" + b.name, h("bdi", null, b.name),
+        [b.left > 0 ? t("ui_admin_days", Math.ceil(b.left / 86400)) : t("ui_admin_ever"), b.reason].filter(Boolean).join(" · "),
+        button(t("ui_admin_unban"), "unban", b.name)))),
+    ];
+  },
 };
 
+function passwordField(name, label, auto) {
+  return h("label", { "data-k": name }, h("span", null, t(label)),
+    h("input", { type: "password", name, autocomplete: auto, maxlength: num(S.catalog.passwordMax) + 1 }));
+}
+
 function loginView() {
-  const c = S.catalog, acc = S.account;
+  const acc = S.account;
   if (!acc) return [note(t("ui_connecting"))];
   const mode = S.mode || (acc.exists ? "login" : "register");
-  const field = (name, label, auto) => h("label", { "data-k": name }, h("span", null, t(label)),
-    h("input", { type: "password", name, autocomplete: auto, maxlength: num(c.passwordMax) + 1 }));
   return [
     h("div.seg", null, ["login", "register"].map(m => button(t("ui_" + m), "mode", m, { pressed: mode === m }))),
     h("div.who", null, h("small", null, t("ui_account")), h("bdi", null, acc.name)),
     h("form", { "data-form": "auth", "data-mode": mode, novalidate: true },
-      field("p1", "ui_password", mode === "login" ? "current-password" : "new-password"),
-      mode === "register" && field("p2", "ui_password2", "new-password"),
+      passwordField("p1", "ui_password", mode === "login" ? "current-password" : "new-password"),
+      mode === "register" && passwordField("p2", "ui_password2", "new-password"),
       h("p.error", { "data-k": "err", role: "alert" }, S.error),
       button(t(`ui_${mode}_go`), "none", "", { submit: true, k: "go", cls: "wide" })),
-    h("p.legal", null, rich(t("data_notice"))),
+    mode === "login" && h("p.legal", { "data-k": "forgot" }, t("ui_forgot")),
+    h("p.legal", { "data-k": "notice" }, rich(t("data_notice"))),
   ];
 }
 
@@ -495,7 +534,7 @@ function bottom() {
 
 function menu() {
   if (!S.menu) return null;
-  const tabs = TABS[S.menu], login = S.menu === "login";
+  const tabs = tabsOf(S.menu), login = S.menu === "login";
   const title = login ? t("ui_login_title") : S.menu === "main" ? t("ui_menu_main") : t("place_" + S.menu);
   const body = login ? loginView() : S.state ? VIEWS[S.tab]() : [note(t("ui_loading"))];
   const left = S.menu === "dealer" || S.menu === "base";
@@ -551,7 +590,7 @@ function render() {
 
 // pierwsze pole, potem wybrany wiersz, potem pierwsza rzecz do kliknięcia
 function focusFirst() {
-  for (const q of ["main input", "main .pick [aria-pressed=true]", "main .item", "main button", "nav [aria-selected=true]", ".close"]) {
+  for (const q of ["main input:not([name=p0])", "main .pick [aria-pressed=true]", "main .item", "main button", "nav [aria-selected=true]", ".close"]) {
     const el = document.querySelector("#app " + q);
     if (!el) continue;
     S.unfocused = !el.closest("main"); // treści jeszcze nie ma: zaznaczymy ją, gdy przyjdzie
@@ -571,7 +610,7 @@ function openMenu(name) {
 }
 
 function setTab(tab) {
-  S.tab = tab; S.confirm = null;
+  S.tab = tab; S.confirm = null; S.error = "";
   render();
   focusFirst();
 }
@@ -608,6 +647,19 @@ const ACTIONS = {
   kick: arg => send("cnr:party:kick", Number(arg)),
   leave: () => { if (send("cnr:party:leave")) S.confirm = null; },
   lang: arg => call("lang", arg),
+  select: arg => {
+    const who = document.querySelector("#app [name=who]");
+    who.value = arg; S.confirm = null;
+    who.focus();
+  },
+  admin: arg => {
+    const field = name => document.querySelector(`#app [name=${name}]`).value.replace(/[{}\u0000-\u001f]/g, "").trim();
+    const [, action, amount] = arg.split(":"), who = field("who");
+    S.confirm = null;
+    if (who) send("cnr:admin", action, who, Number(amount), field("reason"));
+    else document.querySelector("#app [name=who]").focus();
+  },
+  unban: arg => send("cnr:admin", "unban", arg, 0, ""),
 };
 
 document.addEventListener("click", e => {
@@ -625,14 +677,14 @@ document.addEventListener("submit", e => {
     if (text && send("cnr:party:chat", text)) input.value = "";
     return;
   }
-  const p1 = form.elements.p1, p2 = form.elements.p2, password = p1.value;
+  if (form.dataset.form === "admin") return; // Enter w polu nic nie robi, decyduje przycisk
+  const p0 = form.elements.p0, p1 = form.elements.p1, p2 = form.elements.p2, password = p1.value;
   const length = new TextEncoder().encode(password).length; // serwer liczy bajty
   S.error = length < c.passwordMin || length > c.passwordMax ? t("ui_pass_length", c.passwordMin, c.passwordMax)
     : /\s/.test(password) ? t("ui_pass_spaces") // komendy /login nie przyjmą spacji
     : p2 && p2.value !== password ? t("ui_pass_match") : "";
-  if (!S.error && send("cnr:auth", form.dataset.mode, password)) {
-    p1.value = "";
-    if (p2) p2.value = "";
+  if (!S.error && !(p0 && !p0.value) && (p0 ? send("cnr:password", p0.value, password) : send("cnr:auth", form.dataset.mode, password))) {
+    for (const p of [p0, p1, p2]) if (p) p.value = "";
   }
   render();
 });
@@ -650,7 +702,7 @@ document.addEventListener("keydown", e => {
   if (horizontal) {
     const group = at.closest(".swatches, .seg, .acts, .actions");
     if (group) return step([...group.querySelectorAll("button")], [...group.querySelectorAll("button")].indexOf(at)).focus();
-    const tabs = TABS[S.menu];
+    const tabs = tabsOf(S.menu);
     if (tabs.length > 1) setTab(step(tabs, tabs.indexOf(S.tab)));
     return;
   }
@@ -719,6 +771,7 @@ const RECEIVE = {
     S.invite = d; S.inviteEnds = Date.now() + num(d.ms);
     later("invite", num(d.ms), () => { S.invite = null; });
   },
+  admin: d => { S.admin = d.players ? d : null; },
   players: d => { S.players = d; },
   wanted: d => { S.wanted = d; },
   job: d => { S.job = d.kind || d.text ? d : null; },

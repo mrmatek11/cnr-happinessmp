@@ -1,7 +1,7 @@
 Config = { pos = { maxSpeed = 10, maxAge = 5000, slack = 2, limit = 1000 }, defaultCooldown = 100, pairCooldown = 5000, rewardCooldown = 1000 }
 dofile(ROOT .. "/resources/cnr/shared/util.lua")
 CnR.t = function(lang, key, ...) return lang .. ":" .. key .. ":" .. table.concat({ ... }, ",") end
-dofile(ROOT .. "/resources/cnr/server/core.lua")
+Mock.load("server/core")
 
 local function wait(ms) Mock.now = Mock.now + (ms or 1000) end
 

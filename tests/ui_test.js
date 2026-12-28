@@ -44,7 +44,7 @@ const ARGS = {
   "cnr:auth": 2, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
   "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
   "cnr:job:quit": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
-  "cnr:party:chat": 1,
+  "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4,
 };
 const MENUS = ["main", "base", "dealer", "guns", "clothes", "bank", "food", "shop", "bar", "club", "hospital", "police", "garage"];
 const XSS = "<img src=x onerror=alert(1)>";
@@ -69,6 +69,9 @@ const sample = {
     { id: 5, name: XSS + "2", role: "civ", level: 2, party: false }, { id: 6, name: "Vlad", role: "", level: 1, party: true }],
   wanted: [{ id: 3, name: XSS, stars: 3, colour: "FF9933", text: "Policja: areszt albo broń." },
     { id: 9, name: "Dwayne", stars: 5, colour: "CC3333", text: "Każdy może upolować." }],
+  admin: { players: [{ id: 1, name: "Niko", guest: false, muted: false }, { id: 5, name: XSS, guest: false, muted: true },
+    { id: 12, name: "Dimitri", guest: true, muted: false }],
+  bans: [{ name: "Troll", left: 0, reason: "cheats" }, { name: XSS, left: 90000, reason: XSS }] },
   job: { kind: "courier", text: "Dowieź paczkę do znacznika" },
   export: { model: "BANSHEE", reward: 1500 },
 };
@@ -200,6 +203,51 @@ const tests = {
     await menu(page);
     await menu(page, "login");
     eq(await page.locator("input[name=p1]").inputValue(), "", "zamknięcie czyści hasło");
+    eq(page.errors, [], "błędy JS");
+    await page.close();
+  },
+
+  async "admin i zmiana hasła"() {
+    const page = await open(1280, 720, "en");
+    await fill(page, { admin: {} });
+    await menu(page, "main");
+    eq(await page.locator("nav [data-arg=admin]").count(), 0, "zwykły gracz nie widzi zakładki");
+    await emit(page, "admin", sample.admin);
+    await tab(page, "admin");
+    await calls(page);
+    const press = key => page.click(`.actions [data-k=${key}]`);
+    await press("kick");
+    eq(await sends(page), [], "bez nicku nic nie wychodzi");
+    await page.click("[data-k=p5] button");
+    eq(await page.locator("[name=who]").inputValue(), "5", "wybór z listy");
+    await page.fill("[name=reason]", "spam {FF0000}");
+    await press("ban0");
+    eq(await sends(page), [], "ban pyta drugi raz");
+    await emit(page, "admin", sample.admin); // nowe dane nie kasują wpisanych
+    await press("ban0");
+    eq(await sends(page), [["cnr:admin", "ban", "5", 0, "spam FF0000"]], "ban na zawsze");
+    await press("mute");
+    eq(await sends(page), [["cnr:admin", "mute", "5", 10, "spam FF0000"]], "wyciszenie");
+    await press("ban0");
+    await page.click("[data-k=p12] button");
+    ok(!(await text(page, ".actions")).toLowerCase().includes("sure"), "zmiana gracza cofa potwierdzenie");
+    await page.press("[name=who]", "Enter");
+    eq(await sends(page), [], "Enter niczego nie robi");
+    await page.click("[data-k=bTroll] button");
+    eq(await sends(page), [["cnr:admin", "unban", "Troll", 0, ""]], "zdjęcie bana");
+
+    await tab(page, "settings");
+    eq(await page.evaluate(() => document.activeElement.tagName), "BUTTON", "ustawienia nie łapią pola hasła, strzałki działają");
+    const change = async (a, b, c) => {
+      await page.fill("[name=p0]", a); await page.fill("[name=p1]", b); await page.fill("[name=p2]", c);
+      await page.press("[name=p2]", "Enter");
+    };
+    await change("stare123", "nowe1234", "nowe9999");
+    eq(await text(page, ".error"), lua.en.ui_pass_match, "różne nowe hasła");
+    eq(await sends(page), [], "złe nie wychodzi");
+    await change("stare123", "nowe1234", "nowe1234");
+    eq(await sends(page), [["cnr:password", "stare123", "nowe1234"]], "zmiana hasła");
+    eq(await page.locator("[name=p0]").inputValue(), "", "stare hasło wyczyszczone");
     eq(page.errors, [], "błędy JS");
     await page.close();
   },
