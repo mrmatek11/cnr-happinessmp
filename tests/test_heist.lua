@@ -4,6 +4,7 @@ Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "
   "server/case", "server/work", "server/heist")
 
 Config.levelReward = 0 -- oddzielamy premię za dostawę od awansu
+Config.event.kinds = { "hot" } -- znaleźne za walizkę przy banku zmieniałoby kwoty
 local bank, cfg = Config.robbery.kinds.bank, Config.heist
 local vault, docks, id
 for i, place in ipairs(Config.places) do

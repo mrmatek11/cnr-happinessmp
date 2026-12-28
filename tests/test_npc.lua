@@ -98,6 +98,7 @@ Mock.subs["cnr:market"][1].fn(0)
 assert(not pedAt(market))
 
 local id, shop = placeOf("shop")
+shop.heading, shop.inside = nil, nil -- obracanie do gracza dotyczy miejsc na zewnątrz
 go(shop, 30.0)
 local ped, h = pedAt(shop)
 assert(ped and ped.heading == nil, "daleko się nie obraca")

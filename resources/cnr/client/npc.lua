@@ -54,11 +54,15 @@ end
 
 local function update(slot, place, number, me)
   if peds[slot] and peds[slot].ped and not exists(peds[slot]) then peds[slot] = nil end
-  local d = CnR.distance(me, place)
+  local d, shown = CnR.distance(me, place), place.inside and Config.npc.inside or Config.npc.distance
   if defense and defense.slot == slot and defense.dead then return end
+  if place.inside and peds[slot] and peds[slot].ped then
+    local _, _, z = Game.GetCharCoordinates(peds[slot].ped)
+    if place.z - z > Config.npc.fall then remove(slot) end -- wnętrze wczytało się za późno i wpadł pod podłogę
+  end
   if not peds[slot] then
-    if d <= Config.npc.distance then add(slot, place, number) end
-  elseif d > Config.npc.distance + hysteresis then
+    if d <= shown then add(slot, place, number) end
+  elseif d > shown + hysteresis then
     remove(slot)
   end
 end

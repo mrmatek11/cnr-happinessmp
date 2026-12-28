@@ -9,7 +9,7 @@ local function pickTarget(from)
   local fitting, nearest, nearestAt = {}, nil, math.huge
   for _, place in ipairs(Config.places) do
     local d = CnR.distance(from, place)
-    if not place.disabled and d >= Config.job.minDistance then
+    if not place.disabled and not place.inside and d >= Config.job.minDistance then
       if d <= Config.job.maxDistance then fitting[#fitting + 1] = place end
       if d < nearestAt then nearest, nearestAt = place, d end
     end
@@ -170,7 +170,7 @@ local function eventPlace(kind)
     local fits = place.kind == "bank"
     if kind == "convoy" then fits = place.kind == "point" or place.kind == "shop" end
     if kind == "case" then fits = place.kind ~= "base" end -- w bazie wchodzi się do gry
-    if fits and not place.disabled then places[#places + 1] = place end
+    if fits and not place.disabled and not place.inside then places[#places + 1] = place end
   end
   if #places > 0 then return places[math.random(#places)] end
 end
