@@ -48,7 +48,8 @@ end)
 CnR.command("/weapons", weapons)
 CnR.sends("/hot", "cnr:hot")
 CnR.sends("/case", "cnr:case")
-for _, name in ipairs({ "events", "hill", "manhunt" }) do CnR.sends("/" .. name, "cnr:" .. name) end
+CnR.sends("/events", "cnr:events", "chat")
+for _, name in ipairs({ "hill", "manhunt" }) do CnR.sends("/" .. name, "cnr:" .. name) end
 CnR.sends("/blackmarket", "cnr:blackmarket")
 CnR.command("/buy", function(key, colour)
   key, colour = key and key:lower(), math.tointeger(tonumber(colour or 0))
@@ -80,13 +81,14 @@ CnR.hear("cnr:job", function(kind, x, y, z, msLeft)
   stage = msLeft and kind or nil
   if stage then CnR.timer(stage, msLeft) end
   CnR.unmark("job")
+  local first = not targets.job -- kolejne etapy pokazuje już cel na dole ekranu
   targets.job = nil
   CnR.npcAt(kind ~= "" and kind or nil, x, y, z)
   if kind == "" then return CnR.ui("job", {}) end
   CnR.ui("job", { kind = kind, text = CnR.t(CnR.lang, "job_short_" .. kind) })
   targets.job = { x = x + 0.0, y = y + 0.0, z = z + 0.0, size = 5.0, model = kind == "export" and exportCar or nil }
   CnR.marker("job", x, y, z, 0, true)
-  CnR.show("job_new_" .. kind)
+  if first then CnR.show("job_new_" .. kind) end
 end)
 
 -- serwer powtarza model co kilka sekund; komunikat tylko przy zmianie
@@ -139,11 +141,11 @@ CnR.hear("cnr:event", function(kind, x, y, z, msLeft, radius)
   if msLeft <= 0 then
     CnR.unmark("event")
     targets.event = nil
-    return CnR.show("event_end")
+    return
   end
   if not targets.event or targets.event.kind ~= kind then
     CnR.unmark("event")
-    CnR.show("event_" .. kind, math.ceil(msLeft / 60000))
+    if kind ~= "manhunt" then CnR.show("event_" .. kind, math.ceil(msLeft / 60000)) end -- obławę ogłasza manhunt_start
   end
   -- uciekający się rusza: sam znacznik, bez koła na ziemi i bez trasy
   local size = kind ~= "manhunt" and (kind == "hill" and radius or Config.event.radius) + 0.0 or nil

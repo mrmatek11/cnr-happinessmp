@@ -253,10 +253,10 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:car:call` | carKey | civ, alive | właściciel w bazie, cooldown, bez pościgu |
 | `cnr:car:service` | - | alive | rola; baza, a dla policji też "police", dla medyka "hospital"; cywil tylko w czasie kursu; cooldown |
 | `cnr:weapon:buy` | weaponKey | alive | poziom i kasa; baza lub "guns" bez gwiazdek, albo dzisiejszy handlarz (tylko cywil do market.stars, zniżka) |
-| `cnr:redzone:info` | - | - | /redzone: stan, czas, odległość i pierwsza trójka |
+| `cnr:redzone:info` | "menu" \| "chat" | - | stan ruchomej strefy, czas, odległości i pierwsza trójka; "chat" (/redzone) pisze wiersze, "menu" (otwarcie Rozrywki) odsyła `cnr:ui` `redzones` |
 | `cnr:hot` | - | - | /hot podaje czas i premię albo brak zdarzenia |
 | `cnr:case` | - | - | /case: promień koła, odległość do jego środka (nie do walizki) i czas, albo brak zdarzenia. Walizkę serwer przyznaje sam z pozycji, klient niczego nie zgłasza |
-| `cnr:events` | - | - | /events: co trwa i ile zostało albo za ile następne |
+| `cnr:events` | "menu" \| "chat" | - | co trwa i ile zostało albo za ile następne; "chat" (/events) pisze wiersz, "menu" (otwarcie Rozrywki) odsyła `cnr:ui` `events` |
 | `cnr:hill` | - | - | /hill: odległość, własne punkty, czas. Punkty liczy serwer z pozycji |
 | `cnr:manhunt` | - | - | /manhunt: przyjęcie zaproszenia w `manhunt.accept` (tylko zaproszony, warunki sprawdzane ponownie), inaczej stan obławy |
 | `cnr:blackmarket` | - | - | /blackmarket daje wskazówkę raz na konto i dzień |
@@ -316,7 +316,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:export` | model | poszukiwane auto, tylko dla cywilów |
 | `cnr:race` | kind, x, y, z, msLeft | cel wyścigu: "start", "cp" albo "finish" i czas etapu; "" usuwa |
 | `cnr:redzone` | x, y, z, radius, msLeft, inside | co `redzone.broadcast` i przy wejściu lub wyjściu; koło na radarze, w środku odliczanie; msLeft = 0 kończy |
-| `cnr:event` | kind, x, y, z, msLeft, radius | bank, convoy, hot (środek koła o promieniu event.hotRadius) case (radius > 0: koło z przesuniętym środkiem i z = 0; radius = 0: dokładny punkt), hill (znacznik i koło na ziemi o promieniu radius) lub manhunt (pozycja uciekającego co `manhunt.update`, bez koła); hill i manhunt mają odliczanie `timer_<kind>`; msLeft = 0 kończy |
+| `cnr:event` | kind, x, y, z, msLeft, radius | bank, convoy, hot (środek koła o promieniu event.hotRadius) case (radius > 0: koło z przesuniętym środkiem i z = 0; radius = 0: dokładny punkt), hill (znacznik i koło na ziemi o promieniu radius) lub manhunt (pozycja uciekającego co `manhunt.update`, bez koła); hill i manhunt mają odliczanie `timer_<kind>`; msLeft = 0 kończy. `event_end` mówi serwer i tylko, gdy bank, konwój, gorąca dzielnica albo walizka wygasną bez zwycięzcy; powiadomienie `event_<kind>` nie dotyczy obławy (ogłasza ją `manhunt_start`) |
 | `cnr:market` | placeId | tylko w pobliżu pokaż handlarza bez znacznika; 0 usuwa. /weapons pokazuje ceny, /weapon kupuje |
 
 ## 7. Strona GUI
@@ -331,6 +331,8 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `account` | {name, exists} | serwer data |
 | `state` | {role, money, cash, xp, level, stars, levelXp, nextXp}; pierwszy `state` = zalogowany; role "" = brak | ui.lua |
 | `achievements` | {tasks: [{key, tier, progress, goal, money, xp}], top: [{key, rows: [{name, score}]}]} najbliższy lub ostatni próg i pierwsza piątka tygodnia przy otwarciu zakładki | serwer achievements |
+| `events` | {kind, ms} = trwa i tyle zostało; bez kind: za ms następne; przy otwarciu Rozrywki | serwer director |
+| `redzones` | {ms?, closing?, metres?, always: [{key, metres}], top: [{name, kills}]}; bez ms ruchoma zamknięta, metres "?" bez pozycji; przy otwarciu Rozrywki | serwer redzone |
 | `cars` | {list: [{key, colour}], slots} | serwer data |
 | `skin` | {role, id} obecny strój | serwer data |
 | `look` | {price, parts: [{id, drawable, texture, options: [{id, count}]}]} tylko części z wyborem, count = liczba tekstur | klient data |
@@ -347,7 +349,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, smuggle, waves, redzone, race, hill, manhunt | ui.lua |
 | `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
 | `dead` | {text, ms} = nakładka rannego z odliczaniem (ms może nie być); {} = koniec | medic.lua |
-| `toast` | {text} powiadomienie na ekranie i w menu, z kodami `{RRGGBB}`; kilka naraz układa się w stos | main.lua |
+| `toast` | {text} powiadomienie na ekranie i w menu, z kodami `{RRGGBB}`; kilka naraz układa się w stos, a powtórka i kolejna liczba odliczania (`3...`) zastępują starą | main.lua |
 | `levelup` | {level, reward, new: [{key, kind}]}; kind: car, weapon, goods, skin | ui.lua |
 
 Ze strony: `["send", zdarzenie, argumenty...]` = zdarzenie do serwera z punktu 5, `["close"]`, `["lang", "pl"|"en"]`, `["preview", carKey, colour]` i `["preview"]` = pokaż lub schowaj auto w salonie.
@@ -356,7 +358,7 @@ Ze strony: `["look", "drawable"|"texture", część, krok]` (krok ±1), `["look"
 
 Lokalnie: `["camera", akcja, wartość?]` na kartach outfits i look w base, clothes i police. Akcje: outfits (cała postać), look (numer części opcjonalny), left/right, in/out, drag (przesunięcie w pikselach), off. Z czatu `/camera outfits|look [część]|left|right|in|out|off`. Jedna kamera z salonem, bez zmiany modelu. Koniec po utracie fokusu, obrażeniach, śmierci, areszcie, wejściu do auta lub zdobyciu gwiazdek.
 
-Menu (`open.menu`) i zakładki: `login`; `main` (profil z poziomem i odblokowaniami, wyzwania dnia, praca, rozrywka (przyciski wysyłają te same zdarzenia co komendy: `cnr:events`, `cnr:redzone:info`, `cnr:race`, `cnr:race:quit`, `cnr:waves`, `cnr:hill`, `cnr:manhunt`, `cnr:case`, `cnr:blackmarket`), auta, ekipa, poszukiwani, ustawienia ze zmianą hasła i pomoc, dla administratora także Admin); `base` (rola, auta, moje auta, broń, stroje, ubrania (`look`), bank); `dealer` (auta, moje auta); `guns` (broń, zakupy); `clothes` (stroje, ubrania (`look`)); `bank`; `food`, `shop`, `bar`, `club`, `hospital`, `police`, `garage` (zakupy; `garage` także moje auta; `police` i `hospital` także auto służbowe, a `police` też rola, stroje i broń służbowa); `market` (broń u handlarza z czarnego rynku). W bazie są też zakupy, w menu `bank` skok na sejf, a u policjanta w Poszukiwanych wezwanie wsparcia.
+Menu (`open.menu`) i zakładki: `login`; `main` (profil z poziomem i odblokowaniami, wyzwania dnia, praca, rozrywka (na górze co trwa, na dole redzone z odległościami i pierwszą trójką; dane tylko przy otwarciu zakładki, przez `cnr:events` i `cnr:redzone:info` z "menu"; przyciski wysyłają te same zdarzenia co komendy: `cnr:race`, `cnr:race:quit`, `cnr:waves`, `cnr:hill`, `cnr:manhunt`, `cnr:case`, `cnr:blackmarket`), auta, ekipa, poszukiwani, ustawienia ze zmianą hasła i pomoc, dla administratora także Admin); `base` (rola, auta, moje auta, broń, stroje, ubrania (`look`), bank); `dealer` (auta, moje auta); `guns` (broń, zakupy); `clothes` (stroje, ubrania (`look`)); `bank`; `food`, `shop`, `bar`, `club`, `hospital`, `police`, `garage` (zakupy; `garage` także moje auta; `police` i `hospital` także auto służbowe, a `police` też rola, stroje i broń służbowa); `market` (broń u handlarza z czarnego rynku). W bazie są też zakupy, w menu `bank` skok na sejf, a u policjanta w Poszukiwanych wezwanie wsparcia.
 Nazwy: auto = `item_<key>`, broń i zakupy = `item_<key>`, strój = `skin_<MODEL>`, rola = `role_<rola>`, wyzwanie = `daily_<key>`, bonus dnia = `day_<key>`, miejsce = `place_<typ>`.
 
 ## 8. Baza (SQLite, `cnr.db`)

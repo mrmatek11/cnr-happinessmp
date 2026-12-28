@@ -211,8 +211,14 @@ assert(a.zoneStreak == 3 and said(f, "rz_streak", a.name, 3) and said(f, "rz_lea
 
 -- /redzone: czas, odległość, pierwsza trójka
 Mock.now = Mock.now + Config.defaultCooldown
-Mock.fire(1, "cnr:redzone:info")
+Mock.fire(1, "cnr:redzone:info", "chat")
 assert(said(a, "rz_top", 1, a.name, 3))
+Mock.now = Mock.now + Config.defaultCooldown
+local lines = #Mock.chat
+Mock.fire(1, "cnr:redzone:info", "menu")
+local ui = Mock.last(1, "cnr:ui")
+assert(ui[1] == "redzones" and ui[2].top[1].name == a.name and ui[2].top[1].kills == 3 and #Mock.chat == lines)
+assert(#ui[2].always == #cfg.always and ui[2].always[1].key == cfg.always[1].key)
 
 -- nagroda za lidera; po śmierci lider traci serię i kasę ze strefy, nie resztę łupu
 local zoneCash = a.zoneCash
@@ -265,7 +271,7 @@ b.hitBy, a.hitBy, a.cooldowns.damage = nil, nil, nil
 assert(hit(a, b) and a.stars > 0)
 CnR.clearStars(a, true)
 Mock.now = Mock.now + Config.defaultCooldown
-Mock.fire(1, "cnr:redzone:info")
+Mock.fire(1, "cnr:redzone:info", "chat")
 assert(said(a, "rz_none"))
 
 -- za mało cywilów też zamyka

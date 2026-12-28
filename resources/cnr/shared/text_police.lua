@@ -22,7 +22,6 @@ CnR.addTexts({
   job_short_vault = { pl = "Utrzymaj sejf w banku.", en = "Hold the bank vault." },
   job_new_vault = { pl = "Alarm! Zostań przy sejfie do podziału łupu.", en = "Alarm! Stay by the vault until the loot is split." },
   job_short_delivery = { pl = "Dowieź łup do doków.", en = "Take the loot to the docks." },
-  job_new_delivery = { pl = "Masz swój udział. Dotrzyj do doków na czas po premię.", en = "You have your cut. Reach the docks in time for a bonus." },
   heist_failed = { pl = "Twój udział w skoku przepadł.", en = "You lost your cut of the heist." },
   heist_late = { pl = "Czas minął. Zachowujesz łup bez premii.", en = "Time ran out. You keep the loot without a bonus." },
   heist_done = { pl = "Dostawa na czas! Premia do ręki: $%d i %d XP.", en = "On time! Bonus: $%d in hand and %d XP." },

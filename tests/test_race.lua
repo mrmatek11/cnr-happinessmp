@@ -163,10 +163,16 @@ assert(said(b, "race_checkpoint") and said(b, "race_result"))
 
 -- 3 zawodników: 70/30; 2: zwycięzca bierze wszystko
 cfg.fee = 333
+local from = #Mock.chat + 1
 begin({ a, b, c })
 drive(b)
 drive(c)
 drive(a)
+local results = {}
+for i = from, #Mock.chat do
+  if Mock.chat[i].text:find("na mecie", 1, true) then results[Mock.chat[i].id] = true end
+end
+assert(results[a.id] and results[b.id] and not results[d.id], "wynik tylko dla uczestników")
 pot = 3 * 333
 assert(b.money == 1000 - 333 + pot - pot * 30 // 100 and c.money == 1000 - 333 + pot * 30 // 100 and a.money == 667)
 begin({ a, b })

@@ -180,6 +180,10 @@ h2 { font-size: 1.05rem; font-weight: 700; text-transform: uppercase; letter-spa
 .head .side { white-space: nowrap; font-weight: 600; }
 .note { color: var(--dim); font-size: .9rem; margin: .4rem 0; }
 .lead { margin: .2rem 0 .4rem; }
+/* Rozrywka: przyciski w dwóch kolumnach i ciasne wiersze, żeby redzone mieściła się bez przewijania */
+.items.two { display: grid; grid-template-columns: 1fr 1fr; column-gap: .5rem; }
+.items.two li:nth-child(2) { border-top: 0; }
+.note.tight { margin: 0; }
 
 .row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .4rem .6rem; }
 .row:focus-within { background: #1c1e23; }

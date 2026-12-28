@@ -164,9 +164,22 @@ function CnR.redzoneShield(attacker, target)
   return false
 end
 
-CnR.on("cnr:redzone:info", {}, {}, function(player)
+local function ranking()
+  local top = {}
+  for _, row in pairs(score) do top[#top + 1] = row end
+  table.sort(top, function(a, b) return a.kills > b.kills or a.kills == b.kills and a.name < b.name end)
+  return { top[1], top[2], top[3] }
+end
+
+CnR.on("cnr:redzone:info", { CnR.oneOf({ "menu", "chat" }) }, {}, function(player, mode)
   local here = CnR.near(player, player, 0) and player.pos
   local function metres(place) return here and math.floor(CnR.distance(here, place)) or "?" end
+  if mode == "menu" then
+    local areas = {}
+    for i, area in ipairs(always) do areas[i] = { key = area.place.key, metres = metres(area.place) } end
+    return CnR.sendUi(player, "redzones", { ms = zone and timeLeft(System.GetTime()), closing = zone and zone.closeAt ~= nil,
+      metres = zone and metres(zone.place), always = areas, top = ranking() })
+  end
   if zone then
     CnR.say(player, zone.closeAt and "rz_info_closing" or "rz_info", math.ceil(timeLeft(System.GetTime()) / 1000), metres(zone.place))
   else
@@ -175,10 +188,7 @@ CnR.on("cnr:redzone:info", {}, {}, function(player)
   for _, area in ipairs(always) do
     CnR.say(player, "rz_always_" .. area.place.key, metres(area.place))
   end
-  local top = {}
-  for _, row in pairs(score) do top[#top + 1] = row end
-  table.sort(top, function(a, b) return a.kills > b.kills or a.kills == b.kills and a.name < b.name end)
-  for i = 1, math.min(3, #top) do CnR.say(player, "rz_top", i, top[i].name, top[i].kills) end
+  for i, row in ipairs(ranking()) do CnR.say(player, "rz_top", i, row.name, row.kills) end
 end)
 
 CnR.onLeave(function(player)

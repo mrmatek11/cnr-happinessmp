@@ -27,7 +27,7 @@ CnR.onStop(function()
   for _, id in ipairs(fixed) do Game.RemoveBlip(id) end
 end)
 
-CnR.sends("/redzone", "cnr:redzone:info")
+CnR.sends("/redzone", "cnr:redzone:info", "chat")
 
 Events.Subscribe("scriptInit", function()
   Thread.Create(function()

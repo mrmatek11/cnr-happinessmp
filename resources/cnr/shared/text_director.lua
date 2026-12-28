@@ -10,18 +10,16 @@ CnR.addTexts({
   events_now = { pl = "{FFAA00}Teraz: %s, zostało %d min.", en = "{FFAA00}Now: %s, %d min left." },
   events_next = { pl = "Następne zdarzenie za około %d min.", en = "Next event in about %d min." },
 
-  event_hill = { pl = "{FFAA00}Król wzgórza: %d min. Utrzymaj koło na mapie.", en = "{FFAA00}King of the hill: %d min. Hold the circle on the map." },
-  timer_hill = { pl = "Król wzgórza", en = "King of the hill" },
-  hill_start = {
-    pl = "{FFAA00}Cywile: stań sam (albo z ekipą) w znaczniku i zbieraj punkty.",
-    en = "{FFAA00}Civilians: stand in the marker alone (or with your party) to score.",
+  event_hill = {
+    pl = "{FFAA00}Król wzgórza: %d min. Cywile: stań sam (albo z ekipą) w znaczniku i zbieraj punkty.",
+    en = "{FFAA00}King of the hill: %d min. Civilians: stand in the marker alone (or with your party) to score.",
   },
+  timer_hill = { pl = "Król wzgórza", en = "King of the hill" },
   hill_none = { pl = "Nikt teraz nie walczy o wzgórze.", en = "There is no hill to hold right now." },
   hill_info = { pl = "Wzgórze: %d m od ciebie, twoje punkty: %d, zostało %d min.", en = "Hill: %d m away, your score: %d, %d min left." },
   hill_reward = { pl = "{55FF55}Wzgórze: miejsce %d (%d pkt), do ręki $%d. Wpłać w banku lub bazie.", en = "{55FF55}Hill: place %d (%d points), $%d in hand. Deposit at a bank or the base." },
   hill_winner = { pl = "{FFAA00}%s zostaje królem wzgórza!", en = "{FFAA00}%s is the king of the hill!" },
 
-  event_manhunt = { pl = "{FFAA00}Obława: %d min. Uciekający jest na mapie.", en = "{FFAA00}Manhunt: %d min. The runner is on the map." },
   timer_manhunt = { pl = "Obława", en = "Manhunt" },
   manhunt_offer = {
     pl = "{FFAA00}Chcesz uciekać? M > Rozrywka > Obława w %d s. Przetrwaj %d min i weź $%d. Wszyscy będą cię widzieć.",

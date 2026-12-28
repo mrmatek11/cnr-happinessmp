@@ -245,7 +245,9 @@ CnR.every(Config.tick, function()
       stopEvent()
       take(winner)
     elseif now >= event.endsAt then
+      -- wzgórze i obławę zamyka znikający licznik; tu bez tego zdarzenie znikłoby po cichu
       stopEvent()
+      CnR.sayAll("event_end")
     elseif now - event.sentAt >= 5000 then -- dla tych, którzy weszli w trakcie
       event.sentAt = now
       announce(event.endsAt - now)

@@ -11,7 +11,6 @@ local function start(now)
   if not place then return false end
   hill = { place = place, x = place.x, y = place.y, z = place.z, endsAt = now + cfg.duration, sentAt = now, seen = {} }
   announce(cfg.duration)
-  CnR.sayAll("hill_start")
   return true
 end
 

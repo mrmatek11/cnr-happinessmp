@@ -75,8 +75,12 @@ CnR.every(Config.tick, function()
   end
 end)
 
-CnR.on("cnr:events", {}, {}, function(player)
+CnR.on("cnr:events", { CnR.oneOf({ "menu", "chat" }) }, {}, function(player, mode)
   local activity, msLeft = current()
+  if mode == "menu" then
+    return CnR.sendUi(player, "events", activity and { kind = activity.kind, ms = msLeft or 0 }
+      or { ms = math.max(0, nextAt - System.GetTime()) })
+  end
   if activity then
     return CnR.say(player, "events_now", CnR.t(player.lang, "activity_" .. activity.kind),
       math.ceil((msLeft or 0) / Config.minute))

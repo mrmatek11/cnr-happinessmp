@@ -277,15 +277,18 @@ const VIEWS = {
     ];
   },
 
-  // odpowiedzi serwera (odległość, czas, wynik) przychodzą jako toast
+  // stan i redzone przychodzą przy otwarciu zakładki, odpowiedzi na przyciski jako toast
   fun() {
     const civ = st().role === "civ" ? null : t("ui_need_civ");
     const start = civ || needClean();
+    const ev = S.events, rz = S.redzones, left = (ends, unit) => Math.ceil(Math.max(0, ends - Date.now()) / unit);
     return [
+      head(t("ui_fun_events")),
+      h("p.lead", { "data-k": "now" }, !ev ? t("ui_loading") : rich(ev.kind
+        ? t("events_now", t("activity_" + ev.kind), left(S.eventsEnds, 60000))
+        : t("events_next", Math.max(1, left(S.eventsEnds, 60000))))),
       head(t("ui_tab_fun")),
-      h("ul.items", { "data-k": "fun" },
-        item("events", "fun", "cnr:events", t("ui_fun_events"), null),
-        item("redzone", "fun", "cnr:redzone:info", t("ui_fun_redzone"), null),
+      h("ul.items.two", { "data-k": "fun" },
         S.timers.race ? item("race", "fun", "cnr:race:quit", t("ui_fun_race_quit"), null)
           : item("race", "fun", "cnr:race", t("ui_fun_race"), null, { reason: civ, desc: t("ui_fun_race_note") }),
         !S.timers.waves && item("waves", "fun", "cnr:waves", t("ui_fun_waves"), null, { reason: start, desc: t("ui_fun_waves_note") }),
@@ -293,6 +296,15 @@ const VIEWS = {
         item("case", "fun", "cnr:case", t("ui_fun_case"), null),
         item("market", "fun", "cnr:blackmarket", t("ui_fun_market"), null),
         item("manhunt", "fun", "cnr:manhunt", t("ui_fun_manhunt"), null, { desc: t("ui_fun_manhunt_note") })),
+      head(t("ui_fun_redzone")),
+      !rz ? note(t("ui_loading"), "rz") : [
+        h("p.lead", { "data-k": "rz" }, rich(rz.ms
+          ? t(rz.closing ? "rz_info_closing" : "rz_info", left(S.zoneEnds, 1000), rz.metres ?? "?")
+          : t("rz_none"))),
+        list(rz.always).map(a => h("p.note.tight", { "data-k": "rz" + a.key }, rich(t("rz_always_" + a.key, a.metres ?? "?")))),
+        list(rz.top).map((r, i) => h("div.line", { "data-k": "top" + i },
+          h("bdi", null, `${i + 1}. ${r.name}`), h("b", null, r.kills))),
+      ],
     ];
   },
 
@@ -709,6 +721,7 @@ function setTab(tab) {
   S.outfit = null;
   S.tab = tab; S.confirm = null; S.error = "";
   if (tab === "achievements") send("cnr:achievements", "menu");
+  if (tab === "fun") { send("cnr:events", "menu"); send("cnr:redzone:info", "menu"); }
   render();
   focusFirst();
 }
@@ -903,6 +916,8 @@ const RECEIVE = {
   look: d => { S.look = d; },
   daily: d => { S.daily = d.day ? d : null; S.dailyEnds = Date.now() + num(d.left) * 1000; },
   achievements: d => { S.achievements = d; },
+  events: d => { S.events = d; S.eventsEnds = Date.now() + num(d.ms); },
+  redzones: d => { S.redzones = d; S.zoneEnds = Date.now() + num(d.ms); },
   party: d => { S.party = d; },
   invite: d => {
     S.invite = d; S.inviteEnds = Date.now() + num(d.ms);
@@ -922,7 +937,8 @@ const RECEIVE = {
   dead: d => { S.dead = d.text ? d : null; S.deadEnds = d.ms > 0 ? Date.now() + d.ms : 0; },
   toast: d => {
     const note = { id: ++noteId, text: String(d.text ?? "") };
-    S.notes = [...S.notes.filter(n => n.text !== note.text), note].slice(S.menu ? -9 : -5); // powtórka zastępuje starą
+    const same = text => text.replace(/\d+\.\.\.$/, ""); // odliczanie 3... 2... 1... to jedno powiadomienie
+    S.notes = [...S.notes.filter(n => same(n.text) !== same(note.text)), note].slice(S.menu ? -9 : -5); // powtórka zastępuje starą
     later("note" + note.id, 3500 + 50 * note.text.length, () => {
       S.notes = S.notes.filter(n => n !== note);
       delete timeouts["note" + note.id];
@@ -944,5 +960,5 @@ setInterval(() => {
   const now = Date.now();
   let ended = false;
   for (const [key, timer] of Object.entries(S.timers)) if (now >= timer.ends) { delete S.timers[key]; ended = true; }
-  if (ended || Object.keys(S.timers).length || S.dead || liveInvite() || (S.menu && S.tab === "daily")) render();
+  if (ended || Object.keys(S.timers).length || S.dead || liveInvite() || (S.menu && (S.tab === "daily" || S.tab === "fun"))) render();
 }, 250);

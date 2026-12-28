@@ -26,7 +26,6 @@ CnR.addTexts({
   job_short_pickup = { pl = "Odbierz przemyt", en = "Pick up the contraband" },
   job_short_smuggle = { pl = "Dostarcz przemyt", en = "Deliver the contraband" },
   job_new_pickup = { pl = "{33CCFF}Przemyt: odbierz towar ze znacznika przed upływem czasu.", en = "{33CCFF}Smuggling: pick up the goods at the marker before time runs out." },
-  job_new_smuggle = { pl = "{FFCC00}Masz towar i gwiazdki. Dowieź go na czas: im szybciej, tym więcej.", en = "{FFCC00}You have the goods and stars. Deliver in time: the faster, the more." },
   smuggle_late = { pl = "{FF5555}Za późno. Towar przepadł.", en = "{FF5555}Too late. The goods are lost." },
   smuggle_done = { pl = "{55FF55}Przemyt dostarczony: $%d do ręki, %d XP. Wpłać w banku lub bazie.", en = "{55FF55}Contraband delivered: $%d in cash, %d XP. Deposit at a bank or the base." },
   double_hit = { pl = "{55FF55}Podwójne uderzenie! Premia do ręki: $%d.", en = "{55FF55}Double hit! Bonus in hand: $%d." },

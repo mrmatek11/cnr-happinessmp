@@ -113,8 +113,11 @@ assert(not CnR.case and Mock.last(1, "cnr:event")[5] == 0)
 -- po czasie nie ma już czego brać, nawet przed następnym obiegiem pętli
 e = start()
 Mock.now = e.endsAt
+Mock.chat = {}
 at(civ, e.x, e.y, e.z); Mock.run(500)
 assert(not CnR.case and civ.loot == 0 and #paid == 2)
+-- nikt nie wziął: bez tego komunikatu koło znikłoby po cichu
+assert(Mock.chat[1].text == CnR.t("pl", "event_end"))
 
 -- klient: koło podmieniane przy nowym etapie, potem znacznik, na końcu sprzątanie
 if DEFS then

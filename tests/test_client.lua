@@ -231,6 +231,7 @@ for _, stage in ipairs({ "vault", "delivery" }) do
   local place = Config.places[1]
   Mock.fire(0, "cnr:job", stage, place.x, place.y, place.z, Config.heist.delivery)
   assert(Client.shown("job").kind == stage and Client.shown("timer").key == stage)
+  assert(Client.shown("toast").text == CnR.t(CnR.lang, "job_new_vault"), "powiadomienie tylko przy pierwszym etapie")
 end
 Mock.fire(0, "cnr:job", "", 0, 0, 0)
 assert(not Client.shown("job").kind and Client.shown("timer").ms == 0)

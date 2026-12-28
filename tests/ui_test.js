@@ -44,7 +44,7 @@ const ARGS = {
   "cnr:achievements": 1,
   "cnr:auth": 2, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
   "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 0, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
-  "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:events": 0, "cnr:redzone:info": 0, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
+  "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
   "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4,
 };
 const MENUS = ["main", "base", "dealer", "guns", "clothes", "bank", "food", "shop", "bar", "club", "hospital", "police", "garage", "market"];
@@ -508,7 +508,22 @@ const tests = {
     eq(await sends(page), [["cnr:job:quit"]], "porzucenie");
 
     await tab(page, "fun");
-    for (const event of ["cnr:events", "cnr:redzone:info", "cnr:race", "cnr:waves", "cnr:hill", "cnr:manhunt", "cnr:case", "cnr:blackmarket"]) {
+    eq(await sends(page), [["cnr:events", "menu"], ["cnr:redzone:info", "menu"]], "dane dopiero przy otwarciu zakładki");
+    await emit(page, "events", { kind: "hill", ms: 240000 });
+    await emit(page, "redzones", { ms: 90000, closing: false, metres: 320,
+      always: { 1: { key: "casino", metres: 1500 }, 2: { key: "airport", metres: "?" }, 3: { key: "sprunk", metres: 800 }, 4: { key: "swings", metres: 2100 }, 5: { key: "funfair", metres: 2500 } },
+      top: { 1: { name: XSS, kills: 7 }, 2: { name: "Vlad", kills: 4 }, 3: { name: "Niko", kills: 1 } } });
+    const fun = await text(page, "main");
+    for (const part of [lua.pl.activity_hill, "4 min", "90 s", "320 m", "1500 m", XSS, "7", "3. Niko"]) ok(fun.includes(part), part);
+    eq(await page.locator("main img").count(), 0, "nick jako tekst");
+    await noOverflow(page, "rozrywka");
+    if (shots) for (const [bg, css] of Object.entries(BG)) {
+      await page.evaluate(v => { document.body.style.background = v; }, css);
+      await page.screenshot({ path: path.join(shots, `fun-info-${bg}.png`), animations: "disabled" });
+    }
+    await emit(page, "redzones", { always: {}, top: {} });
+    ok((await text(page, "main")).includes("Ruchoma redzone jest zamknięta"), "strefa zamknięta");
+    for (const event of ["cnr:race", "cnr:waves", "cnr:hill", "cnr:manhunt", "cnr:case", "cnr:blackmarket"]) {
       await page.click(`[data-act=fun][data-arg="${event}"]`);
       eq(await sends(page), [[event]], event);
     }
@@ -516,6 +531,8 @@ const tests = {
     await emit(page, "toast", { text: "linia B" });
     ok(/linia A\s+linia B/.test(await text(page, ".notes")), "odpowiedź z kilku linii widoczna w całości");
     await menu(page, null);
+    for (const n of [3, 2, 1]) await emit(page, "toast", { text: `{FFCC00}${n}...` });
+    eq(await page.locator(".toast").filter({ hasText: "..." }).allInnerTexts(), ["1..."], "odliczanie to jedno powiadomienie");
     for (let i = 1; i <= 7; i++) await emit(page, "toast", { text: "{55FF55}Kupione: rzecz " + i });
     await emit(page, "toast", { text: "{55FF55}Kupione: rzecz 7" });
     eq(await page.locator(".toast").count(), 5, "w grze najwyżej pięć, powtórka się nie dubluje");
@@ -523,6 +540,7 @@ const tests = {
     await menu(page, "main");
     eq(await page.locator(".toast").count(), 5, "otwarcie menu nie gubi powiadomień");
     await tab(page, "fun");
+    await calls(page); // zapytania o dane przy otwarciu zakładki
     await emit(page, "timer", { key: "race", ms: 60000 });
     await page.click("[data-act=fun][data-arg='cnr:race:quit']");
     eq(await sends(page), [["cnr:race:quit"]], "rezygnacja z wyścigu");

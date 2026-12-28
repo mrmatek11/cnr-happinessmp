@@ -207,7 +207,9 @@ local function reached(player, now)
   end
   clear(player)
   local time = (at - (race.endsAt - race.limit)) / 1000
-  CnR.sayRole("civ", "race_result", player.name, #race.finished, race.starters, time)
+  for _, list in ipairs({ race.finished, race.racers }) do
+    for _, p in ipairs(list) do CnR.say(p, "race_result", player.name, #race.finished, race.starters, time) end
+  end
 end
 
 CnR.every(Config.tick, function()

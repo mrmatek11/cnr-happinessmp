@@ -20,7 +20,7 @@ local function wait(ms)
 end
 local function events()
   Mock.now = Mock.now + Config.defaultCooldown
-  Mock.fire(1, "cnr:events")
+  Mock.fire(1, "cnr:events", "chat")
   return Mock.chat[#Mock.chat].text
 end
 
@@ -41,6 +41,10 @@ assert(events() == CnR.t("pl", "events_next", 1))
 wait(3000)
 assert(#log == 1 and log[1] ~= "c", "c nie pasuje")
 assert(events() == CnR.t("pl", "events_now", "activity_" .. log[1], 2))
+Mock.now = Mock.now + Config.defaultCooldown
+Mock.fire(1, "cnr:events", "menu")
+local ui = Mock.last(1, "cnr:ui")
+assert(ui[1] == "events" and ui[2].kind == log[1] and ui[2].ms > 0)
 wait(pause * 3)
 assert(#log == 1, "tylko jedno naraz")
 
