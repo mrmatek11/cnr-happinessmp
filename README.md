@@ -97,6 +97,7 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 7 | `/role civ`, jedź do ikony sklepu, `/rob` albo wyceluj w sprzedawcę | Sprzedawca podnosi ręce. Odliczanie 30 s, gwiazdki, policja dostaje alarm. Gotówka rośnie co sekundę i zostaje, gdy uciekniesz wcześniej. |
 | 7a | Odjedź ponad 200 m, poczekaj, aż gwiazdki znikną, i wpisz `/bank` w bazie | Gwiazdka znika co minutę. Gotówka przechodzi do banku. |
 | 7b | Drugi cywil wpisuje `/rob` w tym samym miejscu | Obaj mają swój łup, każdy o 25% większy. |
+| 7d | Poza zdarzeniem wpisz `/heist` przy banku sam, potem z drugim cywilem z ekipy. Utrzymajcie sejf przez minutę. Jeden jedzie do doków, drugi daje się aresztować. | Samemu odmowa. Razem alarm dla policji, gwiazdki i odliczanie. Po podziale znacznik doków i 3 min na dostawę. Na czas +$750 do ręki i 150 XP, aresztowany traci łup. |
 | 8 | Drugi klient `/role cop` w bazie, podejdź do poszukiwanego, `/arrest` | Po 3 s areszt, złodziej traci gotówkę i trafia do więzienia na 30 s. |
 | 7c | Na komisariacie (ikona policji) podejdź do policjanta, E: rola, mundur, broń służbowa, radiowóz | Wszystko działa bez wracania do bazy. Zapisz, jeśli policjant stoi w złym miejscu. |
 | 8a | Cywil strzela w powietrze (1 gwiazdka), policjant `/ticket`, cywil `/pay` | Mandat $150 i brak gwiazdek. Bez `/pay` po 15 s są 2 gwiazdki. |

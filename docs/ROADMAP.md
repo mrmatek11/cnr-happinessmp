@@ -65,13 +65,14 @@ To nasze pomysły, a wszystko, co dotyczy natyw GTA IV i HappinessMP, jest **do 
 | **Gotowe** – radio policji | S | `/radio` i `/backup` ze znacznikiem | brak |
 | Paliwo i tuning aut | M | kolory już są; warsztat jako nowe menu | natywy tuningu |
 | Mechanik | M | czwarta rola, naprawia auta graczom za opłatą | potrzebuje ludzi na serwerze |
-| Skok na bank w ekipie | M | etapy: sejf, worki, ucieczka autem | wnętrze banku |
+| **Gotowe** – skok na bank w ekipie | M | `/heist`, sejf, podział łupu i dostawa do doków | sprawdzić zasięg sejfu i czas dojazdu |
 | Wyścigi uliczne | M | start w znaczniku, wpisowe i pula dla zwycięzcy | sfałszowana pozycja, więc pilnować czasu między punktami |
 | Czarny rynek | S | handlarz bronią, który co dzień stoi gdzie indziej, z niższą ceną | brak |
 | Meta z garażem | L | kryjówka kupowana za kasę z gry, bezpieczny łup, więcej aut | wnętrza i ich synchronizacja |
 | Gangi | L | stała ekipa z nazwą, kasą i terenem | potrzebuje wielu graczy |
 
 Gotowe do sprawdzenia w grze: 12 osiągnięć po trzy stopnie i tygodniowe pierwsze piątki za areszty, podniesienia i napady. Na mały serwer dalej warto dodać gorącą dzielnicę i skok na bank w ekipie.
+Następne na mały serwer: **osiągnięcia, gorąca dzielnica**.
 Okradanie graczy i płatny zabójca dopiero wtedy, gdy na serwerze są stali gracze.
 
 ### 4. Technika, gdy zrobi się tłoczno

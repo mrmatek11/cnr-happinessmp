@@ -64,6 +64,7 @@ local function detach(party, player)
 end
 
 local function remove(player, key)
+  if player.job and player.job.heist then CnR.quitHeist(player) end
   local party = player.party
   detach(party, player)
   tell(party, key, player.name)

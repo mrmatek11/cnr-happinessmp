@@ -169,6 +169,10 @@ Config = {
         },
     },
 
+    heist = {
+        members = 2, cooldown = 600000, playerCooldown = 1800000,
+        delivery = 180000, bonus = 750, -- czas na dojazd do doków i premia do ręki
+    },
     robbery = {
         radius = 10,                -- znacznik napadu
         placeCooldown = 600000,     -- przerwa miejsca po całym napadzie; po krótszym odpowiednio mniej

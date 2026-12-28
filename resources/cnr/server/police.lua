@@ -124,6 +124,17 @@ function CnR.stopPlaceRob(id)
   end
 end
 
+function CnR.robPlaceFree(placeId, limit)
+  return not Config.places[placeId].disabled and CnR.vaultId ~= placeId and System.GetTime() >= (placeFree[placeId] or 0) and robbersAt(placeId) < limit
+end
+
+function CnR.robAlarm(player, placeId)
+  CnR.sendRole("cop", "cnr:alarm", placeId, true)
+  for _, other in pairs(CnR.players) do
+    if other.role == "cop" then CnR.say(other, "police_alarm", player.name) end
+  end
+end
+
 local function startRob(player, placeId, force)
   local place, now = Config.places[placeId], System.GetTime()
   local kind = robbery.kinds[place.kind]
@@ -131,8 +142,8 @@ local function startRob(player, placeId, force)
   if kind.eventOnly and not CnR.bankOpen then return CnR.say(player, "police_rob_closed") end
   if not CnR.near(player, place, robbery.radius) then return CnR.say(player, "too_far") end
   if player.rob or player.job then return CnR.say(player, "police_busy") end
-  local count, clerk = robbersAt(placeId)
-  if now < (placeFree[placeId] or 0) or count >= robbery.robbers then
+  local _, clerk = robbersAt(placeId)
+  if not CnR.robPlaceFree(placeId, robbery.robbers) then
     return CnR.say(player, "police_rob_empty")
   end
   if not CnR.ready(player, "rob", robbery.playerCooldown) then return CnR.say(player, "wait") end
@@ -150,9 +161,8 @@ local function startRob(player, placeId, force)
   local delay = clerk.drawAt and math.max(0, clerk.drawAt - now) or -1
   CnR.send(player, "cnr:rob", placeId, kind.time, clerk.id, delay, clerk.dead)
   CnR.say(player, "police_rob_start")
-  CnR.sendRole("cop", "cnr:alarm", placeId, true)
+  CnR.robAlarm(player, placeId)
   for _, other in pairs(CnR.players) do
-    if other.role == "cop" then CnR.say(other, "police_alarm", player.name) end
     if other ~= player and other.rob and other.rob.placeId == placeId then CnR.say(other, "police_partner", player.name) end
   end
 end

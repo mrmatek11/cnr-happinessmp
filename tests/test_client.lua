@@ -225,6 +225,15 @@ assert(called("GiveWeaponToChar") == shots and called("CreateCar") == cars)
 
 -- Ubrania: brak wariantu 1, jedna część bez wyboru, reszta bez plików.
 Client.ready()
+command("/heist")
+assert(Client.sent[#Client.sent].name == "cnr:heist")
+for _, stage in ipairs({ "vault", "delivery" }) do
+  local place = Config.places[1]
+  Mock.fire(0, "cnr:job", stage, place.x, place.y, place.z, Config.heist.delivery)
+  assert(Client.shown("job").kind == stage and Client.shown("timer").key == stage)
+end
+Mock.fire(0, "cnr:job", "", 0, 0, 0)
+assert(not Client.shown("job").kind and Client.shown("timer").ms == 0)
 local draw, texture = 0, 0
 local natives = Client.natives
 natives.GetNumberOfCharDrawableVariations = function(_, c) return c == 2 and 2 or c == 3 and 1 or 0 end

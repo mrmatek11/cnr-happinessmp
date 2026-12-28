@@ -65,6 +65,8 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | inJail | bool/nil | czeka na komunikat o wyjściu; sam koniec kary jest w cooldowns.jail |
 | rob | table/nil | trwający napad: placeId, kind, startedAt, paidAt, shownAt, total, cash, given, clerk (wspólna reakcja miejsca do odejścia ostatniego rabusia) |
 | job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp |
+| rob | table/nil | trwający napad: placeId, kind, startedAt, paidAt, shownAt, total, cash, given |
+| job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp. Skok (server/heist.lua): heist = true, kind = vault albo delivery, startedAt, share (łup przy dostawie) |
 | hot | bool/nil | miał co najmniej 2 gwiazdki od ostatniego wyczyszczenia; tylko police.lua |
 | leaving | bool/nil | właśnie wychodzi z serwera; ustawia core, czyta police |
 | skin | int | numer stroju z `Config.skins[role]` dla obecnej roli |
@@ -117,7 +119,9 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.killed(player)` | police | woła medic przy śmierci: nagroda za głowę albo morderstwo |
 | `CnR.jail(player, ms)` | police | przenosi do więzienia; kara trwa także po ponownym wejściu |
 | `CnR.inChase(player)` | police | poszukiwany albo policjant blisko poszukiwanego |
-| `CnR.bankOpen` | police | bool ustawiany przez work: bank można obrabować tylko w czasie zdarzenia |
+| `CnR.bankOpen` | police | bool ustawiany przez work: zwykły /rob w banku tylko w czasie zdarzenia |
+| `CnR.robPlaceFree(placeId, limit)`, `CnR.robAlarm(player, placeId)` | police | sprawdzenie przerwy i liczby rabujących, alarm dla policji |
+| `CnR.vaultId`, `CnR.quitHeist(player)` | heist | bank zajęty do otwarcia sejfu lub nil, przerwanie udziału gracza |
 | `CnR.setDead(player, bool)` | medic | jedyna droga zmiany stanu rannego |
 | `CnR.revive(player)` | medic | rozkaz wstania w miejscu, bez nagrody |
 
@@ -149,6 +153,8 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 
 ## 5. Zdarzenia klient -> serwer
 
+`/heist` działa też poza zdarzeniem. Serwer ustala skład przy starcie i od razu nalicza przerwy serwera i kont. Alarm i gwiazdki jak za bank, nagrody policji przez istniejący limit pary bounty. Odejście od sejfu wyklucza z podziału, pusty bank kończy skok. Pozostali dzielą jeden łup. Śmierć, areszt, wyjście z gry lub ekipy i /quit przerywają udział i odbierają niesiony udział. Serwer sam sprawdza czas przejazdu i pozycję w dokach. Po terminie przepada tylko premia.
+
 | Zdarzenie | Argumenty | Opts | Serwer sprawdza |
 |---|---|---|---|
 | `cnr:join` | rockstarId:string, lang | guest | jedno wejście na połączenie |
@@ -165,6 +171,7 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:gear` | - | cop, alive | baza albo "police", cooldown; oddaje broń służbową z amunicją |
 | `cnr:look` | jeden tekst: części C:D:T rozdzielone przecinkiem | civ, alive | Config.look: limit długości, różne części 0–10, wariant 0–15, tekstura 0–25, liczby dziesiętne bez zer wiodących. Bez gwiazdek, sklep z ubraniami lub baza, stała cena |
 | `cnr:bank` | - | alive | bank albo baza, brak gwiazdek, ma gotówkę |
+| `cnr:heist` | - | civ, alive | przy wolnym banku z innym wolnym cywilem z ekipy, przerwy obu kont i serwera |
 | `cnr:rob:start` | placeId:int | civ, alive | typ do obrabowania, odległość, cooldown miejsca i gracza, najwyżej `robbers` naraz; łup liczy serwer |
 | `cnr:dev:clerk` | placeId:int | civ, alive | tylko Config.dev, jak rob:start, wymusza obronę przy nowym napadzie w miejscu z Config.clerk.kinds |
 | `cnr:clerk:dead` | id napadu:int | civ, alive | uczestnik w zasięgu, po dobyciu broni, raz na wspólny napad, +1 gwiazdka bez bounty |
@@ -226,7 +233,7 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:car:spawn` | model, colour | postaw auto przy graczu, poprzednie usuń; colour = -1: zostaw fabryczny |
 | `cnr:goods:give` | goodsKey | dodaj zdrowie, pancerz albo napraw auto |
 | `cnr:weapon:give` | weaponId, ammo | daj broń |
-| `cnr:job` | kind, x, y, z | cel zadania; kind = "" usuwa |
+| `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault i delivery także czas etapu, kind = "" usuwa |
 | `cnr:export` | model | poszukiwane auto, tylko dla cywilów |
 | `cnr:event` | kind, x, y, z, msLeft | zdarzenie; msLeft = 0 kończy |
 
@@ -255,7 +262,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `export` | {model, reward} | work.lua |
 | `open` | {menu}; {} = zamknij | ui.lua |
 | `prompt` | {text, key}; bez text = schowaj | ui.lua |
-| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail | ui.lua |
+| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery | ui.lua |
 | `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
 | `dead` | {text, ms} = nakładka rannego z odliczaniem (ms może nie być); {} = koniec | medic.lua |
 | `toast` | {text} komunikat w menu, z kodami `{RRGGBB}` | main.lua |

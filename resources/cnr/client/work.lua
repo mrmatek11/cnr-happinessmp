@@ -35,6 +35,7 @@ choose("/car", Config.cars, "cnr:car:call", "car_call_usage")
 choose("/weapon", Config.weapons, "cnr:weapon:buy", "weapon_usage")
 CnR.command("/service", function() Events.CallRemote("cnr:car:service", {}) end)
 CnR.command("/quit", function() Events.CallRemote("cnr:job:quit", {}) end)
+CnR.command("/heist", function() Events.CallRemote("cnr:heist", {}) end)
 CnR.command("/job", function()
   for kind, job in pairs(Config.jobs) do
     if job.role == CnR.state.role then return Events.CallRemote("cnr:job:start", { kind }) end
@@ -42,7 +43,11 @@ CnR.command("/job", function()
   CnR.show("work_no_role")
 end)
 
-CnR.hear("cnr:job", function(kind, x, y, z)
+local stage
+CnR.hear("cnr:job", function(kind, x, y, z, msLeft)
+  if stage then CnR.timer(stage, 0) end
+  stage = msLeft and kind or nil
+  if stage then CnR.timer(stage, msLeft) end
   CnR.unmark("job")
   targets.job = nil
   CnR.npcAt(kind ~= "" and kind or nil, x, y, z)
@@ -140,7 +145,7 @@ Events.Subscribe("scriptInit", function()
             drawing = true
             Game.DrawCheckpoint(t.x, t.y, t.z - 1.0, t.size, 255, 200, 0)
           end
-          if key == "job" and d <= Config.job.radius and System.GetTime() - reportedAt >= 2000
+          if key == "job" and not stage and d <= Config.job.radius and System.GetTime() - reportedAt >= 2000
             and (not t.model or inModel(t.model)) then
             reportedAt = System.GetTime()
             Events.CallRemote("cnr:job:reach", {})
