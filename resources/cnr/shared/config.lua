@@ -140,6 +140,21 @@ Config = {
         resist    = { stars = { 2, 2 } },   -- niezapłacony mandat
     },
     hunt = { stars = 6, bounty = 100, xp = 30 }, -- od tylu gwiazdek każdy widzi i może upolować; nagroda za gwiazdkę
+    bots = {
+        delay = 15000, retry = 30000, wave = 45000, maxPeds = 18, maxCars = 9,
+        renew = 2000, expiry = 6000, loadTimeout = 5000,
+        minSpawn = 80, maxSpawn = 150, remove = 300, exit = 20, spacing = 8,
+        mission = 4, speed = 25.0, drivingMode = 0, stop = 8.0, straight = 10.0,
+        seekTime = -1, seekRadius = 1.5, seats = 2, charType = 1, attempts = 12,
+        levels = {
+            { peds = 1, cars = 0, health = 130 },
+            { peds = 2, cars = 1, health = 140 },
+            { peds = 2, cars = 1, health = 150, accuracy = 15 },
+            { peds = 3, cars = 2, health = 160, accuracy = 20 },
+            { peds = 4, cars = 2, health = 170, accuracy = 25, mp5 = 1 },
+            { peds = 6, cars = 3, health = 180, accuracy = 30, mp5 = 2 },
+        },
+    },
     police = {
         othersPerCop = 2,           -- innych graczy na jednego policjanta; 1 wolno zawsze
         afk = 600000,               -- policjant, który tyle stoi, nie zajmuje miejsca w limicie

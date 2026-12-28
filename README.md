@@ -101,6 +101,7 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 8 | Drugi klient `/role cop` w bazie, podejdź do poszukiwanego, `/arrest` | Po 3 s areszt, złodziej traci gotówkę i trafia do więzienia na 30 s. |
 | 7c | Na komisariacie (ikona policji) podejdź do policjanta, E: rola, mundur, broń służbowa, radiowóz | Wszystko działa bez wracania do bazy. Zapisz, jeśli policjant stoi w złym miejscu. |
 | 8a | Cywil strzela w powietrze (1 gwiazdka), policjant `/ticket`, cywil `/pay` | Mandat $150 i brak gwiazdek. Bez `/pay` po 15 s są 2 gwiazdki. |
+| 8a1 | Cywil bez gwiazdek przy `Config.dev`: `/testbots 1`, potem 2, 3, 6 i 0. Zdobądź gwiazdki, poczekaj sam, wezwij policjanta i niech odjedzie. Zgiń od bota po trafieniu przez gracza. | Jeden pieszy, strzały dopiero od 3, przy 6 trzy auta i sześciu ludzi, 0 sprząta. Patrol po 15 s, znika przy 150 m, wraca po 30 s. Szpital zabiera łup, gwiazdki zostają, brak nagrody. |
 | 8b | Policjant strzela do gracza z 0-2 gwiazdkami, a potem z 3 | Najpierw brak obrażeń, od 3 gwiazdek obrażenia działają. |
 | 8c | `/wanted` i nick poszukiwanego | Lista w kolorach. Zapisz, jaki kolor ma nick nad głową i znacznik; numery sprawdzisz przez `/colour N`. |
 | 8d | Cywil: `/export`, ukradnij z ulicy podany model | Trasa do doków, gwiazdka, po dojeździe $1500 gotówki. Zapisz, czy takie auta w ogóle jeżdżą. |

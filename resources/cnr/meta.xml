@@ -21,6 +21,7 @@
     <script type="server" src="server/party.lua"/>
     <script type="server" src="server/radio.lua"/>
     <script type="server" src="server/police.lua"/>
+    <script type="server" src="server/bots.lua"/>
     <script type="server" src="server/medic.lua"/>
     <script type="server" src="server/market.lua"/>
     <script type="server" src="server/work.lua"/>
@@ -35,6 +36,7 @@
     <script type="client" src="client/data.lua"/>
     <script type="client" src="client/medic.lua"/>
     <script type="client" src="client/police.lua"/>
+    <script type="client" src="client/bots.lua"/>
     <script type="client" src="client/party.lua"/>
     <script type="client" src="client/radio.lua"/>
     <script type="client" src="client/npc.lua"/>

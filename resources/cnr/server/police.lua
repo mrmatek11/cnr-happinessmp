@@ -331,6 +331,9 @@ end)
 function CnR.killed(target)
   local hit, now = target.hitBy, System.GetTime()
   target.hitBy = nil
+  -- Lokalny patrol mógł zadać ostatni cios. Także spóźnione playerDamage nie daje nagrody.
+  if target.botLevel then target.botDown = true end
+  if target.botDown or (hit and hit.patrol) then return end
   if not hit or now - hit.at > wanted.killWindow or CnR.players[hit.by.id] ~= hit.by then return end
   local killer, hunted = hit.by, target.stars >= hunt.stars
   if killer.role == "civ" and not hunted then return CnR.addCrime(killer, Config.crimes.murder, true) end

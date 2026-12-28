@@ -66,6 +66,7 @@ To nasze pomysły, a wszystko, co dotyczy natyw GTA IV i HappinessMP, jest **do 
 | Taksówka | S | nowy rodzaj w `Config.jobs`, pasażer przez `CnR.npcAt` | pasażer musi umieć wsiąść |
 | Wypłata co 15 minut dla policji i medyków | S | daje powód, by grać rolą służbową | nie płacić stojącym (jest już `police.afk`) |
 | **Gotowe** – radio policji | S | `/radio` i `/backup` ze znacznikiem | brak |
+| **Do testu w grze** – lokalne patrole policji | L | pościg przy braku graczy na służbie, `/testbots N` | jazda, obrażenia, widoczność u drugiego gracza i sprzątanie po rozłączeniu |
 | Paliwo i tuning aut | M | kolory już są; warsztat jako nowe menu | natywy tuningu |
 | Mechanik | M | czwarta rola, naprawia auta graczom za opłatą | potrzebuje ludzi na serwerze |
 | **Gotowe** – skok na bank w ekipie | M | `/heist`, sejf, podział łupu i dostawa do doków | sprawdzić zasięg sejfu i czas dojazdu |

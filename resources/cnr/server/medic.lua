@@ -31,7 +31,10 @@ end
 function CnR.setDead(player, dead)
   if player.dead == dead then return end
   player.dead, player.orderedAt, player.reviver, player.billed, player.waiting = dead, nil, nil, false, false
-  if not dead then return call(player, false) end
+  if not dead then
+    if player.botDown then player.botDown, player.hitBy = nil, nil end
+    return call(player, false)
+  end
 
   player.deadAt = System.GetTime()
   CnR.killed(player)

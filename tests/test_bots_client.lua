@@ -1,0 +1,78 @@
+if not DEFS then return end
+dofile(ROOT .. "/tests/mock_client.lua")
+Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "client/main", "client/bots")
+local cfg, n = Config.bots, Client.natives
+local peds, cars, inside = {}, {}, {}
+local handle, loaded, far, dead = 100, true, false, false
+local function count(name) return Client.count(Client.calls, "Game." .. name) end
+local function ped(car)
+  handle = handle + 1
+  peds[handle], inside[handle] = true, car
+  return handle
+end
+n.CreateChar = function(_, _, _, _, _, network) assert(not network); return ped() end
+n.CreateCar = function(_, x, y, z, network)
+  assert(not network)
+  handle = handle + 1
+  cars[handle] = { x, y, z }
+  return handle
+end
+n.CreateCharInsideCar, n.CreateCharAsPassenger = ped, ped
+n.DeleteChar = function(id) assert(peds[id]); peds[id] = nil end
+n.DeleteCar = function(id) assert(cars[id]); cars[id] = nil end
+n.IsCharInCar = function(id, car) return inside[id] == car end
+n.IsCarPassengerSeatFree = function() return true end
+n.GetDriverOfCar = function() return 101 end
+n.GetCarCoordinates = function(id) return table.unpack(cars[id]) end
+n.GetCharCoordinates = function(id)
+  if id == 1 then return 0.0, 0.0, 0.0 end
+  return far and 301.0 or 100.0, 0.0, 0.0
+end
+n.GetClosestCarNodeWithHeading = function(x, y, z) return true, x, y, z, 0.0 end
+n.HasModelLoaded = function() return loaded end
+n.IsPlayerDead = function() return dead end
+Mock.builtin("scriptInit")
+Mock.builtin("chatCommand", "/testbots 3")
+assert(Client.sent[#Client.sent].name == "cnr:dev:bots")
+local function send(level, refill)
+  Mock.fire(0, "cnr:bots", level, refill)
+  Mock.run(Config.tick * 2)
+end
+Mock.fire(0, "cnr:state", "civ", 0, 0, 1, 1, 0)
+send(1, true)
+assert(count("CreateChar") == 1 and count("CreateCar") == 0 and count("TaskGoToChar") > 0)
+send(2, false)
+assert(count("CreateCar") == 1 and count("TaskCarMissionPedTarget") == 1)
+assert(count("GiveWeaponToChar") == 0 and count("TaskCombat") == 0)
+send(3, false)
+assert(count("GiveWeaponToChar") == 2 and count("TaskCombat") > 0)
+Mock.fire(0, "cnr:state", "civ", 0, 0, 1, 0, 0)
+assert(not next(peds) and not next(cars))
+send(6, true)
+assert(count("CreateCharAsPassenger") == 3 and count("CreateCar") == 4)
+far = true
+Mock.run(Config.tick)
+assert(not next(peds))
+far = false
+send(6, false)
+assert(not next(peds))
+send(6, true)
+assert(next(peds))
+dead = true
+Mock.run(Config.tick)
+assert(not next(peds) and not next(cars))
+dead, loaded = false, false
+send(3, true)
+Mock.run(cfg.loadTimeout)
+assert(#Client.log > 0 and not next(peds) and not next(cars))
+send(3, true)
+send(0, false)
+loaded = true
+Mock.run(Config.tick)
+assert(not next(peds) and not next(cars))
+send(2, true)
+Mock.run(cfg.expiry)
+assert(not next(peds) and not next(cars))
+send(2, true)
+Mock.builtin("resourceStop", "cnr")
+assert(not next(peds) and not next(cars))

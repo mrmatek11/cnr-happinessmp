@@ -29,6 +29,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/backup.lua | dzienna kopia bazy | 1. Dane |
 | server/radio.lua, client/radio.lua | czat policji i wezwanie wsparcia | 2. Policja |
 | server/places.lua, client/places.lua, shared/text_places.lua | /place, poprawki po ID także przy wyłączonym dev | wspólne |
+| server/bots.lua, client/bots.lua | przydział patroli i lokalny pościg | 2. Policja |
 | server/dev.lua, client/dev.lua | komendy testowe, działają tylko przy `Config.dev` | wspólne |
 | server/sha256.lua, server/data.lua, client/data.lua | baza, konto, role, stroje, kasa, XP, HUD zapasowy | 1. Dane |
 | server/police.lua, client/police.lua | gwiazdki, napady, mandat, areszt, obrażenia, nagroda za głowę | 2. Policja |
@@ -56,6 +57,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | bounty | int | gwiazdki potwierdzone przez serwer (napad, atak na gracza); podstawa nagrody za areszt i za głowę |
 | lastCrimeAt, crimeAt | ms, {x,y,z} | czas i miejsce ostatniego przestępstwa, do wygasania gwiazdek |
 | hitBy | {by, at}/nil | kto ostatnio trafił; do obrony i do ustalenia zabójcy |
+| botLevel, botDown | int/nil, bool/nil | poziom przydzielonego patrolu i ranny bez pewnego sprawcy |
 | ticket | {cop, endsAt}/nil | niezapłacony mandat |
 | loot | int | gotówka w ręku (łup, eksport); przepada przy areszcie, zabiciu za gwiazdki i w szpitalu; `/bank` zamienia ją na money |
 | pos, speed, onFoot | {x,y,z,at}, m/s, bool | ostatnia przyjęta pozycja; onFoot zgłasza klient |
@@ -149,6 +151,8 @@ Oddanie napastnikowi przez `hitMemory` to obrona, nie przestępstwo. Medyk nie z
 
 ### Śmierć
 
+Po 15 s bez aktywnego policjanta do 150 m serwer przydziela lokalny patrol według Config.bots. Po przejęciu przez policjanta potrzeba 30 s jego nieobecności. Patrol nie wpływa na wygasanie gwiazdek. Podczas patrolu nie da się potwierdzić sprawcy śmierci, więc nawet prawdziwy gracz nie dostaje wtedy nagrody ani zarzutu zabójstwa. Przy wycofaniu patrolu wcześniejsze trafienie pozostaje tylko do obrony. Obowiązuje zwykłe `cnr:med:down` i utrata łupu w szpitalu.
+
 Ranny leży `respawnDelay`, a potem serwer sam odsyła go do szpitala. Wyjątek: gdy w promieniu `nearDistance` jest medyk, który może pomóc (przytomny, wolny, ze świeżą pozycją), albo trwa areszt rannego. Wtedy ranny czeka, a gdy medyk odejdzie lub zniknie, jedzie do szpitala od razu. Po `respawnAfter` może wybrać szpital sam, także przy medyku.
 
 ### Ekipa
@@ -208,6 +212,7 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:place` | akcja (go/next/prev/set/off/list), id:int, heading:num | alive, dev i administrator, wybór na serwerze, set włącza miejsce ze świeżą przyjętą pozycją |
 | `cnr:place:ready` | id:int | alive, dev i administrator, jednorazowo po wczytaniu celu przed upływem limitu |
 | `cnr:dev:self` | - | - | tylko przy `Config.dev`; jest ranny |
+| `cnr:dev:bots` | poziom:int | civ, alive | tylko Config.dev, /testbots N bez gwiazdek, 0 kończy próbę, wspólne limity |
 
 ## 6. Zdarzenia serwer -> klient
 
@@ -226,6 +231,7 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:party` | id, name, x, y, z, active | pozycja członka ekipy na mapę; active = false usuwa |
 | `cnr:wanted` | target, name, stars, visible, x, y, z | do wszystkich (kolor nicku i poziom nad nim dla widocznych, żywych graczy w zasięgu `Config.wanted.tag.distance`, bez siebie; od `hunt.stars` czerwony napis z nagrodą); visible i pozycja tylko dla policji, a od `hunt.stars` dla każdego; stars = 0 usuwa |
 | `cnr:ticket` | msLeft | mandat do zapłaty; 0 = koniec |
+| `cnr:bots` | poziom, uzupełnij:bool | tylko do ściganego, 0 usuwa patrol. Serwer odnawia przydział, pozwala uzupełnić straty co 45 s. Brak odnowienia po zerwaniu połączenia usuwa patrol |
 | `cnr:backup` | id, x, y, z | wezwanie wsparcia na mapie przez `Config.radio.duration` |
 | `cnr:alarm` | placeId, active | napad trwa albo się skończył |
 | `cnr:rob` | placeId, msLeft, id napadu, ms do obrony, zabity | obrona lokalna, -1 bez broni, msLeft = 0 kończy (tylko dwa pierwsze argumenty) |
