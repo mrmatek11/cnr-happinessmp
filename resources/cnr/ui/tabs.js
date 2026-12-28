@@ -124,7 +124,7 @@ const VIEWS = {
   fun() {
     const civ = st().role === "civ" ? null : t("ui_need_civ");
     const start = civ || needClean();
-    const ev = S.events, rz = S.redzones, left = (ends, unit) => Math.ceil(Math.max(0, ends - Date.now()) / unit);
+    const ev = S.events, rec = filled(obj(ev).record), rz = S.redzones, left = (ends, unit) => Math.ceil(Math.max(0, ends - Date.now()) / unit);
     return [
       head(t("ui_fun_events")),
       h("p.lead", { "data-k": "now" }, !ev ? t("ui_loading") : rich(ev.kind
@@ -140,6 +140,7 @@ const VIEWS = {
         item("case", "fun", "cnr:case", t("ui_fun_case"), null),
         item("market", "fun", "cnr:blackmarket", t("ui_fun_market"), null),
         item("manhunt", "fun", "cnr:manhunt", t("ui_fun_manhunt"), null, { desc: t("ui_fun_manhunt_note") })),
+      rec && note(rec.name ? t("ui_fun_record", rec.name, rec.time) : t("ui_fun_record_none"), "record"),
       head(t("ui_fun_redzone")),
       !rz ? note(t("ui_loading"), "rz") : [
         h("p.lead", { "data-k": "rz" }, rich(rz.ms

@@ -33,6 +33,8 @@ Database.Execute([[CREATE TABLE IF NOT EXISTS weapons (
 )]], {})
 -- pieniądze z wyścigu należne kontu: wpisowe w puli albo nagroda, której nie dało się wypłacić
 Database.Execute("CREATE TABLE IF NOT EXISTS owed (account_id INTEGER PRIMARY KEY, amount INTEGER NOT NULL)", {})
+-- rekordy tras wyścigów; track = numery miejsc i długość, więc przesunięte miejsce to nowa trasa
+Database.Execute("CREATE TABLE IF NOT EXISTS race_records (track TEXT PRIMARY KEY, account_id INTEGER NOT NULL, ms INTEGER NOT NULL)", {})
 -- baza z pierwszej paczki nie miała koloru auta
 if #Database.Select("SELECT name FROM pragma_table_info('cars') WHERE name = ?", { "colour" }) == 0 then
   Database.Execute("ALTER TABLE cars ADD COLUMN colour INTEGER NOT NULL DEFAULT 0", {})
@@ -87,6 +89,14 @@ function CnR.setOwed(account, amount)
   else
     Database.Execute("DELETE FROM owed WHERE account_id = ?", { account })
   end
+end
+
+function CnR.raceRecord(track)
+  return Database.Select("SELECT a.name, r.ms FROM race_records r JOIN accounts a ON a.id = r.account_id WHERE r.track = ?", { track })[1]
+end
+
+function CnR.setRaceRecord(track, player, ms)
+  Database.Execute("INSERT OR REPLACE INTO race_records (track, account_id, ms) VALUES (?, ?, ?)", { track, player.account, ms })
 end
 
 -- wypłaca należne; najpierw kasuje wiersz, więc tylko raz

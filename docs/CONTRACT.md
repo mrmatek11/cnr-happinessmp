@@ -8,7 +8,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 2. Każde zdarzenie klient -> serwer idzie przez `CnR.on` (server/core.lua). Zakaz gołego `Events.Subscribe(..., true)` na serwerze.
 3. Zdarzenia wbudowane (`playerDisconnect`, `playerDamage`) subskrybujemy **bez** `true`, żeby klient nie mógł ich udać.
 4. Klient nigdy nie wysyła kwot, XP, nagród ani liczby gwiazdek. Wysyła tylko zamiar i ID.
-5. SQL tylko z `?` i tylko w server/data.lua (także `owed` wyścigów), server/account.lua i server/role.lua, a dla tabeli `daily` w server/progress.lua, `achievements` i `weekly` w server/achievements.lua, `bans` w server/admin.lua i `place_fixes` w server/places.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
+5. SQL tylko z `?` i tylko w server/data.lua (także `owed` i `race_records` wyścigów), server/account.lua i server/role.lua, a dla tabeli `daily` w server/progress.lua, `achievements` i `weekly` w server/achievements.lua, `bans` w server/admin.lua i `place_fixes` w server/places.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
 6. Czas: `System.GetTime()` w ms. Każda pętla ma `Thread.Pause`.
 7. Kasa, XP, gwiazdki i stan rannego zmieniają się tylko przez funkcje z punktu 4.
 8. Liczby są tylko w shared/config.lua, teksty dla gracza tylko w shared/locale.lua i shared/text_*.lua (pl i en).
@@ -105,6 +105,8 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.near(a, b, dist)` | core | a, b = gracz albo {x,y,z}; false przy starej pozycji |
 | `CnR.allowTeleport(player, x, y, z)` | core | przed każdym przeniesieniem przez serwer |
 | `CnR.setOwed(account, kwota)`, `CnR.collect(player)` | data | pieniądze z wyścigu należne kontu (tabela `owed`); collect kasuje wiersz i płaci przez addMoney |
+| `CnR.nearRecord(player)` | race | rekord trasy z najbliższego startu dla menu |
+| `CnR.raceRecord(track)`, `CnR.setRaceRecord(track, player, ms)` | data | rekord trasy |
 | `CnR.collectRace(player)`, `CnR.stopPlaceRace(place)` | race | po logowaniu (chyba że trwa wyścig z wpisowym tego konta); poprawka miejsca z trasy odwołuje wyścig i zwraca wpisowe |
 | `CnR.send(player, name, ...)` | core | zdarzenie do gracza |
 | `CnR.sendRole(role, name, ...)` | core | zdarzenie do wszystkich z daną rolą |
@@ -343,7 +345,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `account` | {name, exists} | serwer data |
 | `state` | {role, money, cash, xp, level, stars, levelXp, nextXp}; pierwszy `state` = zalogowany; role "" = brak | ui.lua |
 | `achievements` | {tasks: [{key, tier, progress, goal, money, xp}], top: [{key, rows: [{name, score}]}]} najbliższy lub ostatni próg i pierwsza piątka tygodnia przy otwarciu zakładki | serwer achievements |
-| `events` | {kind, ms, hour, bonus} = trwa i tyle zostało; bez kind: za ms następne; hour i bonus (%) = godzina zdarzeń; przy otwarciu Rozrywki | serwer director |
+| `events` | {kind, ms, hour, bonus, record?: {name, time}} = trwa i tyle zostało; bez kind: za ms następne; hour i bonus (%) = godzina zdarzeń; record = rekord najbliższej trasy wyścigu, puste name = brak; przy otwarciu Rozrywki | serwer director |
 | `redzones` | {ms?, closing?, metres?, always: [{key, metres}], top: [{name, kills}]}; bez ms ruchoma zamknięta, metres "?" bez pozycji; przy otwarciu Rozrywki | serwer redzone |
 | `cars` | {list: [{key, colour}], slots} | serwer data |
 | `skin` | {role, id} obecny strój | serwer data |
@@ -425,6 +427,9 @@ CREATE TABLE IF NOT EXISTS achievements (
 CREATE TABLE IF NOT EXISTS weekly (
   week INTEGER NOT NULL, key TEXT NOT NULL, account_id INTEGER NOT NULL, score INTEGER NOT NULL,
   PRIMARY KEY (week, key, account_id)
+);
+CREATE TABLE IF NOT EXISTS race_records (   -- track = numery miejsc trasy i jej długość
+  track TEXT PRIMARY KEY, account_id INTEGER NOT NULL, ms INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS daily (          -- key = wyzwanie, a "all" = komplet; day 0 = pierwsze kroki
   account_id INTEGER NOT NULL, day INTEGER NOT NULL, key TEXT NOT NULL,

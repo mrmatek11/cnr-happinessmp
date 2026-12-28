@@ -369,6 +369,43 @@ assert(a.race.next == 3, "punkt przejechany między pozycjami")
 fire(a, "cnr:race:quit") fire(b, "cnr:race:quit")
 Mock.run(Config.tick)
 
+-- stałe trasy: z każdego miejsca da się ją ułożyć, zawsze tę samą
+local function near(p) Mock.now = Mock.now + 1000 return CnR.nearRecord(p) end
+for i, place in ipairs(Config.places) do
+  if not place.disabled and not place.inside then
+    at(a, place)
+    assert(near(a), "brak trasy z miejsca " .. i)
+  end
+end
+-- rekord: pierwszy cicho, lepszy ogłoszony wszystkim, gorszy nic nie zmienia
+Database.Execute("DELETE FROM race_records", {})
+at(a, Config.spawn)
+assert(near(a).name == "")
+local function solo(p, wait)
+  begin({ p })
+  local route = {}
+  Mock.now = Mock.now + wait
+  while target(p) do
+    route[#route + 1] = target(p).x
+    step(p)
+  end
+  return table.concat(route, " ")
+end
+from = #Mock.chat + 1
+local track = solo(a, 20000)
+assert(said(a, "race_first_record", from) and not said(b, "race_new_record", from))
+at(a, Config.spawn)
+local first = near(a)
+assert(first.name == a.name)
+assert(solo(b, 0) == track, "ta sama trasa")
+assert(said(a, "race_new_record", from) and said(b, "race_record", from))
+at(a, Config.spawn)
+assert(near(a).name == b.name and tonumber(near(a).time) < tonumber(first.time))
+from = #Mock.chat + 1
+solo(a, 20000)
+at(a, Config.spawn)
+assert(near(a).name == b.name and not said(a, "race_new_record", from))
+
 -- nikt się nie zapisał: znika po czasie na zapisy
 a.movedAt = Mock.now
 at(a, Config.spawn)

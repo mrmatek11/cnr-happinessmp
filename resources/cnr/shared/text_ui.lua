@@ -52,6 +52,8 @@ local texts = {
   ui_fun_redzone = { pl = "Redzone: gdzie i ranking", en = "Redzones: where and ranking" },
   ui_fun_race = { pl = "Wyścig uliczny", en = "Street race" },
   ui_fun_race_note = { pl = "Otwiera wyścig albo dołącza do otwartego. Jest wpisowe.", en = "Opens a race or joins an open one. There is an entry fee." },
+  ui_fun_record = { pl = "Rekord najbliższej trasy: %s, %s s", en = "Record on the nearest track: %s, %s s" },
+  ui_fun_record_none = { pl = "Najbliższa trasa nie ma jeszcze rekordu.", en = "The nearest track has no record yet." },
   ui_fun_race_quit = { pl = "Zrezygnuj z wyścigu", en = "Leave the race" },
   ui_fun_waves = { pl = "Fale bandytów", en = "Bandit waves" },
   ui_fun_waves_note = { pl = "Bandyci atakują tam, gdzie stoisz.", en = "Bandits attack where you stand." },

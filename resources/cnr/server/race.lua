@@ -13,11 +13,20 @@ local function startNear(pos)
   return best
 end
 
--- start, 3-5 punktów i meta; nil, gdy z miejsc nie da się tego ułożyć
+local ids = {}
+for id, place in ipairs(Config.places) do ids[place] = id end
+
+-- start, 3-5 punktów i meta; nil, gdy z miejsc nie da się tego ułożyć.
+-- Losowanie zaczyna się od numeru startu, więc z danego miejsca trasa jest zawsze ta sama i ma swój rekord.
 local function makeRoute(start)
-  local size = math.random(cfg.checkpointsMin, cfg.checkpointsMax) + 2
+  local seed = ids[start]
+  local function pick(n)
+    seed = (seed * 1103515245 + 12345) % 2147483648
+    return seed // 65536 % n + 1
+  end
+  local size = cfg.checkpointsMin + pick(cfg.checkpointsMax - cfg.checkpointsMin + 1) + 1
   for _ = 1, 20 do
-    local route, used, length = { start }, { [start] = true }, 0
+    local route, track, used, length = { start }, { ids[start] }, { [start] = true }, 0
     while #route < size do
       local last = route[#route]
       local list = CnR.placesWhere(function(p)
@@ -25,11 +34,23 @@ local function makeRoute(start)
         return not used[p] and d >= cfg.legMin and d <= cfg.legMax
       end)
       if #list == 0 then break end
-      local next = list[math.random(#list)]
-      route[#route + 1], used[next], length = next, true, length + CnR.distance(last, next)
+      local next = list[pick(#list)]
+      route[#route + 1], track[#track + 1] = next, ids[next]
+      used[next], length = true, length + CnR.distance(last, next)
     end
-    if #route == size then return route, length end
+    if #route == size then return route, length, table.concat(track, "-") .. ":" .. math.floor(length) end
   end
+end
+
+-- rekord trasy z najbliższego startu dla menu; nil bez trasy, puste name bez rekordu
+function CnR.nearRecord(player)
+  local pos = CnR.position(player)
+  local start = pos and startNear(pos)
+  if not start then return end
+  local _, _, track = makeRoute(start)
+  if not track then return end
+  local best = CnR.raceRecord(track)
+  return { name = best and best.name or "", time = best and ("%.1f"):format(best.ms / 1000) or "" }
 end
 
 local function point(player, kind, place, endsAt)
@@ -110,9 +131,9 @@ local function finish(cancel)
   end
 end
 
-local function open(route, length, fee, server)
+local function open(route, length, track, fee, server)
   local now = System.GetTime()
-  race = { phase = "join", route = route, fee = fee, server = server, racers = {}, stakes = {}, finished = {},
+  race = { phase = "join", route = route, track = track, fee = fee, server = server, racers = {}, stakes = {}, finished = {},
     passed = {}, joinEnds = now + cfg.join, gatherEnds = now + cfg.join + cfg.gather,
     limit = math.floor(cfg.time + length / cfg.speed * 1000) }
   CnR.sayRole("civ", server and "race_open_free" or "race_open", server and cfg.prize or fee, cfg.join // 1000)
@@ -130,6 +151,8 @@ local function join(player)
   race.racers[#race.racers + 1] = player
   point(player, "start", race.route[1], race.gatherEnds)
   CnR.say(player, "race_joined", #race.racers)
+  local best = CnR.raceRecord(race.track)
+  if best then CnR.say(player, "race_record", best.name, best.ms / 1000) end
 end
 
 CnR.on("cnr:race", {}, { role = "civ", alive = true }, function(player)
@@ -142,10 +165,10 @@ CnR.on("cnr:race", {}, { role = "civ", alive = true }, function(player)
   if player.money < cfg.fee then return CnR.say(player, "no_money") end
   local start = startNear(player.pos)
   if not start then return CnR.say(player, "race_no_start") end
-  local route, length = makeRoute(start)
+  local route, length, track = makeRoute(start)
   if not route then return CnR.say(player, "not_now") end
   if not CnR.ready(player, "race", cfg.cooldown) then return CnR.say(player, "wait") end
-  open(route, length, cfg.fee, false)
+  open(route, length, track, cfg.fee, false)
   join(player)
 end)
 
@@ -218,7 +241,13 @@ local function reached(player, now)
       point(p, p.race.next < #route and "cp" or "finish", route[p.race.next], race.closeAt)
     end
   end
-  local time = (at - (race.endsAt - race.limit)) / 1000
+  local ms = math.floor(at - (race.endsAt - race.limit))
+  local time, best = ms / 1000, CnR.raceRecord(race.track)
+  if not best or ms < best.ms then
+    CnR.setRaceRecord(race.track, player, ms)
+    -- pierwszy przejazd trasy to nie wieść dla całego serwera
+    if best then CnR.sayAll("race_new_record", player.name, time, best.ms / 1000) else CnR.say(player, "race_first_record", time) end
+  end
   for _, list in ipairs({ race.finished, race.racers }) do
     for _, p in ipairs(list) do CnR.say(p, "race_result", player.name, #race.finished, race.starters, time) end
   end
@@ -289,9 +318,9 @@ if CnR.addActivity then
       end
     end
     if #starts == 0 then return false end
-    local route, length = makeRoute(starts[math.random(#starts)])
+    local route, length, track = makeRoute(starts[math.random(#starts)])
     if not route then return false end
-    open(route, length, 0, true)
+    open(route, length, track, 0, true)
     return true
   end, function()
     return race ~= nil, race and math.max(0, (race.endsAt or race.gatherEnds + race.limit) - System.GetTime())

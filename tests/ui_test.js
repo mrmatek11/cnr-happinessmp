@@ -510,12 +510,12 @@ const tests = {
 
     await tab(page, "fun");
     eq(await sends(page), [["cnr:events", "menu"], ["cnr:redzone:info", "menu"]], "dane dopiero przy otwarciu zakładki");
-    await emit(page, "events", { kind: "hill", ms: 240000, hour: 20, bonus: 50 });
+    await emit(page, "events", { kind: "hill", ms: 240000, hour: 20, bonus: 50, record: { name: XSS, time: "81.4" } });
     await emit(page, "redzones", { ms: 90000, closing: false, metres: 320,
       always: { 1: { key: "casino", metres: 1500 }, 2: { key: "airport", metres: "?" }, 3: { key: "sprunk", metres: 800 }, 4: { key: "swings", metres: 2100 }, 5: { key: "funfair", metres: 2500 } },
       top: { 1: { name: XSS, kills: 7 }, 2: { name: "Vlad", kills: 4 }, 3: { name: "Niko", kills: 1 } } });
     const fun = await text(page, "main");
-    for (const part of [lua.pl.activity_hill, "4 min", "20:00", "+50%", "90 s", "320 m", "1500 m", XSS, "7", "3. Niko"]) ok(fun.includes(part), part);
+    for (const part of [lua.pl.activity_hill, "4 min", "20:00", "+50%", "81.4 s", "90 s", "320 m", "1500 m", XSS, "7", "3. Niko"]) ok(fun.includes(part), part);
     eq(await page.locator("main img").count(), 0, "nick jako tekst");
     await noOverflow(page, "rozrywka");
     if (shots) for (const [bg, css] of Object.entries(BG)) {
