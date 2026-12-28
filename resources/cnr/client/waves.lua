@@ -25,16 +25,6 @@ local function stop()
   CnR.timer("waves", 0)
 end
 
-local function road(me)
-  for _ = 1, cfg.attempts do
-    local angle = math.random() * 2 * math.pi
-    local r = math.random(cfg.minSpawn, cfg.maxSpawn)
-    local ok, x, y, z = Game.GetClosestCarNodeWithHeading(
-      me.x + r * math.cos(angle), me.y + r * math.sin(angle), me.z + 0.0)
-    if ok and CnR.distance(me, { x = x, y = y, z = z }) >= cfg.minSpawn then return x, y, z end
-  end
-end
-
 local function spawn(target)
   local current, wave = run, run.wave
   local level = cfg.levels[wave]
@@ -47,7 +37,7 @@ local function spawn(target)
   end
   local me, weapon = CnR.here(), Config.weapons[level.weapon]
   for _ = 1, run.left do
-    local x, y, z = road(me)
+    local x, y, z = CnR.roadSpot(me, cfg)
     if not x then break end
     local ped = Game.CreateChar(cfg.charType, run.model, x, y, z, false)
     if ped and ped ~= 0 and Game.DoesCharExist(ped) then

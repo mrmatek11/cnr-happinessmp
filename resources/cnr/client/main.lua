@@ -83,6 +83,21 @@ function CnR.raise(x, y, z, heading)
   Game.SetCharHealth(char, Config.medic.health)
 end
 
+-- losowy punkt na drodze co najmniej cfg.minSpawn od `me`; fits(spot, odległość) może go odrzucić
+function CnR.roadSpot(me, cfg, fits)
+  for _ = 1, cfg.attempts do
+    local angle = math.random() * 2 * math.pi
+    local r = math.random(cfg.minSpawn, cfg.maxSpawn)
+    local ok, x, y, z, heading = Game.GetClosestCarNodeWithHeading(
+      me.x + r * math.cos(angle), me.y + r * math.sin(angle), me.z + 0.0)
+    if ok then
+      local spot = { x = x, y = y, z = z }
+      local d = CnR.distance(me, spot)
+      if d >= cfg.minSpawn and (not fits or fits(spot, d)) then return x, y, z, heading end
+    end
+  end
+end
+
 -- Tylko z wątku. Zmiana modelu zabiera broń.
 function CnR.loadModel(name, hash)
   local model = hash or Game.GetHashKey(name)

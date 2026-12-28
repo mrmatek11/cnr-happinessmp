@@ -41,6 +41,21 @@ Każdą część czytamy w całości. Wynik to lista błędów z plikiem, linią
 
 Jeszcze jeden skok (mnożnik za kolejne napady), noc klubowa, wyścig w gubieniu gwiazdek, kierowca do ucieczki, spadochron.
 
+Z dawnej listy pomysłów: taksówka jako nowe zadanie, wypłata co 15 minut dla policji i medyków (nie dla stojących), tuning aut, mechanik jako czwarta rola, meta z garażem, gangi. Trzy ostatnie dopiero przy stałych graczach. Gdy serwer zwolni: zapisy do bazy w wersjach Async i czyszczenie starych wierszy `daily`.
+
 ## Zanim wejdą inni
 
-Wyłączyć `Config.dev`, otworzyć porty 9999 (TCP i UDP) i 9998 (UDP), wpisać klucz z portalu HappinessMP. Potem test na dwóch łączach.
+Wyłączyć `Config.dev`, otworzyć porty 9999 (TCP i UDP) i 9998 (UDP), wpisać klucz z portalu HappinessMP. Potem test na dwóch łączach. Admin mógłby też obserwować gracza (jeszcze nie ma).
+
+## Jak dodawać
+
+Prawie wszystko zaczyna się w `resources/cnr/shared/config.lua`: nowe auto, broń, strój, sklep czy wyzwanie to jedna linia (plus nazwa w `shared/text_*.lua`).
+Nowy plik trzeba wpisać do `meta.xml`. Nowe zdarzenie najpierw opisać w `docs/CONTRACT.md`. Po zmianie uruchomić `python tests/run.py`.
+
+## Czego nie robić
+
+- **Płatnego członkostwa i płatnych żetonów** (pierwowzór je ma): zasady HappinessMP zabraniają płatnego dostępu.
+- **Skrzynek i losowych nagród za pieniądze:** zakazane przez zasady; dotyczy też "losowania" kupowanego pośrednio.
+- **Prawdziwych marek i logotypów** (sklepy, auta, telefony) ani nazw z pierwowzoru: zasady i cudza własność.
+- **Zbierania danych po cichu:** gracz musi wiedzieć, że zapisujemy RockstarID, nick, skrót hasła, postęp i daty. Każdą nową daną (np. statystyki wyzwań) dopisać do tej informacji.
+- **Długiej listy przestępstw wykrywanych u klienta, listy zemsty i wysokich progów poziomu na role:** zgłoszenia można sfałszować, zemsta wymaga aktywnej administracji, a progi na pustym serwerze zostawią go bez policji.

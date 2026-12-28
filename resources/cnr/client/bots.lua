@@ -36,20 +36,13 @@ local function distance(me, x, y, z)
 end
 
 local function road(me)
-  for _ = 1, cfg.attempts do
-    local angle = math.random() * 2 * math.pi
-    local r = math.random(cfg.minSpawn, cfg.maxSpawn)
-    local ok, x, y, z, heading = Game.GetClosestCarNodeWithHeading(
-      me.x + r * math.cos(angle), me.y + r * math.sin(angle), me.z + 0.0)
-    if ok then
-      local d = distance(me, x, y, z)
-      local free = d >= cfg.minSpawn and d <= cfg.maxSpawn
-      for _, car in pairs(cars) do
-        if distance({ x = x, y = y, z = z }, Game.GetCarCoordinates(car)) < cfg.spacing then free = false end
-      end
-      if free then return x, y, z, heading end
+  return CnR.roadSpot(me, cfg, function(spot, d)
+    if d > cfg.maxSpawn then return false end
+    for _, car in pairs(cars) do
+      if distance(spot, Game.GetCarCoordinates(car)) < cfg.spacing then return false end
     end
-  end
+    return true
+  end)
 end
 
 local function equip(i, unit)
