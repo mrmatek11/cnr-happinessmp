@@ -11,6 +11,7 @@ local hysteresis, turnDistance, aimPause = 10, 6, 2000
 local peds = {}       -- ID miejsca albo "job" -> { place, model, ped (nil, póki model się ładuje) }
 local job             -- cel zadania: { kind, x, y, z }
 local handsUp = {}    -- placeId -> koniec; tylko na słowo serwera
+local defense         -- obrona na tym kliencie do końca naszego udziału
 local robUntil = 0    -- koniec naszego napadu
 local nextRob = 0
 local blips, stopped = {}, false
@@ -35,6 +36,7 @@ local function add(slot, place, number)
   peds[slot] = entry
   Thread.Create(function()
     local model = CnR.loadModel(entry.model)
+    if not model then return end -- ponowna próba po wyjściu z zasięgu
     -- w czasie ładowania miejsce mogło wyjść z zasięgu
     if peds[slot] == entry then
       local ped = Game.CreateChar(1, model, place.x + 0.0, place.y + 0.0, place.z + 0.0, false)
@@ -53,6 +55,7 @@ end
 local function update(slot, place, number, me)
   if peds[slot] and peds[slot].ped and not exists(peds[slot]) then peds[slot] = nil end
   local d = CnR.distance(me, place)
+  if defense and defense.slot == slot and defense.dead then return end
   if not peds[slot] then
     if d <= Config.npc.distance then add(slot, place, number) end
   elseif d > Config.npc.distance + hysteresis then
@@ -125,7 +128,64 @@ local function aim(me)
   end
 end
 
-CnR.hear("cnr:rob", function(placeId, msLeft)
+local function defend(me, now)
+  local fight = defense
+  if not fight or fight.dead then return end
+  local entry = peds[fight.slot]
+  if now >= robUntil or CnR.distance(me, Config.places[fight.slot]) > Config.robbery.radius then
+    defense = nil
+    return remove(fight.slot)
+  end
+  if not entry or not exists(entry) then return end
+  local ped = entry.ped
+  if entry.fighting then
+    if Game.IsCharDead(ped) then
+      fight.dead = true
+      Events.CallRemote("cnr:clerk:dead", { fight.id })
+    end
+    return
+  end
+  if entry.drawing then return end
+  entry.drawing = true
+  Thread.Create(function()
+    local spec = Config.clerk.kinds[entry.place.kind]
+    local weapon = Config.weapons[spec.weapon]
+    local model = CnR.loadModel(spec.weapon, Game.GetWeapontypeModel(weapon.id))
+    if not model then return end
+    -- Wczytujemy broń już podczas poddania, ale nie skracamy czasu na reakcję.
+    local wait = fight.drawAt - System.GetTime()
+    if wait > 0 then Thread.Pause(wait) end
+    local left = robUntil - System.GetTime()
+    if defense == fight and not fight.dead and peds[fight.slot] == entry and exists(entry)
+      and left > 0 and CnR.distance(CnR.here(), entry.place) <= Config.robbery.radius then
+      local _, char = CnR.me()
+      Game.ClearCharTasks(ped)
+      Game.SetCharDropsWeaponsWhenDead(ped, false)
+      Game.SetCharHealth(ped, spec.health)
+      Game.SetCharAccuracy(ped, spec.accuracy)
+      Game.SetCharInvincible(ped, false)
+      Game.FreezeCharPosition(ped, true)
+      Game.GiveWeaponToChar(ped, weapon.id, weapon.ammo, true)
+      Game.TaskCombatTimed(ped, char, math.floor(left))
+      entry.fighting = true
+    end
+    Game.MarkModelAsNoLongerNeeded(model)
+  end)
+end
+
+CnR.hear("cnr:clerk:down", function(id)
+  if defense and defense.id == id then
+    defense.dead = true
+    remove(defense.slot)
+  end
+end)
+
+CnR.hear("cnr:rob", function(placeId, msLeft, id, delay, dead)
+  if defense then remove(defense.slot); defense = nil end
+  if msLeft > 0 and delay and delay >= 0 then
+    defense = { slot = placeId, id = id, drawAt = System.GetTime() + delay, dead = dead }
+    if dead then remove(placeId) end
+  end
   local ends = msLeft > 0 and System.GetTime() + msLeft or 0
   robUntil, handsUp[placeId] = ends, ends
   local entry = peds[placeId]
@@ -186,6 +246,10 @@ end
 
 local function show(request)
   local model = CnR.loadModel(request.model)
+  if not model then
+    if wanted == request then closePreview() end
+    return
+  end
   if wanted ~= request or not mayPreview() then
     if not wanted or wanted.model ~= request.model then Game.MarkModelAsNoLongerNeeded(model) end
     return
@@ -266,6 +330,7 @@ Events.Subscribe("scriptInit", function()
             if slot ~= "job" and d < best then near, best = entry.place, d end
           end
         end
+        defend(me, now)
         aim(me)
         if wanted and not mayPreview() then closePreview() end
       end

@@ -126,11 +126,14 @@ local function nearestWanted(fits)
   return target
 end
 
-CnR.command("/rob", function()
+local function rob(event)
   local placeId = nearestPlace(Config.robbery.radius)
   if not placeId then return CnR.show("police_rob_none") end
-  Events.CallRemote("cnr:rob:start", { placeId })
-end)
+  Events.CallRemote(event, { placeId })
+end
+
+CnR.command("/rob", function() rob("cnr:rob:start") end)
+if Config.dev then CnR.command("/testclerk", function() rob("cnr:dev:clerk") end) end
 
 local function copCommand(name, event, fits)
   CnR.command(name, function(arg)

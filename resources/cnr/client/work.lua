@@ -107,6 +107,7 @@ end)
 CnR.hear("cnr:car:spawn", function(name, colour)
   Thread.Create(function()
     local model = CnR.loadModel(name)
+    if not model then return end
     if car and Game.DoesVehicleExist(car) then Game.DeleteCar(car) end
     local _, char = CnR.me()
     local px, py, pz = Game.GetCharCoordinates(char)

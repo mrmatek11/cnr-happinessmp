@@ -146,9 +146,14 @@ function CnR.giveWeapon(id, ammo)
   bought[id] = ammo
   if dressing then return end
   Thread.Create(function()
-    local model = Game.GetWeapontypeModel(id)
-    Game.RequestModel(model)
-    while not Game.HasModelLoaded(model) do Thread.Pause(0) end
+    local hash = Game.GetWeapontypeModel(id)
+    local name = "broń " .. id
+    for key, weapon in pairs(Config.weapons) do
+      if weapon.id == id then name = key; break end
+    end
+    local model = CnR.loadModel(name .. " (" .. hash .. ")", hash)
+    if not model then return end
+    if dressing or bought[id] ~= ammo then return Game.MarkModelAsNoLongerNeeded(model) end
     local _, char = CnR.me()
     Game.GiveWeaponToChar(char, id, ammo, false)
     Game.MarkModelAsNoLongerNeeded(model)
@@ -177,14 +182,14 @@ CnR.hear("cnr:role", function(name, model, value)
   if busy then return end
   Thread.Create(function()
     while not CnR.spawned do Thread.Pause(100) end -- spawn ustawia własny model
-    local request
+    local request, ready
     repeat
       request = dressing
-      CnR.setModel(request.model) -- podczas ładowania gracz mógł wybrać kolejny strój
+      ready = CnR.setModel(request.model) -- podczas ładowania gracz mógł wybrać kolejny strój
       if request ~= dressing then Thread.Pause(0) end
     until request == dressing
     dressing = nil
-    if lastRole == "civ" then readLook(request.look) end
+    if ready and lastRole == "civ" then readLook(request.look) end
     rearm()
   end)
 end)

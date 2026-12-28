@@ -93,6 +93,7 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | # | Co zrobić | Co powinno się stać |
 |---|---|---|
 | 6 | Wyjdź, wejdź, `/login haslo123` | Pieniądze i poziom zostały. |
+| 7s | Przy `Config.dev` dwóch cywilów przy sklepie z bronią. Pierwszy wpisuje `/testclerk`, drugi `/rob`. Zabijcie sprzedawcę, dokończcie napad. | Po 2,5 s sprzedawca wyciąga broń i strzela z miejsca. Po śmierci znika u obu, bez broni do zebrania. Jedna dodatkowa gwiazdka do limitu, łup dalej rośnie. Po napadzie wraca zwykły sprzedawca. |
 | 7 | `/role civ`, jedź do ikony sklepu, `/rob` albo wyceluj w sprzedawcę | Sprzedawca podnosi ręce. Odliczanie 30 s, gwiazdki, policja dostaje alarm. Gotówka rośnie co sekundę i zostaje, gdy uciekniesz wcześniej. |
 | 7a | Odjedź ponad 200 m, poczekaj, aż gwiazdki znikną, i wpisz `/bank` w bazie | Gwiazdka znika co minutę. Gotówka przechodzi do banku. |
 | 7b | Drugi cywil wpisuje `/rob` w tym samym miejscu | Obaj mają swój łup, każdy o 25% większy. |

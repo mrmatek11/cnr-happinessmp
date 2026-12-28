@@ -27,6 +27,19 @@ local function sent(name) return Client.count(Client.sent, name) end
 local function called(name) return Client.count(Client.calls, "Game." .. name) end
 local function lastChat() return Client.chat[#Client.chat] end
 
+-- Brak modelu w archiwum i brak odpowiedzi po RequestModel.
+fresh(false)
+Client.natives.IsModelInCdimage = function(hash) return hash == Game.GetHashKey(Config.fallbackModel) end
+Mock.builtin("sessionInit")
+Mock.run(200)
+assert(CnR.spawned and me.model == Game.GetHashKey(Config.fallbackModel))
+assert(called("RequestModel") == 1 and Client.log[1]:find(Config.spawn.model, 1, true))
+fresh(false)
+Client.natives.HasModelLoaded = function() return false end
+Mock.builtin("sessionInit")
+Mock.run(Config.modelTimeout * 2 + 300)
+assert(CnR.spawned and called("ChangePlayerModel") == 0 and called("MarkModelAsNoLongerNeeded") == 2)
+
 -- Strona dostaje aktualne nazwy klawiszy.
 fresh(false)
 Config.keys.menu.name, Config.keys.use.name = "F6", "F7"
@@ -194,6 +207,16 @@ local function says(text)
   return not Mock.canceled
 end
 assert(says("hej"))
+
+-- Po upływie limitu stara prośba nie może już dać broni ani postawić auta.
+local shots, cars = called("GiveWeaponToChar"), called("CreateCar")
+Client.natives.HasModelLoaded = function() return false end
+Mock.fire(0, "cnr:weapon:give", Config.weapons.pistol.id, Config.weapons.pistol.ammo)
+Mock.fire(0, "cnr:car:spawn", Config.cars.comet.model, -1)
+Mock.run(Config.modelTimeout + 300)
+Client.natives.HasModelLoaded = nil
+Mock.run(200)
+assert(called("GiveWeaponToChar") == shots and called("CreateCar") == cars)
 
 -- Ubrania: brak wariantu 1, jedna część bez wyboru, reszta bez plików.
 Client.ready()

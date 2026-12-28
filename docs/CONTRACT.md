@@ -60,7 +60,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | orderedAt, reviver, billed, waiting | ms, table, bool, bool | tylko medic.lua: rozkaz wstania, kto podnosi, czy szpital już policzył, czy czeka na medyka |
 | movedAt | ms | ostatni ruch; stojący policjant nie zajmuje miejsca w limicie |
 | inJail | bool/nil | czeka na komunikat o wyjściu; sam koniec kary jest w cooldowns.jail |
-| rob | table/nil | trwający napad: placeId, kind, startedAt, paidAt, shownAt, total, cash, given |
+| rob | table/nil | trwający napad: placeId, kind, startedAt, paidAt, shownAt, total, cash, given, clerk (wspólna reakcja miejsca do odejścia ostatniego rabusia) |
 | job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp |
 | hot | bool/nil | miał co najmniej 2 gwiazdki od ostatniego wyczyszczenia; tylko police.lua |
 | leaving | bool/nil | właśnie wychodzi z serwera; ustawia core, czyta police |
@@ -116,7 +116,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.setDead(player, bool)` | medic | jedyna droga zmiany stanu rannego |
 | `CnR.revive(player)` | medic | rozkaz wstania w miejscu, bez nagrody |
 
-Wspólne u klienta (client/main.lua): `CnR.show(key, ...)`, `CnR.raise(x,y,z,heading)`, `CnR.spawn()`, `CnR.command(name, fn)` gdzie `fn(arg1, arg2, ...)` dostaje słowa po komendzie, `CnR.hear(name, fn)` = zdarzenie z serwera, `CnR.marker(key, x, y, z, sprite, route, colour)` i `CnR.unmark(key)` = znacznik na mapie, `CnR.me()` -> playerId, char, `CnR.here()` -> {x,y,z}, `CnR.loadModel(name)` -> hash i `CnR.setModel(name)` (oba tylko z wątku), `CnR.giveWeapon(id, ammo)` (client/data.lua), `CnR.state` = ostatnie `cnr:state` (role, money, xp, level, stars, loot).
+Wspólne u klienta (client/main.lua): `CnR.show(key, ...)`, `CnR.raise(x,y,z,heading)`, `CnR.spawn()`, `CnR.command(name, fn)` gdzie `fn(arg1, arg2, ...)` dostaje słowa po komendzie, `CnR.hear(name, fn)` = zdarzenie z serwera, `CnR.marker(key, x, y, z, sprite, route, colour)` i `CnR.unmark(key)` = znacznik na mapie, `CnR.me()` -> playerId, char, `CnR.here()` -> {x,y,z}, `CnR.loadModel(name, hash?)` -> hash albo nil po błędzie lub przekroczeniu `Config.modelTimeout`, `CnR.setModel(name)` -> bool (oba tylko z wątku), `CnR.giveWeapon(id, ammo)` (client/data.lua), `CnR.state` = ostatnie `cnr:state` (role, money, xp, level, stars, loot).
 
 GUI u klienta (client/ui.lua): `CnR.ui(name, data)` = dane dla strony (punkt 7), `CnR.openMenu(name)`, `CnR.closeMenu()`, `CnR.menu` = nazwa otwartego menu albo nil, `CnR.timer(key, msLeft)` = odliczanie na ekranie (tekst `timer_<key>`, 0 kończy), `CnR.onPage(name, fn)` = zdarzenie ze strony, `CnR.addAction(fn)` = podpowiedź przy klawiszu akcji: `fn()` zwraca nil albo `{ text = "...", run = function }`, `CnR.uiReady()`.
 
@@ -132,7 +132,7 @@ Pedy (client/npc.lua): `CnR.npcAt(kind, x, y, z)` stawia człowieka przy celu za
 | 3-5 | areszt albo broń; zabicie płaci gorzej | jak wyżej |
 | 6 | jak wyżej | każdy widzi go na mapie i może upolować za nagrodę |
 
-Oddanie napastnikowi przez `hitMemory` to obrona, nie przestępstwo. Medyk nie zadaje obrażeń nikomu poniżej 6 gwiazdek. Do 6 prowadzą tylko atak na policjanta, morderstwo, konwój i napad na bank.
+Oddanie napastnikowi przez `hitMemory` to obrona, nie przestępstwo. Medyk nie zadaje obrażeń nikomu poniżej 6 gwiazdek. Do 6 prowadzą tylko atak na policjanta, morderstwo, konwój i napad na bank oraz zabicie uzbrojonego sprzedawcy.
 
 ### Śmierć
 
@@ -160,6 +160,8 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:look` | jeden tekst: części C:D:T rozdzielone przecinkiem | civ, alive | Config.look: limit długości, różne części 0–10, wariant 0–15, tekstura 0–25, liczby dziesiętne bez zer wiodących. Bez gwiazdek, sklep z ubraniami lub baza, stała cena |
 | `cnr:bank` | - | alive | bank albo baza, brak gwiazdek, ma gotówkę |
 | `cnr:rob:start` | placeId:int | civ, alive | typ do obrabowania, odległość, cooldown miejsca i gracza, najwyżej `robbers` naraz; łup liczy serwer |
+| `cnr:dev:clerk` | placeId:int | civ, alive | tylko Config.dev, jak rob:start, wymusza obronę przy nowym napadzie w miejscu z Config.clerk.kinds |
+| `cnr:clerk:dead` | id napadu:int | civ, alive | uczestnik w zasięgu, po dobyciu broni, raz na wspólny napad, +1 gwiazdka bez bounty |
 | `cnr:crime:report` | rodzaj z `Config.crimes` z `report = true` | civ, alive | cooldown rodzaju; bez nagrody |
 | `cnr:ticket:give` | target:int | cop, alive | cel z gwiazdkami poniżej `arrestStars`, blisko, bez innego mandatu |
 | `cnr:ticket:pay` | - | alive | ma mandat |
@@ -202,7 +204,8 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:ticket` | msLeft | mandat do zapłaty; 0 = koniec |
 | `cnr:backup` | id, x, y, z | wezwanie wsparcia na mapie przez `Config.radio.duration` |
 | `cnr:alarm` | placeId, active | napad trwa albo się skończył |
-| `cnr:rob` | placeId, msLeft | początek; msLeft = 0 to koniec lub przerwanie |
+| `cnr:rob` | placeId, msLeft, id napadu, ms do obrony, zabity | obrona lokalna, -1 bez broni, msLeft = 0 kończy (tylko dwa pierwsze argumenty) |
+| `cnr:clerk:down` | id napadu | usuń obrońcę u wszystkich uczestników do końca napadu |
 | `cnr:arrest` | otherId, msLeft | do obu stron; 0 = koniec lub przerwanie |
 | `cnr:jailed` | x, y, z, heading, ms | przenieś i zablokuj ruch na ms |
 | `cnr:med:call` | target, name, x, y, z, active | wezwanie: dodaj albo usuń |

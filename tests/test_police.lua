@@ -77,6 +77,43 @@ local function arrest(cop, target) run(600); Mock.fire(cop.id, "cnr:arrest:start
 local function ticket(cop, target) run(600); Mock.fire(cop.id, "cnr:ticket:give", target) end
 local function crime(stars) return { stars = { stars, top } } end
 
+-- Jeden sprzedawca na napad, także gdy wspólnik dołącza później.
+do
+  local id, spot = place("guns")
+  local a, b, outsider = Mock.join(41, "civ"), Mock.join(42, "civ"), Mock.join(43, "civ")
+  send(a, spot); send(b, spot); send(outsider, spot)
+  Mock.fire(a.id, "cnr:dev:clerk", id)
+  local first = Mock.last(a.id, "cnr:rob")
+  assert(first[4] == Config.clerk.delay)
+  local function report(p, token) Mock.fire(p.id, "cnr:clerk:dead", token) end
+  report(a, first[3])
+  assert(not a.rob.clerk.dead, "przed obroną")
+  rob(b, id)
+  local second = Mock.last(b.id, "cnr:rob")
+  assert(second[3] == first[3] and second[4] == first[4] - 600)
+  run(Config.clerk.delay)
+  report(outsider, first[3])
+  a.pos.at = Mock.now - Config.pos.maxAge - 1
+  report(a, first[3])
+  run(600)
+  report(a, first[3] + 1)
+  send(b, spot.x + 100, spot.y, spot.z)
+  report(b, first[3])
+  send(b, spot)
+  assert(not a.rob.clerk.dead and outsider.stars == 0)
+  run(600)
+  local stars, bounty, loot = a.stars, a.bounty, a.loot
+  report(a, first[3])
+  report(b, first[3])
+  run(600)
+  report(a, first[3])
+  assert(a.rob and a.loot > loot and a.stars == stars + 1 and a.bounty == bounty)
+  assert(b.stars == stars and Mock.last(b.id, "cnr:clerk:down")[1] == first[3])
+  rob(outsider, id)
+  assert(Mock.last(outsider.id, "cnr:rob")[5], "zabity nie wraca dla nowego wspólnika")
+  reset(a, b, outsider)
+end
+
 -- napad: odmowy ----------------------------------------------------------
 local civ, cop, pal = Mock.join(1, "civ"), Mock.join(2, "cop"), Mock.join(3, "civ")
 send(cop, 9000, 0, 0); send(pal, 8000, 0, 0)
@@ -107,6 +144,8 @@ assert(civ.rob and civ.stars == 2 and civ.bounty == 2)
 assert(Mock.last(2, "cnr:alarm")[2] == true and Mock.last(1, "cnr:rob")[2] == 30000)
 local total = civ.rob.total
 run(15000)
+Mock.fire(civ.id, "cnr:clerk:dead", civ.rob.clerk.id)
+assert(not civ.rob.clerk.dead and civ.stars == 2, "bezbronny")
 assert(math.abs(civ.loot - total / 2) < total * 0.02, "połowa czasu, połowa łupu")
 run(16000)
 assert(not civ.rob and civ.loot == total and total >= 200 and total <= 400 and civ.xp == 20 and civ.money == 0)
@@ -441,6 +480,8 @@ local function lastSent(name) return select(2, Client.count(Client.sent, name)) 
 
 Mock.builtin("scriptInit")
 CnR.spawned, CnR.state.role = true, "civ"
+command("/testclerk")
+assert(lastSent("cnr:dev:clerk").args[1] == 4)
 command("/rob"); command("/pay"); command("/wanted")
 assert(lastSent("cnr:rob:start").args[1] == 4 and lastSent("cnr:ticket:pay"))
 shooting = true

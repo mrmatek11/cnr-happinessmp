@@ -76,6 +76,7 @@ local hashes, nextHash = {}, 1000
 local function defaults()
   local n = Client.natives
   for name in pairs(n) do n[name] = nil end
+  n.IsModelInCdimage = function() return true end
   n.GetPlayerId = function() return 0 end
   n.GetPlayerChar = function() return 1 end
   n.GetHashKey = function(s)

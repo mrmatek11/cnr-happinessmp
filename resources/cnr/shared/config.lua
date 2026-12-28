@@ -15,6 +15,8 @@ Config = {
     },
 
     -- Start gry i baza. Współrzędne z oficjalnego przykładu HappinessMP.
+    modelTimeout = 5000,
+    fallbackModel = "F_Y_MULTIPLAYER",
     spawn = { x = -222.98, y = 430.16, z = 14.82, heading = 122.23, model = "M_Y_MULTIPLAYER" },
     baseRadius = 40,                -- w tym promieniu wolno zmienić rolę i kupować
 
@@ -154,6 +156,17 @@ Config = {
     },
     jail     = { x = -222.98, y = 430.16, z = 14.82, heading = 122.23 }, -- na razie = start; kandydat: -890.1, 118.7, 3.1
     hospital = { x = -222.98, y = 430.16, z = 14.82, heading = 122.23 }, -- na razie = start; kandydat: 1432.9, 690.2, 32.6
+
+    clerk = {
+        delay = 2500, crime = { stars = { 1, 6 } },
+        kinds = {
+            guns = { chance = 0.65, weapon = "pistol", health = 180, accuracy = 30 },
+            bank = { chance = 0.50, weapon = "pistol", health = 180, accuracy = 25 },
+            club = { chance = 0.35, weapon = "pistol", health = 160, accuracy = 20 },
+            shop = { chance = 0.15, weapon = "pistol", health = 150, accuracy = 15 },
+            bar  = { chance = 0.10, weapon = "pistol", health = 150, accuracy = 15 },
+        },
+    },
 
     robbery = {
         radius = 10,                -- znacznik napadu

@@ -65,25 +65,35 @@ function CnR.raise(x, y, z, heading)
 end
 
 -- Tylko z wątku. Zmiana modelu zabiera broń.
-function CnR.loadModel(name)
-  local model = Game.GetHashKey(name)
-  Game.RequestModel(model)
-  while not Game.HasModelLoaded(model) do Thread.Pause(0) end
-  return model
+function CnR.loadModel(name, hash)
+  local model = hash or Game.GetHashKey(name)
+  if Game.IsModelInCdimage(model) then
+    local untilAt = System.GetTime() + Config.modelTimeout
+    Game.RequestModel(model)
+    while System.GetTime() < untilAt do
+      if Game.HasModelLoaded(model) then return model end
+      Thread.Pause(0)
+    end
+    Game.MarkModelAsNoLongerNeeded(model)
+  end
+  Console.Log("[cnr] Nie wczytano modelu: " .. name)
+  return nil
 end
 
 function CnR.setModel(name)
   local id, char = CnR.me()
-  if Game.IsCharModel(char, Game.GetHashKey(name)) then return end
+  if Game.IsCharModel(char, Game.GetHashKey(name)) then return true end
   local model = CnR.loadModel(name)
+  if not model then return false end
   Game.ChangePlayerModel(id, model)
   Game.MarkModelAsNoLongerNeeded(model)
+  return true
 end
 
 -- Gra sama nie stawia gracza na mapie, musi to zrobić skrypt. Tylko z wątku.
 function CnR.spawn()
   local s = Config.spawn
-  CnR.setModel(s.model)
+  if not CnR.setModel(s.model) then CnR.setModel(Config.fallbackModel) end
   Game.RequestCollisionAtPosn(s.x, s.y, s.z)
   CnR.raise(s.x, s.y, s.z, s.heading)
 

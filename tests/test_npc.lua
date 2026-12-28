@@ -250,6 +250,41 @@ Mock.builtin("resourceStop", "cnr")
 Mock.run(2000)
 assert(count(peds) == 0 and clean() and Client.count(Client.calls, "Game.RemoveBlip") == shops)
 
+-- Po dobyciu broni sprzedawca walczy w miejscu, a po śmierci czeka na koniec napadu.
+fresh()
+go(shop)
+local _, clerk = pedAt(shop)
+local function calls(name) return Client.count(Client.calls, "Game." .. name) end
+Mock.fire(0, "cnr:rob", id, 30000, 7, Config.clerk.delay, false)
+Mock.run(Config.clerk.delay - 100)
+assert(peds[clerk].hands and calls("GiveWeaponToChar") == 0)
+Mock.run(500)
+local attacks, attack = calls("TaskCombatTimed")
+local _, drop = calls("SetCharDropsWeaponsWhenDead")
+local _, freeze = calls("FreezeCharPosition")
+assert(attacks == 1 and attack.args[1] == clerk and attack.args[2] == 1)
+assert(drop.args[2] == false and freeze.args[2] and calls("GiveWeaponToChar") == 1)
+Client.natives.IsCharDead = function(h) return h == clerk end
+Mock.run(900)
+local reports, report = sent("cnr:clerk:dead")
+assert(reports == 1 and report.args[1] == 7)
+Mock.fire(0, "cnr:clerk:down", 7)
+Mock.run(600)
+assert(not pedAt(shop))
+Mock.fire(0, "cnr:rob", id, 0)
+Mock.run(600)
+local restored, replacement = pedAt(shop)
+assert(restored and not restored.hands and replacement ~= clerk)
+
+-- Koniec napadu podczas ładowania broni.
+loaded = false
+Mock.fire(0, "cnr:rob", id, 30000, 8, 0, false)
+Mock.run(500)
+Mock.fire(0, "cnr:rob", id, 0)
+loaded = true
+Mock.run(600)
+assert(calls("TaskCombatTimed") == 1 and pedAt(shop))
+
 -- Klawisz dodaje most GUI, ped podaje tylko opis bazy.
 fresh()
 Mock.load("shared/text_ui")
