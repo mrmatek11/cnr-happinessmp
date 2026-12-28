@@ -268,8 +268,8 @@ local function enter(player, row)
   player.level, player.bounty, player.loot = CnR.levelFor(row.xp), row.bounty, row.cash
   accountCooldowns[row.id] = accountCooldowns[row.id] or player.cooldowns
   player.cooldowns = accountCooldowns[row.id]
-  -- gotówka jest teraz w ręku; zostawiona w bazie wróciłaby drugi raz po awarii serwera
-  Database.Execute("UPDATE accounts SET seen_at = ?, cash = 0 WHERE id = ?", { os.time(), row.id })
+  -- gotówka i gwiazdki są teraz przy graczu; zostawione w bazie wróciłyby drugi raz po awarii serwera
+  Database.Execute("UPDATE accounts SET seen_at = ?, cash = 0, stars = 0, bounty = 0 WHERE id = ?", { os.time(), row.id })
   if player.stars > 0 then -- poszukiwany po powrocie nadal jest poszukiwany
     player.lastCrimeAt, player.role = System.GetTime(), "civ"
   end
@@ -379,7 +379,8 @@ end)
 
 CnR.onLeave(function(player)
   if not player.account then return end
-  if player.dead then player.loot = 0 end -- wyjście rannego nie może być tańsze niż szpital
+  -- wyjście rannego kosztuje tyle, co szpital
+  if player.dead then player.loot = math.min(player.loot, player.keptLoot or 0) end
   Database.Execute("UPDATE accounts SET stars = ?, bounty = ?, cash = ?, seen_at = ? WHERE id = ?",
     { player.stars, player.bounty, player.loot, os.time(), player.account })
 end)

@@ -30,7 +30,14 @@ local function forget(player)
   player.inZone, player.zoneCash, player.zoneStreak = nil, nil, nil
 end
 -- śmierć, areszt, zmiana roli: seria przepada (po rozliczeniu zabójcy)
-CnR.onReset(function(player) player.zoneStreak = nil end)
+CnR.onReset(function(player)
+  player.zoneStreak = nil
+  -- wyjście z gry pod ostrzałem kosztuje tyle, co śmierć w strefie
+  local hit = player.hitBy
+  if player.leaving and player.inZone and hit and System.GetTime() - hit.at <= Config.wanted.killWindow then
+    player.loot, player.zoneCash = player.loot - math.min(player.loot, player.zoneCash or 0), nil
+  end
+end)
 
 local function pickPlace(current)
   local list = {}

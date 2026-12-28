@@ -82,10 +82,18 @@ assert(a.loot == 0 and b.loot == 0, "farma w ekipie")
 -- ekipa punktuje razem, gdy obcy choć raz wszedł
 start(); reset()
 play(cfg.minScore + 10, a, b)
-play(2, c)
+play(2, a, b, c)
 finish()
 assert(a.loot == cfg.cash[1] and b.loot == cfg.cash[2] and c.loot == 0)
 a.party, b.party = nil, nil
+
+-- wyjście z ekipy przed końcem nie robi z kolegi przeciwnika
+a.party, b.party = party, party
+start(); reset()
+play(cfg.minScore + 10, a, b)
+a.party, b.party = nil, nil
+finish()
+assert(a.loot == 0 and b.loot == 0, "farma i wyjście z ekipy")
 
 -- ranny, więzień i policjant nie zbierają ani nie blokują; /hill
 start(); reset()
@@ -95,7 +103,7 @@ play(cfg.minScore, a, b, c)
 b.dead, c.cooldowns.jail = false, 0
 Mock.fire(1, "cnr:hill")
 assert(Mock.chat[#Mock.chat].text:find(tostring(cfg.minScore)), Mock.chat[#Mock.chat].text)
-play(3, b)
+play(3, a, b)
 finish()
 assert(a.loot == cfg.cash[1] and b.loot == 0 and c.loot == 0)
 Mock.now = Mock.now + Config.defaultCooldown

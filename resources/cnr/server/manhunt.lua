@@ -62,7 +62,8 @@ local killed = CnR.killed
 function CnR.killed(target)
   if target ~= CnR.runner then return killed(target) end
   local hit, now = target.hitBy, System.GetTime()
-  if target.botLevel or target.botDown or not hit or hit.patrol or now - hit.at > Config.wanted.killWindow
+  if target.botLevel then target.botDown = true end -- zabił patrol: strzał w leżącego nic nie da
+  if target.botDown or not hit or hit.patrol or now - hit.at > Config.wanted.killWindow
     or CnR.players[hit.by.id] ~= hit.by then return end
   local killer = hit.by
   -- gwiazdki zdobyte po drodze rozliczają się po staremu, o ile to nie byłoby morderstwo

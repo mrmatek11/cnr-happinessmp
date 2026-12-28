@@ -97,6 +97,17 @@ assert(hit(cop, civ))
 assert(not CnR.runner and cop.money == cfg.reward and cop.stars == 0)
 CnR.setDead(civ, false)
 
+-- zabił go lokalny patrol: strzał w leżącego nie płaci
+start()
+civ.botLevel = 1
+die()
+civ.botLevel = nil
+local paid = cop.money
+hit(cop, civ)
+assert(cop.money == paid and CnR.runner == civ)
+play(cfg.lateHit + 1000)
+CnR.setDead(civ, false)
+
 -- śmierć bez sprawcy: nikt nic nie dostaje
 start()
 die()

@@ -262,7 +262,10 @@ local function caughtLeaving(player)
 end
 
 CnR.onReset(function(player)
-  if player.leaving then caughtLeaving(player) end
+  if player.leaving then
+    caughtLeaving(player)
+    player.leaving = true -- dalsze moduły też mają wiedzieć, że wychodzi
+  end
   if not player.dead then endTicket(player) end -- "jestem ranny" nie anuluje mandatu
   for cop, arrest in pairs(arrests) do
     if cop == player or arrest.target == player and not player.dead then endArrest(cop, "police_arrest_broken") end

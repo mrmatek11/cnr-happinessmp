@@ -249,7 +249,8 @@ leave(1)
 assert(row("Ala").stars == 2 and row("Ala").cash == 999)
 auth(2, "login", "secret1") -- konto wolne po wyjściu
 assert(b.account and b.stars == 2 and b.role == "civ" and b.lastCrimeAt == Mock.now and b.bounty == 1 and b.loot == 999)
-assert(row("Ala").cash == 0, "gotówka jest w ręku, więc awaria jej nie podwoi")
+local held = row("Ala")
+assert(held.cash == 0 and held.stars == 0 and held.bounty == 0, "stan jest przy graczu, więc awaria go nie przywróci")
 assert(b.cooldowns.robbery and b.money == 0 and b.level == 4 and heard(2, "auth_welcome", "ALA"))
 assert(Mock.last(2, "cnr:role")[1] == "civ")
 assert(Mock.last(2, "cnr:role")[3] == parts)
@@ -273,7 +274,10 @@ leave(2)
 join(2, "ALA")
 auth(2, "login", "secret1")
 assert(jailed == 19000)
+local hurt = CnR.players[2]
+hurt.dead, hurt.loot, hurt.keptLoot = true, 300, 100
 leave(2)
+assert(row("Ala").cash == 100, "ranny zachowuje zapłatę za fale, jak w szpitalu")
 
 -- blokada IP po złych hasłach; ten sam komunikat dla braku konta
 local d = join(4, "nobody")

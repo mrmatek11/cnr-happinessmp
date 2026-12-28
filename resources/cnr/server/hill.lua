@@ -1,6 +1,6 @@
 -- Król wzgórza: punkty za każdą sekundę samemu (albo tylko ze swoją ekipą) w kole. Liczy serwer.
 local cfg = Config.hill
-local hill -- {x, y, z, place, endsAt, sentAt, seen = {[konto] = {score, party}}}
+local hill -- {x, y, z, place, endsAt, sentAt, seen = {[konto] = {score, friends, contested}}}
 
 local function announce(msLeft)
   CnR.sendEvent("hill", hill.x, hill.y, hill.z, msLeft, cfg.radius)
@@ -28,27 +28,25 @@ local function score()
     if not CnR.sameParty(here[1], here[i]) then alone = false end
   end
   for _, player in ipairs(here) do
-    local entry = hill.seen[player.account] or { score = 0 }
+    local entry = hill.seen[player.account] or { score = 0, friends = {} }
     hill.seen[player.account] = entry
-    entry.party = player.party
     if alone then entry.score = entry.score + 1 end
+    -- nagroda wymaga obcego w kole; kolega z ekipy nie staje się obcym, gdy z niej wyjdzie
+    for _, other in ipairs(here) do
+      if CnR.sameParty(player, other) then
+        entry.friends[other.account] = true
+      elseif other ~= player and not entry.friends[other.account] then
+        entry.contested = true
+      end
+    end
   end
-end
-
--- bez obcego w kole nie ma nagrody: samemu albo z bezczynnym kolegą nie da się farmić
-local function contested(seen, account)
-  local party = seen[account].party
-  for other, entry in pairs(seen) do
-    if other ~= account and (not party or entry.party ~= party) then return true end
-  end
-  return false
 end
 
 local function pay(seen)
   local list = {}
   for _, player in pairs(CnR.players) do
     local entry = player.account and seen[player.account]
-    if entry and player.role == "civ" and entry.score >= cfg.minScore and contested(seen, player.account) then
+    if entry and player.role == "civ" and entry.score >= cfg.minScore and entry.contested then
       list[#list + 1] = { player = player, score = entry.score }
     end
   end

@@ -222,6 +222,16 @@ assert(kill(f, a) == cfg.cash + cfg.bounty)
 assert(a.loot == loot - zoneCash and not a.zoneStreak and not a.zoneCash)
 up(a)
 
+-- wyjście z gry pod ostrzałem zabiera kasę ze strefy, spokojne nie
+local oldLoot = a.loot
+a.inZone, a.leaving = a.inZone or {}, true
+for _, case in ipairs({ { 100, 200 }, { Config.wanted.killWindow + 1, 500 } }) do
+  a.loot, a.zoneCash, a.hitBy = 500, 300, { by = f, at = Mock.now - case[1], zone = true }
+  CnR.reset(a)
+  assert(a.loot == case[2], a.loot)
+end
+a.loot, a.zoneCash, a.hitBy, a.leaving = oldLoot, nil, nil, nil
+
 -- poszukiwany ginie normalnie: szpital, rachunek, cały łup -------------
 revive(a)
 a.stars, a.bounty, a.money, a.loot, a.zoneCash = 2, 0, 500, 300, 100
