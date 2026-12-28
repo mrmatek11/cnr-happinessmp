@@ -12,7 +12,7 @@ const TABS = {
 };
 // zakładkę admina widzi tylko ktoś, komu serwer przysłał jej dane
 const tabsOf = menu => TABS[menu].filter(tab => tab !== "admin" || S.admin);
-const HELP = ["help", "help_data", "help_police", "help_medic", "help_work", "help_party", "help_progress", "help_waves"];
+const HELP = ["help", "help_data", "help_police", "help_medic", "help_work", "help_party", "help_progress", "help_waves", "help_redzone"];
 const JOBS = { civ: "courier", cop: "patrol", med: "patient" };
 const SERVICE_JOBS = { cop: "witness", med: "blood" };
 const EMPTY_CATALOG = { cars: [], weapons: [], goods: [], skins: {}, colours: [] };

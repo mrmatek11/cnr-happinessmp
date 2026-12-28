@@ -305,6 +305,8 @@ end
 CnR.on("cnr:crime:report", { CnR.oneOf(reported) }, { role = "civ", alive = true, cooldown = 0 }, function(player, kind)
   local crime = Config.crimes[kind]
   if CnR.wavesSafe and CnR.wavesSafe(player, kind) then return end
+  -- w redzone strzały i bicie nie są przestępstwem; kradzież auta nadal jest
+  if kind ~= "theft" and CnR.inRedzone and CnR.inRedzone(player) then return end
   if CnR.ready(player, "crime:" .. kind, crime.cooldown) then CnR.addCrime(player, crime, false) end
 end)
 
@@ -319,10 +321,18 @@ Events.Subscribe("playerDamage", function(targetID)
     return Events.Cancel()
   end
 
+  if CnR.redzoneShield and CnR.redzoneShield(attacker, target) then return Events.Cancel() end
+
   local now, hit = System.GetTime(), attacker.hitBy
   local crime = civ and not hunted
-  -- oddanie napastnikowi to obrona, ale nie wobec policjanta
-  if crime and hit and hit.by == target and now - hit.at <= wanted.hitMemory and target.role ~= "cop" then return end
+  -- oboje cywile w redzone w chwili trafienia: bez gwiazdek, także przy oddawaniu
+  if CnR.inRedzone and CnR.inRedzone(attacker) and CnR.inRedzone(target) then
+    target.hitBy = { by = attacker, at = now, zone = true }
+    if target.dead then CnR.killed(target) end
+    return
+  end
+  -- oddanie napastnikowi to obrona, ale nie wobec policjanta; walka w redzone nie daje jej na zewnątrz
+  if crime and hit and not hit.zone and hit.by == target and now - hit.at <= wanted.hitMemory and target.role ~= "cop" then return end
   target.hitBy = { by = attacker, at = now }
   -- już "ranny" poszukiwany: inaczej zgłoszenie śmierci przed strzałem odbierałoby nagrodę
   if target.dead and not crime then CnR.killed(target) end
@@ -340,7 +350,10 @@ function CnR.killed(target)
   if target.botDown or (hit and hit.patrol) then return end
   if not hit or now - hit.at > wanted.killWindow or CnR.players[hit.by.id] ~= hit.by then return end
   local killer, hunted = hit.by, target.stars >= hunt.stars
-  if killer.role == "civ" and not hunted then return CnR.addCrime(killer, Config.crimes.murder, true) end
+  if killer.role == "civ" and not hunted then
+    if hit.zone then return CnR.redzoneKill(killer, target) end
+    return CnR.addCrime(killer, Config.crimes.murder, true)
+  end
   if target.stars == 0 then return end
 
   local money = target.bounty * (hunted and hunt.bounty or police.killBounty)

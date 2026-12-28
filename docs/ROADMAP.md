@@ -60,6 +60,7 @@ To nasze pomysły, a wszystko, co dotyczy natyw GTA IV i HappinessMP, jest **do 
 | Co | Rozmiar | Jak | Ryzyko |
 |---|---|---|---|
 | Gorąca dzielnica | S | co pewien czas jedna okolica płaci więcej; nowy rodzaj w `cnr:event` | rysowanie obszaru na radarze |
+| **Do testu w grze** – redzone | M | bez policji strefa walk cywilów: kasa, serie, lider, `/redzone` | koło, wstawanie przy brzegu, farmienie kontami |
 | **Gotowe** – gorąca dzielnica | S | `/hot`, premia przy rozliczeniu napadu | sprawdzić koło na radarze |
 | **Do testu w grze** – zaginiona walizka | M | `/case`, zdarzenie z coraz mniejszym kołem na radarze | koła na radarze; lista miejsc jest jawna w kliencie |
 | Osiągnięcia | S | "100 napadów", "50 aresztów"; liczniki obok `CnR.did` | brak |

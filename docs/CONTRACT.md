@@ -29,6 +29,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/backup.lua | dzienna kopia bazy | 1. Dane |
 | server/smuggle.lua | przemyt na czas; teksty w text_work | 4. Auta i prace |
 | server/waves.lua, client/waves.lua, shared/text_waves.lua | fale bandytów: serwer liczy czas i płaci, bandyci tylko u klienta | 4. Auta i prace |
+| server/redzone.lua, client/redzone.lua, shared/text_redzone.lua | redzone: walki cywilów bez policji, /redzone | 2. Policja |
 | server/doublehit.lua | premia za dwa napady ekipy naraz | 2. Policja |
 | server/radio.lua, client/radio.lua | czat policji i wezwanie wsparcia | 2. Policja |
 | server/places.lua, client/places.lua, shared/text_places.lua | /place, poprawki po ID także przy wyłączonym dev | wspólne |
@@ -78,6 +79,8 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp. Skok (server/heist.lua): heist = true, kind = vault albo delivery, startedAt, share (łup przy dostawie). Zadanie z etapami (server/service.lua): service = true, task = blood albo witness, kind = blood, blooddrop albo witness, stop, km, legAt, minTime, deadline |
 | job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp. Skok (server/heist.lua): heist = true, kind = vault albo delivery, startedAt, share (łup przy dostawie) |
 | doubleRob | table/nil | ostatni napad doprowadzony co najmniej do połowy: placeId, from, to, given. Zapisuje police.lua, zużywa albo przy resecie kasuje doublehit.lua |
+| inZone, zoneCash, zoneStreak | bool/nil, int/nil, int/nil | w redzone; kasa za zabójstwa od wejścia (przepada przy śmierci tam); seria. Tylko redzone.lua |
+| zoneDeath, zoneKilled, protectUntil | miejsce/nil, bool/nil, ms | śmierć na zasadach strefy (środek koła), strefa już policzyła zabójstwo, ochrona po wstaniu; czyści je medic.lua |
 | hot | bool/nil | miał co najmniej 2 gwiazdki od ostatniego wyczyszczenia; tylko police.lua |
 | leaving | bool/nil | właśnie wychodzi z serwera; ustawia core, czyta police |
 | skin | int | numer stroju z `Config.skins[role]` dla obecnej roli |
@@ -141,6 +144,8 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.today()`, `CnR.claimHint(player, day)` | progress | numer lokalnego dnia i jednorazowy wpis "market" w daily |
 | `CnR.atMarket(player)` | market | świeża pozycja przy dzisiejszym handlarzu |
 | `CnR.wavesSafe(player, kind)` -> bool | waves | uczestnik fal w kole: police pomija zgłoszone `shooting` i `assault`. `player.keptLoot` (waves ustawia przy śmierci) = tyle łupu zostaje po szpitalu, setDead go czyści |
+| `CnR.inRedzone(player)` -> bool | redzone | cywil ze świeżą pozycją w czynnej strefie |
+| `CnR.redzoneKill(killer, target)`, `CnR.redzoneDeath(player)` -> miejsce/nil, `CnR.redzoneSpot(środek)` -> miejsce/nil, `CnR.redzoneShield(attacker, target)` -> bool | redzone | wołają police.lua (zabójstwo, ochrona) i medic.lua (śmierć, wstanie) |
 | `CnR.setDead(player, bool)` | medic | jedyna droga zmiany stanu rannego |
 | `CnR.revive(player)` | medic | rozkaz wstania w miejscu, bez nagrody |
 
@@ -169,6 +174,14 @@ Oddanie napastnikowi przez `hitMemory` to obrona, nie przestępstwo. Medyk nie z
 Po 15 s bez aktywnego policjanta do 150 m serwer przydziela lokalny patrol według Config.bots. Po przejęciu przez policjanta potrzeba 30 s jego nieobecności. Patrol nie wpływa na wygasanie gwiazdek. Podczas patrolu nie da się potwierdzić sprawcy śmierci, więc nawet prawdziwy gracz nie dostaje wtedy nagrody ani zarzutu zabójstwa. Przy wycofaniu patrolu wcześniejsze trafienie pozostaje tylko do obrony. Obowiązuje zwykłe `cnr:med:down` i utrata łupu w szpitalu.
 
 Ranny leży `respawnDelay`, a potem serwer sam odsyła go do szpitala. Wyjątek: gdy w promieniu `nearDistance` jest medyk, który może pomóc (przytomny, wolny, ze świeżą pozycją), albo trwa areszt rannego. Wtedy ranny czeka, a gdy medyk odejdzie lub zniknie, jedzie do szpitala od razu. Po `respawnAfter` może wybrać szpital sam, także przy medyku.
+
+### Redzone
+
+Startuje sama, gdy `redzone.quiet` nie ma policji (wg `CnR.online()`) i jest co najmniej `redzone.civs` cywilów. Środek to miejsce z `redzone.places`, promień `redzone.radius`, nowe co `redzone.move`. Policjant na służbie albo za mało cywilów: ostrzeżenie i zamknięcie po `redzone.closing`.
+
+Obrażenia i zabójstwa cywil-cywil nie dają gwiazdek ani morderstwa tylko, gdy w chwili trafienia obaj są w środku (`hitBy.zone`). Takie trafienie nie daje prawa do obrony na zewnątrz. Zgłoszenia klienta `shooting` i `assault` cywila w środku są ignorowane, `theft` się liczy. Istniejące gwiazdki zostają, ekipa się nie rani, zadanie i napad nie chronią.
+
+Nagroda za zabójstwo (kasa do ręki, XP, seria, mnożniki `redzone.streaks`, nagroda za lidera) tylko przez `CnR.pairReady("redzone")` i nigdy za gracza z tego samego IP. Śmierć bez gwiazdek w środku: bez rachunku i czekania na medyka, wstanie po `redzone.respawn` w miejscu z `Config.places` przy brzegu koła (`redzone.edge`), inaczej w środku, a w ostateczności w szpitalu; przepada tylko kasa za zabójstwa od wejścia. Poszukiwany, więzień i aresztowany umierają zwykłymi zasadami. Po wstaniu `redzone.protect` ochrony przed graczami, kończy ją własne trafienie. Przy wejściu pistolet raz na strefę i `redzone.gun.cooldown`.
 
 ### Ekipa
 
@@ -217,6 +230,7 @@ Podwójne uderzenie: dwaj z ekipy, dwa różne miejsca, napady nakładające si�
 | `cnr:car:call` | carKey | civ, alive | właściciel w bazie, cooldown, bez pościgu |
 | `cnr:car:service` | - | alive | rola; baza, a dla policji też "police", dla medyka "hospital"; cywil tylko w czasie kursu; cooldown |
 | `cnr:weapon:buy` | weaponKey | alive | poziom i kasa; baza lub "guns" bez gwiazdek, albo dzisiejszy handlarz (tylko cywil do market.stars, zniżka) |
+| `cnr:redzone:info` | - | - | /redzone: stan, czas, odległość i pierwsza trójka |
 | `cnr:hot` | - | - | /hot podaje czas i premię albo brak zdarzenia |
 | `cnr:case` | - | - | /case: promień koła, odległość do jego środka (nie do walizki) i czas, albo brak zdarzenia. Walizkę serwer przyznaje sam z pozycji, klient niczego nie zgłasza |
 | `cnr:blackmarket` | - | - | /blackmarket daje wskazówkę raz na konto i dzień |
@@ -274,6 +288,7 @@ Podwójne uderzenie: dwaj z ekipy, dwa różne miejsca, napady nakładające si�
 | `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery, pickup i smuggle także czas etapu, kind = "" usuwa |
 | `cnr:export` | model | poszukiwane auto, tylko dla cywilów |
 | `cnr:event` | kind, x, y, z, msLeft, radius | bank, convoy, hot (środek koła o promieniu event.hotRadius) lub case (radius > 0: koło z przesuniętym środkiem i z = 0; radius = 0: dokładny punkt); msLeft = 0 kończy |
+| `cnr:redzone` | x, y, z, radius, msLeft, inside | co `redzone.broadcast` i przy wejściu lub wyjściu; koło na radarze, w środku odliczanie; msLeft = 0 kończy |
 | `cnr:market` | placeId | tylko w pobliżu pokaż handlarza bez znacznika; 0 usuwa. /weapons pokazuje ceny, /weapon kupuje |
 
 ## 7. Strona GUI
@@ -303,6 +318,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `prompt` | {text, key}; bez text = schowaj | ui.lua |
 | `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop | ui.lua |
 | `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, pickup, smuggle, waves | ui.lua |
+| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, pickup, smuggle, redzone | ui.lua |
 | `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
 | `dead` | {text, ms} = nakładka rannego z odliczaniem (ms może nie być); {} = koniec | medic.lua |
 | `toast` | {text} komunikat w menu, z kodami `{RRGGBB}` | main.lua |

@@ -248,6 +248,19 @@ Config = {
         },
     },
 
+    redzone = {                     -- walki cywilów, gdy nie ma policji (server/redzone.lua)
+        places = { 8, 31, 41, 39 },  -- ID miejsc na środek strefy, z dala od startu
+        radius = 200, move = 600000, broadcast = 5000,
+        quiet = 120000, civs = 2,   -- tyle bez policji i tylu cywilów, żeby ruszyła
+        closing = 60000,
+        cash = 150, xp = 15,        -- za zabójstwo, do ręki; limit pary jak przy innych nagrodach
+        streaks = { { 3, 1.5 }, { 5, 2 }, { 10, 3 } }, -- {seria, mnożnik kasy}
+        leader = 3, bounty = 300,   -- od tej serii lider ma nagrodę za głowę
+        respawn = 5000, edge = 150, -- wstanie w miejscu najwyżej tyle od brzegu koła
+        protect = 5000,             -- ochrona po wstaniu
+        gun = { weapon = "pistol", cooldown = 600000 },
+    },
+
     medic = {
         reviveDistance = 3,
         health = 200,               -- zdrowie po podniesieniu (poniżej 100 gracz ginie)

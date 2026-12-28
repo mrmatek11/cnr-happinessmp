@@ -13,6 +13,7 @@
     <script type="shared" src="shared/text_admin.lua"/>
     <script type="shared" src="shared/text_places.lua"/>
     <script type="shared" src="shared/text_waves.lua"/>
+    <script type="shared" src="shared/text_redzone.lua"/>
     <script type="shared" src="shared/text_ui.lua"/>
 
     <script type="server" src="server/core.lua"/>
@@ -35,6 +36,7 @@
     <script type="server" src="server/smuggle.lua"/>
     <script type="server" src="server/waves.lua"/>
     <script type="server" src="server/doublehit.lua"/>
+    <script type="server" src="server/redzone.lua"/>
     <script type="server" src="server/admin.lua"/>
     <script type="server" src="server/places.lua"/>
     <script type="server" src="server/backup.lua"/>
@@ -53,6 +55,7 @@
     <script type="client" src="client/npc.lua"/>
     <script type="client" src="client/places.lua"/>
     <script type="client" src="client/work.lua"/>
+    <script type="client" src="client/redzone.lua"/>
     <script type="client" src="client/admin.lua"/>
     <script type="client" src="client/dev.lua"/>
 

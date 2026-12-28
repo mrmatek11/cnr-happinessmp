@@ -33,11 +33,14 @@ function CnR.setDead(player, dead)
   player.dead, player.orderedAt, player.reviver, player.billed, player.waiting = dead, nil, nil, false, false
   player.keptLoot = nil
   if not dead then
+    if player.zoneDeath then player.protectUntil = System.GetTime() + Config.redzone.protect end
+    player.zoneDeath, player.zoneKilled = nil, nil
     if player.botDown then player.botDown, player.hitBy = nil, nil end
     return call(player, false)
   end
 
   player.deadAt = System.GetTime()
+  player.zoneDeath = CnR.redzoneDeath and CnR.redzoneDeath(player) -- przed killed, póki gwiazdki są prawdziwe
   CnR.killed(player)
   CnR.reset(player)
 end
@@ -98,7 +101,7 @@ end)
 
 local function toHospital(player)
   -- jeden rachunek na śmierć: gdy wstanie się nie uda, ponowne /respawn jest darmowe
-  if not player.billed then
+  if not player.billed and not player.zoneDeath then
     player.billed = true
     local fee = math.min(Config.medic.hospitalFee, player.money)
     if fee > 0 then CnR.addMoney(player, -fee) end
@@ -108,9 +111,10 @@ local function toHospital(player)
   end
 
   -- /respawn nie może być ucieczką z więzienia
-  local h = CnR.jailed(player) and Config.jail or Config.hospital
+  local h = CnR.jailed(player) and Config.jail
+    or player.zoneDeath and CnR.redzoneSpot(player.zoneDeath) or Config.hospital
   CnR.allowTeleport(player, h.x, h.y, h.z)
-  order(player, "cnr:med:hospital", h.x, h.y, h.z, h.heading)
+  order(player, "cnr:med:hospital", h.x, h.y, h.z, h.heading or 0.0)
 end
 
 CnR.on("cnr:med:respawn", {}, {}, function(player)
@@ -125,9 +129,10 @@ end)
 CnR.every(Config.tick, function()
   local now = System.GetTime()
   for _, player in pairs(CnR.players) do
-    if player.dead and now - player.deadAt >= Config.medic.respawnDelay
+    local delay = player.zoneDeath and Config.redzone.respawn or Config.medic.respawnDelay
+    if player.dead and now - player.deadAt >= delay
       and now - (player.orderedAt or -ORDER_VALID) >= ORDER_VALID and not CnR.arrested(player) then
-      local medic = medicNear(player)
+      local medic = not player.zoneDeath and medicNear(player) -- w redzone nie czeka na medyka
       if not medic then toHospital(player) elseif not player.waiting then wait(player, medic) end
     end
   end
