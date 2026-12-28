@@ -4,7 +4,7 @@ Tryb gry Cops and Robbers (policjanci i złodzieje) dla serwera HappinessMP (mul
 
 ## Status
 
-Pomysły na dalszy rozwój: `docs/ROADMAP.md`.
+Dokumentacja: [przewodnik po HappinessMP](docs/HAPPINESSMP.md) (od czego zacząć, gdzie szukać błędu), [miejsca, skiny i auta trybu z ID](docs/DANE-TRYBU.md), [wszystkie modele](docs/MODELE.md), [bronie, klawisze, ikony, kolory](docs/NUMERY.md), [wnętrza](docs/WNETRZA.md), [animacje](docs/ANIMACJE.md), [kontrakt kodu](docs/CONTRACT.md), [pomysły](docs/ROADMAP.md).
 
 Kod etapów 1-6, GUI, ekipy, wyzwania dnia, poziomy z odblokowaniami, stroje i salon są napisane. Logika serwera przeszła testy, także na prawdziwym serwerze HappinessMP 2.6.1 z udawanymi graczami. **Nic nie zostało jeszcze sprawdzone w grze.**
 

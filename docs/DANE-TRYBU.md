@@ -1,0 +1,285 @@
+# Dane trybu: miejsca, ludzie, auta, bronie
+
+Plik tworzy `python tools/dane_trybu.py` z `resources/cnr/shared/config.lua`. **Nie poprawiaj go ręcznie**: zmień config i uruchom skrypt.
+
+Pełne listy tego, co jest w grze: [MODELE.md](MODELE.md), [NUMERY.md](NUMERY.md), [WNETRZA.md](WNETRZA.md).
+
+## Miejsca
+
+ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/place ID`. **Poprawek zapisanych w grze przez `/place set` tu nie widać**, są w bazie serwera (`place_fixes`). Pokaże je `/place list`. Pozycje pochodzą z plików mapy i nie były jeszcze sprawdzone w grze.
+
+| ID | Typ | x, y, z | Obrót | W środku | Napad | Opis |
+|---|---|---|---|---|---|---|
+| 1 | Sklep z ubraniami (`clothes`) | 10.8, -657.2, 14.9 |  |  | $400-700, 30 s | Perseus |
+| 2 | Sklep z ubraniami (`clothes`) | 22.3, 811.5, 14.8 |  |  | $400-700, 30 s | Perseus |
+| 3 | Sklep z ubraniami (`clothes`) | 888.6, -447.9, 15.9 | 0 | tak | $400-700, 30 s | rosyjski sklep z ubraniami, za CJ_SKANK_COUNTER / CJ_till_2 |
+| 4 | Bar szybkiej obsługi (`food`) | -170.8, 287.4, 14.8 | 90 | tak | $200-400, 30 s | Burger Shot, punkt foodServer |
+| 5 | Bar szybkiej obsługi (`food`) | 1637.9, 226.0, 25.2 | 270 | tak | $200-400, 30 s | Burger Shot, punkt foodServer |
+| 6 | Bar szybkiej obsługi (`food`) | 1111.0, 1584.5, 16.9 | 46 | tak | $200-400, 30 s | Burger Shot, punkt foodServer |
+| 7 | Bar szybkiej obsługi (`food`) | -1006.3, 1628.3, 24.3 | 180 | tak | $200-400, 30 s | Burger Shot, punkt foodServer |
+| 8 | Bar (`bar`) | 935.8, -490.1, 15.5 | 180 | tak | $300-600, 30 s | bar Vlada, za vladbarbit2 (BM_pos) |
+| 9 | Bar (`bar`) | 15.7, 981.7, 15.6 | 270 | tak | $300-600, 30 s | Superstar Cafe, za rscafe_bar |
+| 10 | Bar (`bar`) | 1202.6, -673.3, 16.4 | 90 | tak | $300-600, 30 s | kręgielnia, punkt bowling_lane w recepcji |
+| 11 | Klub (`club`) | -434.5, 354.9, 11.8 | 180 | tak | $600-1000, 40 s | Hercules, za E2_HercBar (BM_pos) |
+| 12 | Klub (`club`) | -483.3, 159.3, 7.5 | 180 | tak | $600-1000, 40 s | Maisonette 9, za E2_cashtill |
+| 13 | Klub (`club`) | -388.2, 439.6, 6.2 | 180 | tak | $600-1000, 40 s | Bahama Mamas, tylny bar, za E2_cashtill |
+| 14 | Klub (`club`) | 1189.8, 1703.3, 17.7 | 135 | tak | $600-1000, 40 s | Triangle Club, w środku clambarmain |
+| 15 | Klub (`club`) | 947.6, -270.4, 18.2 | 270 | tak | $600-1000, 40 s | Perestroika, za Lev3_cab_Bar01 |
+| 16 | Sklep (`shop`) | 1083.3, 648.5, 38.7 | 180 | tak | $300-500, 30 s | pralnia, za CJ_SHOP_Till_1 |
+| 17 | Sklep (`shop`) | -333.2, 1388.3, 12.9 | 0 | tak | $300-500, 30 s | kafejka internetowa, za CJ_SHOP_Till_1 |
+| 18 | Salon aut (`dealer`) | 51.0, 808.0, 15.5 |  |  | $900-1500, 45 s | salon |
+| 19 | Salon aut (`dealer`) | -1081.0, 1468.0, 24.0 |  |  | $900-1500, 45 s | salon |
+| 20 | Salon aut (`dealer`) | -1487.0, 1131.0, 23.0 |  |  | $900-1500, 45 s | salon |
+| 21 | Warsztat (`garage`) | 1055.5, -285.5, 21.3 |  |  | $500-900, 40 s | lakiernia |
+| 22 | Bank (`bank`) | -29.9, -468.4, 15.4 |  |  | $4000-7000, 60 s, tylko zdarzenie | bank ze skarbcem; kasa w środku: -8.4, -464.7, 15.4, heading 124, gdy drzwi okażą się otwarte |
+| 23 | Szpital (`hospital`) | 1249.4, 173.1, 33.0 |  |  |  | Schottler |
+| 24 | Szpital (`hospital`) | -1372.7, 1262.5, 23.0 |  |  |  | szpital w Alderney |
+| 25 | Komisariat (`police`) | -411.7, 1125.7, 13.4 |  |  |  | parking komisariatu |
+| 26 | Punkt zadań (`point`) | -220.3, 217.9, 14.7 |  |  |  | bankomat |
+| 27 | Punkt zadań (`point`) | 50.0, 1110.1, 14.7 |  |  |  | bankomat |
+| 28 | Punkt zadań (`point`) | 573.8, 1399.5, 11.0 |  |  |  | bankomat |
+| 29 | Punkt zadań (`point`) | 1197.9, 635.8, 38.7 |  |  |  | bankomat |
+| 30 | Punkt zadań (`point`) | 1318.6, -26.5, 27.2 |  |  |  | bankomat |
+| 31 | Punkt zadań (`point`) | 1158.4, -232.7, 22.0 |  |  |  | bankomat |
+| 32 | Punkt zadań (`point`) | 937.2, -554.9, 13.1 |  |  |  | bankomat |
+| 33 | Punkt zadań (`point`) | 213.8, -519.9, 9.1 |  |  |  | bankomat |
+| 34 | Punkt zadań (`point`) | -250.1, 1372.9, 25.0 |  |  |  | bankomat |
+| 35 | Punkt zadań (`point`) | -393.5, 1202.8, 14.8 |  |  |  | bankomat |
+| 36 | Doki (`docks`) | 729.6, 52.6, 6.9 |  |  |  | drzwi w dokach Broker |
+| 37 | Punkt zadań (`point`) | 1633.3, 437.3, 29.2 |  |  |  | bankomat |
+| 38 | Punkt zadań (`point`) | 1789.7, 843.1, 16.6 |  |  |  | bankomat |
+| 39 | Punkt zadań (`point`) | -1151.0, 1281.2, 23.6 |  |  |  | bankomat |
+| 40 | Punkt zadań (`point`) | -1242.9, 1124.7, 19.6 |  |  |  | bankomat |
+| 41 | Handlarz bronią (`guns`) | 1055.4, 86.1, 34.2 |  |  | $1000-1800, 45 s | sklep z bronią, Broker |
+| 42 | Handlarz bronią (`guns`) | 71.0, -343.1, 11.2 |  |  | $1000-1800, 45 s | sklep z bronią, Chinatown |
+| 43 | Baza (`base`) | -278.9, -604.8, 5.2 |  |  |  | 4 m przed startem |
+
+## Inne punkty w configu
+
+| Gdzie w configu | x, y, z | Obrót |
+|---|---|---|
+| `Config.hospital` | -275.5, -602.7, 5.2 | 122.8 |
+| `Config.jail` | -275.5, -602.7, 5.2 | 122.8 |
+| `Config.parking[1]` | -282.05, -596.25, 5.22 | 30.0 |
+| `Config.parking[2]` | -274.74, -592.4, 5.22 | 40.0 |
+| `Config.parking[3]` | -289.12, -600.44, 5.22 | 215.0 |
+| `Config.parking[4]` | -269.05, -606.15, 5.22 | 304.2 |
+| `Config.parking[5]` | -275.85, -615.24, 5.22 | 305.0 |
+| `Config.parking[6]` | -267.71, -588.33, 5.22 | 210.0 |
+| `Config.redzone.always[1]` | -1240.0, 1884.0, 6.4 |  |
+| `Config.redzone.always[1].up[1]` | -1183.5, 1904.4, 6.5 |  |
+| `Config.redzone.always[1].up[2]` | -1304.3, 1916.9, 6.4 |  |
+| `Config.redzone.always[1].up[3]` | -1275.3, 1843.0, 6.5 |  |
+| `Config.redzone.always[2]` | -1572.0, 161.0, 13.0 |  |
+| `Config.redzone.always[2].up[1]` | -1488.5, 205.5, 10.8 |  |
+| `Config.redzone.always[2].up[2]` | -1630.7, 181.2, 12.5 |  |
+| `Config.redzone.always[2].up[3]` | -1585.6, 67.5, 10.3 |  |
+| `Config.redzone.always[3]` | 2151.0, 794.0, 5.8 |  |
+| `Config.redzone.always[3].up[1]` | 2240.1, 850.0, 5.8 |  |
+| `Config.redzone.always[3].up[2]` | 2038.2, 878.7, 6.9 |  |
+| `Config.redzone.always[3].up[3]` | 2199.4, 660.0, 6.1 |  |
+| `Config.redzone.always[4]` | 1215.0, -492.0, 14.0 |  |
+| `Config.redzone.always[4].up[1]` | 1280.1, -456.9, 15.1 |  |
+| `Config.redzone.always[4].up[2]` | 1183.2, -461.6, 14.0 |  |
+| `Config.redzone.always[4].up[3]` | 1201.1, -553.5, 14.0 |  |
+| `Config.redzone.always[5]` | 1015.0, -660.0, 14.2 |  |
+| `Config.redzone.always[5].up[1]` | 1087.8, -616.5, 13.5 |  |
+| `Config.redzone.always[5].up[2]` | 954.4, -622.3, 14.3 |  |
+| `Config.redzone.always[5].up[3]` | 1083.2, -642.9, 13.4 |  |
+| `Config.spawn` | -275.5, -602.7, 5.2 | 122.8 |
+
+## Ludzie w miejscach i zadaniach
+
+Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
+
+| Typ | Model | Numer |
+|---|---|---|
+| Bank (`bank`) | `F_Y_BANK_01` | `0x516F7106` |
+| Bar (`bar`) | `M_Y_BARMAN_01` | `0x80807842` |
+| Baza (`base`) | `M_M_LAWYER_01` | `0x918DD1CF` |
+| Sklep z ubraniami (`clothes`) | `F_Y_SHOP_03` | `0x5E8CD2B8` |
+| Sklep z ubraniami (`clothes`) | `F_Y_SHOP_04` | `0x6E2671EB` |
+| Klub (`club`) | `M_Y_BOUNCER_01` | `0x95DCB0F5` |
+| Klub (`club`) | `M_Y_BOUNCER_02` | `0xE79AD470` |
+| Odbiorca kuriera (`courier`) | `M_M_SELLER_01` | `0x1916A97C` |
+| Odbiorca kuriera (`courier`) | `F_M_BUSINESS_01` | `0x093E163C` |
+| Salon aut (`dealer`) | `M_Y_BUSINESS_02` | `0x2924DBD8` |
+| Salon aut (`dealer`) | `M_M_BUSINESS_03` | `0x976C0D95` |
+| Doki (`docks`) | `M_Y_DODGY_01` | `0xBE9A3CD6` |
+| Bar szybkiej obsługi (`food`) | `M_M_SHORTORDER` | `0x6FF14E0F` |
+| Bar szybkiej obsługi (`food`) | `F_Y_WAITRESS_01` | `0x0171C5D1` |
+| Warsztat (`garage`) | `M_Y_MECHANIC_02` | `0xEABA11B9` |
+| Handlarz bronią (`guns`) | `M_M_GUNNUT_01` | `0x1CFC648F` |
+| Szpital (`hospital`) | `F_Y_NURSE` | `0xB8D8632B` |
+| Pacjent (`patient`) | `M_M_GENBUM_01` | `0xBF963CE7` |
+| Pacjent (`patient`) | `F_O_MAID_01` | `0xD33B8FE9` |
+| Cel patrolu (`patrol`) | `M_Y_STREETPUNK_04` | `0x8D1CBD36` |
+| Komisariat (`police`) | `M_M_FATCOP_01` | `0xE9EC3678` |
+| Sklep (`shop`) | `M_Y_SHOPASST_01` | `0x15556BF3` |
+| Sklep (`shop`) | `M_M_KOREACOOK_01` | `0x959D9B8A` |
+| Świadek (`witness`) | `M_M_GENBUM_01` | `0xBF963CE7` |
+| Świadek (`witness`) | `F_O_MAID_01` | `0xD33B8FE9` |
+
+## Pozostałe modele
+
+| Gdzie w configu | Model | Numer |
+|---|---|---|
+| `Config.spawn` | `M_Y_MULTIPLAYER` | `0x879495E2` |
+| `Config.waves.levels[1]` | `M_Y_GALB_LO_01` | `0xE1F6A366` |
+| `Config.waves.levels[2]` | `M_Y_GJAM_LO_01` | `0xA691BED3` |
+| `Config.waves.levels[3]` | `M_Y_GTRI_LO_01` | `0xBF635A9F` |
+| `Config.waves.levels[4]` | `M_Y_GMAF_LO_01` | `0x03DBB737` |
+| `Config.waves.levels[5]` | `M_Y_GMAF_HI_01` | `0xEDFA50E3` |
+
+## Skiny graczy
+
+Numer stroju to pozycja na liście roli.
+
+### Cywil
+
+| Nr | Nazwa | Model | Numer | Poziom | Cena |
+|---|---|---|---|---|---|
+| 1 | Przybysz | `M_Y_MULTIPLAYER` | `0x879495E2` | 1 | $0 |
+| 2 | Przybyszka | `F_Y_MULTIPLAYER` | `0xD9BDC03A` | 1 | $0 |
+| 3 | Chłopak z dzielnicy | `M_Y_GENSTREET_11` | `0xD7A357ED` | 1 | $100 |
+| 4 | Dziewczyna z ulicy | `F_Y_STREET_02` | `0xCA5194CB` | 1 | $100 |
+| 5 | Skater | `M_Y_SKATEBIKE_01` | `0x68A019EE` | 2 | $200 |
+| 6 | Luźny styl | `F_Y_PCOOL_01` | `0x9568444C` | 3 | $300 |
+| 7 | Punk | `M_Y_STREETPUNK_02` | `0xD3E34ABA` | 4 | $400 |
+| 8 | Złodziejaszek | `M_Y_THIEF` | `0xB2F9C1A1` | 6 | $700 |
+| 9 | Bizneswoman | `F_Y_BUSINESS_01` | `0x1B0DCC86` | 8 | $1200 |
+| 10 | Biznesmen | `M_Y_BUSINESS_01` | `0x5B404032` | 8 | $1200 |
+| 11 | Twardziel | `M_Y_HARDMAN_01` | `0xAB537AD4` | 11 | $2000 |
+| 12 | Handlarz | `M_Y_DEALER` | `0xB380C536` | 14 | $3000 |
+| 13 | Dama z towarzystwa | `F_Y_SOCIALITE` | `0x4680C12E` | 17 | $5000 |
+| 14 | Gangster w garniturze | `M_Y_GMAF_HI_01` | `0xEDFA50E3` | 20 | $8000 |
+| 15 | Człowiek ze Wschodu | `M_M_GRU2_HI_01` | `0x6F31C4B4` | 24 | $12000 |
+| 16 | Boss mafii | `M_O_MPMOBBOSS` | `0x463E4B5D` | 30 | $25000 |
+
+### Policjant
+
+| Nr | Nazwa | Model | Numer | Poziom | Cena |
+|---|---|---|---|---|---|
+| 1 | Patrolowy | `M_Y_COP` | `0xF5148AB2` | 1 | $0 |
+| 2 | Sierżant przy kości | `M_M_FATCOP_01` | `0xE9EC3678` | 2 | $0 |
+| 3 | Drogówka | `M_Y_COP_TRAFFIC` | `0xA576D885` | 4 | $0 |
+| 4 | Policja stanowa | `M_Y_STROOPER` | `0xFAAD5B99` | 8 | $0 |
+| 5 | Agent federalny | `M_M_FBI` | `0xC46CBC16` | 12 | $0 |
+| 6 | Antyterrorysta | `M_Y_SWAT` | `0xC41C88BE` | 18 | $0 |
+
+### Medyk
+
+| Nr | Nazwa | Model | Numer | Poziom | Cena |
+|---|---|---|---|---|---|
+| 1 | Ratownik | `M_Y_PMEDIC` | `0xB9F5BEA0` | 1 | $0 |
+| 2 | Pielęgniarka | `F_Y_NURSE` | `0xB8D8632B` | 2 | $0 |
+| 3 | Chirurg | `M_M_DOC_SCRUBS_01` | `0x0D13AEF5` | 4 | $0 |
+| 4 | Lekarka | `F_Y_DOCTOR_01` | `0x14A4B50F` | 7 | $0 |
+| 5 | Ordynator | `M_M_DOCTOR_01` | `0xB940B896` | 10 | $0 |
+
+## Auta w salonie
+
+| Klucz | Nazwa | Model | Numer | Grupa | Poziom | Cena |
+|---|---|---|---|---|---|---|
+| `faggio` | Faggio | `FAGGIO` | `0x9229E4EB` | bikes | 1 | $800 |
+| `faggio2` | Faggio Classic | `FAGGIO2` ⚠ | `0x0350D1AB` | bikes | 1 | $1500 |
+| `manana` | Manana | `MANANA` | `0x81634188` | cars | 1 | $1800 |
+| `blista` | Blista | `BLISTA` | `0xEB70965F` | cars | 1 | $2500 |
+| `caddy` | Caddy | `CADDY` ⚠ | `0x44623884` | cars | 2 | $3000 |
+| `sanchez` | Sanchez | `SANCHEZ` | `0x2EF89E46` | bikes | 2 | $4000 |
+| `peyote` | Peyote | `PEYOTE` | `0x6D19CCBC` | cars | 3 | $4500 |
+| `futo` | Futo | `FUTO` | `0x7836CE2F` | sport | 3 | $5000 |
+| `voodoo` | Voodoo | `VOODOO` | `0x779B4F2D` | cars | 4 | $6000 |
+| `pcj` | PCJ-600 | `PCJ` | `0xC9CEAF06` | bikes | 4 | $7000 |
+| `ruiner` | Ruiner | `RUINER` | `0xF26CEFF9` | cars | 4 | $7000 |
+| `buccaneer` | Buccaneer | `BUCCANEER` | `0xD756460C` | cars | 5 | $8000 |
+| `vigero` | Vigero | `VIGERO` | `0xCEC6B9B7` | cars | 5 | $9500 |
+| `vader` | Vader | `VADER` ⚠ | `0xF79A00F7` | bikes | 5 | $10000 |
+| `stallion` | Stallion | `STALION` | `0x72A4C31E` | cars | 6 | $10500 |
+| `sabre` | Sabre | `SABRE` | `0xE53C7459` | cars | 6 | $12000 |
+| `zombie` | Zombie | `ZOMBIEB` | `0xDE05FB87` | bikes | 6 | $13000 |
+| `landstalker` | Landstalker | `LANDSTALKER` | `0x4BA4E8DC` | suv | 6 | $14000 |
+| `dukes` | Dukes | `DUKES` | `0x2B26F456` | cars | 7 | $15000 |
+| `nrg` | NRG 900 | `NRG900` | `0x47B9138A` | bikes | 7 | $16000 |
+| `sentinel` | Sentinel | `SENTINEL` | `0x50732C82` | sport | 7 | $17000 |
+| `rebla` | Rebla | `REBLA` | `0x04F48FC4` | suv | 7 | $19000 |
+| `slamvan` | Slamvan | `SLAMVAN` ⚠ | `0x2B7F9DE3` | cars | 8 | $18000 |
+| `sultan` | Sultan | `SULTAN` | `0x39DA2754` | sport | 8 | $20000 |
+| `bobber` | Bobber | `BOBBER` | `0x92E56A2C` | bikes | 8 | $21000 |
+| `sabregt` | Sabre GT | `SABREGT` | `0x9B909C94` | cars | 9 | $22000 |
+| `cavalcade` | Cavalcade | `CAVALCADE` | `0x779F23AA` | suv | 9 | $27000 |
+| `bati` | Bati 800 | `BATI2` ⚠ | `0xCADD5D2D` | bikes | 9 | $28000 |
+| `tampa` | Tampa | `TAMPA` ⚠ | `0x39F9C898` | cars | 10 | $26000 |
+| `schafter` | Schafter | `SCHAFTER3` ⚠ | `0xA774B5A6` | sport | 10 | $30000 |
+| `huntley` | Huntley Sport | `HUNTLEY` | `0x1D06D681` | suv | 10 | $32000 |
+| `akuma` | Akuma | `AKUMA` ⚠ | `0x63ABADE7` | bikes | 11 | $34000 |
+| `patriot` | Patriot | `PATRIOT` | `0xCFCFEB3B` | suv | 11 | $35000 |
+| `buffalo` | Buffalo | `BUFFALO` ⚠ | `0xEDD516C6` | sport | 11 | $38000 |
+| `hexer` | Hexer | `HEXER` ⚠ | `0x11F76C14` | bikes | 12 | $42000 |
+| `feltzer` | Feltzer | `FELTZER` | `0xBE9075F1` | sport | 12 | $43000 |
+| `serrano` | Serrano | `SERRANO` ⚠ | `0x4FB1A214` | suv | 13 | $46000 |
+| `sultanrs` | Sultan RS | `SULTANRS` | `0xEE6024BC` | sport | 14 | $50000 |
+| `double` | Double T | `DOUBLE` ⚠ | `0x9C669788` | bikes | 14 | $52000 |
+| `banshee` | Banshee | `BANSHEE` | `0xC1E908D2` | sport | 15 | $58000 |
+| `cavalcade2` | Cavalcade FXT | `CAVALCADE2` ⚠ | `0xD0EB2BE5` | suv | 15 | $60000 |
+| `supergt` | SuperGT | `SUPERGT` | `0x6C9962A9` | sport | 16 | $65000 |
+| `hakuchou` | Hakuchou | `HAKUCHOU` ⚠ | `0x4B6C568A` | bikes | 17 | $70000 |
+| `coquette` | Coquette | `COQUETTE` | `0x067BC037` | sport | 17 | $72000 |
+| `comet` | Comet | `COMET` | `0x3F637729` | sport | 18 | $80000 |
+| `hellfury` | Hellfury | `HELLFURY` | `0x22DC8E7F` | bikes | 19 | $90000 |
+| `cognoscenti` | Cognoscenti | `COGNOSCENTI` | `0x86FE0B60` | cars | 20 | $100000 |
+| `f620` | F620 | `F620` ⚠ | `0xDCBCBE48` | sport | 21 | $110000 |
+| `turismo` | Turismo | `TURISMO` | `0x8EF34547` | sport | 22 | $125000 |
+| `infernus` | Infernus | `INFERNUS` | `0x18F25AC7` | sport | 25 | $150000 |
+| `superd` | Super Diamond | `SUPERD` ⚠ | `0x42F2ED16` | cars | 27 | $180000 |
+| `bullet` | Bullet GT | `BULLET` ⚠ | `0x9AE6DDA1` | sport | 28 | $200000 |
+| `stretch` | Stretch | `STRETCH` | `0x8B13F083` | cars | 30 | $250000 |
+
+## Auta służbowe
+
+| Rola | Model | Numer | Od poziomu |
+|---|---|---|---|
+| civ | `BURRITO` | `0xAFBB2CA4` | 1 |
+| cop | `POLICE` | `0x79FBB0C5` | 1 |
+| cop | `POLICE2` | `0x9F05F101` | 5 |
+| cop | `POLPATRIOT` | `0xEB221FC2` | 10 |
+| cop | `FBI` | `0x432EA949` | 15 |
+| cop | `NOOSE` | `0x08DE2A8B` | 20 |
+| med | `AMBULANCE` | `0x45D56ADA` | 1 |
+
+## Auta do kradzieży na eksport
+
+| Model | Numer |
+|---|---|
+| `FEROCI` | `0x3A196CEA` |
+| `ORACLE` | `0x506434F6` |
+| `PRES` | `0x8B0D2BA6` |
+| `SCHAFTER` | `0xECC96C3F` |
+| `ADMIRAL` | `0x4B5C5320` |
+| `INTRUDER` | `0x34DD8AA1` |
+| `CHAVOS` | `0xFBFD5B62` |
+| `LOKUS` | `0xFDCAF758` |
+| `PMP600` | `0x5208A519` |
+| `WASHINGTON` | `0x69F06B57` |
+
+## Bronie w sklepie
+
+| Klucz | Nazwa | Numer w grze | Amunicja | Poziom | Cena |
+|---|---|---|---|---|---|
+| `bat` | Kij bejsbolowy | 1 | 1 | 1 | $100 |
+| `knife` | Nóż | 3 | 1 | 1 | $150 |
+| `pistol` | Pistolet | 7 | 120 | 2 | $600 |
+| `shotgun` | Strzelba pompowa | 11 | 40 | 4 | $1500 |
+| `uzi` | Mikro pistolet maszynowy | 12 | 300 | 6 | $2500 |
+| `deagle` | Pistolet bojowy | 9 | 80 | 8 | $3000 |
+| `mp5` | Pistolet maszynowy | 13 | 300 | 10 | $4500 |
+| `molotov` | Koktajl Mołotowa | 5 | 5 | 12 | $5000 |
+| `ak47` | Karabin szturmowy | 14 | 240 | 14 | $8000 |
+| `m4` | Karabinek | 15 | 240 | 16 | $10000 |
+| `sniper` | Karabin snajperski | 17 | 30 | 20 | $15000 |
+
+## ⚠ Modele spoza listy GTA IV (17)
+
+`AKUMA`, `BATI2`, `BUFFALO`, `BULLET`, `CADDY`, `CAVALCADE2`, `DOUBLE`, `F620`, `FAGGIO2`, `HAKUCHOU`, `HEXER`, `SCHAFTER3`, `SERRANO`, `SLAMVAN`, `SUPERD`, `TAMPA`, `VADER`
+
+Dokumentacja HappinessMP wymienia je tylko przy dodatkach (The Lost and Damned, The Ballad of Gay Tony), a serwer ma epizod 0. **Mogą się nie wczytać.** W grze wystarczy podejść do sprzedawcy w salonie i wybrać takie auto: jeśli obok menu nic się nie pojawi, a w logu gry jest `Nie wczytano modelu`, trzeba je usunąć albo podmienić. Kupno auta, którego gra nie ma, i tak pobierze pieniądze.
