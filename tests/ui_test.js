@@ -719,74 +719,75 @@ const tests = {
       await page.close();
     }
   },
-
-  async "układ 1280x720, 3440x1440 i 3840x2160 oraz zrzuty"() {
-    for (const [w, h, suffix] of [[1280, 720, ""], [3440, 1440, "-wide"], [3840, 2160, "-4k"]]) {
-      for (const lang of ["pl", "en"]) {
-        const page = await open(w, h, lang);
-        const pic = name => lang === "en" ? shoot(page, name + suffix) : null;
-        await fill(page, { job: { kind: "courier", text: lua[lang].ui_job_courier } });
-        await emit(page, "state", state({ money: 1284350, cash: 6400, stars: 3 }));
-        await emit(page, "timer", { key: "rob", ms: 42000 });
-        await emit(page, "timer", { key: "ticket", ms: 12000 });
-        await emit(page, "rob", { cash: 2450 });
-        await emit(page, "prompt", { text: lua[lang].ui_talk.replace("%s", lua[lang].place_bar), key: "E" });
-        for (const bg of Object.values(BG)) {
-          await page.evaluate(css => { document.documentElement.style.background = css; }, bg);
-          ok(await page.evaluate(() => [".mates", ".objective", ".xp"].every(sel =>
-            getComputedStyle(document.querySelector(sel)).backgroundColor !== "rgba(0, 0, 0, 0)")), "tło HUD " + w);
-          await noOverflow(page, "HUD " + w);
-        }
-        await pic("hud");
-        await emit(page, "levelup", { level: 9, reward: 900, new: [{ key: "cavalcade", kind: "car" }, { key: "shotgun", kind: "weapon" }, { key: "M_Y_SWAT", kind: "skin" }] });
-        await emit(page, "invite", { id: 4, name: "Brucie", ms: 60000 });
-        await noOverflow(page, "baner " + w);
-        await pic("hud-levelup");
-        await emit(page, "dead", { text: lua[lang].med_wait.replace("%s", "Roman"), ms: 29000 });
-        await pic("hud-dead");
-        await emit(page, "dead", { text: lua[lang].med_down });
-        eq(await page.locator(".dead p").count(), 0, "tytuł się nie powtarza");
-        await emit(page, "prompt", { text: lua[lang].ui_talk.replace("%s", lua[lang].place_food) + " · " + lua[lang].ui_rob_hint, key: "E" });
-        eq(await page.locator(".prompt").evaluate(e => e.offsetHeight < 2.4 * parseFloat(getComputedStyle(e).fontSize)), true, "podpowiedź w jednej linii");
-        await noOverflow(page, "długa podpowiedź " + w);
-        await emit(page, "dead", {});
-        await emit(page, "invite", {});
-        for (const name of MENUS) {
-          await menu(page, name);
-          const tabs = await page.locator("nav [role=tab]").evaluateAll(els => els.map(e => e.dataset.arg));
-          for (const t of tabs.length ? tabs : [null]) {
-            if (t) await tab(page, t);
-            await noOverflow(page, `${w} ${lang} ${name}/${t}`);
-            if (t === "cars") {
-              ok(await page.locator(".pick").evaluate(el => {
-                const rows = el.clientHeight / el.firstElementChild.getBoundingClientRect().height;
-                return rows >= 3 && Math.abs(rows - Math.round(rows)) < .02;
-              }), "pełne wiersze aut " + w);
-            }
-            // wszystkie zakładki raz; powtórki (food/shop/bar...) i 4K tylko dla przeglądu
-            if (!["shop", "bar", "club"].includes(name) && (!suffix || ["main", "dealer"].includes(name))) await pic(`${name}-${t || "one"}`);
-          }
-          if (name === "base" && lang === "pl") {
-            ok(await page.locator("nav").evaluate(nav => nav.firstChild.offsetTop === nav.lastChild.offsetTop),
-              "wszystkie zakładki w jednym wierszu " + w);
-          }
-          await menu(page);
-        }
-        const fresh = await open(w, h, lang); // przed zalogowaniem: bez HUD
-        await menu(fresh, "login");
-        await emit(fresh, "account", { name: "Niko", exists: true });
-        await noOverflow(fresh, "login " + w);
-        if (lang === "en") await shoot(fresh, "login" + suffix);
-        await emit(fresh, "account", { name: "Niko", exists: false });
-        if (lang === "en") await shoot(fresh, "register" + suffix);
-        eq(fresh.errors, [], "błędy JS logowania");
-        await fresh.close();
-        eq(page.errors, [], "błędy JS " + w);
-        await page.close();
-      }
-    }
-  },
 };
+
+// każda rozdzielczość i język osobno, żeby dało się je puścić równolegle
+for (const [w, h, suffix] of [[1280, 720, ""], [3440, 1440, "-wide"], [3840, 2160, "-4k"]]) {
+  for (const lang of ["pl", "en"]) {
+    tests[`układ ${w}x${h} ${lang} oraz zrzuty`] = async () => {
+      const page = await open(w, h, lang);
+      const pic = name => lang === "en" ? shoot(page, name + suffix) : null;
+      await fill(page, { job: { kind: "courier", text: lua[lang].ui_job_courier } });
+      await emit(page, "state", state({ money: 1284350, cash: 6400, stars: 3 }));
+      await emit(page, "timer", { key: "rob", ms: 42000 });
+      await emit(page, "timer", { key: "ticket", ms: 12000 });
+      await emit(page, "rob", { cash: 2450 });
+      await emit(page, "prompt", { text: lua[lang].ui_talk.replace("%s", lua[lang].place_bar), key: "E" });
+      for (const bg of Object.values(BG)) {
+        await page.evaluate(css => { document.documentElement.style.background = css; }, bg);
+        ok(await page.evaluate(() => [".mates", ".objective", ".xp"].every(sel =>
+          getComputedStyle(document.querySelector(sel)).backgroundColor !== "rgba(0, 0, 0, 0)")), "tło HUD " + w);
+        await noOverflow(page, "HUD " + w);
+      }
+      await pic("hud");
+      await emit(page, "levelup", { level: 9, reward: 900, new: [{ key: "cavalcade", kind: "car" }, { key: "shotgun", kind: "weapon" }, { key: "M_Y_SWAT", kind: "skin" }] });
+      await emit(page, "invite", { id: 4, name: "Brucie", ms: 60000 });
+      await noOverflow(page, "baner " + w);
+      await pic("hud-levelup");
+      await emit(page, "dead", { text: lua[lang].med_wait.replace("%s", "Roman"), ms: 29000 });
+      await pic("hud-dead");
+      await emit(page, "dead", { text: lua[lang].med_down });
+      eq(await page.locator(".dead p").count(), 0, "tytuł się nie powtarza");
+      await emit(page, "prompt", { text: lua[lang].ui_talk.replace("%s", lua[lang].place_food) + " · " + lua[lang].ui_rob_hint, key: "E" });
+      eq(await page.locator(".prompt").evaluate(e => e.offsetHeight < 2.4 * parseFloat(getComputedStyle(e).fontSize)), true, "podpowiedź w jednej linii");
+      await noOverflow(page, "długa podpowiedź " + w);
+      await emit(page, "dead", {});
+      await emit(page, "invite", {});
+      for (const name of MENUS) {
+        await menu(page, name);
+        const tabs = await page.locator("nav [role=tab]").evaluateAll(els => els.map(e => e.dataset.arg));
+        for (const t of tabs.length ? tabs : [null]) {
+          if (t) await tab(page, t);
+          await noOverflow(page, `${w} ${lang} ${name}/${t}`);
+          if (t === "cars") {
+            ok(await page.locator(".pick").evaluate(el => {
+              const rows = el.clientHeight / el.firstElementChild.getBoundingClientRect().height;
+              return rows >= 3 && Math.abs(rows - Math.round(rows)) < .02;
+            }), "pełne wiersze aut " + w);
+          }
+          // wszystkie zakładki raz; powtórki (food/shop/bar...) i 4K tylko dla przeglądu
+          if (!["shop", "bar", "club"].includes(name) && (!suffix || ["main", "dealer"].includes(name))) await pic(`${name}-${t || "one"}`);
+        }
+        if (name === "base" && lang === "pl") {
+          ok(await page.locator("nav").evaluate(nav => nav.firstChild.offsetTop === nav.lastChild.offsetTop),
+            "wszystkie zakładki w jednym wierszu " + w);
+        }
+        await menu(page);
+      }
+      const fresh = await open(w, h, lang); // przed zalogowaniem: bez HUD
+      await menu(fresh, "login");
+      await emit(fresh, "account", { name: "Niko", exists: true });
+      await noOverflow(fresh, "login " + w);
+      if (lang === "en") await shoot(fresh, "login" + suffix);
+      await emit(fresh, "account", { name: "Niko", exists: false });
+      if (lang === "en") await shoot(fresh, "register" + suffix);
+      eq(fresh.errors, [], "błędy JS logowania");
+      await fresh.close();
+      eq(page.errors, [], "błędy JS " + w);
+      await page.close();
+    };
+  }
+}
 
 (async () => {
   if (shots) mkdirSync(shots, { recursive: true });
