@@ -8,22 +8,21 @@
   --accent: #f2ab3c;
   --money: #86d174;
   --bad: #ff8474;
-  --condensed: Bahnschrift, "Roboto Condensed", "Arial Narrow", "Liberation Sans Narrow", "DejaVu Sans Condensed", sans-serif;
-  --o: .09rem;
-  --outline: calc(-1 * var(--o)) calc(-1 * var(--o)) 0 #000, var(--o) calc(-1 * var(--o)) 0 #000,
-    calc(-1 * var(--o)) var(--o) 0 #000, var(--o) var(--o) 0 #000,
-    0 var(--o) 0 #000, var(--o) 0 0 #000, 0 calc(-1 * var(--o)) 0 #000, calc(-1 * var(--o)) 0 0 #000, 0 .12rem .35rem rgba(0, 0, 0, .8);
+  --condensed: Antonio, Bahnschrift, "Arial Narrow", sans-serif;
+  --script: "Kaushan Script", cursive;
+  /* oryginał z GTA tylko, gdy gracz ma go w systemie: licencja nie pozwala go dołączyć */
+  --cash: "Pricedown", "Pricedown Bl", "Bowlby One", sans-serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { font-size: clamp(12.5px, 1.65vh, 40px); }
 html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
 body {
-  color: var(--text); font: 1rem/1.4 "Segoe UI", system-ui, sans-serif;
+  color: var(--text); font: 1rem/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-variant-numeric: tabular-nums; user-select: none; cursor: default;
 }
 #app { position: fixed; inset: 0; pointer-events: none; }
-h1, h2, h3, nav button, .corner, .xp, .strip b, .big, kbd, .right b, .band strong {
-  font-family: var(--condensed); font-stretch: condensed;
+h1, h2, h3, nav button, .corner, .xp, .strip, .objective, .prompt, .big, kbd, .right b, .band strong {
+  font-family: var(--condensed); font-weight: 700; letter-spacing: .03em;
 }
 small { font-size: .86rem; color: var(--dim); }
 ul { list-style: none; }
@@ -32,6 +31,15 @@ em { font-style: normal; }
 svg { width: 1em; height: 1em; fill: currentColor; }
 
 /* ---------- HUD ---------- */
+.corner, .xp, .objective {
+  --o: .09rem;
+  --outline: calc(-1 * var(--o)) calc(-1 * var(--o)) 0 #000, var(--o) calc(-1 * var(--o)) 0 #000,
+    calc(-1 * var(--o)) var(--o) 0 #000, var(--o) var(--o) 0 #000,
+    0 var(--o) 0 #000, var(--o) 0 0 #000, 0 calc(-1 * var(--o)) 0 #000, calc(-1 * var(--o)) 0 0 #000, 0 .12rem .35rem rgba(0, 0, 0, .8);
+}
+.mates, .xpinfo, .cash small { --o: .055rem; --outline: calc(-1 * var(--o)) calc(-1 * var(--o)) 0 #000, var(--o) calc(-1 * var(--o)) 0 #000,
+    calc(-1 * var(--o)) var(--o) 0 #000, var(--o) var(--o) 0 #000,
+    0 var(--o) 0 #000, var(--o) 0 0 #000, 0 calc(-1 * var(--o)) 0 #000, calc(-1 * var(--o)) 0 0 #000, 0 .12rem .35rem rgba(0, 0, 0, .8); text-shadow: var(--outline); }
 .corner { position: absolute; top: 1.3rem; right: 1.6rem; display: flex; flex-direction: column; align-items: flex-end;
   text-shadow: var(--outline); line-height: 1.05; font-weight: 700; }
 .stars { display: inline-flex; gap: .15rem; flex: none; }
@@ -40,15 +48,16 @@ svg { width: 1em; height: 1em; fill: currentColor; }
 .stars .off { fill: rgba(255, 255, 255, .22); stroke: rgba(0, 0, 0, .55); }
 .corner .stars { margin-bottom: .35rem; animation: blink .9s steps(1) 2; }
 @keyframes blink { 50% { opacity: .25; } }
-.money { font-size: 2.6rem; color: var(--money); letter-spacing: .01em; }
-.cash { display: flex; align-items: baseline; gap: .5rem; font-size: 1.55rem; color: #d3dccf; }
+.money, .cash b, .delta { font-family: var(--cash); font-weight: 400; letter-spacing: 0; transform: scaleX(.82); transform-origin: right; }
+.money { font-size: 2.5rem; color: var(--money); }
+.cash { display: flex; align-items: baseline; gap: .1rem; font-size: 1.55rem; color: #d3dccf; }
 .cash small { font-size: .9rem; color: var(--accent); }
 .delta { font-size: 1.5rem; animation: delta 2.5s ease-out forwards; }
 .delta.up { color: var(--money); }
 .delta.down { color: var(--bad); }
-@keyframes delta { from { opacity: 0; transform: translateX(.8rem); } 8%, 80% { opacity: 1; transform: none; } to { opacity: 0; } }
+@keyframes delta { from { opacity: 0; transform: translateX(.8rem) scaleX(.82); } 8%, 80% { opacity: 1; transform: scaleX(.82); } to { opacity: 0; } }
 
-.mates { margin-top: 1rem; text-align: right; font-size: 1.05rem; max-width: 17rem; }
+.mates { line-height: 1.35; margin-top: 1rem; text-align: right; font-size: 1.05rem; max-width: 17rem; }
 .mates li { margin-bottom: .35rem; }
 .mates li > div { display: flex; justify-content: flex-end; align-items: center; gap: .45rem; }
 .mates small { color: #d8dbe0; font-size: .86rem; font-weight: 600; }
@@ -107,7 +116,7 @@ kbd { display: inline-block; min-width: 1.7rem; padding: 0 .4rem; text-align: ce
 .left .panel.dealer, .left .panel.base { height: 72vh; }
 .panel.login { width: 28rem; max-height: 96vh; }
 header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .45rem .9rem .5rem 1.1rem; background: var(--accent); color: #000; flex: none; }
-h1 { font-size: 2rem; line-height: 1.15; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+h1 { font: 400 2.3rem/1.15 var(--script); letter-spacing: 0; }
 nav { display: flex; flex: none; background: #000; overflow: hidden; }
 nav button { flex: 1 0 auto; padding: .45rem .35rem; text-transform: uppercase; font-size: .95rem; font-weight: 600; color: var(--dim); white-space: nowrap; }
 nav button:hover { color: var(--text); background: #1c1e23; }
@@ -176,9 +185,9 @@ h2 { font-size: 1.05rem; font-weight: 700; text-transform: uppercase; letter-spa
 .seg { display: flex; flex: none; gap: .15rem; margin-bottom: .5rem; }
 .seg .btn { flex: 1; border-color: #363a42; color: var(--dim); }
 .seg .btn:hover { color: #000; }
-.seg .btn[aria-pressed=true] { background: #3a3f48; border-color: #3a3f48; color: #fff; }
-.seg .btn:focus { outline: .14rem solid #fff; outline-offset: -.14rem; }
-.seg .btn:focus:not(:hover) { color: #fff; background: #3a3f48; }
+.seg .btn[aria-pressed=true] { background: var(--text); border-color: var(--text); color: #000; }
+.seg .btn:focus { outline: .14rem solid var(--accent); outline-offset: -.14rem; }
+.seg .btn:focus:not(:hover):not([aria-pressed=true]) { color: #fff; background: #3a3f48; }
 
 /* salon: lista się przewija, kupowanie stoi na dole */
 main[data-k="body-cars"] { display: flex; flex-direction: column; overflow: hidden; }

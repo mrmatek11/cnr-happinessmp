@@ -31,6 +31,7 @@
     <script type="client" src="client/dev.lua"/>
 
     <file src="ui/index.html"/>
+    <file src="ui/fonts.css"/>
     <file src="ui/style.css"/>
     <file src="ui/app.js"/>
 </meta>

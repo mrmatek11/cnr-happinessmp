@@ -161,4 +161,4 @@ assert(last("cnr:party:invite").args[1] == 3 and last("cnr:party:kick").args[1] 
 assert(last("cnr:party:accept") and last("cnr:party:leave") and last("cnr:party:chat").args[1] == "hej wam")
 local n = #Client.sent
 command("/invite"); command("/kick x"); command("/p")
-assert(#Client.sent == n and Client.said(CnR.t("pl", "party_usage_invite")) and Client.said(CnR.t("pl", "party_usage_chat")))
+assert(#Client.sent == n and Client.said(CnR.t(CnR.lang, "party_usage_invite")) and Client.said(CnR.t(CnR.lang, "party_usage_chat")))

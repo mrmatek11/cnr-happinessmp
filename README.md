@@ -25,6 +25,10 @@ Serwer publiczny dodatkowo:
 
 Po zmianach w `addons/` zatrzymaj serwer całkowicie i uruchom go ponownie. Nigdy nie commituj `settings.xml` ani plików `*.db`.
 
+Domyślny język zmienisz w `resources/cnr/shared/config.lua` (`lang`).
+
+Czcionki w GUI (Antonio, Kaushan Script, Bowlby One) są na wolnej licencji SIL OFL, jej treść jest w `resources/cnr/ui/FONTS-LICENSE.txt`. Pricedown, znany z logo GTA, nie pozwala na dołączanie do gier. Gracz, który ma go zainstalowanego w systemie, zobaczy nim kasę.
+
 ## Testy
 
 ```
@@ -46,7 +50,7 @@ Wystarczy jeden PC. `settings.example.xml` ma włączony tryb `developer`: poł�
 
 | # | Co zrobić | Co powinno się stać |
 |---|---|---|
-| 1 | Wejdź na serwer | Postać stoi na mapie, otwiera się okno logowania z polskimi znakami. Jeśli okna nie ma, wyślij log i graj dalej komendami. |
+| 1 | Wejdź na serwer | Postać stoi na mapie, otwiera się okno logowania po angielsku (polski: menu, Settings, albo `/lang pl`). Jeśli okna nie ma, wyślij log i graj dalej komendami. |
 | 2 | Załóż konto w oknie (albo `/register haslo123`) | Konto utworzone, otwiera się wybór roli, a po prawej u góry widać bank. (Limit: 3 nowe konta na godzinę z jednego IP; restart serwera go zeruje.) |
 | 3 | Bez medyka w pobliżu: `/kill` | Po około 3 s wstajesz w szpitalu, znika $100 i gotówka z ręki. Masz nadal broń. Jeśli w logu jest `gra odrodzila sama`, zapisz to. |
 | 4 | `/kill` i szybko `/self` | `OK: podniesiony przez skrypt`. Możesz chodzić i strzelać. |

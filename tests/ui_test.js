@@ -528,7 +528,7 @@ const tests = {
     for (const [w, h, suffix] of [[1280, 720, ""], [3840, 2160, "-4k"]]) {
       for (const lang of ["pl", "en"]) {
         const page = await open(w, h, lang);
-        const pic = name => lang === "pl" ? shoot(page, name + suffix) : null;
+        const pic = name => lang === "en" ? shoot(page, name + suffix) : null;
         await fill(page, { job: { kind: "courier", text: lua[lang].ui_job_courier } });
         await emit(page, "state", state({ money: 1284350, cash: 6400, stars: 3 }));
         await emit(page, "timer", { key: "rob", ms: 42000 });
@@ -565,9 +565,9 @@ const tests = {
         await menu(fresh, "login");
         await emit(fresh, "account", { name: "Niko", exists: true });
         await noOverflow(fresh, "login " + w);
-        if (lang === "pl") await shoot(fresh, "login" + suffix);
+        if (lang === "en") await shoot(fresh, "login" + suffix);
         await emit(fresh, "account", { name: "Niko", exists: false });
-        if (lang === "pl") await shoot(fresh, "register" + suffix);
+        if (lang === "en") await shoot(fresh, "register" + suffix);
         eq(fresh.errors, [], "błędy JS logowania");
         await fresh.close();
         eq(page.errors, [], "błędy JS " + w);

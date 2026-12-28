@@ -16,7 +16,7 @@ const EMPTY_CATALOG = { cars: [], weapons: [], goods: [], skins: {}, colours: []
 const INFO_MS = 6000; // tyle widać poziom i XP po zmianie
 
 const S = {
-  texts: {}, lang: "pl", catalog: EMPTY_CATALOG, timers: {}, delta: [], infoUntil: 0,
+  texts: {}, lang: "en", catalog: EMPTY_CATALOG, timers: {}, delta: [], infoUntil: 0,
   menu: null, tab: null, filter: "cars", car: null, colour: null, confirm: null, mode: null, error: "",
 };
 
@@ -33,7 +33,7 @@ function t(key, ...args) {
   return String(text).replace(/%(%|s|d)/g, (_, c) => c === "%" ? "%" : String(args.shift() ?? ""));
 }
 
-const money = n => (n < 0 ? "-$" : "$") + String(Math.abs(Math.trunc(num(n)))).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+const money = n => (n < 0 ? "-$" : "$") + String(Math.abs(Math.trunc(num(n)))).replace(/\B(?=(\d{3})+(?!\d))/g, S.lang === "pl" ? "\u00a0" : ",");
 const dec = v => S.lang === "pl" ? String(v).replace(".", ",") : String(v);
 const distance = m => m === undefined || m === null ? "–" : m >= 1000 ? dec((m / 1000).toFixed(1)) + " km" : Math.round(m) + " m";
 function clock(ms) {
@@ -231,7 +231,7 @@ const VIEWS = {
     const day = obj(d.day), all = obj(d.all);
     return [
       h("div.hero", null,
-        h("strong.big", null, `×${dec(num(day.bonus))}`),
+        h("strong.big", null, `x${dec(num(day.bonus))}`),
         h("span", null, h("small", null, t("ui_bonus_today")), t("day_" + day.key))),
       h("ul.tasks", null, list(d.tasks).map(task => {
         const done = task.progress >= task.goal;
@@ -471,7 +471,7 @@ function hud() {
       h("div.xpinfo", null,
         h("span", null, t("role_" + (s.role || "none"))),
         h("span", null, x.max ? t("ui_max_level") : `${s.xp} / ${s.nextXp} XP`),
-        day.key && h("span.bonus", null, `${t("day_" + day.key)} ×${dec(day.bonus)}`))),
+        day.key && h("span.bonus", null, `${t("day_" + day.key)} x${dec(day.bonus)}`))),
   ];
 }
 
@@ -702,7 +702,7 @@ function showInfo() {
 }
 
 const RECEIVE = {
-  texts: d => { S.texts = obj(d.list); S.lang = d.lang; document.documentElement.lang = d.lang || "pl"; },
+  texts: d => { S.texts = obj(d.list); S.lang = d.lang; document.documentElement.lang = d.lang || "en"; },
   catalog: d => { S.catalog = { ...EMPTY_CATALOG, ...d }; },
   account: d => { S.account = d; },
   state: d => {

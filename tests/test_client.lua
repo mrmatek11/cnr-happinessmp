@@ -38,8 +38,8 @@ assert(not pcall(Game.SetBlipCoordinates, 1, 1, 2.0, 3.0), "integer zamiast floa
 Mock.builtin("scriptInit")
 Mock.run(3000)
 local n, join = sent("cnr:join")
-assert(n == 1 and join.args[1] == "7" and join.args[2] == "pl")
-assert(Client.said(CnR.t("pl", "welcome")) and Client.said(CnR.t("pl", "data_notice")))
+assert(n == 1 and join.args[1] == "7" and join.args[2] == Config.lang)
+assert(Client.said(CnR.t(CnR.lang, "welcome")) and Client.said(CnR.t(CnR.lang, "data_notice")))
 assert(sent("cnr:pos") == 0, "pozycja przed spawnem")
 
 Mock.builtin("sessionInit")
@@ -127,9 +127,9 @@ assert(st.role == "cop" and st.money == 100 and st.xp == 250 and st.level == 2 a
 
 -- język
 command("/lang de")
-assert(lastChat() == CnR.t("pl", "lang_usage") and sent("cnr:lang") == 0)
+assert(lastChat() == CnR.t(CnR.lang, "lang_usage") and sent("cnr:lang") == 0)
 command("/nic")
-assert(lastChat() == CnR.t("pl", "unknown_command"))
+assert(lastChat() == CnR.t(CnR.lang, "unknown_command"))
 command("/lang en")
 local langs, lang = sent("cnr:lang")
 assert(langs == 1 and lang.args[1] == "en" and CnR.lang == "en" and lastChat() == CnR.t("en", "lang_set"))
@@ -144,7 +144,7 @@ Mock.run(1000)
 die()
 for _, text in ipairs { "/kill", "/self", "/id", "/spawn", "/mark clothes" } do
   command(text)
-  assert(lastChat() == CnR.t("pl", "unknown_command"), text .. " działa bez Config.dev")
+  assert(lastChat() == CnR.t(CnR.lang, "unknown_command"), text .. " działa bez Config.dev")
 end
 assert(sent("cnr:dev:self") == 0 and not Client.said("[TEST]") and #Client.log == 0)
 

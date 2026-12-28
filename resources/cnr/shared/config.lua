@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    lang = "pl",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
+    lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     defaultCooldown = 500,          -- między tymi samymi zgłoszeniami jednego gracza
     tick = 250,                     -- co ile serwer sprawdza napady, areszty i zadania

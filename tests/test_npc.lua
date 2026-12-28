@@ -53,7 +53,7 @@ local function fresh()
   n.ActivateScriptedCams = function(on) cams.active = on end
 
   Mock.load("shared/config", "shared/util", "shared/locale", "client/main")
-  CnR.addTexts({ ui_talk = { pl = "Pogadaj: %s", en = "Talk: %s" }, ui_rob_hint = { pl = "celuj", en = "aim" } })
+  CnR.addTexts({ ui_talk = { pl = "Porozmawiaj: %s", en = "Talk: %s" }, ui_rob_hint = { pl = "celuj", en = "aim" } })
   for kind in pairs(Config.npc.models) do CnR.addTexts({ ["place_" .. kind] = { pl = kind, en = kind } }) end
   CnR.addAction = function(fn) actions[#actions + 1] = fn end
   CnR.onPage = function(name, fn) pages[name] = fn end
@@ -126,7 +126,7 @@ assert(pedAt(shop))
 
 -- rozmowa
 local a = assert(prompt())
-assert(a.text == "Pogadaj: shop", a.text)
+assert(a.text == "Talk: shop", a.text)
 a.run()
 assert(menus[1] == "shop")
 CnR.menu = nil
@@ -149,7 +149,7 @@ assert(sent("cnr:rob:start") == 0, "pięści")
 weapon, aimed = 7, nil
 Mock.run(1000)
 assert(sent("cnr:rob:start") == 0, "bez celowania")
-assert(prompt().text == "Pogadaj: shop · celuj")
+assert(prompt().text == "Talk: shop · aim")
 CnR.state.role = "cop"
 aimed = target
 Mock.run(1000)
