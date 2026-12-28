@@ -130,6 +130,7 @@ const VIEWS = {
       h("p.lead", { "data-k": "now" }, !ev ? t("ui_loading") : rich(ev.kind
         ? t("events_now", t("activity_" + ev.kind), left(S.eventsEnds, 60000))
         : t("events_next", Math.max(1, left(S.eventsEnds, 60000))))),
+      ev && note(t("ui_fun_hour", num(ev.hour), num(ev.bonus)), "hour"),
       head(t("ui_tab_fun")),
       h("ul.items.two", { "data-k": "fun" },
         S.timers.race ? item("race", "fun", "cnr:race:quit", t("ui_fun_race_quit"), null)

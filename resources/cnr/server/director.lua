@@ -4,6 +4,10 @@ local activities = {}
 local nextAt = System.GetTime() + cfg.pause
 local last, previous, skipped
 
+local function eventHour() return os.date("*t").hour == cfg.hour end
+local function pause() return eventHour() and cfg.hourPause or cfg.pause end
+local wasHour = eventHour()
+
 -- aktywni gracze według ról; kto stoi dłużej niż police.afk, ten się nie liczy
 function CnR.online()
   local n = { civ = 0, cop = 0, med = 0, total = 0 }
@@ -15,9 +19,10 @@ function CnR.online()
   return n
 end
 
--- mnożnik nagród zdarzeń: więcej aktywnych graczy = trochę więcej
+-- mnożnik nagród zdarzeń: więcej aktywnych graczy = trochę więcej, w godzinie zdarzeń jeszcze raz
 function CnR.crowd()
-  return 1 + math.min(cfg.maxBonus, cfg.perPlayer * math.max(0, CnR.online().total - cfg.freePlayers))
+  local crowd = 1 + math.min(cfg.maxBonus, cfg.perPlayer * math.max(0, CnR.online().total - cfg.freePlayers))
+  return crowd * (eventHour() and cfg.hourBonus or 1)
 end
 
 -- fits(online) -> czy ma sens przy takim składzie; start(now) -> true, gdy ruszyło;
@@ -66,11 +71,18 @@ end
 
 CnR.every(Config.tick, function()
   local now, online = System.GetTime(), CnR.online()
+  if eventHour() ~= wasHour then
+    wasHour = not wasHour
+    if wasHour then
+      nextAt = math.min(nextAt, now + cfg.hourPause)
+      CnR.sayAll("events_hour", math.floor((cfg.hourBonus - 1) * 100 + 0.5))
+    end
+  end
   -- w trakcie i na pustym serwerze przerwa liczy się od nowa
   if current() or online.total == 0 then
-    nextAt = now + cfg.pause
+    nextAt = now + pause()
   elseif now >= nextAt then
-    nextAt = now + cfg.pause
+    nextAt = now + pause()
     startNext(now, online)
   end
 end)
@@ -78,8 +90,9 @@ end)
 CnR.on("cnr:events", { CnR.oneOf({ "menu", "chat" }) }, {}, function(player, mode)
   local activity, msLeft = current()
   if mode == "menu" then
-    return CnR.sendUi(player, "events", activity and { kind = activity.kind, ms = msLeft or 0 }
-      or { ms = math.max(0, nextAt - System.GetTime()) })
+    return CnR.sendUi(player, "events", { kind = activity and activity.kind,
+      ms = activity and (msLeft or 0) or math.max(0, nextAt - System.GetTime()),
+      hour = cfg.hour, bonus = math.floor((cfg.hourBonus - 1) * 100 + 0.5) })
   end
   if activity then
     return CnR.say(player, "events_now", CnR.t(player.lang, "activity_" .. activity.kind),

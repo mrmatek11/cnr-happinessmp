@@ -439,6 +439,8 @@ Config = {
 
     director = {
         pause = 180000,             -- przerwa między zdarzeniami
+        -- godzina zdarzeń: codziennie o tej godzinie (czas serwera) krótsza przerwa i nagrody razy hourBonus
+        hour = 20, hourPause = 60000, hourBonus = 1.5,
         -- nagrody zdarzeń: +perPlayer za każdego aktywnego ponad freePlayers, najwyżej maxBonus
         freePlayers = 4, perPlayer = 0.03, maxBonus = 0.3,
     },

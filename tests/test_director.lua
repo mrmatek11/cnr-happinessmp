@@ -86,6 +86,29 @@ assert(CnR.crowd() == 1 + cfg.perPlayer)
 for id = 21, 60 do Mock.join(id, "med") end
 assert(CnR.crowd() == 1 + cfg.maxBonus)
 
+-- godzina zdarzeń: ogłoszenie raz, większe nagrody, krótsza przerwa, potem wszystko wraca
+running = nil
+wait(3000)
+if not running then wait(pause) end
+assert(running)
+local count = #log
+Mock.hour = cfg.hour
+local from = #Mock.chat
+wait(3000)
+local announced = 0
+for i = from + 1, #Mock.chat do
+  if Mock.chat[i].id == 1 and Mock.chat[i].text:find("Godzina zdarzeń", 1, true) then announced = announced + 1 end
+end
+assert(announced == 1 and CnR.crowd() == (1 + cfg.maxBonus) * cfg.hourBonus)
+running = nil
+wait(cfg.hourPause + 2000)
+assert(#log == count + 1, "krótsza przerwa")
+Mock.hour = cfg.hour + 1
+wait(2000)
+running = nil
+wait(cfg.hourPause + 2000)
+assert(#log == count + 1 and CnR.crowd() == 1 + cfg.maxBonus, "po godzinie jak zwykle")
+
 -- każda aktywność ma nazwę dla /events
 for _, file in ipairs({ "work", "waves", "race", "hill", "manhunt" }) do
   for kind in assert(io.open("resources/cnr/server/" .. file .. ".lua")):read("a"):gmatch('addActivity%("(%w+)"') do

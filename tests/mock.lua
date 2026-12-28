@@ -23,6 +23,14 @@ Player = {
   IsConnected = function(id) return not Mock.kicked[id] end,
   Kick = function(id, reason) Mock.kicked[id] = reason or true end,
 }
+-- zegar w testach stoi na godzinie Mock.hour, żeby godzina zdarzeń nie zmieniała kwot
+Mock.hour = 12
+local date = os.date
+os.date = function(format, time)
+  local t = date(format, time)
+  if format == "*t" and not time then t.hour = Mock.hour end
+  return t
+end
 System = { GetTime = function() return Mock.now end }
 Thread = {
   Create = function(fn) table.insert(Mock.threads, { co = coroutine.create(fn), at = Mock.now }) end,
