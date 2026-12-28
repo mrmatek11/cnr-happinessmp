@@ -45,6 +45,7 @@ local function endRob(player)
   CnR.addXp(player, math.floor(rob.kind.xp * share * rob.bonus))
   if share >= 0.5 then
     CnR.did(player, "rob")
+    if CnR.battleCut and not player.leaving then CnR.battleCut(player, rob.placeId, rob.given) end
     player.doubleRob = { placeId = rob.placeId, from = rob.startedAt, to = rob.paidAt, given = rob.given }
   end
 end

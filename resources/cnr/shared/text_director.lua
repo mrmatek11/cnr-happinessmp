@@ -20,6 +20,21 @@ CnR.addTexts({
   hill_reward = { pl = "{55FF55}Wzgórze: miejsce %d (%d pkt), do ręki $%d. Wpłać w banku lub bazie.", en = "{55FF55}Hill: place %d (%d points), $%d in hand. Deposit at a bank or the base." },
   hill_winner = { pl = "{FFAA00}%s zostaje królem wzgórza!", en = "{FFAA00}%s is the king of the hill!" },
 
+  activity_battle = { pl = "bitwa o sklep", en = "shop battle" },
+  event_battle = {
+    pl = "{FFAA00}Bitwa o sklep: %d min. Cywile: stań w kole i nie wpuść nikogo. W kole nie ma gwiazdek.",
+    en = "{FFAA00}Shop battle: %d min. Civilians: hold the circle and keep others out. No stars inside.",
+  },
+  timer_battle = { pl = "Bitwa o sklep", en = "Shop battle" },
+  battle_info = { pl = "Bitwa o sklep: %d m od ciebie, twoje punkty: %d, zostało %d min.", en = "Shop battle: %d m away, your score: %d, %d min left." },
+  battle_winner = { pl = "{FFAA00}%s wygrywa bitwę o sklep!", en = "{FFAA00}%s wins the shop battle!" },
+  battle_nobody = { pl = "{FFCC00}Bitwa o sklep bez zwycięzcy.", en = "{FFCC00}The shop battle had no winner." },
+  battle_reward = {
+    pl = "{55FF55}Utarg: $%d do ręki. Przez %d min sklep jest twój: %d%% z cudzych napadów.",
+    en = "{55FF55}Till: $%d in hand. The shop is yours for %d min: %d%% of others' robberies.",
+  },
+  battle_cut = { pl = "{55FF55}Napad na twój sklep: +$%d do ręki.", en = "{55FF55}Your shop was robbed: +$%d in hand." },
+
   timer_manhunt = { pl = "Obława", en = "Manhunt" },
   manhunt_offer = {
     pl = "{FFAA00}Chcesz uciekać? M > Rozrywka > Obława w %d s. Przetrwaj %d min i weź $%d. Wszyscy będą cię widzieć.",

@@ -123,7 +123,8 @@ end)
 
 CnR.hear("cnr:event", function(kind, x, y, z, msLeft, radius)
   if kind == "hot" then radius = Config.event.hotRadius end
-  local area = msLeft > 0 and (radius or 0) > 0 and kind ~= "hill" -- koło: gorąca dzielnica i wskazówki walizki
+  local ring = kind == "hill" or kind == "battle"
+  local area = msLeft > 0 and (radius or 0) > 0 and not ring -- koło: gorąca dzielnica i wskazówki walizki
   local key = area and ("%s:%s:%s:%s"):format(kind, x, y, radius)
   if key ~= districtKey then clearDistrict() end
   if area then
@@ -137,7 +138,7 @@ CnR.hear("cnr:event", function(kind, x, y, z, msLeft, radius)
     end
     return
   end
-  if kind == "hill" or kind == "manhunt" then CnR.timer(kind, math.max(0, msLeft)) end
+  if ring or kind == "manhunt" then CnR.timer(kind, math.max(0, msLeft)) end
   if msLeft <= 0 then
     CnR.unmark("event")
     targets.event = nil
@@ -148,7 +149,7 @@ CnR.hear("cnr:event", function(kind, x, y, z, msLeft, radius)
     if kind ~= "manhunt" then CnR.show("event_" .. kind, math.ceil(msLeft / 60000)) end -- obławę ogłasza manhunt_start
   end
   -- uciekający się rusza: sam znacznik, bez koła na ziemi i bez trasy
-  local size = kind ~= "manhunt" and (kind == "hill" and radius or Config.event.radius) + 0.0 or nil
+  local size = kind ~= "manhunt" and (ring and radius or Config.event.radius) + 0.0 or nil
   targets.event = { kind = kind, x = x + 0.0, y = y + 0.0, z = z + 0.0, size = size }
   CnR.marker("event", x, y, z, 1, size ~= nil)
 end)

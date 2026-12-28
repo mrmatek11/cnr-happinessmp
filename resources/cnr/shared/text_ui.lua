@@ -50,7 +50,7 @@ local texts = {
   ui_fun_race_quit = { pl = "Zrezygnuj z wyścigu", en = "Leave the race" },
   ui_fun_waves = { pl = "Fale bandytów", en = "Bandit waves" },
   ui_fun_waves_note = { pl = "Bandyci atakują tam, gdzie stoisz.", en = "Bandits attack where you stand." },
-  ui_fun_hill = { pl = "Król wzgórza: gdzie i wynik", en = "King of the hill: where and score" },
+  ui_fun_hill = { pl = "Wzgórze i bitwa o sklep: gdzie i wynik", en = "Hill and shop battle: where and score" },
   ui_fun_manhunt = { pl = "Obława: przyjmij albo sprawdź", en = "Manhunt: accept or check" },
   ui_fun_manhunt_note = { pl = "Jeśli masz zaproszenie, przyjmujesz je i wszyscy zaczynają Cię ścigać.", en = "If you are invited, you accept and everyone starts hunting you." },
   ui_tab_mycars = { pl = "Moje auta", en = "My cars" },

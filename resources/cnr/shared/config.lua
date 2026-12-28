@@ -447,6 +447,12 @@ Config = {
         minScore = 60,              -- poniżej bez nagrody
         cash = { 1500, 900, 500 }, xp = { 80, 50, 30 }, -- miejsca 1-3, gotówka do ręki
     },
+    battle = {                      -- bitwa o sklep: liczy jak wzgórze, wygrywa jeden
+        civs = 2, radius = 25, duration = 300000, minScore = 60,
+        cash = { 1500 }, xp = { 80 },
+        own = 600000,               -- tyle sklep należy do zwycięzcy
+        cut = 0.1, cap = 1000,      -- udział z cudzego napadu i jego limit na jedno przejęcie
+    },
     manhunt = {                     -- obława
         players = 3, accept = 20000, duration = 240000,
         update = 3000,              -- co ile pozycja uciekającego

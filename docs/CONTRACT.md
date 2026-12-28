@@ -43,7 +43,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/shop.lua | zakup, sprzedaż i podstawienie auta, towary, broń | 4. Auta i prace |
 | server/service.lua, shared/text_service.lua | zadania służb z etapami: transport krwi i poszukiwanie świadka | 4. Auta i prace |
 | server/director.lua, shared/text_director.lua | reżyser zdarzeń: kto aktywny, co i kiedy rusza, /events; teksty także hill i manhunt | 4. Auta i prace |
-| server/hill.lua | król wzgórza | 4. Auta i prace |
+| server/hill.lua | król wzgórza i bitwa o sklep | 4. Auta i prace |
 | server/manhunt.lua | obława | 2. Policja |
 | server/case.lua | zdarzenie zaginiona walizka: wskazówki, znalazca, nagroda, /case | 4. Auta i prace |
 | server/progress.lua, shared/text_progress.lua | wyzwania dnia, bonus dnia, mnożnik nagród, nagroda za awans | 5. Postęp |
@@ -155,6 +155,8 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.today()`, `CnR.claimHint(player, day)` | progress | numer lokalnego dnia i jednorazowy wpis "market" w daily |
 | `CnR.atMarket(player)` | market | świeża pozycja przy dzisiejszym handlarzu |
 | `CnR.wavesSafe(player, kind)` -> bool | waves | uczestnik fal w kole: police pomija zgłoszone `shooting` i `assault`. `player.keptLoot` (waves ustawia przy śmierci) = tyle łupu zostaje po szpitalu, setDead go czyści |
+| `CnR.inHill(player)` -> bool | hill | cywil ze świeżą pozycją w kole wzgórza albo bitwy o sklep |
+| `CnR.battleCut(robber, placeId, cash)` | hill | woła robbery po napadzie doprowadzonym co najmniej do połowy (nie przy wyjściu z gry): udział właściciela sklepu |
 | `CnR.inRedzone(player)` -> bool | redzone | cywil ze świeżą pozycją w czynnej strefie |
 | `CnR.redzoneKill(killer, target)`, `CnR.redzoneDeath(player)` -> miejsce/nil, `CnR.redzoneSpot(środek)` -> miejsce/nil, `CnR.redzoneShield(attacker, target)` -> bool | redzone | wołają police.lua (zabójstwo, ochrona) i medic.lua (śmierć, wstanie) |
 | `CnR.setDead(player, bool)` | medic | jedyna droga zmiany stanu rannego |
@@ -182,9 +184,13 @@ Oddanie napastnikowi przez `hitMemory` to obrona, nie przestępstwo. Medyk nie z
 
 ### Reżyser, wzgórze, obława
 
-Rodzaje z `event.kinds`: walizka (ktokolwiek aktywny), gorąca dzielnica i bank (co najmniej 1 cywil), konwój (co najmniej 2 aktywnych). Do tego `hill` i `manhunt`.
+Rodzaje z `event.kinds`: walizka (ktokolwiek aktywny), gorąca dzielnica i bank (co najmniej 1 cywil), konwój (co najmniej 2 aktywnych). Do tego `hill`, `battle` i `manhunt`.
 
 Wzgórze: co najmniej 2 aktywnych cywilów i 0 policji na starcie, włączone miejsce poza bazą, `hill.radius`, `hill.duration`. Punkt za sekundę dostaje żywy cywil, który jest w kole sam albo tylko z ekipą; obcy w kole = nikt. Medyk i policjant ani nie zbierają, ani nie blokują. Na końcu pierwsza trójka z co najmniej `minScore` punktów dostaje łup do ręki i XP, tylko jeśli w kole był też ktoś spoza jej ekipy.
+
+W kole wzgórza i bitwy o sklep (`CnR.inHill`) trafienie cywila w cywila, gdy obaj są w środku, nie daje gwiazdek ani za obrażenia, ani za śmierć, i nie daje obrony na zewnątrz; zgłoszone strzały i bicie też nie (kradzież auta nadal). Nie ma tam nagród ani zasad redzone: śmierć idzie zwykłą drogą (medyk, szpital), gwiazdki zostają. Nagrody za poszukiwanego i ściganego działają jak wszędzie. Policjant na służbie w trakcie niczego nie zmienia.
+
+Bitwa o sklep (`battle`, server/hill.lua): co najmniej `battle.civs` aktywnych cywilów i 0 policji na starcie. Miejsce to włączone miejsce na zewnątrz z typu z `robbery.kinds` poza bankiem; `battle.radius`, `battle.duration`. Punkty i warunek obcego w kole jak na wzgórzu (`/hill` pokazuje też bitwę). Wygrywa jeden z co najmniej `battle.minScore` punktów: `battle.cash` do ręki i XP, z mnożnikami jak wzgórze (dzień "hill"). Potem przez `battle.own` jest właścicielem sklepu: po udanym napadzie kogoś innego w tym miejscu dostaje do ręki dodatkowo `battle.cut` z łupu rabusia (rabuś nic nie traci), razem najwyżej `battle.cap` za jedno przejęcie. Tylko gdy właściciel jest w grze jako cywil; nigdy z jego ekipy (także byłej z bitwy), nigdy z tego samego IP i tylko w limicie `CnR.pairReady("battle")`. Własność jest w pamięci serwera. Komunikaty: start i czas od klienta (`event_battle`, bez `event_end`), na końcu zwycięzca albo brak zwycięzcy, zwycięzcy wypłata, właścicielowi udział.
 
 Obława: co najmniej `manhunt.players` aktywnych. Losowy aktywny cywil bez gwiazdek, zadania, napadu i więzienia, którego ekipa nie jest połową aktywnych, dostaje zaproszenie; bez `/manhunt` reżyser bierze co innego. Atak na uciekającego jest dozwolony wszystkim i nie daje gwiazdek. Zatrzymujący (trafienie jak w `CnR.killed`) dostaje nagrodę na konto, raz na parę (`CnR.pairReady`). Przetrwanie płaci do ręki, a ten sam gracz może uciekać raz na `manhunt.cooldown`. Przegrywa: wyjście, areszt, zmiana roli, bez ruchu lub w bazie przez `manhunt.still`, ekipa w większości. Śmierć bez sprawcy kończy bez nagród po `lateHit`.
 
@@ -316,7 +322,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:export` | model | poszukiwane auto, tylko dla cywilów |
 | `cnr:race` | kind, x, y, z, msLeft | cel wyścigu: "start", "cp" albo "finish" i czas etapu; "" usuwa |
 | `cnr:redzone` | x, y, z, radius, msLeft, inside | co `redzone.broadcast` i przy wejściu lub wyjściu; koło na radarze, w środku odliczanie; msLeft = 0 kończy |
-| `cnr:event` | kind, x, y, z, msLeft, radius | bank, convoy, hot (środek koła o promieniu event.hotRadius) case (radius > 0: koło z przesuniętym środkiem i z = 0; radius = 0: dokładny punkt), hill (znacznik i koło na ziemi o promieniu radius) lub manhunt (pozycja uciekającego co `manhunt.update`, bez koła); hill i manhunt mają odliczanie `timer_<kind>`; msLeft = 0 kończy. `event_end` mówi serwer i tylko, gdy bank, konwój, gorąca dzielnica albo walizka wygasną bez zwycięzcy; powiadomienie `event_<kind>` nie dotyczy obławy (ogłasza ją `manhunt_start`) |
+| `cnr:event` | kind, x, y, z, msLeft, radius | bank, convoy, hot (środek koła o promieniu event.hotRadius) case (radius > 0: koło z przesuniętym środkiem i z = 0; radius = 0: dokładny punkt), hill i battle (znacznik i koło na ziemi o promieniu radius) lub manhunt (pozycja uciekającego co `manhunt.update`, bez koła); hill, battle i manhunt mają odliczanie `timer_<kind>`; msLeft = 0 kończy. `event_end` mówi serwer i tylko, gdy bank, konwój, gorąca dzielnica albo walizka wygasną bez zwycięzcy; powiadomienie `event_<kind>` nie dotyczy obławy (ogłasza ją `manhunt_start`) |
 | `cnr:market` | placeId | tylko w pobliżu pokaż handlarza bez znacznika; 0 usuwa. /weapons pokazuje ceny, /weapon kupuje |
 
 ## 7. Strona GUI
@@ -346,7 +352,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `export` | {model, reward} | work.lua |
 | `open` | {menu}; {} = zamknij | ui.lua |
 | `prompt` | {text, key}; bez text = schowaj | ui.lua |
-| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, smuggle, waves, redzone, race, hill, manhunt | ui.lua |
+| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, smuggle, waves, redzone, race, hill, battle, manhunt | ui.lua |
 | `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
 | `dead` | {text, ms} = nakładka rannego z odliczaniem (ms może nie być); {} = koniec | medic.lua |
 | `toast` | {text} powiadomienie na ekranie i w menu, z kodami `{RRGGBB}`; kilka naraz układa się w stos, a powtórka i kolejna liczba odliczania (`3...`) zastępują starą | main.lua |

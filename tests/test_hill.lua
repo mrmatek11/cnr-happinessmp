@@ -2,6 +2,7 @@
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "shared/text_director", "server/core")
 local cfg = Config.hill
 Config.director.pause = cfg.duration + 100000 -- następne wzgórze nie zdąży przed sprawdzeniem
+Config.battle.civs = 99 -- reżyser losuje; bitwa o sklep ma osobny test (test_battle.lua)
 function CnR.sameParty(a, b) return a ~= b and a.party ~= nil and a.party == b.party end
 function CnR.bonus() return 1 end
 function CnR.sendState() end

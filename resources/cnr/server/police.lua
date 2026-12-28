@@ -186,8 +186,8 @@ end
 CnR.on("cnr:crime:report", { CnR.oneOf(reported) }, { role = "civ", alive = true, cooldown = 0 }, function(player, kind)
   local crime = Config.crimes[kind]
   if CnR.wavesSafe and CnR.wavesSafe(player, kind) then return end
-  -- w redzone strzały i bicie nie są przestępstwem; kradzież auta nadal jest
-  if kind ~= "theft" and CnR.inRedzone and CnR.inRedzone(player) then return end
+  -- w redzone i w kole bitwy strzały i bicie nie są przestępstwem; kradzież auta nadal jest
+  if kind ~= "theft" and (CnR.inRedzone and CnR.inRedzone(player) or CnR.inHill and CnR.inHill(player)) then return end
   if CnR.ready(player, "crime:" .. kind, crime.cooldown) then CnR.addCrime(player, crime, false) end
 end)
 
@@ -206,9 +206,11 @@ Events.Subscribe("playerDamage", function(targetID)
 
   local now, hit = System.GetTime(), attacker.hitBy
   local crime = civ and not hunted
-  -- oboje cywile w redzone w chwili trafienia: bez gwiazdek, także przy oddawaniu
-  if CnR.inRedzone and CnR.inRedzone(attacker) and CnR.inRedzone(target) then
-    target.hitBy = { by = attacker, at = now, zone = true }
+  -- oboje cywile w redzone albo w kole bitwy w chwili trafienia: bez gwiazdek, także przy oddawaniu
+  local zone = CnR.inRedzone and CnR.inRedzone(attacker) and CnR.inRedzone(target) and "redzone"
+    or CnR.inHill and CnR.inHill(attacker) and CnR.inHill(target) and "hill"
+  if zone then
+    target.hitBy = { by = attacker, at = now, zone = zone }
     if target.dead then CnR.killed(target) end
     return
   end
@@ -232,6 +234,7 @@ function CnR.killed(target)
   if not hit or now - hit.at > wanted.killWindow or CnR.players[hit.by.id] ~= hit.by then return end
   local killer, hunted = hit.by, target.stars >= hunt.stars
   if killer.role == "civ" and not hunted then
+    if hit.zone == "hill" then return end -- koło bitwy: ani morderstwo, ani nagroda redzone
     if hit.zone then return CnR.redzoneKill(killer, target) end
     return CnR.addCrime(killer, Config.crimes.murder, true)
   end
