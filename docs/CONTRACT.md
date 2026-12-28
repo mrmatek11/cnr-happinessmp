@@ -8,8 +8,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 2. Każde zdarzenie klient -> serwer idzie przez `CnR.on` (server/core.lua). Zakaz gołego `Events.Subscribe(..., true)` na serwerze.
 3. Zdarzenia wbudowane (`playerDisconnect`, `playerDamage`) subskrybujemy **bez** `true`, żeby klient nie mógł ich udać.
 4. Klient nigdy nie wysyła kwot, XP, nagród ani liczby gwiazdek. Wysyła tylko zamiar i ID.
-5. SQL tylko z `?` i tylko w server/data.lua, a dla tabeli `daily` w server/progress.lua i `bans` w server/admin.lua i `place_fixes` w server/places.lua (`owed` wyścigów jest w server/data.lua). Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
-5. SQL tylko z `?` i tylko w server/data.lua, a dla tabeli `daily` w server/progress.lua, `achievements` i `weekly` w server/achievements.lua i `bans` w server/admin.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
+5. SQL tylko z `?` i tylko w server/data.lua (także `owed` wyścigów), a dla tabeli `daily` w server/progress.lua, `achievements` i `weekly` w server/achievements.lua, `bans` w server/admin.lua i `place_fixes` w server/places.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
 6. Czas: `System.GetTime()` w ms. Każda pętla ma `Thread.Pause`.
 7. Kasa, XP, gwiazdki i stan rannego zmieniają się tylko przez funkcje z punktu 4.
 8. Liczby są tylko w shared/config.lua, teksty dla gracza tylko w shared/locale.lua i shared/text_*.lua (pl i en).
@@ -78,10 +77,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | movedAt | ms | ostatni ruch; stojący policjant nie zajmuje miejsca w limicie |
 | inJail | bool/nil | czeka na komunikat o wyjściu; sam koniec kary jest w cooldowns.jail |
 | rob | table/nil | trwający napad: placeId, kind, startedAt, paidAt, shownAt, total, cash, given, clerk (wspólna reakcja miejsca do odejścia ostatniego rabusia) |
-| job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp |
-| rob | table/nil | trwający napad: placeId, kind, startedAt, paidAt, shownAt, total, cash, given |
 | job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp. Skok (server/heist.lua): heist = true, kind = vault albo delivery, startedAt, share (łup przy dostawie). Zadanie z etapami (server/service.lua): service = true, task = blood albo witness, kind = blood, blooddrop albo witness, stop, km, legAt, minTime, deadline |
-| job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp. Skok (server/heist.lua): heist = true, kind = vault albo delivery, startedAt, share (łup przy dostawie) |
 | doubleRob | table/nil | ostatni napad doprowadzony co najmniej do połowy: placeId, from, to, given. Zapisuje police.lua, zużywa albo przy resecie kasuje doublehit.lua |
 | inZone, zoneCash, zoneStreak | strefa/nil, int/nil, int/nil | w redzone; kasa za zabójstwa od wejścia (przepada przy śmierci tam); seria. Tylko redzone.lua |
 | zoneDeath, zoneKilled, protectUntil | miejsce/nil, bool/nil, ms | śmierć na zasadach strefy (środek koła), strefa już policzyła zabójstwo, ochrona po wstaniu; czyści je medic.lua |
@@ -144,7 +140,6 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.bankOpen` | police | bool ustawiany przez work: zwykły /rob w banku tylko w czasie zdarzenia |
 | `CnR.robPlaceFree(placeId, limit)`, `CnR.robAlarm(player, placeId)` | police | sprawdzenie przerwy i liczby rabujących, alarm dla policji |
 | `CnR.vaultId`, `CnR.quitHeist(player)` | heist | bank zajęty do otwarcia sejfu lub nil, przerwanie udziału gracza |
-| `CnR.bankOpen` | police | bool ustawiany przez work: bank można obrabować tylko w czasie zdarzenia |
 | `CnR.hotBonus(placeId, cash)` | work | dodatkowy łup przy rozliczeniu napadu, raz od faktycznie zebranej kwoty, jeśli miejsce jest wtedy w gorącej dzielnicy |
 | `CnR.online()` -> {civ, cop, med, total} | director | aktywni: konto, rola, ruch w ciągu `police.afk` |
 | `CnR.addActivity(kind, fits, start, running)` | director | `fits(online)`, `start(now)` -> true gdy ruszyło, `running()` -> czy trwa[, ms do końca]. Jedna rzecz naraz, po końcu przerwa `director.pause`, bez powtórki, jeśli pasuje coś innego; nic przy zerze aktywnych. Nazwa do /events: tekst `activity_<kind>` |
@@ -314,11 +309,9 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:car:spawn` | model, colour | postaw auto przy graczu, poprzednie usuń; colour = -1: zostaw fabryczny |
 | `cnr:goods:give` | goodsKey | dodaj zdrowie, pancerz albo napraw auto |
 | `cnr:weapon:give` | weaponId, ammo | daj broń |
-| `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery i blooddrop także czas etapu, kind = "" usuwa |
-| `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery, pickup i smuggle także czas etapu, kind = "" usuwa |
+| `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery, blooddrop, pickup i smuggle także czas etapu, kind = "" usuwa |
 | `cnr:export` | model | poszukiwane auto, tylko dla cywilów |
 | `cnr:race` | kind, x, y, z, msLeft | cel wyścigu: "start", "cp" albo "finish" i czas etapu; "" usuwa |
-| `cnr:event` | kind, x, y, z, msLeft, radius | bank, convoy, hot (środek koła o promieniu event.hotRadius) lub case (radius > 0: koło z przesuniętym środkiem i z = 0; radius = 0: dokładny punkt); msLeft = 0 kończy |
 | `cnr:redzone` | x, y, z, radius, msLeft, inside | co `redzone.broadcast` i przy wejściu lub wyjściu; koło na radarze, w środku odliczanie; msLeft = 0 kończy |
 | `cnr:event` | kind, x, y, z, msLeft, radius | bank, convoy, hot (środek koła o promieniu event.hotRadius) case (radius > 0: koło z przesuniętym środkiem i z = 0; radius = 0: dokładny punkt), hill (znacznik i koło na ziemi o promieniu radius) lub manhunt (pozycja uciekającego co `manhunt.update`, bez koła); hill i manhunt mają odliczanie `timer_<kind>`; msLeft = 0 kończy |
 | `cnr:market` | placeId | tylko w pobliżu pokaż handlarza bez znacznika; 0 usuwa. /weapons pokazuje ceny, /weapon kupuje |
@@ -348,11 +341,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `export` | {model, reward} | work.lua |
 | `open` | {menu}; {} = zamknij | ui.lua |
 | `prompt` | {text, key}; bez text = schowaj | ui.lua |
-| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop | ui.lua |
-| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, pickup, smuggle, waves | ui.lua |
-| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, pickup, smuggle, redzone | ui.lua |
-| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, pickup, smuggle, race | ui.lua |
-| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, pickup, smuggle, hill, manhunt | ui.lua |
+| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, smuggle, waves, redzone, race, hill, manhunt | ui.lua |
 | `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
 | `dead` | {text, ms} = nakładka rannego z odliczaniem (ms może nie być); {} = koniec | medic.lua |
 | `toast` | {text} komunikat w menu, z kodami `{RRGGBB}` | main.lua |

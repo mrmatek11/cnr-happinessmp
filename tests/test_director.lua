@@ -81,3 +81,10 @@ Mock.join(20, "cop")
 assert(CnR.crowd() == 1 + cfg.perPlayer)
 for id = 21, 60 do Mock.join(id, "med") end
 assert(CnR.crowd() == 1 + cfg.maxBonus)
+
+-- każda aktywność ma nazwę dla /events
+for _, file in ipairs({ "work", "waves", "race", "hill", "manhunt" }) do
+  for kind in assert(io.open("resources/cnr/server/" .. file .. ".lua")):read("a"):gmatch('addActivity%("(%w+)"') do
+    assert(CnR.t("pl", "activity_" .. kind) ~= "activity_" .. kind, kind)
+  end
+end

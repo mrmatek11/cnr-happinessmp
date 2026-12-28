@@ -146,5 +146,5 @@ if CnR.addActivity then
     event = { x = spot.x, y = spot.y, z = spot.z, endsAt = now + cfg.duration, renew = now, joined = {} }
     CnR.sayAll("waves_event", cfg.duration // Config.minute)
     return true
-  end, function() return event ~= nil end)
+  end, function() return event ~= nil, event and math.max(0, event.endsAt - System.GetTime()) end)
 end

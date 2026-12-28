@@ -282,5 +282,7 @@ if CnR.addActivity then
     if not route then return false end
     open(route, length, 0, true)
     return true
-  end, function() return race ~= nil end)
+  end, function()
+    return race ~= nil, race and math.max(0, (race.endsAt or race.gatherEnds + race.limit) - System.GetTime())
+  end)
 end
