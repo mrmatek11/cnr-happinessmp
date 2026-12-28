@@ -60,7 +60,7 @@ end
 local function sorted(items, kind)
   local list = {}
   for key, item in pairs(items) do
-    list[#list + 1] = { key = key, kind = kind, price = item.price, level = item.level, bike = item.bike,
+    list[#list + 1] = { key = key, kind = kind, price = item.price, level = item.level, group = item.group,
       places = item.places }
   end
   table.sort(list, function(a, b)
@@ -81,7 +81,7 @@ local function catalog()
   end
   return {
     cars = sorted(Config.cars, "car"), weapons = sorted(Config.weapons, "weapon"), goods = sorted(Config.goods, "goods"),
-    skins = skins, colours = Config.carColours, sell = Config.carSell, slots = Config.carSlots,
+    carGroups = Config.carGroups, skins = skins, colours = Config.carColours, sell = Config.carSell, slots = Config.carSlots,
     maxLevel = Config.maxLevel, maxStars = #Config.wanted.levels, partySize = Config.party.size,
     passwordMin = Config.account.minPassword, passwordMax = Config.account.maxPassword,
     menuKey = keys.menu.name, useKey = keys.use.name,

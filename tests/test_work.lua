@@ -163,6 +163,16 @@ startJob()
 Mock.run(Config.job.timeout + 1000)
 assert(not civ.job and civ.money == paid, "limit czasu bez wypłaty")
 
+-- każde auto ma grupę z salonu, własny model i nazwę
+do
+  local groups, models = {}, {}
+  for _, group in ipairs(Config.carGroups) do groups[group] = true end
+  for key, car in pairs(Config.cars) do
+    assert(groups[car.group] and not models[car.model] and #key <= 16, key)
+    models[car.model] = true
+  end
+end
+
 -- eksport: jedno auto naraz, daleko od doków, gotówka do ręki raz i przerwa po dostawie
 for _, model in ipairs(Config.export.models) do
   for _, car in pairs(Config.cars) do assert(car.model ~= model, "własne auto na eksport: " .. model) end

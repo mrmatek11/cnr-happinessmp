@@ -75,6 +75,8 @@ local texts = {
   ui_connecting = { pl = "Łączenie z serwerem…", en = "Connecting to the server…" },
 
   ui_cars = { pl = "Auta", en = "Cars" },
+  ui_sport = { pl = "Sportowe", en = "Sports" },
+  ui_suv = { pl = "SUV-y", en = "SUVs" },
   ui_bikes = { pl = "Motory", en = "Bikes" },
   ui_slots = { pl = "Wolne miejsca: %d z %d", en = "Free slots: %d of %d" },
   ui_owned = { pl = "Masz", en = "Owned" },
@@ -185,10 +187,17 @@ local places = {
 
 -- nazwy rzeczy; auta jak w grze, więc takie same w obu językach
 local items = {
-  faggio = "Faggio", manana = "Manana", blista = "Blista", sanchez = "Sanchez", futo = "Futo", pcj = "PCJ-600",
-  vigero = "Vigero", sabre = "Sabre", nrg = "NRG 900", sultan = "Sultan", cavalcade = "Cavalcade",
-  patriot = "Patriot", feltzer = "Feltzer", sultanrs = "Sultan RS", supergt = "SuperGT", comet = "Comet",
-  hellfury = "Hellfury", cognoscenti = "Cognoscenti", turismo = "Turismo", infernus = "Infernus", stretch = "Stretch",
+  manana = "Manana", blista = "Blista", caddy = "Caddy", peyote = "Peyote", voodoo = "Voodoo",
+  ruiner = "Ruiner", buccaneer = "Buccaneer", vigero = "Vigero", stallion = "Stallion", sabre = "Sabre",
+  dukes = "Dukes", slamvan = "Slamvan", sabregt = "Sabre GT", tampa = "Tampa", cognoscenti = "Cognoscenti",
+  superd = "Super Diamond", stretch = "Stretch", futo = "Futo", sentinel = "Sentinel", sultan = "Sultan",
+  schafter = "Schafter", buffalo = "Buffalo", feltzer = "Feltzer", sultanrs = "Sultan RS", banshee = "Banshee",
+  supergt = "SuperGT", coquette = "Coquette", comet = "Comet", f620 = "F620", turismo = "Turismo",
+  infernus = "Infernus", bullet = "Bullet GT", landstalker = "Landstalker", rebla = "Rebla", cavalcade = "Cavalcade",
+  huntley = "Huntley Sport", patriot = "Patriot", serrano = "Serrano", cavalcade2 = "Cavalcade FXT", faggio = "Faggio",
+  faggio2 = "Faggio Classic", sanchez = "Sanchez", pcj = "PCJ-600", vader = "Vader", zombie = "Zombie",
+  nrg = "NRG 900", bobber = "Bobber", bati = "Bati 800", akuma = "Akuma", hexer = "Hexer",
+  double = "Double T", hakuchou = "Hakuchou", hellfury = "Hellfury",
   bat = { "Kij bejsbolowy", "Baseball bat" }, knife = { "Nóż", "Knife" }, pistol = { "Pistolet", "Pistol" },
   shotgun = { "Strzelba pompowa", "Pump shotgun" }, uzi = { "Mikro pistolet maszynowy", "Micro SMG" },
   deagle = { "Pistolet bojowy", "Combat pistol" }, mp5 = { "Pistolet maszynowy", "SMG" },

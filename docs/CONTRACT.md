@@ -273,7 +273,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | name | data | Kto wysyła |
 |---|---|---|
 | `texts` | {lang, list = {klucz: tekst}}; w tekstach `%s` i `%d` po kolei, `%%` = %, `{RRGGBB}` = kolor dalszej części | ui.lua |
-| `catalog` | {cars, weapons, goods: [{key, kind, price, level, bike?, places?: {typ: true}}], skins: {civ, cop, med: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, passwordMin, passwordMax, menuKey, useKey} | ui.lua |
+| `catalog` | {cars, weapons, goods: [{key, kind, price, level, group?, places?: {typ: true}}], carGroups, skins: {civ, cop, med: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, passwordMin, passwordMax, menuKey, useKey} | ui.lua |
 | `account` | {name, exists} | serwer data |
 | `state` | {role, money, cash, xp, level, stars, levelXp, nextXp}; pierwszy `state` = zalogowany; role "" = brak | ui.lua |
 | `achievements` | {tasks: [{key, tier, progress, goal, money, xp}], top: [{key, rows: [{name, score}]}]} najbliższy lub ostatni próg i pierwsza piątka tygodnia przy otwarciu zakładki | serwer achievements |

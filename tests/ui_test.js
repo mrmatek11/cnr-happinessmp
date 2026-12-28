@@ -366,11 +366,15 @@ const tests = {
     await fill(page);
     await calls(page);
     await menu(page, "dealer");
-    const first = catalog.cars.find(c => !c.bike);
+    const first = catalog.cars.find(c => c.group === "cars");
     const colour = catalog.colours[0][0];
     eq(await calls(page), [["preview", first.key, colour]], "wejście do salonu pokazuje auto");
     const buy = page.locator("[data-act=buycar]");
-    const pick = key => page.click(`.pick [data-arg=${key}]`);
+    const pick = async key => {
+      const { group } = catalog.cars.find(c => c.key === key);
+      if (!await page.locator(`.pick [data-arg=${key}]`).count()) await page.click(`.seg [data-arg=${group}]`);
+      await page.click(`.pick [data-arg=${key}]`);
+    };
     const reason = async (key, expected) => {
       await pick(key);
       eq(await buy.getAttribute("aria-disabled"), expected ? "true" : null, key);
@@ -407,7 +411,7 @@ const tests = {
 
     await page.click("[data-arg=bikes]");
     eq((await calls(page))[0][1], "faggio", "filtr motorów");
-    eq(await page.locator(".pick .item").count(), catalog.cars.filter(c => c.bike).length, "same motory");
+    eq(await page.locator(".pick .item").count(), catalog.cars.filter(c => c.group === "bikes").length, "same motory");
     await tab(page, "mycars");
     eq(await calls(page), [["preview"]], "zmiana zakładki chowa auto");
     await tab(page, "cars");
@@ -586,6 +590,7 @@ const tests = {
     }), ["chat", "jedziemy na", 2, 5, before], "pole, zaznaczenie i przewinięcie");
 
     await menu(page, "dealer");
+    await page.click(".seg [data-arg=sport]");
     await page.click(".pick [data-arg=sultanrs]");
     const top = await page.locator(".pick").evaluate(e => e.scrollTop);
     ok(top > 0, "lista aut przewinięta");

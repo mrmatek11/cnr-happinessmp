@@ -329,7 +329,7 @@ const VIEWS = {
 
   cars() {
     const s = st(), { owned, slots, free, has } = carInfo();
-    const cars = list(S.catalog.cars).filter(c => !!c.bike === (S.filter === "bikes"));
+    const cars = list(S.catalog.cars).filter(c => c.group === S.filter);
     const car = cars.find(c => c.key === S.car) || cars[0];
     if (car) S.car = car.key;
     if (S.colour === null && list(S.catalog.colours)[0]) S.colour = list(S.catalog.colours)[0][0];
@@ -337,7 +337,7 @@ const VIEWS = {
       : num(s.level) < car.level ? t("ui_need_level", car.level)
       : owned.length >= slots ? t("ui_need_slot") : buyReason(car);
     return [
-      h("div.seg", { "data-k": "seg" }, ["cars", "bikes"].map(f => button(t("ui_" + f), "filter", f, { pressed: S.filter === f }))),
+      h("div.seg", { "data-k": "seg" }, list(S.catalog.carGroups).map(f => button(t("ui_" + f), "filter", f, { pressed: S.filter === f }))),
       h("ul.items.pick", { "data-k": "pick-" + S.filter }, cars.map(c => item(c.key, "car", c.key, t("item_" + c.key),
         has(c.key) ? h("em.own", null, t("ui_owned"))
           : [num(s.level) < c.level && lock(c.level), h("b", null, money(c.price))],

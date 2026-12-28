@@ -1,14 +1,15 @@
 CnR.addTexts({
   help_work = {
-    pl = "{33CCFF}/cars /buy AUTO /sell AUTO /car AUTO /service /weapons /weapon BROŃ /shop /get RZECZ /job /blood /witness /quit /export /smuggle /hot /case /blackmarket",
-    en = "{33CCFF}/cars /buy CAR /sell CAR /car CAR /service /weapons /weapon WEAPON /shop /get ITEM /job /blood /witness /quit /export /smuggle /hot /case /blackmarket",
+    pl = "{33CCFF}/cars GRUPA /buy AUTO /sell AUTO /car AUTO /service /weapons /weapon BROŃ /shop /get RZECZ /job /blood /witness /quit /export /smuggle /hot /case /blackmarket",
+    en = "{33CCFF}/cars GROUP /buy CAR /sell CAR /car CAR /service /weapons /weapon WEAPON /shop /get ITEM /job /blood /witness /quit /export /smuggle /hot /case /blackmarket",
   },
   work_line = { pl = "  %s: $%d, poziom %d", en = "  %s: $%d, level %d" },
   work_no_role = { pl = "{FF5555}Najpierw wybierz rolę.", en = "{FF5555}Pick a role first." },
   work_no_pos = { pl = "{FF5555}Serwer nie zna jeszcze twojej pozycji.", en = "{FF5555}The server does not know your position yet." },
 
+  cars_usage = { pl = "Użycie: /cars GRUPA (%s)", en = "Usage: /cars GROUP (%s)" },
   car_list = { pl = "{33CCFF}Auta (w salonie lub bazie: /buy AUTO):", en = "{33CCFF}Cars (at a dealership or the base: /buy CAR):" },
-  car_buy_usage = { pl = "Użycie: /buy AUTO [KOLOR] (lista: /cars)", en = "Usage: /buy CAR [COLOUR] (list: /cars)" },
+  car_buy_usage = { pl = "Użycie: /buy AUTO [KOLOR] (lista: /cars GRUPA)", en = "Usage: /buy CAR [COLOUR] (list: /cars GROUP)" },
   car_sell_usage = { pl = "Użycie: /sell AUTO", en = "Usage: /sell CAR" },
   car_sold = { pl = "{55FF55}Sprzedane: %s za $%d.", en = "{55FF55}Sold: %s for $%d." },
   car_where = { pl = "{FF5555}Auta kupisz i sprzedasz w salonie albo w bazie.", en = "{FF5555}Buy and sell cars at a dealership or in the base." },
@@ -29,7 +30,7 @@ CnR.addTexts({
   smuggle_late = { pl = "{FF5555}Za późno. Towar przepadł.", en = "{FF5555}Too late. The goods are lost." },
   smuggle_done = { pl = "{55FF55}Przemyt dostarczony: $%d do ręki, %d XP. Wpłata: /bank", en = "{55FF55}Contraband delivered: $%d in cash, %d XP. Deposit: /bank" },
   double_hit = { pl = "{55FF55}Podwójne uderzenie! Premia do ręki: $%d.", en = "{55FF55}Double hit! Bonus in hand: $%d." },
-  car_call_usage = { pl = "Użycie: /car AUTO (lista: /cars)", en = "Usage: /car CAR (list: /cars)" },
+  car_call_usage = { pl = "Użycie: /car AUTO (lista: /cars GRUPA)", en = "Usage: /car CAR (list: /cars GROUP)" },
   car_owned = { pl = "{FF5555}Masz już to auto.", en = "{FF5555}You already own this car." },
   car_not_owned = { pl = "{FF5555}Nie masz tego auta.", en = "{FF5555}You do not own this car." },
   car_bought = { pl = "{55FF55}Kupione: %s za $%d. Przywołaj przez /car.", en = "{55FF55}Bought: %s for $%d. Call it with /car." },

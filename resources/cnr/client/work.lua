@@ -5,9 +5,11 @@ local exportCar, offered -- model na eksport; offered = serwer już wie, że w n
 local car          -- przywołane auto; nowe usuwa poprzednie
 
 -- sortowane po cenie
-local function list(items, header, factor)
+local function list(items, header, factor, group)
   local keys = {}
-  for key in pairs(items) do keys[#keys + 1] = key end
+  for key, item in pairs(items) do
+    if not group or item.group == group then keys[#keys + 1] = key end
+  end
   table.sort(keys, function(a, b) return items[a].price < items[b].price end)
   CnR.show(header)
   for _, key in ipairs(keys) do CnR.show("work_line", key, math.floor(items[key].price * (factor or 1)), items[key].level) end
@@ -21,7 +23,13 @@ local function choose(command, items, event, usage)
   end)
 end
 
-CnR.command("/cars", function() list(Config.cars, "car_list") end)
+CnR.command("/cars", function(group)
+  group = group and group:lower()
+  for _, known in ipairs(Config.carGroups) do
+    if known == group then return list(Config.cars, "car_list", nil, group) end
+  end
+  CnR.show("cars_usage", table.concat(Config.carGroups, ", "))
+end)
 local function atMarket()
   return CnR.market and CnR.distance(CnR.here(), CnR.market) <= Config.npc.talk
 end
