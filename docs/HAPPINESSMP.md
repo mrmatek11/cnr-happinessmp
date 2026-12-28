@@ -14,6 +14,7 @@ Wyciąg z dokumentacji https://happinessmp.net/docs (stan 28.12.2026, serwer 2.6
 10. [Własne auta i modele (addony)](#10-własne-auta-i-modele-addony)
 11. [Serwer publiczny](#11-serwer-publiczny)
 12. [Inne źródła](#12-inne-źródła)
+13. [Co w trybie zrobić lepiej](#13-co-w-trybie-zrobić-lepiej)
 
 Spisy z numerami:
 
@@ -33,7 +34,7 @@ Spisy z numerami:
 resrestart cnr
 ```
 
-Przeładowuje sam tryb, bez restartu serwera. Kto jest w grze, musi zalogować się ponownie. Dokumentacja nie mówi, czy po takim przeładowaniu klient dostaje znowu `scriptInit`, a na nim opiera się nasze menu: jeśli menu się nie pojawi, wejdź na serwer od nowa i zapisz to. Reszta komend okna serwera ([źródło](https://happinessmp.net/docs/server/commands)):
+Przeładowuje sam tryb, bez restartu serwera. Gotówka, gwiazdki i nagroda za głowę są przy tym zapisywane, ale trzeba zalogować się ponownie. Dokumentacja nie mówi, czy po takim przeładowaniu klient dostaje znowu `scriptInit`, a na nim opiera się nasze menu: jeśli menu się nie pojawi, wejdź na serwer od nowa i zapisz to. Reszta komend okna serwera ([źródło](https://happinessmp.net/docs/server/commands)):
 
 | Komenda | Co robi |
 |---|---|
@@ -105,7 +106,7 @@ Uruchom grę ponownie, w Chrome otwórz `chrome://inspect`, Configure, dodaj `lo
 | Model się nie wczytuje | zła nazwa albo model z dodatku na serwerze z epizodem 0, patrz niżej |
 | „This server requires new additional content” | zmieniły się addony; trzeba wejść ponownie przez launcher |
 
-**Do sprawdzenia w pierwszej kolejności:** 17 aut z naszego salonu dokumentacja wymienia tylko przy dodatkach. Lista jest na końcu [DANE-TRYBU.md](DANE-TRYBU.md).
+**Do sprawdzenia w pierwszej kolejności:** 17 aut z naszego salonu dokumentacja HappinessMP wymienia tylko przy dodatkach. Lista aut GTA IV na wiki GTA Connected też ich nie ma. Spis jest na końcu [DANE-TRYBU.md](DANE-TRYBU.md).
 
 ## 4. Ustawienia serwera
 
@@ -214,7 +215,7 @@ Funkcje klienta przydatne przy miejscach. Są na liście HappinessMP, ale **nie 
 | najbliższa droga (auta) | `Game.GetClosestCarNodeWithHeading(x, y, z)` |
 | czy punkt jest we wnętrzu | `Game.GetInteriorAtCoords(x, y, z)` |
 | stan drzwi: zamek i uchylenie | `lock, open = Game.GetStateOfClosestDoorOfType(model, x, y, z)` |
-| otwarcie zamkniętych drzwi | `Game.SetStateOfClosestDoorOfType(model, x, y, z, false, 0.0)` |
+| odblokowanie drzwi (`false` = nie zamknięte) | `Game.SetStateOfClosestDoorOfType(model, x, y, z, false, 0.0)` |
 | wczytanie terenu przed przeniesieniem | `Game.RequestCollisionAtPosn(x, y, z)` |
 
 **Drzwi:** jeśli lokal okaże się zamknięty, dwie funkcje z tabeli mogą go otworzyć. Potrzebny jest skrót modelu drzwi (z plików mapy). Drzwi ustawia każdy klient u siebie, więc skrypt musi działać u wszystkich graczy w pobliżu.
@@ -256,5 +257,69 @@ addons/moje-auto/
 
 ## 12. Inne źródła
 
-- [Lista funkcji gry](https://happinessmp.net/natives): **jedyna, której wolno używać do nazw i parametrów.**
+- [Lista funkcji gry HappinessMP](https://happinessmp.net/natives): **jedyna, której wolno używać do nazw i parametrów.**
 - [Dokumentacja HappinessMP](https://happinessmp.net/docs)
+- [Wiki GTA Connected](https://wiki.gtaconnected.com/Resources/GTAIV): **pomaga, ale tylko do objaśnień.**
+
+### Jak korzystać z GTA Connected
+
+To inny multiplayer. Obsługuje też GTA IV i woła **te same funkcje gry**, więc jego opisy często mówią, co znaczy parametr, który u HappinessMP nazywa się tylko `arg7`.
+
+| Bierz | Nie bierz |
+|---|---|
+| znaczenie parametrów funkcji gry (`natives.*`) | ich własne funkcje, zdarzenia i `server.xml`: w HappinessMP ich nie ma |
+| listy modeli jako drugie potwierdzenie | gotowe skrypty: jest tam inne API, głównie JavaScript |
+| [listę pickupów](https://wiki.gtaconnected.com/Resources/GTAIV/Pickups), której HappinessMP nie ma | kolejność parametrów bez sprawdzenia: pozycja to tam jeden `Vec3`, u nas trzy liczby |
+
+Zasada: opis z wiki, nazwa i kolejność z listy HappinessMP. Pełny [spis funkcji GTA IV](https://wiki.gtaconnected.com/Client/Natives/IV) na wiki.
+
+### Co już z niej wiemy
+
+Nic z tego nie zostało sprawdzone w grze pod HappinessMP.
+
+- **Drzwi** ([opis](https://wiki.gtaconnected.com/natives.setStateOfClosestDoorOfType)): zamek 1 blokuje drzwi, 0 pozwala nimi ruszać; uchylenie 0.0 to zamknięte, 1.0 otwarte. Żeby gracz mógł wejść: `false, 0.0`. Przykład z wiki: model `cj_int_door_10` przy `892.98, -501.76, 19.41`.
+- **Znaczniki** ([opis](https://wiki.gtaconnected.com/natives.drawCheckpoint)): `DrawCheckpoint` trzeba wołać w każdej klatce, inaczej koło miga lub znika. U nas robi to pętla z `Thread.Pause(0)`. Czwarta liczba to promień.
+- **Celowanie** ([opis](https://wiki.gtaconnected.com/natives.isPlayerFreeAimingAtChar)): `IsPlayerFreeAimingAtChar` i `IsPlayerTargettingChar` trzeba sprawdzać obie (celowanie wolne i z namierzaniem). Tak mamy przy napadzie.
+- **Nick nad głową:** `GivePedFakeNetworkName` działa tylko, gdy włączone jest `DisplayPlayerNames(true)`.
+- **Tekst na ekranie:** `SetTextScale`, `SetTextFont` i reszta działają tylko na najbliższe wypisanie, w tej samej klatce. Czcionki 0-8.
+- **Typ postaci** w `CreateChar`: 0 gracz, 1 cywil mężczyzna, 2 cywil kobieta, 3 policjant, 4-15 gangi, 21 strażak, 23 przestępca, 25 gang, 26 specjalny, 28 handlarz bronią.
+- **Typ pickupa:** 2 zdrowie lub kamizelka, 3 gołąb, 8 pieniądze, 15 broń, 22 przedmiot z misji.
+- **Animacje** ([opis](https://wiki.gtaconnected.com/natives.taskPlayAnimNonInterruptable)), flagi w `TaskPlayAnimNonInterruptable`: 1 pętla, 2 pętla z zablokowanym ruchem, 3 postać zostaje tam, gdzie skończyła animację, 4 zatrzymanie na ostatniej klatce.
+- **Sprzeczność:** w `TaskPlayAnimWithFlags` dwa ostatnie parametry to u HappinessMP `czas, flagi`, a na wiki `flaga, czas`. Przed użyciem sprawdzić w grze.
+
+**Jazda kierowcy** ([opis](https://wiki.gtaconnected.com/natives.taskCarDriveToCoord)), `TaskCarDriveToCoord`. Przydatne do konwoju, taksówki i pościgów. Parametr 7: 0 zwykła jazda, 1 jak najszybciej do celu, 2 na wstecznym, 3 jazda bez celu. Parametr 9 to styl:
+
+| Styl | Światła | Inne auta | Piesi | Gdy utknie |
+|---|---|---|---|---|
+| 0, 2 | ignoruje | objeżdża | objeżdża | cofa |
+| 1, 7 | staje na czerwonym | jedzie za nimi | staje i trąbi | czeka |
+| 3 | ignoruje | ignoruje | ignoruje | cofa |
+| 4 | ignoruje | jedzie za nimi | staje i trąbi | czeka |
+| 5 | staje na czerwonym | objeżdża | objeżdża | cofa |
+| 6 | staje i cofa | objeżdża | objeżdża | cofa |
+
+Patrol i konwój: 1 lub 5. Pościg: 0.
+
+## 13. Co w trybie zrobić lepiej
+
+Wynik porównania kodu (`40df396`) z dokumentacją. Kolejność według ważności. Najpierw potwierdź objaw w grze, potem poprawiaj.
+
+| # | Co | Gdzie | Dlaczego i jak |
+|---|---|---|---|
+| 1 | **17 aut, których może nie być** | `Config.cars` | Nie ma ich na dwóch niezależnych listach aut GTA IV. Serwer i tak pobiera pieniądze. Sprawdź `Game.IsModelInCdimage` dla każdego; brakujące podmień na auta z [MODELE.md](MODELE.md). Samo ukrycie w salonie nie wystarczy, zostaje komenda kupna. |
+| 2 | **Start klienta po `resrestart`** | `client/main.lua`, `client/ui.lua`, `client/npc.lua` i inne | Wszystko rusza z `scriptInit` i `sessionInit`, a dokumentacja opisuje je jako wejście gracza na serwer. Sprawdź, czy przychodzą po przeładowaniu. Jeśli nie, użyj `resourceStart`. |
+| 3 | **Znacznik za ladą** | `client/npc.lua`, `DrawCheckpoint` | Koło jest rysowane pod sprzedawcą, więc w lokalach z `inside = true` wypada za ladą. Potrzebny osobny punkt dla klienta przed ladą albo przesunięcie zgodnie z `heading`. |
+| 4 | **Drzwi lokali** | nowe | Tryb w ogóle nie rusza drzwi. Jeśli lokal jest zamknięty, odblokuj go przez `SetStateOfClosestDoorOfType(model, x, y, z, false, 0.0)`, gdy gracz jest blisko. |
+| 5 | **Sprzedawca niewidoczny w środku** | `client/npc.lua`, `add` | Człowiek we wnętrzu nie dostaje pokoju. Jeśli go nie widać, przypisz pokój, patrz [WNETRZA.md](WNETRZA.md). |
+| 6 | **Szpital i więzienie w miejscu startu** | `Config.hospital`, `Config.jail` | Oba mają współrzędne startu, więc areszt i śmierć nie przenoszą gracza nigdzie indziej. |
+| 7 | **Zapytania do bazy** | `server/data.lua` (27), `achievements.lua`, `admin.lua` | Wszystkie zatrzymują serwer na czas zapytania. Przy kilku graczach to nie problem. Zmierz `stats`; dopiero gdy `tick.peak` rośnie, przenieś **zapisy bez wyniku** na `ExecuteAsync`. Kasa i zakupy zostają zwykłe, żeby nie dało się wydać tych samych pieniędzy dwa razy. |
+| 8 | **GUI w 4K** | `client/ui.lua`, `WebUI.Create` | Strona powstaje w pełnej rozdzielczości ekranu i zajmuje tyle pamięci. Jeśli gra zwalnia, twórz mniejszą i rozciągnij przez `SetRect`, a przy samym HUD ogranicz `SetFrameRate`. |
+| 9 | **Jazda botów i konwoju** | `client/bots.lua`, `drivingMode` | Znaczenie stylów jazdy jest w [rozdziale 12](#12-inne-źródła). Tabela dotyczy `TaskCarDriveToCoord`; czy tak samo działa w `TaskCarMissionPedTarget`, trzeba sprawdzić. |
+
+Pomysły, na które pozwala API, a których jeszcze nie używamy:
+
+- osobna sesja (`Player.SetSession`) na wyścig albo samouczek dla nowych;
+- animacje przy napadzie, areszcie i leczeniu ([ANIMACJE.md](ANIMACJE.md), zestawy `cop`, `arrest`, `medic`);
+- pieniądze leżące na ziemi po śmierci (`CreateMoneyPickup`), kwotę musi wtedy rozliczać serwer.
+
+**Przy przepisywaniu:** testy (`tests/run.py`, `tests/ui_test.js`) muszą zostać zielone po każdym kroku, a zabezpieczenia z `CnR.on` (typy, zakres, rola, odległość, przerwa) bez zmian. Po zmianie configu uruchom `python tools/dane_trybu.py`.
