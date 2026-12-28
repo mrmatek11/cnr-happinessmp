@@ -249,3 +249,15 @@ assert(count(cars) == 1)
 Mock.builtin("resourceStop", "cnr")
 Mock.run(2000)
 assert(count(peds) == 0 and clean() and Client.count(Client.calls, "Game.RemoveBlip") == shops)
+
+-- Klawisz dodaje most GUI, ped podaje tylko opis bazy.
+fresh()
+Mock.load("shared/text_ui")
+local _, base = placeOf("base")
+go(base)
+for _, lang in ipairs({ "pl", "en" }) do
+  CnR.lang = lang
+  assert(prompt().text == CnR.t(lang, "ui_base"))
+end
+CnR.state.stars = 1
+assert(not prompt())

@@ -102,7 +102,8 @@ CnR.addAction(function()
   end
   if not best then return end
   local kind = Config.places[best].kind
-  local text = CnR.t(CnR.lang, "ui_talk", CnR.t(CnR.lang, "place_" .. kind))
+  local text = kind == "base" and CnR.t(CnR.lang, "ui_base")
+    or CnR.t(CnR.lang, "ui_talk", CnR.t(CnR.lang, "place_" .. kind))
   if CnR.state.role == "civ" and robbable(best) and armed(char) then
     text = text .. " · " .. CnR.t(CnR.lang, "ui_rob_hint")
   end

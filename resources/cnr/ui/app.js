@@ -141,7 +141,7 @@ function button(label, act, arg, opts = {}) {
 function item(k, act, arg, name, right, opts = {}) {
   return h("li", { "data-k": k }, h("button.item", {
     type: "button", "data-act": act, "data-arg": arg, class: opts.cls, "data-desc": opts.reason || opts.desc, "data-bad": !!opts.reason,
-    "aria-disabled": opts.reason || opts.off ? "true" : null, "aria-pressed": opts.pressed === undefined ? null : String(opts.pressed),
+    tabindex: opts.tabindex, "aria-disabled": opts.reason || opts.off ? "true" : null, "aria-pressed": opts.pressed === undefined ? null : String(opts.pressed),
   }, h("span.name", null, name), h("span.right", null, right)));
 }
 
@@ -222,6 +222,8 @@ const VIEWS = {
       h("div.hero", null, h("strong.big", null, t("ui_level", s.level)), h("span", null, t("role_" + (s.role || "none")))),
       bar(x.ratio),
       note(x.max ? t("ui_max_level") : t("ui_next_xp", x.left), "xp"),
+      !s.stars && S.catalog.useKey && h("p.lead", { "data-k": "base" },
+        h("strong", null, t("ui_base")), h("br"), t("ui_base_use", S.catalog.useKey)),
       !x.max && next.length ? [head(t("ui_next_unlocks")), unlockList(all.filter(e => next.includes(e.level)), s.level, "next")] : null,
       head(t("ui_all_unlocks")),
       unlockList(all, s.level, "all"),
@@ -279,6 +281,7 @@ const VIEWS = {
       head(t("ui_tab_mycars"), t("ui_slots", free, slots)),
       !civ && note(reason, "civ"),
       !owned.length && note(t("ui_no_cars"), "none"),
+      !canSell && civ && free > 0 && !s.stars && S.catalog.useKey && note(t("ui_base_cars", S.catalog.useKey), "base"),
       h("ul.rows", null, owned.map(car => {
         const price = Math.floor(num(list(S.catalog.cars).find(c => c.key === car.key)?.price) * num(S.catalog.sell));
         const name = [h("i.dot", { style: `background:${colourHex(car.colour)}` }), t("item_" + car.key)];
@@ -336,16 +339,23 @@ const VIEWS = {
     const current = obj(S.skin).role === role ? S.skin.id : null;
     if (S.menu === "police" && role !== "cop") return [note(t("ui_need_cop"))];
     const onlyBase = role !== "civ" && S.menu !== "base" && S.menu !== "police" ? t("ui_need_base") : null;
+    const skins = list(obj(S.catalog.skins)[role]);
+    const chosen = skins.find(s => s.id === S.outfit) || skins[0];
+    const reason = skin => skin.id === current ? t("ui_wearing") : onlyBase || buyReason(skin);
     const hint = t(role === "civ" ? "ui_hint_outfit" : "ui_hint_uniform");
     return [
       head(t("ui_tab_outfits"), money(st().money)),
-      h("ul.items", null, list(obj(S.catalog.skins)[role]).map(skin => {
+      h("ul.items.pick", null, skins.map(skin => {
         const worn = skin.id === current;
-        return item("s" + skin.id, "skin", skin.id, t("skin_" + skin.model),
+        return item("s" + skin.id, "outfit", skin.id, t("skin_" + skin.model),
           worn ? h("em.own", null, t("ui_wearing"))
             : [num(st().level) < skin.level && lock(skin.level), h("b", null, skin.price ? money(skin.price) : t("ui_free"))],
-          { off: worn, reason: worn ? null : onlyBase || buyReason(skin), desc: hint });
+          { pressed: skin === chosen, tabindex: skin === chosen ? 0 : -1, off: worn, reason: worn ? null : reason(skin), desc: hint });
       })),
+      chosen && h("div.buy", null, button([
+        t(role !== "civ" ? "ui_uniform" : chosen.price ? "ui_buy_outfit" : "ui_wear"),
+        chosen.price ? money(chosen.price) : t("ui_free"),
+      ].join(" · "), "skin", chosen.id, { reason: reason(chosen), k: "wear", cls: "wide" })),
     ];
   },
 
@@ -568,7 +578,8 @@ function menu() {
         type: "button", role: "tab", "data-act": "tab", "data-arg": tab, "data-k": tab, "aria-selected": String(tab === S.tab),
       }, t("ui_tab_" + tab)))),
       h("main", { "data-k": "body-" + (S.tab || "login") }, body),
-      !login && h("footer", { "data-k": "foot", "data-base": t("ui_hint_keys") })));
+      !login && h("footer", { "data-k": "foot" }),
+      !login && h("div.controls", null, t("ui_hint_keys"))));
 }
 
 function view() {
@@ -597,7 +608,7 @@ function view() {
 function describe() {
   const foot = document.querySelector("#app footer");
   if (!foot) return;
-  const el = document.activeElement, text = el?.dataset.desc || foot.dataset.base;
+  const el = document.activeElement, text = el?.dataset.desc || "";
   if (foot.textContent !== text) foot.textContent = text;
   foot.classList.toggle("bad", !!el?.hasAttribute("data-bad"));
 }
@@ -624,6 +635,7 @@ function openMenu(name) {
   const next = name ? (Object.hasOwn(TABS, name) ? name : "main") : null;
   if (next === S.menu) return;
   for (const input of document.querySelectorAll("input")) input.value = "";
+  S.outfit = null;
   S.menu = next;
   S.tab = next ? TABS[next][0] || null : null;
   S.confirm = null; S.mode = null; S.error = ""; S.toast = null;
@@ -633,6 +645,7 @@ function openMenu(name) {
 
 function setTab(tab) {
   if (S.tab === "look" && tab !== S.tab) call("look", "cancel");
+  S.outfit = null;
   S.tab = tab; S.confirm = null; S.error = "";
   render();
   focusFirst();
@@ -659,6 +672,7 @@ const ACTIONS = {
   callcar: arg => send("cnr:car:call", arg),
   weapon: arg => send("cnr:weapon:buy", arg),
   goods: arg => send("cnr:goods:buy", arg),
+  outfit: arg => { S.outfit = Number(arg); },
   skin: arg => send("cnr:skin", Number(arg)),
   look: arg => {
     const [kind, id, step] = arg.split(":");
@@ -743,9 +757,10 @@ document.addEventListener("keydown", e => {
 });
 
 document.addEventListener("focusin", e => {
-  // w salonie samo zaznaczenie auta pokazuje je na żywo
-  if (e.target.matches(".pick .item") && e.target.dataset.arg !== S.car) {
-    S.car = e.target.dataset.arg;
+  // Strzałki wybierają tak jak kliknięcie. Tylko auto ma podgląd.
+  const { act, arg } = e.target.dataset;
+  if (act === "outfit" && Number(arg) !== S.outfit || act === "car" && arg !== S.car) {
+    ACTIONS[act](arg);
     render();
   } else describe();
 });
@@ -789,6 +804,7 @@ const RECEIVE = {
   account: d => { S.account = d; },
   state: d => {
     const old = S.state;
+    if (old?.role !== d.role) S.outfit = null;
     S.state = d;
     if (old) changed(old, d);
     if (!old || old.xp !== d.xp || old.level !== d.level || old.role !== d.role) showInfo();

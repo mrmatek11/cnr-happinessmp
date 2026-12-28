@@ -1,5 +1,6 @@
-/* HUD: goły tekst z ciemnym obrysem. Menu: płaska czerń, jeden ciepły akcent, zaznaczenie w negatywie. */
+/* HUD: ciemne tło pod drobnym tekstem. Menu: płaska czerń, jeden ciepły akcent, zaznaczenie w negatywie. */
 :root {
+  --edge: max(0px, 50vw - 800vh / 9);
   --panel: rgba(8, 9, 11, .88);
   --strip: rgba(0, 0, 0, .66);
   --line: #2a2d33;
@@ -14,7 +15,7 @@
   --cash: "Pricedown", "Pricedown Bl", "Bowlby One", sans-serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { font-size: clamp(12.5px, 1.65vh, 40px); }
+html { font-size: clamp(14px, 1.65vh, 40px); }
 html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
 body {
   color: var(--text); font: 1rem/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -37,7 +38,7 @@ svg { width: 1em; height: 1em; fill: currentColor; }
     calc(-1 * var(--o)) var(--o) 0 #000, var(--o) var(--o) 0 #000,
     0 var(--o) 0 #000, var(--o) 0 0 #000, 0 calc(-1 * var(--o)) 0 #000, calc(-1 * var(--o)) 0 0 #000, 0 .12rem .35rem rgba(0, 0, 0, .8);
 }
-.mates, .xpinfo, .cash small { --o: .055rem; --outline: calc(-1 * var(--o)) calc(-1 * var(--o)) 0 #000, var(--o) calc(-1 * var(--o)) 0 #000,
+.cash small { --o: .055rem; --outline: calc(-1 * var(--o)) calc(-1 * var(--o)) 0 #000, var(--o) calc(-1 * var(--o)) 0 #000,
     calc(-1 * var(--o)) var(--o) 0 #000, var(--o) var(--o) 0 #000,
     0 var(--o) 0 #000, var(--o) 0 0 #000, 0 calc(-1 * var(--o)) 0 #000, calc(-1 * var(--o)) 0 0 #000, 0 .12rem .35rem rgba(0, 0, 0, .8); text-shadow: var(--outline); }
 .corner { position: absolute; top: 1.3rem; right: 1.6rem; display: flex; flex-direction: column; align-items: flex-end;
@@ -57,6 +58,9 @@ svg { width: 1em; height: 1em; fill: currentColor; }
 .delta.down { color: var(--bad); }
 @keyframes delta { from { opacity: 0; transform: translateX(.8rem) scaleX(.82); } 8%, 80% { opacity: 1; transform: scaleX(.82); } to { opacity: 0; } }
 
+.corner, .strips { margin-right: var(--edge); }
+.xp, .mates, .objective { padding: .35rem .7rem; background: rgba(0, 0, 0, .56); }
+.xp, .mates, .objective { --outline: 0 .08rem .16rem #000; text-shadow: var(--outline); }
 .mates { line-height: 1.35; margin-top: 1rem; text-align: right; font-size: 1.05rem; max-width: 17rem; }
 .mates li { margin-bottom: .35rem; }
 .mates li > div { display: flex; justify-content: flex-end; align-items: center; gap: .45rem; }
@@ -109,20 +113,24 @@ kbd { display: inline-block; min-width: 1.7rem; padding: 0 .4rem; text-align: ce
 
 /* ---------- menu ---------- */
 .backdrop { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .25); pointer-events: auto; animation: fade .15s; }
-.backdrop.left { justify-content: flex-start; align-items: flex-end; padding: 1.4rem; background: transparent; }
-.panel { display: flex; flex-direction: column; width: 34rem; max-height: 80vh; background: var(--panel); box-shadow: 0 1rem 3rem rgba(0, 0, 0, .5); }
+.backdrop.left { justify-content: flex-start; align-items: flex-end; padding: 1.4rem; padding-left: calc(1.4rem + var(--edge)); background: transparent; }
+.panel { display: flex; flex-direction: column; width: max(440px, 30rem); max-height: 80vh; background: var(--panel); box-shadow: 0 1rem 3rem rgba(0, 0, 0, .5); }
 .panel.main { width: 46rem; height: min(40rem, 80vh); }
-.left .panel { width: 34rem; max-height: 72vh; }
-.left .panel.dealer, .left .panel.base { height: 72vh; }
+.left .panel { max-height: 72vh; }
 .panel.login { width: 28rem; max-height: 96vh; }
 header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .45rem .9rem .5rem 1.1rem; background: var(--accent); color: #000; flex: none; }
 h1 { font: 400 2.3rem/1.15 var(--script); letter-spacing: 0; }
-nav { display: flex; flex: none; background: #000; overflow: hidden; }
+nav { display: flex; flex: none; background: #000; flex-wrap: wrap; }
 nav button { flex: 1 0 auto; padding: .45rem .35rem; text-transform: uppercase; font-size: .95rem; font-weight: 600; color: var(--dim); white-space: nowrap; }
 nav button:hover { color: var(--text); background: #1c1e23; }
 nav [aria-selected=true], nav [aria-selected=true]:hover { background: #f1f2f4; color: #000; }
 main { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: .7rem 1.1rem 1rem; scrollbar-width: thin; scrollbar-color: #555b66 transparent; }
-footer { flex: none; min-height: 2.6rem; padding: .55rem 1.1rem; border-top: .15rem solid var(--accent); background: #000; font-size: .9rem; color: #cfd3da; }
+footer, .controls { flex: none; padding: .35rem 1.1rem; border-top: .15rem solid var(--accent); background: #000; font-size: .9rem; color: #cfd3da; }
+footer { min-height: 2.15rem; }
+footer:empty { min-height: 0; padding: 0; }
+main[data-k="body-outfits"] + footer { min-height: 2.15rem; }
+main[data-k="body-cars"] + footer { min-height: 3.4rem; }
+footer + .controls { border: 0; color: var(--dim); }
 footer.bad { color: var(--bad); }
 
 button, input { font: inherit; color: inherit; }
@@ -190,8 +198,11 @@ h2 { font-size: 1.05rem; font-weight: 700; text-transform: uppercase; letter-spa
 .seg .btn:focus:not(:hover):not([aria-pressed=true]) { color: #fff; background: #3a3f48; }
 
 /* salon: lista się przewija, kupowanie stoi na dole */
-main[data-k="body-cars"] { display: flex; flex-direction: column; overflow: hidden; }
-.pick { flex: 1; min-height: 6rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #555b66 transparent; }
+main[data-k="body-cars"], main[data-k="body-outfits"] { display: flex; flex: 0 1 auto; flex-direction: column; overflow: hidden; }
+.pick { flex: 0 1 auto; max-height: 20rem; overflow-y: auto; scrollbar-color: var(--dim) var(--line); scroll-snap-type: y mandatory; }
+.pick li { height: 2.5rem; scroll-snap-align: start; }
+.pick .item { height: 100%; padding-block: 0; }
+main[data-k="body-cars"] .pick { max-height: 12.5rem; }
 .buy { flex: none; padding-top: .5rem; border-top: .08rem solid var(--line); }
 .line { display: flex; justify-content: space-between; align-items: center; gap: .8rem; }
 .swatches { display: grid; grid-template-columns: repeat(11, 1fr); gap: .25rem; margin: .25rem 0 .5rem; }

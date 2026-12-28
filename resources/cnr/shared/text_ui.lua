@@ -19,6 +19,9 @@ local texts = {
   ui_menu_main = { pl = "Menu", en = "Menu" },
   ui_close = { pl = "Zamknij", en = "Close" },
   ui_cancel = { pl = "Anuluj", en = "Cancel" },
+  ui_base = { pl = "Baza — role, auta, broń i ubrania", en = "Base — roles, cars, weapons and clothes" },
+  ui_base_use = { pl = "Podejdź do pracownika bazy i naciśnij %s.", en = "Approach the base attendant and press %s." },
+  ui_base_cars = { pl = "Kup auto w salonie lub u pracownika bazy (%s).", en = "Buy a car at a dealer or from the base attendant (%s)." },
   ui_talk = { pl = "Porozmawiaj: %s", en = "Talk: %s" },
   ui_rob_hint = { pl = "Wyceluj bronią, żeby obrabować", en = "Aim a weapon to rob the place" },
   ui_hint_keys = { pl = "Strzałki: wybór · Enter: zatwierdź · Esc: zamknij", en = "Arrows: select · Enter: confirm · Esc: close" },
@@ -96,8 +99,11 @@ local texts = {
   ui_sell = { pl = "Sprzedaj", en = "Sell" },
   ui_sell_confirm = { pl = "Sprzedać za %s?", en = "Sell for %s?" },
   ui_sell_where = { pl = "Auto sprzedasz w salonie albo w bazie.", en = "You can sell cars at a dealer or in the base." },
-  ui_no_cars = { pl = "Nie masz jeszcze żadnego auta. Kupisz je w salonie albo w bazie.", en = "You have no car yet. Buy one at a dealer or in the base." },
+  ui_no_cars = { pl = "Nie masz jeszcze żadnego auta.", en = "You have no car yet." },
 
+  ui_buy_outfit = { pl = "Kup i załóż", en = "Buy and wear" },
+  ui_wear = { pl = "Załóż", en = "Wear" },
+  ui_uniform = { pl = "Załóż mundur", en = "Wear uniform" },
   ui_wearing = { pl = "Na sobie", en = "Wearing" },
 
   ui_deposit = { pl = "Wpłać gotówkę", en = "Deposit cash" },

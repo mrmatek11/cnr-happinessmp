@@ -106,6 +106,8 @@ async function open(width = 1280, height = 720, lang = "pl") {
 }
 const emit = (page, name, data) => page.evaluate(([n, d]) => window.__emit(n, d), [name, data]);
 async function fill(page, extra = {}) {
+  await emit(page, "look", { price: 50, parts: [1, 2, 7].map(id => ({ id, drawable: 3, texture: 1,
+    options: [{ id: 0, count: 1 }, { id: 3, count: 12 }] })) });
   for (const [name, data] of Object.entries({ ...sample, ...extra })) await emit(page, name, data);
 }
 const calls = page => page.evaluate(() => window.__calls.splice(0).map(c => c.slice(1)));
@@ -410,6 +412,9 @@ const tests = {
     await menu(page, "clothes");
     ok((await text(page, "[data-k=s1]")).includes(lua.pl.ui_wearing), "obecny strój oznaczony");
     await page.click("[data-k=s3] .item");
+    eq(await calls(page), [], "wybór stroju bez zdarzenia");
+    ok((await text(page, "[data-act=skin]")).includes(lua.pl.ui_buy_outfit), "przycisk stroju");
+    await page.click("[data-act=skin]");
     eq(await sends(page), [["cnr:skin", 3]], "zmiana stroju");
     await emit(page, "state", state({ role: "cop" }));
     eq(await page.locator("[data-k=s2] .item").getAttribute("aria-disabled"), "true", "strój służbowy tylko w bazie");
@@ -433,6 +438,10 @@ const tests = {
     ok((await text(page, "main")).includes(lua.pl.ui_need_cop), "cywil nie dostanie munduru");
     await emit(page, "state", state({ role: "cop" }));
     await page.click("[data-k=s2] .item");
+    eq(await calls(page), [], "wybór stroju bez zdarzenia");
+    ok((await text(page, "[data-act=skin]")).includes(lua.pl.ui_uniform), "przycisk stroju");
+    ok((await text(page, "[data-act=skin]")).includes(lua.pl.ui_free), "darmowy mundur");
+    await page.click("[data-act=skin]");
     eq(await sends(page), [["cnr:skin", 2]], "mundur na komisariacie");
     await tab(page, "service");
     await page.click("[data-act=gear]");
@@ -608,8 +617,35 @@ const tests = {
     await page.close();
   },
 
-  async "układ 1280x720 i 3840x2160 oraz zrzuty"() {
-    for (const [w, h, suffix] of [[1280, 720, ""], [3840, 2160, "-4k"]]) {
+  async "baza: przypisany klawisz i wybór stroju strzałkami"() {
+    for (const lang of ["pl", "en"]) {
+      const page = await open(1280, 720, lang);
+      await fill(page);
+      await emit(page, "catalog", { ...catalog, useKey: "F7" });
+      await menu(page, "main");
+      ok((await text(page, "main")).includes(lua[lang].ui_base_use.replace("%s", "F7")), "profil");
+      await tab(page, "mycars");
+      ok((await text(page, "main")).includes(lua[lang].ui_base_cars.replace("%s", "F7")), "moje auta");
+      await emit(page, "state", state({ stars: 1 }));
+      eq(await page.locator("main [data-k=base]").count(), 0, "pościg");
+      await emit(page, "state", state());
+      await menu(page, "base");
+      await tab(page, "outfits");
+      await calls(page);
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Enter");
+      eq(await calls(page), [], "Enter na liście tylko zaznacza");
+      eq(await text(page, ".controls"), lua[lang].ui_hint_keys, "stała instrukcja");
+      await page.keyboard.press("Tab");
+      eq(await page.evaluate(() => document.activeElement.dataset.act), "skin", "Tab do przycisku");
+      await page.keyboard.press("Enter");
+      eq(await sends(page), [["cnr:skin", 2]], "założenie w bazie");
+      await page.close();
+    }
+  },
+
+  async "układ 1280x720, 3440x1440 i 3840x2160 oraz zrzuty"() {
+    for (const [w, h, suffix] of [[1280, 720, ""], [3440, 1440, "-wide"], [3840, 2160, "-4k"]]) {
       for (const lang of ["pl", "en"]) {
         const page = await open(w, h, lang);
         const pic = name => lang === "en" ? shoot(page, name + suffix) : null;
@@ -619,7 +655,12 @@ const tests = {
         await emit(page, "timer", { key: "ticket", ms: 12000 });
         await emit(page, "rob", { cash: 2450 });
         await emit(page, "prompt", { text: lua[lang].ui_talk.replace("%s", lua[lang].place_bar), key: "E" });
-        await noOverflow(page, "HUD " + w);
+        for (const bg of Object.values(BG)) {
+          await page.evaluate(css => { document.documentElement.style.background = css; }, bg);
+          ok(await page.evaluate(() => [".mates", ".objective", ".xp"].every(sel =>
+            getComputedStyle(document.querySelector(sel)).backgroundColor !== "rgba(0, 0, 0, 0)")), "tło HUD " + w);
+          await noOverflow(page, "HUD " + w);
+        }
         await pic("hud");
         await emit(page, "levelup", { level: 9, reward: 900, new: [{ key: "cavalcade", kind: "car" }, { key: "shotgun", kind: "weapon" }, { key: "M_Y_SWAT", kind: "skin" }] });
         await emit(page, "invite", { id: 4, name: "Brucie", ms: 60000 });
@@ -640,8 +681,18 @@ const tests = {
           for (const t of tabs.length ? tabs : [null]) {
             if (t) await tab(page, t);
             await noOverflow(page, `${w} ${lang} ${name}/${t}`);
+            if (t === "cars") {
+              ok(await page.locator(".pick").evaluate(el => {
+                const rows = el.clientHeight / el.firstElementChild.getBoundingClientRect().height;
+                return rows >= 3 && Math.abs(rows - Math.round(rows)) < .02;
+              }), "pełne wiersze aut " + w);
+            }
             // wszystkie zakładki raz; powtórki (food/shop/bar...) i 4K tylko dla przeglądu
             if (!["shop", "bar", "club"].includes(name) && (!suffix || ["main", "dealer"].includes(name))) await pic(`${name}-${t || "one"}`);
+          }
+          if (name === "base" && lang === "pl") {
+            ok(await page.locator("nav").evaluate(nav => nav.firstChild.offsetTop === nav.lastChild.offsetTop),
+              "wszystkie zakładki w jednym wierszu " + w);
           }
           await menu(page);
         }

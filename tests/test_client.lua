@@ -27,6 +27,15 @@ local function sent(name) return Client.count(Client.sent, name) end
 local function called(name) return Client.count(Client.calls, "Game." .. name) end
 local function lastChat() return Client.chat[#Client.chat] end
 
+-- Strona dostaje aktualne nazwy klawiszy.
+fresh(false)
+Config.keys.menu.name, Config.keys.use.name = "F6", "F7"
+Mock.load("client/ui")
+Mock.builtin("scriptInit")
+Client.ready()
+local catalog = Client.shown("catalog")
+assert(catalog.menuKey == "F6" and catalog.useKey == "F7")
+
 -- sam mock: liczba, nil i typ argumentu
 fresh(true)
 assert(not pcall(Game.RemoveBlip), "brak argumentu")
