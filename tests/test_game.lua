@@ -1,7 +1,7 @@
 -- Cała rozgrywka na wszystkich modułach serwera naraz, przez te same zdarzenia, które wysyła klient.
 if not Mock.real then
   Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "shared/text_police", "shared/text_medic",
-    "shared/text_work", "shared/text_party", "shared/text_progress", "server/core", "server/sha256", "server/data", "server/progress", "server/party", "server/police", "server/medic", "server/work", "server/dev")
+    "shared/text_work", "shared/text_party", "shared/text_progress", "server/core", "server/sha256", "server/data", "server/progress", "server/party", "server/police", "server/medic", "server/market", "server/work", "server/dev")
   Mock.load("shared/text_achievements", "server/achievements")
 end
 -- premie dnia i awansu ma test_progress; tutaj kwoty mają nie zależeć od daty
@@ -178,5 +178,5 @@ for _ = 1, 120 do
   local e = Mock.last(2, "cnr:event")
   if e and e[5] > 0 then seen[e[1]] = true end
 end
-assert(seen.bank and seen.convoy, "oba rodzaje zdarzeń")
+assert(seen.bank and seen.convoy and seen.hot, "trzy rodzaje zdarzeń")
 Mock.done = true

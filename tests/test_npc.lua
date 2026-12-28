@@ -87,6 +87,15 @@ assert(Client.count(Client.calls, "Game.SetBlipAsShortRange") == shops)
 assert(count(peds) == 0 and Client.count(Client.calls, "Game.DrawCheckpoint") == 0)
 
 -- jeden ped na miejsce, histereza, stały model, heading
+local marketId = Config.market.spots[1].id
+local market = Config.places[marketId]
+go(market)
+Mock.subs["cnr:market"][1].fn(marketId)
+Mock.run(600)
+assert(pedAt(market) and Client.count(Client.calls, "Game.AddBlipForCoord") == shops)
+Mock.subs["cnr:market"][1].fn(0)
+assert(not pedAt(market))
+
 local id, shop = placeOf("shop")
 go(shop, 30.0)
 local ped, h = pedAt(shop)

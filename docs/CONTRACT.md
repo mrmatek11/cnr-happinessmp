@@ -122,6 +122,10 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.bankOpen` | police | bool ustawiany przez work: zwykły /rob w banku tylko w czasie zdarzenia |
 | `CnR.robPlaceFree(placeId, limit)`, `CnR.robAlarm(player, placeId)` | police | sprawdzenie przerwy i liczby rabujących, alarm dla policji |
 | `CnR.vaultId`, `CnR.quitHeist(player)` | heist | bank zajęty do otwarcia sejfu lub nil, przerwanie udziału gracza |
+| `CnR.bankOpen` | police | bool ustawiany przez work: bank można obrabować tylko w czasie zdarzenia |
+| `CnR.hotBonus(placeId, cash)` | work | dodatkowy łup przy rozliczeniu napadu, raz od faktycznie zebranej kwoty, jeśli miejsce jest wtedy w gorącej dzielnicy |
+| `CnR.today()`, `CnR.claimHint(player, day)` | progress | numer lokalnego dnia i jednorazowy wpis "market" w daily |
+| `CnR.atMarket(player)` | market | świeża pozycja przy dzisiejszym handlarzu |
 | `CnR.setDead(player, bool)` | medic | jedyna droga zmiany stanu rannego |
 | `CnR.revive(player)` | medic | rozkaz wstania w miejscu, bez nagrody |
 
@@ -189,7 +193,9 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:goods:buy` | goodsKey | alive | typ miejsca z `places` albo baza, poziom, kasa |
 | `cnr:car:call` | carKey | civ, alive | właściciel w bazie, cooldown, bez pościgu |
 | `cnr:car:service` | - | alive | rola; baza, a dla policji też "police", dla medyka "hospital"; cywil tylko w czasie kursu; cooldown |
-| `cnr:weapon:buy` | weaponKey | alive | baza albo miejsce "guns", poziom, kasa |
+| `cnr:weapon:buy` | weaponKey | alive | poziom i kasa; baza lub "guns" bez gwiazdek, albo dzisiejszy handlarz (tylko cywil do market.stars, zniżka) |
+| `cnr:hot` | - | - | /hot podaje czas i premię albo brak zdarzenia |
+| `cnr:blackmarket` | - | - | /blackmarket daje wskazówkę raz na konto i dzień |
 | `cnr:job:start` | kind | alive | rola, brak zadania, brak gwiazdek |
 | `cnr:job:reach` | - | alive | odległość do celu i minimalny czas |
 | `cnr:job:quit` | - | - | ma zadanie |
@@ -235,7 +241,8 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:weapon:give` | weaponId, ammo | daj broń |
 | `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault i delivery także czas etapu, kind = "" usuwa |
 | `cnr:export` | model | poszukiwane auto, tylko dla cywilów |
-| `cnr:event` | kind, x, y, z, msLeft | zdarzenie; msLeft = 0 kończy |
+| `cnr:event` | kind, x, y, z, msLeft | bank, convoy lub hot (środek koła o promieniu event.hotRadius); msLeft = 0 kończy |
+| `cnr:market` | placeId | tylko w pobliżu pokaż handlarza bez znacznika; 0 usuwa. /weapons pokazuje ceny, /weapon kupuje |
 
 ## 7. Strona GUI
 

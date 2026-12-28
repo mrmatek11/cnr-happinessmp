@@ -1,5 +1,5 @@
 -- Wyzwania dnia, bonus dnia, mnożnik nagród i nagroda za awans.
--- ponytail: stare wiersze daily zostają (najwyżej 4 na gracza dziennie); czyścić, gdyby baza urosła
+-- ponytail: stare wiersze daily zostają (najwyżej 5 na gracza dziennie); czyścić, gdyby baza urosła
 Database.Execute([[CREATE TABLE IF NOT EXISTS daily (
   account_id INTEGER NOT NULL, day INTEGER NOT NULL, key TEXT NOT NULL,
   progress INTEGER NOT NULL DEFAULT 0,
@@ -15,6 +15,12 @@ local function dayNumber(t)
 end
 
 CnR.dayNumber = dayNumber
+function CnR.today() return dayNumber(os.date("*t")) end
+
+function CnR.claimHint(player, day)
+  return Database.Execute("INSERT OR IGNORE INTO daily (account_id, day, key, progress) VALUES (?, ?, ?, ?)",
+    { player.account, day, "market", 1 }) == 1
+end
 
 local function challenges(day)
   local list = {}

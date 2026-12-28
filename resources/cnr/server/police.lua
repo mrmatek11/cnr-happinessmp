@@ -105,6 +105,9 @@ local function endRob(player)
   local rob = player.rob
   local share = (rob.paidAt - rob.startedAt) / rob.kind.time
   player.rob = nil
+  -- Zabicie za gwiazdki mogło już wyzerować łup przed resetem.
+  local extra = CnR.hotBonus(rob.placeId, math.min(player.loot, rob.given))
+  player.loot, rob.given = player.loot + extra, rob.given + extra
   -- max: wspólnik, który był chwilę, nie skraca przerwy po całym napadzie
   placeFree[rob.placeId] = math.max(placeFree[rob.placeId] or 0,
     System.GetTime() + math.floor(robbery.placeCooldown * share))

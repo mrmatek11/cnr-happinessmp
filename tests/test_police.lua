@@ -6,6 +6,7 @@ function CnR.addMoney(p, delta) p.money = p.money + delta; return true end
 function CnR.addXp(p, amount) p.xp = p.xp + amount end
 function CnR.setDead(p, dead) p.dead = dead end
 function CnR.bonus() return 1 end
+function CnR.hotBonus() return 0 end
 local did = {}
 function CnR.did(p, kind) did[p.id .. kind] = (did[p.id .. kind] or 0) + 1 end
 local party = {}

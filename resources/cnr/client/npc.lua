@@ -80,6 +80,12 @@ function CnR.npcAt(kind, x, y, z)
   job = Config.npc.models[kind] and { kind = kind, x = x, y = y, z = z } or nil
 end
 
+CnR.hear("cnr:market", function(id)
+  remove("market")
+  local p = Config.places[id]
+  CnR.market = p and { kind = "guns", x = p.x, y = p.y, z = p.z }
+end)
+
 ---------------------------------------------------------------- rozmowa i napad
 
 local function armed(char)
@@ -326,6 +332,7 @@ Events.Subscribe("scriptInit", function()
         for id, spot in ipairs(Config.places) do
           if not spot.disabled and Config.npc.models[spot.kind] then update(id, spot, id, me) end
         end
+        if CnR.market then update("market", CnR.market, 1, me) end
         if job then update("job", job, math.floor(math.abs(job.x + job.y)) + 1, me) end
 
         near = nil
@@ -334,7 +341,7 @@ Events.Subscribe("scriptInit", function()
           if exists(entry) then
             turn(slot, entry, me)
             local d = CnR.distance(me, entry.place)
-            if slot ~= "job" and d < best then near, best = entry.place, d end
+            if math.type(slot) == "integer" and d < best then near, best = entry.place, d end
           end
         end
         defend(me, now)

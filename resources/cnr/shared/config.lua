@@ -270,7 +270,20 @@ Config = {
         broadcast = 10000,
     },
 
+    market = {
+        stars = 3, price = 0.75,
+        -- ID miejsc typu point i wskazówki do nich.
+        spots = {
+            { id = 31, hint = "market_bars" }, { id = 33, hint = "market_garage" },
+            { id = 28, hint = "market_bank" }, { id = 39, hint = "market_cars" },
+            { id = 27, hint = "market_clothes" },
+        },
+    },
+
     event = {
+        kinds = { "bank", "convoy", "hot" },
+        hotPlaces = { 13, 5, 21, 20 }, -- środki skupisk lokali
+        hotRadius = 300, hotBonus = 0.5,
         interval = 600000,          -- co ile zdarzenie na serwerze
         duration = 300000,
         holdTime = 20000,           -- tyle trzeba stać przy gotówce z konwoju

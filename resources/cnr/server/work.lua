@@ -85,13 +85,20 @@ end)
 CnR.on("cnr:weapon:buy", { CnR.str(16) }, { alive = true }, function(player, key)
   local weapon = Config.weapons[key]
   if not weapon then return end
-  if not CnR.atPlace(player, "guns") then return CnR.say(player, "weapon_where") end
-  if player.stars > 0 then return CnR.say(player, "weapon_wanted") end
+  local price = weapon.price
+  if CnR.atMarket(player) then
+    if player.role ~= "civ" then return CnR.say(player, "wrong_role") end
+    if player.stars > Config.market.stars then return CnR.say(player, "weapon_wanted") end
+    price = math.floor(price * Config.market.price)
+  else
+    if not CnR.atPlace(player, "guns") then return CnR.say(player, "weapon_where") end
+    if player.stars > 0 then return CnR.say(player, "weapon_wanted") end
+  end
   if not enoughLevel(player, weapon.level) then return end
-  if not CnR.addMoney(player, -weapon.price) then return CnR.say(player, "no_money") end
+  if not CnR.addMoney(player, -price) then return CnR.say(player, "no_money") end
   CnR.addWeapon(player, key)
   CnR.send(player, "cnr:weapon:give", weapon.id, weapon.ammo)
-  CnR.say(player, "weapon_bought", CnR.t(player.lang, "item_" .. key), weapon.price)
+  CnR.say(player, "weapon_bought", CnR.t(player.lang, "item_" .. key), price)
 end)
 
 -- Zadania
@@ -228,16 +235,42 @@ local function announce(msLeft)
   end
 end
 
-local function startEvent(now)
-  local kind = math.random(2) == 1 and "bank" or "convoy"
+local function hotLeft()
+  if event and event.kind == "hot" then return math.max(0, event.endsAt - System.GetTime()) end
+  return 0
+end
+
+function CnR.hotBonus(placeId, cash)
+  if hotLeft() == 0 or not CnR.near(Config.places[placeId], event, Config.event.hotRadius) then return 0 end
+  return math.floor(cash * Config.event.hotBonus)
+end
+
+CnR.on("cnr:hot", {}, {}, function(player)
+  local left = hotLeft()
+  if left == 0 then return CnR.say(player, "hot_none") end
+  CnR.say(player, "event_hot", math.ceil(left / Config.minute), Config.event.hotBonus * 100)
+end)
+
+local function eventPlace(kind)
+  local centres = Config.event.hotPlaces
+  if kind == "hot" then
+    local place = Config.places[centres[math.random(#centres)]]
+    return not place.disabled and place or nil
+  end
   local places = {}
   for _, place in ipairs(Config.places) do
     local fits = place.kind == "bank"
     if kind == "convoy" then fits = place.kind == "point" or place.kind == "shop" end
     if fits and not place.disabled then places[#places + 1] = place end
   end
-  if #places == 0 then return end
-  local place = places[math.random(#places)]
+  if #places > 0 then return places[math.random(#places)] end
+end
+
+local function startEvent(now)
+  local kinds = Config.event.kinds
+  local kind = kinds[math.random(#kinds)]
+  local place = eventPlace(kind)
+  if not place then return end
   event = { target = place, kind = kind, x = place.x, y = place.y, z = place.z,
     endsAt = now + Config.event.duration, sentAt = now, since = {} }
   CnR.bankOpen = kind == "bank"

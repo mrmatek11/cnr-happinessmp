@@ -34,6 +34,7 @@ function CnR.addCrime(p, crime) p.stars = p.stars + crime.stars[1] end
 function CnR.atPlace(p) return p.base == true end
 function CnR.sendState() end
 
+function CnR.atMarket() return false end
 Mock.load("server/work")
 
 local function fire(id, name, ...)
@@ -303,4 +304,12 @@ if DEFS then
   hear("cnr:job", "", 0, 0, 0)
   hear("cnr:event", "convoy", 1, 1, 1, 0)
   assert(Client.count(Client.calls, "Game.RemoveBlip") == 2)
+  command("/hot")
+  command("/blackmarket")
+  assert(Client.count(Client.sent, "cnr:hot") == 1 and Client.count(Client.sent, "cnr:blackmarket") == 1)
+  hear("cnr:event", "hot", 1, 2, 3, 60000)
+  hear("cnr:event", "hot", 1, 2, 3, 55000)
+  assert(Client.count(Client.calls, "Game.AddBlipForRadius") == 1)
+  hear("cnr:event", "hot", 1, 2, 3, 0)
+  assert(Client.count(Client.calls, "Game.RemoveBlip") == 3)
 end

@@ -5,12 +5,12 @@ local exportCar, offered -- model na eksport; offered = serwer już wie, że w n
 local car          -- przywołane auto; nowe usuwa poprzednie
 
 -- sortowane po cenie
-local function list(items, header)
+local function list(items, header, factor)
   local keys = {}
   for key in pairs(items) do keys[#keys + 1] = key end
   table.sort(keys, function(a, b) return items[a].price < items[b].price end)
   CnR.show(header)
-  for _, key in ipairs(keys) do CnR.show("work_line", key, items[key].price, items[key].level) end
+  for _, key in ipairs(keys) do CnR.show("work_line", key, math.floor(items[key].price * (factor or 1)), items[key].level) end
 end
 
 local function choose(command, items, event, usage)
@@ -22,7 +22,24 @@ local function choose(command, items, event, usage)
 end
 
 CnR.command("/cars", function() list(Config.cars, "car_list") end)
-CnR.command("/weapons", function() list(Config.weapons, "weapon_list") end)
+local function atMarket()
+  return CnR.market and CnR.distance(CnR.here(), CnR.market) <= Config.npc.talk
+end
+
+local function weapons()
+  if atMarket() then return list(Config.weapons, "market_list", Config.market.price) end
+  list(Config.weapons, "weapon_list")
+end
+
+CnR.addAction(function()
+  if CnR.state.role == "civ" and atMarket() then
+    return { text = CnR.t(CnR.lang, "market_talk", Config.market.stars), run = weapons }
+  end
+end)
+
+CnR.command("/weapons", weapons)
+CnR.command("/hot", function() Events.CallRemote("cnr:hot", {}) end)
+CnR.command("/blackmarket", function() Events.CallRemote("cnr:blackmarket", {}) end)
 CnR.command("/buy", function(key, colour)
   key, colour = key and key:lower(), math.tointeger(tonumber(colour or 0))
   if not Config.cars[key] or not colour then return CnR.show("car_buy_usage") end
@@ -78,7 +95,25 @@ local function inModel(model)
 end
 
 -- serwer powtarza zdarzenie co kilka sekund; komunikat tylko przy pierwszym
+local district
+local function clearDistrict()
+  if district then Game.RemoveBlip(district) end
+  district = nil
+end
+
+Events.Subscribe("resourceStop", function(name)
+  if name == "cnr" then clearDistrict() end
+end)
+
 CnR.hear("cnr:event", function(kind, x, y, z, msLeft)
+  if msLeft == 0 or kind ~= "hot" then clearDistrict() end
+  if kind == "hot" and msLeft > 0 then
+    if not district then
+      district = Game.AddBlipForRadius(x + 0.0, y + 0.0, z + 0.0, Config.event.hotRadius)
+      CnR.show("event_hot", math.ceil(msLeft / Config.minute), Config.event.hotBonus * 100)
+    end
+    return
+  end
   if msLeft <= 0 then
     CnR.unmark("event")
     targets.event = nil
