@@ -8,7 +8,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 2. Każde zdarzenie klient -> serwer idzie przez `CnR.on` (server/core.lua). Zakaz gołego `Events.Subscribe(..., true)` na serwerze.
 3. Zdarzenia wbudowane (`playerDisconnect`, `playerDamage`) subskrybujemy **bez** `true`, żeby klient nie mógł ich udać.
 4. Klient nigdy nie wysyła kwot, XP, nagród ani liczby gwiazdek. Wysyła tylko zamiar i ID.
-5. SQL tylko z `?` i tylko w server/data.lua, a dla tabeli `daily` w server/progress.lua i `bans` w server/admin.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
+5. SQL tylko z `?` i tylko w server/data.lua, a dla tabeli `daily` w server/progress.lua i `bans` w server/admin.lua i `place_fixes` w server/places.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
 6. Czas: `System.GetTime()` w ms. Każda pętla ma `Thread.Pause`.
 7. Kasa, XP, gwiazdki i stan rannego zmieniają się tylko przez funkcje z punktu 4.
 8. Liczby są tylko w shared/config.lua, teksty dla gracza tylko w shared/locale.lua i shared/text_*.lua (pl i en).
@@ -27,6 +27,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/core.lua, client/main.lua, client/ui.lua | strażnik zdarzeń, pozycje, spawn, komendy, znaczniki, most do GUI | wspólne |
 | server/backup.lua | dzienna kopia bazy | 1. Dane |
 | server/radio.lua, client/radio.lua | czat policji i wezwanie wsparcia | 2. Policja |
+| server/places.lua, client/places.lua, shared/text_places.lua | /place, poprawki po ID także przy wyłączonym dev | wspólne |
 | server/dev.lua, client/dev.lua | komendy testowe, działają tylko przy `Config.dev` | wspólne |
 | server/sha256.lua, server/data.lua, client/data.lua | baza, konto, role, stroje, kasa, XP, HUD zapasowy | 1. Dane |
 | server/police.lua, client/police.lua | gwiazdki, napady, mandat, areszt, obrażenia, nagroda za głowę | 2. Policja |
@@ -186,12 +187,17 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:party:leave` | - | - | ma ekipę |
 | `cnr:party:kick` | target:int | - | lider, cel w jego ekipie |
 | `cnr:party:chat` | tekst:string | cooldown 1000 | ma ekipę; bez `{` i `}` |
+| `cnr:place` | akcja (go/next/prev/set/off/list), id:int, heading:num | alive, dev i administrator, wybór na serwerze, set włącza miejsce ze świeżą przyjętą pozycją |
+| `cnr:place:ready` | id:int | alive, dev i administrator, jednorazowo po wczytaniu celu przed upływem limitu |
 | `cnr:dev:self` | - | - | tylko przy `Config.dev`; jest ranny |
 
 ## 6. Zdarzenia serwer -> klient
 
 | Zdarzenie | Argumenty | Znaczenie |
 |---|---|---|
+| `cnr:place:update` | id, x, y, z, heading (-1 = brak), disabled | przy wejściu i po zmianie, stałe ID, przerwanie napadów, zadań i zdarzeń w tym miejscu |
+| `cnr:place:load`, `cnr:place:go` | id | wczytaj teren, potem przenieś po zgodzie serwera |
+| `cnr:place:line` | tekst | wiersz do logu i na czat administratora |
 | `cnr:say` | tekst | gotowy komunikat na czat |
 | `cnr:ui` | name, data:table | dane dla strony, bez zmian (punkt 7) |
 | `cnr:mute` | ms | tyle nie wolno pisać na czacie; 0 = już wolno |
@@ -259,6 +265,10 @@ Nazwy: auto = `item_<key>`, broń i zakupy = `item_<key>`, strój = `skin_<MODEL
 ## 8. Baza (SQLite, `cnr.db`)
 
 ```sql
+CREATE TABLE IF NOT EXISTS place_fixes (
+  id INTEGER PRIMARY KEY, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL,
+  heading REAL NOT NULL, disabled INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS accounts (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL UNIQUE COLLATE NOCASE,

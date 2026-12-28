@@ -41,7 +41,7 @@ To nasze pomysły, a wszystko, co dotyczy natyw GTA IV i HappinessMP, jest **do 
 | Co | Rozmiar | Po co |
 |---|---|---|
 | Sprawdzić obronę sprzedawcy (`/testclerk` we dwóch) i wejście na TBoGT z niedostępnym modelem | S | wdrożone, do sprawdzenia strzelanie z miejsca, brak broni na ziemi i model zapasowy |
-| Poprawić współrzędne sklepów i sprzedawców (`/mark TYP` w grze, linia z logu do `Config.places`) | S | dane są z internetu, część może być nietrafiona |
+| Sprawdzić miejsca w grze narzędziem admina (`Config.dev`, `/place N`, `next`, `prev`, `set`, `off`, `list`), przenieść poprawki z logu do `Config.places` | S | dane są z internetu, część może być nietrafiona |
 | Osobne więzienie i szpital (`Config.jail`, `Config.hospital`) | S | teraz oba są w bazie; kandydaci są w komentarzach configu |
 | Numery kolorów nicków i znaczników (`/colour N`) | S | kolory gwiazdek są zgadnięte |
 | Ustawić ceny i nagrody po kilku godzinach gry | S | nikt jeszcze nie grał tymi liczbami |

@@ -3,6 +3,7 @@
 Config = {
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
+    placeEdit = { loadTime = 10000, headingMax = 360 },
     defaultCooldown = 500,          -- między tymi samymi zgłoszeniami jednego gracza
     tick = 250,                     -- co ile serwer sprawdza napady, areszty i zadania
 
@@ -258,7 +259,6 @@ Config = {
     -- Eksport: ukradnij z ulicy poszukiwane auto i dowieź do doków. Nie dawać tu aut z cars ani serviceCars.
     export = {
         models = { "SENTINEL", "FEROCI", "ORACLE", "BANSHEE", "COQUETTE", "PRES", "SCHAFTER", "HUNTLEY", "DUKES", "ADMIRAL" },
-        docks = { x = 732.3, y = 1581.3, z = 2.7 }, -- to samo co miejsce "docks" niżej; NIESPRAWDZONE w grze
         minDistance = 400,          -- bliżej doków kradzież się nie liczy
         reward = 1500, xp = 60,     -- gotówka do ręki
         cooldown = 300000,          -- przerwa gracza po dostawie

@@ -1,5 +1,11 @@
 CnR = {}
 
+-- Te same obiekty po poprawkach z bazy. Punkt odrodzenia jest niezależny.
+for _, place in ipairs(Config.places or {}) do
+  if place.kind == "docks" then Config.export.docks = place end
+  if place.kind == "base" then Config.base = place end
+end
+
 -- ile XP trzeba na ten poziom
 function CnR.xpFor(level)
   return Config.levelXp * level * (level - 1)

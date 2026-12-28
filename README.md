@@ -116,6 +116,7 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 10f | „New password” dla drugiego konta, zaloguj się nim, potem zmień je w Settings | Stare hasło nie działa, nowe działa. |
 | 11 | Poczekaj 10 minut | Zdarzenie: konwój z gotówką albo otwarty bank. |
 | 12 | Stań przy sklepie, którego brakuje, i wpisz `/mark clothes` (typy: food, shop, clothes, bar, club, garage, dealer, guns) | W logu jest gotowa linia do `Config.places`. Wyślij mi log, a dodam wszystkie. |
+| 12a | Przy `Config.dev` jako admin wpisz `/place 1` pieszo, potem `/place next` i `/place prev` w aucie. Stań w poprawnym miejscu, odczekaj sekundę, wpisz `/place set`, `/place off`, `/place list`. | Po wczytaniu terenu działa ruch. Drugi gracz widzi przeniesienie sprzedawcy i znacznika, potem ich zniknięcie także po restarcie. Zakupy i napad w starym miejscu nie działają. Ponowne `set` włącza miejsce. Wiersze z logu można wkleić na końcu config.lua. |
 | 13 | Dwóch policjantów i cywil. Jako policjant wpisz `/radio test` i `/backup`. Po 30 s powtórz po wyciszeniu. | Radio słyszą tylko policjanci. Tylko drugi policjant dostaje wezwanie i znacznik w miejscu nadania na 30 s. Po wyciszeniu nic do niego nie dochodzi. |
 
 ## Opis na listę serwerów

@@ -101,7 +101,7 @@ local function pickTarget(from)
   local fitting, nearest, nearestAt = {}, nil, math.huge
   for _, place in ipairs(Config.places) do
     local d = CnR.distance(from, place)
-    if d >= Config.job.minDistance then
+    if not place.disabled and d >= Config.job.minDistance then
       if d <= Config.job.maxDistance then fitting[#fitting + 1] = place end
       if d < nearestAt then nearest, nearestAt = place, d end
     end
@@ -128,7 +128,7 @@ end
 
 local function startJob(player, kind, target, pay, xp)
   player.job = {
-    kind = kind, x = target.x, y = target.y, z = target.z,
+    target = target, kind = kind, x = target.x, y = target.y, z = target.z,
     startedAt = System.GetTime(),
     minTime = CnR.distance(player.pos, target) / Config.job.maxSpeed * 1000,
     pay = math.floor(pay * CnR.bonus(player, kind)), xp = math.floor(xp * CnR.bonus(player, kind)),
@@ -174,6 +174,7 @@ end)
 
 CnR.on("cnr:export:start", {}, { role = "civ", alive = true }, function(player)
   if occupied(player) then return end
+  if export.docks.disabled then return CnR.say(player, "not_now") end
   if CnR.near(player, export.docks, export.minDistance) then return CnR.say(player, "export_too_close") end
   if System.GetTime() < (player.cooldowns.export or 0) then return CnR.say(player, "wait") end
   startJob(player, "export", export.docks, export.reward, export.xp)
@@ -232,10 +233,11 @@ local function startEvent(now)
   for _, place in ipairs(Config.places) do
     local fits = place.kind == "bank"
     if kind == "convoy" then fits = place.kind == "point" or place.kind == "shop" end
-    if fits then places[#places + 1] = place end
+    if fits and not place.disabled then places[#places + 1] = place end
   end
+  if #places == 0 then return end
   local place = places[math.random(#places)]
-  event = { kind = kind, x = place.x, y = place.y, z = place.z,
+  event = { target = place, kind = kind, x = place.x, y = place.y, z = place.z,
     endsAt = now + Config.event.duration, sentAt = now, since = {} }
   CnR.bankOpen = kind == "bank"
   announce(Config.event.duration)
@@ -245,6 +247,17 @@ local function stopEvent()
   announce(0)
   event = nil
   CnR.bankOpen = false
+end
+
+-- Po zmianie odległości stary czas i stawka nie obowiązują.
+function CnR.stopPlaceWork(place)
+  for _, player in pairs(CnR.players) do
+    if player.job and player.job.target == place then
+      endJob(player)
+      CnR.say(player, "job_quit")
+    end
+  end
+  if event and event.target == place then stopEvent() end
 end
 
 local function takeConvoy(player)

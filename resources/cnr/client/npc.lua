@@ -14,7 +14,7 @@ local handsUp = {}    -- placeId -> koniec; tylko na słowo serwera
 local defense         -- obrona na tym kliencie do końca naszego udziału
 local robUntil = 0    -- koniec naszego napadu
 local nextRob = 0
-local blips, stopped = {}, false
+local blips, stopped, started, near = {}, false, false, nil
 
 ---------------------------------------------------------------- ludzie
 
@@ -287,12 +287,25 @@ end)
 
 ---------------------------------------------------------------- pętla i sprzątanie
 
+function CnR.refreshPlace(id)
+  local spot = Config.places[id]
+  if near == spot then near = nil end
+  remove(id)
+  if blips[id] then Game.RemoveBlip(blips[id]) blips[id] = nil end
+  if started and not stopped and not spot.disabled and sprites[spot.kind] then
+    local blip = Game.AddBlipForCoord(spot.x + 0.0, spot.y + 0.0, spot.z + 0.0)
+    Game.ChangeBlipSprite(blip, sprites[spot.kind])
+    Game.SetBlipAsShortRange(blip, true)
+    blips[id] = blip
+  end
+end
+
 Events.Subscribe("resourceStop", function(name)
   if name ~= "cnr" then return end
   stopped = true
   closePreview()
   for slot in pairs(peds) do remove(slot) end
-  for _, blip in ipairs(blips) do Game.RemoveBlip(blip) end
+  for _, blip in pairs(blips) do Game.RemoveBlip(blip) end
   blips = {}
 end)
 
@@ -301,23 +314,17 @@ Events.Subscribe("scriptInit", function()
     while not CnR.spawned do Thread.Pause(500) end
     if stopped then return end
 
-    for _, spot in ipairs(Config.places) do
-      if sprites[spot.kind] then
-        local blip = Game.AddBlipForCoord(spot.x + 0.0, spot.y + 0.0, spot.z + 0.0)
-        Game.ChangeBlipSprite(blip, sprites[spot.kind])
-        Game.SetBlipAsShortRange(blip, true)
-        blips[#blips + 1] = blip
-      end
-    end
+    started = true
+    for id in ipairs(Config.places) do CnR.refreshPlace(id) end
 
-    local nextSlow, near = 0, nil
+    local nextSlow = 0
     while not stopped do
       local now = System.GetTime()
       if now >= nextSlow then
         nextSlow = now + 250
         local me = CnR.here()
         for id, spot in ipairs(Config.places) do
-          if Config.npc.models[spot.kind] then update(id, spot, id, me) end
+          if not spot.disabled and Config.npc.models[spot.kind] then update(id, spot, id, me) end
         end
         if job then update("job", job, math.floor(math.abs(job.x + job.y)) + 1, me) end
 

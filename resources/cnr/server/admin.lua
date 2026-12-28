@@ -28,6 +28,10 @@ local function isAdmin(player, list)
   return player.account ~= nil and (list or admins())[player.name:lower()] == true
 end
 
+function CnR.isAdmin(player)
+  return isAdmin(player)
+end
+
 -- Rockstar ID podaje klient, więc ban po nim zatrzyma zwykłego gracza, ale nie kogoś z przerobionym klientem
 local function banOf(player)
   return Database.Select("SELECT until, reason FROM bans WHERE (until = 0 OR until > ?) AND "

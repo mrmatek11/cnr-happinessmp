@@ -271,3 +271,26 @@ Mock.fire(0, "cnr:mute", 600000)
 assert(not says("hej") and says("/help"))
 Mock.fire(0, "cnr:mute", 0)
 assert(says("hej"))
+
+-- /place czeka na teren i zgodę serwera. Nie przenosi drugi raz.
+fresh(true)
+Mock.load("client/places")
+command("/place 1")
+assert(sent("cnr:place") == 1)
+local ground = false
+Client.natives.UpdateLoadScene = function() return true end
+Client.natives.GetGroundZFor3dCoord = function() return ground, Config.places[1].z end
+Mock.fire(0, "cnr:place:load", 1)
+Mock.run(500)
+assert(sent("cnr:place:ready") == 0)
+ground = true
+Mock.run(100)
+assert(sent("cnr:place:ready") == 1 and called("SetCharCoordinates") == 0)
+Mock.fire(0, "cnr:place:go", 1)
+Mock.fire(0, "cnr:place:go", 1)
+assert(called("SetCharCoordinates") == 1)
+Client.natives.IsCharInAnyCar = function() return true end
+Mock.fire(0, "cnr:place:load", 2)
+Mock.run(100)
+Mock.fire(0, "cnr:place:go", 2)
+assert(called("SetCarCoordinates") == 1 and called("SetCarOnGroundProperly") == 1)

@@ -296,3 +296,19 @@ for _, lang in ipairs({ "pl", "en" }) do
 end
 CnR.state.stars = 1
 assert(not prompt())
+
+-- Poprawka podczas gry usuwa stary znacznik i peda również bez komend dev.
+fresh()
+Config.dev = false
+Mock.load("client/places")
+local first, other = Config.places[1], Config.places[26]
+go(first)
+assert(pedAt(first))
+Mock.fire(0, "cnr:place:update", 1, other.x, other.y, other.z, 42, false)
+assert(count(peds) == 0 and Client.count(Client.calls, "Game.RemoveBlip") == 1)
+go(other)
+assert(pedAt(first).heading == 42)
+Mock.fire(0, "cnr:place:update", 1, other.x, other.y, other.z, 42, true)
+Mock.run(1000)
+assert(not pedAt(first) and Client.count(Client.calls, "Game.RemoveBlip") == 2)
+assert(Client.count(Client.calls, "Game.AddBlipForCoord") == shops + 1)

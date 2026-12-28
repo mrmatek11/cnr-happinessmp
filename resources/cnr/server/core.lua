@@ -202,6 +202,7 @@ CnR.on("cnr:join", { CnR.str(64), toLang }, { guest = true, join = true }, funct
   player.stars, player.bounty, player.loot, player.dead, player.speed = 0, 0, 0, false, 0
   player.movedAt = System.GetTime()
   CnR.players[player.id] = player
+  if CnR.syncPlaces then CnR.syncPlaces(player) end
 end)
 
 local coord = CnR.num(-Config.pos.limit, Config.pos.limit)

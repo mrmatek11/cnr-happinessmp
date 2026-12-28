@@ -118,10 +118,16 @@ local function endRob(player)
   if share >= 0.5 then CnR.did(player, "rob") end
 end
 
+function CnR.stopPlaceRob(id)
+  for _, player in pairs(CnR.players) do
+    if player.rob and player.rob.placeId == id then endRob(player) end
+  end
+end
+
 local function startRob(player, placeId, force)
   local place, now = Config.places[placeId], System.GetTime()
   local kind = robbery.kinds[place.kind]
-  if not kind then return CnR.say(player, "police_rob_nothing") end
+  if place.disabled or not kind then return CnR.say(player, "police_rob_nothing") end
   if kind.eventOnly and not CnR.bankOpen then return CnR.say(player, "police_rob_closed") end
   if not CnR.near(player, place, robbery.radius) then return CnR.say(player, "too_far") end
   if player.rob or player.job then return CnR.say(player, "police_busy") end

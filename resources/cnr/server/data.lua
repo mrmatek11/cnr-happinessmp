@@ -62,14 +62,14 @@ function CnR.sendState(player)
 end
 
 function CnR.inBase(player)
-  return CnR.near(player, Config.spawn, Config.baseRadius)
+  return not Config.base.disabled and CnR.near(player, Config.base, Config.baseRadius)
 end
 
 -- baza zastępuje każdy sklep
 function CnR.atPlace(player, kind)
   if CnR.inBase(player) then return true end
   for _, place in ipairs(Config.places) do
-    if place.kind == kind and CnR.near(player, place, Config.robbery.radius) then return true end
+    if not place.disabled and place.kind == kind and CnR.near(player, place, Config.robbery.radius) then return true end
   end
   return false
 end
