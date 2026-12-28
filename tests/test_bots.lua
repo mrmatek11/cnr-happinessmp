@@ -3,7 +3,7 @@ function CnR.sendState() end
 function CnR.sameParty() return false end
 function CnR.addMoney(p, n) p.money = p.money + n end
 function CnR.addXp(p, n) p.xp = p.xp + n end
-Mock.load("server/police", "server/bots", "server/medic")
+Mock.load("server/police", "server/robbery", "server/bots", "server/medic")
 local cfg = Config.bots
 local target, cop = Mock.join(1, "civ", 0), Mock.join(2, "cop", 150)
 target.stars, target.bounty, target.lastCrimeAt, target.crimeAt = 6, 6, Mock.now, target.pos

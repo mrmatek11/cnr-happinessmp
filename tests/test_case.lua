@@ -1,6 +1,6 @@
 -- Zaginiona walizka: wskazówki bez zdradzania punktu, znalazca po pozycji serwera, jedna wypłata.
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "shared/text_police",
-  "server/core", "server/police", "server/case")
+  "server/core", "server/police", "server/robbery", "server/case")
 Config.event.kinds = { "case" }
 local paid = {}
 function CnR.sendState() end

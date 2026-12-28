@@ -10,8 +10,7 @@ local function used()
 end
 
 local function free(p)
-  return p.account and p.role == "civ" and p.stars == 0 and not p.dead and not CnR.jailed(p)
-    and not p.job and not p.rob
+  return CnR.free(p) and p.role == "civ" and p.stars == 0
 end
 
 local function send(p, now)
@@ -137,12 +136,8 @@ end)
 if CnR.addActivity then
   CnR.addActivity("waves", function(online) return online.civ >= 1 end, function(now)
     if event then return false end
-    local spots = {}
-    for _, place in ipairs(Config.places) do
-      if place.kind == "point" and not place.disabled then spots[#spots + 1] = place end
-    end
-    if #spots == 0 then return false end
-    local spot = spots[math.random(#spots)]
+    local spot = CnR.pick(CnR.placesWhere(function(place) return place.kind == "point" end))
+    if not spot then return false end
     event = { x = spot.x, y = spot.y, z = spot.z, endsAt = now + cfg.duration, renew = now, joined = {} }
     CnR.sayAll("waves_event", cfg.duration // Config.minute)
     return true

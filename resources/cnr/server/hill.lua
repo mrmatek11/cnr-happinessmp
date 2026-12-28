@@ -7,12 +7,8 @@ local function announce(msLeft)
 end
 
 local function start(now)
-  local places = {}
-  for _, place in ipairs(Config.places) do
-    if not place.disabled and not place.inside and place.kind ~= "base" then places[#places + 1] = place end
-  end
-  if #places == 0 then return false end
-  local place = places[math.random(#places)]
+  local place = CnR.pick(CnR.placesWhere(function(p) return p.kind ~= "base" end))
+  if not place then return false end
   hill = { place = place, x = place.x, y = place.y, z = place.z, endsAt = now + cfg.duration, sentAt = now, seen = {} }
   announce(cfg.duration)
   CnR.sayAll("hill_start")

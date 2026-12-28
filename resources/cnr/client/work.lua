@@ -115,8 +115,8 @@ local function clearDistrict()
   district, districtKey = nil, nil
 end
 
-Events.Subscribe("resourceStop", function(name)
-  if name == "cnr" then clearDistrict() end
+CnR.onStop(function()
+  clearDistrict()
 end)
 
 CnR.hear("cnr:event", function(kind, x, y, z, msLeft, radius)
@@ -166,6 +166,13 @@ CnR.hear("cnr:goods:give", function(key)
   elseif car and Game.DoesVehicleExist(car) then
     Game.FixCar(car)
   end
+end)
+
+CnR.onStop(function()
+  if not car or not Game.DoesVehicleExist(car) then return end
+  local _, char = CnR.me()
+  -- kto w nim siedzi, jedzie dalej; auto oddajemy wtedy grze
+  if Game.IsCharInCar(char, car) then Game.MarkCarAsNoLongerNeeded(car) else Game.DeleteCar(car) end
 end)
 
 CnR.hear("cnr:car:spawn", function(name, colour)

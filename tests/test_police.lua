@@ -12,7 +12,7 @@ function CnR.did(p, kind) did[p.id .. kind] = (did[p.id .. kind] or 0) + 1 end
 local party = {}
 function CnR.sameParty(a, b) return party[a] ~= nil and party[a] == party[b] end
 
-Mock.load("server/police")
+Mock.load("server/police", "server/robbery")
 
 -- config: żadne przestępstwo nie wychodzi poza listę poziomów
 local top = #Config.wanted.levels

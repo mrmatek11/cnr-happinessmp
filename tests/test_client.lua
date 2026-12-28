@@ -308,3 +308,20 @@ Mock.fire(0, "cnr:place:load", 2)
 Mock.run(100)
 Mock.fire(0, "cnr:place:go", 2)
 assert(called("SetCarCoordinates") == 1 and called("SetCarOnGroundProperly") == 1)
+
+-- zatrzymanie trybu zabiera znaczniki i przywołane auto
+fresh(true)
+CnR.addAction = CnR.addAction or function() end
+Mock.load("client/work")
+Client.natives.IsCharInCar = function() return false end
+CnR.marker("a", 1, 2, 3, 1)
+CnR.marker("b", 1, 2, 3, 1)
+Mock.fire(0, "cnr:car:spawn", Config.cars.comet.model, -1)
+Mock.run(500)
+assert(called("CreateCar") == 1)
+Client.natives.DoesVehicleExist = function() return true end
+local blipsBefore = called("RemoveBlip")
+Mock.builtin("resourceStop", "inny")
+assert(called("RemoveBlip") == blipsBefore and called("DeleteCar") == 0)
+Mock.builtin("resourceStop", "cnr")
+assert(called("RemoveBlip") == blipsBefore + 2 and called("DeleteCar") == 1)

@@ -160,8 +160,7 @@ function CnR.checkPreview()
   if wanted and not mayPreview() then closePreview() end
 end
 
-Events.Subscribe("resourceStop", function(name)
-  if name ~= "cnr" then return end
+CnR.onStop(function()
   stopped = true
   if view and view.frame then CnR.closeMenu() else closePreview() end
 end)

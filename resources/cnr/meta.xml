@@ -26,6 +26,7 @@
     <script type="server" src="server/party.lua"/>
     <script type="server" src="server/radio.lua"/>
     <script type="server" src="server/police.lua"/>
+    <script type="server" src="server/robbery.lua"/>
     <script type="server" src="server/bots.lua"/>
     <script type="server" src="server/medic.lua"/>
     <script type="server" src="server/market.lua"/>

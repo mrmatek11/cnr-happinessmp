@@ -5,9 +5,7 @@ CnR.on("cnr:radio", { CnR.str(Config.party.chatBytes) }, { role = "cop", cooldow
   local length = utf8.len(text)
   text = CnR.cleanChat(text)
   if not length or length > Config.party.chatLength or text == "" then return CnR.say(player, "radio_usage") end
-  for _, other in pairs(CnR.players) do
-    if other.account and other.role == "cop" then CnR.say(other, "radio_chat", player.name, text) end
-  end
+  CnR.sayRole("cop", "radio_chat", player.name, text)
 end)
 
 CnR.on("cnr:backup", {}, { role = "cop", alive = true, cooldown = cfg.backupCooldown }, function(player)

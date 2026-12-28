@@ -40,6 +40,13 @@ function CnR.hear(name, fn)
   Events.Subscribe(name, fn, true)
 end
 
+-- sprzątanie po zatrzymaniu trybu
+function CnR.onStop(fn)
+  Events.Subscribe("resourceStop", function(name)
+    if name == "cnr" then fn() end
+  end)
+end
+
 -- Znacznik na mapie; ten sam klucz przesuwa istniejący. sprite: https://happinessmp.net/docs/game/blips
 function CnR.marker(key, x, y, z, sprite, route, colour)
   local blip = markers[key]
@@ -59,6 +66,10 @@ function CnR.unmark(key)
   if markers[key] then Game.RemoveBlip(markers[key]) end
   markers[key] = nil
 end
+
+CnR.onStop(function()
+  for key in pairs(markers) do CnR.unmark(key) end
+end)
 
 -- Stawia gracza na nogi w podanym miejscu; działa dla żywego i dla martwego.
 function CnR.raise(x, y, z, heading)

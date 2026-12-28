@@ -8,7 +8,7 @@ end
 local function start(dev)
   Mock.subs = {}
   Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_places", "shared/text_admin",
-    "server/core", "server/data", "server/police", "server/case", "server/director", "server/work", "server/admin")
+    "server/core", "server/data", "server/police", "server/robbery", "server/case", "server/director", "server/work", "server/admin")
   Config.dev = dev
   Mock.load("server/places")
   function CnR.bonus() return 1 end

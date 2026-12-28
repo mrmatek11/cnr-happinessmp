@@ -2,7 +2,7 @@ local director
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "shared/text_police",
   "shared/text_medic", "shared/text_work", "shared/text_party", "shared/text_progress", "shared/text_achievements",
   "shared/text_waves", "server/core", "server/sha256", "server/data", "server/progress", "server/achievements",
-  "server/party", "server/police", "server/medic", "server/case", "server/director", "server/work", "server/heist", "server/smuggle")
+  "server/party", "server/police", "server/robbery", "server/medic", "server/case", "server/director", "server/work", "server/heist", "server/smuggle")
 CnR.addActivity = function(kind, fits, start, running)
   director = { kind = kind, fits = fits, start = start, running = running }
 end
@@ -54,6 +54,7 @@ assert(not cop.waves)
 a.stars = 1; start(a); assert(not a.waves); a.stars = 0
 a.job = {}; start(a); assert(not a.waves); a.job = nil
 a.rob = {}; start(a); assert(not a.waves); a.rob = nil
+assert(CnR.free(a)); a.race = {}; assert(not CnR.free(a), "wyścig wyklucza fale z reżysera"); a.race = nil
 a.dead = true; start(a); assert(not a.waves); a.dead = false
 a.pos.at = Mock.now - Config.pos.maxAge - 1
 Mock.now = Mock.now + Config.defaultCooldown

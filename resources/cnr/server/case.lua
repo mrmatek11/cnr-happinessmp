@@ -24,8 +24,7 @@ end
 function CnR.caseFinder(event)
   local finder, best = nil, Config.event.radius
   for _, player in pairs(CnR.players) do
-    if player.account and player.role and not player.dead and not CnR.jailed(player)
-        and not player.job and not player.rob and CnR.near(player, event, best) then
+    if CnR.free(player) and CnR.near(player, event, best) then
       finder, best = player, CnR.distance(player.pos, event)
     end
   end

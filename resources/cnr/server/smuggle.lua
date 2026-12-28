@@ -4,16 +4,13 @@ local cfg = Config.smuggle
 
 -- losowy punkt nie bliżej niż min, w miarę możliwości nie dalej niż max
 local function pick(from, min, max)
-  local fitting, far = {}, {}
-  for _, place in ipairs(Config.places) do
-    local d = CnR.distance(from, place)
-    if place.kind == "point" and not place.disabled and d >= min then
-      far[#far + 1] = place
-      if d <= max then fitting[#fitting + 1] = place end
-    end
+  local function within(limit)
+    return CnR.placesWhere(function(place)
+      local d = CnR.distance(from, place)
+      return place.kind == "point" and d >= min and d <= limit
+    end)
   end
-  local list = #fitting > 0 and fitting or far
-  if #list > 0 then return list[math.random(#list)] end
+  return CnR.pick(within(max)) or CnR.pick(within(math.huge))
 end
 
 local function leg(player, kind, target, now, time)

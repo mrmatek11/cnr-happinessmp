@@ -3,18 +3,10 @@
 local cfg = Config.race
 local race -- {phase = join|gather|count|go, route, racers, stakes = {konto = wpisowe}, finished, passed, ...}
 
-local function enabled(fits)
-  local list = {}
-  for _, place in ipairs(Config.places) do
-    if not place.disabled and not place.inside and fits(place) then list[#list + 1] = place end
-  end
-  return list
-end
-
 -- najbliższe włączone miejsce, nie dalej niż startMax
 local function startNear(pos)
   local best, bestAt = nil, cfg.startMax
-  for _, place in ipairs(enabled(function() return true end)) do
+  for _, place in ipairs(CnR.placesWhere(function() return true end)) do
     local d = CnR.distance(pos, place)
     if d <= bestAt then best, bestAt = place, d end
   end
@@ -28,7 +20,7 @@ local function makeRoute(start)
     local route, used, length = { start }, { [start] = true }, 0
     while #route < size do
       local last = route[#route]
-      local list = enabled(function(p)
+      local list = CnR.placesWhere(function(p)
         local d = CnR.distance(last, p)
         return not used[p] and d >= cfg.legMin and d <= cfg.legMax
       end)
@@ -119,11 +111,7 @@ local function open(route, length, fee, server)
   race = { phase = "join", route = route, fee = fee, server = server, racers = {}, stakes = {}, finished = {},
     passed = {}, joinEnds = now + cfg.join, gatherEnds = now + cfg.join + cfg.gather,
     limit = math.floor(cfg.time + length / cfg.speed * 1000) }
-  for _, player in pairs(CnR.players) do
-    if player.role == "civ" then
-      CnR.say(player, server and "race_open_free" or "race_open", server and cfg.prize or fee, cfg.join // 1000)
-    end
-  end
+  CnR.sayRole("civ", server and "race_open_free" or "race_open", server and cfg.prize or fee, cfg.join // 1000)
 end
 
 local function join(player)
@@ -219,9 +207,7 @@ local function reached(player, now)
   end
   clear(player)
   local time = (at - (race.endsAt - race.limit)) / 1000
-  for _, p in pairs(CnR.players) do
-    if p.role == "civ" then CnR.say(p, "race_result", player.name, #race.finished, race.starters, time) end
-  end
+  CnR.sayRole("civ", "race_result", player.name, #race.finished, race.starters, time)
 end
 
 CnR.every(Config.tick, function()

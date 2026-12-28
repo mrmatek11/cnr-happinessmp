@@ -1,5 +1,5 @@
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_police", "shared/text_medic",
-  "shared/text_redzone", "server/core", "server/director", "server/police", "server/medic", "server/redzone")
+  "shared/text_redzone", "server/core", "server/director", "server/police", "server/robbery", "server/medic", "server/redzone")
 
 function CnR.addMoney(p, delta)
   if p.money + delta < 0 then return false end

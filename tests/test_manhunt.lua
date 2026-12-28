@@ -17,7 +17,7 @@ function CnR.did() end
 function CnR.inBase(p) return p.base == true end
 function CnR.addXp(p, xp) p.xp = p.xp + xp end
 function CnR.addMoney(p, delta) p.money = p.money + delta; return true end
-Mock.load("server/police", "server/medic", "server/director", "server/manhunt")
+Mock.load("server/police", "server/robbery", "server/medic", "server/director", "server/manhunt")
 
 local civ, cop, med = Mock.join(1, "civ", 0.0), Mock.join(2, "cop", 0.0), Mock.join(3, "med", 0.0)
 local x = 0.0

@@ -223,8 +223,7 @@ function CnR.refreshPlace(id)
   end
 end
 
-Events.Subscribe("resourceStop", function(name)
-  if name ~= "cnr" then return end
+CnR.onStop(function()
   stopped = true
   for slot in pairs(peds) do remove(slot) end
   for _, blip in pairs(blips) do Game.RemoveBlip(blip) end

@@ -53,6 +53,26 @@ function CnR.cleanChat(text)
   return text:gsub("[{}]", ""):match("^%s*(.-)%s*$")
 end
 
+-- zalogowany, na nogach i bez zajęcia: może wejść w zdarzenie
+function CnR.free(player)
+  return player.account ~= nil and player.role ~= nil and not player.dead and not CnR.jailed(player)
+    and not player.job and not player.rob and not player.race
+end
+
+-- włączone miejsca na zewnątrz (za ladą nic się nie dzieje), dla których fits(place) jest prawdą
+function CnR.placesWhere(fits)
+  local list = {}
+  for _, place in ipairs(Config.places) do
+    if not place.disabled and not place.inside and fits(place) then list[#list + 1] = place end
+  end
+  return list
+end
+
+-- losowy element albo nil
+function CnR.pick(list)
+  if #list > 0 then return list[math.random(#list)] end
+end
+
 local function refuse(player, key)
   if CnR.ready(player, "refused", 2000) then CnR.say(player, key) end
 end
@@ -123,6 +143,12 @@ end
 function CnR.sendRole(role, name, ...)
   for _, player in pairs(CnR.players) do
     if player.role == role then CnR.send(player, name, ...) end
+  end
+end
+
+function CnR.sayRole(role, key, ...)
+  for _, player in pairs(CnR.players) do
+    if player.account and player.role == role then CnR.say(player, key, ...) end
   end
 end
 

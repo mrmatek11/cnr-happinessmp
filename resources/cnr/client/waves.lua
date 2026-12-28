@@ -107,11 +107,9 @@ end)
 
 CnR.sends("/waves", "cnr:waves")
 
-Events.Subscribe("resourceStop", function(name)
-  if name ~= "cnr" then return end
+CnR.onStop(function()
   stopped = true
   stop()
-  CnR.unmark("waves_site")
 end)
 
 Events.Subscribe("scriptInit", function()

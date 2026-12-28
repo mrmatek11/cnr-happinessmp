@@ -36,7 +36,8 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/bots.lua, client/bots.lua | przydział patroli i lokalny pościg | 2. Policja |
 | server/dev.lua, client/dev.lua | komendy testowe, działają tylko przy `Config.dev` | wspólne |
 | server/sha256.lua, server/data.lua, client/data.lua | baza, konto, role, stroje, kasa, XP, HUD zapasowy | 1. Dane |
-| server/police.lua, client/police.lua | gwiazdki, napady, mandat, areszt, obrażenia, nagroda za głowę | 2. Policja |
+| server/robbery.lua | napady: łup, wspólnicy, alarm, sprzedawca z bronią | 2. Policja |
+| server/police.lua, client/police.lua | gwiazdki, mandat, areszt, obrażenia, nagroda za głowę | 2. Policja |
 | server/medic.lua, client/medic.lua | śmierć, wezwania, podnoszenie, szpital | 3. Medyk |
 | server/work.lua, client/work.lua | zadania, eksport, zdarzenia; po stronie klienta też auta, broń, zakupy | 4. Auta i prace |
 | server/shop.lua | zakup, sprzedaż i podstawienie auta, towary, broń | 4. Auta i prace |
@@ -107,7 +108,9 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.collectRace(player)`, `CnR.stopPlaceRace(place)` | race | po logowaniu (chyba że trwa wyścig z wpisowym tego konta); poprawka miejsca z trasy odwołuje wyścig i zwraca wpisowe |
 | `CnR.send(player, name, ...)` | core | zdarzenie do gracza |
 | `CnR.sendRole(role, name, ...)` | core | zdarzenie do wszystkich z daną rolą |
-| `CnR.say(player, key, ...)`, `CnR.sayAll(key, ...)` | core | przetłumaczony komunikat: czat, a przy otwartym menu także w nim |
+| `CnR.free(player)` -> bool | core | zalogowany, na nogach, bez więzienia, zadania, napadu i wyścigu: może wejść w zdarzenie |
+| `CnR.placesWhere(fits)` -> lista, `CnR.pick(lista)` -> element/nil | core | włączone miejsca na zewnątrz spełniające fits(place); losowy element |
+| `CnR.say(player, key, ...)`, `CnR.sayRole(role, key, ...)`, `CnR.sayAll(key, ...)` | core | przetłumaczony komunikat: czat, a przy otwartym menu także w nim |
 | `CnR.sendUi(player, name, data)` | core | dane prosto dla strony GUI, patrz punkt 7 |
 | `CnR.ready(player, key, ms)` -> bool | core | cooldown o dowolnej nazwie: true i zapis czasu, gdy wolno |
 | `CnR.pairReady(kind, earner, other)` -> bool | core | limit nagród na parę kont (`pairCooldown`) i na zarabiającego (`rewardCooldown`) |
@@ -138,7 +141,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.jail(player, ms)` | police | przenosi do więzienia; kara trwa także po ponownym wejściu |
 | `CnR.inChase(player)` | police | poszukiwany albo policjant blisko poszukiwanego |
 | `CnR.bankOpen` | police | bool ustawiany przez work: zwykły /rob w banku tylko w czasie zdarzenia |
-| `CnR.robPlaceFree(placeId, limit)`, `CnR.robAlarm(player, placeId)` | police | sprawdzenie przerwy i liczby rabujących, alarm dla policji |
+| `CnR.robPlaceFree(placeId, limit)`, `CnR.robAlarm(player, placeId)` | robbery | sprawdzenie przerwy i liczby rabujących, alarm dla policji |
 | `CnR.vaultId`, `CnR.quitHeist(player)` | heist | bank zajęty do otwarcia sejfu lub nil, przerwanie udziału gracza |
 | `CnR.hotBonus(placeId, cash)` | work | dodatkowy łup przy rozliczeniu napadu, raz od faktycznie zebranej kwoty, jeśli miejsce jest wtedy w gorącej dzielnicy |
 | `CnR.online()` -> {civ, cop, med, total} | director | aktywni: konto, rola, ruch w ciągu `police.afk` |
@@ -157,7 +160,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.setDead(player, bool)` | medic | jedyna droga zmiany stanu rannego |
 | `CnR.revive(player)` | medic | rozkaz wstania w miejscu, bez nagrody |
 
-Wspólne u klienta (client/main.lua): `CnR.show(key, ...)`, `CnR.raise(x,y,z,heading)`, `CnR.spawn()`, `CnR.command(name, fn)` gdzie `fn(arg1, arg2, ...)` dostaje słowa po komendzie, `CnR.sends(komenda, zdarzenie, ...)` = komenda, która tylko wysyła zdarzenie z tymi argumentami, `CnR.hear(name, fn)` = zdarzenie z serwera, `CnR.marker(key, x, y, z, sprite, route, colour)` i `CnR.unmark(key)` = znacznik na mapie, `CnR.me()` -> playerId, char, `CnR.here()` -> {x,y,z}, `CnR.loadModel(name, hash?)` -> hash albo nil po błędzie lub przekroczeniu `Config.modelTimeout`, `CnR.setModel(name)` -> bool (oba tylko z wątku), `CnR.giveWeapon(id, ammo)` (client/data.lua), `CnR.state` = ostatnie `cnr:state` (role, money, xp, level, stars, loot).
+Wspólne u klienta (client/main.lua): `CnR.onStop(fn)` (sprzątanie po zatrzymaniu trybu; znaczniki z `CnR.marker` znikają same), `CnR.show(key, ...)`, `CnR.raise(x,y,z,heading)`, `CnR.spawn()`, `CnR.command(name, fn)` gdzie `fn(arg1, arg2, ...)` dostaje słowa po komendzie, `CnR.sends(komenda, zdarzenie, ...)` = komenda, która tylko wysyła zdarzenie z tymi argumentami, `CnR.hear(name, fn)` = zdarzenie z serwera, `CnR.marker(key, x, y, z, sprite, route, colour)` i `CnR.unmark(key)` = znacznik na mapie, `CnR.me()` -> playerId, char, `CnR.here()` -> {x,y,z}, `CnR.loadModel(name, hash?)` -> hash albo nil po błędzie lub przekroczeniu `Config.modelTimeout`, `CnR.setModel(name)` -> bool (oba tylko z wątku), `CnR.giveWeapon(id, ammo)` (client/data.lua), `CnR.state` = ostatnie `cnr:state` (role, money, xp, level, stars, loot).
 
 GUI u klienta (client/ui.lua): `CnR.ui(name, data)` = dane dla strony (punkt 7), `CnR.openMenu(name)`, `CnR.closeMenu()`, `CnR.menu` = nazwa otwartego menu albo nil, `CnR.timer(key, msLeft)` = odliczanie na ekranie (tekst `timer_<key>`, 0 kończy), `CnR.onPage(name, fn)` = zdarzenie ze strony, `CnR.addAction(fn)` = podpowiedź przy klawiszu akcji: `fn()` zwraca nil albo `{ text = "...", run = function }`, `CnR.uiReady()`.
 

@@ -1,6 +1,6 @@
 -- Prawdziwy strażnik, baza wskazówek, rozliczenie napadu i zakup broni.
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "shared/text_police",
-  "server/core", "server/progress", "server/police", "server/market")
+  "server/core", "server/progress", "server/police", "server/robbery", "server/market")
 Config.event.kinds, Config.event.hotPlaces = { "hot" }, { 3 }
 Mock.load("server/director", "server/work", "server/shop")
 

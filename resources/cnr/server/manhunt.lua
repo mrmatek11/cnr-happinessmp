@@ -7,8 +7,7 @@ local hunt  -- {endsAt, sentAt, startedAt, baseAt, diedAt}; uciekający to CnR.r
 -- ekipa nie może być połową aktywnych albo więcej, bo nie miałby kto polować
 local function free(player, online)
   local mates = #CnR.mates(player)
-  return player.account and player.role == "civ" and not player.dead and not CnR.jailed(player)
-    and not player.job and not player.rob and player.stars == 0 and online.total - 1 - mates > mates
+  return CnR.free(player) and player.role == "civ" and player.stars == 0 and online.total - 1 - mates > mates
 end
 
 local function announce(msLeft)

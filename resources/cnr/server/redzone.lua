@@ -37,7 +37,7 @@ local function pickPlace(current)
   for _, id in ipairs(cfg.places) do
     if id ~= current and not Config.places[id].disabled then list[#list + 1] = id end
   end
-  if #list > 0 then return list[math.random(#list)] end
+  return CnR.pick(list)
 end
 
 local function move(now, id)
@@ -144,15 +144,10 @@ end
 
 -- prawdziwe miejsce przy brzegu strefy, a gdy żadnego nie ma: środek; nil = zwykły szpital
 function CnR.redzoneSpot(centre)
-  if centre.up then return centre.up[math.random(#centre.up)] end
-  local list = {}
-  for _, place in ipairs(Config.places) do
-    if place ~= centre and not place.disabled and not place.inside and math.abs(CnR.distance(centre, place) - cfg.radius) <= cfg.edge then
-      list[#list + 1] = place
-    end
-  end
-  if #list > 0 then return list[math.random(#list)] end
-  if not centre.disabled then return centre end
+  if centre.up then return CnR.pick(centre.up) end
+  return CnR.pick(CnR.placesWhere(function(place)
+    return place ~= centre and math.abs(CnR.distance(centre, place) - cfg.radius) <= cfg.edge
+  end)) or not centre.disabled and centre or nil
 end
 
 -- true = trafienie anulować (ochrona po wstaniu); trafienie kogoś kończy własną ochronę

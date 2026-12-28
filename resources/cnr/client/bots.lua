@@ -182,8 +182,9 @@ CnR.hear("cnr:state", function(role, _, _, _, stars)
   if role ~= "civ" or stars == 0 and not testing then stop() end
 end)
 CnR.hear("cnr:jailed", stop)
-Events.Subscribe("resourceStop", function(name)
-  if name == "cnr" then stopped = true; stop() end
+CnR.onStop(function()
+  stopped = true
+  stop()
 end)
 
 Events.Subscribe("scriptInit", function()

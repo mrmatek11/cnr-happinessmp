@@ -124,14 +124,6 @@ end)
 
 local event -- {kind, x, y, z, endsAt, sentAt, since = {[player] = ms}}
 
-local function loggedIn()
-  local list = {}
-  for _, player in pairs(CnR.players) do
-    if player.account then list[#list + 1] = player end
-  end
-  return list
-end
-
 local function announce(msLeft)
   local x, y, z, radius = event.x, event.y, event.z, 0
   if event.kind == "case" then -- prawdziwego punktu nie wysyłamy, patrz server/case.lua
@@ -162,14 +154,11 @@ local function eventPlace(kind)
     local place = Config.places[centres[math.random(#centres)]]
     return not place.disabled and place or nil
   end
-  local places = {}
-  for _, place in ipairs(Config.places) do
-    local fits = place.kind == "bank"
-    if kind == "convoy" then fits = place.kind == "point" or place.kind == "shop" end
-    if kind == "case" then fits = place.kind ~= "base" end -- w bazie wchodzi się do gry
-    if fits and not place.disabled and not place.inside then places[#places + 1] = place end
-  end
-  if #places > 0 then return places[math.random(#places)] end
+  return CnR.pick(CnR.placesWhere(function(place)
+    if kind == "convoy" then return place.kind == "point" or place.kind == "shop" end
+    if kind == "case" then return place.kind ~= "base" end -- w bazie wchodzi się do gry
+    return place.kind == "bank"
+  end))
 end
 
 local function startEvent(kind, now)
@@ -221,10 +210,8 @@ end
 -- kto najdłużej stoi przy gotówce co najmniej holdTime; wyjście z kręgu zeruje czas
 local function convoyWinner(now)
   local winner, winnerSince
-  for _, player in ipairs(loggedIn()) do
-    if (player.role == "civ" or player.role == "cop") and not player.dead
-        and not CnR.jailed(player) and not player.job and not player.rob
-        and CnR.near(player, event, Config.event.radius) then
+  for _, player in pairs(CnR.players) do
+    if CnR.free(player) and player.role ~= "med" and CnR.near(player, event, Config.event.radius) then
       local since = event.since[player] or now
       event.since[player] = since
       if now - since >= Config.event.holdTime and (not winner or since < winnerSince) then

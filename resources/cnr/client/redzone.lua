@@ -22,8 +22,7 @@ CnR.hear("cnr:redzone", function(x, y, z, radius, msLeft, inside)
   end
 end)
 
-Events.Subscribe("resourceStop", function(name)
-  if name ~= "cnr" then return end
+CnR.onStop(function()
   clear()
   for _, id in ipairs(fixed) do Game.RemoveBlip(id) end
 end)
