@@ -26,24 +26,35 @@ function CnR.addAction(fn) actions[#actions + 1] = fn end
 function CnR.openMenu(name)
   if not ready then return CnR.show("ui_missing") end
   if not CnR.logged then name = "login" end
+  if CnR.menu ~= name and CnR.closePreview then CnR.closePreview() end
   if CnR.menu and CnR.menu ~= name and CnR.cancelLook then CnR.cancelLook() end
   CnR.menu = name
-  CnR.ui("open", { menu = name })
   WebUI.SetFocus(page)
+  CnR.ui("open", { menu = name })
 end
 
 function CnR.closeMenu()
+  if CnR.closePreview then CnR.closePreview() end
   if not CnR.menu then return end
   if CnR.cancelLook then CnR.cancelLook() end
   CnR.menu = nil
   CnR.ui("open", {})
-  WebUI.SetFocus(-1)
+  if WebUI.GetFocus() == page then WebUI.SetFocus(-1) end
+end
+
+function CnR.menuFocused()
+  return ready and WebUI.GetFocus() == page
 end
 
 -- Odliczanie na ekranie; msLeft = 0 kończy.
 function CnR.timer(key, msLeft)
+  if key == "arrest" and msLeft > 0 then CnR.closeMenu() end
   timers[key] = msLeft > 0 and System.GetTime() + msLeft or nil
   CnR.ui("timer", { key = key, ms = msLeft })
+end
+
+function CnR.inCustody()
+  return timers.arrest or timers.jail
 end
 
 local function sorted(items, kind)

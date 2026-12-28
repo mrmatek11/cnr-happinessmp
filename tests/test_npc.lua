@@ -49,7 +49,8 @@ local function fresh()
   n.CreateCam = function() local h = handle(); cams[h] = {}; return h end
   n.DestroyCam = function(h) assert(cams[h]); cams[h] = nil end
   n.SetCamPos = function(h, x, y) cams[h].x, cams[h].y = x, y end
-  n.PointCamAtCoord = function(h, x, y) cams[h].tx, cams[h].ty = x, y end
+  n.PointCamAtCoord = function(h, x, y, z) cams[h].tx, cams[h].ty, cams[h].tz = x, y, z end
+  n.SetCamFov = function(h, fov) cams[h].fov = fov end
   n.ActivateScriptedCams = function(on) cams.active = on end
 
   Mock.load("shared/config", "shared/util", "shared/locale", "client/main")
@@ -293,6 +294,85 @@ Mock.fire(0, "cnr:rob", id, 0)
 loaded = true
 Mock.run(600)
 assert(calls("TaskCombatTimed") == 1 and pedAt(shop))
+
+-- Ta sama kamera dla auta i żywej postaci, także przy spóźnionym wczytaniu auta.
+fresh()
+local cfg, n = Config.camera, Client.natives
+local focus, custody, health, armour = true, false, 200, 50
+CnR.menuFocused = function() return focus end
+CnR.inCustody = function() return custody end
+CnR.closeMenu = function() CnR.closePreview(); CnR.menu = nil end
+CnR.logged = true
+n.GetCharHealth = function() return health end
+n.GetCharArmour = function() return armour end
+n.GetCharHeading = function(ped) assert(ped == 1); return 0.0 end
+local function current()
+  Mock.run(300)
+  assert(count(cams) == 2 and cams.active and not next(cars))
+  for k, v in pairs(cams) do if k ~= "active" then return v end end
+end
+for _, menu in ipairs({"main", "dealer", "bank"}) do
+  CnR.menu = menu
+  pages.camera("outfits")
+  Mock.run(300)
+  assert(clean())
+end
+CnR.menu, loaded = "base", false
+pages.preview("comet", colour)
+Mock.run(100)
+pages.camera("outfits")
+loaded = true
+local person = current()
+assert(person.fov == cfg.full.fov and person.tx > me.x)
+local offset = person.tx - me.x
+n.GetScreenResolution = function() return 2520, 1080 end
+assert(math.abs((current().tx - me.x) / offset - 2520 / 1920) < 0.001)
+for part, name in pairs({[0]="face", [1]="torso", [2]="legs", [5]="feet", [7]="face"}) do
+  pages.camera("look", part)
+  assert(current() == person and person.tz == me.z + cfg[name].z and person.fov == cfg[name].fov)
+end
+local x = person.x
+pages.camera("drag", 0/0)
+pages.camera("drag", math.huge)
+pages.camera("look", 999)
+assert(current().x == x)
+pages.camera("drag", 50)
+assert(current().x ~= x)
+for _, action in ipairs({"in", "out"}) do
+  for i = 1, 100 do pages.camera(action) end
+  assert(current().fov == (action == "in" and cfg.minFov or cfg.maxFov))
+end
+pages.camera("off")
+assert(clean())
+for _, interrupt in ipairs({
+  function() focus = false end, function() custody = true end,
+  function() me.dead = true end, function() me.inCar = true end,
+  function() CnR.state.stars = 1 end,
+}) do
+  CnR.menu = "police"
+  pages.camera("outfits")
+  current()
+  interrupt()
+  Mock.run(300)
+  assert(clean() and not CnR.menu)
+  CnR.menu = "clothes"
+  pages.camera("look", 1)
+  Mock.run(300)
+  assert(clean())
+  focus, custody, me.dead, me.inCar, CnR.state.stars = true, false, false, false, 0
+end
+for i = 1, 2 do
+  CnR.menu = "clothes"
+  pages.camera("outfits")
+  current()
+  if i == 1 then armour = armour - 1 else health = health - 1 end
+  Mock.run(300)
+  assert(clean() and not CnR.menu)
+end
+Mock.builtin("chatCommand", "/camera look 5")
+assert(current().fov == cfg.feet.fov)
+Mock.builtin("resourceStop", "cnr")
+assert(clean())
 
 -- Klawisz dodaje most GUI, ped podaje tylko opis bazy.
 fresh()

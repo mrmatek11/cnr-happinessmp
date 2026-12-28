@@ -328,11 +328,36 @@ const tests = {
     await page.click('[data-arg="texture:2:1"]');
     await page.click("[data-act=saveLook]");
     await tab(page, "outfits");
-    eq(await calls(page), [["look", "drawable", 2, -1], ["look", "texture", 2, 1], ["look", "save"], ["look", "cancel"]], "podgląd i zapis");
+    eq(await calls(page), [["look", "drawable", 2, -1], ["camera", "look", 2], ["look", "texture", 2, 1],
+      ["look", "save"], ["look", "cancel"], ["camera", "outfits"]], "podgląd i zapis");
     await menu(page, "base");
     await tab(page, "look");
     await emit(page, "state", state({ role: "med" }));
     ok((await text(page, "main")).includes(lua.pl.ui_need_civ), "tylko cywil");
+    await page.close();
+  },
+
+  async "kamera postaci: obrót, zbliżenie, utrata fokusu"() {
+    const page = await open(2520, 1080);
+    await fill(page);
+    await menu(page, "police");
+    await tab(page, "outfits");
+    ok(await page.locator(".backdrop.left").count(), "panel po lewej");
+    await calls(page);
+    for (const key of ["j", "l", "i", "k"]) await page.keyboard.press(key);
+    await page.mouse.move(1600, 500);
+    await page.mouse.down();
+    await page.mouse.move(1640, 500);
+    await page.mouse.up();
+    await page.mouse.move(1700, 500);
+    await tab(page, "role");
+    eq(await calls(page), [["camera", "left"], ["camera", "right"], ["camera", "in"],
+      ["camera", "out"], ["camera", "drag", 40], ["camera", "off"]], "bez zakupów");
+    await menu(page, "base");
+    await tab(page, "look");
+    ok((await calls(page)).some(c => c[0] === "camera" && c[1] === "look" && c[2] === 1), "kadr pierwszej części");
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    eq(await calls(page), [["close"]], "utrata fokusu zamyka menu");
     await page.close();
   },
 
@@ -429,6 +454,7 @@ const tests = {
 
     await emit(page, "state", state());
     await menu(page, "clothes");
+    eq(await calls(page), [["camera", "outfits"]], "kamera na wejściu");
     ok((await text(page, "[data-k=s1]")).includes(lua.pl.ui_wearing), "obecny strój oznaczony");
     await page.click("[data-k=s3] .item");
     eq(await calls(page), [], "wybór stroju bez zdarzenia");
@@ -654,7 +680,7 @@ const tests = {
       await page.keyboard.press("ArrowDown");
       await page.keyboard.press("Enter");
       eq(await calls(page), [], "Enter na liście tylko zaznacza");
-      eq(await text(page, ".controls"), lua[lang].ui_hint_keys, "stała instrukcja");
+      eq(await text(page, ".controls"), lua[lang].ui_hint_keys + "\n" + lua[lang].ui_camera_keys, "stała instrukcja");
       await page.keyboard.press("Tab");
       eq(await page.evaluate(() => document.activeElement.dataset.act), "skin", "Tab do przycisku");
       await page.keyboard.press("Enter");

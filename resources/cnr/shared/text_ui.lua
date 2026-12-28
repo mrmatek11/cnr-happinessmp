@@ -24,6 +24,7 @@ local texts = {
   ui_base_cars = { pl = "Kup auto w salonie lub u pracownika bazy (%s).", en = "Buy a car at a dealer or from the base attendant (%s)." },
   ui_talk = { pl = "Porozmawiaj: %s", en = "Talk: %s" },
   ui_rob_hint = { pl = "Wyceluj bronią, żeby obrabować", en = "Aim a weapon to rob the place" },
+  ui_camera_keys = { pl = "J/L lub przeciągnij: obrót · I/K: zoom", en = "J/L or drag: rotate · I/K: zoom" },
   ui_hint_keys = { pl = "Strzałki: wybór · Enter: zatwierdź · Esc: zamknij", en = "Arrows: select · Enter: confirm · Esc: close" },
 
   ui_tab_profile = { pl = "Profil", en = "Profile" },

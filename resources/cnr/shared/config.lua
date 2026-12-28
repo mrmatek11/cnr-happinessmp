@@ -32,7 +32,16 @@ Config = {
 
     -- Klawisze GUI; numery: https://happinessmp.net/docs/game/keys
     keys = { use = { id = 18, name = "E" }, menu = { id = 50, name = "M" } },
-    preview = true,                 -- podgląd auta w salonie kamerą ze skryptu; false, gdyby kamera sprawiała kłopoty
+    preview = true,                 -- wspólna kamera auta i postaci
+    camera = {
+        kind = 14, distance = 2.6, offset = 0.14, -- część szerokości ekranu od środka
+        step = 12, drag = 0.35, zoom = 3, minFov = 8, maxFov = 65,
+        full = { z = -0.05, fov = 48.0 }, face = { z = 0.68, fov = 15.0 },
+        torso = { z = 0.25, fov = 26.0 }, legs = { z = -0.4, fov = 24.0 },
+        feet = { z = -0.82, fov = 15.0 },
+        parts = { [0] = "face", "torso", "legs", "torso", "torso", "feet",
+                  "torso", "face", "torso", "face", "face" },
+    },
 
     -- poziomy
     levelXp = 50,                   -- poziom n wymaga levelXp * n * (n - 1) XP: 2 = 100, 5 = 1000, 10 = 4500, 25 = 30000

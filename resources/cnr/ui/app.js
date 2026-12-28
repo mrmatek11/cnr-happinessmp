@@ -105,8 +105,15 @@ function send(event, ...args) {
   return true;
 }
 
-let previewed = "";
+let previewed = "", cameraTab = "", dragX = null;
+const characterTab = () => S.tab === "outfits" || S.tab === "look";
 function syncPreview() {
+  const tab = characterTab() ? S.tab : "";
+  if (cameraTab !== tab) {
+    dragX = null;
+    cameraTab = tab;
+    call("camera", tab || "off");
+  }
   const on = (S.menu === "dealer" || S.menu === "base") && S.tab === "cars" && S.car;
   const next = on ? [S.car, S.colour] : [];
   const key = next.join(" ");
@@ -589,7 +596,7 @@ function menu() {
   const tabs = tabsOf(S.menu), login = S.menu === "login";
   const title = login ? t("ui_login_title") : S.menu === "main" ? t("ui_menu_main") : t("place_" + S.menu);
   const body = login ? loginView() : S.state ? VIEWS[S.tab]() : [note(t("ui_loading"))];
-  const left = S.menu === "dealer" || S.menu === "base";
+  const left = S.menu === "dealer" || S.menu === "base" || characterTab();
   return h("div.backdrop", { "data-k": "menu-" + S.menu, class: left ? "left" : "" },
     h("div.panel", { role: "dialog", "aria-label": title, class: S.menu },
       h("header", null, h("h1", null, title),
@@ -599,7 +606,8 @@ function menu() {
       }, t("ui_tab_" + tab)))),
       h("main", { "data-k": "body-" + (S.tab || "login") }, body),
       !login && h("footer", { "data-k": "foot" }),
-      !login && h("div.controls", null, t("ui_hint_keys"))));
+      !login && h("div.controls", null, t("ui_hint_keys"),
+        characterTab() && h("div", null, t("ui_camera_keys")))));
 }
 
 function view() {
@@ -636,9 +644,9 @@ function describe() {
 function render() {
   const before = document.activeElement;
   morph(document.getElementById("app"), view());
+  syncPreview();
   if (S.menu && (S.unfocused || before !== document.body && !before.isConnected)) focusFirst(); // fokus nie może zginąć
   describe();
-  syncPreview();
 }
 
 // pierwsze pole, potem wybrany wiersz, potem pierwsza rzecz do kliknięcia
@@ -656,6 +664,8 @@ function openMenu(name) {
   if (next === S.menu) return;
   for (const input of document.querySelectorAll("input")) input.value = "";
   S.outfit = null;
+  cameraTab = "";
+  dragX = null;
   S.menu = next;
   S.tab = next ? TABS[next][0] || null : null;
   S.confirm = null; S.mode = null; S.error = ""; S.toast = null;
@@ -753,10 +763,25 @@ document.addEventListener("submit", e => {
   render();
 });
 
+window.addEventListener("blur", () => { if (cameraTab) close(); });
+document.addEventListener("mousedown", e => {
+  if (!cameraTab || e.button !== 0 || !e.target.matches(".backdrop")) return;
+  e.preventDefault();
+  dragX = e.clientX;
+});
+document.addEventListener("mouseup", () => { dragX = null; });
+
 // strzałki: góra/dół po rzeczach w menu, lewo/prawo po zakładkach (w kolorach i przełącznikach: po nich)
 document.addEventListener("keydown", e => {
   if (!S.menu) return;
   if (e.key === "Escape") return close();
+  if (cameraTab && !e.ctrlKey && !e.altKey && !e.metaKey) {
+    const action = { j: "left", l: "right", i: "in", k: "out" }[e.key.toLowerCase()];
+    if (action) {
+      e.preventDefault();
+      return call("camera", action);
+    }
+  }
   const dir = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
   if (!dir) return;
   const horizontal = e.key === "ArrowLeft" || e.key === "ArrowRight", at = document.activeElement;
@@ -778,8 +803,9 @@ document.addEventListener("keydown", e => {
 });
 
 document.addEventListener("focusin", e => {
-  // Strzałki wybierają tak jak kliknięcie. Tylko auto ma podgląd.
+  // Strzałki wybierają tak jak kliknięcie.
   const { act, arg } = e.target.dataset;
+  if (act === "look") call("camera", "look", Number(arg.split(":")[1]));
   if (act === "outfit" && Number(arg) !== S.outfit || act === "car" && arg !== S.car) {
     ACTIONS[act](arg);
     render();
@@ -788,6 +814,12 @@ document.addEventListener("focusin", e => {
 
 // mousemove, nie mouseover: przewinięcie pod nieruchomym kursorem nie może przejąć zaznaczenia
 document.addEventListener("mousemove", e => {
+  if (dragX !== null && e.buttons === 1) {
+    call("camera", "drag", e.clientX - dragX);
+    dragX = e.clientX;
+    return;
+  }
+  dragX = null;
   const el = e.target.closest(".item:not(.pick .item)");
   if (el && el !== document.activeElement && document.activeElement?.tagName !== "INPUT") el.focus({ preventScroll: true });
 });
