@@ -1,0 +1,6 @@
+settings.xml
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+tests/hmp-definitions.lua

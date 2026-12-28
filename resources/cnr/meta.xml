@@ -1,0 +1,8 @@
+<meta type="lua">
+    <script type="shared" src="shared/config.lua"/>
+    <script type="shared" src="shared/locale.lua"/>
+    <script type="server" src="server/core.lua"/>
+    <script type="server" src="server/probe.lua"/>
+    <script type="client" src="client/main.lua"/>
+    <script type="client" src="client/probe.lua"/>
+</meta>

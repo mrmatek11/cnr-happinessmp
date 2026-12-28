@@ -1,0 +1,27 @@
+<!-- Skopiuj jako settings.xml. Prawdziwe secret i listingkey nigdy nie trafiaja do repo. -->
+<settings>
+    <hostaddress>::</hostaddress>
+    <hostname>CnR Liberty City</hostname>
+
+    <!-- false = bez publicznej listy; na czas testow wystarczy polaczenie z 127.0.0.1 -->
+    <listed>false</listed>
+    <!-- klucz z https://happinessmp.net/portal, wymagany na liscie od 1.01.2027 -->
+    <listingkey></listingkey>
+
+    <port>9999</port>
+    <relayport>9998</relayport>
+    <maxplayers>32</maxplayers>
+    <episode>0</episode>
+
+    <!-- wpisz dowolny losowy tekst -->
+    <secret>ZMIEN-MNIE</secret>
+
+    <!-- true pozwala na kilka klientow na jednym PC (newinstance); na publicznym serwerze: false -->
+    <developer>true</developer>
+    <chat>true</chat>
+    <!-- potrzebne dla zdarzenia playerDamage -->
+    <gameevents>true</gameevents>
+
+    <!-- nie wlaczaj obok lua-gamemode: sam odradza graczy po 2 s i psuje role medyka -->
+    <resource>cnr</resource>
+</settings>
