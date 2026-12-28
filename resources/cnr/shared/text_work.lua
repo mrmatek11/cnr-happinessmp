@@ -1,7 +1,7 @@
 CnR.addTexts({
   help_work = {
-    pl = "{33CCFF}/cars /buy AUTO /sell AUTO /car AUTO /service /weapons /weapon BROŃ /shop /get RZECZ /job /blood /witness /quit /export /hot /blackmarket",
-    en = "{33CCFF}/cars /buy CAR /sell CAR /car CAR /service /weapons /weapon WEAPON /shop /get ITEM /job /blood /witness /quit /export /hot /blackmarket",
+    pl = "{33CCFF}/cars /buy AUTO /sell AUTO /car AUTO /service /weapons /weapon BROŃ /shop /get RZECZ /job /blood /witness /quit /export /smuggle /hot /blackmarket",
+    en = "{33CCFF}/cars /buy CAR /sell CAR /car CAR /service /weapons /weapon WEAPON /shop /get ITEM /job /blood /witness /quit /export /smuggle /hot /blackmarket",
   },
   work_line = { pl = "  %s: $%d, poziom %d", en = "  %s: $%d, level %d" },
   work_no_role = { pl = "{FF5555}Najpierw wybierz rolę.", en = "{FF5555}Pick a role first." },
@@ -22,6 +22,13 @@ CnR.addTexts({
   job_short_patrol = { pl = "Sprawdź zgłoszenie", en = "Check the call" },
   job_short_patient = { pl = "Dojedź do pacjenta", en = "Reach the patient" },
   job_short_export = { pl = "Dowieź auto do doków", en = "Take the car to the docks" },
+  job_short_pickup = { pl = "Odbierz przemyt", en = "Pick up the contraband" },
+  job_short_smuggle = { pl = "Dostarcz przemyt", en = "Deliver the contraband" },
+  job_new_pickup = { pl = "{33CCFF}Przemyt: odbierz towar ze znacznika przed upływem czasu.", en = "{33CCFF}Smuggling: pick up the goods at the marker before time runs out." },
+  job_new_smuggle = { pl = "{FFCC00}Masz towar i gwiazdki. Dowieź go na czas: im szybciej, tym więcej.", en = "{FFCC00}You have the goods and stars. Deliver in time: the faster, the more." },
+  smuggle_late = { pl = "{FF5555}Za późno. Towar przepadł.", en = "{FF5555}Too late. The goods are lost." },
+  smuggle_done = { pl = "{55FF55}Przemyt dostarczony: $%d do ręki, %d XP. Wpłata: /bank", en = "{55FF55}Contraband delivered: $%d in cash, %d XP. Deposit: /bank" },
+  double_hit = { pl = "{55FF55}Podwójne uderzenie! Premia do ręki: $%d.", en = "{55FF55}Double hit! Bonus in hand: $%d." },
   car_call_usage = { pl = "Użycie: /car AUTO (lista: /cars)", en = "Usage: /car CAR (list: /cars)" },
   car_owned = { pl = "{FF5555}Masz już to auto.", en = "{FF5555}You already own this car." },
   car_not_owned = { pl = "{FF5555}Nie masz tego auta.", en = "{FF5555}You do not own this car." },

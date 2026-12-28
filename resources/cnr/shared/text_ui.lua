@@ -134,6 +134,7 @@ local texts = {
   ui_job_blood = { pl = "Transport krwi", en = "Blood run" },
   ui_job_witness = { pl = "Poszukaj świadka", en = "Find a witness" },
   ui_job_start = { pl = "Rozpocznij zadanie", en = "Start job" },
+  ui_smuggle = { pl = "Przemyt na czas", en = "Timed smuggling" },
   ui_job_quit = { pl = "Porzuć zadanie", en = "Quit job" },
   ui_gear = { pl = "Pobierz broń służbową", en = "Collect service weapons" },
   ui_gear_note = { pl = "Broń i amunicja na Twój poziom, za darmo.", en = "Weapons and ammo for your level, free." },
@@ -171,6 +172,8 @@ local texts = {
   timer_arrest = { pl = "Areszt", en = "Arrest" },
   timer_ticket = { pl = "Mandat", en = "Ticket" },
   timer_jail = { pl = "Więzienie", en = "Jail" },
+  timer_pickup = { pl = "Odbiór towaru", en = "Pickup" },
+  timer_smuggle = { pl = "Dostawa", en = "Delivery" },
 }
 
 local places = {

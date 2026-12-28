@@ -27,6 +27,8 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | shared/text_<część>.lua | teksty pl/en danej części, w tym `help_<część>` | jak część |
 | server/core.lua, client/main.lua, client/ui.lua | strażnik zdarzeń, pozycje, spawn, komendy, znaczniki, most do GUI | wspólne |
 | server/backup.lua | dzienna kopia bazy | 1. Dane |
+| server/smuggle.lua | przemyt na czas; teksty w text_work | 4. Auta i prace |
+| server/doublehit.lua | premia za dwa napady ekipy naraz | 2. Policja |
 | server/radio.lua, client/radio.lua | czat policji i wezwanie wsparcia | 2. Policja |
 | server/places.lua, client/places.lua, shared/text_places.lua | /place, poprawki po ID także przy wyłączonym dev | wspólne |
 | server/bots.lua, client/bots.lua | przydział patroli i lokalny pościg | 2. Policja |
@@ -70,6 +72,8 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp |
 | rob | table/nil | trwający napad: placeId, kind, startedAt, paidAt, shownAt, total, cash, given |
 | job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp. Skok (server/heist.lua): heist = true, kind = vault albo delivery, startedAt, share (łup przy dostawie). Zadanie z etapami (server/service.lua): service = true, task = blood albo witness, kind = blood, blooddrop albo witness, stop, km, legAt, minTime, deadline |
+| job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp. Skok (server/heist.lua): heist = true, kind = vault albo delivery, startedAt, share (łup przy dostawie) |
+| doubleRob | table/nil | ostatni napad doprowadzony co najmniej do połowy: placeId, from, to, given. Zapisuje police.lua, zużywa albo przy resecie kasuje doublehit.lua |
 | hot | bool/nil | miał co najmniej 2 gwiazdki od ostatniego wyczyszczenia; tylko police.lua |
 | leaving | bool/nil | właśnie wychodzi z serwera; ustawia core, czyta police |
 | skin | int | numer stroju z `Config.skins[role]` dla obecnej roli |
@@ -162,6 +166,10 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 
 ## 5. Zdarzenia klient -> serwer
 
+Przemyt: `/smuggle`, odbiór w miejscu typu point (do `smuggle.pickup`), potem dostawa do innego punktu co najmniej `smuggle.minDistance` dalej. Etapy sprawdza serwer sam, w `player.job` z `smuggle = true` (kind pickup albo smuggle, deadline, minTime, km, rushed). Odbiór daje gwiazdki potwierdzone (`crimes.smuggling`). Płaci łup do ręki: baza i droga plus premia za szybkość; kto dotrze przed `minTime`, czeka i premii nie dostaje. Po terminie, przy areszcie, śmierci, /quit i wyjściu przemyt przepada.
+
+Podwójne uderzenie: dwaj z ekipy, dwa różne miejsca, napady nakładające się w czasie, oba co najmniej do połowy. Obaj dostają `doubleHit.bonus` swojego łupu do ręki, raz na parę napadów i najwyżej raz na `doubleHit.cooldown` na konto. Śmierć, areszt, zmiana roli i wyjście kasują czekający napad. `/heist` się nie liczy.
+
 `/heist` działa też poza zdarzeniem. Serwer ustala skład przy starcie i od razu nalicza przerwy serwera i kont. Alarm i gwiazdki jak za bank, nagrody policji przez istniejący limit pary bounty. Odejście od sejfu wyklucza z podziału, pusty bank kończy skok. Pozostali dzielą jeden łup. Śmierć, areszt, wyjście z gry lub ekipy i /quit przerywają udział i odbierają niesiony udział. Serwer sam sprawdza czas przejazdu i pozycję w dokach. Po terminie przepada tylko premia.
 
 | Zdarzenie | Argumenty | Opts | Serwer sprawdza |
@@ -204,6 +212,7 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:job:start` | kind z `Config.jobs` albo `Config.service` | alive | rola, brak zadania, brak gwiazdek. Czat: `/job`, `/blood`, `/witness` |
 | `cnr:job:reach` | - | alive | odległość do celu i minimalny czas; dla zadań z etapami ignorowane, bo serwer sam sprawdza w tick pozycję, minimalny czas etapu i termin |
 | `cnr:job:quit` | - | - | ma zadanie |
+| `cnr:smuggle` | - | civ, alive | bez gwiazdek, zadania i napadu, świeża pozycja, przerwa konta (`smuggle.cooldown`) |
 | `cnr:export:start` | - | civ, alive | wolny, daleko od doków, przerwa po poprzedniej dostawie |
 | `cnr:party:invite` | target:int | - | zalogowany, wolne miejsce, cel bez ekipy; zapraszać może tylko lider; bez ekipy powstaje nowa |
 | `cnr:party:accept` | - | - | ważne zaproszenie, wolne miejsce |
@@ -247,6 +256,7 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:goods:give` | goodsKey | dodaj zdrowie, pancerz albo napraw auto |
 | `cnr:weapon:give` | weaponId, ammo | daj broń |
 | `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery i blooddrop także czas etapu, kind = "" usuwa |
+| `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery, pickup i smuggle także czas etapu, kind = "" usuwa |
 | `cnr:export` | model | poszukiwane auto, tylko dla cywilów |
 | `cnr:event` | kind, x, y, z, msLeft | bank, convoy lub hot (środek koła o promieniu event.hotRadius); msLeft = 0 kończy |
 | `cnr:market` | placeId | tylko w pobliżu pokaż handlarza bez znacznika; 0 usuwa. /weapons pokazuje ceny, /weapon kupuje |
@@ -277,6 +287,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `open` | {menu}; {} = zamknij | ui.lua |
 | `prompt` | {text, key}; bez text = schowaj | ui.lua |
 | `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop | ui.lua |
+| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, pickup, smuggle | ui.lua |
 | `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
 | `dead` | {text, ms} = nakładka rannego z odliczaniem (ms może nie być); {} = koniec | medic.lua |
 | `toast` | {text} komunikat w menu, z kodami `{RRGGBB}` | main.lua |

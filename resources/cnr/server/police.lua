@@ -118,7 +118,10 @@ local function endRob(player)
   CnR.sendState(player)
   CnR.say(player, "police_rob_done", rob.given)
   CnR.addXp(player, math.floor(rob.kind.xp * share * rob.bonus))
-  if share >= 0.5 then CnR.did(player, "rob") end
+  if share >= 0.5 then
+    CnR.did(player, "rob")
+    player.doubleRob = { placeId = rob.placeId, from = rob.startedAt, to = rob.paidAt, given = rob.given }
+  end
 end
 
 function CnR.stopPlaceRob(id)

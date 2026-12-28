@@ -147,6 +147,7 @@ Config = {
         murder    = { stars = { 3, 6 } },   -- zabicie gracza
         convoy    = { stars = { 3, 6 } },
         resist    = { stars = { 2, 2 } },   -- niezapłacony mandat
+        smuggling = { stars = { 2, 3 } },   -- odebrany przemyt
     },
     hunt = { stars = 6, bounty = 100, xp = 30 }, -- od tylu gwiazdek każdy widzi i może upolować; nagroda za gwiazdkę
     bots = {
@@ -192,6 +193,16 @@ Config = {
             bar  = { chance = 0.10, weapon = "pistol", health = 150, accuracy = 15 },
         },
     },
+
+    smuggle = {                     -- przemyt na czas; radius i maxSpeed jak w job
+        cooldown = 600000,          -- między początkami kursów
+        pickup = 300000,            -- czas na odbiór towaru
+        minDistance = 800,          -- od odbioru do dostawy
+        time = 30000, speed = 12,   -- termin = time + droga w linii prostej przy tylu m/s
+        base = 300, perKm = 400, fast = 800, -- łup do ręki; fast = najwyższa premia za szybkość
+        xpBase = 20, xpPerKm = 25,
+    },
+    doubleHit = { bonus = 0.25, cooldown = 900000 }, -- premia dla obu od łupu z ich napadu
 
     heist = {
         members = 2, cooldown = 600000, playerCooldown = 1800000,

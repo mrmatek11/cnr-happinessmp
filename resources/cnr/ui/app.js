@@ -288,7 +288,8 @@ const VIEWS = {
       h("p.lead", null, job ? rich(job.text) : t("ui_job_" + kind)),
       h("ul.items", { "data-k": "job" }, job ? item("job", "quit", "", t("ui_job_quit"), null)
         : [kind, SERVICE_JOBS[s.role]].filter(Boolean).map(k => item(k === kind ? "job" : k, "job", k,
-          t(k === kind ? "ui_job_start" : "ui_job_" + k), null, { reason: s.stars > 0 ? t("ui_need_clean") : null }))),
+          t(k === kind ? "ui_job_start" : "ui_job_" + k), null, { reason: s.stars > 0 ? t("ui_need_clean") : null })),
+        s.role === "civ" && !job && item("smuggle", "smuggle", "", t("ui_smuggle"), null, { reason: s.stars > 0 ? t("ui_need_clean") : null })),
       head(t("ui_tab_service")),
       serviceBlock(),
       s.role === "civ" && [
@@ -716,6 +717,7 @@ const ACTIONS = {
   role: arg => send("cnr:role:pick", arg),
   job: arg => send("cnr:job:start", arg),
   quit: () => send("cnr:job:quit"),
+  smuggle: () => send("cnr:smuggle"),
   service: () => send("cnr:car:service"),
   gear: () => send("cnr:gear"),
   invite: arg => send("cnr:party:invite", Number(arg)),

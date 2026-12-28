@@ -56,6 +56,7 @@ CnR.command("/heist", function() Events.CallRemote("cnr:heist", {}) end)
 for _, kind in ipairs({ "blood", "witness" }) do
   CnR.command("/" .. kind, function() Events.CallRemote("cnr:job:start", { kind }) end)
 end
+CnR.command("/smuggle", function() Events.CallRemote("cnr:smuggle", {}) end)
 CnR.command("/job", function()
   for kind, job in pairs(Config.jobs) do
     if job.role == CnR.state.role then return Events.CallRemote("cnr:job:start", { kind }) end

@@ -28,6 +28,8 @@
     <script type="server" src="server/work.lua"/>
     <script type="server" src="server/service.lua"/>
     <script type="server" src="server/heist.lua"/>
+    <script type="server" src="server/smuggle.lua"/>
+    <script type="server" src="server/doublehit.lua"/>
     <script type="server" src="server/admin.lua"/>
     <script type="server" src="server/places.lua"/>
     <script type="server" src="server/backup.lua"/>

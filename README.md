@@ -125,6 +125,8 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 13 | Dwóch policjantów i cywil. Jako policjant wpisz `/radio test` i `/backup`. Po 30 s powtórz po wyciszeniu. | Radio słyszą tylko policjanci. Tylko drugi policjant dostaje wezwanie i znacznik w miejscu nadania na 30 s. Po wyciszeniu nic do niego nie dochodzi. |
 
 | 14 | Sprawdź `/hot`, obrabuj lokal w kole. Wpisz dwa razy `/blackmarket`, u handlarza jako cywil użyj `/weapons` i `/weapon bat`. | Koło znika po zdarzeniu, premia 50% tylko raz przy rozliczeniu. Jedna wskazówka dziennie, brak znacznika handlarza. Kij kosztuje $75 do 3 gwiazdek, przy 4 odmowa. |
+| 15 | Cywil: `/smuggle` (albo menu, Zadanie, Przemyt na czas), odbierz towar i dowieź. Potem jeszcze dwa razy po 10 minutach: raz spóźnij się, raz daj się aresztować. | Znacznik i odliczanie odbioru, po odbiorze 2 gwiazdki i nowy znacznik z terminem. Szybsza dostawa płaci więcej gotówki do ręki. Po terminie i po areszcie brak wypłaty. Zapisz, czy terminy są do zrobienia autem. |
+| 16 | Dwóch cywilów w ekipie rabuje w tym samym czasie dwa różne sklepy, obaj co najmniej do połowy. Powtórz od razu w innych. | Po drugim napadzie obaj dostają raz 25% swojego łupu. Powtórka przed 15 min bez premii. |
 
 ## Opis na listę serwerów
 
