@@ -9,6 +9,7 @@ end
 Mock.load("server/race")
 
 local cfg = Config.race
+Config.event.kinds = { "hot" } -- znaleźne za walizkę na trasie zmieniałoby kwoty
 
 local function auth(n, action)
   Mock.now = Mock.now + 1000
