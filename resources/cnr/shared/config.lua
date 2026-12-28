@@ -106,7 +106,7 @@ Config = {
     },
 
     wanted = {
-        tag = { distance = 40, height = 1.5, offset = 0.045, scale = 0.35, alpha = 255, projection = 0, scan = 500 },
+        tag = { distance = 40, height = 1.5, offset = 0.045, scale = 0.35, alpha = 255, scan = 500 },
         -- jedna linia = jeden poziom gwiazdek; chat = kolor w czacie, colour = nick i znacznik (numery kolorów gry: /colour N)
         levels = {
             { chat = "FFFF66", colour = 10 },

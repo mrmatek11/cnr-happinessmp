@@ -32,7 +32,7 @@ local function watchDeath()
 end
 
 Events.Subscribe("scriptInit", function()
-  log("komendy testowe: /id /kill /self /spawn /mark TYP /colour N")
+  log("komendy testowe: /id /kill /self /spawn /mark TYP /colour N /tag N")
   Thread.Create(function()
     while true do
       if CnR.spawned then watchDeath() end
@@ -56,6 +56,12 @@ end)
 
 CnR.command("/spawn", function()
   Thread.Create(CnR.spawn)
+end)
+
+CnR.command("/tag", function(word)
+  local n = math.tointeger(tonumber(word))
+  if not n or n < 0 or n > #Config.wanted.levels then return end
+  CnR.testTag = n > 0 and { stars = n, log = log } or nil
 end)
 
 -- Do wybrania numerów w Config.wanted.levels: maluje znacznik obok gracza i jego nick.

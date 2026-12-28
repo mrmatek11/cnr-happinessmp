@@ -50,10 +50,19 @@ local function tagPosition(target, self, me)
   if CnR.distance(me, { x = x, y = y, z = z }) <= tag.distance then return id, x, y, z end
 end
 
-local function drawTag(stars, x, y, z)
-  -- Dokumentacja nie podaje jednostek ani znaczenia typu projekcji. Do sprawdzenia w grze.
-  local ok, sx, sy = Game.GetViewportPositionOfCoord(x, y, z + tag.height, tag.projection)
+local function drawTag(stars, x, y, z, log)
+  local viewport = Game.GetGameViewportId()
+  local ok, sx, sy = Game.GetViewportPositionOfCoord(x, y, z + tag.height, viewport)
+  -- Jednostki projekcji do potwierdzenia w grze.
+  local pixels = ok and (sx > 1 or sy > 1)
+  if pixels or log then
+    local width, height = Game.GetScreenResolution()
+    if log then log("tag x=%s y=%s viewport=%d ekran=%dx%d", sx, sy, viewport, width, height) end
+    if pixels then sx, sy = sx / width, sy / height end
+  end
   if not ok then return end
+  sy = sy - tag.offset
+  if sx < 0 or sx > 1 or sy < 0 or sy > 1 then return end
   local key = "CNRW" .. CnR.lang .. stars
   local label = labels[key]
   if not label then
@@ -66,7 +75,7 @@ local function drawTag(stars, x, y, z)
   Game.SetTextCentre(true)
   Game.SetTextScale(tag.scale, tag.scale)
   Game.SetTextColour(label[1], label[2], label[3], tag.alpha)
-  Game.DisplayText(sx, sy - tag.offset, key)
+  Game.DisplayText(sx, sy, key)
   Game.SetTextCentre(false)
 end
 
@@ -91,7 +100,13 @@ Thread.Create(function()
     else
       near = {}
     end
-    Thread.Pause(next(near) and 0 or tag.scan)
+    local test = CnR.spawned and CnR.testTag
+    if test then
+      local me = CnR.here()
+      drawTag(test.stars, me.x, me.y, me.z, test.log)
+      test.log = nil
+    end
+    Thread.Pause((test or next(near)) and 0 or tag.scan)
   end
 end)
 

@@ -531,6 +531,26 @@ count = draws()
 Mock.run(600)
 assert(draws() == count, "bez gwiazdek")
 
+-- Podgląd na sobie: współrzędne w pikselach, jeden wpis w logu.
+Config.dev = true
+Mock.load("client/dev")
+Client.natives.GetGameViewportId = function() return 7 end
+Client.natives.GetViewportPositionOfCoord = function(x, y, z, viewport)
+  assert(x == me.x and y == me.y and z == me.z + Config.wanted.tag.height and viewport == 7)
+  return true, 768.0, 540.0
+end
+local logs, sent, stars = #Client.log, #Client.sent, CnR.state.stars
+command("/tag 6")
+assert(#Client.sent == sent)
+Mock.run(600)
+local total, preview = draws()
+assert(total > count + 1 and preview.args[3] == "CNRWpl6" and CnR.state.stars == stars)
+assert(preview.args[1] == 0.4 and preview.args[2] == 0.5 - Config.wanted.tag.offset)
+assert(#Client.log == logs + 1 and Client.said("[TEST] tag x=768.0 y=540.0 viewport=7 ekran=1920x1080"))
+command("/tag 0")
+Mock.run(600)
+assert(draws() == total)
+
 remote("cnr:jailed", -222, 430, 14, 122, 3000)
 Mock.run(1000)
 assert(locked == true)

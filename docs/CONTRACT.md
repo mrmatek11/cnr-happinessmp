@@ -327,7 +327,7 @@ Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się 
 | Czy gra sama odradza gracza i po ilu sekundach? (w przykładzie robi to skrypt) | czas na dojazd medyka |
 | Czy po podniesieniu zostaje broń? | trzeba ją oddać albo nie |
 | Czy współrzędne z `Config.places` są trafne i czy da się wejść do środka? | napady; promień to na razie 10 m |
-| Czy `GetViewportPositionOfCoord` i `DisplayText` mają te same jednostki? | sprawdź tryb projekcji, odstęp nad nickiem i zasłanianie przez ściany |
+| Czy `GetViewportPositionOfCoord` i `DisplayText` mają te same jednostki? | sprawdź projekcję przez `/tag N` nad własną głową (`Config.dev`, `/tag 0` wyłącza podgląd), odstęp nad nickiem i zasłanianie przez ściany |
 | Jakie numery kolorów daje `SetPlayerColour` i `ChangeBlipColour`? (`/colour N`) | kolor nicku i znacznika; kolor w `/wanted` działa niezależnie |
 | Czy po ulicach jeżdżą auta z `Config.export.models` i czy `IsCharInModel` je rozpoznaje? | eksport |
 | Czy do doków z `Config.export.docks` da się dojechać? | eksport |

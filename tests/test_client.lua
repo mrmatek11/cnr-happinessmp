@@ -142,7 +142,7 @@ Mock.builtin("scriptInit")
 Mock.builtin("sessionInit")
 Mock.run(1000)
 die()
-for _, text in ipairs { "/kill", "/self", "/id", "/spawn", "/mark clothes" } do
+for _, text in ipairs { "/kill", "/self", "/id", "/spawn", "/mark clothes", "/tag 6" } do
   command(text)
   assert(lastChat() == CnR.t(CnR.lang, "unknown_command"), text .. " działa bez Config.dev")
 end
