@@ -31,6 +31,8 @@ Database.Execute([[CREATE TABLE IF NOT EXISTS weapons (
   account_id INTEGER NOT NULL, weapon TEXT NOT NULL,
   PRIMARY KEY (account_id, weapon)
 )]], {})
+-- pieniądze z wyścigu należne kontu: wpisowe w puli albo nagroda, której nie dało się wypłacić
+Database.Execute("CREATE TABLE IF NOT EXISTS owed (account_id INTEGER PRIMARY KEY, amount INTEGER NOT NULL)", {})
 -- baza z pierwszej paczki nie miała koloru auta
 if #Database.Select("SELECT name FROM pragma_table_info('cars') WHERE name = ?", { "colour" }) == 0 then
   Database.Execute("ALTER TABLE cars ADD COLUMN colour INTEGER NOT NULL DEFAULT 0", {})
@@ -107,6 +109,23 @@ function CnR.addMoney(player, delta)
   end
   CnR.sendState(player)
   return true
+end
+
+-- tabela owed: kwota należna kontu z wyścigu; 0 kasuje
+function CnR.setOwed(account, amount)
+  if amount > 0 then
+    Database.Execute("INSERT OR REPLACE INTO owed (account_id, amount) VALUES (?, ?)", { account, amount })
+  else
+    Database.Execute("DELETE FROM owed WHERE account_id = ?", { account })
+  end
+end
+
+-- wypłaca należne; najpierw kasuje wiersz, więc tylko raz
+function CnR.collect(player)
+  local row = Database.Select("SELECT amount FROM owed WHERE account_id = ?", { player.account })[1]
+  if not row then return end
+  CnR.setOwed(player.account, 0)
+  CnR.addMoney(player, row.amount)
 end
 
 -- own = true: tylko dla niego, bez części dla ekipy
@@ -255,6 +274,7 @@ local function enter(player, row)
     player.lastCrimeAt, player.role = System.GetTime(), "civ"
   end
   CnR.sendState(player) -- przed strojem: broń służbowa zależy od poziomu
+  if CnR.collectRace then CnR.collectRace(player) end -- wpisowe albo nagroda z wyścigu
   if player.role then dress(player) end
   CnR.sendCars(player)
   CnR.enterProgress(player)

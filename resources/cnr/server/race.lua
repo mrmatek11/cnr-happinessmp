@@ -1,0 +1,286 @@
+-- Wyścig uliczny: start i punkty to włączone miejsca z Config.places, przejazd sprawdza serwer sam z cnr:pos.
+-- Jeden wyścig naraz. Wpisowe leży w tabeli `owed` (server/data.lua), więc awaria serwera go nie zje.
+local cfg = Config.race
+local race -- {phase = join|gather|count|go, route, racers, stakes = {konto = wpisowe}, finished, passed, ...}
+
+local function enabled(fits)
+  local list = {}
+  for _, place in ipairs(Config.places) do
+    if not place.disabled and not place.inside and fits(place) then list[#list + 1] = place end
+  end
+  return list
+end
+
+-- najbliższe włączone miejsce, nie dalej niż startMax
+local function startNear(pos)
+  local best, bestAt = nil, cfg.startMax
+  for _, place in ipairs(enabled(function() return true end)) do
+    local d = CnR.distance(pos, place)
+    if d <= bestAt then best, bestAt = place, d end
+  end
+  return best
+end
+
+-- start, 3-5 punktów i meta; nil, gdy z miejsc nie da się tego ułożyć
+local function makeRoute(start)
+  local size = math.random(cfg.checkpointsMin, cfg.checkpointsMax) + 2
+  for _ = 1, 20 do
+    local route, used, length = { start }, { [start] = true }, 0
+    while #route < size do
+      local last = route[#route]
+      local list = enabled(function(p)
+        local d = CnR.distance(last, p)
+        return not used[p] and d >= cfg.legMin and d <= cfg.legMax
+      end)
+      if #list == 0 then break end
+      local next = list[math.random(#list)]
+      route[#route + 1], used[next], length = next, true, length + CnR.distance(last, next)
+    end
+    if #route == size then return route, length end
+  end
+end
+
+local function point(player, kind, place, endsAt)
+  CnR.send(player, "cnr:race", kind, place.x, place.y, place.z, math.max(0, math.floor(endsAt - System.GetTime())))
+end
+
+local function clear(player)
+  player.race = nil
+  CnR.send(player, "cnr:race", "", 0, 0, 0, 0)
+end
+
+-- wypada z wyścigu; przed startem wpisowe wraca od razu, po starcie zostaje w puli
+local function out(player, key)
+  player.race = nil -- najpierw: onReset może zawołać drugi raz
+  for i, other in ipairs(race.racers) do
+    if other == player then table.remove(race.racers, i) break end
+  end
+  if race.phase ~= "go" and race.stakes[player.account] then
+    race.stakes[player.account] = nil
+    CnR.collect(player)
+  end
+  clear(player)
+  CnR.say(player, key)
+end
+
+-- kwoty dla zwycięzców; wpisowe: suma puli co do dolara, reszta z zaokrągleń i wolnych miejsc dla pierwszego
+local function prizes(r)
+  local pay, done = {}, r.finished
+  if #done == 0 then return pay end
+  if r.starters == 1 then
+    if CnR.ready(done[1], "race:solo", cfg.soloCooldown) then pay[done[1]] = cfg.solo end
+    return pay
+  end
+  local pot = r.server and cfg.prize or 0
+  for _, fee in pairs(r.stakes) do pot = pot + fee end
+  local shares, rest = cfg.shares[math.min(r.starters - 1, #cfg.shares)], pot
+  for i = 2, math.min(#shares, #done) do
+    local money = pot * shares[i] // 100
+    rest = rest - money
+    -- nagroda serwera ma limity przeciw farmieniu; pula graczy to ich własne pieniądze
+    if not r.server or CnR.ready(done[i], "reward:race", Config.rewardCooldown) then pay[done[i]] = money end
+  end
+  if not r.server or CnR.pairReady("race", done[1], done[1] == r.first and r.second or r.first) then
+    pay[done[1]] = rest
+  end
+  return pay
+end
+
+-- cancel = true albo nikt nie dojechał: każde wpisowe wraca, także tych, którzy odpadli
+local function finish(cancel)
+  local r = race
+  race = nil -- najpierw: wypłata tylko raz
+  if cancel then r.finished = {} end
+  local owed = {}
+  if #r.finished == 0 then
+    for account, fee in pairs(r.stakes) do owed[account] = fee end
+  else
+    for account in pairs(r.stakes) do owed[account] = 0 end
+    local pay = prizes(r)
+    for player, money in pairs(pay) do
+      owed[player.account] = money
+      CnR.say(player, "race_prize", money)
+    end
+    -- nagroda serwera odrzucona przez limit
+    if (r.server or r.starters == 1) and not pay[r.finished[1]] then CnR.say(r.finished[1], "race_no_reward") end
+  end
+  for _, player in ipairs(r.racers) do
+    clear(player)
+    CnR.say(player, #r.finished == 0 and "race_cancelled" or "race_over")
+  end
+  for account, money in pairs(owed) do CnR.setOwed(account, money) end
+  for _, player in pairs(CnR.players) do
+    if owed[player.account] then CnR.collect(player) end
+  end
+end
+
+local function open(route, length, fee, server)
+  local now = System.GetTime()
+  race = { phase = "join", route = route, fee = fee, server = server, racers = {}, stakes = {}, finished = {},
+    passed = {}, joinEnds = now + cfg.join, gatherEnds = now + cfg.join + cfg.gather,
+    limit = math.floor(cfg.time + length / cfg.speed * 1000) }
+  for _, player in pairs(CnR.players) do
+    if player.role == "civ" then
+      CnR.say(player, server and "race_open_free" or "race_open", server and cfg.prize or fee, cfg.join // 1000)
+    end
+  end
+end
+
+local function join(player)
+  local fee = race.fee
+  if fee > 0 then
+    if not CnR.addMoney(player, -fee) then return CnR.say(player, "no_money") end
+    CnR.setOwed(player.account, fee)
+    race.stakes[player.account] = fee
+  end
+  player.race = { next = 2 } -- numer następnego punktu w race.route
+  race.racers[#race.racers + 1] = player
+  point(player, "start", race.route[1], race.gatherEnds)
+  CnR.say(player, "race_joined", #race.racers)
+end
+
+CnR.on("cnr:race", {}, { role = "civ", alive = true }, function(player)
+  if CnR.occupied(player) then return end
+  if race then
+    -- stakes: kto już zapłacił, nie wraca do tego samego wyścigu (także po wyjściu z gry)
+    if race.phase ~= "join" or race.stakes[player.account] then return CnR.say(player, "race_late") end
+    return join(player)
+  end
+  if player.money < cfg.fee then return CnR.say(player, "no_money") end
+  local start = startNear(player.pos)
+  if not start then return CnR.say(player, "race_no_start") end
+  local route, length = makeRoute(start)
+  if not route then return CnR.say(player, "not_now") end
+  if not CnR.ready(player, "race", cfg.cooldown) then return CnR.say(player, "wait") end
+  open(route, length, cfg.fee, false)
+  join(player)
+end)
+
+CnR.on("cnr:race:quit", {}, {}, function(player)
+  if not player.race then return CnR.say(player, "race_none") end
+  out(player, "race_quit")
+end)
+
+-- śmierć, areszt, zmiana roli, wyjście
+CnR.onReset(function(player)
+  if player.race then out(player, "race_out") end
+end)
+
+-- poprawka miejsca przez admina (server/places.lua przez work.lua): stara trasa nie obowiązuje
+function CnR.stopPlaceRace(place)
+  if not race then return end
+  for _, p in ipairs(race.route) do
+    if p == place then return finish(true) end
+  end
+end
+
+-- przy logowaniu: zaległe wpisowe albo nagroda; w trakcie wyścigu z naszym wpisowym czekamy na rozliczenie
+function CnR.collectRace(player)
+  if not (race and race.stakes[player.account]) then CnR.collect(player) end
+end
+
+local function atStart(player)
+  return player.onFoot == false and CnR.near(player, race.route[1], cfg.radius)
+end
+
+local function go(now)
+  for i = #race.racers, 1, -1 do
+    if not atStart(race.racers[i]) then out(race.racers[i], "race_missed") end
+  end
+  race.phase, race.starters, race.endsAt = "go", #race.racers, now + race.limit
+  race.first, race.second = race.racers[1], race.racers[2]
+  if race.starters == 1 and race.stakes[race.first.account] then -- czasówka solo: bez puli
+    race.stakes = {}
+    CnR.collect(race.first)
+    CnR.say(race.first, "race_solo")
+  end
+  for _, player in ipairs(race.racers) do
+    player.race.at = now
+    point(player, "cp", race.route[2], race.endsAt)
+    CnR.say(player, "race_go")
+  end
+end
+
+local function reached(player, now)
+  local entry, route = player.race, race.route
+  local i, at = entry.next, player.pos.at
+  -- od krawędzi do krawędzi, więc zapas na promień obu punktów
+  local minTime = (CnR.distance(route[i - 1], route[i]) - 2 * cfg.radius) / Config.job.maxSpeed * 1000
+  if at - entry.at < minTime then return out(player, "race_too_fast") end
+  race.passed[i] = (race.passed[i] or 0) + 1
+  if i < #route then
+    entry.next, entry.at = i + 1, at
+    point(player, i + 1 < #route and "cp" or "finish", route[i + 1], race.endsAt)
+    return CnR.say(player, "race_checkpoint", i - 1, #route - 2, race.passed[i], race.starters)
+  end
+  race.finished[#race.finished + 1] = player
+  for k, other in ipairs(race.racers) do
+    if other == player then table.remove(race.racers, k) break end
+  end
+  clear(player)
+  local time = (at - (race.endsAt - race.limit)) / 1000
+  for _, p in pairs(CnR.players) do
+    if p.role == "civ" then CnR.say(p, "race_result", player.name, #race.finished, race.starters, time) end
+  end
+end
+
+CnR.every(Config.tick, function()
+  if not race then return end
+  local now = System.GetTime()
+  for i = #race.racers, 1, -1 do
+    local p = race.racers[i]
+    if p.dead or CnR.jailed(p) or p.job or p.rob or p.role ~= "civ" then out(p, "race_out") end
+  end
+
+  if race.phase == "join" then
+    if now >= race.joinEnds then race.phase = "gather"
+    elseif #race.racers > 0 or race.server then return end
+  end
+  if #race.racers == 0 then return finish() end
+
+  if race.phase == "gather" then
+    local all = true
+    for _, p in ipairs(race.racers) do all = all and atStart(p) end
+    if all or now >= race.gatherEnds then race.phase, race.goAt, race.counted = "count", now + cfg.countdown, nil end
+  end
+  if race.phase == "count" then
+    local left = math.ceil((race.goAt - now) / 1000)
+    if left <= 0 then
+      go(now)
+      if #race.racers == 0 then finish() end
+    elseif left ~= race.counted then
+      race.counted = left
+      for _, p in ipairs(race.racers) do CnR.say(p, "race_count", left) end
+    end
+    return
+  end
+
+  if race.phase == "go" then
+    local arrived = {}
+    for _, p in ipairs(race.racers) do
+      if p.onFoot == false and CnR.near(p, race.route[p.race.next], cfg.radius) then arrived[#arrived + 1] = p end
+    end
+    -- w jednym takcie pierwszy ten, czyja pozycja przyszła wcześniej
+    table.sort(arrived, function(a, b) return a.pos.at < b.pos.at end)
+    for _, p in ipairs(arrived) do reached(p, now) end
+    if #race.racers == 0 or now >= race.endsAt then finish() end
+  end
+end)
+
+if CnR.addActivity then
+  CnR.addActivity("race", function(online) return online.civ >= 2 end, function(now)
+    if race then return false end
+    local starts = {}
+    for _, p in pairs(CnR.players) do
+      if p.account and p.role == "civ" and not p.dead and not CnR.jailed(p) and now - p.movedAt < Config.police.afk then
+        local pos = CnR.position(p)
+        starts[#starts + 1] = pos and startNear(pos)
+      end
+    end
+    if #starts == 0 then return false end
+    local route, length = makeRoute(starts[math.random(#starts)])
+    if not route then return false end
+    open(route, length, 0, true)
+    return true
+  end, function() return race ~= nil end)
+end

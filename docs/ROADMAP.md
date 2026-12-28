@@ -73,7 +73,7 @@ To nasze pomysły, a wszystko, co dotyczy natyw GTA IV i HappinessMP, jest **do 
 | Paliwo i tuning aut | M | kolory już są; warsztat jako nowe menu | natywy tuningu |
 | Mechanik | M | czwarta rola, naprawia auta graczom za opłatą | potrzebuje ludzi na serwerze |
 | **Gotowe** – skok na bank w ekipie | M | `/heist`, sejf, podział łupu i dostawa do doków | sprawdzić zasięg sejfu i czas dojazdu |
-| Wyścigi uliczne | M | start w znaczniku, wpisowe i pula dla zwycięzcy | sfałszowana pozycja, więc pilnować czasu między punktami |
+| **Do testu w grze** – wyścigi uliczne | M | `/race`, start i punkty z `Config.places`, wpisowe i pula, czasówka solo | czy da się przejechać między miejscami; sfałszowana pozycja |
 | **Do testu w grze** – przemyt na czas | S | `/smuggle`, dwa etapy z terminem, gwiazdki po odbiorze | czy terminy i płace są sensowne |
 | **Do testu w grze** – fale bandytów | M | `/waves` i zdarzenie reżysera, 5 fal, płaca za przeżyty czas | spawn i celność bandytów, płace |
 | **Do testu w grze** – podwójne uderzenie | S | premia dla dwóch z ekipy za różne napady naraz | czy 25% i 15 min przerwy wystarczą |

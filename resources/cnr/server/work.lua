@@ -31,7 +31,7 @@ CnR.endJob = endJob
 
 -- czego nie wolno zaczynać w trakcie innych rzeczy; true = powiedziano graczowi, czemu nie
 function CnR.occupied(player)
-  local key = player.job and "job_busy" or player.rob and "job_rob"
+  local key = player.job and "job_busy" or player.rob and "job_rob" or player.race and "race_busy"
     or not CnR.near(player, player, 0) and "work_no_pos" -- "blisko siebie" = ma świeżą pozycję
   if key then CnR.say(player, key) end
   return key
@@ -195,6 +195,7 @@ end
 
 -- Po zmianie odległości stary czas i stawka nie obowiązują.
 function CnR.stopPlaceWork(place)
+  if CnR.stopPlaceRace then CnR.stopPlaceRace(place) end
   for _, player in pairs(CnR.players) do
     if player.job and player.job.target == place then
       endJob(player)

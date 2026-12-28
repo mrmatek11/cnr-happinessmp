@@ -8,7 +8,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 2. Każde zdarzenie klient -> serwer idzie przez `CnR.on` (server/core.lua). Zakaz gołego `Events.Subscribe(..., true)` na serwerze.
 3. Zdarzenia wbudowane (`playerDisconnect`, `playerDamage`) subskrybujemy **bez** `true`, żeby klient nie mógł ich udać.
 4. Klient nigdy nie wysyła kwot, XP, nagród ani liczby gwiazdek. Wysyła tylko zamiar i ID.
-5. SQL tylko z `?` i tylko w server/data.lua, a dla tabeli `daily` w server/progress.lua i `bans` w server/admin.lua i `place_fixes` w server/places.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
+5. SQL tylko z `?` i tylko w server/data.lua, a dla tabeli `daily` w server/progress.lua i `bans` w server/admin.lua i `place_fixes` w server/places.lua (`owed` wyścigów jest w server/data.lua). Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
 5. SQL tylko z `?` i tylko w server/data.lua, a dla tabeli `daily` w server/progress.lua, `achievements` i `weekly` w server/achievements.lua i `bans` w server/admin.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
 6. Czas: `System.GetTime()` w ms. Każda pętla ma `Thread.Pause`.
 7. Kasa, XP, gwiazdki i stan rannego zmieniają się tylko przez funkcje z punktu 4.
@@ -30,6 +30,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/smuggle.lua | przemyt na czas; teksty w text_work | 4. Auta i prace |
 | server/waves.lua, client/waves.lua, shared/text_waves.lua | fale bandytów: serwer liczy czas i płaci, bandyci tylko u klienta | 4. Auta i prace |
 | server/redzone.lua, client/redzone.lua, shared/text_redzone.lua | redzone: walki cywilów bez policji, /redzone | 2. Policja |
+| server/race.lua, client/race.lua, shared/text_race.lua | uliczne wyścigi: zapisy, punkty, pula, nagrody | 4. Auta i prace |
 | server/doublehit.lua | premia za dwa napady ekipy naraz | 2. Policja |
 | server/radio.lua, client/radio.lua | czat policji i wezwanie wsparcia | 2. Policja |
 | server/places.lua, client/places.lua, shared/text_places.lua | /place, poprawki po ID także przy wyłączonym dev | wspólne |
@@ -81,6 +82,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | doubleRob | table/nil | ostatni napad doprowadzony co najmniej do połowy: placeId, from, to, given. Zapisuje police.lua, zużywa albo przy resecie kasuje doublehit.lua |
 | inZone, zoneCash, zoneStreak | bool/nil, int/nil, int/nil | w redzone; kasa za zabójstwa od wejścia (przepada przy śmierci tam); seria. Tylko redzone.lua |
 | zoneDeath, zoneKilled, protectUntil | miejsce/nil, bool/nil, ms | śmierć na zasadach strefy (środek koła), strefa już policzyła zabójstwo, ochrona po wstaniu; czyści je medic.lua |
+| race | {next, at}/nil | udział w wyścigu: numer następnego punktu trasy i czas poprzedniego; tylko server/race.lua |
 | hot | bool/nil | miał co najmniej 2 gwiazdki od ostatniego wyczyszczenia; tylko police.lua |
 | leaving | bool/nil | właśnie wychodzi z serwera; ustawia core, czyta police |
 | skin | int | numer stroju z `Config.skins[role]` dla obecnej roli |
@@ -102,6 +104,8 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.findAccount(name)` -> wiersz/nil, `CnR.resetPassword(row)` -> hasło | data | konto po nicku; nowe losowe hasło, odblokowuje IP gracza czekającego na logowanie |
 | `CnR.near(a, b, dist)` | core | a, b = gracz albo {x,y,z}; false przy starej pozycji |
 | `CnR.allowTeleport(player, x, y, z)` | core | przed każdym przeniesieniem przez serwer |
+| `CnR.setOwed(account, kwota)`, `CnR.collect(player)` | data | pieniądze z wyścigu należne kontu (tabela `owed`); collect kasuje wiersz i płaci przez addMoney |
+| `CnR.collectRace(player)`, `CnR.stopPlaceRace(place)` | race | po logowaniu (chyba że trwa wyścig z wpisowym tego konta); poprawka miejsca z trasy odwołuje wyścig i zwraca wpisowe |
 | `CnR.send(player, name, ...)` | core | zdarzenie do gracza |
 | `CnR.sendRole(role, name, ...)` | core | zdarzenie do wszystkich z daną rolą |
 | `CnR.say(player, key, ...)`, `CnR.sayAll(key, ...)` | core | przetłumaczony komunikat: czat, a przy otwartym menu także w nim |
@@ -195,6 +199,8 @@ Podwójne uderzenie: dwaj z ekipy, dwa różne miejsca, napady nakładające si�
 
 `/heist` działa też poza zdarzeniem. Serwer ustala skład przy starcie i od razu nalicza przerwy serwera i kont. Alarm i gwiazdki jak za bank, nagrody policji przez istniejący limit pary bounty. Odejście od sejfu wyklucza z podziału, pusty bank kończy skok. Pozostali dzielą jeden łup. Śmierć, areszt, wyjście z gry lub ekipy i /quit przerywają udział i odbierają niesiony udział. Serwer sam sprawdza czas przejazdu i pozycję w dokach. Po terminie przepada tylko premia.
 
+Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe `race.fee` z banku) albo do niego dołącza przez `race.join` ms; reżyser otwiera darmowy z nagrodą `race.prize`. Start to najbliższe włączone miejsce od otwierającego (do `race.startMax`), potem 3–5 punktów i meta z włączonych miejsc, odcinki `race.legMin`–`race.legMax`. Po zapisach jest `race.gather` na dojazd autem na start, potem odliczanie; kogo tam nie ma, wypada z zwrotem. Punkty serwer sprawdza w tick z `cnr:pos` (w aucie, `race.radius`); przejazd szybszy niż odległość przy `job.maxSpeed` wyklucza. Śmierć, areszt, więzienie, zmiana roli, wyjście, zadanie, skok i napad wykluczają: przed startem wpisowe wraca, po starcie zostaje w puli. `CnR.occupied` odmawia zadań. Pula: procenty z `race.shares` według liczby na starcie, niezajęte miejsca i reszta dla zwycięzcy, wypłata po mecie wszystkich albo po limicie czasu. Nikt nie dojechał albo wyścig odwołany: wszystkie wpisowe wracają. Jeden na starcie: wpisowe wraca, na mecie `race.solo` raz na `race.soloCooldown`. Nagroda serwera wymaga co najmniej dwóch na starcie; zwycięzca przez `CnR.pairReady`, dalsi przez `CnR.ready`. Bez gwiazdek i XP. Wpisowe i niewypłacone kwoty leżą w tabeli `owed`, więc po awarii serwera wracają przy logowaniu.
+
 | Zdarzenie | Argumenty | Opts | Serwer sprawdza |
 |---|---|---|---|
 | `cnr:join` | rockstarId:string, lang | guest | jedno wejście na połączenie |
@@ -238,6 +244,8 @@ Podwójne uderzenie: dwaj z ekipy, dwa różne miejsca, napady nakładające si�
 | `cnr:job:reach` | - | alive | odległość do celu i minimalny czas; dla zadań z etapami ignorowane, bo serwer sam sprawdza w tick pozycję, minimalny czas etapu i termin |
 | `cnr:job:quit` | - | - | ma zadanie |
 | `cnr:smuggle` | - | civ, alive | bez gwiazdek, zadania i napadu, świeża pozycja, przerwa konta (`smuggle.cooldown`) |
+| `cnr:race` | - | civ, alive | `/race`: bez zadania i napadu, świeża pozycja; otwarcie: kasa, `race.cooldown`; dołączenie: trwają zapisy, kasa |
+| `cnr:race:quit` | - | - | `/race quit`: bierze udział |
 | `cnr:export:start` | - | civ, alive | wolny, daleko od doków, przerwa po poprzedniej dostawie |
 | `cnr:party:invite` | target:int | - | zalogowany, wolne miejsce, cel bez ekipy; zapraszać może tylko lider; bez ekipy powstaje nowa |
 | `cnr:party:accept` | - | - | ważne zaproszenie, wolne miejsce |
@@ -287,6 +295,7 @@ Podwójne uderzenie: dwaj z ekipy, dwa różne miejsca, napady nakładające si�
 | `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery i blooddrop także czas etapu, kind = "" usuwa |
 | `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery, pickup i smuggle także czas etapu, kind = "" usuwa |
 | `cnr:export` | model | poszukiwane auto, tylko dla cywilów |
+| `cnr:race` | kind, x, y, z, msLeft | cel wyścigu: "start", "cp" albo "finish" i czas etapu; "" usuwa |
 | `cnr:event` | kind, x, y, z, msLeft, radius | bank, convoy, hot (środek koła o promieniu event.hotRadius) lub case (radius > 0: koło z przesuniętym środkiem i z = 0; radius = 0: dokładny punkt); msLeft = 0 kończy |
 | `cnr:redzone` | x, y, z, radius, msLeft, inside | co `redzone.broadcast` i przy wejściu lub wyjściu; koło na radarze, w środku odliczanie; msLeft = 0 kończy |
 | `cnr:market` | placeId | tylko w pobliżu pokaż handlarza bez znacznika; 0 usuwa. /weapons pokazuje ceny, /weapon kupuje |
@@ -319,6 +328,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop | ui.lua |
 | `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, pickup, smuggle, waves | ui.lua |
 | `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, pickup, smuggle, redzone | ui.lua |
+| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, pickup, smuggle, race | ui.lua |
 | `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
 | `dead` | {text, ms} = nakładka rannego z odliczaniem (ms może nie być); {} = koniec | medic.lua |
 | `toast` | {text} komunikat w menu, z kodami `{RRGGBB}` | main.lua |
@@ -336,6 +346,7 @@ Nazwy: auto = `item_<key>`, broń i zakupy = `item_<key>`, strój = `skin_<MODEL
 ## 8. Baza (SQLite, `cnr.db`)
 
 ```sql
+CREATE TABLE IF NOT EXISTS owed (account_id INTEGER PRIMARY KEY, amount INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS place_fixes (
   id INTEGER PRIMARY KEY, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL,
   heading REAL NOT NULL, disabled INTEGER NOT NULL

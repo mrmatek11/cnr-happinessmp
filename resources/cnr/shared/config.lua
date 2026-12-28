@@ -222,6 +222,17 @@ Config = {
             { model = "M_Y_GMAF_HI_01", peds = 6, health = 170, accuracy = 20, weapon = "ak47",   time = 70000, min = 40000, pay = 140, xp = 15 },
         },
     },
+    race = {                        -- wyścig uliczny (server/race.lua); minimalny czas z job.maxSpeed
+        fee = 200, prize = 1000,    -- wpisowe graczy; nagroda serwera w wyścigu reżysera
+        join = 45000, gather = 120000, countdown = 3000,
+        startMax = 500,             -- start to najbliższe miejsce nie dalej od otwierającego
+        checkpointsMin = 3, checkpointsMax = 5,
+        legMin = 300, legMax = 1200, radius = 30,
+        time = 60000, speed = 8,    -- limit = time + trasa w linii prostej przy tylu m/s
+        shares = { { 100 }, { 70, 30 }, { 60, 30, 10 } }, -- procenty puli przy 2, 3, 4+ na starcie
+        solo = 150, soloCooldown = 600000,
+        cooldown = 300000,          -- między wyścigami otwartymi przez jednego gracza
+    },
     doubleHit = { bonus = 0.25, cooldown = 900000 }, -- premia dla obu od łupu z ich napadu
 
     heist = {
