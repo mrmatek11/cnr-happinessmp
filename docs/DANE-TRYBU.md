@@ -182,10 +182,10 @@ Numer stroju to pozycja na liście roli.
 | Klucz | Nazwa | Model | Numer | Grupa | Poziom | Cena |
 |---|---|---|---|---|---|---|
 | `faggio` | Faggio | `FAGGIO` | `0x9229E4EB` | bikes | 1 | $800 |
-| `faggio2` | Faggio Classic | `FAGGIO2` ⚠ | `0x0350D1AB` | bikes | 1 | $1500 |
+| `faggio2` | Faggio Classic | `FAGGIO2` | `0x0350D1AB` | bikes | 1 | $1500 |
 | `manana` | Manana | `MANANA` | `0x81634188` | cars | 1 | $1800 |
 | `blista` | Blista | `BLISTA` | `0xEB70965F` | cars | 1 | $2500 |
-| `caddy` | Caddy | `CADDY` ⚠ | `0x44623884` | cars | 2 | $3000 |
+| `caddy` | Caddy | `CADDY` | `0x44623884` | cars | 2 | $3000 |
 | `sanchez` | Sanchez | `SANCHEZ` | `0x2EF89E46` | bikes | 2 | $4000 |
 | `peyote` | Peyote | `PEYOTE` | `0x6D19CCBC` | cars | 3 | $4500 |
 | `futo` | Futo | `FUTO` | `0x7836CE2F` | sport | 3 | $5000 |
@@ -194,7 +194,7 @@ Numer stroju to pozycja na liście roli.
 | `ruiner` | Ruiner | `RUINER` | `0xF26CEFF9` | cars | 4 | $7000 |
 | `buccaneer` | Buccaneer | `BUCCANEER` | `0xD756460C` | cars | 5 | $8000 |
 | `vigero` | Vigero | `VIGERO` | `0xCEC6B9B7` | cars | 5 | $9500 |
-| `vader` | Vader | `VADER` ⚠ | `0xF79A00F7` | bikes | 5 | $10000 |
+| `vader` | Vader | `VADER` | `0xF79A00F7` | bikes | 5 | $10000 |
 | `stallion` | Stallion | `STALION` | `0x72A4C31E` | cars | 6 | $10500 |
 | `sabre` | Sabre | `SABRE` | `0xE53C7459` | cars | 6 | $12000 |
 | `zombie` | Zombie | `ZOMBIEB` | `0xDE05FB87` | bikes | 6 | $13000 |
@@ -203,36 +203,36 @@ Numer stroju to pozycja na liście roli.
 | `nrg` | NRG 900 | `NRG900` | `0x47B9138A` | bikes | 7 | $16000 |
 | `sentinel` | Sentinel | `SENTINEL` | `0x50732C82` | sport | 7 | $17000 |
 | `rebla` | Rebla | `REBLA` | `0x04F48FC4` | suv | 7 | $19000 |
-| `slamvan` | Slamvan | `SLAMVAN` ⚠ | `0x2B7F9DE3` | cars | 8 | $18000 |
+| `slamvan` | Slamvan | `SLAMVAN` | `0x2B7F9DE3` | cars | 8 | $18000 |
 | `sultan` | Sultan | `SULTAN` | `0x39DA2754` | sport | 8 | $20000 |
 | `bobber` | Bobber | `BOBBER` | `0x92E56A2C` | bikes | 8 | $21000 |
 | `sabregt` | Sabre GT | `SABREGT` | `0x9B909C94` | cars | 9 | $22000 |
 | `cavalcade` | Cavalcade | `CAVALCADE` | `0x779F23AA` | suv | 9 | $27000 |
-| `bati` | Bati 800 | `BATI2` ⚠ | `0xCADD5D2D` | bikes | 9 | $28000 |
-| `tampa` | Tampa | `TAMPA` ⚠ | `0x39F9C898` | cars | 10 | $26000 |
-| `schafter` | Schafter | `SCHAFTER3` ⚠ | `0xA774B5A6` | sport | 10 | $30000 |
+| `bati` | Bati 800 | `BATI2` | `0xCADD5D2D` | bikes | 9 | $28000 |
+| `tampa` | Tampa | `TAMPA` | `0x39F9C898` | cars | 10 | $26000 |
+| `schafter` | Schafter | `SCHAFTER3` | `0xA774B5A6` | sport | 10 | $30000 |
 | `huntley` | Huntley Sport | `HUNTLEY` | `0x1D06D681` | suv | 10 | $32000 |
-| `akuma` | Akuma | `AKUMA` ⚠ | `0x63ABADE7` | bikes | 11 | $34000 |
+| `akuma` | Akuma | `AKUMA` | `0x63ABADE7` | bikes | 11 | $34000 |
 | `patriot` | Patriot | `PATRIOT` | `0xCFCFEB3B` | suv | 11 | $35000 |
-| `buffalo` | Buffalo | `BUFFALO` ⚠ | `0xEDD516C6` | sport | 11 | $38000 |
-| `hexer` | Hexer | `HEXER` ⚠ | `0x11F76C14` | bikes | 12 | $42000 |
+| `buffalo` | Buffalo | `BUFFALO` | `0xEDD516C6` | sport | 11 | $38000 |
+| `hexer` | Hexer | `HEXER` | `0x11F76C14` | bikes | 12 | $42000 |
 | `feltzer` | Feltzer | `FELTZER` | `0xBE9075F1` | sport | 12 | $43000 |
-| `serrano` | Serrano | `SERRANO` ⚠ | `0x4FB1A214` | suv | 13 | $46000 |
+| `serrano` | Serrano | `SERRANO` | `0x4FB1A214` | suv | 13 | $46000 |
 | `sultanrs` | Sultan RS | `SULTANRS` | `0xEE6024BC` | sport | 14 | $50000 |
-| `double` | Double T | `DOUBLE` ⚠ | `0x9C669788` | bikes | 14 | $52000 |
+| `double` | Double T | `DOUBLE` | `0x9C669788` | bikes | 14 | $52000 |
 | `banshee` | Banshee | `BANSHEE` | `0xC1E908D2` | sport | 15 | $58000 |
-| `cavalcade2` | Cavalcade FXT | `CAVALCADE2` ⚠ | `0xD0EB2BE5` | suv | 15 | $60000 |
+| `cavalcade2` | Cavalcade FXT | `CAVALCADE2` | `0xD0EB2BE5` | suv | 15 | $60000 |
 | `supergt` | SuperGT | `SUPERGT` | `0x6C9962A9` | sport | 16 | $65000 |
-| `hakuchou` | Hakuchou | `HAKUCHOU` ⚠ | `0x4B6C568A` | bikes | 17 | $70000 |
+| `hakuchou` | Hakuchou | `HAKUCHOU` | `0x4B6C568A` | bikes | 17 | $70000 |
 | `coquette` | Coquette | `COQUETTE` | `0x067BC037` | sport | 17 | $72000 |
 | `comet` | Comet | `COMET` | `0x3F637729` | sport | 18 | $80000 |
 | `hellfury` | Hellfury | `HELLFURY` | `0x22DC8E7F` | bikes | 19 | $90000 |
 | `cognoscenti` | Cognoscenti | `COGNOSCENTI` | `0x86FE0B60` | cars | 20 | $100000 |
-| `f620` | F620 | `F620` ⚠ | `0xDCBCBE48` | sport | 21 | $110000 |
+| `f620` | F620 | `F620` | `0xDCBCBE48` | sport | 21 | $110000 |
 | `turismo` | Turismo | `TURISMO` | `0x8EF34547` | sport | 22 | $125000 |
 | `infernus` | Infernus | `INFERNUS` | `0x18F25AC7` | sport | 25 | $150000 |
-| `superd` | Super Diamond | `SUPERD` ⚠ | `0x42F2ED16` | cars | 27 | $180000 |
-| `bullet` | Bullet GT | `BULLET` ⚠ | `0x9AE6DDA1` | sport | 28 | $200000 |
+| `superd` | Super Diamond | `SUPERD` | `0x42F2ED16` | cars | 27 | $180000 |
+| `bullet` | Bullet GT | `BULLET` | `0x9AE6DDA1` | sport | 28 | $200000 |
 | `stretch` | Stretch | `STRETCH` | `0x8B13F083` | cars | 30 | $250000 |
 
 ## Auta służbowe
@@ -277,9 +277,3 @@ Numer stroju to pozycja na liście roli.
 | `ak47` | Karabin szturmowy | 14 | 240 | 14 | $8000 |
 | `m4` | Karabinek | 15 | 240 | 16 | $10000 |
 | `sniper` | Karabin snajperski | 17 | 30 | 20 | $15000 |
-
-## ⚠ Modele spoza listy GTA IV (17)
-
-`AKUMA`, `BATI2`, `BUFFALO`, `BULLET`, `CADDY`, `CAVALCADE2`, `DOUBLE`, `F620`, `FAGGIO2`, `HAKUCHOU`, `HEXER`, `SCHAFTER3`, `SERRANO`, `SLAMVAN`, `SUPERD`, `TAMPA`, `VADER`
-
-Dokumentacja HappinessMP wymienia je tylko przy dodatkach (The Lost and Damned, The Ballad of Gay Tony), a serwer ma epizod 0. **Mogą się nie wczytać.** W grze wystarczy podejść do sprzedawcy w salonie i wybrać takie auto: jeśli obok menu nic się nie pojawi, a w logu gry jest `Nie wczytano modelu`, trzeba je usunąć albo podmienić. Kupno auta, którego gra nie ma, i tak pobierze pieniądze.

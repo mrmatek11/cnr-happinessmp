@@ -6,7 +6,7 @@ Spis wszystkich modeli z dokumentacji HappinessMP, pobrany 28.12.2026. Na podany
 - **Numer** to skrót tej nazwy (hash), którym posługują się funkcje gry. Każdy numer poniżej przeliczyłem algorytmem gry i zgadza się z nazwą.
 - W kodzie wpisuj nazwę, nie numer: widać wtedy, co to jest.
 - Przed użyciem model trzeba wczytać: `RequestModel`, potem poczekać na `HasModelLoaded`. W trybie robi to już `client/preview.lua` i `client/main.lua`, nie pisz tego od nowa.
-- Nasz serwer ma epizod 0, więc bierz modele z pierwszej części. Dokumentacja dzieli je według epizodów; czy model z dodatku wczyta się w epizodzie 0, nie sprawdzałem.
+- Nasz serwer ma epizod 2 (TBoGT), więc bierz modele z części GTA IV i The Ballad of Gay Tony.
 - Początek nazwy człowieka: `M`/`F` = mężczyzna/kobieta, druga litera = wiek (`Y` młody, `M` w średnim wieku, `O` starszy). `IG_` i `CS_` to postacie z fabuły i z przerywników.
 
 Które modele są użyte w trybie i od jakiego poziomu: [DANE-TRYBU.md](DANE-TRYBU.md).
@@ -16,7 +16,7 @@ Które modele są użyte w trybie i od jakiego poziomu: [DANE-TRYBU.md](DANE-TRY
 
 ## Ludzie
 
-### GTA IV (epizod 0, nasz serwer)
+### GTA IV (epizod 0)
 
 Źródło: https://happinessmp.net/docs/game/models/peds
 
@@ -307,7 +307,7 @@ Które modele są użyte w trybie i od jakiego poziomu: [DANE-TRYBU.md](DANE-TRY
 | `CS_Terry` | `0x3A5201C5` | `CS_Skank` | `0x75377B4B` | `CS_Stubbs` | `0x7CA428FC` |
 | `CS_Stubbs_suit` | `0x201D6C6E` |  |  |  |  |
 
-### The Ballad of Gay Tony (epizod 2)
+### The Ballad of Gay Tony (epizod 2, nasz serwer)
 
 Źródło: https://happinessmp.net/docs/game/models/peds-tbogt
 
@@ -399,7 +399,7 @@ Które modele są użyte w trybie i od jakiego poziomu: [DANE-TRYBU.md](DANE-TRY
 
 ## Auta
 
-### GTA IV (epizod 0, nasz serwer)
+### GTA IV (epizod 0)
 
 Źródło: https://happinessmp.net/docs/game/models/vehicles
 
@@ -495,7 +495,7 @@ Które modele są użyte w trybie i od jakiego poziomu: [DANE-TRYBU.md](DANE-TRY
 | `nightblade` | `0xA0438767` | `revenant` | `0xEA9789D1` | `wayfarer` | `0xFB5D56B8` |
 | `wolfsbane` | `0xDB20A373` |  |  |  |  |
 
-### The Ballad of Gay Tony (epizod 2)
+### The Ballad of Gay Tony (epizod 2, nasz serwer)
 
 Źródło: https://happinessmp.net/docs/game/models/vehicles-tbogt
 

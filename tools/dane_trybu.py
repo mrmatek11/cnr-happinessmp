@@ -15,8 +15,8 @@ lua.execute("CnR = { addTexts = function(t) TEXTS = t end }")
 lua.execute((shared / "text_ui.lua").read_text(encoding="utf-8"))
 C, texts = lua.globals().Config, lua.globals().TEXTS
 base_game = {name.upper() for name in re.findall(r"`(\w+)` \| `0x", "".join(
-    re.findall(r"(?s)\n### GTA IV .*?(?=\n### |\Z)", (root / "docs/MODELE.md").read_text(encoding="utf-8"))))}
-assert len(base_game) > 500, "docs/MODELE.md: nie znaleziono listy modeli GTA IV"
+    re.findall(r"(?s)\n### (?:GTA IV|The Ballad of Gay Tony) .*?(?=\n### |\Z)", (root / "docs/MODELE.md").read_text(encoding="utf-8"))))}
+assert len(base_game) > 500, "docs/MODELE.md: nie znaleziono listy modeli GTA IV i TBoGT"
 addon = set()
 
 
@@ -130,11 +130,11 @@ out.append(table(["Klucz", "Nazwa", "Numer w grze", "Amunicja", "Poziom", "Cena"
                   for key, w in sorted(C.weapons.items(), key=lambda kv: (kv[1].level, kv[1].price, kv[0]))]))
 if addon:
     out.append(f"""
-## ⚠ Modele spoza listy GTA IV ({len(addon)})
+## ⚠ Modele spoza list GTA IV i TBoGT ({len(addon)})
 
 {", ".join(f"`{name}`" for name in sorted(addon))}
 
-Dokumentacja HappinessMP wymienia je tylko przy dodatkach (The Lost and Damned, The Ballad of Gay Tony), a serwer ma epizod 0. **Mogą się nie wczytać.** W grze wystarczy podejść do sprzedawcy w salonie i wybrać takie auto: jeśli obok menu nic się nie pojawi, a w logu gry jest `Nie wczytano modelu`, trzeba je usunąć albo podmienić. Kupno auta, którego gra nie ma, i tak pobierze pieniądze.
+Serwer ma epizod 2 (TBoGT), a dokumentacja HappinessMP nie wymienia ich ani przy GTA IV, ani przy TBoGT. **Mogą się nie wczytać.** W grze wystarczy podejść do sprzedawcy w salonie i wybrać takie auto: jeśli obok menu nic się nie pojawi, a w logu gry jest `Nie wczytano modelu`, trzeba je usunąć albo podmienić. Kupno auta, którego gra nie ma, i tak pobierze pieniądze.
 """)
 (root / "docs/DANE-TRYBU.md").write_text(re.sub(r"\n{3,}", "\n\n", "\n".join(out)), encoding="utf-8", newline="\n")
-print(f"docs/DANE-TRYBU.md: {len(places)} miejsc, {len(addon)} modeli spoza listy GTA IV")
+print(f"docs/DANE-TRYBU.md: {len(places)} miejsc, {len(addon)} modeli spoza list GTA IV i TBoGT")

@@ -103,7 +103,7 @@ Uruchom grę ponownie, w Chrome otwórz `chrome://inspect`, Configure, dodaj `lo
 | Nikt spoza domu nie wejdzie | `hostaddress` zostało na `127.0.0.1`; ustaw `0.0.0.0` |
 | Gracz nie widzi powodu wyrzucenia na czacie | między wiadomością a `Player.Kick` musi minąć około sekundy (wątek i pauza) |
 | `Player.GetServerID` zwraca bzdury | działa tylko dla graczy z tej samej sesji |
-| Model się nie wczytuje | zła nazwa albo model z dodatku na serwerze z epizodem 0, patrz niżej |
+| Model się nie wczytuje | zła nazwa albo model z innego epizodu niż ustawiony na serwerze, patrz niżej |
 | „This server requires new additional content” | zmieniły się addony; trzeba wejść ponownie przez launcher |
 
 **Do sprawdzenia w pierwszej kolejności:** 17 aut z naszego salonu dokumentacja HappinessMP wymienia tylko przy dodatkach. Lista aut GTA IV na wiki GTA Connected też ich nie ma. Spis jest na końcu [DANE-TRYBU.md](DANE-TRYBU.md).
@@ -117,7 +117,7 @@ Uruchom grę ponownie, w Chrome otwórz `chrome://inspect`, Configure, dodaj `lo
 | `hostaddress` | `127.0.0.1` | z internetu dopiero `0.0.0.0` (IPv4) albo `::` (IPv4 i IPv6) |
 | `port`, `relayport` | 9999, 9998 | pierwszy TCP i UDP, drugi UDP |
 | `maxplayers` | 32 | najwyżej 100 |
-| `episode` | 0 | 0 = GTA IV, 1 = TLAD, 2 = TBoGT; zmiana epizodu zmienia też dostępne auta i ludzi |
+| `episode` | 2 (domyślnie 0) | 0 = GTA IV, 1 = TLAD, 2 = TBoGT; zmiana epizodu zmienia też dostępne auta i ludzi |
 | `secret` | `changeme` | szyfruje skrypty klienta; **zmień**, bo domyślny znają wszyscy |
 | `listed`, `listingkey` | `true`, puste | lista serwerów, patrz [rozdział 11](#11-serwer-publiczny) |
 | `gameevents` | `false` | **u nas musi być `true`**, bez tego policja może ranić niewinnych, a kolegów z ekipy nic nie chroni; kosztuje kilka ms przy trafieniach |
@@ -306,12 +306,12 @@ Wynik porównania kodu (`40df396`) z dokumentacją. Kolejność według ważnoś
 
 | # | Co | Gdzie | Dlaczego i jak |
 |---|---|---|---|
-| 1 | **17 aut, których może nie być** | `Config.cars` | Nie ma ich na dwóch niezależnych listach aut GTA IV. Serwer i tak pobiera pieniądze. Sprawdź `Game.IsModelInCdimage` dla każdego; brakujące podmień na auta z [MODELE.md](MODELE.md). Samo ukrycie w salonie nie wystarczy, zostaje komenda kupna. |
+| 1 | ~~17 aut, których może nie być~~ | `Config.cars` | Sprawdzone: serwer ma epizod 2, a wszystkie 17 jest w `TBoGT/common/data/vehicles.ide` w plikach gry. Nic nie podmieniać. |
 | 2 | **Start klienta po `resrestart`** | `client/main.lua`, `client/ui.lua`, `client/npc.lua` i inne | Wszystko rusza z `scriptInit` i `sessionInit`, a dokumentacja opisuje je jako wejście gracza na serwer. Sprawdź, czy przychodzą po przeładowaniu. Jeśli nie, użyj `resourceStart`. |
-| 3 | **Znacznik za ladą** | `client/npc.lua`, `DrawCheckpoint` | Koło jest rysowane pod sprzedawcą, więc w lokalach z `inside = true` wypada za ladą. Potrzebny osobny punkt dla klienta przed ladą albo przesunięcie zgodnie z `heading`. |
+| 3 | **Znacznik za ladą** | `client/npc.lua`, `DrawCheckpoint` | Koło jest rysowane pod sprzedawcą, więc w lokalach z `inside = true` wypada za ladą. Potrzebny osobny punkt dla klienta przed ladą albo przesunięcie zgodnie z `heading`. **Czeka:** pozycje najpierw sprawdza właściciel w grze. |
 | 4 | **Drzwi lokali** | nowe | Tryb w ogóle nie rusza drzwi. Jeśli lokal jest zamknięty, odblokuj go przez `SetStateOfClosestDoorOfType(model, x, y, z, false, 0.0)`, gdy gracz jest blisko. |
 | 5 | **Sprzedawca niewidoczny w środku** | `client/npc.lua`, `add` | Człowiek we wnętrzu nie dostaje pokoju. Jeśli go nie widać, przypisz pokój, patrz [WNETRZA.md](WNETRZA.md). |
-| 6 | **Szpital i więzienie w miejscu startu** | `Config.hospital`, `Config.jail` | Oba mają współrzędne startu, więc areszt i śmierć nie przenoszą gracza nigdzie indziej. |
+| 6 | ~~Szpital i więzienie w miejscu startu~~ | `Config.hospital`, `Config.jail` | Tak ma być: start, baza, szpital i więzienie są na jednym parkingu na południu Algonquin. |
 | 7 | **Zapytania do bazy** | `server/data.lua` (27), `achievements.lua`, `admin.lua` | Wszystkie zatrzymują serwer na czas zapytania. Przy kilku graczach to nie problem. Zmierz `stats`; dopiero gdy `tick.peak` rośnie, przenieś **zapisy bez wyniku** na `ExecuteAsync`. Kasa i zakupy zostają zwykłe, żeby nie dało się wydać tych samych pieniędzy dwa razy. |
 | 8 | **GUI w 4K** | `client/ui.lua`, `WebUI.Create` | Strona powstaje w pełnej rozdzielczości ekranu i zajmuje tyle pamięci. Jeśli gra zwalnia, twórz mniejszą i rozciągnij przez `SetRect`, a przy samym HUD ogranicz `SetFrameRate`. |
 | 9 | **Jazda botów i konwoju** | `client/bots.lua`, `drivingMode` | Znaczenie stylów jazdy jest w [rozdziale 12](#12-inne-źródła). Tabela dotyczy `TaskCarDriveToCoord`; czy tak samo działa w `TaskCarMissionPedTarget`, trzeba sprawdzić. |
