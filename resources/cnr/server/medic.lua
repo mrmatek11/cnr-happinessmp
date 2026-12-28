@@ -48,6 +48,8 @@ function CnR.revive(player)
 end
 
 CnR.on("cnr:med:down", {}, {}, function(player)
+  -- areszt sam stawia rannego na nogi; zgłoszenie wysłane tuż przed tym położyłoby go na serwerze z powrotem
+  if CnR.jailed(player) then return end
   CnR.setDead(player, true)
 end)
 

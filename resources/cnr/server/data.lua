@@ -194,6 +194,7 @@ end)
 
 CnR.onLeave(function(player)
   if not player.account then return end
+  if player.dead then player.loot = 0 end -- wyjście rannego nie może być tańsze niż szpital
   Database.Execute("UPDATE accounts SET stars = ?, bounty = ?, cash = ?, seen_at = ? WHERE id = ?",
     { player.stars, player.bounty, player.loot, os.time(), player.account })
 end)

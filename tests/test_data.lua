@@ -166,6 +166,11 @@ wait(Config.account.lockTime)
 auth(4, "login", "secret1")
 assert(d.account, "po czasie wolno")
 
+-- wyjście rannego: gotówka z ręki przepada jak w szpitalu
+d.loot, d.dead = 400, true
+leave(4)
+assert(row("Ala").cash == 0)
+
 -- nowe konta z jednego IP: najwyżej newPerIp
 Player.GetIP = function() return "10.9.9.9" end
 for i = 1, Config.account.newPerIp + 1 do

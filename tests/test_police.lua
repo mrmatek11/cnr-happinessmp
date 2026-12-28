@@ -159,6 +159,22 @@ assert(civ.loot > total * 1.2 and civ.loot <= total * 1.25 + 1 and pal.loot > so
 rob(third, shop)
 assert(not third.rob, "nie da się dołączać bez końca")
 
+-- wspólnik na chwilę nie skraca przerwy po całym napadzie
+run(61000)
+local garage, garageAt = place("garage")
+send(civ, garageAt); send(pal, garageAt)
+rob(civ, garage)
+run(38000)
+rob(pal, garage)
+assert(pal.rob)
+run(3000)
+send(pal, 8000, 0, 0)
+run(100000)
+assert(not civ.rob and not pal.rob)
+send(third, garageAt)
+rob(third, garage)
+assert(not third.rob, "przerwa po całym napadzie")
+
 -- śmierć kończy napad; cooldown gracza
 run(61000)
 local food2, at2 = place("food")
@@ -246,6 +262,14 @@ run(31000)
 hit(other, civ); die(civ)
 assert(civ.stars == 0 and other.money == 5 * Config.hunt.bounty, "limit pary")
 run(31000)
+CnR.addCrime(civ, crime(5), true)
+civ.dead, other.money = true, 0
+CnR.killed(civ); CnR.reset(civ)
+other.account = 99 -- inna para
+hit(other, civ)
+assert(civ.stars == 0 and other.money == 5 * Config.hunt.bounty, "śmierć zgłoszona przed strzałem nie chroni")
+civ.dead = false
+run(31000)
 hit(other, civ); die(civ)
 assert(other.stars == 3, "zabicie niewinnego to morderstwo")
 reset(civ, cop, other)
@@ -266,6 +290,18 @@ ticket(cop, 16)
 run(Config.police.ticketTime + 500)
 assert(civ.stars == 2 and not civ.ticket and said(civ, "police_ticket_ignored"))
 ticket(cop, 16); assert(said(cop, "police_use_arrest"))
+CnR.clearStars(civ, true)
+civ.money, civ.loot = 50, 500
+CnR.addCrime(civ, Config.crimes.shooting, false)
+ticket(cop, 16)
+Mock.fire(16, "cnr:ticket:pay")
+assert(civ.stars == 0 and civ.money == 0 and civ.loot == 500 - (Config.police.fine - 50), "reszta z ręki")
+CnR.addCrime(civ, Config.crimes.shooting, false)
+ticket(cop, 16)
+civ.dead = true
+CnR.reset(civ)
+run(Config.police.ticketTime + 500)
+assert(civ.stars == 2, "ranny też musi zapłacić")
 reset(civ, cop)
 
 -- areszt ---------------------------------------------------------------------

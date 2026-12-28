@@ -74,6 +74,8 @@ assert(thief.stars == 0 and thief.loot == 0 and thief.money == before and CnR.ja
 assert(cop.money == copBefore + 2 * Config.police.bounty)
 act(1, "cnr:rob:start", 3)
 assert(not thief.rob, "z więzienia się nie rabuje")
+act(1, "cnr:med:down")
+assert(not thief.dead, "spóźnione zgłoszenie sprzed aresztu")
 spots[1] = { x = Config.jail.x, y = Config.jail.y, z = Config.jail.z }
 play(31000)
 assert(not CnR.jailed(thief))

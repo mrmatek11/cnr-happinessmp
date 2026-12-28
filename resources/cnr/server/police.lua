@@ -101,7 +101,9 @@ local function endRob(player)
   local rob = player.rob
   local share = (rob.paidAt - rob.startedAt) / rob.kind.time
   player.rob = nil
-  placeFree[rob.placeId] = System.GetTime() + math.floor(robbery.placeCooldown * share)
+  -- max: wspólnik, który był chwilę, nie skraca przerwy po całym napadzie
+  placeFree[rob.placeId] = math.max(placeFree[rob.placeId] or 0,
+    System.GetTime() + math.floor(robbery.placeCooldown * share))
   player.lastCrimeAt = System.GetTime()
   CnR.send(player, "cnr:rob", rob.placeId, 0)
   if robbersAt(rob.placeId) == 0 then CnR.sendRole("cop", "cnr:alarm", rob.placeId, false) end
@@ -152,6 +154,8 @@ CnR.on("cnr:ticket:pay", {}, { alive = true }, function(player)
   if not player.ticket then return CnR.say(player, "police_no_ticket") end
   local cop, fine = player.ticket.cop, math.min(police.fine, player.money)
   CnR.addMoney(player, -fine)
+  local cash = math.min(police.fine - fine, player.loot) -- czego brakuje w banku, idzie z ręki
+  player.loot, fine = player.loot - cash, fine + cash
   CnR.clearStars(player, true)
   CnR.say(player, "police_ticket_paid", fine)
   if CnR.players[cop.id] ~= cop then return end
@@ -252,6 +256,8 @@ Events.Subscribe("playerDamage", function(targetID)
   -- oddanie napastnikowi to obrona, ale nie wobec policjanta
   if crime and hit and hit.by == target and now - hit.at <= wanted.hitMemory and target.role ~= "cop" then return end
   target.hitBy = { by = attacker, at = now }
+  -- już "ranny" poszukiwany: inaczej zgłoszenie śmierci przed strzałem odbierałoby nagrodę
+  if target.dead and not crime then CnR.killed(target) end
   if crime and CnR.ready(attacker, "damage", wanted.damageCooldown) then
     CnR.addCrime(attacker, target.role == "cop" and Config.crimes.attackCop or Config.crimes.attack, true)
   end
@@ -280,7 +286,7 @@ end
 
 CnR.onReset(function(player)
   if player.rob then endRob(player) end
-  endTicket(player)
+  if not player.dead then endTicket(player) end -- "jestem ranny" nie anuluje mandatu
   for cop, arrest in pairs(arrests) do
     if cop == player or arrest.target == player and not player.dead then endArrest(cop, "police_arrest_broken") end
   end
