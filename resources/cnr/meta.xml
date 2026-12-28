@@ -25,6 +25,7 @@
     <script type="server" src="server/bots.lua"/>
     <script type="server" src="server/medic.lua"/>
     <script type="server" src="server/market.lua"/>
+    <script type="server" src="server/director.lua"/>
     <script type="server" src="server/case.lua"/>
     <script type="server" src="server/work.lua"/>
     <script type="server" src="server/shop.lua"/>
