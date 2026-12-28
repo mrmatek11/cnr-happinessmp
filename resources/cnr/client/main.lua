@@ -4,14 +4,16 @@ CnR.state = { role = "", money = 0, xp = 0, level = 1, stars = 0, loot = 0 }
 
 local commands, markers = {}, {}
 
--- komunikat na czat, a przy otwartym menu także w nim
-local function tell(text)
-  Chat.AddMessage(text)
-  if CnR.menu then CnR.ui("toast", { text = text }) end
+-- Powiadomienie na ekranie; chat = true: na czat, a przy otwartym menu także w nim.
+-- Bez działającej strony wszystko idzie na czat.
+local function tell(text, chat)
+  local page = CnR.uiReady and CnR.uiReady()
+  if chat or not page then Chat.AddMessage(text) end
+  if page and (CnR.menu or not chat) then CnR.ui("toast", { text = text }) end
 end
 
 function CnR.show(key, ...)
-  tell(CnR.t(CnR.lang, key, ...))
+  tell(CnR.t(CnR.lang, key, ...), CnR.onChat(key))
 end
 
 function CnR.me()

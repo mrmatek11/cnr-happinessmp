@@ -200,8 +200,8 @@ const tests = {
     await page.press("input[name=p1]", "Enter");
     eq(await sends(page), [], "podwójne wysłanie w 600 ms zablokowane");
     await emit(page, "toast", { text: lua.pl.auth_wrong });
-    ok((await text(page, ".toast")).includes("Złe hasło"), "odmowa serwera widoczna");
-    ok(!(await text(page, ".toast")).includes("{"), "kody kolorów nie są tekstem");
+    ok((await text(page, ".notes")).includes("Złe hasło"), "odmowa serwera widoczna");
+    ok(!(await text(page, ".notes")).includes("{"), "kody kolorów nie są tekstem");
 
     await page.fill("input[name=p1]", "zostaje");
     await menu(page);
@@ -514,7 +514,15 @@ const tests = {
     }
     await emit(page, "toast", { text: "linia A" });
     await emit(page, "toast", { text: "linia B" });
-    ok(/linia A\s+linia B/.test(await text(page, ".toast")), "odpowiedź z kilku linii widoczna w całości");
+    ok(/linia A\s+linia B/.test(await text(page, ".notes")), "odpowiedź z kilku linii widoczna w całości");
+    await menu(page, null);
+    for (let i = 1; i <= 7; i++) await emit(page, "toast", { text: "{55FF55}Kupione: rzecz " + i });
+    await emit(page, "toast", { text: "{55FF55}Kupione: rzecz 7" });
+    eq(await page.locator(".toast").count(), 5, "w grze najwyżej pięć, powtórka się nie dubluje");
+    if (shots) await page.screenshot({ path: path.join(shots, "hud-notes.png"), animations: "disabled" });
+    await menu(page, "main");
+    eq(await page.locator(".toast").count(), 0, "otwarcie menu czyści");
+    await tab(page, "fun");
     await emit(page, "timer", { key: "race", ms: 60000 });
     await page.click("[data-act=fun][data-arg='cnr:race:quit']");
     eq(await sends(page), [["cnr:race:quit"]], "rezygnacja z wyścigu");

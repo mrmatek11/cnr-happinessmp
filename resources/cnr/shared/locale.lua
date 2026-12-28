@@ -11,6 +11,16 @@ function CnR.t(lang, key, ...)
   return string.format(versions[lang] or versions.en, ...)
 end
 
+-- Na czat idą rozmowy, pomoc i listy po komendzie; reszta to powiadomienia na ekranie.
+local onChat = { "^welcome$", "^data_notice$", "^help", "_chat$", "_list$", "_line$", "^places_", "^admin_reset_done$",
+  "^ach_week$", "^ach_empty$", "^ach_rank$", "^ach_jobs$", "^ach_aid$", "^ach_crime$", "^rz_info", "^rz_none$", "^rz_always_", "^rz_top$" }
+function CnR.onChat(key)
+  for _, pattern in ipairs(onChat) do
+    if key:find(pattern) then return true end
+  end
+  return false
+end
+
 -- wszystkie teksty w jednym języku, dla strony GUI
 function CnR.allTexts(lang)
   local list = {}

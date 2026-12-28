@@ -110,7 +110,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.sendRole(role, name, ...)` | core | zdarzenie do wszystkich z daną rolą |
 | `CnR.free(player)` -> bool | core | zalogowany, na nogach, bez więzienia, zadania, napadu i wyścigu: może wejść w zdarzenie |
 | `CnR.placesWhere(fits)` -> lista, `CnR.pick(lista)` -> element/nil | core | włączone miejsca na zewnątrz spełniające fits(place); losowy element |
-| `CnR.say(player, key, ...)`, `CnR.sayRole(role, key, ...)`, `CnR.sayAll(key, ...)` | core | przetłumaczony komunikat: czat, a przy otwartym menu także w nim |
+| `CnR.say(player, key, ...)`, `CnR.sayRole(role, key, ...)`, `CnR.sayAll(key, ...)` | core | przetłumaczony komunikat: powiadomienie albo czat, zależnie od `CnR.onChat(key)` |
 | `CnR.sendUi(player, name, data)` | core | dane prosto dla strony GUI, patrz punkt 7 |
 | `CnR.ready(player, key, ms)` -> bool | core | cooldown o dowolnej nazwie: true i zapis czasu, gdy wolno |
 | `CnR.pairReady(kind, earner, other)` -> bool | core | limit nagród na parę kont (`pairCooldown`) i na zarabiającego (`rewardCooldown`) |
@@ -286,7 +286,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:place:update` | id, x, y, z, heading (-1 = brak), disabled | przy wejściu i po zmianie, stałe ID, przerwanie napadów, zadań i zdarzeń w tym miejscu |
 | `cnr:place:load`, `cnr:place:go` | id | wczytaj teren, potem przenieś po zgodzie serwera |
 | `cnr:place:line` | tekst | wiersz do logu i na czat administratora |
-| `cnr:say` | tekst | gotowy komunikat na czat |
+| `cnr:say` | tekst, chat:bool | gotowy komunikat: powiadomienie na ekranie, a przy chat = true czat (rozmowy, pomoc, listy; `CnR.onChat(key)`) |
 | `cnr:ui` | name, data:table | dane dla strony, bez zmian (punkt 7) |
 | `cnr:mute` | ms | tyle nie wolno pisać na czacie; 0 = już wolno |
 | `cnr:state` | role, money, xp, level, stars, loot | cały HUD; role = "" przed wyborem |
@@ -347,7 +347,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, smuggle, waves, redzone, race, hill, manhunt | ui.lua |
 | `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
 | `dead` | {text, ms} = nakładka rannego z odliczaniem (ms może nie być); {} = koniec | medic.lua |
-| `toast` | {text} komunikat w menu, z kodami `{RRGGBB}` | main.lua |
+| `toast` | {text} powiadomienie na ekranie i w menu, z kodami `{RRGGBB}`; kilka naraz układa się w stos | main.lua |
 | `levelup` | {level, reward, new: [{key, kind}]}; kind: car, weapon, goods, skin | ui.lua |
 
 Ze strony: `["send", zdarzenie, argumenty...]` = zdarzenie do serwera z punktu 5, `["close"]`, `["lang", "pl"|"en"]`, `["preview", carKey, colour]` i `["preview"]` = pokaż lub schowaj auto w salonie.

@@ -105,7 +105,11 @@ kbd { display: inline-block; min-width: 1.7rem; padding: 0 .4rem; text-align: ce
 .invite { position: absolute; top: 62%; left: 50%; transform: translateX(-50%); width: 28rem; padding: .7rem 1rem .5rem; display: flex; flex-direction: column; text-align: center; background: var(--strip); }
 .invite span { color: #d8dbe0; font-size: .9rem; }
 
-.toast { position: absolute; bottom: 1.6rem; left: 50%; transform: translateX(-50%); max-width: 34rem; width: max-content; padding: .45rem 1.1rem; text-align: center; background: rgba(0, 0, 0, .9); border-bottom: .18rem solid var(--accent); animation: fade .15s; z-index: 5; }
+.notes { position: absolute; top: 42%; right: 1.6rem; margin-right: var(--edge); width: 22rem; display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; z-index: 5; }
+.toast { max-width: 100%; padding: .45rem .9rem; background: rgba(0, 0, 0, .82); border-right: .18rem solid var(--accent); animation: fade .15s; overflow-wrap: anywhere; }
+.notes.low { top: auto; bottom: 1.6rem; right: auto; left: 50%; margin: 0; transform: translateX(-50%); width: 34rem; align-items: center; gap: 0; }
+.low .toast { background: rgba(0, 0, 0, .9); border-right: 0; text-align: center; }
+.low .toast:last-child { border-bottom: .18rem solid var(--accent); }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---------- menu ---------- */

@@ -20,7 +20,7 @@ const INFO_MS = 6000; // tyle widać poziom i XP po zmianie
 
 const S = {
   texts: {}, lang: "en", catalog: EMPTY_CATALOG, timers: {}, delta: [], infoUntil: 0,
-  menu: null, tab: null, filter: "cars", car: null, colour: null, confirm: null, mode: null, error: "",
+  menu: null, tab: null, filter: "cars", car: null, colour: null, confirm: null, mode: null, error: "", notes: [],
 };
 
 // ---------- pomocnicze ----------
@@ -647,7 +647,9 @@ function view() {
       h("span", null, t("ui_invite_how", S.catalog.menuKey)),
       bar((S.inviteEnds - now) / inv.ms, "drain")),
     menu(),
-    S.toast && h("div.toast", { "data-k": "toast", role: "status" }, S.toast.map(line => h("div", null, rich(line)))));
+    // w grze pod stanem konta, w menu i przed logowaniem na dole ekranu
+    S.notes.length > 0 && h("div.notes", { "data-k": "notes", class: S.menu || !S.state ? "low" : "", role: "status" },
+      S.notes.map(n => h("div.toast", { "data-k": "n" + n.id }, rich(n.text)))));
 }
 
 // opis zaznaczonego wiersza na dole menu
@@ -686,7 +688,7 @@ function openMenu(name) {
   dragX = null;
   S.menu = next;
   S.tab = next ? TABS[next][0] || null : null;
-  S.confirm = null; S.mode = null; S.error = ""; S.toast = null;
+  S.confirm = null; S.mode = null; S.error = ""; S.notes = [];
   render();
   if (next) focusFirst();
 }
@@ -855,7 +857,7 @@ function later(name, ms, fn) {
   timeouts[name] = setTimeout(() => { fn(); render(); }, ms);
 }
 
-let deltaId = 0;
+let deltaId = 0, noteId = 0;
 function changed(old, fresh) {
   for (const kind of ["money", "cash"]) {
     const value = num(fresh[kind]) - num(old[kind]);
@@ -907,12 +909,13 @@ const RECEIVE = {
   },
   rob: d => { S.rob = d.cash === undefined ? null : d; },
   dead: d => { S.dead = d.text ? d : null; S.deadEnds = d.ms > 0 ? Date.now() + d.ms : 0; },
-  // odpowiedź z kilku linii przychodzi naraz: pokazujemy całą
   toast: d => {
-    const now = Date.now();
-    S.toast = [...(S.toast && now - S.toastAt < 300 ? S.toast : []), d.text].slice(-9);
-    S.toastAt = now;
-    later("toast", 3500 + 1000 * S.toast.length, () => { S.toast = null; });
+    const note = { id: ++noteId, text: String(d.text ?? "") };
+    S.notes = [...S.notes.filter(n => n.text !== note.text), note].slice(S.menu ? -9 : -5); // powtórka zastępuje starą
+    later("note" + note.id, 3500 + 50 * note.text.length, () => {
+      S.notes = S.notes.filter(n => n !== note);
+      delete timeouts["note" + note.id];
+    });
   },
   levelup: d => { S.levelup = d; later("levelup", 7000, () => { S.levelup = null; }); },
 };

@@ -268,7 +268,7 @@ assert(texture == 0)
 Client.fromPage("look", "cancel")
 assert(texture == 1)
 command("/look 2 1 0")
-assert(draw == 2 and lastChat() == CnR.t(CnR.lang, "look_usage"))
+assert(draw == 2 and Client.shown("toast").text == CnR.t(CnR.lang, "look_usage"))
 command("/look 2 0 0")
 assert(draw == 0 and sent("cnr:look") == 0)
 command("/look save")
@@ -325,3 +325,17 @@ Mock.builtin("resourceStop", "inny")
 assert(called("RemoveBlip") == blipsBefore and called("DeleteCar") == 0)
 Mock.builtin("resourceStop", "cnr")
 assert(called("RemoveBlip") == blipsBefore + 2 and called("DeleteCar") == 1)
+
+-- powiadomienia: bez strony wszystko na czat, ze stroną tylko rozmowy i listy
+Client.chat = {}
+Mock.fire(0, "cnr:say", "kupione", false)
+assert(Client.said("kupione"))
+Client.chat = {}
+local shownToast
+CnR.uiReady, CnR.ui = function() return true end, function(_, data) shownToast = data.text end
+Mock.fire(0, "cnr:say", "kupione", false)
+assert(shownToast == "kupione" and #Client.chat == 0)
+shownToast = nil
+Mock.fire(0, "cnr:say", "[Ekipa] hej", true)
+assert(Client.said("hej") and not shownToast)
+assert(CnR.onChat("party_chat") and CnR.onChat("help_work") and CnR.onChat("work_line") and not CnR.onChat("bank_done"))
