@@ -50,8 +50,8 @@ To nasze pomysły, a wszystko, co dotyczy natyw GTA IV i HappinessMP, jest **do 
 | Co | Rozmiar | Po co |
 |---|---|---|
 | Tryb obserwowania gracza dla admina | M | widać, kto oszukuje; wyrzucanie, bany i reset hasła już są |
-| Kopia `cnr.db` raz dziennie | S | jedna awaria dysku kasuje postęp wszystkich |
-| Dziennik dużych wpłat i nagród | S | widać oszustów, a pozycję gracza da się podrobić |
+| **Gotowe** – kopia `cnr.db` raz dziennie | S | jedna awaria dysku kasuje postęp wszystkich |
+| **Gotowe** – dziennik dużych wpłat, nagród i wydatków | S | widać oszustów, a pozycję gracza da się podrobić |
 | `dev = false`, `secret`, `listingkey` | S | opis w README |
 
 ### 3. Nowa zabawa
@@ -63,7 +63,7 @@ To nasze pomysły, a wszystko, co dotyczy natyw GTA IV i HappinessMP, jest **do 
 | Rankingi tygodnia w menu | S | najwięcej zarobił, aresztował, uratował | kasa z farmienia psuje ranking |
 | Taksówka | S | nowy rodzaj w `Config.jobs`, pasażer przez `CnR.npcAt` | pasażer musi umieć wsiąść |
 | Wypłata co 15 minut dla policji i medyków | S | daje powód, by grać rolą służbową | nie płacić stojącym (jest już `police.afk`) |
-| Radio policji | S | czat i wezwanie wsparcia, jak czat ekipy | brak |
+| **Gotowe** – radio policji | S | `/radio` i `/backup` ze znacznikiem | brak |
 | Paliwo i tuning aut | M | kolory już są; warsztat jako nowe menu | natywy tuningu |
 | Mechanik | M | czwarta rola, naprawia auta graczom za opłatą | potrzebuje ludzi na serwerze |
 | Skok na bank w ekipie | M | etapy: sejf, worki, ucieczka autem | wnętrze banku |

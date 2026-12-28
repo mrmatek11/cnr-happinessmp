@@ -87,6 +87,9 @@ function CnR.addMoney(player, delta)
     { delta, player.account, delta })
   if changed ~= 1 then return false end
   player.money = player.money + delta
+  if math.abs(delta) >= Config.moneyLog then
+    Console.Log(("[cnr] konto=%s zmiana=%+d saldo=%d"):format(player.name:gsub("%c", ""), delta, player.money))
+  end
   CnR.sendState(player)
   return true
 end

@@ -51,6 +51,10 @@ Czcionki w GUI (Antonio, Kaushan Script, Bowlby One) są na wolnej licencji SIL 
 Zanim zresetujesz komuś hasło, upewnij się, że to jego konto. Zapomniane hasło administratora: załóż drugie konto, dopisz je do `admins.txt` i zresetuj pierwsze.
 Ban obejmuje konto i Rockstar ID. Rockstar ID podaje klient gry, więc ktoś z przerobionym klientem może go obejść. Wyciszenie zwykłego czatu też działa po stronie gracza; na oszusta zostaje ban.
 
+Serwer przy starcie i po zmianie lokalnej daty (kontrola co minutę) robi spójną kopię otwartej bazy przez `VACUUM INTO`. Obok `cnr.db` powstaje `cnr-RRRR-MM-DD.db`. Serwer nie nadpisuje plików. **Właściciel sam usuwa stare kopie.** Przechowuj je też na innym dysku i chroń jak bazę kont. Po błędzie sprawdź konsolę, wolne miejsce i ewentualny niepełny plik. Po usunięciu przyczyny i przeniesieniu uszkodzonej kopii restart ponowi próbę.
+
+Od `Config.moneyLog` (domyślnie $5000) konsola pokazuje nick konta, pojedynczą zmianę ze znakiem i nowe saldo. Wyciszenie blokuje też policyjne `/radio TEKST` i `/backup`.
+
 ## FusionFix
 
 HappinessMP przyjmuje FusionFix **5.1.1**, a starsze odrzuca ([wpis z października](https://happinessmp.net/blog/update-10-07)). Później wyszedł 5.1.2, o którym HappinessMP nic nie pisze. Jeśli gra nie działa z FusionFix, zainstaluj dokładnie [5.1.1](https://github.com/ThirteenAG/GTAIV.EFLC.FusionFix/releases/tag/v5.1.1), a gdy i to nie pomoże, usuń go. Tryb CnR go nie potrzebuje.
@@ -109,6 +113,7 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 10f | „New password” dla drugiego konta, zaloguj się nim, potem zmień je w Settings | Stare hasło nie działa, nowe działa. |
 | 11 | Poczekaj 10 minut | Zdarzenie: konwój z gotówką albo otwarty bank. |
 | 12 | Stań przy sklepie, którego brakuje, i wpisz `/mark clothes` (typy: food, shop, clothes, bar, club, garage, dealer, guns) | W logu jest gotowa linia do `Config.places`. Wyślij mi log, a dodam wszystkie. |
+| 13 | Dwóch policjantów i cywil. Jako policjant wpisz `/radio test` i `/backup`. Po 30 s powtórz po wyciszeniu. | Radio słyszą tylko policjanci. Tylko drugi policjant dostaje wezwanie i znacznik w miejscu nadania na 30 s. Po wyciszeniu nic do niego nie dochodzi. |
 
 ## Opis na listę serwerów
 

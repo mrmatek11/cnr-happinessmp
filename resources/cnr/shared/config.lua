@@ -260,12 +260,18 @@ Config = {
         secureReward = 800, secureXp = 80, -- policjant zabezpiecza gotówkę
     },
 
+    moneyLog = 5000,                -- od tej kwoty logujemy wpływ lub wydatek
+    fileMissing = 2,                -- ENOENT z io.open
+    minute = 60000,
+    backupCheck = 60000,            -- co ile sprawdzać datę kopii
+    radio = { tick = 1000, cooldown = 1000, backupCooldown = 30000, duration = 30000, sprite = 6, colour = 3 },
+
     party = {
         size = 4,
         inviteTime = 60000,         -- tyle ważne jest zaproszenie
         broadcast = 2000,           -- co ile członkowie dostają swoje pozycje
         shareDistance = 150, share = 0.25, -- członek w tym promieniu dostaje taką część XP kolegi
-        chatLength = 120,
+        chatLength = 120, chatBytes = 480, -- także radio (UTF-8)
     },
 
     -- Wyzwania dnia: z każdej grupy jedno, codziennie następne. Każde da się zrobić samemu na pustym serwerze.

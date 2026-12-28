@@ -8,7 +8,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 2. Każde zdarzenie klient -> serwer idzie przez `CnR.on` (server/core.lua). Zakaz gołego `Events.Subscribe(..., true)` na serwerze.
 3. Zdarzenia wbudowane (`playerDisconnect`, `playerDamage`) subskrybujemy **bez** `true`, żeby klient nie mógł ich udać.
 4. Klient nigdy nie wysyła kwot, XP, nagród ani liczby gwiazdek. Wysyła tylko zamiar i ID.
-5. SQL tylko z `?` i tylko w server/data.lua, a dla tabeli `daily` w server/progress.lua i `bans` w server/admin.lua.
+5. SQL tylko z `?` i tylko w server/data.lua, a dla tabeli `daily` w server/progress.lua i `bans` w server/admin.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
 6. Czas: `System.GetTime()` w ms. Każda pętla ma `Thread.Pause`.
 7. Kasa, XP, gwiazdki i stan rannego zmieniają się tylko przez funkcje z punktu 4.
 8. Liczby są tylko w shared/config.lua, teksty dla gracza tylko w shared/locale.lua i shared/text_*.lua (pl i en).
@@ -25,6 +25,8 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | shared/config.lua, util.lua, locale.lua | liczby, `CnR.distance(a, b)`, `CnR.xpFor(poziom)`, `CnR.t`, `CnR.addTexts`, teksty wspólne | wspólne |
 | shared/text_<część>.lua | teksty pl/en danej części, w tym `help_<część>` | jak część |
 | server/core.lua, client/main.lua, client/ui.lua | strażnik zdarzeń, pozycje, spawn, komendy, znaczniki, most do GUI | wspólne |
+| server/backup.lua | dzienna kopia bazy | 1. Dane |
+| server/radio.lua, client/radio.lua | czat policji i wezwanie wsparcia | 2. Policja |
 | server/dev.lua, client/dev.lua | komendy testowe, działają tylko przy `Config.dev` | wspólne |
 | server/sha256.lua, server/data.lua, client/data.lua | baza, konto, role, stroje, kasa, XP, HUD zapasowy | 1. Dane |
 | server/police.lua, client/police.lua | gwiazdki, napady, mandat, areszt, obrażenia, nagroda za głowę | 2. Policja |
@@ -74,6 +76,9 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.int(min,max)`, `CnR.num(min,max)`, `CnR.str(maxLen)`, `CnR.oneOf(list)` | core | sprawdzanie argumentu |
 | `CnR.jailed(player)` | core | czy siedzi w więzieniu |
 | `CnR.muted(player)` | core | czy jest wyciszony; czas w `cooldowns.mute` |
+| `CnR.position(player)` | core | świeża pozycja albo nil |
+| `CnR.canChat(player)` | core | sprawdza wyciszenie i powiadamia wyciszonego |
+| `CnR.cleanChat(text)` | core | usuwa klamry i skrajne odstępy na czacie ekipy i w radiu |
 | `CnR.banned(player)` -> bool | admin | woła core przy wejściu: zbanowanego wyrzuca i zwraca true |
 | `CnR.findAccount(name)` -> wiersz/nil, `CnR.resetPassword(row)` -> hasło | data | konto po nicku; nowe losowe hasło, odblokowuje IP gracza czekającego na logowanie |
 | `CnR.near(a, b, dist)` | core | a, b = gracz albo {x,y,z}; false przy starej pozycji |
@@ -87,7 +92,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.every(ms, fn)` | core | pętla serwera; błąd jest logowany i pętla działa dalej |
 | `CnR.onLeave(fn)` | core | `fn(player)` przed usunięciem gracza |
 | `CnR.onReset(fn)`, `CnR.reset(player)` | core | przerwanie bieżących działań: śmierć, areszt, zmiana roli, wyjście |
-| `CnR.addMoney(player, delta)` -> bool | data | zapis od razu w bazie; false, jeśli zabrakłoby kasy |
+| `CnR.addMoney(player, delta)` -> bool | data | zapis od razu w bazie, od `Config.moneyLog` w obu kierunkach log konta, zmiany i salda; false, jeśli zabrakłoby kasy |
 | `CnR.addXp(player, amount, own)` | data | XP i poziom; członkowie ekipy w pobliżu dostają część (`Config.party.share`), chyba że `own` = true |
 | `CnR.levelFor(xp)`, `CnR.canBeCop(copsNow, total)` | data | copsNow bez pytającego, total = zalogowani z pytającym |
 | `CnR.sendState(player)` | data | wysyła `cnr:state` |
@@ -149,6 +154,8 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:password` | stare, nowe:string | - | długość, stare hasło, wspólny z logowaniem limit prób na IP |
 | `cnr:admin` | akcja, kto:string, liczba:int, powód:string (może być "") | - | nick zalogowanego jest w `admins.txt`; akcje: kick, mute (minuty, 0 zdejmuje), ban (dni, 0 na zawsze), unban, reset; "kto" z samych cyfr = ID gracza na serwerze, inaczej nick; innego administratora nie da się wyrzucić, wyciszyć ani zbanować |
 | `cnr:role:pick` | role | alive | baza, a dla cywila i policji też "police", brak pościgu i gwiazdek, brak zadania, limit policji |
+| `cnr:radio` | tekst:string | cop, cooldown | bez wyciszenia, do party.chatLength znaków, po oczyszczeniu niepusty; czat tylko zalogowanych policjantów |
+| `cnr:backup` | - | cop, alive, cooldown | bez wyciszenia, świeża pozycja serwera; wiadomość i znacznik dla pozostałych zalogowanych policjantów |
 | `cnr:gear` | - | cop, alive | baza albo "police", cooldown; oddaje broń służbową z amunicją |
 | `cnr:look` | jeden tekst: części C:D:T rozdzielone przecinkiem | civ, alive | Config.look: limit długości, różne części 0–10, wariant 0–15, tekstura 0–25, liczby dziesiętne bez zer wiodących. Bez gwiazdek, sklep z ubraniami lub baza, stała cena |
 | `cnr:bank` | - | alive | bank albo baza, brak gwiazdek, ma gotówkę |
@@ -193,6 +200,7 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 | `cnr:party` | id, name, x, y, z, active | pozycja członka ekipy na mapę; active = false usuwa |
 | `cnr:wanted` | target, name, stars, visible, x, y, z | do wszystkich (kolor nicku); visible i pozycja tylko dla policji, a od `hunt.stars` dla każdego; stars = 0 usuwa |
 | `cnr:ticket` | msLeft | mandat do zapłaty; 0 = koniec |
+| `cnr:backup` | id, x, y, z | wezwanie wsparcia na mapie przez `Config.radio.duration` |
 | `cnr:alarm` | placeId, active | napad trwa albo się skończył |
 | `cnr:rob` | placeId, msLeft | początek; msLeft = 0 to koniec lub przerwanie |
 | `cnr:arrest` | otherId, msLeft | do obu stron; 0 = koniec lub przerwanie |
@@ -291,6 +299,8 @@ CREATE TABLE IF NOT EXISTS daily (          -- key = wyzwanie, a "all" = komplet
   PRIMARY KEY (account_id, day, key)
 );
 ```
+
+Przy starcie i po zmianie lokalnej daty serwer tworzy `cnr-YYYY-MM-DD.db`. Nie nadpisuje ani nie usuwa kopii. Błąd trafia do konsoli.
 
 Baza z pierwszej paczki nie ma kolumny `cars.colour`; data.lua dodaje ją przy starcie.
 

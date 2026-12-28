@@ -1,8 +1,11 @@
 CnR.addTexts({
   help_police = {
-    pl = "{33CCFF}/rob (napad; uciekasz, kiedy chcesz) /pay (mandat) /wanted. Policja: /ticket [ID] /arrest [ID]",
-    en = "{33CCFF}/rob (robbery; run when you like) /pay (ticket) /wanted. Police: /ticket [ID] /arrest [ID]",
+    pl = "{33CCFF}/rob (napad; uciekasz, kiedy chcesz) /pay (mandat) /wanted. Policja: /ticket [ID] /arrest [ID] /radio TEKST /backup",
+    en = "{33CCFF}/rob (robbery; run when you like) /pay (ticket) /wanted. Police: /ticket [ID] /arrest [ID] /radio TEXT /backup",
   },
+  radio_usage = { pl = "/radio TEKST", en = "/radio TEXT" },
+  radio_chat = { pl = "{33CCFF}[Radio] %s: %s", en = "{33CCFF}[Radio] %s: %s" },
+  radio_backup = { pl = "{33CCFF}%s wzywa wsparcie! Sprawdź mapę.", en = "{33CCFF}%s needs backup! Check the map." },
   police_silent_kick = {
     pl = "Poszukiwany bez pozycji. Wejdź ponownie.",
     en = "Wanted and no position received. Please reconnect.",

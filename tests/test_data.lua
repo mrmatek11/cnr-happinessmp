@@ -83,10 +83,19 @@ auth(2, "login", "secret1")
 assert(not b.account and said(2, "auth_in_use"), "jedno konto, jedna sesja")
 
 -- kasa
+local threshold, name = Config.moneyLog, a.name
+Config.moneyLog, a.name, Mock.log = 100, "Al\n\ra\0", nil
+assert(CnR.addMoney(a, 99) and not Mock.log)
+assert(CnR.addMoney(a, -99) and not Mock.log)
 assert(CnR.addMoney(a, 100) and a.money == 600 and row("Ala").money == 600)
+assert(Mock.log == "[cnr] konto=Ala zmiana=+100 saldo=600")
+Mock.log = nil
 assert(not CnR.addMoney(a, -601) and a.money == 600 and row("Ala").money == 600, "kasa poniżej zera")
 assert(not CnR.addMoney(a, 1.5) and row("Ala").money == 600)
+assert(not Mock.log)
 assert(CnR.addMoney(a, -600) and a.money == 0 and row("Ala").money == 0)
+assert(Mock.log == "[cnr] konto=Ala zmiana=-600 saldo=0")
+Config.moneyLog, a.name = threshold, name
 assert(not CnR.addMoney(b, 100), "bez konta")
 assert(Mock.last(1, "cnr:state")[2] == 0)
 

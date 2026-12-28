@@ -141,10 +141,10 @@ CnR.on("cnr:party:kick", { CnR.int(0) }, {}, function(player, id)
 end)
 
 -- zapas bajtów na polskie litery; przycinamy do chatLength znaków
-CnR.on("cnr:party:chat", { CnR.str(cfg.chatLength * 4) }, { cooldown = 1000 }, function(player, text)
+CnR.on("cnr:party:chat", { CnR.str(cfg.chatBytes) }, { cooldown = 1000 }, function(player, text)
   if not player.party then return CnR.say(player, "party_none") end
-  if CnR.muted(player) then return CnR.say(player, "muted", math.ceil((player.cooldowns.mute - System.GetTime()) / 60000)) end
-  text = text:gsub("[{}]", ""):match("^%s*(.-)%s*$")
+  if not CnR.canChat(player) then return end
+  text = CnR.cleanChat(text)
   if text == "" then return CnR.say(player, "party_usage_chat") end
   local cut = utf8.offset(text, cfg.chatLength + 1)
   if cut then text = text:sub(1, cut - 1) end

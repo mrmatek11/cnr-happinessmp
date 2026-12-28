@@ -3,7 +3,9 @@
 import re
 import sqlite3
 import sys
+import tempfile
 import urllib.request
+from contextlib import chdir, closing
 from pathlib import Path
 
 from lupa import lua55
@@ -81,23 +83,39 @@ def api(path):
 
 
 def test(path):
+    if path.name != "test_backup.lua":
+        return run_lua(path, ":memory:")
+
+    with tempfile.TemporaryDirectory(dir=root) as folder, chdir(folder):
+        run_lua(path, "cnr.db")
+        for day, expected in [("01", 100), ("02", 200), ("05", 200)]:
+            with closing(sqlite3.connect(f"cnr-2026-01-{day}.db")) as copy:
+                assert copy.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+                assert copy.execute("SELECT money FROM accounts").fetchone() == (expected,)
+
+
+def run_lua(path, database):
     lua = lua55.LuaRuntime()
     lua.globals().ROOT = str(root)
     lua.globals().DEFS = defs and str(defs)
-    db = sqlite3.connect(":memory:")
+    db = sqlite3.connect(database)
     db.row_factory = sqlite3.Row
 
     def execute(sql, params):
         with db:
             return db.execute(sql, list(params.values()) if params else [])
 
-    lua.globals().SQL_execute = lambda sql, params: execute(sql, params).rowcount
+    # sqlite3 zwraca -1 dla VACUUM, API serwera liczy zmienione wiersze.
+    lua.globals().SQL_execute = lambda sql, params: max(0, execute(sql, params).rowcount)
     lua.globals().SQL_insert = lambda sql, params: execute(sql, params).lastrowid
     lua.globals().SQL_select = lambda sql, params: lua.table_from(
         [lua.table_from(dict(row)) for row in execute(sql, params).fetchall()])
     dofile = lua.eval("dofile")
     dofile(str(root / "tests" / "mock.lua"))
-    dofile(str(path))
+    try:
+        dofile(str(path))
+    finally:
+        db.close()
 
 
 defs = definitions()

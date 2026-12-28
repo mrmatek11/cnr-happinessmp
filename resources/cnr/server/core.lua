@@ -43,6 +43,16 @@ function CnR.muted(player)
   return System.GetTime() < (player.cooldowns.mute or 0) -- jak wyżej
 end
 
+function CnR.canChat(player)
+  if not CnR.muted(player) then return true end
+  CnR.say(player, "muted", math.ceil((player.cooldowns.mute - System.GetTime()) / Config.minute))
+  return false
+end
+
+function CnR.cleanChat(text)
+  return text:gsub("[{}]", ""):match("^%s*(.-)%s*$")
+end
+
 local function refuse(player, key)
   if CnR.ready(player, "refused", 2000) then CnR.say(player, key) end
 end
@@ -85,14 +95,14 @@ function CnR.allowTeleport(player, x, y, z)
 end
 
 -- pozycja punktu albo gracza; nil, gdy gracz nie ma świeżej
-local function position(t)
+function CnR.position(t)
   if t.x then return t end
   local pos = t.pos
   if pos and System.GetTime() - pos.at <= Config.pos.maxAge then return pos end
 end
 
 function CnR.near(a, b, dist)
-  local p, q = position(a), position(b)
+  local p, q = CnR.position(a), CnR.position(b)
   return p ~= nil and q ~= nil and CnR.distance(p, q) <= dist
 end
 
