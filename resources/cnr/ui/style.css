@@ -18,7 +18,7 @@
 html { font-size: clamp(14px, 1.65vh, 40px); }
 html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
 body {
-  color: var(--text); font: 1rem/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: var(--text); font: 700 1.08rem/1.4 var(--condensed); letter-spacing: .03em;
   font-variant-numeric: tabular-nums; user-select: none; cursor: default;
 }
 #app { position: fixed; inset: 0; pointer-events: none; }
@@ -106,7 +106,7 @@ kbd { display: inline-block; min-width: 1.7rem; padding: 0 .4rem; text-align: ce
 .invite span { color: #d8dbe0; font-size: .9rem; }
 
 .notes { position: absolute; top: 42%; right: 1.6rem; margin-right: var(--edge); width: 22rem; display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; z-index: 5; }
-.toast { max-width: 100%; padding: .45rem .9rem; background: rgba(0, 0, 0, .82); border-right: .18rem solid var(--accent); animation: fade .15s; overflow-wrap: anywhere; }
+.toast { font-size: 1.15rem; max-width: 100%; padding: .45rem .9rem; background: rgba(0, 0, 0, .82); border-right: .18rem solid var(--accent); animation: fade .15s; overflow-wrap: anywhere; }
 .notes.low { top: auto; bottom: 1.6rem; right: auto; left: 50%; margin: 0; transform: translateX(-50%); width: 34rem; align-items: center; gap: 0; }
 .low .toast { background: rgba(0, 0, 0, .9); border-right: 0; text-align: center; }
 .low .toast:last-child { border-bottom: .18rem solid var(--accent); }
