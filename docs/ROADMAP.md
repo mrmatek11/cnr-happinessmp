@@ -1,4 +1,4 @@
-# Plan po etapie 6
+# Co jeszcze można dodać
 
 Bierzemy tylko pomysły z "Cops and Robbers V" (Sasinosoft). Zero kodu, grafik, tekstów i nazw (ich wiki ma licencję CC BY-NC-ND 4.0).
 
@@ -30,23 +30,67 @@ O więzieniu i o tym, co gracze chwalą lub krytykują na tym serwerze, nic nie 
 | Telefon, nieruchomości (garaże, magazyny) | W/faq.md, W/index.md | nie |
 | Wyzwania dzienne, osiągnięcia | https://discord.do/cops-and-robbers-v/ (tylko streszczenie wyszukiwarki) | wyzwania tak, osiągnięcia nie |
 
-## Co dodać po etapie 6
+## Co dodać dalej
 
-Kolejność: zabawa do nakładu, przy 1-5 graczach. To nasze wnioski, nie obietnice pierwowzoru.
-Rozmiar: S to około dzień, M kilka dni. Wszystko, co dotyczy natywów GTA IV i HappinessMP: **do sprawdzenia**.
+Kolejność w tabelach: najpierw to, co daje najwięcej przy najmniejszej pracy.
+Rozmiar: S = mała zmiana w istniejących plikach, M = nowy moduł, L = duża rzecz z nową tabelą i GUI.
+To nasze pomysły, a wszystko, co dotyczy natyw GTA IV i HappinessMP, jest **do sprawdzenia w grze**.
 
-Zrobione: napad z rosnącym łupem i wspólnikiem, zgłoszenia dla samotnego policjanta (`/job`), gubienie gwiazdek przez ucieczkę, mandat, nagroda za głowę, eksport kradzionych aut, wyzwania dzienne, ekipy, GUI, ludzie w sklepach, salon, stroje, broń na koncie.
+### 1. Najpierw: po pierwszym teście w grze
 
-1. **Gorąca dzielnica (S).** Co pewien czas jedna okolica płaci więcej za napady i kursy, a policja widzi ją na mapie. Ściąga kilku graczy w jedno miejsce, bez przymusu walki.
-   Serwer: nowy rodzaj w `cnr:event`. Ryzyko: rysowanie obszaru na radarze (do sprawdzenia).
-2. **Meta z garażem (L).** Kupowana za kasę z gry kryjówka: zabezpiecza łup i przechowuje auta. Daje długi cel.
-    Serwer: nowa tabela, własność, `cnr:home:*`. Ryzyko: wnętrza i ich synchronizacja w GTA IV (do sprawdzenia).
-3. **Z planu "na później":** mechanik, okradanie graczy, płatny zabójca, wypłaty. Wymagają kilku graczy naraz, więc dopiero gdy serwer ma stałych graczy.
+| Co | Rozmiar | Po co |
+|---|---|---|
+| Poprawić współrzędne sklepów i sprzedawców (`/mark TYP` w grze, linia z logu do `Config.places`) | S | dane są z internetu, część może być nietrafiona |
+| Osobne więzienie i szpital (`Config.jail`, `Config.hospital`) | S | teraz oba są w bazie; kandydaci są w komentarzach configu |
+| Numery kolorów nicków i znaczników (`/colour N`) | S | kolory gwiazdek są zgadnięte |
+| Ustawić ceny i nagrody po kilku godzinach gry | S | nikt jeszcze nie grał tymi liczbami |
+
+### 2. Przed otwarciem serwera dla ludzi
+
+| Co | Rozmiar | Po co |
+|---|---|---|
+| Komendy admina: wyrzuć, zbanuj, wycisz, obejrzyj gracza; lista adminów na serwerze | M | teraz nie ma czym zatrzymać trolla |
+| Zmiana hasła i reset hasła przez admina | S | zapomniane hasło = stracone konto |
+| Kopia `cnr.db` raz dziennie | S | jedna awaria dysku kasuje postęp wszystkich |
+| Dziennik dużych wpłat i nagród | S | widać oszustów, a pozycję gracza da się podrobić |
+| `dev = false`, `secret`, `listingkey` | S | opis w README |
+
+### 3. Nowa zabawa
+
+| Co | Rozmiar | Jak | Ryzyko |
+|---|---|---|---|
+| Gorąca dzielnica | S | co pewien czas jedna okolica płaci więcej; nowy rodzaj w `cnr:event` | rysowanie obszaru na radarze |
+| Osiągnięcia | S | "100 napadów", "50 aresztów"; liczniki obok `CnR.did` | brak |
+| Rankingi tygodnia w menu | S | najwięcej zarobił, aresztował, uratował | kasa z farmienia psuje ranking |
+| Taksówka | S | nowy rodzaj w `Config.jobs`, pasażer przez `CnR.npcAt` | pasażer musi umieć wsiąść |
+| Wypłata co 15 minut dla policji i medyków | S | daje powód, by grać rolą służbową | nie płacić stojącym (jest już `police.afk`) |
+| Radio policji | S | czat i wezwanie wsparcia, jak czat ekipy | brak |
+| Paliwo i tuning aut | M | kolory już są; warsztat jako nowe menu | natywy tuningu |
+| Mechanik | M | czwarta rola, naprawia auta graczom za opłatą | potrzebuje ludzi na serwerze |
+| Skok na bank w ekipie | M | etapy: sejf, worki, ucieczka autem | wnętrze banku |
+| Wyścigi uliczne | M | start w znaczniku, wpisowe i pula dla zwycięzcy | sfałszowana pozycja, więc pilnować czasu między punktami |
+| Czarny rynek | S | handlarz bronią, który co dzień stoi gdzie indziej, z niższą ceną | brak |
+| Meta z garażem | L | kryjówka kupowana za kasę z gry, bezpieczny łup, więcej aut | wnętrza i ich synchronizacja |
+| Gangi | L | stała ekipa z nazwą, kasą i terenem | potrzebuje wielu graczy |
+
+Najlepsze trzy na mały serwer: **osiągnięcia, gorąca dzielnica, skok na bank w ekipie**.
+Okradanie graczy i płatny zabójca dopiero wtedy, gdy na serwerze są stali gracze.
+
+### 4. Technika, gdy zrobi się tłoczno
+
+- Zapytania do bazy w wersjach Async (dziś każdy zapis zatrzymuje na chwilę serwer).
+- Czyszczenie starych wierszy `daily`.
+- Limity nagród za pary graczy zapisywać w bazie (dziś kasuje je restart serwera).
+
+### Jak dodawać
+
+Prawie wszystko zaczyna się w `resources/cnr/shared/config.lua`: nowe auto, broń, strój, sklep czy wyzwanie to jedna linia (plus nazwa w `shared/text_*.lua`).
+Nowy plik trzeba wpisać do `meta.xml`. Nowe zdarzenie najpierw opisać w `docs/CONTRACT.md`. Po zmianie uruchomić `python tests/run.py`.
 
 ## Czego nie robić
 
 - **Płatnego członkostwa i płatnych żetonów** (pierwowzór je ma, W/faq.md): zasady HappinessMP zabraniają płatnego dostępu.
 - **Skrzynek i losowych nagród za pieniądze:** zakazane przez zasady; dotyczy też "losowania" kupowanego pośrednio.
 - **Prawdziwych marek i logotypów** (sklepy, auta, telefony) ani nazw z pierwowzoru: zasady i cudza własność.
-- **Zbierania danych po cichu:** gracz musi wiedzieć, że zapisujemy RockstarID, nick, skrót PIN-u, postęp i daty. Każdą nową daną (np. statystyki wyzwań) dopisać do tej informacji.
+- **Zbierania danych po cichu:** gracz musi wiedzieć, że zapisujemy RockstarID, nick, skrót hasła, postęp i daty. Każdą nową daną (np. statystyki wyzwań) dopisać do tej informacji.
 - **Długiej listy przestępstw wykrywanych u klienta, listy zemsty i wysokich progów poziomu na role:** zgłoszenia można sfałszować, zemsta wymaga aktywnej administracji, a progi na pustym serwerze zostawią go bez policji.
