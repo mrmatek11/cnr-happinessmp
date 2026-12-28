@@ -2,7 +2,7 @@
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "shared/text_police",
   "server/core", "server/progress", "server/police", "server/market")
 Config.event.kinds, Config.event.hotPlaces = { "hot" }, { 3 }
-Mock.load("server/work")
+Mock.load("server/work", "server/shop")
 
 function CnR.sendState() end
 function CnR.bonus() return 1 end

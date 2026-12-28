@@ -24,12 +24,9 @@ local function admins()
 end
 Console.Log(("[cnr] administratorzy w admins.txt: %d"):format(select(2, admins())))
 
-local function isAdmin(player, list)
+-- list = już wczytany admins.txt, żeby nie czytać go drugi raz
+function CnR.isAdmin(player, list)
   return player.account ~= nil and (list or admins())[player.name:lower()] == true
-end
-
-function CnR.isAdmin(player)
-  return isAdmin(player)
 end
 
 -- Rockstar ID podaje klient, więc ban po nim zatrzyma zwykłego gracza, ale nie kogoś z przerobionym klientem
@@ -58,7 +55,7 @@ local function push(to)
   local viewers = {}
   for _, p in pairs(CnR.players) do
     players[#players + 1] = { id = p.id, name = p.name, guest = p.account == nil, muted = CnR.muted(p) }
-    if (not to or p == to) and isAdmin(p, list) then viewers[#viewers + 1] = p end
+    if (not to or p == to) and CnR.isAdmin(p, list) then viewers[#viewers + 1] = p end
   end
   if #viewers == 0 then return end
   table.sort(players, function(a, b) return a.id < b.id end)
@@ -140,7 +137,7 @@ end
 CnR.on("cnr:admin", { CnR.oneOf({ "kick", "mute", "ban", "unban", "reset" }), CnR.str(64), CnR.int(0, 3650), reasonText }, {},
   function(admin, action, who, amount, reason)
     local list = admins()
-    if not isAdmin(admin, list) then return CnR.say(admin, "admin_no") end
+    if not CnR.isAdmin(admin, list) then return CnR.say(admin, "admin_no") end
     Console.Log(("[cnr] admin %s: %s %s %d %s"):format(admin.name, action, who, amount, reason))
     if action == "unban" then
       local removed = Database.Execute("DELETE FROM bans WHERE name = ?", { who })

@@ -36,7 +36,8 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/sha256.lua, server/data.lua, client/data.lua | baza, konto, role, stroje, kasa, XP, HUD zapasowy | 1. Dane |
 | server/police.lua, client/police.lua | gwiazdki, napady, mandat, areszt, obrażenia, nagroda za głowę | 2. Policja |
 | server/medic.lua, client/medic.lua | śmierć, wezwania, podnoszenie, szpital | 3. Medyk |
-| server/work.lua, client/work.lua | auta, broń, zakupy, zadania, eksport, zdarzenia | 4. Auta i prace |
+| server/work.lua, client/work.lua | zadania, eksport, zdarzenia; po stronie klienta też auta, broń, zakupy | 4. Auta i prace |
+| server/shop.lua | zakup, sprzedaż i podstawienie auta, towary, broń | 4. Auta i prace |
 | server/service.lua, shared/text_service.lua | zadania służb z etapami: transport krwi i poszukiwanie świadka | 4. Auta i prace |
 | server/case.lua | zdarzenie zaginiona walizka: wskazówki, znalazca, nagroda, /case | 4. Auta i prace |
 | server/progress.lua, shared/text_progress.lua | wyzwania dnia, bonus dnia, mnożnik nagród, nagroda za awans | 5. Postęp |
@@ -111,6 +112,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.levelFor(xp)`, `CnR.canBeCop(copsNow, total)` | data | copsNow bez pytającego, total = zalogowani z pytającym |
 | `CnR.sendState(player)` | data | wysyła `cnr:state` |
 | `CnR.inBase(player)`, `CnR.atPlace(player, kind)` | data | w bazie; w bazie albo przy miejscu danego typu |
+| `CnR.occupied(player)` -> klucz tekstu albo nil | work | trwa zadanie, napad albo brak świeżej pozycji; gracz dostaje powód na czat |
 | `CnR.carsOf(player)` -> lista {car_key, colour}, `CnR.addCar(player, key, colour)` -> bool, `CnR.removeCar(player, key)` -> bool | data | auta w bazie |
 | `CnR.bonus(player, kind)` -> liczba | progress | mnożnik kasy i XP: bonus dnia razy bonus poziomu; kind jak w `CnR.did` |
 | `CnR.did(player, kind)` | progress | gracz zrobił rzecz, za którą serwer właśnie dał nagrodę; liczy wyzwania dnia. kind: courier, patrol, patient, export, rob, escape, arrest, revive, convoy |

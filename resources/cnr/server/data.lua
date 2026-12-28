@@ -46,6 +46,21 @@ local function counter(list, ip, window)
   return list[ip]
 end
 
+-- długość nowego hasła i próby z tego IP; nil = odmowa, gracz już wie czemu
+local function attempts(player, password)
+  local account = Config.account
+  if #password < account.minPassword or #password > account.maxPassword then
+    return CnR.say(player, "auth_length", account.minPassword, account.maxPassword)
+  end
+  local failed = counter(failures, Player.GetIP(player.id), account.lockTime)
+  if failed.count >= account.tries then return CnR.say(player, "auth_locked") end
+  return failed
+end
+
+local function fail(failed)
+  failed.count, failed.since = failed.count + 1, System.GetTime()
+end
+
 function CnR.levelFor(xp)
   local level = 1
   while level < Config.maxLevel and xp >= CnR.xpFor(level + 1) do level = level + 1 end
@@ -259,18 +274,13 @@ end)
 CnR.on("cnr:auth", { CnR.oneOf({ "login", "register" }), CnR.str(256) }, { guest = true },
   function(player, action, password)
     if player.account then return CnR.say(player, "auth_already") end
-    local account = Config.account
-    if #password < account.minPassword or #password > account.maxPassword then
-      return CnR.say(player, "auth_length", account.minPassword, account.maxPassword)
-    end
-    local ip = Player.GetIP(player.id)
-    local failed = counter(failures, ip, account.lockTime)
-    if failed.count >= account.tries then return CnR.say(player, "auth_locked") end
+    local account, failed = Config.account, attempts(player, password)
+    if not failed then return end
     local row = findAccount(player.name)
 
     if action == "register" then
       if row then return CnR.say(player, "auth_exists") end
-      local new = counter(newAccounts, ip, account.newWindow)
+      local new = counter(newAccounts, Player.GetIP(player.id), account.newWindow)
       if new.count >= account.newPerIp then return CnR.say(player, "auth_too_many") end
       new.count = new.count + 1
       local salt, created = newSalt(), os.time()
@@ -282,7 +292,7 @@ CnR.on("cnr:auth", { CnR.oneOf({ "login", "register" }), CnR.str(256) }, { guest
     else
       if not row or hashPassword(row.salt, password) ~= row.hash then
         -- udane logowanie nie zeruje licznika: własnym kontem dałoby się go czyścić między próbami
-        failed.count, failed.since = failed.count + 1, System.GetTime()
+        fail(failed)
         return CnR.say(player, "auth_wrong")
       end
       if inUse(row.id) then return CnR.say(player, "auth_in_use") end
@@ -293,15 +303,11 @@ CnR.on("cnr:auth", { CnR.oneOf({ "login", "register" }), CnR.str(256) }, { guest
   end)
 
 CnR.on("cnr:password", { CnR.str(256), CnR.str(256) }, {}, function(player, old, new)
-  local account = Config.account
-  if #new < account.minPassword or #new > account.maxPassword then
-    return CnR.say(player, "auth_length", account.minPassword, account.maxPassword)
-  end
-  local failed = counter(failures, Player.GetIP(player.id), account.lockTime)
-  if failed.count >= account.tries then return CnR.say(player, "auth_locked") end
+  local failed = attempts(player, new)
+  if not failed then return end
   local row = findAccount(player.name)
   if hashPassword(row.salt, old) ~= row.hash then
-    failed.count, failed.since = failed.count + 1, System.GetTime()
+    fail(failed)
     return CnR.say(player, "password_wrong")
   end
   setPassword(row.id, new)

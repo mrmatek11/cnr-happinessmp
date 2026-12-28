@@ -35,7 +35,7 @@ function CnR.atPlace(p) return p.base == true end
 function CnR.sendState() end
 
 function CnR.atMarket() return false end
-Mock.load("server/work")
+Mock.load("server/work", "server/shop")
 
 local function fire(id, name, ...)
   Mock.now = Mock.now + 600 -- cooldown strażnika zdarzeń

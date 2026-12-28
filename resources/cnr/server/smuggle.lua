@@ -22,16 +22,9 @@ local function leg(player, kind, target, now, time)
   CnR.send(player, "cnr:job", kind, target.x, target.y, target.z, time)
 end
 
-local function stop(player)
-  player.job = nil
-  CnR.send(player, "cnr:job", "", 0, 0, 0)
-end
-
 CnR.on("cnr:smuggle", {}, { role = "civ", alive = true }, function(player)
   if player.stars > 0 then return CnR.say(player, "job_wanted") end
-  if player.job then return CnR.say(player, "job_busy") end
-  if player.rob then return CnR.say(player, "job_rob") end
-  if not CnR.near(player, player, 0) then return CnR.say(player, "work_no_pos") end
+  if CnR.occupied(player) then return end
   local target = pick(player.pos, Config.job.minDistance, Config.job.maxDistance)
   if not target then return CnR.say(player, "not_now") end
   if not CnR.ready(player, "smuggle", cfg.cooldown) then return CnR.say(player, "wait") end
@@ -41,7 +34,7 @@ end)
 local function load(player, now)
   local drop = pick(player.pos, cfg.minDistance, math.huge)
   if not drop then
-    stop(player)
+    CnR.endJob(player)
     return CnR.say(player, "not_now")
   end
   local d = CnR.distance(player.pos, drop)
@@ -51,7 +44,7 @@ local function load(player, now)
 end
 
 local function deliver(player, job, elapsed)
-  stop(player) -- najpierw kasujemy, potem płacimy: wypłata tylko raz
+  CnR.endJob(player) -- najpierw kasujemy, potem płacimy: wypłata tylko raz
   -- kto był u celu przed najkrótszym możliwym czasem, nie dostaje premii za szybkość
   local spare = job.rushed and 0 or math.min(1, (job.deadline - elapsed) / (job.deadline - job.minTime))
   local bonus = CnR.bonus(player, "smuggle")
@@ -70,7 +63,7 @@ CnR.every(Config.tick, function()
     if job and job.smuggle then
       local elapsed = now - job.startedAt
       if elapsed >= job.deadline then
-        stop(player)
+        CnR.endJob(player)
         CnR.say(player, "smuggle_late")
       elseif not player.dead and not CnR.jailed(player) and CnR.near(player, job, Config.job.radius) then
         if job.kind == "pickup" then
