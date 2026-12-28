@@ -166,6 +166,8 @@ function colourHex(n) {
 // ---------- zakładki ----------
 
 const st = () => S.state || {};
+const roleName = role => t("role_" + (role || "none"));
+const needClean = () => st().stars > 0 ? t("ui_need_clean") : null;
 function xpInfo() {
   const s = st(), max = s.level >= num(S.catalog.maxLevel);
   return { max, ratio: max ? 1 : (s.xp - s.levelXp) / (s.nextXp - s.levelXp), left: Math.max(0, s.nextXp - s.xp) };
@@ -214,6 +216,12 @@ function shelf(things, kind, blocked) {
   }));
 }
 
+// wiersz wyzwania albo osiągnięcia z paskiem postępu
+const taskRow = (task, label) => h("li.task", { "data-k": task.key, class: task.progress >= task.goal ? "done" : "" },
+  h("div.line", null, h("span", null, label), h("b", null, t("ui_progress", task.progress, task.goal))),
+  bar(task.progress / task.goal),
+  h("small", null, `${money(task.money)} · ${task.xp} XP`));
+
 function serviceBlock() {
   const role = st().role;
   const reason = !role ? t("ui_need_role") : role === "civ" && obj(S.job).kind !== "courier" ? t("ui_service_note") : null;
@@ -227,7 +235,7 @@ const VIEWS = {
     const s = st(), x = xpInfo(), all = unlocks();
     const next = [...new Set(all.map(e => e.level).filter(l => l > s.level))].sort((a, b) => a - b).slice(0, 3);
     return [
-      h("div.hero", null, h("strong.big", null, t("ui_level", s.level)), h("span", null, t("role_" + (s.role || "none")))),
+      h("div.hero", null, h("strong.big", null, t("ui_level", s.level)), h("span", null, roleName(s.role))),
       bar(x.ratio),
       note(x.max ? t("ui_max_level") : t("ui_next_xp", x.left), "xp"),
       !s.stars && S.catalog.useKey && h("p.lead", { "data-k": "base" },
@@ -246,13 +254,7 @@ const VIEWS = {
       h("div.hero", null,
         h("strong.big", null, `x${dec(num(day.bonus))}`),
         h("span", null, h("small", null, t("ui_bonus_today")), t("day_" + day.key))),
-      h("ul.tasks", null, list(d.tasks).map(task => {
-        const done = task.progress >= task.goal;
-        return h("li.task", { "data-k": task.key, class: done ? "done" : "" },
-          h("div.line", null, h("span", null, t("daily_" + task.key, task.goal)), h("b", null, t("ui_progress", task.progress, task.goal))),
-          bar(task.progress / task.goal),
-          h("small", null, `${money(task.money)} · ${task.xp} XP`));
-      })),
+      h("ul.tasks", null, list(d.tasks).map(task => taskRow(task, t("daily_" + task.key, task.goal)))),
       h("div.task.set", { class: all.done ? "done" : "" },
         h("div.line", null, h("span", null, t("ui_set_bonus")), h("b", null, all.done ? t("ui_set_done") : `${money(all.money)} · ${num(all.xp)} XP`)),
         h("small", null, t("ui_streak", num(d.streak)))),
@@ -272,11 +274,7 @@ const VIEWS = {
           rows.map((r, i) => h("div.line", null, h("bdi", null, `${i + 1}. ${r.name}`), h("b", null, r.score))));
       }),
       head(t("ui_tab_achievements")),
-      h("ul.tasks", null, list(d.tasks).map(a =>
-        h("li.task", { "data-k": a.key, class: a.progress >= a.goal ? "done" : "" },
-          h("div.line", null, h("span", null, t("ach_title", t("ach_" + a.key), a.tier)),
-            h("b", null, t("ui_progress", a.progress, a.goal))),
-          bar(a.progress / a.goal), h("small", null, `${money(a.money)} · ${a.xp} XP`)))),
+      h("ul.tasks", null, list(d.tasks).map(a => taskRow(a, t("ach_title", t("ach_" + a.key), a.tier)))),
     ];
   },
 
@@ -288,8 +286,8 @@ const VIEWS = {
       h("p.lead", null, job ? rich(job.text) : t("ui_job_" + kind)),
       h("ul.items", { "data-k": "job" }, job ? item("job", "quit", "", t("ui_job_quit"), null)
         : [kind, SERVICE_JOBS[s.role]].filter(Boolean).map(k => item(k === kind ? "job" : k, "job", k,
-          t(k === kind ? "ui_job_start" : "ui_job_" + k), null, { reason: s.stars > 0 ? t("ui_need_clean") : null })),
-        s.role === "civ" && !job && item("smuggle", "smuggle", "", t("ui_smuggle"), null, { reason: s.stars > 0 ? t("ui_need_clean") : null })),
+          t(k === kind ? "ui_job_start" : "ui_job_" + k), null, { reason: needClean() })),
+        s.role === "civ" && !job && item("smuggle", "smuggle", "", t("ui_smuggle"), null, { reason: needClean() })),
       head(t("ui_tab_service")),
       serviceBlock(),
       s.role === "civ" && [
@@ -355,12 +353,12 @@ const VIEWS = {
 
   weapons() {
     return [head(t("ui_tab_weapons"), money(st().money)),
-      shelf(list(S.catalog.weapons), "weapon", st().stars > 0 ? t("ui_need_clean") : null)];
+      shelf(list(S.catalog.weapons), "weapon", needClean())];
   },
 
   goods() {
     const here = list(S.catalog.goods).filter(g => obj(g.places)[S.menu]);
-    return [head(t("ui_tab_goods"), money(st().money)), shelf(here, "goods", null)];
+    return [head(t("ui_tab_goods"), money(st().money)), shelf(here, "goods")];
   },
 
   outfits() {
@@ -373,19 +371,19 @@ const VIEWS = {
     const chosen = skins.find(s => s.id === S.outfit) || skins[0];
     const reason = skin => skin.id === current ? t("ui_wearing") : onlyBase || buyReason(skin);
     const hint = t(role === "civ" ? "ui_hint_outfit" : "ui_hint_uniform");
+    const price = skin => skin.price ? money(skin.price) : t("ui_free");
     return [
       head(t("ui_tab_outfits"), money(st().money)),
       h("ul.items.pick", null, skins.map(skin => {
         const worn = skin.id === current;
         return item("s" + skin.id, "outfit", skin.id, t("skin_" + skin.model),
           worn ? h("em.own", null, t("ui_wearing"))
-            : [num(st().level) < skin.level && lock(skin.level), h("b", null, skin.price ? money(skin.price) : t("ui_free"))],
+            : [num(st().level) < skin.level && lock(skin.level), h("b", null, price(skin))],
           { pressed: skin === chosen, tabindex: skin === chosen ? 0 : -1, off: worn, reason: worn ? null : reason(skin), desc: hint });
       })),
-      chosen && h("div.buy", null, button([
-        t(role !== "civ" ? "ui_uniform" : chosen.price ? "ui_buy_outfit" : "ui_wear"),
-        chosen.price ? money(chosen.price) : t("ui_free"),
-      ].join(" · "), "skin", chosen.id, { reason: reason(chosen), k: "wear", cls: "wide" })),
+      chosen && h("div.buy", null, button(
+        `${t(role !== "civ" ? "ui_uniform" : chosen.price ? "ui_buy_outfit" : "ui_wear")} · ${price(chosen)}`,
+        "skin", chosen.id, { reason: reason(chosen), k: "wear", cls: "wide" })),
     ];
   },
 
@@ -411,7 +409,7 @@ const VIEWS = {
 
   bank() {
     const s = st();
-    const reason = !s.cash ? t("ui_no_cash") : s.stars > 0 ? t("ui_need_clean") : null;
+    const reason = !s.cash ? t("ui_no_cash") : needClean();
     return [
       h("div.figures", null,
         h("div", null, h("small", null, t("ui_bank")), h("strong.big.green", null, money(s.money))),
@@ -423,7 +421,7 @@ const VIEWS = {
 
   role() {
     const s = st();
-    const blocked = s.stars > 0 ? t("ui_need_clean") : filled(S.job) ? t("ui_need_job") : null;
+    const blocked = needClean() || (filled(S.job) ? t("ui_need_job") : null);
     return [
       h("ul.items.roles", null, (S.menu === "police" ? ["civ", "cop"] : ["civ", "cop", "med"]).map(role => item(role, "role", role,
         [t("role_" + role), h("small", null, t(`ui_role_${role}_desc`))],
@@ -446,7 +444,7 @@ const VIEWS = {
       !inParty && note(t("ui_no_party"), "noparty"),
       inParty && h("ul.rows", { "data-k": "members" }, members.map(m => row("m" + m.id,
         [h("bdi", null, m.name), m.id === p.leader && h("span.tag", null, t("ui_leader")), m.id === me && h("span.tag", null, t("ui_you"))],
-        `${t("role_" + (m.role || "none"))} · ${t("ui_level_short", m.level)}${m.id === me ? "" : " · " + distance(m.distance)}`,
+        `${roleName(m.role)} · ${t("ui_level_short", m.level)}${m.id === me ? "" : " · " + distance(m.distance)}`,
         leader && m.id !== me && button(t("ui_kick"), "kick", m.id)))),
       inParty && h("form.chat", { "data-form": "chat", "data-k": "chat", autocomplete: "off" },
         h("input", { name: "chat", maxlength: 120, placeholder: t("ui_chat"), "aria-label": t("ui_chat") }),
@@ -457,7 +455,7 @@ const VIEWS = {
       head(t("ui_players")),
       !others.length && note(t("ui_no_players"), "nobody"),
       h("ul.rows", { "data-k": "players" }, others.map(q => row("p" + q.id, h("bdi", null, q.name),
-        `${t("role_" + (q.role || "none"))} · ${t("ui_level_short", q.level)}`,
+        `${roleName(q.role)} · ${t("ui_level_short", q.level)}`,
         q.party ? h("span.tag", null, t("ui_in_party"))
           : (!inParty || leader) && room && button(t("ui_invite_btn"), "invite", q.id)))),
     ];
@@ -570,7 +568,7 @@ function hud() {
     h("div.xp", { "data-k": "xp", class: info ? "show" : "" },
       h("div.xpline", null, h("b", null, s.level), bar(x.ratio), h("b", null, x.max ? "★" : s.level + 1)),
       h("div.xpinfo", null,
-        h("span", null, t("role_" + (s.role || "none"))),
+        h("span", null, roleName(s.role)),
         h("span", null, x.max ? t("ui_max_level") : `${s.xp} / ${s.nextXp} XP`),
         day.key && h("span.bonus", null, `${t("day_" + day.key)} x${dec(day.bonus)}`))),
   ];
@@ -692,6 +690,9 @@ function close() {
 
 // ---------- klawiatura i mysz ----------
 
+// tekst wpisany przez gracza bez kodów kolorów i znaków sterujących
+const clean = text => text.replace(/[{}\u0000-\u001f]/g, "").trim();
+
 const ACTIONS = {
   close,
   tab: arg => setTab(arg),
@@ -731,7 +732,7 @@ const ACTIONS = {
     who.focus();
   },
   admin: arg => {
-    const field = name => document.querySelector(`#app [name=${name}]`).value.replace(/[{}\u0000-\u001f]/g, "").trim();
+    const field = name => clean(document.querySelector(`#app [name=${name}]`).value);
     const [, action, amount] = arg.split(":"), who = field("who");
     S.confirm = null;
     if (who) send("cnr:admin", action, who, Number(amount), field("reason"));
@@ -751,7 +752,7 @@ document.addEventListener("submit", e => {
   e.preventDefault();
   const form = e.target, c = S.catalog;
   if (form.dataset.form === "chat") {
-    const input = form.elements.chat, text = input.value.replace(/[{}\u0000-\u001f]/g, "").trim();
+    const input = form.elements.chat, text = clean(input.value);
     if (text && send("cnr:party:chat", text)) input.value = "";
     return;
   }
