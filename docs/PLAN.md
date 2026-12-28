@@ -6,7 +6,7 @@ Zasada: jedna rzecz na raz, potem sprawdzenie w grze. Nowe zabawy dopiero, gdy p
 
 1. **Markery.** Ustalić w grze, które są złe (numer przez `/place next`), poprawić pozycje przez `/place set` i przenieść je do `shared/config.lua`. Ikony na mapie tylko dla miejsc, do których warto jechać.
 2. **Interfejs zamiast komend.** Zrobione: powiadomienia, zakładka Rozrywka, czarny rynek, skok na sejf i wsparcie pod przyciskami, teksty wskazują klawisz albo zakładkę. Zostało: ranking i lista redzone w zakładce zamiast na czacie.
-3. **Spokojniejszy start.** Nowe miejsce z parkingiem obok i autem od ręki, z dala od głównych ulic i redzone. Pozycje z danych gry, potem sprawdzenie na miejscu. Razem ze startem przenosi się baza.
+3. **Spokojniejszy start.** Zrobione, do sprawdzenia w grze: start, baza, szpital i więzienie są na parkingu na południu Algonquin, a auto przywołane w bazie staje na wolnym miejscu. Sprawdzić wysokość, ogrodzenia i wyjazd. Zapasowe miejsca: Colony Island (503.0, 30.4, 9.5) i Lancet (187.4, 163.7, 13.9).
 4. **Bitwy cywilów o sklepy.** Co jakiś czas jeden sklep staje się sporny: cywile walczą w kole bez gwiazdek, a wygrany bierze utarg i przez pewien czas udział z napadów w tym miejscu. Oprzeć na królu wzgórza i redzone, bez nowego systemu. Jedna bitwa naraz, wybiera ją reżyser.
 5. **Wyścigi.** Sprawdzić w grze, czy szybkie auto nie omija punktów. Potem stałe trasy z rekordami i nagroda reżysera tylko wtedy, gdy drugi zawodnik zaliczył choć jeden punkt.
 

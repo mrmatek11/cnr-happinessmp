@@ -176,15 +176,26 @@ local function dropCar()
 end
 CnR.onStop(dropCar)
 
+-- na parkingu bazy pierwsze wolne miejsce, gdzie indziej najbliższa droga
+local function carSpot(me)
+  if CnR.distance(me, Config.spawn) <= Config.baseRadius then
+    for _, p in ipairs(Config.parking) do
+      if not Game.IsAreaOccupied(p.x - 2.0, p.y - 2.0, p.z - 1.0, p.x + 2.0, p.y + 2.0, p.z + 2.0,
+        false, true, true, false, false) then return p.x, p.y, p.z, p.heading end
+    end
+  end
+  local found, x, y, z, heading = Game.GetClosestCarNodeWithHeading(me.x, me.y, me.z)
+  if found then return x, y, z, heading end
+  local _, char = CnR.me()
+  return me.x, me.y, me.z, Game.GetCharHeading(char)
+end
+
 CnR.hear("cnr:car:spawn", function(name, colour)
   Thread.Create(function()
     local model = CnR.loadModel(name)
     if not model then return end
     dropCar()
-    local _, char = CnR.me()
-    local px, py, pz = Game.GetCharCoordinates(char)
-    local found, x, y, z, heading = Game.GetClosestCarNodeWithHeading(px, py, pz)
-    if not found then x, y, z, heading = px, py, pz, Game.GetCharHeading(char) end
+    local x, y, z, heading = carSpot(CnR.here())
     -- nie oznaczamy auta jako niepotrzebnego, żeby gra go nie usunęła
     car = Game.CreateCar(model, x, y, z, true)
     Game.SetCarHeading(car, heading)

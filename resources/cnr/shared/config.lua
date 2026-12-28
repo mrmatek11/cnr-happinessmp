@@ -15,10 +15,19 @@ Config = {
         limit = 10000,              -- granica mapy (|x|, |y|, |z|)
     },
 
-    -- Start gry i baza. Współrzędne z oficjalnego przykładu HappinessMP.
+    -- Start gry i baza: parking na południu Algonquin (City Hall). Punkt to węzeł drogi z paths.ipl,
+    -- a miejsca parkingowe to generatory aut z manhat01_stream5.wpl.
     modelTimeout = 5000,
     fallbackModel = "F_Y_MULTIPLAYER",
-    spawn = { x = -222.98, y = 430.16, z = 14.82, heading = 122.23, model = "M_Y_MULTIPLAYER" },
+    spawn = { x = -275.5, y = -602.7, z = 5.2, heading = 122.8, model = "M_Y_MULTIPLAYER" },
+    parking = {                     -- tu staje auto przywołane w bazie; pierwsze wolne
+        { x = -282.05, y = -596.25, z = 5.22, heading = 30.0 },
+        { x = -274.74, y = -592.40, z = 5.22, heading = 40.0 },
+        { x = -289.12, y = -600.44, z = 5.22, heading = 215.0 },
+        { x = -269.05, y = -606.15, z = 5.22, heading = 304.2 },
+        { x = -275.85, y = -615.24, z = 5.22, heading = 305.0 },
+        { x = -267.71, y = -588.33, z = 5.22, heading = 210.0 },
+    },
     baseRadius = 40,                -- w tym promieniu wolno zmienić rolę i kupować
 
     account = {
@@ -181,8 +190,8 @@ Config = {
         bounty = 150, bountyXp = 40, -- areszt: za każdą gwiazdkę potwierdzoną przez serwer
         killBounty = 50, killXp = 10, -- zabicie płaci gorzej niż areszt
     },
-    jail     = { x = -222.98, y = 430.16, z = 14.82, heading = 122.23 }, -- na razie = start; kandydat: -890.1, 118.7, 3.1
-    hospital = { x = -222.98, y = 430.16, z = 14.82, heading = 122.23 }, -- na razie = start; kandydat: 1432.9, 690.2, 32.6
+    jail     = { x = -275.5, y = -602.7, z = 5.2, heading = 122.8 }, -- na razie = start; kandydat: -890.1, 118.7, 3.1
+    hospital = { x = -275.5, y = -602.7, z = 5.2, heading = 122.8 }, -- na razie = start; kandydat: 1432.9, 690.2, 32.6
 
     clerk = {
         delay = 2500, crime = { stars = { 1, 6 } },
@@ -563,5 +572,5 @@ Config.places = {
     { kind = "point",    x = -1242.9, y = 1124.7, z = 19.6 }, -- bankomat
     { kind = "guns",     x = 1055.4, y = 86.1, z = 34.2 }, -- sklep z bronią, Broker
     { kind = "guns",     x = 71.0, y = -343.1, z = 11.2 }, -- sklep z bronią, Chinatown
-    { kind = "base",     x = -226.4, y = 428.0, z = 14.82 }, -- 4 m przed startem
+    { kind = "base",     x = -278.9, y = -604.8, z = 5.2 }, -- 4 m przed startem
 }

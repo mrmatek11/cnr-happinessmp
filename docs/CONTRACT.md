@@ -309,7 +309,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:med:revived` | - | wstań w miejscu |
 | `cnr:med:wait` | msLeft, name | medyk jest obok: czekaj, a po msLeft możesz wybrać szpital |
 | `cnr:med:hospital` | x, y, z, heading | odródź się w szpitalu |
-| `cnr:car:spawn` | model, colour | postaw auto przy graczu, poprzednie usuń; colour = -1: zostaw fabryczny |
+| `cnr:car:spawn` | model, colour | postaw auto na najbliższej drodze, a w bazie na wolnym miejscu z `Config.parking`; poprzednie usuń, chyba że gracz w nim siedzi; colour = -1: zostaw fabryczny |
 | `cnr:goods:give` | goodsKey | dodaj zdrowie, pancerz albo napraw auto |
 | `cnr:weapon:give` | weaponId, ammo | daj broń |
 | `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery, blooddrop, pickup i smuggle także czas etapu, kind = "" usuwa |

@@ -326,6 +326,20 @@ assert(called("RemoveBlip") == blipsBefore and called("DeleteCar") == 0)
 Mock.builtin("resourceStop", "cnr")
 assert(called("RemoveBlip") == blipsBefore + 2 and called("DeleteCar") == 1)
 
+-- auto przywołane w bazie staje na pierwszym wolnym miejscu parkingu
+fresh(true)
+CnR.addAction = CnR.addAction or function() end
+Mock.load("client/work")
+local first, second = Config.parking[1], Config.parking[2]
+Client.natives.IsAreaOccupied = function(x) return x == first.x - 2.0 end
+me.x, me.y, me.z = Config.spawn.x, Config.spawn.y, Config.spawn.z
+local put
+Client.natives.CreateCar = function(_, x, y) put = { x = x, y = y } return 77 end
+Mock.fire(0, "cnr:car:spawn", Config.cars.comet.model, -1)
+Mock.run(500)
+assert(put and put.x == second.x and put.y == second.y, "pierwsze wolne miejsce")
+Client.natives.IsAreaOccupied, Client.natives.CreateCar = nil, nil
+
 -- powiadomienia: bez strony wszystko na czat, ze stroną tylko rozmowy i listy
 Client.chat = {}
 Mock.fire(0, "cnr:say", "kupione", false)
