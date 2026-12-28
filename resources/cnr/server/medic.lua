@@ -31,6 +31,7 @@ end
 function CnR.setDead(player, dead)
   if player.dead == dead then return end
   player.dead, player.orderedAt, player.reviver, player.billed, player.waiting = dead, nil, nil, false, false
+  player.keptLoot = nil
   if not dead then
     if player.botDown then player.botDown, player.hitBy = nil, nil end
     return call(player, false)
@@ -101,7 +102,7 @@ local function toHospital(player)
     player.billed = true
     local fee = math.min(Config.medic.hospitalFee, player.money)
     if fee > 0 then CnR.addMoney(player, -fee) end
-    player.loot = 0
+    player.loot = math.min(player.loot, player.keptLoot or 0) -- zapłata za fale zostaje
     CnR.sendState(player)
     CnR.say(player, "med_hospital", fee)
   end

@@ -74,6 +74,7 @@ To nasze pomysły, a wszystko, co dotyczy natyw GTA IV i HappinessMP, jest **do 
 | **Gotowe** – skok na bank w ekipie | M | `/heist`, sejf, podział łupu i dostawa do doków | sprawdzić zasięg sejfu i czas dojazdu |
 | Wyścigi uliczne | M | start w znaczniku, wpisowe i pula dla zwycięzcy | sfałszowana pozycja, więc pilnować czasu między punktami |
 | **Do testu w grze** – przemyt na czas | S | `/smuggle`, dwa etapy z terminem, gwiazdki po odbiorze | czy terminy i płace są sensowne |
+| **Do testu w grze** – fale bandytów | M | `/waves` i zdarzenie reżysera, 5 fal, płaca za przeżyty czas | spawn i celność bandytów, płace |
 | **Do testu w grze** – podwójne uderzenie | S | premia dla dwóch z ekipy za różne napady naraz | czy 25% i 15 min przerwy wystarczą |
 | **Gotowe** – czarny rynek | S | `/blackmarket` raz dziennie, tańsza broń u wędrownego handlarza | sprawdzić miejsca w grze |
 | Meta z garażem | L | kryjówka kupowana za kasę z gry, bezpieczny łup, więcej aut | wnętrza i ich synchronizacja |

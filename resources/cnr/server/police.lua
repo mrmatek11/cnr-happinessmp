@@ -304,6 +304,7 @@ end
 -- cooldown 0: strzał i pobicie przychodzą naraz, a spam hamuje CnR.ready
 CnR.on("cnr:crime:report", { CnR.oneOf(reported) }, { role = "civ", alive = true, cooldown = 0 }, function(player, kind)
   local crime = Config.crimes[kind]
+  if CnR.wavesSafe and CnR.wavesSafe(player, kind) then return end
   if CnR.ready(player, "crime:" .. kind, crime.cooldown) then CnR.addCrime(player, crime, false) end
 end)
 

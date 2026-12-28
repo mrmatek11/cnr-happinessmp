@@ -203,6 +203,25 @@ Config = {
         base = 300, perKm = 400, fast = 800, -- łup do ręki; fast = najwyższa premia za szybkość
         xpBase = 20, xpPerKm = 25,
     },
+    waves = {                       -- fale bandytów (server/waves.lua)
+        radius = 80,                -- wyjście z koła kończy walkę
+        prep = 5000, pause = 10000, -- przed pierwszą falą i między falami
+        move = 15,                  -- tyle metrów pieszo w czasie fali, inaczej bez zapłaty
+        cooldown = 600000,          -- po zapłaconej walce
+        retry = 60000,              -- po walce bez zapłaty
+        duration = 300000,          -- jak długo stoi miejsce ogłoszone przez reżysera
+        maxPeds = 12,               -- żywych bandytów naraz na całym serwerze, osobno od Config.bots
+        renew = 2000, expiry = 6000,
+        minSpawn = 25, maxSpawn = 60, remove = 150, attempts = 12, charType = 1,
+        -- time = tyle trwa fala; min = najwcześniej po wybiciu; pay do ręki. Modele z common/data/peds.ide.
+        levels = {
+            { model = "M_Y_GALB_LO_01", peds = 2, health = 120, accuracy = 5,  weapon = "bat",    time = 45000, min = 20000, pay = 40,  xp = 5 },
+            { model = "M_Y_GJAM_LO_01", peds = 3, health = 130, accuracy = 8,  weapon = "pistol", time = 50000, min = 25000, pay = 60,  xp = 8 },
+            { model = "M_Y_GTRI_LO_01", peds = 4, health = 140, accuracy = 12, weapon = "pistol", time = 55000, min = 30000, pay = 80,  xp = 10 },
+            { model = "M_Y_GMAF_LO_01", peds = 5, health = 150, accuracy = 16, weapon = "uzi",    time = 60000, min = 35000, pay = 100, xp = 12 },
+            { model = "M_Y_GMAF_HI_01", peds = 6, health = 170, accuracy = 20, weapon = "ak47",   time = 70000, min = 40000, pay = 140, xp = 15 },
+        },
+    },
     doubleHit = { bonus = 0.25, cooldown = 900000 }, -- premia dla obu od łupu z ich napadu
 
     heist = {

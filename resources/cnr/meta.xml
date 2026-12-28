@@ -12,6 +12,7 @@
     <script type="shared" src="shared/text_achievements.lua"/>
     <script type="shared" src="shared/text_admin.lua"/>
     <script type="shared" src="shared/text_places.lua"/>
+    <script type="shared" src="shared/text_waves.lua"/>
     <script type="shared" src="shared/text_ui.lua"/>
 
     <script type="server" src="server/core.lua"/>
@@ -32,6 +33,7 @@
     <script type="server" src="server/service.lua"/>
     <script type="server" src="server/heist.lua"/>
     <script type="server" src="server/smuggle.lua"/>
+    <script type="server" src="server/waves.lua"/>
     <script type="server" src="server/doublehit.lua"/>
     <script type="server" src="server/admin.lua"/>
     <script type="server" src="server/places.lua"/>
@@ -44,6 +46,7 @@
     <script type="client" src="client/medic.lua"/>
     <script type="client" src="client/police.lua"/>
     <script type="client" src="client/bots.lua"/>
+    <script type="client" src="client/waves.lua"/>
     <script type="client" src="client/party.lua"/>
     <script type="client" src="client/radio.lua"/>
     <script type="client" src="client/preview.lua"/>
