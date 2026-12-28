@@ -78,6 +78,6 @@ Pełna lista kroków z oczekiwanym wynikiem: [docs/TEST-W-GRZE.md](docs/TEST-W-G
 
 ## Opis na listę serwerów
 
-> **PL:** Cops and Robbers w Liberty City. Otwarty świat bez rund: rabuj sklepy, uciekaj, wpłacaj gotówkę albo łap złodziei. Prywatne auta, broń i poziomy zapisują się na stałe. Polski i angielski, 18+. Serwer zapisuje nick, Rockstar ID, skrót hasła, postęp, auta, daty wejść i bany.
+> **PL:** Cops and Robbers w Liberty City. Otwarty świat bez rund: rabuj sklepy, uciekaj, wpłacaj gotówkę albo łap złodziei. Prywatne auta, broń i poziomy zapisują się na stałe. Codziennie od 20:00 godzina zdarzeń z większymi nagrodami. Polski i angielski, 18+. Serwer zapisuje nick, Rockstar ID, skrót hasła, postęp, auta, daty wejść i bany.
 >
-> **EN:** Cops and Robbers in Liberty City. Open world, no rounds: rob stores, run, bank your cash, or catch the robbers. Your cars, weapon unlocks and levels are saved. Polish and English, 18+. The server stores your nick, Rockstar ID, password hash, progress, cars, login dates and bans.
+> **EN:** Cops and Robbers in Liberty City. Open world, no rounds: rob stores, run, bank your cash, or catch the robbers. Your cars, weapon unlocks and levels are saved. Event hour with bigger rewards daily from 20:00 server time. Polish and English, 18+. The server stores your nick, Rockstar ID, password hash, progress, cars, login dates and bans.
