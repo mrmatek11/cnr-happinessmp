@@ -1,5 +1,6 @@
-Config = { pos = { maxSpeed = 10, maxAge = 5000, slack = 2, limit = 1000 }, defaultCooldown = 100 }
-CnR = { t = function(lang, key, ...) return lang .. ":" .. key .. ":" .. table.concat({ ... }, ",") end }
+Config = { pos = { maxSpeed = 10, maxAge = 5000, slack = 2, limit = 1000 }, defaultCooldown = 100, pairCooldown = 5000 }
+dofile(ROOT .. "/resources/cnr/shared/util.lua")
+CnR.t = function(lang, key, ...) return lang .. ":" .. key .. ":" .. table.concat({ ... }, ",") end
 dofile(ROOT .. "/resources/cnr/server/core.lua")
 
 local function wait(ms) Mock.now = Mock.now + (ms or 1000) end
@@ -111,7 +112,7 @@ assert(not CnR.near(p, q, 1) and not CnR.near(p, { x = -900, y = 0, z = 0 }, 1),
 CnR.send(p, "cnr:rob", 3, 10)
 assert(Mock.sent[1].id == 1 and Mock.sent[1].name == "cnr:rob" and Mock.sent[1].args[2] == 10)
 CnR.say(p, "hi", "x")
-assert(Mock.chat[1].id == 1 and Mock.chat[1].text == "pl:hi:x")
+assert(Mock.chat[#Mock.chat].id == 1 and Mock.chat[#Mock.chat].text == "pl:hi:x")
 
 -- rozłączenie
 local left = {}
@@ -125,3 +126,80 @@ Mock.fire(1, "t:err")
 assert(n == 2, "po wyjściu nieznany")
 Mock.fire(1, "cnr:join", "rs1", "pl")
 assert(CnR.players[1] and CnR.players[1] ~= p and CnR.players[1].account == nil)
+
+-- cnr:lang: także bez konta, tylko pl i en
+p = CnR.players[1]
+wait(); Mock.fire(1, "cnr:lang", "en")
+assert(p.lang == "en")
+wait(); Mock.fire(1, "cnr:lang", "de"); wait(); Mock.fire(1, "cnr:lang", 1)
+assert(p.lang == "en")
+
+-- więzienie: opts.alive odmawia do końca kary, reszta działa
+local free, any = 0, 0
+CnR.on("t:free", {}, { alive = true, cooldown = 0 }, function() free = free + 1 end)
+CnR.on("t:any", {}, { cooldown = 0 }, function() any = any + 1 end)
+p.account, p.jailedUntil = 5, Mock.now + 1000
+Mock.fire(1, "t:free"); Mock.fire(1, "t:any")
+assert(free == 0 and any == 1, "więzień")
+wait(1000)
+Mock.fire(1, "t:free")
+assert(free == 1, "po karze wolno")
+
+-- prędkość z przyjętych pozycji
+wait(); pos(0)
+assert(p.speed == 0, "pierwsza pozycja")
+wait(); pos(8)
+assert(p.speed == 8)
+wait(); pos(500)
+assert(p.speed == 8, "odrzucony skok nie zmienia prędkości")
+wait(2000); pos(8)
+assert(p.speed == 0)
+
+-- ready: na gracza i na nazwę, odmowa nie przedłuża
+q = CnR.players[2]
+assert(CnR.ready(p, "job", 1000) and not CnR.ready(p, "job", 1000))
+assert(CnR.ready(p, "car", 1000) and CnR.ready(q, "job", 1000))
+wait(999)
+assert(not CnR.ready(p, "job", 1000))
+wait(1)
+assert(CnR.ready(p, "job", 1000))
+
+-- pairReady: na rodzaj i parę kont, nie na numer połączenia
+q.account = 6
+assert(CnR.pairReady("arrest", p, q) and not CnR.pairReady("arrest", p, q))
+assert(CnR.pairReady("revive", p, q), "inny rodzaj")
+assert(CnR.pairReady("arrest", p, { account = 7 }), "inna para")
+assert(not CnR.pairReady("arrest", { id = 9, account = 5 }, { id = 10, account = 6 }), "to samo konto po wejściu")
+wait(4999)
+assert(not CnR.pairReady("arrest", p, q))
+wait(1)
+assert(CnR.pairReady("arrest", p, q))
+
+-- every: błąd w fn nie kończy pętli
+local ticks = 0
+Mock.log = nil
+CnR.every(100, function() ticks = ticks + 1; error("tick boom") end)
+Mock.run(500)
+assert(ticks >= 4 and ticks <= 6, "pętla po błędzie: " .. ticks)
+assert(Mock.log:find("tick boom", 1, true), "błąd w logu")
+
+-- sendRole i sayAll
+p.role, q.role, p.lang, q.lang = "cop", "civ", "en", "pl"
+Mock.sent, Mock.chat = {}, {}
+CnR.sendRole("cop", "cnr:wanted", 2, "x")
+assert(#Mock.sent == 1 and Mock.sent[1].id == 1 and Mock.sent[1].args[2] == "x")
+CnR.sayAll("boss", 3)
+local heard = {}
+for _, m in ipairs(Mock.chat) do heard[m.id] = m.text end
+assert(#Mock.chat == 2 and heard[1] == "en:boss:3" and heard[2] == "pl:boss:3")
+
+-- wyjście: najpierw onReset (gracz jeszcze jest), potem onLeave; błąd w jednym nie gubi reszty
+local order = {}
+CnR.onReset(function() error("boom") end)
+CnR.onReset(function(pl) assert(CnR.players[pl.id] == pl); order[#order + 1] = "reset" end)
+CnR.onLeave(function() order[#order + 1] = "leave" end)
+CnR.reset(p)
+assert(#order == 1 and order[1] == "reset" and CnR.players[1] == p, "sam reset")
+order = {}
+Mock.builtin("playerDisconnect", 1, "nick1", 0)
+assert(order[1] == "reset" and order[2] == "leave" and #order == 2)

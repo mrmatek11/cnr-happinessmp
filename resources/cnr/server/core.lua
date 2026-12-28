@@ -1,7 +1,7 @@
-CnR = CnR or {}
 CnR.players = {}
 
-local leaveCallbacks = {}
+local leaveCallbacks, resetCallbacks = {}, {}
+local pairTimes = {}
 
 -- Predykaty: zwracają oczyszczoną wartość albo nil (false to poprawna wartość).
 local function finite(v)
@@ -35,6 +35,14 @@ function CnR.oneOf(list)
   end
 end
 
+function CnR.jailed(player)
+  return System.GetTime() < (player.jailedUntil or 0)
+end
+
+local function refuse(player, key)
+  if CnR.ready(player, "refused", 2000) then CnR.say(player, key) end
+end
+
 function CnR.on(name, checks, opts, fn)
   Events.Subscribe(name, function(...)
     local source = Events.GetSource() -- najpierw, zanim cokolwiek je nadpisze
@@ -58,9 +66,9 @@ function CnR.on(name, checks, opts, fn)
       args[i] = value
     end
 
-    if not opts.guest and not player.account then return end
-    if opts.role and player.role ~= opts.role then return end
-    if opts.alive and player.dead then return end
+    if not opts.guest and not player.account then return refuse(player, "login_first") end
+    if opts.role and player.role ~= opts.role then return refuse(player, "wrong_role") end
+    if opts.alive and (player.dead or CnR.jailed(player)) then return refuse(player, "not_now") end
 
     local ok, err = pcall(fn, player, table.unpack(args, 1, n))
     if not ok then Console.Log(("[cnr] %s: %s"):format(name, tostring(err))) end
@@ -79,35 +87,84 @@ local function position(t)
   if pos and System.GetTime() - pos.at <= Config.pos.maxAge then return pos end
 end
 
-local function distance(a, b)
-  return math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2 + (a.z - b.z) ^ 2)
-end
-
 function CnR.near(a, b, dist)
   local p, q = position(a), position(b)
-  return p ~= nil and q ~= nil and distance(p, q) <= dist
+  return p ~= nil and q ~= nil and CnR.distance(p, q) <= dist
 end
 
+-- IsConnected: przy wyjściu gracza kończymy jego napad czy zadanie, a jego już nie ma
 function CnR.send(player, name, ...)
-  Events.CallRemote(name, player.id, { ... })
+  if Player.IsConnected(player.id) then Events.CallRemote(name, player.id, { ... }) end
 end
 
 function CnR.say(player, key, ...)
-  Chat.SendMessage(player.id, CnR.t(player.lang, key, ...))
+  if Player.IsConnected(player.id) then Chat.SendMessage(player.id, CnR.t(player.lang, key, ...)) end
+end
+
+function CnR.sendRole(role, name, ...)
+  for _, player in pairs(CnR.players) do
+    if player.role == role then CnR.send(player, name, ...) end
+  end
+end
+
+function CnR.sayAll(key, ...)
+  for _, player in pairs(CnR.players) do CnR.say(player, key, ...) end
+end
+
+-- Cooldown rozgrywki. Wołać na końcu, po innych warunkach, bo od razu zapisuje czas.
+function CnR.ready(player, key, ms)
+  local now = System.GetTime()
+  if now < (player.cooldowns[key] or 0) then return false end
+  player.cooldowns[key] = now + ms
+  return true
+end
+
+-- Nagroda dla tej samej pary kont najwyżej raz na Config.pairCooldown, żeby dwóch znajomych jej nie farmiło.
+-- ponytail: wpisy znikają dopiero po restarcie serwera; czyścić, gdyby par były dziesiątki tysięcy
+function CnR.pairReady(kind, a, b)
+  -- min/max: zamiana ról nie daje parze drugiego limitu
+  local key = ("%s:%d:%d"):format(kind, math.min(a.account, b.account), math.max(a.account, b.account))
+  local now = System.GetTime()
+  if now < (pairTimes[key] or 0) then return false end
+  pairTimes[key] = now + Config.pairCooldown
+  return true
+end
+
+local function callAll(list, label, player)
+  for _, fn in ipairs(list) do
+    local ok, err = pcall(fn, player)
+    if not ok then Console.Log(("[cnr] %s: %s"):format(label, tostring(err))) end
+  end
+end
+
+function CnR.every(ms, fn)
+  Thread.Create(function()
+    while true do
+      callAll({ fn }, "every")
+      Thread.Pause(ms)
+    end
+  end)
 end
 
 function CnR.onLeave(fn)
   leaveCallbacks[#leaveCallbacks + 1] = fn
 end
 
+-- Przerywa bieżące działania gracza (napad, areszt, zadanie): śmierć, areszt, zmiana roli, wyjście.
+function CnR.onReset(fn)
+  resetCallbacks[#resetCallbacks + 1] = fn
+end
+
+function CnR.reset(player)
+  callAll(resetCallbacks, "onReset", player)
+end
+
 -- wbudowane zdarzenie: bez `true`, klient nie może go udać
 Events.Subscribe("playerDisconnect", function(serverID)
   local player = CnR.players[serverID]
   if not player then return end
-  for _, fn in ipairs(leaveCallbacks) do
-    local ok, err = pcall(fn, player)
-    if not ok then Console.Log("[cnr] onLeave: " .. tostring(err)) end
-  end
+  CnR.reset(player)
+  callAll(leaveCallbacks, "onLeave", player)
   CnR.players[serverID] = nil
 end)
 
@@ -119,7 +176,7 @@ CnR.on("cnr:join", { CnR.str(64), toLang }, { guest = true, join = true }, funct
   if CnR.players[player.id] then return end
   player.name = Player.GetName(player.id):gsub("[{}]", "") -- bez kodów kolorów {RRGGBB} w cudzym czacie
   player.rockstarId, player.lang = rockstarId, lang
-  player.stars, player.loot, player.dead = 0, 0, false
+  player.stars, player.bounty, player.loot, player.dead, player.speed = 0, 0, 0, false, 0
   CnR.players[player.id] = player
 end)
 
@@ -131,6 +188,11 @@ CnR.on("cnr:pos", { coord, coord, coord, CnR.oneOf({ true, false }) }, { guest =
   local new = { x = x, y = y, z = z, at = now }
   local old = player.pos
   -- czas liczony od ostatniej PRZYJĘTEJ pozycji, więc uczciwy gracz po teleporcie sam wraca
-  if old and distance(old, new) > Config.pos.maxSpeed * (now - old.at) / 1000 + Config.pos.slack then return end
+  if old and CnR.distance(old, new) > Config.pos.maxSpeed * (now - old.at) / 1000 + Config.pos.slack then return end
+  player.speed = old and now > old.at and CnR.distance(old, new) * 1000 / (now - old.at) or 0
   player.pos, player.onFoot = new, onFoot
+end)
+
+CnR.on("cnr:lang", { CnR.oneOf({ "pl", "en" }) }, { guest = true }, function(player, lang)
+  player.lang = lang
 end)

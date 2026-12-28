@@ -1,29 +1,98 @@
--- Udawane API serwera HappinessMP.
-Mock = { now = 100000, source = nil, subs = {}, sent = {}, chat = {} }
+-- Udawane API serwera HappinessMP. Baza to prawdziwy SQLite w pamięci (funkcje SQL_* daje run.py).
+Mock = { now = 100000, source = nil, subs = {}, sent = {}, chat = {}, kicked = {}, threads = {}, canceled = false }
 
 Events = {}
-function Events.Subscribe(name, fn, remote) Mock.subs[name] = { fn = fn, remote = remote } end
+function Events.Subscribe(name, fn, remote)
+  Mock.subs[name] = Mock.subs[name] or {}
+  table.insert(Mock.subs[name], { fn = fn, remote = remote })
+end
 function Events.GetSource() return Mock.source end
-function Events.CallRemote(name, id, args) Mock.sent[#Mock.sent + 1] = { name = name, id = id, args = args } end
+-- prawdziwy serwer 2.6.1 też rzuca błędem, gdy gracza już nie ma
+local function connected(id) assert(not Mock.kicked[id], "Client with ID " .. id .. " doesn't exist.") end
+function Events.CallRemote(name, id, args) connected(id) Mock.sent[#Mock.sent + 1] = { name = name, id = id, args = args } end
+function Events.Cancel() Mock.canceled = true end
 
-Chat = { SendMessage = function(id, text) Mock.chat[#Mock.chat + 1] = { id = id, text = text } end }
-Console = { Log = print }
-Player = { GetName = function(id) return "nick" .. id end }
+Chat = { SendMessage = function(id, text) connected(id) Mock.chat[#Mock.chat + 1] = { id = id, text = text } end }
+Console = { Log = function(text) Mock.log = text end }
+Player = {
+  GetName = function(id) return "nick" .. id end,
+  GetIP = function(id) return "10.0.0." .. id end,
+  IsConnected = function(id) return not Mock.kicked[id] end,
+  Kick = function(id, reason) Mock.kicked[id] = reason or true end,
+}
 System = { GetTime = function() return Mock.now end }
-Thread = { Pause = function() end, Create = function() end }
+Thread = {
+  Create = function(fn) table.insert(Mock.threads, { co = coroutine.create(fn), at = Mock.now }) end,
+  Pause = function(ms) coroutine.yield(ms) end,
+}
+Database = {
+  Connect = function() end,
+  Execute = function(sql, params) return SQL_execute(sql, params) end,
+  Insert = function(sql, params) return SQL_insert(sql, params) end,
+  Select = function(sql, params)
+    local rows = {}
+    for i, row in ipairs(SQL_select(sql, params)) do rows[i] = row end
+    return rows
+  end,
+}
+
+-- upływ czasu: wątki budzą się co 50 ms
+function Mock.run(ms)
+  local stop = Mock.now + ms
+  while Mock.now < stop do
+    Mock.now = math.min(Mock.now + 50, stop)
+    for _, t in ipairs({ table.unpack(Mock.threads) }) do
+      if coroutine.status(t.co) ~= "dead" and Mock.now >= t.at then
+        local ok, pause = coroutine.resume(t.co)
+        assert(ok, pause)
+        t.at = Mock.now + (pause or 0)
+      end
+    end
+  end
+end
 
 -- zdarzenie od klienta: działa tylko dla subskrypcji zdalnej
 function Mock.fire(source, name, ...)
-  local sub = Mock.subs[name]
-  assert(sub and sub.remote, "brak zdalnej subskrypcji: " .. name)
-  Mock.source = source
-  sub.fn(...)
-  Mock.source = nil
+  local found = false
+  Mock.kicked[source] = nil
+  for _, sub in ipairs(Mock.subs[name] or {}) do
+    if sub.remote then
+      found = true
+      Mock.source = source
+      sub.fn(...)
+      Mock.source = nil
+    end
+  end
+  assert(found, "brak zdalnej subskrypcji: " .. name)
 end
 
--- zdarzenie wbudowane: nie może być zdalne
+-- zdarzenie wbudowane: nie może być zdalne; source tylko dla playerDamage
 function Mock.builtin(name, ...)
-  local sub = Mock.subs[name]
-  assert(sub and not sub.remote, "zdarzenie wbudowane nie może być zdalne: " .. name)
-  sub.fn(...)
+  assert(Mock.subs[name], "brak subskrypcji: " .. name)
+  if name == "playerDisconnect" then Mock.kicked[...] = true end
+  for _, sub in ipairs(Mock.subs[name]) do
+    assert(not sub.remote, "zdarzenie wbudowane nie może być zdalne: " .. name)
+    sub.fn(...)
+  end
+end
+
+-- ostatnie zdarzenie o tej nazwie wysłane do gracza, albo nil
+function Mock.last(id, name)
+  for i = #Mock.sent, 1, -1 do
+    if Mock.sent[i].id == id and Mock.sent[i].name == name then return Mock.sent[i].args end
+  end
+end
+
+function Mock.load(...)
+  for _, file in ipairs({ ... }) do dofile(ROOT .. "/resources/cnr/" .. file .. ".lua") end
+end
+
+-- gracz gotowy do gry bez przechodzenia przez logowanie
+function Mock.join(id, role, x)
+  Mock.fire(id, "cnr:join", "rs" .. id, "pl")
+  local p = CnR.players[id]
+  p.account, p.role = id, role
+  p.money, p.xp, p.level = 0, 0, 1
+  if x then Mock.fire(id, "cnr:pos", x, 0.0, 0.0, true) end
+  return p
 end

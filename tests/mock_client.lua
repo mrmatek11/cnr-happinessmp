@@ -1,0 +1,136 @@
+-- Udawane API klienta HappinessMP, ładowane po mock.lua (stamtąd: wątki, czas, Mock.run/builtin/fire/load).
+-- Każda funkcja z definicji ma atrapę, która sprawdza liczbę i typy argumentów.
+-- Test podmienia pojedyncze: Client.natives.GetCharHealth = function(char) return 50 end
+Client = { natives = {}, sent = {}, chat = {}, log = {}, calls = {} }
+
+local file = assert(io.open(DEFS, "rb"))
+local source = file:read("a")
+file:close()
+local defs = {}
+assert(load(source, "@definitions", "t", defs))() -- puste środowisko: obcy kod nic nie widzi
+
+-- adnotacje nad każdą funkcją: notes.Game.SetRoute = { param = { blipIndex = "integer" }, returns = {} }
+local notes, tableName, param, returns = {}, nil, {}, {}
+for line in source:gmatch("[^\n]+") do
+  local t, pname, ptype = line:match("^(%a+) = %{"), line:match("^%-%-%-@param ([%w_]+%??) ([%w_]+)")
+  local rtype, fname = line:match("^%-%-%-@return ([%w_]+)"), line:match("^([%w_]+) = function")
+  if t then tableName, notes[t] = t, {}
+  elseif pname then param[pname] = ptype
+  elseif rtype then returns[#returns + 1] = rtype
+  elseif fname and tableName then
+    notes[tableName][fname] = { param = param, returns = returns }
+    param, returns = {}, {}
+  end
+end
+
+local function fits(kind, v)
+  if kind == "integer" then return math.type(v) == "integer" end
+  if kind == "number" then return math.type(v) == "float" end -- kontrakt 1.10: klient dodaje + 0.0
+  if kind == "string" or kind == "boolean" then return type(v) == kind end
+  return true
+end
+
+local handles = 0
+local function plausible(kind, name)
+  if kind == "integer" then handles = handles + 1; return handles end
+  if kind == "number" then return 0.0 end
+  if kind == "boolean" then return name:find("^Has.*Loaded") ~= nil or name:find("^Does.*Exist") ~= nil end
+  if kind == "string" then return "" end
+  if kind == "table" then return {} end
+end
+
+local function stubs(tname, overrides)
+  return setmetatable({}, { __index = function(_, name)
+    local full = tname .. "." .. name
+    local def = assert(defs[tname][name], "nie ma takiej funkcji: " .. full)
+    local note = notes[tname][name]
+    local info = debug.getinfo(def, "uS")
+    local names = {}
+    for i = 1, info.nparams do names[i] = debug.getlocal(def, i) end
+    return function(...)
+      local got, args = select("#", ...), { ... }
+      assert(got <= #names or info.isvararg, ("%s: %d argumentów zamiast %d"):format(full, got, #names))
+      for i, pname in ipairs(names) do
+        local kind, optional = note.param[pname], false
+        if not kind then kind, optional = note.param[pname .. "?"], note.param[pname .. "?"] ~= nil end
+        if i > got then
+          assert(optional, ("%s: %d argumentów zamiast %d"):format(full, got, #names))
+        else
+          assert(args[i] ~= nil, ("%s: argument %d to nil"):format(full, i))
+          assert(fits(kind, args[i]),
+            ("%s: argument %d (%s) ma być %s, a jest %s"):format(full, i, pname, kind, tostring(args[i])))
+        end
+      end
+      Client.calls[#Client.calls + 1] = { name = full, args = args }
+      if overrides[name] then return overrides[name](...) end
+      local out = {}
+      for i, kind in ipairs(note.returns) do out[i] = plausible(kind, name) end
+      return table.unpack(out, 1, #note.returns)
+    end
+  end })
+end
+
+Game = stubs("Game", Client.natives)
+local hashes, nextHash = {}, 1000
+local function defaults()
+  local n = Client.natives
+  for name in pairs(n) do n[name] = nil end
+  n.GetPlayerId = function() return 0 end
+  n.GetPlayerChar = function() return 1 end
+  n.GetHashKey = function(s)
+    if not hashes[s] then nextHash = nextHash + 1; hashes[s] = nextHash end
+    return hashes[s]
+  end
+end
+defaults()
+
+Chat = stubs("Chat", { AddMessage = function(text) Client.chat[#Client.chat + 1] = text end })
+Player = stubs("Player", { GetRockstarID = function() return 7 end, GetServerID = function() return 1 end })
+Text, WebUI, Gizmo, Resource = stubs("Text", {}), stubs("WebUI", {}), stubs("Gizmo", {}), stubs("Resource", {})
+-- ponytail: Timer nie odpala funkcji; dopisać, gdy któryś plik klienta zacznie go używać
+Timer = stubs("Timer", {})
+JSON = stubs("JSON", {})
+Console = { Log = function(text) Client.log[#Client.log + 1] = text end }
+
+function Events.CallRemote(name, args)
+  assert(type(name) == "string" and (args == nil or type(args) == "table"), "CallRemote(nazwa, {argumenty})")
+  local n = 0
+  for _, v in pairs(args or {}) do
+    n = n + 1
+    local t = type(v)
+    assert(t == "number" or t == "string" or t == "boolean", name .. ": argument typu " .. t)
+  end
+  assert(n == #(args or {}), name .. ": dziura w argumentach")
+  Client.sent[#Client.sent + 1] = { name = name, args = args or {} }
+end
+function Events.Call(name, args)
+  for _, sub in ipairs(Mock.subs[name] or {}) do sub.fn(table.unpack(args or {})) end
+  return true
+end
+
+function Thread.WaitUntil(fn)
+  while not fn() do Thread.Pause(0) end
+end
+
+-- świeży klient: bez subskrypcji, wątków, historii, podmian i tabel zasobu
+function Client.reset()
+  defaults()
+  Mock.subs, Mock.threads, CnR, Config = {}, {}, nil, nil
+  Client.sent, Client.chat, Client.log, Client.calls = {}, {}, {}, {}
+end
+
+-- ile razy, i ostatni wpis o tej nazwie (Client.sent albo Client.calls)
+function Client.count(list, name)
+  local n, last = 0, nil
+  for _, e in ipairs(list) do
+    if e.name == name then n, last = n + 1, e end
+  end
+  return n, last
+end
+
+function Client.said(part)
+  for _, text in ipairs(Client.chat) do
+    if text:find(part, 1, true) then return true end
+  end
+  return false
+end

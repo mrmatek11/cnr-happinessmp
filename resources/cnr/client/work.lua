@@ -1,0 +1,103 @@
+-- Auta, broń, zadania i zdarzenia u klienta: komendy, znaczniki, stawianie auta.
+
+local targets = {} -- "job" i "event" -> {kind, x, y, z, size}
+local car          -- przywołane auto; nowe usuwa poprzednie
+
+-- sortowane po cenie
+local function list(items, header)
+  local keys = {}
+  for key in pairs(items) do keys[#keys + 1] = key end
+  table.sort(keys, function(a, b) return items[a].price < items[b].price end)
+  CnR.show(header)
+  for _, key in ipairs(keys) do CnR.show("work_line", key, items[key].price, items[key].level) end
+end
+
+local function choose(command, items, event, usage)
+  CnR.command(command, function(key)
+    key = key and key:lower()
+    if not items[key] then return CnR.show(usage) end
+    Events.CallRemote(event, { key })
+  end)
+end
+
+CnR.command("/cars", function() list(Config.cars, "car_list") end)
+CnR.command("/weapons", function() list(Config.weapons, "weapon_list") end)
+choose("/buy", Config.cars, "cnr:car:buy", "car_buy_usage")
+choose("/car", Config.cars, "cnr:car:call", "car_call_usage")
+choose("/weapon", Config.weapons, "cnr:weapon:buy", "weapon_usage")
+CnR.command("/service", function() Events.CallRemote("cnr:car:service", {}) end)
+CnR.command("/quit", function() Events.CallRemote("cnr:job:quit", {}) end)
+CnR.command("/job", function()
+  for kind, job in pairs(Config.jobs) do
+    if job.role == CnR.state.role then return Events.CallRemote("cnr:job:start", { kind }) end
+  end
+  CnR.show("work_no_role")
+end)
+
+CnR.hear("cnr:job", function(kind, x, y, z)
+  CnR.unmark("job")
+  targets.job = nil
+  if kind == "" then return end
+  targets.job = { x = x + 0.0, y = y + 0.0, z = z + 0.0, size = 5.0 }
+  CnR.marker("job", x, y, z, 0, true)
+  CnR.show("job_new_" .. kind)
+end)
+
+-- serwer powtarza zdarzenie co kilka sekund; komunikat tylko przy pierwszym
+CnR.hear("cnr:event", function(kind, x, y, z, msLeft)
+  if msLeft <= 0 then
+    CnR.unmark("event")
+    targets.event = nil
+    return CnR.show("event_end")
+  end
+  if not targets.event or targets.event.kind ~= kind then
+    CnR.unmark("event")
+    CnR.show("event_" .. kind, math.ceil(msLeft / 60000))
+  end
+  targets.event = { kind = kind, x = x + 0.0, y = y + 0.0, z = z + 0.0, size = Config.event.radius + 0.0 }
+  CnR.marker("event", x, y, z, 1, true)
+end)
+
+CnR.hear("cnr:weapon:give", function(id, ammo)
+  CnR.giveWeapon(id, ammo)
+end)
+
+CnR.hear("cnr:car:spawn", function(name)
+  Thread.Create(function()
+    local model = CnR.loadModel(name)
+    if car and Game.DoesVehicleExist(car) then Game.DeleteCar(car) end
+    local _, char = CnR.me()
+    local px, py, pz = Game.GetCharCoordinates(char)
+    local found, x, y, z, heading = Game.GetClosestCarNodeWithHeading(px, py, pz)
+    if not found then x, y, z, heading = px, py, pz, Game.GetCharHeading(char) end
+    -- nie oznaczamy auta jako niepotrzebnego, żeby gra go nie usunęła
+    car = Game.CreateCar(model, x, y, z, true)
+    Game.SetCarHeading(car, heading)
+    Game.SetCarOnGroundProperly(car)
+    Game.MarkModelAsNoLongerNeeded(model)
+  end)
+end)
+
+Events.Subscribe("scriptInit", function()
+  Thread.Create(function()
+    local reportedAt = 0
+    while true do
+      local drawing = false
+      if CnR.spawned and (targets.job or targets.event) then
+        local here = CnR.here()
+        for key, t in pairs(targets) do
+          local d = CnR.distance(here, t)
+          if d < 100 then
+            drawing = true
+            Game.DrawCheckpoint(t.x, t.y, t.z - 1.0, t.size, 255, 200, 0)
+          end
+          if key == "job" and d <= Config.job.radius and System.GetTime() - reportedAt >= 2000 then
+            reportedAt = System.GetTime()
+            Events.CallRemote("cnr:job:reach", {})
+          end
+        end
+      end
+      Thread.Pause(drawing and 0 or 500)
+    end
+  end)
+end)

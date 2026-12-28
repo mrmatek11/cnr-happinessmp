@@ -1,0 +1,130 @@
+-- Cała rozgrywka na wszystkich modułach serwera naraz, przez te same zdarzenia, które wysyła klient.
+if not Mock.real then
+  Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "shared/text_police", "shared/text_medic",
+    "shared/text_work", "server/core", "server/sha256", "server/data", "server/police", "server/medic", "server/work", "server/dev")
+end
+math.randomseed(1) -- losowe łupy i zdarzenia mają być powtarzalne
+local base, spots = Config.spawn, {}
+
+-- gracze co sekundę zgłaszają pozycję, tak jak klient
+local function play(ms)
+  while ms > 0 do
+    for id, s in pairs(spots) do Mock.fire(id, "cnr:pos", s.x, s.y, s.z, s.foot ~= false) end
+    Mock.run(math.min(ms, 1000))
+    ms = ms - 1000
+  end
+end
+-- przejazd: tyle czasu, żeby prędkość była możliwa
+local function go(id, to, dx)
+  local from = spots[id] or to
+  spots[id] = { x = to.x + (dx or 0), y = to.y, z = to.z }
+  play(math.ceil(CnR.distance(from, to) / 60) * 1000 + 1000)
+end
+local function act(id, name, ...) Mock.fire(id, name, ...) Mock.run(600) end
+local function enter(id, mode, password)
+  Mock.fire(id, "cnr:join", "rs" .. id, "pl")
+  act(id, "cnr:auth", mode, password)
+  return CnR.players[id]
+end
+local function leave(id) spots[id] = nil Mock.builtin("playerDisconnect", id, "nick" .. id, 1) end
+
+-- wejście: bez konta nic nie działa
+Mock.fire(1, "cnr:join", "rs1", "pl")
+go(1, base)
+act(1, "cnr:role:pick", "civ")
+assert(CnR.players[1].role == nil)
+act(1, "cnr:auth", "register", "tajne123")
+local thief = CnR.players[1]
+local cop, medic = enter(2, "register", "tajne222"), enter(3, "register", "tajne333")
+assert(thief.account and cop.account and medic.account and thief.money == Config.account.startMoney)
+go(2, base) go(3, base)
+act(1, "cnr:role:pick", "civ") act(2, "cnr:role:pick", "cop") act(3, "cnr:role:pick", "cop")
+assert(thief.role == "civ" and cop.role == "cop" and medic.role == nil, "przy 3 graczach jeden policjant")
+act(3, "cnr:role:pick", "med")
+assert(medic.role == "med")
+
+-- napad i udana ucieczka: łup staje się kasą dopiero po zgubieniu gwiazdek
+local shop = Config.places[1]
+go(1, shop)
+act(1, "cnr:rob:start", 1)
+assert(thief.rob and thief.stars == 2 and Mock.last(2, "cnr:alarm")[2] == true)
+play(31000)
+assert(not thief.rob and thief.loot >= 400 and thief.money == 500)
+local loot = thief.loot
+play(130000)
+assert(thief.stars == 0 and thief.loot == 0 and thief.money == 500 + loot, "ucieczka")
+
+-- drugi napad kończy się aresztem: łup przepada, policjant dostaje nagrodę raz
+go(1, Config.places[2])
+act(1, "cnr:rob:start", 2)
+play(31000)
+assert(thief.loot > 0)
+go(2, Config.places[2], 1.0)
+local before, copBefore = thief.money, cop.money
+act(2, "cnr:arrest:start", 1)
+play(3500)
+assert(thief.stars == 0 and thief.loot == 0 and thief.money == before and CnR.jailed(thief), "areszt")
+assert(cop.money == copBefore + 2 * Config.police.bounty)
+act(1, "cnr:rob:start", 3)
+assert(not thief.rob, "z więzienia się nie rabuje")
+spots[1] = { x = Config.jail.x, y = Config.jail.y, z = Config.jail.z }
+play(31000)
+assert(not CnR.jailed(thief))
+
+-- ranny: wstaje tylko na rozkaz serwera, medyk dostaje nagrodę raz
+go(3, Config.jail, 1.0)
+act(1, "cnr:med:down")
+act(1, "cnr:med:up")
+assert(thief.dead, "bez rozkazu nadal ranny")
+play(6000)
+local medicBefore = medic.money
+act(3, "cnr:med:revive", 1)
+assert(Mock.last(1, "cnr:med:revived"))
+act(1, "cnr:med:up")
+assert(not thief.dead and medic.money == medicBefore + Config.medic.reward)
+
+-- kurier: wypłata po dojeździe i tylko raz, zbyt szybki dojazd nic nie daje
+act(1, "cnr:job:start", "courier")
+local job, cash = thief.job, thief.money
+assert(job)
+act(1, "cnr:job:reach")
+assert(thief.job and thief.money == cash)
+go(1, job)
+play(30000)
+act(1, "cnr:job:reach") act(1, "cnr:job:reach")
+assert(not thief.job and thief.money == cash + job.pay, "kurs")
+
+-- auto: kupno w bazie, zapis w koncie
+CnR.addMoney(thief, 1000)
+go(1, base)
+cash = thief.money
+act(1, "cnr:car:buy", "faggio")
+act(1, "cnr:car:call", "faggio")
+assert(thief.money == cash - Config.cars.faggio.price and Mock.last(1, "cnr:car:spawn")[1] == "FAGGIO")
+
+-- wyjście w trakcie napadu: alarm gaśnie, po powrocie zostają gwiazdki, kasa, auto i cooldown
+go(1, Config.places[3])
+Mock.run(60000) play(2000)
+act(1, "cnr:rob:start", 3)
+assert(thief.rob)
+local money, xp = thief.money, thief.xp
+leave(1)
+assert(CnR.players[1] == nil and Mock.last(2, "cnr:alarm")[2] == false)
+assert(not enter(1, "login", "zlehaslo").account)
+act(1, "cnr:auth", "login", "tajne123")
+local back = CnR.players[1]
+assert(back.account and back.stars == 2 and back.role == "civ" and back.loot == 0)
+assert(back.money == money and back.xp == xp and #CnR.carsOf(back) == 1)
+go(1, Config.places[4])
+act(1, "cnr:rob:start", 4)
+assert(not back.rob, "ponowne wejście nie kasuje cooldownu")
+
+-- zdarzenia co 10 minut
+local seen = {}
+for _ = 1, 120 do
+  play(60000)
+  local e = Mock.last(2, "cnr:event")
+  if e and e[5] > 0 then seen[e[1]] = true end
+end
+assert(seen.bank and seen.convoy, "oba rodzaje zdarzeń")
+Mock.done = true

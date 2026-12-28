@@ -1,0 +1,219 @@
+-- Auta, broń, zadania i zdarzenia: pieniądze i odmowy.
+Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "server/core")
+
+local cars, carFails = {}, false
+function CnR.inBase(p) return p.base == true end
+function CnR.carsOf(p) return cars[p.id] or {} end
+function CnR.addCar(p, key)
+  if carFails then return false end
+  cars[p.id] = cars[p.id] or {}
+  table.insert(cars[p.id], { id = 77, car_key = key })
+  return true
+end
+function CnR.addMoney(p, delta)
+  if p.money + delta < 0 then return false end
+  p.money = p.money + delta
+  return true
+end
+function CnR.addXp(p, n) p.xp = p.xp + n end
+function CnR.inChase(p) return p.chase == true end
+function CnR.addStars(p, n) p.stars = p.stars + n end
+function CnR.sendState() end
+
+Mock.load("server/work")
+
+local function fire(id, name, ...)
+  Mock.now = Mock.now + 600 -- cooldown strażnika zdarzeń
+  Mock.fire(id, name, ...)
+end
+local function at(p, place) CnR.allowTeleport(p, place.x, place.y, place.z) end
+local function spawned(id) local a = Mock.last(id, "cnr:car:spawn") return a and a[1] end
+
+local civ = Mock.join(1, "civ", 0.0)
+civ.base, civ.money = true, 1000
+
+-- auta
+civ.base = false
+fire(1, "cnr:car:buy", "faggio")
+assert(civ.money == 1000 and not cars[1], "kupno poza bazą")
+civ.base = true
+fire(1, "cnr:car:buy", "futo")
+assert(civ.money == 1000, "za niski poziom")
+carFails = true
+fire(1, "cnr:car:buy", "faggio")
+assert(civ.money == 1000, "zwrot, gdy baza nie zapisała auta")
+carFails = false
+fire(1, "cnr:car:buy", "faggio")
+assert(civ.money == 200 and #cars[1] == 1)
+civ.money = 5000
+fire(1, "cnr:car:buy", "faggio")
+assert(civ.money == 5000 and #cars[1] == 1, "drugi raz to samo auto")
+fire(1, "cnr:car:call", "blista")
+assert(not spawned(1), "cudze auto")
+civ.chase = true
+fire(1, "cnr:car:call", "faggio")
+assert(not spawned(1), "w pościgu")
+civ.chase = false
+fire(1, "cnr:car:call", "faggio")
+assert(spawned(1) == "FAGGIO")
+fire(1, "cnr:car:service")
+assert(spawned(1) == "FAGGIO", "cywil bez kursu nie ma auta służbowego")
+
+local cop = Mock.join(2, "cop", 0.0)
+cop.base, cop.level = true, 12
+fire(2, "cnr:car:service")
+assert(spawned(2) == "POLPATRIOT", "najlepsze auto na poziom")
+Mock.sent = {}
+fire(2, "cnr:car:service")
+assert(not spawned(2), "cooldown auta")
+
+-- broń
+civ.base, civ.money = false, 1000
+fire(1, "cnr:weapon:buy", "bat")
+assert(civ.money == 1000, "poza bazą i sklepem")
+civ.base, civ.stars = true, 1
+fire(1, "cnr:weapon:buy", "bat")
+assert(civ.money == 1000, "poszukiwany")
+civ.stars = 0
+fire(1, "cnr:weapon:buy", "pistol")
+assert(civ.money == 1000, "poziom")
+fire(1, "cnr:weapon:buy", "bat")
+fire(1, "cnr:weapon:buy", "bat") -- dokupienie amunicji
+assert(civ.money == 800 and Mock.last(1, "cnr:weapon:give")[1] == Config.weapons.bat.id)
+
+-- zadania
+civ.money, civ.xp = 0, 0
+civ.stars = 1
+fire(1, "cnr:job:start", "courier")
+assert(not civ.job, "poszukiwany bez zadań")
+civ.stars = 0
+fire(1, "cnr:job:start", "patrol")
+assert(not civ.job, "zła rola")
+at(civ, Config.spawn)
+fire(1, "cnr:job:start", "courier")
+local job = assert(civ.job)
+local d = math.sqrt((job.x - Config.spawn.x) ^ 2 + (job.y - Config.spawn.y) ^ 2 + (job.z - Config.spawn.z) ^ 2)
+assert(d >= Config.job.minDistance and d <= Config.job.maxDistance)
+assert(job.pay == math.floor(Config.job.base + Config.job.perKm * d / 1000))
+fire(1, "cnr:car:service")
+Mock.now = Mock.now + Config.carCooldown
+at(civ, Config.spawn)
+fire(1, "cnr:car:service")
+assert(spawned(1) == "BURRITO")
+
+fire(1, "cnr:job:reach")
+assert(civ.money == 0, "daleko od celu")
+job.startedAt = Mock.now
+at(civ, job)
+fire(1, "cnr:job:reach")
+assert(civ.money == 0 and civ.job, "za szybko")
+Mock.now = Mock.now + math.ceil(job.minTime)
+at(civ, job)
+fire(1, "cnr:job:reach")
+fire(1, "cnr:job:reach")
+assert(civ.money == job.pay and civ.xp == job.xp and not civ.job, "wypłata dokładnie raz")
+
+local function startJob()
+  Mock.now = Mock.now + Config.job.cooldown
+  at(civ, Config.spawn)
+  fire(1, "cnr:job:start", "courier")
+  return assert(civ.job)
+end
+startJob()
+CnR.reset(civ)
+assert(not civ.job and Mock.last(1, "cnr:job")[1] == "")
+startJob()
+fire(1, "cnr:job:quit")
+assert(not civ.job)
+local paid = civ.money
+startJob()
+Mock.run(Config.job.timeout + 1000)
+assert(not civ.job and civ.money == paid, "limit czasu bez wypłaty")
+
+-- zdarzenia: czekamy na wybrany rodzaj
+local function waitFor(kind)
+  for _ = 1, 100 do
+    Mock.sent = {}
+    local start = Mock.now
+    repeat Mock.run(1000) until Mock.last(1, "cnr:event") or Mock.now - start > Config.event.interval + 1000
+    local e = assert(Mock.last(1, "cnr:event"), "brak zdarzenia")
+    if e[1] == kind and e[5] == Config.event.duration then return e end
+    Mock.run(Config.event.duration + 1000)
+  end
+  error("nie wylosowano " .. kind)
+end
+
+waitFor("bank")
+assert(CnR.bankOpen)
+local late = Mock.join(3, "med", 0.0)
+Mock.run(6000)
+assert(Mock.last(3, "cnr:event")[1] == "bank", "spóźniony też słyszy")
+Mock.run(Config.event.duration)
+assert(not CnR.bankOpen and Mock.last(1, "cnr:event")[5] == 0)
+
+local e = waitFor("convoy")
+local cache = { x = e[2], y = e[3], z = e[4] }
+local function stand(ms, ...)
+  for _ = 1, ms // 1000 do
+    for _, p in ipairs({ ... }) do at(p, cache) end
+    Mock.run(1000)
+  end
+end
+civ.money, civ.loot, civ.stars = 0, 0, 0
+cop.money = 0
+stand(Config.event.holdTime + 2000, late)
+assert(Mock.last(1, "cnr:event")[5] > 0, "medyk nie przejmuje")
+stand(Config.event.holdTime - 2000, civ)
+at(civ, Config.spawn)
+Mock.run(1000)
+stand(Config.event.holdTime - 2000, civ)
+assert(civ.loot == 0, "wyjście z kręgu zeruje czas")
+stand(4000, civ, cop)
+assert(civ.loot >= Config.event.convoyMin and civ.loot <= Config.event.convoyMax)
+assert(civ.stars == Config.event.convoyStars and civ.money == 0)
+local loot = civ.loot
+stand(Config.event.holdTime + 2000, civ, cop)
+assert(civ.loot == loot and cop.money == 0, "jeden zwycięzca")
+
+e = waitFor("convoy")
+cache = { x = e[2], y = e[3], z = e[4] }
+stand(Config.event.holdTime + 2000, cop)
+assert(cop.money == Config.event.secureReward)
+
+-- klient: komendy, znaczniki i stawianie auta na udawanym API (typy argumentów natyw)
+if DEFS then
+  dofile(ROOT .. "/tests/mock_client.lua")
+  Client.reset()
+  Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "client/main", "client/work")
+  local given
+  function CnR.giveWeapon(id) given = id end
+  local function hear(name, ...) for _, sub in ipairs(Mock.subs[name]) do sub.fn(...) end end
+  local function command(text) hear("chatCommand", text) end
+
+  Mock.builtin("scriptInit")
+  CnR.spawned, CnR.state.role = true, "civ"
+  for _, text in ipairs({ "/cars", "/weapons", "/buy FAGGIO", "/car nic", "/weapon bat", "/service", "/job", "/quit" }) do
+    command(text)
+  end
+  assert(Client.count(Client.sent, "cnr:car:buy") == 1 and Client.count(Client.sent, "cnr:car:call") == 0)
+  assert(select(2, Client.count(Client.sent, "cnr:job:start")).args[1] == "courier")
+
+  hear("cnr:weapon:give", 7, 120)
+  assert(given == 7)
+  hear("cnr:car:spawn", "FAGGIO")
+  Mock.run(500)
+  hear("cnr:car:spawn", "FAGGIO")
+  Mock.run(500)
+  assert(Client.count(Client.calls, "Game.CreateCar") == 2 and Client.count(Client.calls, "Game.DeleteCar") == 1)
+
+  hear("cnr:job", "courier", 0, 0, 0) -- gracz stoi w celu (atrapa daje 0,0,0)
+  hear("cnr:event", "convoy", 1, 1, 1, 300000)
+  hear("cnr:event", "convoy", 1, 1, 1, 295000)
+  Mock.run(5000)
+  local reports = Client.count(Client.sent, "cnr:job:reach")
+  assert(reports >= 2 and reports <= 3, "cel zgłaszany najwyżej co 2 s")
+  assert(Client.count(Client.calls, "Game.DrawCheckpoint") > 0 and Client.count(Client.calls, "Game.AddBlipForCoord") == 2)
+  hear("cnr:job", "", 0, 0, 0)
+  hear("cnr:event", "convoy", 1, 1, 1, 0)
+  assert(Client.count(Client.calls, "Game.RemoveBlip") == 2)
+end

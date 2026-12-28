@@ -1,0 +1,36 @@
+CnR.addTexts({
+  help_data = {
+    pl = "{33CCFF}/register HASŁO /login HASŁO /role civ|cop|med /stats",
+    en = "{33CCFF}/register PASSWORD /login PASSWORD /role civ|cop|med /stats",
+  },
+  auth_usage = { pl = "Użycie: %s HASŁO (bez spacji)", en = "Usage: %s PASSWORD (no spaces)" },
+  auth_length = { pl = "{FF5555}Hasło musi mieć od %d do %d znaków.", en = "{FF5555}The password must be %d to %d characters long." },
+  auth_already = { pl = "{FF5555}Jesteś już zalogowany.", en = "{FF5555}You are already logged in." },
+  auth_exists = { pl = "{FF5555}Konto o tym nicku już istnieje. Użyj /login.", en = "{FF5555}An account with this name exists. Use /login." },
+  auth_wrong = { pl = "{FF5555}Złe hasło albo nie ma takiego konta.", en = "{FF5555}Wrong password or no such account." },
+  auth_locked = { pl = "{FF5555}Za dużo błędnych prób. Spróbuj później.", en = "{FF5555}Too many wrong attempts. Try again later." },
+  auth_in_use = { pl = "{FF5555}To konto jest już w grze.", en = "{FF5555}This account is already in the game." },
+  auth_created = { pl = "{55FF55}Konto %s utworzone.", en = "{55FF55}Account %s created." },
+  auth_welcome = { pl = "{55FF55}Witaj ponownie, %s.", en = "{55FF55}Welcome back, %s." },
+  role_hint = {
+    pl = "{33CCFF}Role (w bazie): /role civ (cywil), /role cop (policjant), /role med (medyk)",
+    en = "{33CCFF}Roles (in the base): /role civ (civilian), /role cop (police), /role med (medic)",
+  },
+  role_usage = { pl = "Użycie: /role civ|cop|med", en = "Usage: /role civ|cop|med" },
+  role_civ = { pl = "Cywil", en = "Civilian" },
+  role_cop = { pl = "Policjant", en = "Police" },
+  role_med = { pl = "Medyk", en = "Medic" },
+  role_none = { pl = "brak roli", en = "no role" },
+  role_now = { pl = "{55FF55}Twoja rola: %s.", en = "{55FF55}Your role: %s." },
+  role_same = { pl = "Masz już rolę: %s.", en = "You already have this role: %s." },
+  role_wanted = { pl = "{FF5555}Poszukiwany nie może zmienić roli.", en = "{FF5555}You cannot change role while wanted." },
+  role_chase = { pl = "{FF5555}Nie można zmienić roli w czasie pościgu.", en = "{FF5555}You cannot change role during a chase." },
+  role_job = { pl = "{FF5555}Najpierw skończ zadanie (albo je porzuć).", en = "{FF5555}Finish or quit your job first." },
+  role_cop_full = { pl = "{FF5555}Za dużo policjantów na tylu graczy.", en = "{FF5555}Too many police officers for this many players." },
+  level_up = { pl = "{FFCC00}Awans! Poziom %d.", en = "{FFCC00}Level up! Level %d." },
+  -- HUD bez polskich liter: czcionka gry może ich nie mieć
+  hud = {
+    pl = "$%d  Poziom %d (XP %d)  %s  Gwiazdki %d  Lup $%d",
+    en = "$%d  Level %d (XP %d)  %s  Stars %d  Loot $%d",
+  },
+})

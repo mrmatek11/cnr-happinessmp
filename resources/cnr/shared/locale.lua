@@ -1,32 +1,36 @@
-CnR = CnR or {}
+local texts = {}
 
-local texts = {
-    pl = {
-        welcome = "{33CCFF}CnR Liberty City: wersja testowa (etapy 1-2).",
-        data_notice = "{AAAAAA}Serwer zbiera: Rockstar ID, nick i postęp (wymóg zasad HappinessMP). W tej wersji nic nie jest jeszcze zapisywane.",
-        down = "{FF5555}%s jest ranny, ID %d. Użyj /revive %d",
-        revived = "{55FF55}Podniesiono cię.",
-        too_far = "{FF5555}Jesteś za daleko.",
-        not_down = "{FF5555}Ten gracz nie jest ranny.",
-        self_not_allowed = "{FF5555}Nie możesz tego zrobić na sobie.",
-        no_target = "{FF5555}Nie ma takiego gracza.",
-        pos = "{FFFFFF}Pozycja: %.2f, %.2f, %.2f",
-    },
-    en = {
-        welcome = "{33CCFF}CnR Liberty City: test build (stages 1-2).",
-        data_notice = "{AAAAAA}The server collects: Rockstar ID, nick and progress (required by the HappinessMP rules). Nothing is stored yet in this build.",
-        down = "{FF5555}%s is down, ID %d, use /revive %d",
-        revived = "{55FF55}You have been revived.",
-        too_far = "{FF5555}You are too far away.",
-        not_down = "{FF5555}That player is not down.",
-        self_not_allowed = "{FF5555}You cannot do that to yourself.",
-        no_target = "{FF5555}No such player.",
-        pos = "{FFFFFF}Position: %.2f, %.2f, %.2f",
-    },
-}
+-- CnR.addTexts({ klucz = { pl = "...", en = "..." } }); kolory w postaci {RRGGBB}
+function CnR.addTexts(list)
+  for key, versions in pairs(list) do texts[key] = versions end
+end
 
 function CnR.t(lang, key, ...)
-    local s = (texts[lang] or texts.en)[key]
-    if not s then return key end
-    return string.format(s, ...)
+  local versions = texts[key]
+  if not versions then return key end
+  return string.format(versions[lang] or versions.en, ...)
 end
+
+CnR.addTexts({
+  welcome = {
+    pl = "{33CCFF}CnR Liberty City. Wpisz /register HASŁO albo /login HASŁO. Komendy: /help",
+    en = "{33CCFF}CnR Liberty City. Type /register PASSWORD or /login PASSWORD. Commands: /help",
+  },
+  data_notice = {
+    pl = "{AAAAAA}Serwer zapisuje: nick, Rockstar ID, skrót hasła, postęp, auta i daty wejść. Użyj hasła, którego nie masz nigdzie indziej. Gra od 18 lat.",
+    en = "{AAAAAA}The server stores: nick, Rockstar ID, password hash, progress, cars and login dates. Use a password you use nowhere else. 18+ only.",
+  },
+  help = { pl = "{33CCFF}/help /lang pl|en", en = "{33CCFF}/help /lang pl|en" },
+  unknown_command = { pl = "{FF5555}Nie ma takiej komendy. Lista: /help", en = "{FF5555}Unknown command. List: /help" },
+  lang_usage = { pl = "Użycie: /lang pl albo /lang en", en = "Usage: /lang pl or /lang en" },
+  lang_set = { pl = "Język: polski", en = "Language: English" },
+  login_first = { pl = "{FF5555}Najpierw /login HASŁO albo /register HASŁO.", en = "{FF5555}First /login PASSWORD or /register PASSWORD." },
+  wrong_role = { pl = "{FF5555}Twoja rola tego nie robi. Zmiana roli w bazie: /role", en = "{FF5555}Not with your role. Change it in the base: /role" },
+  not_now = { pl = "{FF5555}Nie teraz: jesteś ranny albo w więzieniu.", en = "{FF5555}Not now: you are injured or in jail." },
+  no_target = { pl = "{FF5555}Nie ma takiego gracza.", en = "{FF5555}No such player." },
+  too_far = { pl = "{FF5555}Jesteś za daleko.", en = "{FF5555}You are too far away." },
+  not_in_base = { pl = "{FF5555}Musisz być w bazie.", en = "{FF5555}You have to be in the base." },
+  wait = { pl = "{FF5555}Za wcześnie. Spróbuj za chwilę.", en = "{FF5555}Too soon. Try again in a moment." },
+  no_money = { pl = "{FF5555}Za mało pieniędzy.", en = "{FF5555}Not enough money." },
+  low_level = { pl = "{FF5555}Potrzebny poziom %d.", en = "{FF5555}Level %d required." },
+})

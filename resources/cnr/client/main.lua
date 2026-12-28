@@ -1,33 +1,85 @@
+CnR.lang = Config.lang
 CnR.spawned = false -- true po pierwszym postawieniu na mapie
+CnR.state = { role = "", money = 0, xp = 0, level = 1, stars = 0, loot = 0 }
+
+local commands, markers = {}, {}
 
 function CnR.show(key, ...)
-  Chat.AddMessage(CnR.t(Config.lang, key, ...))
+  Chat.AddMessage(CnR.t(CnR.lang, key, ...))
+end
+
+function CnR.me()
+  local id = Game.GetPlayerId()
+  return id, Game.GetPlayerChar(id)
+end
+
+function CnR.here()
+  local _, char = CnR.me()
+  local x, y, z = Game.GetCharCoordinates(char)
+  return { x = x, y = y, z = z }
+end
+
+-- CnR.command("/rob", fn): fn dostaje słowa wpisane po komendzie
+function CnR.command(name, fn)
+  commands[name] = fn
+end
+
+function CnR.hear(name, fn)
+  Events.Subscribe(name, fn, true)
+end
+
+-- Znacznik na mapie; ten sam klucz przesuwa istniejący. sprite: https://happinessmp.net/docs/game/blips
+function CnR.marker(key, x, y, z, sprite, route)
+  local blip = markers[key]
+  if blip then
+    Game.SetBlipCoordinates(blip, x + 0.0, y + 0.0, z + 0.0)
+    return
+  end
+  blip = Game.AddBlipForCoord(x + 0.0, y + 0.0, z + 0.0)
+  Game.ChangeBlipSprite(blip, sprite)
+  if route then Game.SetRoute(blip, true) end
+  markers[key] = blip
+end
+
+function CnR.unmark(key)
+  if markers[key] then Game.RemoveBlip(markers[key]) end
+  markers[key] = nil
 end
 
 -- Stawia gracza na nogi w podanym miejscu; działa dla żywego i dla martwego.
 function CnR.raise(x, y, z, heading)
   local id = Game.GetPlayerId()
-  Game.ResurrectNetworkPlayer(id, x, y, z, heading)
+  CnR.raisedAt = System.GetTime()
+  Game.ResurrectNetworkPlayer(id, x + 0.0, y + 0.0, z + 0.0, heading + 0.0)
   local char = Game.GetPlayerChar(id)
   Game.ClearCharTasksImmediately(char)
   Game.SetCharHealth(char, Config.medic.health)
 end
 
--- Gra sama nie stawia gracza na mapie, musi to zrobić skrypt. Wołać z wątku.
+-- Tylko z wątku. Zmiana modelu zabiera broń.
+function CnR.loadModel(name)
+  local model = Game.GetHashKey(name)
+  Game.RequestModel(model)
+  while not Game.HasModelLoaded(model) do Thread.Pause(0) end
+  return model
+end
+
+function CnR.setModel(name)
+  local id, char = CnR.me()
+  if Game.IsCharModel(char, Game.GetHashKey(name)) then return end
+  local model = CnR.loadModel(name)
+  Game.ChangePlayerModel(id, model)
+  Game.MarkModelAsNoLongerNeeded(model)
+end
+
+-- Gra sama nie stawia gracza na mapie, musi to zrobić skrypt. Tylko z wątku.
 function CnR.spawn()
   local s = Config.spawn
-  local id = Game.GetPlayerId()
-  local model = Game.GetHashKey(s.model)
-  if not Game.IsCharModel(Game.GetPlayerChar(id), model) then
-    Game.RequestModel(model)
-    while not Game.HasModelLoaded(model) do Thread.Pause(0) end
-    Game.ChangePlayerModel(id, model)
-    Game.MarkModelAsNoLongerNeeded(model)
-  end
+  CnR.setModel(s.model)
   Game.RequestCollisionAtPosn(s.x, s.y, s.z)
   CnR.raise(s.x, s.y, s.z, s.heading)
 
-  local char = Game.GetPlayerChar(id)
+  local id, char = CnR.me()
   Game.SetCharVisible(char, true)
   Game.SetCharCollision(char, true)
   Game.FreezeCharPosition(char, false)
@@ -43,14 +95,14 @@ Events.Subscribe("sessionInit", function()
 end)
 
 Events.Subscribe("scriptInit", function()
-  Events.CallRemote("cnr:join", { tostring(Player.GetRockstarID()), Config.lang })
+  Events.CallRemote("cnr:join", { tostring(Player.GetRockstarID()), CnR.lang })
   CnR.show("welcome")
   CnR.show("data_notice")
 
   Thread.Create(function()
     while true do
       if CnR.spawned then
-        local char = Game.GetPlayerChar(Game.GetPlayerId())
+        local _, char = CnR.me()
         local x, y, z = Game.GetCharCoordinates(char)
         Events.CallRemote("cnr:pos", { x, y, z, not Game.IsCharInAnyCar(char) })
       end
@@ -59,8 +111,24 @@ Events.Subscribe("scriptInit", function()
   end)
 end)
 
+CnR.hear("cnr:state", function(role, money, xp, level, stars, loot)
+  CnR.state = { role = role, money = money, xp = xp, level = level, stars = stars, loot = loot }
+end)
+
 Events.Subscribe("chatCommand", function(text)
-  if text == "/pos" then
-    CnR.show("pos", Game.GetCharCoordinates(Game.GetPlayerChar(Game.GetPlayerId())))
-  end
+  local words = {}
+  for word in text:gmatch("%S+") do words[#words + 1] = word end
+  local fn = commands[words[1]]
+  if fn then fn(table.unpack(words, 2)) else CnR.show("unknown_command") end
+end)
+
+CnR.command("/help", function()
+  for _, key in ipairs({ "help", "help_data", "help_police", "help_medic", "help_work" }) do CnR.show(key) end
+end)
+
+CnR.command("/lang", function(lang)
+  if lang ~= "pl" and lang ~= "en" then return CnR.show("lang_usage") end
+  CnR.lang = lang
+  Events.CallRemote("cnr:lang", { lang })
+  CnR.show("lang_set")
 end)

@@ -1,38 +1,187 @@
+-- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
+-- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    lang = "pl",                -- język klienta: "pl" albo "en" (wybór gracza w etapie 3)
-    defaultCooldown = 500,      -- ms, domyślny cooldown zdarzenia
+    lang = "pl",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
+    dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
+    defaultCooldown = 500,          -- między tymi samymi zgłoszeniami jednego gracza
+    tick = 250,                     -- co ile serwer sprawdza napady, areszty i zadania
+
     pos = {
-        maxSpeed = 100,         -- m/s, szybszy skok jest odrzucany
-        maxAge = 5000,          -- ms, po tym czasie pozycja jest nieważna
-        slack = 15,             -- m, zapas przy sprawdzaniu prędkości
-        limit = 10000,          -- m, granica mapy (|x|, |y|, |z|)
-        interval = 1000,        -- ms, co ile klient wysyła pozycję
+        interval = 1000,            -- co ile klient wysyła pozycję
+        maxAge = 5000,              -- starsza pozycja jest nieważna
+        maxSpeed = 100,             -- m/s, szybszy skok jest odrzucany
+        slack = 15,                 -- zapas przy sprawdzaniu prędkości
+        limit = 10000,              -- granica mapy (|x|, |y|, |z|)
     },
-    spawn = {                   -- miejsce startu i baza; współrzędne z przykładu HappinessMP
-        x = -222.98, y = 430.16, z = 14.82, heading = 122.23,
-        model = "M_Y_MULTIPLAYER",
+
+    -- Start gry i baza. Współrzędne z oficjalnego przykładu HappinessMP.
+    spawn = { x = -222.98, y = 430.16, z = 14.82, heading = 122.23, model = "M_Y_MULTIPLAYER" },
+    baseRadius = 40,                -- w tym promieniu wolno zmienić rolę i kupować
+
+    account = {
+        minPassword = 6, maxPassword = 32,
+        hashRounds = 500,           -- powtórzenia SHA-256
+        tries = 5,                  -- błędne hasła z jednego IP...
+        lockTime = 600000,          -- ...i blokada tego IP
+        startMoney = 500,
+    },
+    levelXp = 250,                  -- poziom n wymaga levelXp * n * (n - 1) XP
+    maxLevel = 50,
+
+    roles = {
+        civ = { model = "M_Y_MULTIPLAYER", weapons = {} },
+        cop = { model = "M_Y_COP", weapons = { { id = 3, ammo = 1 }, { id = 7, ammo = 120 } } },
+        med = { model = "M_Y_PMEDIC", weapons = {} },
+    },
+    weapons = {                     -- id z dokumentacji HappinessMP; kupno w bazie albo w miejscu typu "guns"
+        bat     = { id = 1,  ammo = 1,   price = 100,   level = 1 },
+        knife   = { id = 3,  ammo = 1,   price = 150,   level = 1 },
+        pistol  = { id = 7,  ammo = 120, price = 600,   level = 2 },
+        shotgun = { id = 11, ammo = 40,  price = 1500,  level = 4 },
+        uzi     = { id = 12, ammo = 300, price = 2500,  level = 6 },
+        deagle  = { id = 9,  ammo = 80,  price = 3000,  level = 8 },
+        mp5     = { id = 13, ammo = 300, price = 4500,  level = 10 },
+        ak47    = { id = 14, ammo = 240, price = 8000,  level = 14 },
+        m4      = { id = 15, ammo = 240, price = 10000, level = 16 },
+    },
+
+    wanted = {
+        max = 6,
+        decayTime = 60000,          -- tyle bez przestępstwa i z dala od policji = jedna gwiazdka mniej
+        broadcast = 2000,           -- co ile policja dostaje pozycje poszukiwanych
+        silentKick = 60000,         -- poszukiwany, który tyle nie wysyła pozycji, wylatuje z serwera
+        damageCooldown = 10000,     -- postrzelenie gracza daje gwiazdkę najwyżej tak często
+    },
+    crimes = {                      -- zgłasza klient, więc dają tylko gwiazdki, nigdy nagrodę
+        shooting = { stars = 1, cooldown = 20000 },
+        assault  = { stars = 1, cooldown = 20000 },
     },
     police = {
-        arrestTime = 3000,      -- ms, czas aresztowania
-        arrestDistance = 3,     -- m, zasięg aresztowania
-        chaseDistance = 150,    -- m, zasięg pościgu
-        othersPerCop = 2,       -- liczba innych graczy na jednego policjanta
+        othersPerCop = 2,           -- innych graczy na jednego policjanta; 1 wolno zawsze
+        arrestTime = 3000,
+        arrestDistance = 3,
+        footSpeed = 8,              -- m/s; szybszy cel w aucie nie daje się aresztować
+        chaseDistance = 150,        -- poszukiwany bliżej = trwa pościg
+        jailTime = 30000,
+        bounty = 150, bountyXp = 40, -- za każdą gwiazdkę zdobytą napadem lub atakiem na gracza
     },
+    jail     = { x = -222.98, y = 430.16, z = 14.82, heading = 122.23 }, -- na razie = start; kandydat: -890.1, 118.7, 3.1
+    hospital = { x = -222.98, y = 430.16, z = 14.82, heading = 122.23 }, -- na razie = start; kandydat: 1432.9, 690.2, 32.6
+
     robbery = {
-        time = 30000,           -- ms, czas napadu
-        radius = 5,             -- m, promień napadu
-        storeCooldown = 600000, -- ms, przerwa sklepu po napadzie
-        stores = {},            -- lista {x=,y=,z=} w metrach, mierzone w grze komendą /pos
+        radius = 10,                -- znacznik napadu
+        placeCooldown = 600000,     -- przerwa miejsca po napadzie
+        playerCooldown = 60000,     -- przerwa gracza po napadzie
+        kinds = {                   -- każdy typ z tej listy da się obrabować; nowy typ = nowa linia
+            food    = { time = 30000, min = 200,  max = 400,  stars = 1, xp = 20 },
+            shop    = { time = 30000, min = 300,  max = 500,  stars = 2, xp = 25 },
+            clothes = { time = 30000, min = 400,  max = 700,  stars = 2, xp = 30 },
+            bar     = { time = 30000, min = 300,  max = 600,  stars = 2, xp = 25 },
+            club    = { time = 40000, min = 600,  max = 1000, stars = 3, xp = 40 },
+            garage  = { time = 40000, min = 500,  max = 900,  stars = 2, xp = 35 },
+            dealer  = { time = 45000, min = 900,  max = 1500, stars = 3, xp = 50 },
+            guns    = { time = 45000, min = 1000, max = 1800, stars = 4, xp = 60 },
+            bank    = { time = 60000, min = 4000, max = 7000, stars = 5, xp = 150, eventOnly = true },
+        },
     },
+
     medic = {
-        reviveDistance = 3,     -- m, zasięg podnoszenia
-        respawnAfter = 30000,   -- ms, po tym czasie można się odrodzić
-        health = 200,           -- zdrowie po podniesieniu (poniżej 100 gracz ginie)
+        reviveDistance = 3,
+        health = 200,               -- zdrowie po podniesieniu (poniżej 100 gracz ginie)
+        minDown = 5000,             -- szybsze podniesienie nie daje nagrody
+        respawnAfter = 30000,       -- potem ranny może wybrać szpital
+        hospitalFee = 100,
+        reward = 200, xp = 40,
     },
+    pairCooldown = 600000,          -- ta sama para graczy: nagroda za areszt lub podniesienie najwyżej tak często
+
+    cars = {                        -- prywatne auta cywila
+        faggio   = { model = "FAGGIO",   price = 800,    level = 1 },
+        blista   = { model = "BLISTA",   price = 2500,   level = 1 },
+        futo     = { model = "FUTO",     price = 5000,   level = 3 },
+        pcj      = { model = "PCJ",      price = 7000,   level = 4 },
+        sabre    = { model = "SABRE",    price = 12000,  level = 6 },
+        sultan   = { model = "SULTAN",   price = 20000,  level = 8 },
+        patriot  = { model = "PATRIOT",  price = 35000,  level = 11 },
+        sultanrs = { model = "SULTANRS", price = 50000,  level = 14 },
+        comet    = { model = "COMET",    price = 80000,  level = 18 },
+        infernus = { model = "INFERNUS", price = 150000, level = 25 },
+    },
+    serviceCars = {                 -- darmowe auta służbowe; najwyższe dostępne na danym poziomie
+        cop = { { model = "POLICE", level = 1 }, { model = "POLICE2", level = 5 }, { model = "POLPATRIOT", level = 10 }, { model = "FBI", level = 15 } },
+        med = { { model = "AMBULANCE", level = 1 } },
+        civ = { { model = "BURRITO", level = 1 } }, -- tylko w czasie kursu kuriera
+    },
+    carCooldown = 60000,
+
+    jobs = {                        -- zadania z NPC, działają na pustym serwerze
+        courier = { role = "civ" }, -- dowieź paczkę
+        patrol  = { role = "cop" }, -- zgłoszenie na mieście
+        patient = { role = "med" }, -- pacjent w terenie
+    },
+    job = {
+        minDistance = 250, maxDistance = 1500, -- odległość celu od gracza
+        radius = 25,
+        maxSpeed = 45,              -- m/s; szybszy dojazd jest odrzucany
+        timeout = 900000,
+        base = 50, perKm = 220,     -- wypłata = base + perKm * km
+        xpBase = 5, xpPerKm = 20,
+        cooldown = 5000,
+    },
+
     event = {
-        interval = 600000,      -- ms, co ile zdarzenie
+        interval = 600000,          -- co ile zdarzenie na serwerze
+        duration = 300000,
+        holdTime = 20000,           -- tyle trzeba stać przy gotówce z konwoju
+        radius = 10,
+        convoyMin = 1500, convoyMax = 3000, convoyStars = 3, convoyXp = 80,
+        secureReward = 800, secureXp = 80, -- policjant zabezpiecza gotówkę
     },
-    wanted = {
-        max = 6,                -- gwiazdki, maksimum
-    },
+}
+
+-- Miejsca na mapie. ID = numer na liście: nowe dopisywać na końcu, starych nie przestawiać.
+-- Źródło: publiczna lista gist.github.com/Origintk/07e4ed40de71a5069563f5edc4f8aff6.
+-- NIESPRAWDZONE w grze. Nowe miejsca zbiera komenda /mark TYP.
+Config.places = {
+    { kind = "clothes",  x = -34.5,   y = 1853.8, z = 25.4 },
+    { kind = "clothes",  x = 248.6,   y = -163.0, z = 14.8 },
+    { kind = "clothes",  x = 1135.5,  y = 51.0,   z = 15.8 },
+    { kind = "food",     x = 3.6,     y = 531.2,  z = 14.7 },
+    { kind = "food",     x = 1133.5,  y = 9.6,    z = 15.4 },
+    { kind = "food",     x = 1716.7,  y = 548.2,  z = 25.0 },
+    { kind = "food",     x = -1005.2, y = 1565.0, z = 19.8 },
+    { kind = "bar",      x = -204.7,  y = 951.0,  z = 9.8 },
+    { kind = "bar",      x = 1164.0,  y = 3.2,    z = 15.3 },
+    { kind = "bar",      x = 1411.3,  y = 1235.4, z = 36.0 },
+    { kind = "club",     x = -228.3,  y = 647.0,  z = 9.9 },
+    { kind = "club",     x = -160.3,  y = 885.0,  z = 14.0 },
+    { kind = "club",     x = -204.7,  y = 851.4,  z = 11.1 },
+    { kind = "club",     x = 1379.8,  y = 2160.0, z = 16.7 },
+    { kind = "club",     x = -1352.8, y = 519.9,  z = 10.1 },
+    { kind = "shop",     x = 75.2,    y = 869.9,  z = 14.8 },
+    { kind = "shop",     x = 1017.2,  y = -50.2,  z = 9.4 },
+    { kind = "dealer",   x = 286.0,   y = 1307.9, z = 14.6 },
+    { kind = "dealer",   x = -827.9,  y = 1951.2, z = 24.5 },
+    { kind = "dealer",   x = -1243.6, y = 1617.8, z = 23.1 },
+    { kind = "garage",   x = 941.6,   y = 1989.2, z = 14.7 },
+    { kind = "bank",     x = 207.4,   y = 27.6,   z = 14.8 },
+    -- cele zadań, nie do obrabowania
+    { kind = "hospital", x = 1432.9,  y = 690.2,  z = 32.6 },
+    { kind = "hospital", x = -1076.6, y = 1774.3, z = 22.4 },
+    { kind = "police",   x = 329.5,   y = 1717.7, z = 15.9 },
+    { kind = "point",    x = 151.1,   y = 1316.0, z = 18.6 },
+    { kind = "point",    x = 1194.4,  y = 199.8,  z = 19.5 },
+    { kind = "point",    x = 301.8,   y = 42.9,   z = 14.8 },
+    { kind = "point",    x = 22.9,    y = 393.3,  z = 14.5 },
+    { kind = "point",    x = 254.2,   y = 1619.0, z = 10.6 },
+    { kind = "point",    x = -340.5,  y = 970.5,  z = 4.9 },
+    { kind = "point",    x = -224.2,  y = 731.9,  z = 9.8 },
+    { kind = "point",    x = 929.1,   y = 1952.2, z = 14.8 },
+    { kind = "point",    x = 1248.9,  y = 168.2,  z = 20.4 },
+    { kind = "point",    x = 1271.9,  y = 1194.4, z = 27.1 },
+    { kind = "point",    x = 732.3,   y = 1581.3, z = 2.7 },
+    { kind = "point",    x = 2535.8,  y = 968.0,  z = 6.1 },
+    { kind = "point",    x = -1490.8, y = 836.9,  z = 25.4 },
+    { kind = "point",    x = -804.4,  y = 1905.5, z = 24.3 },
+    { kind = "point",    x = -702.3,  y = 1444.6, z = 22.7 },
 }

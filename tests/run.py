@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Testy CnR. Wymaga: pip install lupa"""
 import re
+import sqlite3
 import sys
 import urllib.request
 from pathlib import Path
@@ -83,6 +84,17 @@ def test(path):
     lua = lua55.LuaRuntime()
     lua.globals().ROOT = str(root)
     lua.globals().DEFS = defs and str(defs)
+    db = sqlite3.connect(":memory:")
+    db.row_factory = sqlite3.Row
+
+    def execute(sql, params):
+        with db:
+            return db.execute(sql, list(params.values()) if params else [])
+
+    lua.globals().SQL_execute = lambda sql, params: execute(sql, params).rowcount
+    lua.globals().SQL_insert = lambda sql, params: execute(sql, params).lastrowid
+    lua.globals().SQL_select = lambda sql, params: lua.table_from(
+        [lua.table_from(dict(row)) for row in execute(sql, params).fetchall()])
     dofile = lua.eval("dofile")
     dofile(str(root / "tests" / "mock.lua"))
     dofile(str(path))
