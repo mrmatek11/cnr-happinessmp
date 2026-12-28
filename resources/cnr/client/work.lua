@@ -41,7 +41,7 @@ end
 
 CnR.addAction(function()
   if CnR.state.role == "civ" and atMarket() then
-    return { text = CnR.t(CnR.lang, "market_talk", Config.market.stars), run = weapons }
+    return { text = CnR.t(CnR.lang, "market_talk", Config.market.stars), run = function() CnR.openMenu("market") end }
   end
 end)
 
@@ -168,18 +168,19 @@ CnR.hear("cnr:goods:give", function(key)
   end
 end)
 
-CnR.onStop(function()
+local function dropCar()
   if not car or not Game.DoesVehicleExist(car) then return end
   local _, char = CnR.me()
   -- kto w nim siedzi, jedzie dalej; auto oddajemy wtedy grze
   if Game.IsCharInCar(char, car) then Game.MarkCarAsNoLongerNeeded(car) else Game.DeleteCar(car) end
-end)
+end
+CnR.onStop(dropCar)
 
 CnR.hear("cnr:car:spawn", function(name, colour)
   Thread.Create(function()
     local model = CnR.loadModel(name)
     if not model then return end
-    if car and Game.DoesVehicleExist(car) then Game.DeleteCar(car) end
+    dropCar()
     local _, char = CnR.me()
     local px, py, pz = Game.GetCharCoordinates(char)
     local found, x, y, z, heading = Game.GetClosestCarNodeWithHeading(px, py, pz)

@@ -44,10 +44,10 @@ const ARGS = {
   "cnr:achievements": 1,
   "cnr:auth": 2, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
   "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 0, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
-  "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:events": 0, "cnr:redzone:info": 0, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
+  "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:events": 0, "cnr:redzone:info": 0, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
   "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4,
 };
-const MENUS = ["main", "base", "dealer", "guns", "clothes", "bank", "food", "shop", "bar", "club", "hospital", "police", "garage"];
+const MENUS = ["main", "base", "dealer", "guns", "clothes", "bank", "food", "shop", "bar", "club", "hospital", "police", "garage", "market"];
 const XSS = "<img src=x onerror=alert(1)>";
 
 const state = (over = {}) => ({ role: "civ", money: 24350, cash: 1280, xp: 3200, level: 8, stars: 0, levelXp: 2800, nextXp: 3600, ...over });
@@ -508,7 +508,7 @@ const tests = {
     eq(await sends(page), [["cnr:job:quit"]], "porzucenie");
 
     await tab(page, "fun");
-    for (const event of ["cnr:events", "cnr:redzone:info", "cnr:race", "cnr:waves", "cnr:hill", "cnr:manhunt"]) {
+    for (const event of ["cnr:events", "cnr:redzone:info", "cnr:race", "cnr:waves", "cnr:hill", "cnr:manhunt", "cnr:case", "cnr:blackmarket"]) {
       await page.click(`[data-act=fun][data-arg="${event}"]`);
       eq(await sends(page), [[event]], event);
     }
@@ -521,7 +521,7 @@ const tests = {
     eq(await page.locator(".toast").count(), 5, "w grze najwyżej pięć, powtórka się nie dubluje");
     if (shots) await page.screenshot({ path: path.join(shots, "hud-notes.png"), animations: "disabled" });
     await menu(page, "main");
-    eq(await page.locator(".toast").count(), 0, "otwarcie menu czyści");
+    eq(await page.locator(".toast").count(), 5, "otwarcie menu nie gubi powiadomień");
     await tab(page, "fun");
     await emit(page, "timer", { key: "race", ms: 60000 });
     await page.click("[data-act=fun][data-arg='cnr:race:quit']");

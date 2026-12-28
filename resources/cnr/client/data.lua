@@ -195,7 +195,8 @@ CnR.hear("cnr:role", function(name, model, value)
 end)
 
 CnR.hear("cnr:levelup", function(level)
-  for _, weapon in ipairs(Config.roles[CnR.state.role].weapons) do
+  local role = Config.roles[CnR.state.role]
+  for _, weapon in ipairs(role and role.weapons or {}) do
     if weapon.level == level then CnR.giveWeapon(weapon.id, weapon.ammo) end
   end
 end)

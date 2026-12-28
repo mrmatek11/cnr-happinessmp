@@ -28,14 +28,14 @@ CnR.addTexts({
   job_new_pickup = { pl = "{33CCFF}Przemyt: odbierz towar ze znacznika przed upływem czasu.", en = "{33CCFF}Smuggling: pick up the goods at the marker before time runs out." },
   job_new_smuggle = { pl = "{FFCC00}Masz towar i gwiazdki. Dowieź go na czas: im szybciej, tym więcej.", en = "{FFCC00}You have the goods and stars. Deliver in time: the faster, the more." },
   smuggle_late = { pl = "{FF5555}Za późno. Towar przepadł.", en = "{FF5555}Too late. The goods are lost." },
-  smuggle_done = { pl = "{55FF55}Przemyt dostarczony: $%d do ręki, %d XP. Wpłata: /bank", en = "{55FF55}Contraband delivered: $%d in cash, %d XP. Deposit: /bank" },
+  smuggle_done = { pl = "{55FF55}Przemyt dostarczony: $%d do ręki, %d XP. Wpłać w banku lub bazie.", en = "{55FF55}Contraband delivered: $%d in cash, %d XP. Deposit at a bank or the base." },
   double_hit = { pl = "{55FF55}Podwójne uderzenie! Premia do ręki: $%d.", en = "{55FF55}Double hit! Bonus in hand: $%d." },
   car_call_usage = { pl = "Użycie: /car AUTO (lista: /cars GRUPA)", en = "Usage: /car CAR (list: /cars GROUP)" },
   car_owned = { pl = "{FF5555}Masz już to auto.", en = "{FF5555}You already own this car." },
   car_not_owned = { pl = "{FF5555}Nie masz tego auta.", en = "{FF5555}You do not own this car." },
-  car_bought = { pl = "{55FF55}Kupione: %s za $%d. Przywołaj przez /car.", en = "{55FF55}Bought: %s for $%d. Call it with /car." },
+  car_bought = { pl = "{55FF55}Kupione: %s za $%d. Przywołasz w menu (M > Moje auta).", en = "{55FF55}Bought: %s for $%d. Call it from the menu (M > My cars)." },
   car_chase = { pl = "{FF5555}Nie przywołasz auta w czasie pościgu.", en = "{FF5555}You cannot call a car during a chase." },
-  car_no_courier = { pl = "{FF5555}Auto służbowe dostaniesz tylko w czasie kursu (/job).", en = "{FF5555}You get a work car only during a delivery (/job)." },
+  car_no_courier = { pl = "{FF5555}Auto służbowe dostaniesz tylko w czasie kursu (M > Praca).", en = "{FF5555}You get a work car only during a delivery (M > Work)." },
 
   weapon_list = { pl = "{33CCFF}Broń (w bazie lub sklepie: /weapon BROŃ):", en = "{33CCFF}Weapons (in the base or a gun shop: /weapon WEAPON):" },
   weapon_usage = { pl = "Użycie: /weapon BROŃ (lista: /weapons)", en = "Usage: /weapon WEAPON (list: /weapons)" },
@@ -44,7 +44,7 @@ CnR.addTexts({
   weapon_bought = { pl = "{55FF55}Kupione: %s za $%d.", en = "{55FF55}Bought: %s for $%d." },
 
   job_wrong_role = { pl = "{FF5555}To zadanie nie jest dla twojej roli.", en = "{FF5555}This job is not for your role." },
-  job_busy = { pl = "{FF5555}Masz już zadanie. Porzuć je przez /quit.", en = "{FF5555}You already have a job. Drop it with /quit." },
+  job_busy = { pl = "{FF5555}Masz już zadanie. Porzucisz je w M > Praca.", en = "{FF5555}You already have a job. Drop it in M > Work." },
   job_wanted = { pl = "{FF5555}Poszukiwani nie dostają zadań.", en = "{FF5555}No jobs for wanted people." },
   job_rob = { pl = "{FF5555}Nie w czasie napadu.", en = "{FF5555}Not during a robbery." },
   job_none = { pl = "{FF5555}Nie masz zadania.", en = "{FF5555}You have no job." },
@@ -52,7 +52,7 @@ CnR.addTexts({
   job_timeout = { pl = "{FF5555}Czas na zadanie minął.", en = "{FF5555}The job timed out." },
   job_too_fast = { pl = "{FF5555}Za szybko. Poczekaj %d s.", en = "{FF5555}Too fast. Wait %d s." },
   job_done = { pl = "{55FF55}Zadanie wykonane: $%d, %d XP.", en = "{55FF55}Job done: $%d, %d XP." },
-  job_new_courier = { pl = "{33CCFF}Kurs: dowieź paczkę do znacznika. Auto: /service", en = "{33CCFF}Delivery: take the parcel to the marker. Car: /service" },
+  job_new_courier = { pl = "{33CCFF}Kurs: dowieź paczkę do znacznika. Auto: M > Praca.", en = "{33CCFF}Delivery: take the parcel to the marker. Car: M > Work." },
   job_new_patrol = { pl = "{33CCFF}Zgłoszenie na mieście. Jedź do znacznika.", en = "{33CCFF}Call from the city. Drive to the marker." },
   job_new_patient = { pl = "{33CCFF}Pacjent czeka. Jedź do znacznika.", en = "{33CCFF}A patient is waiting. Drive to the marker." },
 
@@ -60,7 +60,7 @@ CnR.addTexts({
   export_car = { pl = "{FFCC00}Eksport: szukamy auta %s. Ukradnij je z ulicy i dowieź do doków za $%d.", en = "{FFCC00}Export: we need a %s. Steal one from the street and take it to the docks for $%d." },
   export_none = { pl = "Eksport jest tylko dla cywilów.", en = "Export is for civilians only." },
   export_too_close = { pl = "{FF5555}To auto stoi za blisko doków. Znajdź inne.", en = "{FF5555}This car was too close to the docks. Find another one." },
-  export_done = { pl = "{55FF55}Auto oddane: $%d gotówką, %d XP. Wpłata: /bank", en = "{55FF55}Car delivered: $%d in cash, %d XP. Deposit: /bank" },
+  export_done = { pl = "{55FF55}Auto oddane: $%d gotówką, %d XP. Wpłać w banku lub bazie.", en = "{55FF55}Car delivered: $%d in cash, %d XP. Deposit at a bank or the base." },
 
   event_bank = { pl = "{FFCC00}Zdarzenie: bank otwarty na napad przez %d min!", en = "{FFCC00}Event: the bank can be robbed for %d min!" },
   event_convoy = {
@@ -73,8 +73,8 @@ CnR.addTexts({
   },
   hot_none = { pl = "Teraz nie ma gorącej dzielnicy.", en = "No hot district right now." },
   event_case_area = {
-    pl = "{FFCC00}Zaginiona walizka! Szukaj w kole na radarze (promień %d m). Wskazówka: /case",
-    en = "{FFCC00}Lost briefcase! Search the circle on the radar (radius %d m). Hint: /case",
+    pl = "{FFCC00}Zaginiona walizka! Szukaj w kole na radarze (promień %d m). Wskazówka: M > Rozrywka.",
+    en = "{FFCC00}Lost briefcase! Search the circle on the radar (radius %d m). Hint: M > Fun.",
   },
   event_case = {
     pl = "{FFCC00}Walizka jest już na mapie (%d min). Kto pierwszy, ten bierze!",
@@ -99,6 +99,6 @@ CnR.addTexts({
   market_lancaster = { pl = "Szukaj przy bankomacie w Lancaster.", en = "Look by a cash machine in Lancaster." },
   event_end = { pl = "{FFCC00}Zdarzenie zakończone.", en = "{FFCC00}The event is over." },
   convoy_robbed = { pl = "{FFCC00}%s zgarnia gotówkę z transportu!", en = "{FFCC00}%s grabbed the cash from the transport!" },
-  convoy_loot = { pl = "{55FF55}Łup: $%d. Zgub gwiazdki i wpłać go: /bank", en = "{55FF55}Loot: $%d. Lose your stars, then deposit it: /bank" },
+  convoy_loot = { pl = "{55FF55}Łup: $%d. Zgub gwiazdki i wpłać go w banku lub bazie.", en = "{55FF55}Loot: $%d. Lose your stars, then deposit it at a bank or the base." },
   convoy_secured = { pl = "{FFCC00}%s zabezpiecza transport gotówki.", en = "{FFCC00}%s secured the cash transport." },
 })

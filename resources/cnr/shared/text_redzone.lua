@@ -1,7 +1,7 @@
 CnR.addTexts({
   help_redzone = { pl = "{33CCFF}/redzone", en = "{33CCFF}/redzone" },
   timer_redzone = { pl = "Redzone", en = "Redzone" },
-  rz_open = { pl = "{FF5555}Brak policji: otwarta redzone (koło na radarze). Cywile biją się tam o kasę. /redzone", en = "{FF5555}No police: a redzone is open (circle on the radar). Civilians fight there for cash. /redzone" },
+  rz_open = { pl = "{FF5555}Brak policji: otwarta redzone (koło na radarze). Cywile biją się o kasę.", en = "{FF5555}No police: a redzone is open (circle on the radar). Civilians fight for cash." },
   rz_moved = { pl = "{FF9933}Redzone przeniosła się w nowe miejsce.", en = "{FF9933}The redzone moved to a new spot." },
   rz_cops = { pl = "{33CCFF}Policja na służbie: redzone zamknie się za %d s.", en = "{33CCFF}Police on duty: the redzone closes in %d s." },
   rz_few = { pl = "{FF9933}Za mało cywilów: redzone zamknie się za %d s.", en = "{FF9933}Not enough civilians: the redzone closes in %d s." },

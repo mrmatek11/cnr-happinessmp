@@ -5,14 +5,13 @@
 const TABS = {
   login: [],
   main: ["profile", "daily", "achievements", "work", "fun", "mycars", "party", "wanted", "settings", "admin"],
-  base: ["role", "cars", "mycars", "weapons", "outfits", "look", "bank"],
-  dealer: ["cars", "mycars"], guns: ["weapons", "goods"], clothes: ["outfits", "look"], bank: ["bank"],
+  base: ["role", "cars", "mycars", "weapons", "goods", "outfits", "look", "bank"],
+  market: ["weapons"], dealer: ["cars", "mycars"], guns: ["weapons", "goods"], clothes: ["outfits", "look"], bank: ["bank"],
   food: ["goods"], shop: ["goods"], bar: ["goods"], club: ["goods"],
   hospital: ["goods", "service"], police: ["role", "outfits", "goods", "service"], garage: ["goods", "mycars"],
 };
 // zakładkę admina widzi tylko ktoś, komu serwer przysłał jej dane
 const tabsOf = menu => TABS[menu].filter(tab => tab !== "admin" || S.admin);
-const HELP = ["help", "help_data", "help_police", "help_medic", "help_work", "help_party", "help_race", "help_progress", "help_waves", "help_redzone"];
 const JOBS = { civ: "courier", cop: "patrol", med: "patient" };
 const SERVICE_JOBS = { cop: "witness", med: "blood" };
 const EMPTY_CATALOG = { cars: [], weapons: [], goods: [], skins: {}, colours: [] };
@@ -291,6 +290,8 @@ const VIEWS = {
           : item("race", "fun", "cnr:race", t("ui_fun_race"), null, { reason: civ, desc: t("ui_fun_race_note") }),
         !S.timers.waves && item("waves", "fun", "cnr:waves", t("ui_fun_waves"), null, { reason: start, desc: t("ui_fun_waves_note") }),
         item("hill", "fun", "cnr:hill", t("ui_fun_hill"), null),
+        item("case", "fun", "cnr:case", t("ui_fun_case"), null),
+        item("market", "fun", "cnr:blackmarket", t("ui_fun_market"), null),
         item("manhunt", "fun", "cnr:manhunt", t("ui_fun_manhunt"), null, { desc: t("ui_fun_manhunt_note") })),
     ];
   },
@@ -370,11 +371,14 @@ const VIEWS = {
 
   weapons() {
     return [head(t("ui_tab_weapons"), money(st().money)),
-      shelf(list(S.catalog.weapons), "weapon", needClean())];
+      S.menu === "market"
+        ? shelf(list(S.catalog.weapons).map(w => ({ ...w, price: Math.floor(w.price * S.catalog.market.price) })), "weapon",
+          st().stars > S.catalog.market.stars ? t("ui_need_market", S.catalog.market.stars) : null)
+        : shelf(list(S.catalog.weapons), "weapon", needClean())];
   },
 
   goods() {
-    const here = list(S.catalog.goods).filter(g => obj(g.places)[S.menu]);
+    const here = list(S.catalog.goods).filter(g => S.menu === "base" || obj(g.places)[S.menu]);
     return [head(t("ui_tab_goods"), money(st().money)), shelf(here, "goods")];
   },
 
@@ -433,6 +437,8 @@ const VIEWS = {
         h("div", null, h("small", null, t("ui_cash")), h("strong.big", null, money(s.cash)))),
       h("ul.items", null, item("dep", "deposit", "", t("ui_deposit"), h("b", null, money(s.cash)), { reason, desc: t("ui_bank_note") })),
       note(reason || t("ui_bank_note"), "why"),
+      S.menu === "bank" && s.role === "civ" && h("ul.items", { "data-k": "heist" },
+        item("heist", "fun", "cnr:heist", t("ui_heist"), null, { desc: t("ui_heist_note") })),
     ];
   },
 
@@ -482,6 +488,7 @@ const VIEWS = {
     const wanted = list(S.wanted);
     return [
       head(t("ui_tab_wanted")),
+      st().role === "cop" && h("ul.items", { "data-k": "backup" }, item("backup", "fun", "cnr:backup", t("ui_backup"), null)),
       !wanted.length && note(t("ui_no_wanted"), "none"),
       h("ul.rows", null, wanted.map(w => row("w" + w.id,
         [h("i.dot", { style: /^[0-9A-Fa-f]{6}$/.test(w.colour) ? `background:#${w.colour}` : null }), h("bdi", null, w.name), h("small.id", null, "ID " + w.id)],
@@ -492,7 +499,7 @@ const VIEWS = {
   settings() {
     return [
       head(t("ui_language")),
-      h("div.seg", null, [["pl", "Polski"], ["en", "English"]].map(([id, name]) => button(name, "lang", id, { pressed: S.lang === id }))),
+      langSwitch(),
       head(t("ui_keys")),
       h("dl.keys", null, [[S.catalog.menuKey, "ui_key_menu"], [S.catalog.useKey, "ui_key_use"], ["Esc", "ui_key_close"]]
         .map(([key, label]) => [h("dt", null, h("kbd", null, key)), h("dd", null, t(label))])),
@@ -503,8 +510,8 @@ const VIEWS = {
         passwordField("p2", "ui_password2", "new-password"),
         h("p.error", { "data-k": "err", role: "alert" }, S.error),
         button(t("ui_password_change"), "none", "", { submit: true })),
-      head(t("ui_commands")),
-      h("ul.help", null, HELP.filter(k => S.texts[k] !== undefined).map(k => h("li", { "data-k": k }, rich(S.texts[k])))),
+      head(t("ui_help")),
+      h("ul.help", null, ["ui_help_menu", "ui_help_rob", "ui_help_chat", "help_data"].map(k => h("li", { "data-k": k }, rich(t(k))))),
     ];
   },
 
@@ -540,11 +547,15 @@ function passwordField(name, label, auto) {
     h("input", { type: "password", name, autocomplete: auto, maxlength: num(S.catalog.passwordMax) + 1 }));
 }
 
+const langSwitch = () => h("div.seg", { "data-k": "lang" },
+  [["pl", "Polski"], ["en", "English"]].map(([id, name]) => button(name, "lang", id, { pressed: S.lang === id })));
+
 function loginView() {
   const acc = S.account;
   if (!acc) return [note(t("ui_connecting"))];
   const mode = S.mode || (acc.exists ? "login" : "register");
   return [
+    langSwitch(),
     h("div.seg", null, ["login", "register"].map(m => button(t("ui_" + m), "mode", m, { pressed: mode === m }))),
     h("div.who", null, h("small", null, t("ui_account")), h("bdi", null, acc.name)),
     h("form", { "data-form": "auth", "data-mode": mode, novalidate: true },
@@ -688,7 +699,7 @@ function openMenu(name) {
   dragX = null;
   S.menu = next;
   S.tab = next ? TABS[next][0] || null : null;
-  S.confirm = null; S.mode = null; S.error = ""; S.notes = [];
+  S.confirm = null; S.mode = null; S.error = "";
   render();
   if (next) focusFirst();
 }

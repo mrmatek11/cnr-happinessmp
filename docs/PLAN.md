@@ -5,10 +5,7 @@ Zasada: jedna rzecz na raz, potem sprawdzenie w grze. Nowe zabawy dopiero, gdy p
 ## Kolejność
 
 1. **Markery.** Ustalić w grze, które są złe (numer przez `/place next`), poprawić pozycje przez `/place set` i przenieść je do `shared/config.lua`. Ikony na mapie tylko dla miejsc, do których warto jechać.
-2. **Interfejs zamiast komend.** Komunikaty są już powiadomieniami, a rozrywka ma zakładkę. Zostało:
-   - przegląd wszystkich komend: co ma przycisk, a co nadal wymaga pisania,
-   - listy (`/top`, `/wanted`, `/shop`, redzone) tylko w menu, nie na czacie,
-   - teksty, które każą wpisać komendę, mają wskazywać klawisz albo zakładkę.
+2. **Interfejs zamiast komend.** Zrobione: powiadomienia, zakładka Rozrywka, czarny rynek, skok na sejf i wsparcie pod przyciskami, teksty wskazują klawisz albo zakładkę. Zostało: ranking i lista redzone w zakładce zamiast na czacie.
 3. **Spokojniejszy start.** Nowe miejsce z parkingiem obok i autem od ręki, z dala od głównych ulic i redzone. Pozycje z danych gry, potem sprawdzenie na miejscu. Razem ze startem przenosi się baza.
 4. **Bitwy cywilów o sklepy.** Co jakiś czas jeden sklep staje się sporny: cywile walczą w kole bez gwiazdek, a wygrany bierze utarg i przez pewien czas udział z napadów w tym miejscu. Oprzeć na królu wzgórza i redzone, bez nowego systemu. Jedna bitwa naraz, wybiera ją reżyser.
 5. **Wyścigi.** Sprawdzić w grze, czy szybkie auto nie omija punktów. Potem stałe trasy z rekordami i nagroda reżysera tylko wtedy, gdy drugi zawodnik zaliczył choć jeden punkt.

@@ -142,7 +142,10 @@ a.run()
 assert(menus[1] == "shop")
 CnR.menu = nil
 CnR.state.stars = 1
-assert(not prompt(), "poszukiwany nie gada")
+assert(prompt(), "poszukiwany kupi w sklepie")
+shop.kind = "bank"
+assert(not prompt(), "poszukiwanego bank nie obsłuży")
+shop.kind = "shop"
 CnR.state.stars = 0
 me.inCar = true
 assert(not prompt())

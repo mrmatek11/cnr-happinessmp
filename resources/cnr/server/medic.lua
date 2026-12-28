@@ -49,7 +49,6 @@ local function wait(player, medic)
   player.waiting = true
   local left = math.max(1, player.deadAt + Config.medic.respawnAfter - System.GetTime())
   CnR.send(player, "cnr:med:wait", left, medic.name)
-  CnR.say(player, "med_called", medic.name, math.ceil(left / 1000))
   call(player, true)
   if CnR.ready(player, "med_announce", ANNOUNCE) then
     for _, p in ipairs(medics(player)) do CnR.say(p, "med_call", player.name, player.id, player.id) end

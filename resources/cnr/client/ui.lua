@@ -84,6 +84,7 @@ local function catalog()
     carGroups = Config.carGroups, skins = skins, colours = Config.carColours, sell = Config.carSell, slots = Config.carSlots,
     maxLevel = Config.maxLevel, maxStars = #Config.wanted.levels, partySize = Config.party.size,
     passwordMin = Config.account.minPassword, passwordMax = Config.account.maxPassword,
+    market = { stars = Config.market.stars, price = Config.market.price },
     menuKey = keys.menu.name, useKey = keys.use.name,
   }
 end
@@ -105,10 +106,15 @@ end)
 -- serwer pisze prosto do strony (wyzwania, ekipa, lista aut)
 CnR.hear("cnr:ui", function(name, data)
   if name == "account" then account = data end
+  if name == "invite" and not ready and data.name then CnR.show("party_invited", data.name, data.ms // 1000) end
   CnR.ui(name, data)
 end)
 
 CnR.hear("cnr:levelup", function(level, reward)
+  if not ready or CnR.menu then -- pas awansu nie jest wtedy widoczny
+    CnR.show("level_up", level)
+    CnR.show("level_reward", reward)
+  end
   local new = {}
   for _, list in ipairs({ sorted(Config.cars, "car"), sorted(Config.weapons, "weapon"), sorted(Config.goods, "goods") }) do
     for _, item in ipairs(list) do
@@ -144,8 +150,9 @@ Events.Subscribe("webUIReady", function(id)
   CnR.ui("catalog", catalog())
   sendTexts()
   for name, data in pairs(kept) do
-    if name ~= "catalog" and name ~= "texts" then CnR.ui(name, data) end
+    if name ~= "catalog" and name ~= "texts" and name ~= "timer" then CnR.ui(name, data) end
   end
+  for key, endsAt in pairs(timers) do CnR.ui("timer", { key = key, ms = math.max(0, endsAt - System.GetTime()) }) end
 end)
 
 local function pressed(key) return Game.IsGameKeyboardKeyJustPressed(key.id) end

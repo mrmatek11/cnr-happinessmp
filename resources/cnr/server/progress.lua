@@ -114,8 +114,6 @@ function CnR.levelUp(player, level)
   local reward = math.floor(Config.levelReward * level)
   CnR.addMoney(player, reward)
   CnR.send(player, "cnr:levelup", level, reward)
-  CnR.say(player, "level_up", level)
-  CnR.say(player, "level_reward", reward)
 end
 
 function CnR.enterProgress(player)

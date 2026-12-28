@@ -153,7 +153,7 @@ money = {}
 CnR.levelUp(p, 4)
 assert(#money == 1 and money[1] == 4 * Config.levelReward)
 local args = Mock.last(1, "cnr:levelup")
-assert(args[1] == 4 and args[2] == 400 and said("Poziom 4") == 1 and said("$400") == 1)
+assert(args[1] == 4 and args[2] == 400)
 CnR.levelUp({ id = 2, cooldowns = {} }, 4)
 assert(#money == 1)
 os.date = realDate

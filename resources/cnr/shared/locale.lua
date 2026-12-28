@@ -12,7 +12,7 @@ function CnR.t(lang, key, ...)
 end
 
 -- Na czat idą rozmowy, pomoc i listy po komendzie; reszta to powiadomienia na ekranie.
-local onChat = { "^welcome$", "^data_notice$", "^help", "_chat$", "_list$", "_line$", "^places_", "^admin_reset_done$",
+local onChat = { "^welcome$", "^data_notice$", "^help", "_chat$", "_list$", "_line$", "^places_", "^admin_reset_done$", "^admin_usage$",
   "^ach_week$", "^ach_empty$", "^ach_rank$", "^ach_jobs$", "^ach_aid$", "^ach_crime$", "^rz_info", "^rz_none$", "^rz_always_", "^rz_top$" }
 function CnR.onChat(key)
   for _, pattern in ipairs(onChat) do
@@ -30,8 +30,8 @@ end
 
 CnR.addTexts({
   welcome = {
-    pl = "{33CCFF}CnR Liberty City. Menu: klawisz M. Gdy menu nie działa: /help",
-    en = "{33CCFF}CnR Liberty City. Menu: the M key. If the menu does not work: /help",
+    pl = "{33CCFF}CnR Liberty City. M: menu, E: akcja.",
+    en = "{33CCFF}CnR Liberty City. M: menu, E: action.",
   },
   data_notice = {
     pl = "{AAAAAA}Serwer zapisuje: nick, Rockstar ID, skrót hasła, postęp, auta, daty wejść i bany. Adres IP trzyma tylko w pamięci, do ochrony kont. Użyj hasła, którego nie masz nigdzie indziej. Gra od 18 lat.",
@@ -42,8 +42,8 @@ CnR.addTexts({
   unknown_command = { pl = "{FF5555}Nie ma takiej komendy. Lista: /help", en = "{FF5555}Unknown command. List: /help" },
   lang_usage = { pl = "Użycie: /lang pl albo /lang en", en = "Usage: /lang pl or /lang en" },
   lang_set = { pl = "Język: polski", en = "Language: English" },
-  login_first = { pl = "{FF5555}Najpierw /login HASŁO albo /register HASŁO.", en = "{FF5555}First /login PASSWORD or /register PASSWORD." },
-  wrong_role = { pl = "{FF5555}Twoja rola tego nie robi. Zmiana roli w bazie: /role", en = "{FF5555}Not with your role. Change it in the base: /role" },
+  login_first = { pl = "{FF5555}Najpierw się zaloguj (M).", en = "{FF5555}Log in first (M)." },
+  wrong_role = { pl = "{FF5555}Twoja rola tego nie robi. Zmienisz ją w bazie (E).", en = "{FF5555}Not with your role. Change it in the base (E)." },
   not_now = { pl = "{FF5555}Nie teraz: jesteś ranny albo w więzieniu.", en = "{FF5555}Not now: you are injured or in jail." },
   no_target = { pl = "{FF5555}Nie ma takiego gracza.", en = "{FF5555}No such player." },
   too_far = { pl = "{FF5555}Jesteś za daleko.", en = "{FF5555}You are too far away." },

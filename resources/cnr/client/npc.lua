@@ -6,6 +6,7 @@ local sprites = { food = 57, shop = 78, clothes = 50, bar = 47, club = 51, garag
   bank = 72, hospital = 62, police = 60, base = 94, docks = 79 }
 local menus = { base = true, dealer = true, guns = true, clothes = true, bank = true, food = true, shop = true,
   bar = true, club = true, hospital = true, police = true, garage = true }
+local cleanOnly = { base = true, dealer = true, guns = true, clothes = true, bank = true, police = true } -- nie dla poszukiwanych
 local hysteresis, turnDistance, aimPause = 10, 6, 2000
 
 local peds = {}       -- ID miejsca albo "job" -> { place, model, ped (nil, póki model się ładuje) }
@@ -103,7 +104,7 @@ end
 
 CnR.addAction(function()
   local id, char = CnR.me()
-  if CnR.state.stars ~= 0 or System.GetTime() < robUntil or Game.IsCharInAnyCar(char) or Game.IsPlayerDead(id) then
+  if System.GetTime() < robUntil or Game.IsCharInAnyCar(char) or Game.IsPlayerDead(id) then
     return
   end
   local me, best, bestDist = CnR.here(), nil, Config.npc.talk
@@ -115,6 +116,7 @@ CnR.addAction(function()
   end
   if not best then return end
   local kind = Config.places[best].kind
+  if CnR.state.stars ~= 0 and cleanOnly[kind] then return end
   local text = kind == "base" and CnR.t(CnR.lang, "ui_base")
     or CnR.t(CnR.lang, "ui_talk", CnR.t(CnR.lang, "place_" .. kind))
   if CnR.state.role == "civ" and robbable(best) and armed(char) then
@@ -161,7 +163,10 @@ local function defend(me, now)
     local spec = Config.clerk.kinds[entry.place.kind]
     local weapon = Config.weapons[spec.weapon]
     local model = CnR.loadModel(spec.weapon, Game.GetWeapontypeModel(weapon.id))
-    if not model then return end
+    if not model then
+      entry.drawing = nil
+      return
+    end
     -- Wczytujemy broń już podczas poddania, ale nie skracamy czasu na reakcję.
     local wait = fight.drawAt - System.GetTime()
     if wait > 0 then Thread.Pause(wait) end

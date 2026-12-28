@@ -14,7 +14,10 @@ Events.Subscribe("scriptInit", function()
     while true do
       if CnR.spawned then
         if isDead() then
-          if not down then CnR.ui("dead", { text = CnR.t(CnR.lang, "med_down") }) end
+          if not down then
+            if CnR.closeMenu then CnR.closeMenu() end -- otwarte menu zabiera klawisz akcji
+            CnR.ui("dead", { text = CnR.t(CnR.lang, "med_down") })
+          end
           down = true
           local now = System.GetTime()
           if now >= nextReport then

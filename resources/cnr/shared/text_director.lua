@@ -13,19 +13,19 @@ CnR.addTexts({
   event_hill = { pl = "{FFAA00}Król wzgórza: %d min. Utrzymaj koło na mapie.", en = "{FFAA00}King of the hill: %d min. Hold the circle on the map." },
   timer_hill = { pl = "Król wzgórza", en = "King of the hill" },
   hill_start = {
-    pl = "{FFAA00}Cywile: stań sam (albo z ekipą) w znaczniku i zbieraj punkty. Szczegóły: /hill",
-    en = "{FFAA00}Civilians: stand in the marker alone (or with your party) to score. Details: /hill",
+    pl = "{FFAA00}Cywile: stań sam (albo z ekipą) w znaczniku i zbieraj punkty.",
+    en = "{FFAA00}Civilians: stand in the marker alone (or with your party) to score.",
   },
   hill_none = { pl = "Nikt teraz nie walczy o wzgórze.", en = "There is no hill to hold right now." },
   hill_info = { pl = "Wzgórze: %d m od ciebie, twoje punkty: %d, zostało %d min.", en = "Hill: %d m away, your score: %d, %d min left." },
-  hill_reward = { pl = "{55FF55}Wzgórze: miejsce %d (%d pkt), do ręki $%d. Wpłata: /bank", en = "{55FF55}Hill: place %d (%d points), $%d in hand. Deposit: /bank" },
+  hill_reward = { pl = "{55FF55}Wzgórze: miejsce %d (%d pkt), do ręki $%d. Wpłać w banku lub bazie.", en = "{55FF55}Hill: place %d (%d points), $%d in hand. Deposit at a bank or the base." },
   hill_winner = { pl = "{FFAA00}%s zostaje królem wzgórza!", en = "{FFAA00}%s is the king of the hill!" },
 
   event_manhunt = { pl = "{FFAA00}Obława: %d min. Uciekający jest na mapie.", en = "{FFAA00}Manhunt: %d min. The runner is on the map." },
   timer_manhunt = { pl = "Obława", en = "Manhunt" },
   manhunt_offer = {
-    pl = "{FFAA00}Chcesz uciekać? Wpisz /manhunt w %d s. Przetrwaj %d min i weź $%d. Wszyscy będą cię widzieć.",
-    en = "{FFAA00}Want to be the runner? Type /manhunt within %d s. Survive %d min to get $%d. Everyone will see you.",
+    pl = "{FFAA00}Chcesz uciekać? M > Rozrywka > Obława w %d s. Przetrwaj %d min i weź $%d. Wszyscy będą cię widzieć.",
+    en = "{FFAA00}Want to run? M > Fun > Manhunt within %d s. Survive %d min to get $%d. Everyone will see you.",
   },
   manhunt_late = { pl = "{FF5555}Teraz nie możesz uciekać.", en = "{FF5555}You cannot run right now." },
   manhunt_start = {
@@ -35,7 +35,7 @@ CnR.addTexts({
   manhunt_info = { pl = "Obława na %s, zostało %d min.", en = "Manhunt for %s, %d min left." },
   manhunt_none = { pl = "Nie ma teraz obławy.", en = "There is no manhunt right now." },
   manhunt_reward = { pl = "{55FF55}Zatrzymano: %s. Nagroda $%d.", en = "{55FF55}Stopped: %s. Reward $%d." },
-  manhunt_prize = { pl = "{55FF55}Uciekłeś! Do ręki $%d. Wpłata: /bank", en = "{55FF55}You got away! $%d in hand. Deposit: /bank" },
+  manhunt_prize = { pl = "{55FF55}Uciekłeś! Do ręki $%d. Wpłać w banku lub bazie.", en = "{55FF55}You got away! $%d in hand. Deposit at a bank or the base." },
   manhunt_escaped = { pl = "{FFAA00}%s przetrwał obławę.", en = "{FFAA00}%s survived the manhunt." },
   manhunt_caught = { pl = "{55FF55}Obława skończona: %s zatrzymany.", en = "{55FF55}Manhunt over: %s was stopped." },
   manhunt_forfeit = { pl = "Obława przerwana: %s odpada.", en = "Manhunt over: %s forfeits." },

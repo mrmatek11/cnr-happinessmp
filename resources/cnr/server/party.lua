@@ -94,7 +94,6 @@ CnR.on("cnr:party:invite", { CnR.int(0) }, {}, function(player, id)
   -- ekipa powstaje dopiero po przyjęciu, więc zignorowane zaproszenie nic po sobie nie zostawia
   invites[target] = { from = player, endsAt = System.GetTime() + cfg.inviteTime }
   CnR.sendUi(target, "invite", { id = player.id, name = player.name, ms = cfg.inviteTime })
-  CnR.say(target, "party_invited", player.name, cfg.inviteTime // 1000)
   CnR.say(player, "party_invite_sent", target.name)
 end)
 
