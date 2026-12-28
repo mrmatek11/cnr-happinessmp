@@ -99,7 +99,8 @@ async function open(width = 1280, height = 720, lang = "pl") {
     window.__emit = (name, data) => subs.cnr(name, data);
   });
   await page.goto("file://" + path.join(root, "resources/cnr/ui/index.html"));
-  await emit(page, "catalog", catalog);
+  // kolory w kształcie z gry: para dochodzi jako obiekt, nie tablica
+  await emit(page, "catalog", { ...catalog, colours: catalog.colours.map(c => ({ 1: c[0], 2: c[1] })) });
   await emit(page, "texts", { lang, list: lua[lang] });
   return page;
 }

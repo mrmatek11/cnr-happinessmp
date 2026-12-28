@@ -755,7 +755,8 @@ function showInfo() {
 
 const RECEIVE = {
   texts: d => { S.texts = obj(d.list); S.lang = d.lang; document.documentElement.lang = d.lang || "en"; },
-  catalog: d => { S.catalog = { ...EMPTY_CATALOG, ...d }; },
+  // w grze tablice z Lua dochodzą jako obiekty, także te zagnieżdżone
+  catalog: d => { S.catalog = { ...EMPTY_CATALOG, ...d, colours: list(d.colours).map(list) }; },
   account: d => { S.account = d; },
   state: d => {
     const old = S.state;
