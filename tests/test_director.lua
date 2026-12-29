@@ -110,7 +110,7 @@ wait(cfg.hourPause + 2000)
 assert(#log == count + 1 and CnR.crowd() == 1 + cfg.maxBonus, "po godzinie jak zwykle")
 
 -- każda aktywność ma nazwę dla /events
-for _, file in ipairs({ "work", "waves", "race", "hill", "manhunt" }) do
+for _, file in ipairs({ "work", "waves", "race", "hill", "manhunt", "drift" }) do
   for kind in assert(io.open("resources/cnr/server/" .. file .. ".lua")):read("a"):gmatch('addActivity%("(%w+)"') do
     assert(CnR.t("pl", "activity_" .. kind) ~= "activity_" .. kind, kind)
   end

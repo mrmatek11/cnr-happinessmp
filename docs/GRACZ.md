@@ -43,6 +43,8 @@ Cywil zarobi też tak:
 - **Przechodnie:** wyceluj z bliska w pieszego i poczekaj, aż odda gotówkę. Następnego znajdź co najmniej 60 m dalej.
 - **Seria napadów:** kolejny napad w ciągu 10 min daje większy łup. Wpłata w banku kończy serię, więc wybierasz między ryzykiem a pewną kasą.
 
+W każdej roli możesz też driftować: jedź autem bokiem, łącz poślizgi i nie uderzaj w nic, bo combo przepadnie. `/drift` pokazuje rekordy. W salonie jest grupa **Drift** z autami, które łatwiej się ślizgają.
+
 W każdej roli możesz szukać ośmiu skrytek dnia. `/stash` podaje odległość do najbliższej. Za każde 15 minut w ruchu dostajesz wypłatę.
 
 Listę zdarzeń znajdziesz w **M → Rozrywka**. O 20.00 czasu serwera przez godzinę zdarzenia ruszają częściej i mają większe nagrody.

@@ -12,6 +12,8 @@ Wartości bazowe pochodzą z [config.lua](../resources/cnr/shared/config.lua). [
 | Taksówka | $60 + $280/km, 8 + 22 XP/km | +10% za każdy kolejny kurs do +50%, napiwek 25% za tempo |
 | Przechodzień | $40–120 do ręki i 5 XP | co 45 s, co najmniej 60 m dalej, 1 gwiazdka |
 | Skrytki dnia | 8 po $150 i 15 XP, komplet $1000 i 150 XP | raz na konto i dzień |
+| Drift | $0,05 za punkt, do $250 na combo, XP to 10% kwoty | od 250 pkt, wypłata co 10 s, do $1500 na godzinę na konto |
+| Konkurs driftu | $1200 i 120 XP dla najlepszego combo | 4 min, wynik musi mieć dwóch niepowiązanych graczy |
 | Aktywna gra | $300 i 40 XP co 15 min, policja i medyk o połowę więcej | liczą się minuty w ruchu |
 | Eksport | $1500 i 60 XP | cel w dokach, łup do ręki |
 | Przemyt | $300 + $400/km i do $800 premii | odstęp 10 min, wymagany termin |

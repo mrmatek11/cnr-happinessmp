@@ -134,6 +134,7 @@ function stars(n, max) {
 }
 const lock = level => h("span.lock", null, icon(LOCK), t("ui_level_short", level));
 
+const points = n => money(n).replace("$", ""); // odstęp tysięcy jak w kwotach
 const bar = (ratio, cls) => h("div.bar", { class: cls }, h("i", { style: `width:${Math.max(0, Math.min(1, ratio || 0)) * 100}%` }));
 
 // przycisk; reason = czemu nie wolno. aria-disabled zamiast disabled, żeby dało się go zaznaczyć i przeczytać powód

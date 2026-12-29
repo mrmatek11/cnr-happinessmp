@@ -18,6 +18,7 @@
     <script type="shared" src="shared/text_director.lua"/>
     <script type="shared" src="shared/text_dev.lua"/>
     <script type="shared" src="shared/text_freeroam.lua"/>
+    <script type="shared" src="shared/text_drift.lua"/>
     <script type="shared" src="shared/text_ui.lua"/>
 
     <script type="server" src="server/core.lua"/>
@@ -48,6 +49,7 @@
     <script type="server" src="server/redzone.lua"/>
     <script type="server" src="server/hill.lua"/>
     <script type="server" src="server/manhunt.lua"/>
+    <script type="server" src="server/drift.lua"/>
     <script type="server" src="server/admin.lua"/>
     <script type="server" src="server/places.lua"/>
     <script type="server" src="server/backup.lua"/>
@@ -69,6 +71,7 @@
     <script type="client" src="client/redzone.lua"/>
     <script type="client" src="client/race.lua"/>
     <script type="client" src="client/freeroam.lua"/>
+    <script type="client" src="client/drift.lua"/>
     <script type="client" src="client/admin.lua"/>
     <script type="client" src="client/dev.lua"/>
 

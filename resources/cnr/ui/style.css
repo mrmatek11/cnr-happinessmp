@@ -108,6 +108,15 @@ em.hot { color: var(--accent); }
 .race div { display: grid; text-align: right; }
 .race span { text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; }
 .race div b { font-size: 1.3rem; line-height: 1.2; }
+.drift { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 1rem; padding: .3rem .8rem .45rem; background: var(--strip); }
+.drift .score { font-size: 2.8rem; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+.drift .mult { font-size: 2rem; line-height: 1; color: var(--accent); }
+.drift .bar { grid-column: 1 / -1; height: .3rem; margin: .3rem 0 0; }
+.drift span { text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; }
+.drift em { font-style: normal; font-size: .95rem; color: var(--accent); }
+.drift.done .score { grid-column: 1 / -1; }
+.drift small { grid-column: 1 / -1; font-size: 1.05rem; color: var(--money); }
+.drift small.none { color: var(--dim); }
 .strip { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 1rem; padding: .3rem .8rem; background: var(--strip); }
 .strip span { text-transform: uppercase; letter-spacing: .06em; font-size: .86rem; }
 .strip b { font-size: 1.45rem; line-height: 1.2; }

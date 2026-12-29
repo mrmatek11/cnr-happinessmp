@@ -178,6 +178,13 @@ const VIEWS = {
         item("market", "fun", "cnr:blackmarket", t("ui_fun_market"), null),
         item("manhunt", "fun", "cnr:manhunt", t("ui_fun_manhunt"), null, { desc: t("ui_fun_manhunt_note") })),
       rec && note(rec.name ? t("ui_fun_record", rec.name, rec.time) : t("ui_fun_record_none"), "record"),
+      ev?.drift && [
+        head(t("ui_fun_drift")),
+        note(t("ui_fun_drift_note"), "drift"),
+        h("div.line", { "data-k": "drift-me" }, h("span", null, t("ui_fun_drift_mine")), h("b", null, points(ev.drift.best))),
+        list(ev.drift.top).length ? list(ev.drift.top).map((r, i) => h("div.line", { "data-k": "drift" + i },
+          h("bdi", null, `${i + 1}. ${r.name}`), h("b", null, points(r.score)))) : note(t("ui_fun_drift_empty"), "drift-none"),
+      ],
       head(t("ui_fun_redzone")),
       !rz ? note(t("ui_loading"), "rz") : [
         h("p.lead", { "data-k": "rz" }, rich(rz.ms
@@ -543,7 +550,7 @@ function vehicleArt(group) {
     path(`M${x-8} 48a8 8 0 1 1 16 0 8 8 0 1 1-16 0`, "#333944", "#bcc5cc", 2),
     path(`M${x-5} 43l10 10m0-10-10 10m5-12v14m-7-7h14`, "none", "#87919d", 1.5),
   ];
-  const bike = group === "bikes", suv = group === "suv", sport = group === "sport";
+  const bike = group === "bikes", suv = group === "suv", sport = group === "sport" || group === "drift";
   return h("svg.motor", { viewBox: "0 0 200 68", "aria-hidden": "true" },
     path("M4 60q92-6 192 0-92 7-192 0", "#07090c"),
     group === "scooter" ? [wheel(66), wheel(136),

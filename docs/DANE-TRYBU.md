@@ -194,6 +194,7 @@ Numer stroju to pozycja na liście roli.
 | `voodoo` | Voodoo | `VOODOO` | `0x779B4F2D` | cars | 4 | $6000 |
 | `pcj` | PCJ-600 | `PCJ` | `0xC9CEAF06` | bikes | 4 | $7000 |
 | `ruiner` | Ruiner | `RUINER` | `0xF26CEFF9` | cars | 4 | $7000 |
+| `drift_futo` | Futo Drift | `FUTO` | `0x7836CE2F` | drift | 4 | $8000 |
 | `buccaneer` | Buccaneer | `BUCCANEER` | `0xD756460C` | cars | 5 | $8000 |
 | `vigero` | Vigero | `VIGERO` | `0xCEC6B9B7` | cars | 5 | $9500 |
 | `vader` | Vader | `VADER` | `0xF79A00F7` | bikes | 5 | $10000 |
@@ -208,10 +209,12 @@ Numer stroju to pozycja na liście roli.
 | `slamvan` | Slamvan | `SLAMVAN` | `0x2B7F9DE3` | cars | 8 | $18000 |
 | `sultan` | Sultan | `SULTAN` | `0x39DA2754` | sport | 8 | $20000 |
 | `bobber` | Bobber | `BOBBER` | `0x92E56A2C` | bikes | 8 | $21000 |
+| `drift_sentinel` | Sentinel Drift | `SENTINEL` | `0x50732C82` | drift | 8 | $24000 |
 | `sabregt` | Sabre GT | `SABREGT` | `0x9B909C94` | cars | 9 | $22000 |
 | `cavalcade` | Cavalcade | `CAVALCADE` | `0x779F23AA` | suv | 9 | $27000 |
 | `bati` | Bati 800 | `BATI2` | `0xCADD5D2D` | bikes | 9 | $28000 |
 | `tampa` | Tampa | `TAMPA` | `0x39F9C898` | cars | 10 | $26000 |
+| `drift_sabregt` | Sabre GT Drift | `SABREGT` | `0x9B909C94` | drift | 10 | $30000 |
 | `schafter` | Schafter | `SCHAFTER3` | `0xA774B5A6` | sport | 10 | $30000 |
 | `huntley` | Huntley Sport | `HUNTLEY` | `0x1D06D681` | suv | 10 | $32000 |
 | `akuma` | Akuma | `AKUMA` | `0x63ABADE7` | bikes | 11 | $34000 |
@@ -220,6 +223,7 @@ Numer stroju to pozycja na liście roli.
 | `hexer` | Hexer | `HEXER` | `0x11F76C14` | bikes | 12 | $42000 |
 | `feltzer` | Feltzer | `FELTZER` | `0xBE9075F1` | sport | 12 | $43000 |
 | `serrano` | Serrano | `SERRANO` | `0x4FB1A214` | suv | 13 | $46000 |
+| `drift_buffalo` | Buffalo Drift | `BUFFALO` | `0xEDD516C6` | drift | 13 | $50000 |
 | `sultanrs` | Sultan RS | `SULTANRS` | `0xEE6024BC` | sport | 14 | $50000 |
 | `double` | Double T | `DOUBLE` | `0x9C669788` | bikes | 14 | $52000 |
 | `banshee` | Banshee | `BANSHEE` | `0xC1E908D2` | sport | 15 | $58000 |
@@ -227,9 +231,11 @@ Numer stroju to pozycja na liście roli.
 | `supergt` | SuperGT | `SUPERGT` | `0x6C9962A9` | sport | 16 | $65000 |
 | `hakuchou` | Hakuchou | `HAKUCHOU` | `0x4B6C568A` | bikes | 17 | $70000 |
 | `coquette` | Coquette | `COQUETTE` | `0x067BC037` | sport | 17 | $72000 |
+| `drift_banshee` | Banshee Drift | `BANSHEE` | `0xC1E908D2` | drift | 17 | $74000 |
 | `comet` | Comet | `COMET` | `0x3F637729` | sport | 18 | $80000 |
 | `hellfury` | Hellfury | `HELLFURY` | `0x22DC8E7F` | bikes | 19 | $90000 |
 | `cognoscenti` | Cognoscenti | `COGNOSCENTI` | `0x86FE0B60` | cars | 20 | $100000 |
+| `drift_comet` | Comet Drift | `COMET` | `0x3F637729` | drift | 20 | $100000 |
 | `f620` | F620 | `F620` | `0xDCBCBE48` | sport | 21 | $110000 |
 | `turismo` | Turismo | `TURISMO` | `0x8EF34547` | sport | 22 | $125000 |
 | `infernus` | Infernus | `INFERNUS` | `0x18F25AC7` | sport | 25 | $150000 |

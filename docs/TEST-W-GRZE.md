@@ -72,6 +72,12 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 29 | Obrabuj trzy różne sklepy w 10 min, potem wpłać łup w banku. | Licznik serii na ekranie, rosnąca premia, po wpłacie licznik znika. |
 | 30 | `/stash`, idź według odległości do najbliższej skrytki. Wejdź ponownie na serwer. | Poniżej 60 m zielony znacznik, nagroda tylko pieszo. Po ponownym wejściu znaleziona skrytka się nie wraca. |
 | 31 | Wyścig dwóch graczy. | Po prawej miejsce, punkty i czas. Miejsce zmienia się po wyprzedzeniu, po mecie panel znika. |
+| 32 | W zwykłym aucie: jedź prosto w cztery strony świata, cofaj, kręć bączki w miejscu, potem wejdź w zakręt na ręcznym. | Punkty tylko w poślizgu podczas jazdy. Jeśli lecą na wprost, `GetCarSpeedVector` działa inaczej, niż zakładamy. Zapisz, czy progi z `Config.drift` są za łatwe. |
+| 33 | Połącz dwa poślizgi w 1,5 s, potem zrób combo i uderz w ścianę. Powtórz na motorze i jako pasażer. | Pasek pokazuje czas na połączenie, mnożnik rośnie. Zderzenie kasuje combo. Motor i pasażer nic nie dostają. |
+| 34 | Dokończ combo od 250 pkt, od razu zrób drugie. Sprawdź `/drift` i M → Rozrywka. | Wynik z kwotą i XP, drugi z informacją o przerwie. Rekord w czacie i w menu. |
+| 35 | Kup zwykłe Futo i Futo Drift. Przywołaj oba po kolei, wysiądź i wsiądź, przesiądź się do obcego auta i wróć, sprzedaj jedno. | Tylko Futo Drift się ślizga, także po powrocie. Sprzedaż jednego nie zabiera drugiego. |
+| 36 | W Futo Drift wpisuj `/traction 1`, `0.8`, `0.6`, `0.4` (tylko `Config.dev`). | Zapisz wartość, przy której auto łatwo wchodzi w poślizg i da się prowadzić, i wpisz ją do `Config.drift.traction`. |
+| 37 | Dwóch graczy z różnych adresów: M → Test → Zdarzenia → konkurs driftu. | Odliczanie u obu, po 4 min wygrywa lepsze combo. Gdy wynik ma jeden gracz, nagrody nie ma. |
 
 ## Kontrola menu i HUD
 

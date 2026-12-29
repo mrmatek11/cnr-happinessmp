@@ -117,6 +117,7 @@ CnR.on("cnr:events", { CnR.oneOf({ "menu", "chat" }) }, {}, function(player, mod
   if mode == "menu" then
     return CnR.sendUi(player, "events", { kind = activity and activity.kind,
       ms = activity and (msLeft or 0) or math.max(0, nextAt - System.GetTime()),
+      drift = CnR.driftBoard and CnR.driftBoard(player),
       record = CnR.nearRecord and CnR.nearRecord(player), hour = cfg.hour, bonus = math.floor((cfg.hourBonus - 1) * 100 + 0.5) })
   end
   if activity then
