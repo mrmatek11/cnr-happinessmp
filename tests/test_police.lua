@@ -352,6 +352,13 @@ CnR.addCrime(civ, Config.crimes.shooting, false)
 arrest(cop, 16); assert(said(cop, "police_ticket_only") and count(17, "cnr:arrest") == 0)
 Mock.fire(16, "cnr:ticket:pay"); assert(civ.stars == 1 and said(civ, "police_no_ticket"))
 ticket(cop, 16)
+local addMoney = CnR.addMoney
+CnR.addMoney = function() return false end
+Mock.fire(16, "cnr:ticket:pay")
+assert(civ.stars == 1 and civ.ticket and civ.money == 1000 and civ.loot == 70 and cop.xp == 0, "nieudany zapis nie kasuje mandatu")
+assert(said(civ, "payment_failed"))
+CnR.addMoney = addMoney
+run(600)
 Mock.fire(16, "cnr:ticket:pay")
 assert(civ.stars == 0 and civ.money == 1000 - Config.police.fine and civ.loot == 70)
 assert(cop.money == 0 and cop.xp == Config.police.ticketXp, "grzywna nie jest przelewem")

@@ -92,7 +92,7 @@ end)
 CnR.on("cnr:ticket:pay", {}, { alive = true }, function(player)
   if not player.ticket then return CnR.say(player, "police_no_ticket") end
   local cop, fine = player.ticket.cop, math.min(police.fine, player.money)
-  CnR.addMoney(player, -fine)
+  if not CnR.addMoney(player, -fine) then return CnR.say(player, "payment_failed") end
   local cash = math.min(police.fine - fine, player.loot) -- czego brakuje w banku, idzie z ręki
   player.loot, fine = player.loot - cash, fine + cash
   CnR.clearStars(player, true)
