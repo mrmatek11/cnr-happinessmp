@@ -224,3 +224,40 @@ function CnR.setLang(lang)
   CnR.show("lang_set")
 end
 CnR.command("/lang", CnR.setLang)
+
+-- Wspólny start skoku i toru. NIESPRAWDZONE w grze.
+function CnR.starts(kind, cfg)
+  local event, blips, nearest, slow = "cnr:" .. kind, {}, nil, 0
+  CnR.sends("/" .. kind, event)
+  CnR.hear(event .. ":route", function(id)
+    local spot = cfg.spots[id]
+    CnR.unmark(kind)
+    if spot then CnR.marker(kind, spot.x, spot.y, spot.z, cfg.sprite, true) end
+  end)
+  CnR.onStop(function()
+    for _, blip in pairs(blips) do Game.RemoveBlip(blip) end
+  end)
+  local function draw()
+    if not blips[1] then
+      for i, spot in ipairs(cfg.spots) do blips[i] = CnR.placeBlip(spot, cfg.sprite, kind) end
+    end
+    local now = System.GetTime()
+    if now >= slow then
+      slow, nearest = now + 500, nil
+      local me, best = CnR.here(), Config.markers.distance
+      for i, spot in ipairs(cfg.spots) do
+        local d = CnR.distance(me, spot)
+        if d <= best then nearest, best = i, d end
+      end
+    end
+    local mark = cfg.spots[nearest]
+    if mark and not CnR.menu then Game.DrawCheckpoint(mark.x + 0.0, mark.y + 0.0, mark.z - 1.0, 1.5, 230, 60, 160) end
+    return nearest
+  end
+  local function action(char)
+    local id = nearest
+    if not id or Game.IsCharInAnyCar(char) or CnR.distance(CnR.here(), cfg.spots[id]) > cfg.talk then return end
+    return { text = CnR.t(CnR.lang, kind .. "_action"), run = function() Events.CallRemote(event .. ":start", { id }) end }
+  end
+  return draw, action
+end

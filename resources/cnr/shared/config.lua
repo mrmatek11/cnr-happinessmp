@@ -361,6 +361,58 @@ Config = {
         range = 25, exact = 0.7, step = 500, -- szukanie: zasięg i dokładność w metrach, co tyle ms
         max = 200,
     },
+    -- Tor motocyklowy. NIESPRAWDZONE w grze: wysokości, przeszkody i czasy medali w sekundach.
+    bike = {
+        sprite = 65, talk = 3, limit = 80, model = "SANCHEZ",
+        radius = 5, check = 14, -- bramka u klienta i na serwerze; serwer zna pozycję co sekundę, więc na zakręcie ścina drogę
+        time = 240000, grace = 3000, cooldown = 600000, countdown = 3, tick = 200,
+        ahead = 4, side = 3, offset = 1.2, barrierEvery = 4, width = 1.8, height = 1.2,
+        cone = "BM_CONE_1", drum = "BM_drum_1", barrier = "CJ_BARRIER_8",
+        medals = { "gold", "silver", "bronze" },
+        rewards = {
+            gold = { money = 600, xp = 60 }, silver = { money = 400, xp = 45 },
+            bronze = { money = 250, xp = 30 }, late = { money = 100, xp = 15 },
+        },
+        tracks = {
+            { gold = 48, silver = 60, bronze = 80, gates = { -- Nabrzeże Broker
+                { x = 1300.7, y = -708.3, z = 8.1 },
+                { x = 1271.5, y = -709.4, z = 8.2 },
+                { x = 1243.1, y = -713.4, z = 9.1 },
+                { x = 1213.4, y = -718.7, z = 8.2 },
+                { x = 1183.1, y = -726.9, z = 6.9 },
+                { x = 1155.3, y = -735.0, z = 8.3 },
+                { x = 1124.1, y = -747.0, z = 7.7 },
+                { x = 1095.3, y = -753.7, z = 7.5 },
+                { x = 1067.2, y = -751.0, z = 6.9 },
+                { x = 1034.7, y = -751.7, z = 5.3 },
+                { x = 1005.3, y = -753.2, z = 6.4 },
+                { x = 972.5, y = -752.7, z = 5.8 },
+                { x = 938.2, y = -754.0, z = 8.7 },
+                { x = 911.8, y = -743.6, z = 10.8 },
+                { x = 902.0, y = -717.9, z = 12.4 },
+                { x = 896.4, y = -687.0, z = 12.8 },
+                { x = 884.6, y = -658.7, z = 11.4 },
+                { x = 871.5, y = -632.8, z = 12.5 },
+                { x = 864.3, y = -603.8, z = 11.1 },
+            } },
+            { gold = 38, silver = 50, bronze = 70, gates = { -- Westdyke
+                { x = -894.4, y = 1714.3, z = 18.8 },
+                { x = -913.4, y = 1686.1, z = 23.6 },
+                { x = -932.2, y = 1674.9, z = 23.9 },
+                { x = -938.0, y = 1704.0, z = 22.3 },
+                { x = -932.9, y = 1736.4, z = 20.3 },
+                { x = -924.4, y = 1764.9, z = 19.2 },
+                { x = -916.4, y = 1792.3, z = 19.7 },
+                { x = -918.3, y = 1822.7, z = 21.8 },
+                { x = -936.8, y = 1850.6, z = 22.6 },
+                { x = -960.1, y = 1865.8, z = 22.8 },
+                { x = -981.4, y = 1840.0, z = 22.5 },
+                { x = -976.7, y = 1806.5, z = 22.5 },
+                { x = -960.1, y = 1790.1, z = 20.9 },
+            } },
+        },
+    },
+
     -- Skoki ze spadochronem (server/jump.lua, client/jump.lua). Punkty z paths.ipl gry, poza ruchem ulicznym; NIESPRAWDZONE w grze.
     jump = {
         height = 400, radius = 40, bull = 5, -- start tyle nad ziemią; cel i sam środek w metrach
@@ -910,3 +962,6 @@ Config.scenery = {
         { x = -341, y = -620, z = 7, rgb = { 255, 161, 52 }, range = 13 },
     },
 }
+
+Config.bike.spots = {}
+for i, track in ipairs(Config.bike.tracks) do Config.bike.spots[i] = track.gates[1] end

@@ -69,7 +69,7 @@ end
 
 -- i bez zajęcia: może wejść w zdarzenie
 function CnR.free(player)
-  return CnR.able(player) and not player.job and not player.rob and not player.race
+  return CnR.able(player) and not player.bike and not player.job and not player.rob and not player.race
 end
 
 -- ruszał się niedawno; stojący nie liczą się do składu
@@ -303,8 +303,40 @@ CnR.on("cnr:pos", { coord, coord, coord, CnR.oneOf({ true, false }) }, { guest =
   player.speed = old and now > old.at and CnR.distance(old, new) / seconds or 0
   if player.speed > 1 then player.movedAt = now end
   player.prev, player.pos, player.onFoot = old, new, onFoot
+  if player.bike then CnR.bikePosition(player) end
 end)
 
 CnR.on("cnr:lang", { CnR.oneOf({ "pl", "en" }) }, { guest = true }, function(player, lang)
   player.lang = lang
 end)
+
+-- pozycja przychodzi co sekundę, więc liczy się odcinek od poprzedniej: szybkie auto przeskoczyłoby punkt
+function CnR.crossed(player, spot, radius)
+  local b = CnR.position(player)
+  if not b then return false end
+  local a = player.prev and b.at - player.prev.at <= 2 * Config.pos.interval and player.prev or b
+  local dx, dy = b.x - a.x, b.y - a.y
+  local len = dx * dx + dy * dy
+  local t = len > 0 and math.max(0, math.min(1, ((spot.x - a.x) * dx + (spot.y - a.y) * dy) / len)) or 0
+  return CnR.distance({ x = a.x + t * dx, y = a.y + t * dy, z = a.z + t * (b.z - a.z) }, spot) <= radius, t
+end
+
+function CnR.startRoute(player, kind, spots)
+  if not CnR.position(player) then return CnR.say(player, "work_no_pos") end
+  local best, dist
+  for id, spot in ipairs(spots) do
+    local d = CnR.distance(player.pos, spot)
+    if not dist or d < dist then best, dist = id, d end
+  end
+  CnR.send(player, "cnr:" .. kind .. ":route", best)
+  CnR.say(player, kind .. "_route", math.ceil(dist / 10) * 10)
+end
+
+function CnR.checkRecord(track, player, ms)
+  local time, best = ms / 1000, CnR.raceRecord(track)
+  if not best or ms < best.ms then
+    CnR.setRaceRecord(track, player, ms)
+    -- pierwszy przejazd trasy to nie wieść dla całego serwera
+    if best then CnR.sayAll("race_new_record", player.name, time, best.ms / 1000) else CnR.say(player, "race_first_record", time) end
+  end
+end

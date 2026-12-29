@@ -5,6 +5,7 @@
 - NIESPRAWDZONE w grze. Brama, kioski, zieleń, dziewięć postaci i nocne światła. Przy czterech ciężarówkach i wózku widłowym wyznaczono pas do zawracania. Klient sprawdza zajętość miejsc i ładuje scenerię pojedynczo.
 
 - NIESPRAWDZONE w grze. Przy starcie dodano punkt informacji z ławkami i automatami, wyposażenie warsztatu i parkingu oraz bazę ciężarówek z placem załadunkowym. Bez nowej pracy.
+- Dwa tory motocyklowe solo z przeszkodami, medalami i rekordami. Do startu prowadzi `/bike` lub kafelek w Rozrywce. NIESPRAWDZONE w grze.
 
 ## 0.3.3
 
