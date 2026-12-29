@@ -55,9 +55,8 @@ local function distance(b, p)
   return math.sqrt(sum)
 end
 
-local spots = { Config.spawn }
+local spots = { Config.spawn, Config.jail, Config.hospital }
 for _, place in ipairs(Config.places) do spots[#spots + 1] = place end
-for _, spot in ipairs(Config.parking) do spots[#spots + 1] = spot end
 local all = #scenery.objects + #scenery.cars
 assert(#Config.parking > 0 and all + #scenery.yard.objects + #scenery.yard.cars <= scenery.limit)
 assert(#scenery.people + #scenery.yard.people <= scenery.crewLimit and scenery.crewLimit <= 10)
@@ -73,9 +72,23 @@ for line in io.lines(ROOT .. "/tests/skan_bazy.txt") do
   terrain[tonumber(y)] = row
 end
 
+-- Od bramy do pętli i dalej między rzędami. Pieszo od bazy do dyspozytora.
+local lane = segment(-260.7, -595.8, -284.8, -608.65)
+local dispatcher = Config.trucker.spots[1]
+assert(dispatcher == scenery.people[1] and Config.trucker.spots[2] == scenery.yard.people[1])
+local walk = {
+  segment(Config.spawn.x, Config.spawn.y, -287, -605.6),
+  segment(-287, -605.6, -299.5, -605.6),
+  segment(-299.5, -605.6, dispatcher.x, dispatcher.y),
+}
+-- Krzaki z plików mapy: x, y, promień pnia i gęstwiny. Wystrój nie może w nich stać.
+local greens = { { -246.9, -633.1, 3 }, { -247.7, -619.8, 3 }, { -266.5, -618.3, 3 }, { -267.7, -611.4, 3 }, { -247.8, -603.2, 3 },
+  { -302.1, -626.2, 1.7 }, { -300, -629.2, 1.7 }, { -297.9, -628, 1.7 }, { -299.9, -625, 1.7 },
+  { -322.4, -590.9, 1.7 }, { -320, -589.9, 1.7 }, { -324.1, -588.3, 1.7 }, { -321.7, -586.6, 1.7 } }
 local boxes = {}
 for i = 1, all + #scenery.people do
   local o = scenery.objects[i] or scenery.cars[i - #scenery.objects] or scenery.people[i - all]
+  local car = i > #scenery.objects and i <= all
   local bay = o.bay or scenery.bay
   local bounds = i <= #scenery.objects and assert(models[o.model], o.model) or { -bay.x, -bay.y, bay.x, bay.y }
   if i > all then
@@ -93,15 +106,27 @@ for i = 1, all + #scenery.people do
   local rx, ry = radius(b, { 1, 0 }), radius(b, { 0, 1 })
   assert(b.x - rx > -348 and b.x + rx < -246 and b.y - ry > -640 and b.y + ry < -579, o.model)
   for _, p in ipairs(spots) do assert(distance(b, p) >= 5, o.model .. " miejsce " .. p.x) end
-  for j, other in ipairs(boxes) do assert(gap(b, other) > 0, o.model .. " kolizja " .. j) end
-  -- Każdy metr pod bryłą, z zapasem pół metra, to zmierzony pusty chodnik.
+  for j, other in ipairs(boxes) do assert(gap(b, other) >= 0.1, o.model .. " kolizja " .. j) end
+  for _, g in ipairs(greens) do assert(distance(b, { x = g[1], y = g[2] }) >= g[3], o.model .. " w krzakach " .. g[1]) end
+  -- Dwa poziomy: asfalt w liniach miejsc albo chodnik.
+  local ground = o.z - (o.idle and scenery.lift or 0)
+  local asphalt = math.abs(ground - Config.trucker.z) < 0.01
+  assert(asphalt or ground == 4, o.model)
+  if car then assert(o.bay and bay.x >= 1.2 and bay.y >= 2.5) end
   for px = math.ceil(b.x - rx - 0.5), math.floor(b.x + rx + 0.5) do
     for py = math.ceil(b.y - ry - 0.5), math.floor(b.y + ry + 0.5) do
       if distance(b, { x = px, y = py }) <= 0.5 then
         local cell = terrain[py]:sub(px + 361, px + 361)
-        assert(cell:match("[01]"), ("%s %d stoi na '%s' w %d %d"):format(o.model, i, cell, px, py))
+        assert(cell:match(asphalt and "%-" or "[01]"), ("%s %d stoi na '%s' w %d %d"):format(o.model, i, cell, px, py))
       end
     end
+  end
+  assert(gap(b, lane) >= 3, o.model .. " pas między rzędami")
+  if o ~= dispatcher then
+    for _, path in ipairs(walk) do assert(gap(b, path) >= 0.55, o.model .. " dojście do pracy") end
+  end
+  for _, p in ipairs(Config.parking) do
+    assert(gap(b, box(p.x, p.y, math.rad(p.heading), 1.5, 3.5)) >= Config.trucker.margin, o.model)
   end
   boxes[i] = b
   for _, line in ipairs(roads) do
@@ -140,6 +165,10 @@ do
     for _, b in ipairs(bays) do assert(gap(b, truck) > 0) end
     bays[#bays + 1] = truck
     for i, b in ipairs(boxes) do assert(gap(b, truck) > 1, "ciężarówka na wystroju " .. i) end
+    -- Prosto na wschód do osi pętli, z zapasem jak przy podstawianiu auta.
+    for _, path in ipairs(walk) do assert(gap(truck, path) >= 0.55) end
+    local exit = segment(p[1], p[2], p[1] + cfg.halfLength + cfg.halfWidth, p[2])
+    for i, b in ipairs(boxes) do assert(gap(b, exit) >= cfg.halfWidth + cfg.margin, "wyjazd " .. i) end
     for _, spot in ipairs(Config.parking) do assert(distance(truck, spot) >= 3, "ciężarówka na parkingu") end
   end
 end
@@ -233,7 +262,8 @@ local function fresh(on)
   n.DoesObjectExist = function(o) return objects[o] ~= nil end
   n.DeleteObject = function(o) assert(objects[o], "drugi raz kasowany obiekt") objects[o] = nil return 0 end
   n.FreezeObjectPosition = function(o, frozen) objects[o].frozen = frozen end
-  n.GetModelDimensions = function() return -1.5, -3, -1, 1.5, 3, 3 end
+  n.GetModelDimensions = function() return -1, -2.5, -1, 1, 2.5, 3 end
+  n.OpenCarDoor = function(h, door) objects[h].bonnet = door end
   n.CreateCar = function(...)
     local car = n.CreateObject(...)
     objects[car].car = true
@@ -271,7 +301,12 @@ go(base.x, base.y)
 assert(count() == all)
 for _, o in pairs(objects) do
   assert(o.frozen and o.z == ground)
-  if o.car then assert(o.colour and o.lock == 2 and o.usable == false and o.engine == false) end
+  if o.car then
+    local spot
+    for _, p in ipairs(scenery.cars) do if p.x == o.x and p.y == o.y then spot = p end end
+    assert(spot and o.bonnet == spot.bonnet)
+    assert(o.colour and o.lock == 2 and o.usable == false and o.engine == false)
+  end
 end
 go(base.x, base.y)
 assert(count() == all, "bez drugich kopii")
@@ -282,7 +317,7 @@ go(base.x + 1000, base.y)
 assert(count() == 0, "po odejściu wszystko znika")
 
 -- grunt: brak, za wysoko, za nisko; potem się wczytał
-for _, z in ipairs({ false, 5.7, 2.4 }) do
+for _, z in ipairs({ false, 5.7, 2.3 }) do
   ground = z or nil
   go(base.x, base.y)
   assert(count() == 0, "zła wysokość")
