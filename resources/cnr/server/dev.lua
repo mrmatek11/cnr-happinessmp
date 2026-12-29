@@ -35,7 +35,7 @@ local function whole(value, min, max)
   return n and n >= min and n <= max and n or nil
 end
 
--- klient najpierw wczytuje teren, potem zgłasza cnr:test:ready i dopiero wtedy go przenosimy
+-- klient potwierdza przez cnr:test:ready i dopiero wtedy go przenosimy; na grunt czeka już na miejscu
 local function travel(player, spot, heading)
   if not spot or player.dead or CnR.jailed(player) then return false end
   player.testTo = { x = spot.x, y = spot.y, z = spot.z, heading = heading or -1,

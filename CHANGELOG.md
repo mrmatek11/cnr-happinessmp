@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.4.10
+
+- Teleport administratora (/place i zakładka Test) działa także w odległe miejsca: postać czeka zatrzymana, aż gra wczyta grunt.
+
 ## 0.4.9
 
 - Od pięciu gwiazdek gracz ma czerwony nick, a nad nim kwotę nagrody. Każdy widzi go na mapie i może go zabić bez gwiazdek (wcześniej od sześciu).

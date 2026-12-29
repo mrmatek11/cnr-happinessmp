@@ -23,46 +23,56 @@ CnR.hear("cnr:place:line", function(line)
   Chat.AddMessage(line)
 end)
 
--- Wczytuje teren w punkcie i dopiero wtedy woła done. Nowe żądanie przerywa poprzednie.
-function CnR.loadSpot(id, p, done)
-  local request = { id = id }
-  loading = request
-  Thread.Create(function()
-    if loading ~= request then return end
-    local untilAt = System.GetTime() + Config.placeEdit.loadTime
-    Game.RequestCollisionAtPosn(p.x, p.y, p.z)
-    Game.StartLoadScene(p.x, p.y, p.z)
-    local loaded = false
-    while loading == request do
-      if System.GetTime() >= untilAt then
-        loading = nil
-        return CnR.show("places_timeout")
-      end
-      loaded = loaded or Game.UpdateLoadScene()
-      if loaded and Game.GetGroundZFor3dCoord(p.x, p.y, p.z) then
-        return done()
-      end
-      Thread.Pause(0)
-    end
-  end)
+-- Gra nie wczytuje gruntu daleko od postaci (sprawdzone 29.12.2026: czekanie na niego zawsze kończyło się po 10 s).
+-- Dlatego najpierw zgoda serwera, potem przeniesienie z zatrzymaniem w miejscu i puszczenie dopiero na gruncie.
+function CnR.loadSpot(id, _, done)
+  loading = { id = id }
+  done()
 end
 
 -- Przenosi razem z autem, tylko po loadSpot z tym samym id.
+local arrival
 function CnR.moveTo(id, p)
   if not loading or loading.id ~= id then return end
   loading = nil
   if CnR.closeMenu then CnR.closeMenu() end
   local _, char = CnR.me()
-  if Game.IsCharInAnyCar(char) then
-    local car = Game.GetCarCharIsUsing(char)
-    Game.SetCarCoordinates(car, p.x, p.y, p.z)
-    if p.heading then Game.SetCarHeading(car, p.heading + 0.0) end
-    Game.SetCarOnGroundProperly(car)
-  else
-    Game.SetCharCoordinates(char, p.x, p.y, p.z)
-    if p.heading then Game.SetCharHeading(char, p.heading + 0.0) end
+  local car = Game.IsCharInAnyCar(char) and Game.GetCarCharIsUsing(char)
+  local function freeze(on)
+    if car then
+      if Game.DoesVehicleExist(car) then Game.FreezeCarPosition(car, on) end
+    else
+      Game.FreezeCharPosition(char, on)
+    end
   end
+  local function put()
+    if car then Game.SetCarCoordinates(car, p.x, p.y, p.z) else Game.SetCharCoordinates(char, p.x, p.y, p.z) end
+  end
+  if arrival then arrival() end -- poprzednie przeniesienie jeszcze trwa
+  freeze(true)
+  local function release()
+    arrival = nil
+    freeze(false)
+  end
+  arrival = release
+  put()
+  if p.heading then
+    if car then Game.SetCarHeading(car, p.heading + 0.0) else Game.SetCharHeading(char, p.heading + 0.0) end
+  end
+  Thread.Create(function()
+    local untilAt, ground = System.GetTime() + Config.placeEdit.loadTime, false
+    repeat
+      Game.RequestCollisionAtPosn(p.x, p.y, p.z)
+      Thread.Pause(100)
+      if arrival ~= release then return end
+      ground = Game.GetGroundZFor3dCoord(p.x, p.y, p.z + 1.0)
+    until ground or System.GetTime() >= untilAt
+    if car and ground and Game.DoesVehicleExist(car) then Game.SetCarOnGroundProperly(car) end
+    release()
+    if not ground then CnR.show("places_timeout") end
+  end)
 end
+CnR.onStop(function() if arrival then arrival() end end)
 
 CnR.hear("cnr:place:load", function(id)
   CnR.loadSpot(id, Config.places[id], function() Events.CallRemote("cnr:place:ready", { id }) end)
