@@ -126,6 +126,14 @@ em.hot { color: var(--accent); }
 .strip .bar { grid-column: 1 / -1; height: .18rem; margin: .1rem 0 0; }
 
 /* zadania i ważne klawisze */
+.board { position: absolute; top: 12%; left: 50%; transform: translateX(-50%); width: min(52rem, 92%); max-height: 74%; overflow: hidden; padding: 1rem 1.3rem 1.2rem; background: var(--panel); z-index: 6; }
+.board h2 { display: flex; justify-content: space-between; margin: 0 0 .6rem; }
+.board table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.board th { padding: .3rem .5rem; text-align: left; font-size: .85rem; font-weight: 400; opacity: .7; }
+.board td { padding: .4rem .5rem; border-top: 1px solid #ffffff1a; white-space: nowrap; }
+.board td:first-child { max-width: 24rem; overflow: hidden; text-overflow: ellipsis; }
+.board :is(th, td):nth-child(n+3) { text-align: right; }
+.board .me td { background: #ffffff14; }
 .goals, .hotkeys { --outline: 0 .08rem .16rem #000; text-shadow: var(--outline); }
 .goals { background: var(--strip); padding: .5rem 0 .4rem; line-height: 1.25; }
 .goals :is(h2, .segs, .line) { margin: 0 .8rem; }

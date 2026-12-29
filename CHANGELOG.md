@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.6.4
+
+- Trzymany klawisz Z pokazuje tabelę graczy: gang, rola, poziom, zabójstwa, zgony, kursy ciężarówką, ping i gwiazdki. Zabójstwa i zgony liczą się od tej wersji i zostają na koncie. NIESPRAWDZONE w grze.
+
 ## 0.6.3
 
 - Ciężarówki: seria nie kończy się już po trzech kursach. Menu ze zleceniami wyskakuje po każdej dostawie, a premia za serię rośnie do 20%.

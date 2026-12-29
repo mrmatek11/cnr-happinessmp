@@ -1095,6 +1095,25 @@ const tests = {
     await page.close();
   },
 
+  async "tabela graczy pod klawiszem"() {
+    const page = await open();
+    await fill(page, { players: [{ id: 1, name: "Niko", role: "civ", level: 8, tag: "LCK", stars: 2, kills: 12, deaths: 5, runs: 31, ping: 40 },
+      { id: 4, name: "Brucie", role: "cop", level: 21, stars: 0, kills: 3, deaths: 9, runs: 0, ping: 55 },
+      { id: 5, name: XSS, role: "", level: 1, stars: 0, kills: 0, deaths: 0, runs: 0, ping: 70 }] });
+    eq(await page.locator(".board").count(), 0, "ukryta");
+    await emit(page, "board", { on: true });
+    eq(await page.locator(".board tbody tr").count(), 3, "wszyscy");
+    ok((await text(page, ".board tbody tr:first-child")).includes("Brucie"), "najwyższy poziom na górze");
+    eq((await page.locator(".board tbody tr:nth-child(2) td").allInnerTexts()).slice(2), ["8", "12", "5", "31", "40"], "statystyki");
+    if (shots) await page.screenshot({ path: path.join(shots, "tabela.png") });
+    await menu(page, "main");
+    eq(await page.locator(".board").count(), 0, "w menu nie ma tabeli");
+    await menu(page);
+    await emit(page, "board", { on: false });
+    eq(await page.locator(".board").count(), 0, "puszczony klawisz");
+    await page.close();
+  },
+
   async "HUD: panel zadań i klawisze"() {
     const page = await open();
     await fill(page, { job: {} });
@@ -1103,7 +1122,7 @@ const tests = {
     eq([await goals(), await page.locator(".goals li").count(), await page.locator(".goals .segs .bar").count()], [1, 3, 3], "pierwsze kroki");
     ok((await now()).includes(lua.pl.ui_job_truck) && (await text(page, ".goals .now .key")).includes(lua.pl.ui_tab_daily), "wskazówka i gdzie zacząć");
     ok((await text(page, ".goals .line")).includes("$1\u00a0000 · 100 XP"), "nagroda");
-    eq(await page.locator(".hotkeys kbd").allInnerTexts(), [catalog.menuKey, catalog.tasksKey], "klawisze z katalogu");
+    eq(await page.locator(".hotkeys kbd").allInnerTexts(), [catalog.menuKey, catalog.boardKey, catalog.tasksKey], "klawisze z katalogu");
     await emit(page, "prompt", { key: "LB", pad: true });
     eq((await page.locator(".hotkeys kbd").allInnerTexts())[0], catalog.padMenuKey, "pad");
     await emit(page, "prompt", { key: "E", pad: false });
@@ -1141,7 +1160,7 @@ const tests = {
     eq([await goals(), await page.locator(".hotkeys").count()], [0, 0], "minimalny HUD");
     await page.evaluate(() => { setHud("detail:full"); render(); });
     await emit(page, "daily", { ...daily, tasks: daily.tasks.map(task => ({ ...task, progress: task.goal })) });
-    eq([await goals(), await page.locator(".hotkeys kbd").count()], [0, 1], "wszystko zrobione");
+    eq([await goals(), await page.locator(".hotkeys kbd").count()], [0, 2], "wszystko zrobione");
     eq(page.errors, [], "błędy JS");
     await page.close();
   },

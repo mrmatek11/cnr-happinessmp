@@ -104,6 +104,7 @@ clear()
 Mock.run(5000)
 local list = Mock.ui(6, "players")
 assert(#list == 6 and list[1].party and not list[6].party and not Mock.ui(7, "players"))
+assert(list[1].kills == 0 and list[1].deaths == 0 and list[1].runs == 0 and list[1].ping == 21 and list[1].stars == 0, "statystyki do tabeli")
 
 -- wyrzucenie: active = false w obie strony
 clear()

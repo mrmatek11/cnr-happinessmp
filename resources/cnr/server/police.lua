@@ -256,6 +256,10 @@ function CnR.killed(target)
   if target.botDown or (hit and hit.patrol) then return end
   if not hit or now - hit.at > wanted.killWindow or CnR.players[hit.by.id] ~= hit.by then return end
   local killer, hunted = hit.by, target.stars >= hunt.stars
+  if not target.scored then -- strzały do leżącego nie dodają następnych zabójstw
+    target.scored = true
+    CnR.recordFight(killer, 1, 0)
+  end
   if killer.role == "civ" and not hunted then
     if hit.zone == "hill" then return end -- koło bitwy: ani morderstwo, ani nagroda redzone
     if hit.zone then return CnR.redzoneKill(killer, target) end

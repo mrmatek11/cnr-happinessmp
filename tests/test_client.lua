@@ -87,6 +87,20 @@ command("/tasks")
 assert(Client.count(Client.page, "tasks") == 2)
 Client.ready()
 assert(Client.count(Client.page, "tasks") == 2)
+-- tabela graczy: tylko dopóki klawisz jest trzymany, nie w menu ani na czacie
+local held
+Client.natives.IsGameKeyboardKeyPressed = function(key) return held == key end
+local function shows(key) held = key; Mock.run(50); return (Client.shown("board") or {}).on or false end
+assert(catalog.boardKey == "Z" and shows(Config.keys.board.id) and not shows(nil), "trzymany i puszczony")
+Chat.IsInputActive = function() return true end
+assert(not shows(Config.keys.board.id), "pisanie litery na czacie")
+Chat.IsInputActive = nil
+assert(shows(Config.keys.board.id))
+CnR.openMenu("main")
+assert(not shows(Config.keys.board.id), "menu chowa tabelę")
+CnR.closeMenu()
+shows(nil)
+Client.natives.IsGameKeyboardKeyPressed = nil
 CnR.logged = nil
 
 for _, mode in ipairs({ "achievements", "top" }) do

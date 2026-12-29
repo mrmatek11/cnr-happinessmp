@@ -664,7 +664,7 @@ const VIEWS = {
       Object.keys(HUD_OPTIONS).map(hudSettings),
       head(t("ui_keys")),
       h("dl.keys", null, [[S.catalog.menuKey, "ui_key_menu"], [S.catalog.useKey, "ui_key_use"],
-        [S.catalog.tasksKey, "ui_hud_tasks"], [S.catalog.padMenuKey, "ui_key_pad"], ["Esc", "ui_key_close"]]
+        [S.catalog.tasksKey, "ui_hud_tasks"], [S.catalog.boardKey, "ui_key_board"], [S.catalog.padMenuKey, "ui_key_pad"], ["Esc", "ui_key_close"]]
         .map(([key, label]) => [h("dt", null, h("kbd", null, key)), h("dd", null, t(label))])),
       head(t("ui_password_change")),
       h("form", { "data-form": "auth", "data-mode": "password", "data-k": "password", novalidate: true },

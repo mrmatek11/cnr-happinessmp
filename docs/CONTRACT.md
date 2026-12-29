@@ -525,7 +525,8 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `gangs` | {top: [{name, tag, colour, level, members, turfs}], turfs: [{id, name?, tag?, colour?}]} przy otwarciu zakładki | serwer gang |
 | `ganginvite` | {from, name, tag, ms}; {} = koniec | serwer gang |
 | `invite` | {id, name, ms}; {} = koniec | serwer party |
-| `players` | [{id, name, role, level, party: bool, gang: bool}] wszyscy zalogowani, co 5 s | serwer party |
+| `board` | {on: bool} = tabela graczy, dopóki trzymany jest `Config.keys.board` | ui.lua |
+| `players` | [{id, name, role, level, party: bool, gang: bool, tag?, stars, kills, deaths, runs, ping}] wszyscy zalogowani, co 5 s | serwer party |
 | `admin` | {players: [{id, name, guest, muted}], bans: [{name, reason, left: sekundy, 0 = na zawsze}]} tylko do administratorów, co 5 s; odsłania zakładkę Admin | serwer admin |
 | `wanted` | [{id, name, stars, colour: "RRGGBB", text, distance?, bounty?, huntPrize?, tracked}] | police.lua |
 | `job` | {kind, text} albo {} | work.lua |

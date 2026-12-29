@@ -330,3 +330,19 @@ function CnR.recordTruck(p, metres, pay)
     ON CONFLICT(account_id) DO UPDATE SET runs = runs + 1, metres = metres + excluded.metres,
     earned = earned + excluded.earned, best = MAX(best, excluded.best)]], { p.account, metres, pay, pay })
 end
+
+-- zabójstwa i zgony do tabeli graczy
+Database.Execute([[CREATE TABLE IF NOT EXISTS fights (
+  account_id INTEGER PRIMARY KEY, kills INTEGER NOT NULL, deaths INTEGER NOT NULL
+)]], {})
+
+function CnR.fights(p)
+  return Database.Select("SELECT kills, deaths FROM fights WHERE account_id = ?", { p.account })[1] or { kills = 0, deaths = 0 }
+end
+
+function CnR.recordFight(p, kills, deaths)
+  if not p.account then return end
+  Database.Execute([[INSERT INTO fights VALUES (?, ?, ?)
+    ON CONFLICT(account_id) DO UPDATE SET kills = kills + excluded.kills, deaths = deaths + excluded.deaths]],
+    { p.account, kills, deaths })
+end

@@ -41,7 +41,8 @@ function CnR.setDead(player, dead)
     return call(player, false)
   end
 
-  player.deadAt = System.GetTime()
+  player.deadAt, player.scored = System.GetTime(), nil
+  CnR.recordFight(player, 0, 1)
   local pos = player.pos
   player.fellAt = pos and { x = pos.x, y = pos.y, z = pos.z }
   player.zoneDeath = CnR.redzoneDeath and CnR.redzoneDeath(player) -- przed killed, póki gwiazdki są prawdziwe

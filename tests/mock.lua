@@ -25,6 +25,7 @@ Console = { Log = function(text) Mock.log = text end }
 Player = {
   GetName = function(id) return "nick" .. id end,
   GetIP = function(id) return "10.0.0." .. id end,
+  GetPing = function(id) return 20 + id end,
   IsConnected = function(id) return not Mock.kicked[id] end,
   Kick = function(id, reason) Mock.kicked[id] = reason or true end,
 }
@@ -110,7 +111,12 @@ end
 function Mock.load(...)
   for _, file in ipairs({ ... }) do
     dofile(ROOT .. "/resources/cnr/" .. file .. ".lua")
-    if file == "server/core" then CnR.banned = function() return false end end -- prawdziwe daje server/admin
+    if file == "server/core" then
+      CnR.banned = function() return false end -- prawdziwe daje server/admin
+      CnR.recordFight = function() end -- te i dwa następne: server/data
+      CnR.fights = function() return { kills = 0, deaths = 0 } end
+      CnR.truckStats = function() return { runs = 0 } end
+    end
   end
 end
 

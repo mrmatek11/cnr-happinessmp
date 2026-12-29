@@ -180,8 +180,10 @@ CnR.every(PLAYERS_EVERY, function()
   end
   table.sort(logged, function(a, b) return a.id < b.id end)
   for i, p in ipairs(logged) do
+    local fights = CnR.fights(p)
     list[i] = { id = p.id, name = p.name, role = p.role or "", level = p.level, party = p.party ~= nil,
-      gang = p.gang ~= nil }
+      gang = p.gang ~= nil, tag = p.gang and p.gang.tag, stars = p.stars, kills = fights.kills, deaths = fights.deaths,
+      runs = CnR.truckStats(p).runs, ping = Player.GetPing(p.id) }
   end
   for _, p in ipairs(logged) do CnR.sendUi(p, "players", list) end
 end)
