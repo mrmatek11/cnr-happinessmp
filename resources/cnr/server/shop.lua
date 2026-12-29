@@ -2,7 +2,7 @@
 
 local function enoughLevel(player, level)
   if player.level >= level then return true end
-  CnR.say(player, "low_level", level)
+  CnR.say(player, "purchase_level_chat", level, CnR.xpFor(level) - player.xp)
 end
 
 local function ownedCar(player, key)

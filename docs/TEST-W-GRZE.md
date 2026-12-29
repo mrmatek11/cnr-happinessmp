@@ -8,6 +8,7 @@ Do pierwszych prób wystarczy jeden PC. Wypłaty zależne od IP sprawdź na dwó
 |---|---|---|
 | 1 | Wejdź na serwer | Postać stoi na mapie, otwiera się okno logowania po angielsku (polski: menu, Settings, albo `/lang pl`). Jeśli okna nie ma, wyślij log i graj dalej komendami. |
 | 2 | Załóż konto w oknie (albo `/register haslo123`) | Konto utworzone, otwiera się wybór roli, a po prawej u góry widać bank. (Limit: 3 nowe konta na godzinę z jednego IP; restart serwera go zeruje.) |
+| 2a | Na nowym koncie sprawdź czat i GPS, wpisz `/quit`, otwórz broń i auta w bazie. Wpisz `/weapon pistol`. Rozpocznij kurs przez `/job`, ukończ go i zaloguj się ponownie. | Jeden kurs z trasą, zapłatą, XP i instrukcją rezygnacji. Po rezygnacji kurs nie wraca w tej sesji. Po dostawie nie wraca też przy kolejnym logowaniu. Przy blokadach widać brakujące XP i źródła XP. Odmowa na czacie podaje ten sam brak. |
 | 3 | Bez medyka w pobliżu: `/kill` | Po około 3 s wstajesz w szpitalu, znika $100 i gotówka z ręki. Masz nadal broń. Jeśli w logu jest `gra odrodzila sama`, zapisz to. |
 | 4 | `/kill` i szybko `/self` | `OK: podniesiony przez skrypt`. Możesz chodzić i strzelać. |
 | 5 | Drugi klient zakłada konto, wybiera `/role med` i stoi do 200 m od pierwszego. Pierwszy wpisuje `/kill`. Po 6 s medyk podchodzi na mniej niż 3 m i naciska E lub używa `/revive`. | Ranny leży i czeka, potem wstaje, **a medyk widzi, że stoi i się rusza**. Nagroda bazowa wynosi $200 i 40 XP, sprawdź bonus dnia i poziomu. W osobnej próbie przed 5 s brak wypłaty. Użyj świeżej pary, bo limit tej samej pary wynosi 10 min. |
@@ -99,7 +100,10 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 50 | Weź kurs, wyjdź z gry w drodze i zaloguj się w ciągu 5 minut. Powtórz z taksówką, eksportem, przemytem i jako policjant z `/witness`. | Wraca ten sam cel na mapie, licznik czasu (przemyt) i rola. Zapłata taka sama, w taksówce bez napiwku. Przy eksporcie trzeba ukraść auto jeszcze raz. |
 | 51 | Jako administrator jeździj po mieście obok bankomatów. Podejdź do dodanego z łupem i bez gwiazdek, wciśnij E. | Czat mówi o nowym bankomacie, ikona jest na mapie, zielone koło stoi przy nim. Wpłata działa. Drugi gracz widzi te same. |
 | 53 | Zdobądź 1, 3 i 5 gwiazdek, uciekaj autem i pieszo, daj się złapać i zabić. | Po 5 s ściga policja z gry, siła rośnie z gwiazdkami. Nie ma podwójnych gwiazdek na ekranie. Po zgubieniu naszych gwiazdek policja odpuszcza. Złapanie przez policję z gry nie blokuje postaci. |
+| 54 | `/jump`, klawisz akcji na starcie, potem klawisz akcji w powietrzu. Skręcaj A i D, wyląduj w celu. Drugi gracz patrzy z ziemi. Powtórz bez otwierania i na padzie. | Czasza jest nad postacią i widzi ją drugi gracz. Bez klawisza otwiera się sama około 80 m nad ziemią. Lądowanie nie zabiera życia, nagroda zależy od odległości od środka. |
+| 55 | Otwórz mapę w menu gry i najedź na ikony. | Salon to auto, baza to dom, bankomaty to znak dolara, każda ikona ma nazwę. |
 | 52 | Zgiń z łupem od patrolu, wyjdź ze szpitala, wróć na miejsce w 5 minut. | Trasa prowadzi do zielonego koła, gotówka wraca do ręki. |
+| 56 | Postój po minucie przy barze, klubie, sklepie, salonie i w dokach. Naciśnij E, potem zacznij napad. | Postać co kilkanaście sekund coś robi, przy E patrzy na Ciebie i się wita. Przy napadzie od razu podnosi ręce. |
 
 ## Kontrola menu i HUD
 
@@ -109,3 +113,4 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 - Panel zadań: na nowym koncie widać pierwsze kroki, po ich ukończeniu wyzwania dnia. F7 chowa i pokazuje panel, ale nie podczas pisania na czacie i nie przy otwartym menu. Sprawdź, czy sama gra nie robi nic pod F7. Zacznij wyścig i napad: panel znika, a po końcu wraca. Weź pada: na dole zamiast M pojawia się Select. Wyjdź i wejdź: wybór F7 zostaje.
 - W Ustawieniach zmień rozmiar na 115%, włącz ciemne tło i minimalny HUD. Zamknij M. Sprawdź bank, łup, cel pracy, podpowiedź E i gwiazdki. Po ponownym wejściu sprawdź, czy klient utrzymuje ustawienia.
 - Na koncie policjanta wybierz Prowadź, przełącz cel, wyłącz GPS. Powtórz po zniknięciu gwiazdek celu, jego rozłączeniu i zmianie roli policjanta. Sprawdź, czy trasa znika. Cywil nie powinien widzieć przycisku GPS ani kwot policyjnych.
+- Weź łup i zgiń od NPC. Po szpitalu na dole po prawej widać gotówkę, odległość i czas, odległość maleje w drodze. Rozłącz się i wróć: licznik idzie dalej, nie od 5:00. Po 4 minutach przychodzi ostrzeżenie. Stań na gotówce jako policjant (raz mówi, czemu nie), potem podnieś jako cywil. Powtórz z aresztem i ze śmiercią z ręki gracza przy gwiazdkach: gra mówi, ile przepadło.

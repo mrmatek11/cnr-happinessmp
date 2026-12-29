@@ -45,7 +45,7 @@ const ARGS = {
   "cnr:achievements": 1,
   "cnr:auth": 2, "cnr:access": 1, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
   "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 0, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
-  "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:club": 0, "cnr:dance": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:mech:request": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
+  "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:club": 0, "cnr:jump": 0, "cnr:dance": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:mech:request": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
   "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4,
   "cnr:gang": 1, "cnr:gang:create": 3, "cnr:gang:invite": 1, "cnr:gang:accept": 0, "cnr:gang:leave": 0, "cnr:gang:member": 2,
   "cnr:gang:disband": 1, "cnr:gang:bank": 2, "cnr:gang:chat": 1,
@@ -551,6 +551,7 @@ const tests = {
     };
     await reason("blista", lua.pl.ui_need_owned);
     await reason("cavalcade", lua.pl.ui_need_level.replace("%d", 9));
+    eq(await text(page, ".pick [data-arg=cavalcade] small"), lua.pl.ui_missing_xp.replace("%d", 400), "XP do auta");
     await reason("manana", "");
     await emit(page, "state", state({ money: 100 }));
     await reason("manana", lua.pl.ui_need_money.replace("%s", "$1\u00a0700"));
@@ -647,6 +648,8 @@ const tests = {
     await menu(page, "guns");
     const sniper = page.locator("[data-arg=sniper]");
     eq(await sniper.getAttribute("aria-disabled"), "true", "za niski poziom");
+    eq(await text(page, "[data-arg=sniper] small"), lua.pl.ui_missing_xp.replace("%d", 15800), "XP do broni kilka poziomów wyżej");
+    eq(await text(page, ".note"), lua.pl.ui_xp_hint, "źródła XP");
     await sniper.focus();
     eq(await text(page, "footer"), lua.pl.ui_need_level.replace("%d", 20), "powód na dole");
     eq(await page.locator("footer.bad").count(), 1, "powód wyróżniony");
@@ -735,7 +738,7 @@ const tests = {
     }
     await emit(page, "redzones", { always: {}, top: {} });
     ok((await text(page, "main")).includes("Ruchoma redzone jest zamknięta"), "strefa zamknięta");
-    for (const event of ["cnr:race", "cnr:waves", "cnr:hill", "cnr:manhunt", "cnr:stash", "cnr:club", "cnr:case", "cnr:blackmarket"]) {
+    for (const event of ["cnr:race", "cnr:waves", "cnr:hill", "cnr:manhunt", "cnr:stash", "cnr:jump", "cnr:club", "cnr:case", "cnr:blackmarket"]) {
       await page.click(`[data-act=fun][data-arg="${event}"]`);
       eq(await sends(page), [[event]], event);
     }
@@ -763,6 +766,13 @@ const tests = {
     if (shots) await page.screenshot({ path: path.join(shots, "hud-race.png"), animations: "disabled" });
     await emit(page, "race", {});
     eq(await page.locator(".race").count(), 0, "HUD wyścigu znika");
+    await emit(page, "drop", { cash: 125000, ms: 252000, total: 300000, distance: 1350 });
+    const dropHud = await text(page, "[data-k=drop]");
+    for (const part of [/125/, /4:12/, /km/i]) ok(part.test(dropHud), dropHud);
+    await noOverflow(page, "gotówka po śmierci");
+    if (shots) await page.screenshot({ path: path.join(shots, "hud-drop.png"), animations: "disabled" });
+    await emit(page, "drop", {});
+    eq(await page.locator("[data-k=drop]").count(), 0, "licznik gotówki znika");
     const shot = async name => { if (shots) await page.screenshot({ path: path.join(shots, name), animations: "disabled" }); };
     await emit(page, "drift", { points: 12840, mult: 4, left: 600, link: 1500 });
     for (const part of ["12\u00a0840", "×4"]) ok((await text(page, ".drift")).includes(part), part);

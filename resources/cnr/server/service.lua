@@ -55,12 +55,16 @@ local function stopped(player)
   return not player.onFoot and player.speed <= taxi.stop
 end
 
+local function cancel(player, key)
+  CnR.endJob(player)
+  return CnR.say(player, key)
+end
+
 local function ride(player, job)
   local now, target = System.GetTime(), CnR.pickTarget(player.pos)
   if job.kind == "taxi" then
     if player.stars > 0 or not target then
-      CnR.endJob(player)
-      return CnR.say(player, player.stars > 0 and "taxi_wanted" or "not_now")
+      return cancel(player, player.stars > 0 and "taxi_wanted" or "not_now")
     end
     local d = CnR.distance(player.pos, target)
     job.fare, job.tipUntil = d / 1000, now + d / taxi.speed * 1000
@@ -85,19 +89,13 @@ local function arrived(player, job)
   if job.kind == "blood" then
     -- drugi szpital, a gdy nie ma: zwykłe miejsce
     local target = hospital(job.target, cfg.minDistance, true) or CnR.pickTarget(job.target)
-    if not target then
-      CnR.endJob(player)
-      return CnR.say(player, "not_now")
-    end
+    if not target then return cancel(player, "not_now") end
     local msLeft = math.floor(CnR.distance(player.pos, target) / blood.speed * 1000) + blood.extra
     return leg(player, "blooddrop", target, msLeft)
   end
   if job.task == "witness" and job.stop < witness.stops then
     local target = CnR.pickTarget(player.pos)
-    if not target then
-      CnR.endJob(player)
-      return CnR.say(player, "not_now")
-    end
+    if not target then return cancel(player, "not_now") end
     job.stop = job.stop + 1
     CnR.say(player, "witness_clue", witness.stops - job.stop + 1)
     return leg(player, "witness", target)
@@ -111,8 +109,7 @@ CnR.every(Config.tick, function()
     local job = player.job
     if job and job.service then
       if job.deadline and now >= job.deadline then
-        CnR.endJob(player)
-        CnR.say(player, "blood_late")
+        cancel(player, "blood_late")
       elseif CnR.able(player) and now - job.legAt >= job.minTime
           and CnR.near(player, job, cfg.radius) and (job.task ~= "taxi" or stopped(player)) then
         arrived(player, job)

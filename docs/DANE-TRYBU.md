@@ -61,6 +61,16 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
 |---|---|---|
 | `Config.hospital` | -275.5, -602.7, 5.2 | 122.8 |
 | `Config.jail` | -275.5, -602.7, 5.2 | 122.8 |
+| `Config.jump.spots[1]` | -349.0, -660.4, 5.0 |  |
+| `Config.jump.spots[1].to` | -488.4, -874.8, 5.0 |  |
+| `Config.jump.spots[2]` | 865.5, -608.5, 12.5 |  |
+| `Config.jump.spots[2].to` | 1129.7, -745.1, 8.2 |  |
+| `Config.jump.spots[3]` | -1240.6, -576.3, 3.0 |  |
+| `Config.jump.spots[3].to` | -1697.0, -279.4, 2.9 |  |
+| `Config.jump.spots[4]` | -931.6, 1669.6, 24.1 |  |
+| `Config.jump.spots[4].to` | -756.4, 1450.9, 2.4 |  |
+| `Config.jump.spots[5]` | 2383.2, 270.2, 6.3 |  |
+| `Config.jump.spots[5].to` | 2393.9, 511.4, 6.3 |  |
 | `Config.parking[1]` | -282.05, -596.25, 5.22 | 30.0 |
 | `Config.parking[2]` | -274.74, -592.4, 5.22 | 40.0 |
 | `Config.parking[3]` | -289.12, -600.44, 5.22 | 215.0 |
@@ -146,6 +156,7 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 
 | Gdzie w configu | Model | Numer |
 |---|---|---|
+| `Config.jump` | `E2_Parachute` ⚠ | `0x58D6A0A0` |
 | `Config.scenery.objects[1]` | `cj_SECURITY_hut_1` ⚠ | `0x31EE5E2B` |
 | `Config.scenery.objects[2]` | `BM_generator_2` ⚠ | `0xC4F70037` |
 | `Config.scenery.objects[3]` | `BM_drum_1` ⚠ | `0x5985A1D2` |
@@ -335,8 +346,8 @@ Numer stroju to pozycja na liście roli.
 | `m4` | Karabinek | 15 | 240 | 16 | $10000 |
 | `sniper` | Karabin snajperski | 17 | 30 | 20 | $15000 |
 
-## ⚠ Modele spoza list GTA IV i TBoGT (11)
+## ⚠ Modele spoza list GTA IV i TBoGT (12)
 
-`BM_CONE_1`, `BM_drum_1`, `BM_drum_10`, `BM_generator_2`, `CJ_BARRIER_8`, `CJ_IND_LIGHT_4`, `CJ_Pallet_trolly_2`, `EC_hbr_trucktyre`, `NY_MAN_FD_LAMP1`, `cj_SECURITY_hut_1`, `cj_parking_sign_1`
+`BM_CONE_1`, `BM_drum_1`, `BM_drum_10`, `BM_generator_2`, `CJ_BARRIER_8`, `CJ_IND_LIGHT_4`, `CJ_Pallet_trolly_2`, `E2_Parachute`, `EC_hbr_trucktyre`, `NY_MAN_FD_LAMP1`, `cj_SECURITY_hut_1`, `cj_parking_sign_1`
 
 Serwer ma epizod 2 (TBoGT), a dokumentacja HappinessMP nie wymienia ich ani przy GTA IV, ani przy TBoGT. **Mogą się nie wczytać.** W grze wystarczy podejść do sprzedawcy w salonie i wybrać takie auto: jeśli obok menu nic się nie pojawi, a w logu gry jest `Nie wczytano modelu`, trzeba je usunąć albo podmienić. Kupno auta, którego gra nie ma, i tak pobierze pieniądze.

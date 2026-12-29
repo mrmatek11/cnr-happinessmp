@@ -1,0 +1,15 @@
+CnR.addTexts({
+  place_jump = { pl = "Skok ze spadochronem", en = "Parachute jump" },
+  jump_action = { pl = "Skok ze spadochronem", en = "Parachute jump" },
+  jump_open = { pl = "Otwórz spadochron", en = "Open parachute" },
+  jump_cut = { pl = "Odepnij spadochron", en = "Cut parachute" },
+  jump_go = { pl = "{33CCFF}Skaczesz! Naciśnij %s, żeby otworzyć spadochron. A/D skręca, W przyspiesza, S hamuje. Wyląduj w celu na mapie.",
+    en = "{33CCFF}Jump! Press %s to open the parachute. A/D to turn, W to go faster, S to brake. Land on the map target." },
+  jump_route = { pl = "{33CCFF}Najbliższy skok: %d m stąd. Trasa jest na mapie.", en = "{33CCFF}Nearest jump: %d m away. The route is on your map." },
+  jump_miss = { pl = "{FF5555}Obok celu o %d m. Nagroda jest do %d m od środka.", en = "{FF5555}Missed by %d m. The reward is for landing within %d m of the centre." },
+  jump_done = { pl = "{55FF55}Lądowanie %d m od środka: +$%d, +%d XP.", en = "{55FF55}Landed %d m from the centre: +$%d, +%d XP." },
+  jump_wait = { pl = "Lądowanie %d m od środka. Za następny skok zapłacimy za %d min.", en = "Landed %d m from the centre. Next paid jump in %d min." },
+  jump_no = { pl = "{FF5555}Nie skoczysz z gwiazdkami, zleceniem albo w trakcie napadu.", en = "{FF5555}You cannot jump with stars, a job or during a robbery." },
+  ui_fun_jump = { pl = "Skok ze spadochronem", en = "Parachute jump" },
+  ui_fun_jump_note = { pl = "Trasa do najbliższego skoku. Płacimy za lądowanie w celu.", en = "Route to the nearest jump. Landing on the target pays." },
+})

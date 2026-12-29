@@ -86,6 +86,7 @@ function bottom() {
           h("b.score", null, points(slid.score)),
           h("small", { class: slid.note && "none" }, slid.note ? t("ui_drift_" + slid.note) : `+${money(slid.money)} · ${num(slid.xp)} XP`)),
       rob && strip("rob", t("ui_loot"), money(rob.cash)),
+      S.drop && strip("drop", [t("ui_drop") + " · ", h("i", null, distance(S.drop.distance))], `${money(S.drop.cash)} · ${clock(S.drop.ms)}`, S.drop.ms / S.drop.total),
       Object.entries(S.timers).map(([key, timer]) =>
         strip("t" + key, t("timer_" + key), clock(timer.ends - now), (timer.ends - now) / timer.ms)),
       tasks && hudPrefs.tasks === "show" && goals(tasks),
@@ -525,6 +526,7 @@ const RECEIVE = {
     else delete S.timers[d.key];
   },
   rob: d => { S.rob = d.cash === undefined ? null : d; },
+  drop: d => { S.drop = d.cash ? d : null; },
   dead: d => { S.dead = d.text ? d : null; S.deadEnds = d.ms > 0 ? Date.now() + d.ms : 0; },
   toast: d => {
     const text = String(d.text ?? "");

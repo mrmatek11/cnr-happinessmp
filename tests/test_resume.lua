@@ -98,3 +98,52 @@ assert(civ.job.smuggle and civ.job.rushed and civ.job.deadline <= deadline and M
 civ.cooldowns.jail = Mock.now + 600000
 civ = back(1)
 assert(not civ.job and CnR.jailed(civ), "więzienie")
+
+-- Pierwszy kurs czeka na wolnego cywila.
+local rookie = enter(3, "register")
+Mock.load("server/market")
+fire(3, "cnr:weapon:buy", "pistol")
+local level = Config.weapons.pistol.level
+assert(Mock.chat[#Mock.chat].text == CnR.t("pl", "purchase_level_chat", level, CnR.xpFor(level) - rookie.xp))
+local function tick()
+  at(rookie, base)
+  Mock.run(Config.tick)
+end
+for _, role in ipairs({ "med", "mech", "cop" }) do
+  rookie.role = role
+  tick()
+  assert(not rookie.job)
+end
+rookie.role, rookie.dead = "civ", true
+tick()
+assert(not rookie.job)
+rookie.dead, rookie.stars = false, 1
+tick()
+assert(not rookie.job)
+rookie.stars = 0
+tick()
+job = assert(rookie.job)
+assert(job.kind == "courier" and Mock.last(3, "cnr:job")[2] == job.x)
+assert(Mock.chat[#Mock.chat].text == CnR.t("pl", "first_courier_chat", job.pay, job.xp))
+fire(3, "cnr:job:quit")
+CnR.enterProgress(rookie)
+Mock.now = Mock.now + Config.job.cooldown
+tick()
+assert(not rookie.job, "po /quit")
+rookie = back(3)
+tick()
+assert(rookie.job)
+CnR.reset(rookie)
+Mock.now = Mock.now + Config.job.cooldown
+tick()
+assert(not rookie.job, "po przerwaniu")
+Mock.load("server/achievements")
+fire(3, "cnr:job:start", "courier")
+job = assert(rookie.job)
+Mock.now = Mock.now + math.ceil(job.minTime)
+at(rookie, job)
+fire(3, "cnr:job:reach")
+assert(not rookie.job)
+rookie = back(3)
+tick()
+assert(not rookie.job, "po ukończeniu na koncie")

@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.3.2",
+    version = "0.3.3",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -354,12 +354,28 @@ Config = {
         gun = { weapon = "pistol", cooldown = 600000 },
     },
 
-    -- Bankomaty z mapy gry. Listę zbiera klient administratora, gdy ten jeździ po mieście (client/atm.lua).
+    -- Bankomaty z mapy gry: miejsca typu point i lista z bazy. Resztę zbiera klient administratora, gdy ten jeździ po mieście (client/atm.lua).
     atm = {
         models = { "CJ_NEW_ATM", "GB_cashmachine01", "GB_cashmachine02", "kmb_atm1", "kmb_atm2", "kmb_atm3" },
-        sprite = 72, talk = 2.5, radius = 5, -- ikona; z tylu metrów działa klawisz; tyle przyjmuje serwer
+        sprite = 78, talk = 2.5, radius = 5, -- ikona; z tylu metrów działa klawisz; tyle przyjmuje serwer
         range = 25, exact = 0.7, step = 500, -- szukanie: zasięg i dokładność w metrach, co tyle ms
         max = 200,
+    },
+    -- Skoki ze spadochronem (server/jump.lua, client/jump.lua). Punkty z paths.ipl gry, poza ruchem ulicznym; NIESPRAWDZONE w grze.
+    jump = {
+        height = 400, radius = 40, bull = 5, -- start tyle nad ziemią; cel i sam środek w metrach
+        minTime = 15000, time = 240000,
+        money = 500, xp = 60, cooldown = 600000, -- za sam środek; na brzegu koła połowa
+        sprite = 106, talk = 3, model = "E2_Parachute", canopy = 5.0,
+        open = 20, auto = 80,       -- od tylu metrów nad ziemią działa klawisz; w skoku tu otwiera się sam
+        speed = 14, sink = 5, fast = { 20, 8 }, slow = { 7, 3.5 }, turn = 60, -- m/s; W i S; stopnie na sekundę
+        spots = {                   -- z = pozycja postaci; to = środek celu
+            { x = -349.0, y = -660.4, z = 5.0, to = { x = -488.4, y = -874.8, z = 5.0 } }, -- Castle Gardens, wyspa ze statuą
+            { x = 865.5, y = -608.5, z = 12.5, to = { x = 1129.7, y = -745.1, z = 8.2 } }, -- Broker, nabrzeże na południu
+            { x = -1240.6, y = -576.3, z = 3.0, to = { x = -1697.0, y = -279.4, z = 2.9 } }, -- Alderney, tereny przemysłowe
+            { x = -931.6, y = 1669.6, z = 24.1, to = { x = -756.4, y = 1450.9, z = 2.4 } }, -- północne Alderney, brzeg
+            { x = 2383.2, y = 270.2, z = 6.3, to = { x = 2393.9, y = 511.4, z = 6.3 } }, -- lotnisko
+        },
     },
     medic = {
         reviveDistance = 3,
@@ -369,7 +385,7 @@ Config = {
         respawnDelay = 3000,        -- "od razu": tyle leży, żeby serwer zdążył policzyć strzał zabójcy
         respawnAfter = 30000,       -- mimo medyka obok ranny może wtedy wybrać szpital
         hospitalFee = 100,
-        dropTime = 300000, dropRadius = 4, -- gotówka z ręki leży tyle ms tam, gdzie ranny padł; podniesie ją tylko on
+        dropTime = 300000, dropRadius = 4, dropWarn = 60000, -- gotówka z ręki leży tyle ms tam, gdzie ranny padł; podniesie ją tylko on
         reward = 200, xp = 40,
     },
     -- Mechanik. Stan auta zna tylko klient kierowcy; progi do sprawdzenia w grze.
@@ -688,6 +704,19 @@ Config = {
         fall = 4,                   -- kto spadł o tyle, tego stawiamy od nowa
         push = 1.5, back = 5000,    -- przepchnięty o tyle metrów wraca na miejsce, najwyżej raz na back ms
         talk = 3,                   -- z tylu metrów działa klawisz
+        -- co robią, gdy stoją: { zestaw, animacja } z docs/ANIMACJE.md albo "phone"; typ miejsca, a bez niego płeć
+        idle = 9000,                -- przerwa między animacjami, do dwóch razy dłuższa
+        idles = {
+            male = { { "amb@standing_male", "crick_neck" }, { "amb@standing_male", "look_around" }, { "amb@standing_male", "look_at_watch" } },
+            female = { { "amb@standing_female", "look_around" }, { "amb@standing_female", "look_at_nails" }, { "amb@standing_female", "look_at_watch" } },
+            shop = { { "amb@standing_vendor", "idle_a" }, { "amb@standing_vendor", "idle_b" }, { "amb@standing_vendor", "idle_c" } },
+            food = { { "amb@standing_vendor", "idle_a" }, { "amb@standing_vendor", "idle_b" }, { "amb@standing_vendor", "idle_c" } },
+            bar = { { "amb@bar", "wipe_counter" }, { "amb@bar", "clean_glass" } },
+            club = { { "amb@bouncer_idles_a", "crack_knuckles" }, { "amb@bouncer_idles_a", "lookaround_b" }, { "amb@bouncer_idles_a", "shake_legs" } },
+            garage = { { "amb@service_idles_b", "scratch_head" }, { "amb@misc", "aches_back" }, { "amb@standing_male", "look_around" } },
+            dealer = { "phone", { "amb@standing_male", "look_at_watch" }, { "amb@standing_male", "look_around" } },
+            docks = { "phone", { "amb@standing_male", "look_around" } }, courier = { "phone" }, taxi = { "phone" },
+        },
         models = {                  -- typ miejsca -> możliwe modele (wybór stały dla miejsca)
             food = { "M_M_SHORTORDER", "F_Y_WAITRESS_01" }, shop = { "M_Y_SHOPASST_01", "M_M_KOREACOOK_01" },
             clothes = { "F_Y_SHOP_03", "F_Y_SHOP_04" }, bar = { "M_Y_BARMAN_01" }, club = { "M_Y_BOUNCER_01", "M_Y_BOUNCER_02" },

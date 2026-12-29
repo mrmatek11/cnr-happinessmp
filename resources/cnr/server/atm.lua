@@ -1,4 +1,4 @@
--- Bankomaty z mapy gry. Pozycji nie ma w jawnych plikach gry, więc zbiera je klient administratora, gdy jeździ po mieście.
+-- Bankomaty z mapy gry. Stałe to miejsca typu point z configu. Następne zbiera klient administratora, gdy jeździ po mieście.
 Database.Execute([[CREATE TABLE IF NOT EXISTS atms (
   id INTEGER PRIMARY KEY AUTOINCREMENT, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL
 )]], {})
@@ -9,8 +9,10 @@ function CnR.syncAtms(player)
 end
 
 local function known(spot, radius)
-  for _, atm in ipairs(atms) do
-    if CnR.near(spot, atm, radius) then return true end
+  for _, list in ipairs({ atms, CnR.placesWhere(function(p) return p.kind == "point" end) }) do
+    for _, atm in ipairs(list) do
+      if CnR.near(spot, atm, radius) then return true end
+    end
   end
   return false
 end

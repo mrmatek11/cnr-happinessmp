@@ -1,9 +1,9 @@
 -- Ludzie w miejscach i przy celach zadań, znaczniki miejsc, napad przez celowanie.
 -- Wszystko lokalne: serwer o tych postaciach nie wie.
 
--- sprite'y: https://happinessmp.net/docs/game/blips
-local sprites = { food = 57, shop = 78, clothes = 50, bar = 47, club = 51, garage = 75, dealer = 68, guns = 59,
-  bank = 72, hospital = 62, police = 60, base = 94, docks = 79 }
+-- sprite'y: https://happinessmp.net/docs/game/blips; 68 i 94 to w grze blade kropki, 129 tylko w TBoGT
+local sprites = { food = 57, shop = 129, clothes = 50, bar = 47, club = 51, garage = 75, dealer = 79, guns = 59,
+  bank = 72, hospital = 62, police = 60, base = 29, docks = 48 }
 local menus = { base = true, dealer = true, guns = true, clothes = true, bank = true, food = true, shop = true,
   bar = true, club = true, hospital = true, police = true, garage = true }
 local cleanOnly = { base = true, dealer = true, guns = true, clothes = true, bank = true, police = true } -- nie dla poszukiwanych
@@ -85,6 +85,24 @@ local function turn(slot, entry, me)
   Game.SetCharHeading(entry.ped, heading)
 end
 
+-- Stojący co jakiś czas coś robi: raz odtworzona animacja albo rozmowa przez telefon.
+-- ponytail: zestawów nie zwalniamy, jest ich kilka i są małe
+local function idle(slot, entry, now)
+  if entry.place.kind == "patient" or entry.fighting or entry.drawing or (handsUp[slot] or 0) > now or now < (entry.idleAt or 0) then return end
+  local cfg = Config.npc
+  local list = cfg.idles[entry.place.kind] or Game.IsCharMale(entry.ped) and cfg.idles.male or cfg.idles.female
+  entry.anim = entry.anim or list[math.random(#list)]
+  local anim = entry.anim
+  if anim == "phone" then
+    Game.TaskUseMobilePhoneTimed(entry.ped, cfg.idle)
+  else
+    Game.RequestAnims(anim[1])
+    if not Game.HaveAnimsLoaded(anim[1]) then return end
+    Game.TaskPlayAnim(entry.ped, anim[2], anim[1], 4.0, false, false, false, false, -1)
+  end
+  entry.anim, entry.idleAt = nil, now + math.random(cfg.idle, cfg.idle * 2)
+end
+
 function CnR.npcAt(kind, x, y, z)
   if job and job.kind == kind and job.x == x and job.y == y and job.z == z then return end
   remove("job")
@@ -137,7 +155,14 @@ CnR.addAction(function()
   if canRob then
     text = text .. " · " .. CnR.t(CnR.lang, "ui_rob_hint")
   end
-  return { text = text, run = function() CnR.openMenu(kind) end }
+  return { text = text, run = function()
+    local ped, _, char = peds[best] and peds[best].ped, CnR.me()
+    if ped and Game.DoesCharExist(ped) then -- spojrzenie i powitanie głosem z gry
+      Game.TaskLookAtChar(ped, char, 5000, 0)
+      Game.SayAmbientSpeech(ped, "GENERIC_HI", true, true, 0)
+    end
+    CnR.openMenu(kind)
+  end }
 end)
 
 local function aim(me)
@@ -269,10 +294,7 @@ function CnR.refreshPlace(id)
   remove(id)
   if blips[id] then Game.RemoveBlip(blips[id]) blips[id] = nil end
   if started and not stopped and not spot.disabled and sprites[spot.kind] then
-    local blip = Game.AddBlipForCoord(spot.x + 0.0, spot.y + 0.0, spot.z + 0.0)
-    Game.ChangeBlipSprite(blip, sprites[spot.kind])
-    Game.SetBlipAsShortRange(blip, true)
-    blips[id] = blip
+    blips[id] = CnR.placeBlip(spot, sprites[spot.kind], spot.kind)
   end
 end
 
@@ -304,7 +326,7 @@ Events.Subscribe("scriptInit", function()
         if job then update("job", job, math.floor(math.abs(job.x + job.y)) + 1, me) end
 
         for slot, entry in pairs(peds) do
-          if exists(entry) then turn(slot, entry, me) end
+          if exists(entry) then turn(slot, entry, me); idle(slot, entry, now) end
         end
         findNearby(me)
         defend(me, now)

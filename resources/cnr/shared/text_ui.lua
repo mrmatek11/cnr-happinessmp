@@ -144,6 +144,8 @@ local texts = {
   ui_colour = { pl = "Kolor", en = "Colour" },
   ui_buy = { pl = "Kup", en = "Buy" },
   ui_free = { pl = "Za darmo", en = "Free" },
+  ui_missing_xp = { pl = "brakuje %d XP", en = "%d XP to go" },
+  ui_xp_hint = { pl = "XP zdobywasz za pracę, wyzwania dnia i napady.", en = "Earn XP from jobs, daily challenges and robberies." },
   ui_need_level = { pl = "Potrzebny poziom %d", en = "Level %d required" },
   ui_need_money = { pl = "Brakuje %s na koncie", en = "You need %s more in the bank" },
   ui_need_slot = { pl = "Brak wolnego miejsca. Sprzedaj auto albo awansuj.", en = "No free slot. Sell a car or level up." },

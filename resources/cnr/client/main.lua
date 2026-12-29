@@ -70,6 +70,16 @@ function CnR.worldText(key, x, y, z, colour, alpha, scale, offset, log)
   Game.SetTextCentre(false)
 end
 
+-- Stała ikona miejsca. Legenda mapy bierze tekst ASCII, więc bez polskich liter.
+local ascii = { ["ą"] = "a", ["ć"] = "c", ["ę"] = "e", ["ł"] = "l", ["ń"] = "n", ["ó"] = "o", ["ś"] = "s", ["ź"] = "z", ["ż"] = "z", ["Ś"] = "S", ["Ż"] = "Z" }
+function CnR.placeBlip(place, sprite, kind)
+  local blip = Game.AddBlipForCoord(place.x + 0.0, place.y + 0.0, place.z + 0.0)
+  Game.ChangeBlipSprite(blip, sprite)
+  Game.ChangeBlipNameFromAscii(blip, (CnR.t(CnR.lang, "place_" .. kind):gsub(utf8.charpattern, ascii)))
+  Game.SetBlipAsShortRange(blip, true)
+  return blip
+end
+
 -- Znacznik na mapie; ten sam klucz przesuwa istniejący. sprite: https://happinessmp.net/docs/game/blips
 function CnR.marker(key, x, y, z, sprite, route, colour)
   local blip = markers[key]

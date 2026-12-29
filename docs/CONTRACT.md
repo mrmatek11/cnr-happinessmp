@@ -32,6 +32,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/smuggle.lua | przemyt na czas; teksty w text_work | 4. Auta i prace |
 | server/waves.lua, client/waves.lua, shared/text_waves.lua | fale bandytów: serwer liczy czas i płaci, bandyci tylko u klienta | 4. Auta i prace |
 | server/redzone.lua, client/redzone.lua, shared/text_redzone.lua | redzone: walki cywilów bez policji, /redzone | 2. Policja |
+| server/jump.lua, client/jump.lua, shared/text_jump.lua | skoki ze spadochronem: start, lot na kliencie, ocena lądowania na serwerze | wspólne |
 | server/atm.lua, client/atm.lua, shared/text_atm.lua | bankomaty z mapy gry: lista w bazie, szukanie przez klienta administratora, wpłata | wspólne |
 | server/club.lua, client/club.lua, shared/text_club.lua | noc w klubie: /club, /dance | 4. Auta i prace |
 | server/race.lua, client/race.lua, shared/text_race.lua | uliczne wyścigi: zapisy, punkty, pula, nagrody | 4. Auta i prace |
@@ -92,6 +93,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | movedAt | ms | ostatni ruch; stojący policjant nie zajmuje miejsca w limicie |
 | inJail | bool/nil | czeka na komunikat o wyjściu; sam koniec kary jest w cooldowns.jail |
 | rob | table/nil | trwający napad: placeId, kind, startedAt, paidAt, shownAt, total, cash, given, clerk (wspólna reakcja miejsca do odejścia ostatniego rabusia) |
+| firstCourier | bool/nil | Czeka na pierwszy kurs. Przy logowaniu sprawdzamy postęp kuriera w pierwszych krokach (daily, dzień 0). Start lub wznowienie kursu kasuje flagę do końca połączenia. |
 | job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp. Skok (server/heist.lua): heist = true, kind = vault albo delivery, startedAt, share (łup przy dostawie). Zadanie z etapami (server/service.lua): service = true, task = blood albo witness, kind = blood, blooddrop albo witness, stop, km, legAt, minTime, deadline |
 | doubleRob | table/nil | ostatni napad doprowadzony co najmniej do połowy: placeId, from, to, given. Zapisuje police.lua, zużywa albo przy resecie kasuje doublehit.lua |
 | inZone, zoneCash, zoneStreak | strefa/nil, int/nil, int/nil | w redzone; kasa za zabójstwa od wejścia (przepada przy śmierci tam); seria. Tylko redzone.lua |
@@ -276,6 +278,8 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 
 ## 5. Zdarzenia klient -> serwer
 
+Serwer co `Config.tick` sprawdza, czy może uruchomić pierwszy kurs przez obsługę `/job`. Kurs rusza, gdy cywil spełnia `CnR.free`, ma świeżą pozycję, nie ma gwiazdek i minęła przerwa. Czat podaje zapłatę, XP i `/quit`. Po rezygnacji lub porażce kolejny kurs w tej sesji tylko na żądanie.
+
 Przemyt: `/smuggle`, odbiór w miejscu typu point (do `smuggle.pickup`), potem dostawa do innego punktu co najmniej `smuggle.minDistance` dalej. Etapy sprawdza serwer sam, w `player.job` z `smuggle = true` (kind pickup albo smuggle, deadline, minTime, km, rushed). Odbiór daje gwiazdki potwierdzone (`crimes.smuggling`). Płaci łup do ręki: baza i droga plus premia za szybkość; kto dotrze przed `minTime`, czeka i premii nie dostaje. Po terminie, przy areszcie, śmierci, /quit i wyjściu przemyt przepada.
 
 Seria napadów: każdy napad doprowadzony co najmniej do połowy podnosi `player.chain` i odnawia `robbery.chain.window`. Kolejny napad ma łup i XP większe o `step` za każdy poprzedni, najwyżej `max` razy. Wpłata w banku i `CnR.reset` (śmierć, areszt, zmiana roli) kończą serię.
@@ -375,6 +379,9 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:place` | akcja (go/next/prev/set/off/list), id:int, heading:num | alive, dev i administrator, wybór na serwerze, set włącza miejsce ze świeżą przyjętą pozycją |
 | `cnr:place:ready` | id:int | alive, dev i administrator, jednorazowo po wczytaniu celu przed upływem limitu |
 | `cnr:test` | akcja, cel:int (ID gracza), wartość:string (do 240 bajtów, może być ""), heading:num | - | tylko administrator, co 100 ms; każda akcja trafia do server.log z `[TEST]` |
+| `cnr:jump` | - | - | `/jump`: trasa do najbliższego skoku |
+| `cnr:jump:start` | numer 1..#`jump.spots` | alive | pieszo przy starcie, bez gwiazdek i zajęcia; serwer dopuszcza teleport w górę |
+| `cnr:jump:land` | - | alive | tylko po starcie, między `jump.minTime` a `jump.time`; odległość od celu serwer liczy ze swojej pozycji |
 | `cnr:atm:found` | x, y, z:num | - | tylko administrator, blisko niego i dalej niż `atm.range` od znanych; pozostałym cicho odmawia |
 | `cnr:test:ready` | - | - | tylko administrator, jednorazowo po wczytaniu terenu, przed upływem limitu |
 | `cnr:waves` | - | civ, alive | /waves: bez gwiazdek, zadania i napadu, świeża pozycja, przerwa na konto, limit bandytów; koło wokół gracza |
@@ -426,8 +433,12 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:goods:give` | goodsKey | dodaj zdrowie, pancerz albo napraw i umyj auto (używane, a pieszo to, którym gracz przyjechał do warsztatu) |
 | `cnr:weapon:give` | weaponId, ammo | daj broń |
 | `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery, blooddrop, pickup i smuggle także czas etapu, kind = "" usuwa |
-| `cnr:atms` | lista {x, y, z} | bankomaty do dopisania: całość przy wejściu, potem po jednym |
+| `cnr:jump:route` | numer | trasa do startu skoku |
+| `cnr:jump:go` | numer | przeniesienie nad start i znacznik celu |
+| `cnr:atms` | lista {x, y, z} | bankomaty do dopisania obok miejsc `point` z configu: całość przy wejściu, potem po jednym |
 | `cnr:drop` | x, y, z, active | własna gotówka w miejscu śmierci; active = false usuwa znacznik |
+| `cnr:atms` | lista {x, y, z} | bankomaty do dopisania: całość przy wejściu, potem po jednym |
+| `cnr:drop` | x, y, z, active, cash, msLeft | własna gotówka w miejscu śmierci (w każdej roli, także po powrocie do gry); active = false usuwa znacznik i licznik |
 | `cnr:stash` | x, y, z, near | skrytka w pobliżu; near = false usuwa znacznik |
 | `cnr:club` | x, y, z, active | znacznik i trasa do dzisiejszego klubu; active = false usuwa |
 | `cnr:dance` | - | zatańcz przez `club.dance` ms |
@@ -486,6 +497,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `prompt` | {text, key}; bez text = schowaj | ui.lua |
 | `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug, turf | ui.lua |
 | `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
+| `drop` | {cash, ms, total, distance} = gotówka po śmierci: ile, ile zostało, z ilu i jak daleko; {} = koniec | freeroam.lua |
 | `dead` | {text, ms} = nakładka rannego z odliczaniem (ms może nie być); {} = koniec | medic.lua |
 | `toast` | {text} powiadomienie na ekranie i w menu, z kodami `{RRGGBB}`; kilka naraz układa się w stos, a powtórka i kolejna liczba odliczania (`3...`) zastępują starą | main.lua |
 | `levelup` | {level, reward, new: [{key, kind}]}; kind: car, weapon, goods, skin | ui.lua |
@@ -499,6 +511,8 @@ Lokalnie: `["camera", akcja, wartość?]` na kartach outfits i look w base, clot
 WebUI wysyła lokalne `["track", id]` do klienta policji. GPS przełącza się na istniejącym znaczniku. Działa tylko dla policjanta z widocznym celem. Znika przy utracie widoczności, przedawnieniu celu lub zmianie roli. Odległość jest w metrach, a `bounty` to podstawowa kwota za areszt przed premiami i limitami. Serwer przesyła 0 dla osób bez uprawnień, pozycji lub podstaw do aresztu. Rozliczenie pozostaje na serwerze.
 
 WebUI trzyma rozmiar, kontrast tła, szczegółowość HUD i widoczność panelu zadań w `localStorage` pod kluczem `cnr.hud`, jeśli klient pozwala na zapis. Przy braku dostępu działają w pamięci strony.
+
+Przy zablokowanej broni i autach menu pokazuje brakujące XP z progów `state` i źródła XP. Odmowa zakupu na czacie podaje różnicę między `CnR.xpFor(level)` a XP konta.
 
 Panel zadań na HUD bierze dane z `daily`: `first`, dopóki nieskończone, potem `tasks` z nagrodą `all`. Nie ma go, gdy wszystko zrobione, menu jest otwarte, trwa wyścig, napad lub odliczanie, gracz jest ranny albo HUD jest minimalny. Gdy brakuje miejsca pod portfelem, ekipą i powiadomieniami, zostaje samo bieżące zadanie, a potem panel i klawisze znikają na ten czas.
 

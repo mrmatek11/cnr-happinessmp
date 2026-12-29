@@ -168,9 +168,11 @@ local function finishArrest(cop, target)
     CnR.say(cop, "police_no_reward", target.name)
   end
   CnR.reset(target)
+  local cash = target.loot
   CnR.clearStars(target, false)
   CnR.setDead(target, false) -- więzienie samo stawia na nogi
   CnR.jail(target, police.jailTime)
+  if cash > 0 then CnR.say(target, "police_jailed_cash", cash) end
 end
 
 -- Kilku policjantów może aresztować naraz, wygrywa pierwszy. Blokada "już aresztowany" pozwalałaby
@@ -263,8 +265,10 @@ function CnR.killed(target)
     CnR.addXp(killer, target.bounty * (hunted and hunt.xp or police.killXp))
     CnR.say(killer, "police_kill_reward", target.name, money)
   end
+  local cash = target.loot
   CnR.clearStars(target, false)
   CnR.say(target, "police_killed", killer.name)
+  if cash > 0 then CnR.say(target, "police_killed_cash", cash) end
 end
 
 -- wspólne ----------------------------------------------------------------

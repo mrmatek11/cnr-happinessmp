@@ -8,6 +8,7 @@ CnR.addActivity = function(kind, fits, start, running)
 end
 Mock.load("server/race")
 
+Config.daily.first = {} -- bez kursu na start
 local cfg = Config.race
 local overtime = cfg.overtime
 cfg.overtime = 3600000 -- w testach zawodnicy jadą po kolei, nie naraz

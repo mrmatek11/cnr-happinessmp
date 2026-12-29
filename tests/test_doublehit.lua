@@ -4,6 +4,7 @@ Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "
   "server/case", "server/director", "server/work",
   "server/doublehit")
 
+Config.daily.first = {} -- bez kursu na start
 local cfg = Config.doubleHit
 local shops = {}
 for id, place in ipairs(Config.places) do

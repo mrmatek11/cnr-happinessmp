@@ -31,6 +31,10 @@ load("server/core", "server/admin", "server/atm")
 function CnR.banned() return false end -- konta są w innym teście
 Mock.join(3, "civ", 60.0)
 assert(#Mock.last(3, "cnr:atms")[1] == 2 and CnR.atAtm(CnR.players[3]))
+local point
+for _, p in ipairs(Config.places) do if p.kind == "point" then point = p end end
+CnR.allowTeleport(CnR.players[3], point.x, point.y, point.z)
+assert(CnR.atAtm(CnR.players[3]), "stałe punkty z configu też są bankomatami")
 
 -- klient
 io.open = open
@@ -62,7 +66,9 @@ Mock.run(600)
 local sent = Client.count(Client.sent, "cnr:atm:found")
 Mock.run(3000)
 assert(Client.count(Client.sent, "cnr:atm:found") == sent, "znanego nie zgłasza drugi raz")
-assert(Client.count(Client.calls, "Game.AddBlipForCoord") == 1 and Client.count(Client.calls, "Game.DrawCheckpoint") > 0)
+local points = 0
+for _, p in ipairs(Config.places) do if p.kind == "point" then points = points + 1 end end
+assert(points == 14 and Client.count(Client.calls, "Game.AddBlipForCoord") == points + 1 and Client.count(Client.calls, "Game.DrawCheckpoint") > 0)
 assert(not action(), "za daleko na klawisz")
 me = { x = object.x + 1.0, y = object.y, z = object.z }
 action().run()
