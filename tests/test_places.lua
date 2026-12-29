@@ -15,7 +15,7 @@ local function start(dev)
   function CnR.bonus() return 1 end
 end
 
-start(true)
+start(false) -- komendy działają administratorowi także bez dev
 local a, b = Mock.join(1, "civ"), Mock.join(2, "civ")
 local p, dest = Config.places[1], Config.places[4]
 local original = p.x
@@ -54,7 +54,7 @@ place("go", 1)
 fire(a, "cnr:place:ready", 1)
 assert(CnR.near(a, p, 0))
 place("set", 0, 90)
-assert(not p.heading)
+assert(p.heading == 0)
 fire(a, "cnr:pos", p.x, p.y, p.z, false)
 local accepted = a.pos
 fire(a, "cnr:pos", dest.x, dest.y, dest.z, false)
@@ -62,7 +62,7 @@ fire(a, "cnr:place:ready", 1)
 assert(a.pos == accepted)
 Mock.now = Mock.now + Config.pos.maxAge
 place("set", 0, 90)
-assert(not p.heading)
+assert(p.heading == 0)
 
 -- Po wystarczającym czasie dochodzimy do innego miejsca.
 Mock.now = Mock.now + Config.minute
@@ -108,9 +108,9 @@ place("off")
 fire(c, "cnr:export:start")
 assert(Config.export.docks.disabled and not c.job)
 
--- Restart z tą samą bazą, bez komend.
+-- Restart z tą samą bazą.
 start(false)
 assert(Config.places[1].heading == 45 and Config.places[1].x == dest.x)
-assert(Config.export.docks.disabled and not Mock.subs["cnr:place"] and not Mock.subs["cnr:place:ready"])
+assert(Config.export.docks.disabled )
 Mock.join(4, "civ")
 assert(Mock.last(4, "cnr:place:update"))

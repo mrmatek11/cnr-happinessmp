@@ -1,4 +1,4 @@
--- Poprawki działają też na publicznym serwerze.
+-- Działa też na publicznym serwerze; komendy tylko dla administratora, sprawdza to serwer.
 local loading
 CnR.hear("cnr:place:update", function(id, x, y, z, heading, disabled)
   local p = Config.places[id]
@@ -7,8 +7,6 @@ CnR.hear("cnr:place:update", function(id, x, y, z, heading, disabled)
   p.heading, p.disabled = heading >= 0 and heading + 0.0 or nil, disabled
   CnR.refreshPlace(id)
 end)
-
-if not Config.dev then return end
 
 local function place(word, extra)
   local id = word and word:match("^%d+$") and math.tointeger(word)
@@ -58,11 +56,11 @@ function CnR.moveTo(id, p)
   if Game.IsCharInAnyCar(char) then
     local car = Game.GetCarCharIsUsing(char)
     Game.SetCarCoordinates(car, p.x, p.y, p.z)
-    if p.heading then Game.SetCarHeading(car, p.heading) end
+    if p.heading then Game.SetCarHeading(car, p.heading + 0.0) end
     Game.SetCarOnGroundProperly(car)
   else
     Game.SetCharCoordinates(char, p.x, p.y, p.z)
-    if p.heading then Game.SetCharHeading(char, p.heading) end
+    if p.heading then Game.SetCharHeading(char, p.heading + 0.0) end
   end
 end
 

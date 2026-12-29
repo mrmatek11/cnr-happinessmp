@@ -17,7 +17,10 @@ local function fresh()
   menus, actions, pages = {}, {}, {}
   local n = Client.natives
   local function handle() nextHandle = nextHandle + 1; return nextHandle end
-  n.GetCharCoordinates = function() return me.x, me.y, me.z end
+  n.GetCharCoordinates = function(h)
+    local p = peds[h] or me
+    return p.x, p.y, p.z
+  end
   n.IsCharInAnyCar = function() return me.inCar end
   n.IsPlayerDead = function() return me.dead end
   n.HasModelLoaded = function() return loaded end
@@ -54,7 +57,8 @@ local function fresh()
   n.ActivateScriptedCams = function(on) cams.active = on end
 
   Mock.load("shared/config", "shared/util", "shared/locale", "client/main")
-  CnR.addTexts({ ui_talk = { pl = "Porozmawiaj: %s", en = "Talk: %s" }, ui_rob_hint = { pl = "celuj", en = "aim" } })
+  CnR.addTexts({ ui_talk = { pl = "Porozmawiaj: %s", en = "Talk: %s" }, ui_rob_hint = { pl = "celuj", en = "aim" },
+    ui_rob_wanted = { pl = "Obrabuj: %s", en = "Rob: %s" } })
   for kind in pairs(Config.npc.models) do CnR.addTexts({ ["place_" .. kind] = { pl = kind, en = kind } }) end
   CnR.addAction = function(fn) actions[#actions + 1] = fn end
   CnR.onPage = function(name, fn) pages[name] = fn end
@@ -173,17 +177,42 @@ Mock.run(1000)
 assert(pedAt(shop))
 
 -- rozmowa
+assert(prompt().text == "Talk: shop", "bez roli cywila nie ma napadu")
+CnR.state.role = "civ"
 local a = assert(prompt())
-assert(a.text == "Talk: shop", a.text)
+assert(a.text == "Talk: shop · aim", a.text)
 a.run()
 assert(menus[1] == "shop")
 CnR.menu = nil
 CnR.state.stars = 1
 assert(prompt(), "poszukiwany kupi w sklepie")
 shop.kind = "bank"
-assert(not prompt(), "poszukiwanego bank nie obsłuży")
+assert(prompt().text == CnR.t(CnR.lang, "ui_need_clean"), "poszukiwanego bank nie obsłuży i mówi dlaczego")
+CnR.bankUntil = Mock.now + 5000
+assert(prompt().text == "Rob: bank", "w czasie zdarzenia można obrabować")
+CnR.bankUntil = nil
+shop.kind = "clothes"
+a = assert(prompt())
+assert(a.text == "Rob: clothes")
+a.run()
+assert(Client.sent[#Client.sent].name == "cnr:rob:start" and Client.sent[#Client.sent].args[1] == id)
+Client.sent[#Client.sent] = nil
 shop.kind = "shop"
 CnR.state.stars = 0
+-- przepchnięty wraca na miejsce, ale nie co chwilę
+do
+  local moved, old = pedAt(shop)
+  Mock.run(Config.npc.back)
+  moved.x = shop.x + 3.0
+  Mock.run(1000)
+  local again, new = pedAt(shop)
+  assert(again and new ~= old and not peds[old], "przepchnięty")
+  again.x = shop.x + 3.0
+  Mock.run(1000)
+  assert(peds[new], "przerwa")
+  Mock.run(Config.npc.back)
+  assert(pedAt(shop) and not peds[new])
+end
 me.inCar = true
 assert(not prompt())
 me.inCar = false
@@ -425,7 +454,7 @@ for _, lang in ipairs({ "pl", "en" }) do
   assert(prompt().text == CnR.t(lang, "ui_base"))
 end
 CnR.state.stars = 1
-assert(not prompt())
+assert(prompt().text == CnR.t(CnR.lang, "ui_need_clean"))
 
 -- Poprawka podczas gry usuwa stary znacznik i peda również bez komend dev.
 fresh()

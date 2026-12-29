@@ -142,7 +142,9 @@ local function enter(player, row, message)
   player.level, player.bounty, player.loot = CnR.levelFor(row.xp), row.bounty, row.cash
   accountCooldowns[row.id] = accountCooldowns[row.id] or player.cooldowns
   player.cooldowns = accountCooldowns[row.id]
-  player.role = "civ" -- od razu do gry, bez wyboru; inną rolę bierze się w bazie
+  -- od razu do gry, bez wyboru; inną rolę bierze się w bazie albo wraca z przerwanym zadaniem
+  player.role = CnR.pausedRole and CnR.pausedRole(player) or "civ"
+  CnR.loadRank(player)
   if player.stars > 0 then player.lastCrimeAt = System.GetTime() end -- poszukiwany po powrocie nadal jest poszukiwany
   CnR.sendState(player) -- przed strojem: broń służbowa zależy od poziomu
   if CnR.collectRace then CnR.collectRace(player) end -- wpisowe albo nagroda z wyścigu
@@ -153,6 +155,7 @@ local function enter(player, row, message)
   if CnR.muted(player) then CnR.send(player, "cnr:mute", player.cooldowns.mute - System.GetTime()) end
   CnR.say(player, message, player.name)
   CnR.say(player, "role_hint")
+  if CnR.resumeJob then CnR.resumeJob(player) end
 end
 
 -- strona GUI jest gotowa (także po przeładowaniu)

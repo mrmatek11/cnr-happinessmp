@@ -57,6 +57,10 @@ CnR.addTexts({
   job_wanted = { pl = "{FF5555}Poszukiwani nie dostają zadań.", en = "{FF5555}No jobs for wanted people." },
   job_rob = { pl = "{FF5555}Nie w czasie napadu.", en = "{FF5555}Not during a robbery." },
   job_none = { pl = "{FF5555}Nie masz zadania.", en = "{FF5555}You have no job." },
+  job_resumed = {
+    pl = "{55FF55}Wracasz do przerwanego zadania. Ten sam cel i zapłata, startujesz z bazy.",
+    en = "{55FF55}Your interrupted job is back. Same target and pay, starting from the base.",
+  },
   job_quit = { pl = "Zadanie porzucone.", en = "Job dropped." },
   job_timeout = { pl = "{FF5555}Czas na zadanie minął.", en = "{FF5555}The job timed out." },
   job_too_fast = { pl = "{FF5555}Za szybko. Poczekaj %d s.", en = "{FF5555}Too fast. Wait %d s." },

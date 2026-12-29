@@ -1,5 +1,18 @@
 # Historia zmian
 
+## 0.3.1
+
+- Po rozłączeniu zadanie czeka 5 minut: po zalogowaniu wraca ten sam cel, zapłata i rola. Napad, skok i wyścig dalej przepadają.
+- Sprzedawca w Perseusie przy ratuszu i kasjer w banku stoją w środku.
+- Policja z gry goni też jadącego: szybsze radiowozy na sygnale, przed autem gracza, nowe co 20 s.
+- Policjanci i radiowozy nie znikają już na oczach gracza: odwołany patrol odjeżdża, a zabici i wraki zostają.
+- Administrator ma na publicznym serwerze zakładkę Test (kasa, poziom, gwiazdki, teleporty, auta, broń, zdarzenia, znaczniki, miejsca) i komendy `/test`, `/mark`, `/place`.
+- Uzbrojeni sprzedawcy są na razie wyłączeni: po wyjęciu broni przez kasjera gra się raz zamknęła.
+- Przepchnięty sprzedawca wraca na swoje miejsce.
+- Poszukiwany widzi przy sprzedawcy, że najpierw musi zgubić gwiazdki. Wcześniej klawisz akcji po prostu nie działał.
+- Podpowiedź przy sklepie mówi, jak go obrabować, także bez broni. Poszukiwany zaczyna napad klawiszem akcji.
+- Kolorowe koło nie zasłania podglądu postaci w menu, a żółty znacznik celu nie zalewa ekranu, gdy w nim stoisz.
+
 ## 0.3
 
 - Warsztat z podglądem na żywo: lakier główny i drugi, połysk, malowania i dodatki, naprawa z myciem. Prywatne auto zapamiętuje wygląd. Za dopłatą nowy lakier gubi policję (do 3 gwiazdek). Drugi warsztat stoi przy bazie. Komendy `/workshop`, `/paint`, `/respray`, `/livery`, `/extra`.

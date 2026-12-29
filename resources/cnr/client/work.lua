@@ -123,6 +123,7 @@ CnR.onStop(function()
 end)
 
 CnR.hear("cnr:event", function(kind, x, y, z, msLeft, radius)
+  if kind == "bank" then CnR.bankUntil = System.GetTime() + msLeft end -- dla podpowiedzi przy okienku banku
   if kind == "hot" then radius = Config.event.hotRadius end
   local ring = kind == "hill" or kind == "battle"
   local area = msLeft > 0 and (radius or 0) > 0 and not ring -- koło: gorąca dzielnica i wskazówki walizki
@@ -338,7 +339,8 @@ Events.Subscribe("scriptInit", function()
           local d = CnR.distance(here, t)
           if d < 100 and t.size then
             drawing = true
-            Game.DrawCheckpoint(t.x, t.y, t.z - 1.0, t.size, 255, 200, 0)
+            -- od środka koło zalewa kolorem cały ekran; 4 m to zapas na kamerę za plecami
+            if d > t.size + 4 then Game.DrawCheckpoint(t.x, t.y, t.z - 1.0, t.size, 255, 200, 0) end
           end
           if key == "job" and not stage and d <= Config.job.radius and System.GetTime() - reportedAt >= 2000
             and (not t.model or inModel(t.model)) then

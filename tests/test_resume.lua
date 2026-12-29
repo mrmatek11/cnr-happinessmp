@@ -1,0 +1,100 @@
+-- Rozłączenie w trakcie zadania: po zalogowaniu wraca ten sam cel, zapłata i rola, a teleport do bazy nic nie daje.
+Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "shared/text_work", "shared/text_service",
+  "shared/text_police", "server/core", "server/sha256", "server/data", "server/role", "server/account", "server/progress", "server/party",
+  "server/police", "server/robbery", "server/case", "server/director", "server/work", "server/shop", "server/service", "server/smuggle")
+Config.event.kinds = {}
+Player.GetIP = function(id) return "10.0.0." .. id end
+local base, home = Config.spawn, Config.places[1]
+
+local function fire(id, name, ...) Mock.now = Mock.now + 1100 Mock.fire(id, name, ...) end
+local function at(p, place) CnR.allowTeleport(p, place.x, place.y, place.z) end
+local function enter(id, mode)
+  Mock.fire(id, "cnr:join", "rs" .. id, "pl")
+  fire(id, "cnr:auth", mode or "login", "secret" .. id)
+  local p = assert(CnR.players[id])
+  assert(p.account)
+  at(p, base)
+  return p
+end
+local function leave(id) Mock.builtin("playerDisconnect", id, "nick" .. id, 1) end
+local function back(id, away)
+  leave(id)
+  Mock.now = Mock.now + (away or 60000)
+  return enter(id)
+end
+local function told(id, key)
+  for _, line in ipairs(Mock.chat) do if line.id == id and line.text == CnR.t("pl", key) then return true end end
+end
+
+-- kurs kuriera
+local civ = enter(1, "register")
+assert(not told(1, "job_resumed"))
+fire(1, "cnr:job:start", "courier")
+local job = assert(civ.job)
+local x, pay, cash = job.x, job.pay, civ.money
+Mock.now = Mock.now + math.ceil(job.minTime) -- dojechał prawie do celu i go rozłączyło
+civ = back(1)
+assert(civ.job and civ.job.x == x and civ.job.pay == pay and told(1, "job_resumed"))
+local sent = Mock.last(1, "cnr:job")
+assert(sent[1] == "courier" and sent[2] == x)
+at(civ, civ.job)
+fire(1, "cnr:job:reach")
+assert(civ.job and civ.money == cash, "czas dojazdu liczy się od nowa")
+Mock.now = Mock.now + math.ceil(civ.job.minTime)
+at(civ, civ.job)
+fire(1, "cnr:job:reach")
+assert(not civ.job and civ.money == cash + pay, "zapłata raz")
+civ = back(1)
+assert(not civ.job, "skończone zadanie nie wraca")
+
+-- porzucone nie wraca, a za długa przerwa kasuje
+Mock.now = Mock.now + Config.job.cooldown
+at(civ, base)
+fire(1, "cnr:job:start", "courier"); fire(1, "cnr:job:quit")
+civ = back(1)
+assert(not civ.job, "porzucone")
+Mock.now = Mock.now + Config.job.cooldown
+at(civ, base)
+fire(1, "cnr:job:start", "courier")
+assert(civ.job)
+civ = back(1, Config.job.resume + 5000)
+assert(not civ.job, "za późno")
+
+-- policjant wraca jako policjant, z tym samym etapem
+local cop = enter(2, "register")
+CnR.setRole(cop, "cop")
+fire(2, "cnr:job:start", "witness")
+assert(cop.job).stop = 2
+cop = back(2)
+assert(cop.role == "cop" and cop.job.task == "witness" and cop.job.stop == 2)
+assert(Mock.last(2, "cnr:role")[1] == "cop")
+-- pod jego nieobecność ktoś zajął miejsce w policji
+leave(2)
+CnR.setRole(civ, "cop"); civ.movedAt = Mock.now + 60000
+cop = enter(2)
+assert(cop.role == "civ" and not cop.job, "limit policji")
+CnR.setRole(civ, "civ")
+
+-- transport krwi: termin stoi w czasie nieobecności, ale starcza na drogę z bazy
+CnR.setRole(cop, "med")
+Mock.now = Mock.now + Config.job.cooldown
+at(cop, base)
+fire(2, "cnr:job:start", "blood")
+job = assert(cop.job)
+job.kind, job.deadline = "blooddrop", Mock.now + 5000
+cop = back(2)
+assert(cop.job.kind == "blooddrop" and Mock.last(2, "cnr:job")[5] >= 3000)
+assert(cop.job.deadline >= Mock.now + CnR.distance(base, cop.job) / Config.service.blood.speed * 1000 - 2000)
+
+-- przemyt: zostaje czas, przepada premia za szybkość; gwiazdki też wracają
+at(civ, base)
+fire(1, "cnr:smuggle")
+job = assert(civ.job)
+local deadline = job.deadline
+civ = back(1)
+assert(civ.job.smuggle and civ.job.rushed and civ.job.deadline <= deadline and Mock.last(1, "cnr:job")[5] == civ.job.deadline)
+
+-- więzień nie wraca do zadania
+civ.cooldowns.jail = Mock.now + 600000
+civ = back(1)
+assert(not civ.job and CnR.jailed(civ), "więzienie")

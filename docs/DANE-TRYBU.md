@@ -10,7 +10,7 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
 
 | ID | Typ | x, y, z | Obrót | W środku | Napad | Opis |
 |---|---|---|---|---|---|---|
-| 1 | Sklep z ubraniami (`clothes`) | 10.8, -657.2, 14.9 |  |  | $400-700, 30 s | Perseus |
+| 1 | Sklep z ubraniami (`clothes`) | 10.8, -670.5, 14.9 | 0 | tak | $400-700, 30 s | Perseus, w głębi sklepu, twarzą do drzwi; do poprawienia w grze przez /place |
 | 2 | Sklep z ubraniami (`clothes`) | 22.3, 811.5, 14.8 |  |  | $400-700, 30 s | Perseus |
 | 3 | Sklep z ubraniami (`clothes`) | 888.6, -447.9, 15.9 | 0 | tak | $400-700, 30 s | rosyjski sklep z ubraniami, za CJ_SKANK_COUNTER / CJ_till_2 |
 | 4 | Bar szybkiej obsługi (`food`) | -170.8, 287.4, 14.8 | 90 | tak | $200-400, 30 s | Burger Shot, punkt foodServer |
@@ -31,7 +31,7 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
 | 19 | Salon aut (`dealer`) | -1081.0, 1468.0, 24.0 |  |  | $900-1500, 45 s | salon |
 | 20 | Salon aut (`dealer`) | -1487.0, 1131.0, 23.0 |  |  | $900-1500, 45 s | salon |
 | 21 | Warsztat (`garage`) | 1055.5, -285.5, 21.3 |  |  | $500-900, 40 s | lakiernia |
-| 22 | Bank (`bank`) | -29.9, -468.4, 15.4 |  |  | $4000-7000, 60 s, tylko zdarzenie | bank ze skarbcem; kasa w środku: -8.4, -464.7, 15.4, heading 124, gdy drzwi okażą się otwarte |
+| 22 | Bank (`bank`) | -8.4, -464.7, 15.4 | 124 | tak | $4000-7000, 60 s, tylko zdarzenie | bank ze skarbcem, kasa w środku (lev4_bank3_tills); wejście: -29.9, -468.4, 15.4 |
 | 23 | Szpital (`hospital`) | 1249.4, 173.1, 33.0 |  |  |  | Schottler |
 | 24 | Szpital (`hospital`) | -1372.7, 1262.5, 23.0 |  |  |  | szpital w Alderney |
 | 25 | Komisariat (`police`) | -411.7, 1125.7, 13.4 |  |  |  | parking komisariatu |

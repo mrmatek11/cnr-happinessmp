@@ -27,8 +27,6 @@ function CnR.syncPlaces(player)
   for id in pairs(fixed) do send(player, id) end
 end
 
-if not Config.dev then return end
-
 local function list(player)
   if not next(fixed) then return CnR.say(player, "places_empty") end
   for id, p in ipairs(places) do
@@ -69,7 +67,7 @@ local function save(player, off, heading)
 end
 
 local function allowed(player)
-  if not Config.dev or not CnR.isAdmin(player) then return CnR.say(player, "admin_no") end
+  if not CnR.isAdmin(player) then return CnR.say(player, "admin_no") end
   return true
 end
 

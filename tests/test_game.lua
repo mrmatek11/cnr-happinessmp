@@ -14,6 +14,7 @@ for _, group in ipairs(Config.daily.groups) do
   for _, c in ipairs(group) do c.money, c.xp = 0, 0 end
 end
 Config.daily.allMoney, Config.daily.allXp = 0, 0
+Config.clerk.on = true
 math.randomseed(1) -- losowe łupy i zdarzenia mają być powtarzalne
 local base, spots = Config.spawn, {}
 

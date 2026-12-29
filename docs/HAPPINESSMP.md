@@ -200,7 +200,7 @@ Serwer musi mieć `episode` = 2. Na epizodzie 0 gra najpewniej nie wczyta 17 aut
 
 Dokumentacja HappinessMP **nie podaje żadnych współrzędnych**. Mamy trzy źródła, od najlepszego:
 
-1. Stanąć w miejscu w grze: `/place ID` przenosi, `/place set` zapisuje pozycję i obrót (tylko `Config.dev` i admin). Nowe miejsce: `/mark TYP`, gotowa linia trafia do logu.
+1. Stanąć w miejscu w grze: `/place ID` przenosi, `/place set` zapisuje pozycję i obrót (tylko admin, także na publicznym serwerze). Nowe miejsce: `/mark TYP`, gotowa linia trafia do logu.
 2. Pliki mapy gry, z których pochodzi obecna lista.
 3. Internet, tylko jako wskazówka do sprawdzenia w grze.
 
@@ -314,7 +314,7 @@ Wynik porównania kodu (`40df396`) z dokumentacją. Kolejność według ważnoś
 | 6 | ~~Szpital i więzienie w miejscu startu~~ | `Config.hospital`, `Config.jail` | Tak ma być: start, baza, szpital i więzienie są na jednym parkingu na południu Algonquin. |
 | 7 | **Zapytania do bazy** | `server/data.lua` (27), `achievements.lua`, `admin.lua` | Wszystkie zatrzymują serwer na czas zapytania. Przy kilku graczach to nie problem. Zmierz `stats`; dopiero gdy `tick.peak` rośnie, przenieś **zapisy bez wyniku** na `ExecuteAsync`. Kasa i zakupy zostają zwykłe, żeby nie dało się wydać tych samych pieniędzy dwa razy. |
 | 8 | **GUI w 4K** | `client/ui.lua`, `WebUI.Create` | Strona powstaje w pełnej rozdzielczości ekranu i zajmuje tyle pamięci. Jeśli gra zwalnia, twórz mniejszą i rozciągnij przez `SetRect`, a przy samym HUD ogranicz `SetFrameRate`. |
-| 9 | **Jazda botów i konwoju** | `client/bots.lua`, `drivingMode` | Znaczenie stylów jazdy jest w [rozdziale 12](#12-inne-źródła). Tabela dotyczy `TaskCarDriveToCoord`; czy tak samo działa w `TaskCarMissionPedTarget`, trzeba sprawdzić. |
+| 9 | **Jazda botów i konwoju** | `client/bots.lua`, `mission`, `drivingMode` | Znaczenie numerów: [taskCarMissionPedTarget](https://wiki.gtaconnected.com/Client/Natives/IV/taskCarMissionPedTarget). `mission` 4 wyprzedza i staje, 6 goni na pełnym gazie; `drivingMode` 0 i 2 omijają auta i ignorują światła. Opis dotyczy innego klienta, w HappinessMP trzeba sprawdzić. |
 
 Pomysły, na które pozwala API, a których jeszcze nie używamy:
 

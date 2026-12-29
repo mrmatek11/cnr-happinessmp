@@ -467,7 +467,7 @@ const VIEWS = {
     ];
   },
 
-  // Panel testowy: tylko Config.dev i admins.txt. O wszystkim decyduje server/dev.lua.
+  // Panel testowy: tylko nicki z admins.txt. O wszystkim decyduje server/dev.lua.
   test() {
     const d = obj(S.test), sub = S.sub || "player", who = testWho(), c = S.catalog;
     const act = (label, arg, opts) => button(label, "test", arg, opts);

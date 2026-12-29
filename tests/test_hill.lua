@@ -125,10 +125,10 @@ if DEFS then
   for _, command in ipairs({ "/events", "/hill", "/manhunt" }) do hear("chatCommand", command) end
   assert(Client.count(Client.sent, "cnr:events") == 1 and Client.count(Client.sent, "cnr:hill") == 1
     and Client.count(Client.sent, "cnr:manhunt") == 1)
-  hear("cnr:event", "hill", 0, 0, 0, 300000, 25)
+  hear("cnr:event", "hill", 50, 0, 0, 300000, 25)
   Mock.run(1000)
   assert(calls("AddBlipForCoord") == 1 and calls("AddBlipForRadius") == 0 and calls("DrawCheckpoint") > 0)
-  hear("cnr:event", "hill", 0, 0, 0, 0, 25)
+  hear("cnr:event", "hill", 50, 0, 0, 0, 25)
   local drawn = calls("DrawCheckpoint")
   hear("cnr:event", "manhunt", 0, 0, 0, 240000, 0)
   Mock.run(1000)
