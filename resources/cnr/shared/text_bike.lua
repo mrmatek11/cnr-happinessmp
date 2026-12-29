@@ -1,0 +1,16 @@
+CnR.addTexts({
+  place_bike = { pl = "Tor motocyklowy", en = "Motorcycle course" },
+  ui_fun_bike = { pl = "Tor motocyklowy", en = "Motorcycle course" },
+  ui_fun_bike_note = { pl = "Wyznacz trasę do najbliższego toru. Przejedź slalom na czas.", en = "Route to the nearest course for a timed slalom." },
+  bike_action = { pl = "Rozpocznij slalom", en = "Start slalom" },
+  bike_route = { pl = "Najbliższy tor motocyklowy jest %d m stąd. Trasa jest na mapie.", en = "Nearest motorcycle course: %d m away. Check your map." },
+  bike_no = { pl = "Zgub gwiazdki i zakończ inne zajęcia przed startem.", en = "Lose your stars and finish other activities before starting." },
+  bike_cancel = { pl = "Przejazd przerwany.", en = "Run cancelled." },
+  bike_go = { pl = "Start! Przejedź przez kolejne bramki na tym motocyklu.", en = "Go! Ride this bike through the gates in order." },
+  timer_gold = { pl = "Złoto", en = "Gold" },
+  timer_silver = { pl = "Srebro", en = "Silver" },
+  timer_bronze = { pl = "Brąz", en = "Bronze" },
+  timer_late = { pl = "Bez medalu", en = "No medal" },
+  bike_done = { pl = "%s, %.2f s. Nagroda: $%d i %d XP.", en = "%s, %.2f s. Reward: $%d and %d XP." },
+  bike_wait = { pl = "%s, %.2f s. Kolejna nagroda za %d min.", en = "%s, %.2f s. Next reward in %d min." },
+})

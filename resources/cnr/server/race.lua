@@ -285,26 +285,11 @@ local function reached(player, now)
     end
   end
   local ms = math.floor(at - (race.endsAt - race.limit))
-  local time, best = ms / 1000, CnR.raceRecord(race.track)
-  if not best or ms < best.ms then
-    CnR.setRaceRecord(race.track, player, ms)
-    -- pierwszy przejazd trasy to nie wieść dla całego serwera
-    if best then CnR.sayAll("race_new_record", player.name, time, best.ms / 1000) else CnR.say(player, "race_first_record", time) end
-  end
+  CnR.checkRecord(race.track, player, ms)
+  local time = ms / 1000
   for _, list in ipairs({ race.finished, race.racers }) do
     for _, p in ipairs(list) do CnR.say(p, "race_result", player.name, #race.finished, race.starters, time) end
   end
-end
-
--- pozycja przychodzi co sekundę, więc liczy się odcinek od poprzedniej: szybkie auto przeskoczyłoby punkt
-local function crossed(player, spot)
-  local b = CnR.position(player)
-  if not b then return false end
-  local a = player.prev and b.at - player.prev.at <= 2 * Config.pos.interval and player.prev or b
-  local dx, dy = b.x - a.x, b.y - a.y
-  local len = dx * dx + dy * dy
-  local t = len > 0 and math.max(0, math.min(1, ((spot.x - a.x) * dx + (spot.y - a.y) * dy) / len)) or 0
-  return CnR.distance({ x = a.x + t * dx, y = a.y + t * dy, z = a.z + t * (b.z - a.z) }, spot) <= cfg.radius
 end
 
 CnR.every(Config.tick, function()
@@ -342,7 +327,7 @@ CnR.every(Config.tick, function()
   if race.phase == "go" then
     local arrived = {}
     for _, p in ipairs(race.racers) do
-      if p.onFoot == false and crossed(p, race.route[p.race.next]) then arrived[#arrived + 1] = p end
+      if p.onFoot == false and CnR.crossed(p, race.route[p.race.next], cfg.radius) then arrived[#arrived + 1] = p end
     end
     -- w jednym takcie pierwszy ten, czyja pozycja przyszła wcześniej
     table.sort(arrived, function(a, b) return a.pos.at < b.pos.at end)

@@ -59,6 +59,40 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
 
 | Gdzie w configu | x, y, z | Obrót |
 |---|---|---|
+| `Config.bike.spots[1]` | 1300.7, -708.3, 8.1 |  |
+| `Config.bike.spots[2]` | -894.4, 1714.3, 18.8 |  |
+| `Config.bike.tracks[1].gates[1]` | 1300.7, -708.3, 8.1 |  |
+| `Config.bike.tracks[1].gates[2]` | 1271.5, -709.4, 8.2 |  |
+| `Config.bike.tracks[1].gates[3]` | 1243.1, -713.4, 9.1 |  |
+| `Config.bike.tracks[1].gates[4]` | 1213.4, -718.7, 8.2 |  |
+| `Config.bike.tracks[1].gates[5]` | 1183.1, -726.9, 6.9 |  |
+| `Config.bike.tracks[1].gates[6]` | 1155.3, -735.0, 8.3 |  |
+| `Config.bike.tracks[1].gates[7]` | 1124.1, -747.0, 7.7 |  |
+| `Config.bike.tracks[1].gates[8]` | 1095.3, -753.7, 7.5 |  |
+| `Config.bike.tracks[1].gates[9]` | 1067.2, -751.0, 6.9 |  |
+| `Config.bike.tracks[1].gates[10]` | 1034.7, -751.7, 5.3 |  |
+| `Config.bike.tracks[1].gates[11]` | 1005.3, -753.2, 6.4 |  |
+| `Config.bike.tracks[1].gates[12]` | 972.5, -752.7, 5.8 |  |
+| `Config.bike.tracks[1].gates[13]` | 938.2, -754.0, 8.7 |  |
+| `Config.bike.tracks[1].gates[14]` | 911.8, -743.6, 10.8 |  |
+| `Config.bike.tracks[1].gates[15]` | 902.0, -717.9, 12.4 |  |
+| `Config.bike.tracks[1].gates[16]` | 896.4, -687.0, 12.8 |  |
+| `Config.bike.tracks[1].gates[17]` | 884.6, -658.7, 11.4 |  |
+| `Config.bike.tracks[1].gates[18]` | 871.5, -632.8, 12.5 |  |
+| `Config.bike.tracks[1].gates[19]` | 864.3, -603.8, 11.1 |  |
+| `Config.bike.tracks[2].gates[1]` | -894.4, 1714.3, 18.8 |  |
+| `Config.bike.tracks[2].gates[2]` | -913.4, 1686.1, 23.6 |  |
+| `Config.bike.tracks[2].gates[3]` | -932.2, 1674.9, 23.9 |  |
+| `Config.bike.tracks[2].gates[4]` | -938.0, 1704.0, 22.3 |  |
+| `Config.bike.tracks[2].gates[5]` | -932.9, 1736.4, 20.3 |  |
+| `Config.bike.tracks[2].gates[6]` | -924.4, 1764.9, 19.2 |  |
+| `Config.bike.tracks[2].gates[7]` | -916.4, 1792.3, 19.7 |  |
+| `Config.bike.tracks[2].gates[8]` | -918.3, 1822.7, 21.8 |  |
+| `Config.bike.tracks[2].gates[9]` | -936.8, 1850.6, 22.6 |  |
+| `Config.bike.tracks[2].gates[10]` | -960.1, 1865.8, 22.8 |  |
+| `Config.bike.tracks[2].gates[11]` | -981.4, 1840.0, 22.5 |  |
+| `Config.bike.tracks[2].gates[12]` | -976.7, 1806.5, 22.5 |  |
+| `Config.bike.tracks[2].gates[13]` | -960.1, 1790.1, 20.9 |  |
 | `Config.hospital` | -275.5, -602.7, 5.2 | 122.8 |
 | `Config.jail` | -275.5, -602.7, 5.2 | 122.8 |
 | `Config.jump.spots[1]` | -349.0, -660.4, 5.0 |  |
@@ -156,6 +190,7 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 
 | Gdzie w configu | Model | Numer |
 |---|---|---|
+| `Config.bike` | `SANCHEZ` | `0x2EF89E46` |
 | `Config.jump` | `E2_Parachute` ⚠ | `0x58D6A0A0` |
 | `Config.scenery.objects[1]` | `cj_SECURITY_hut_1` ⚠ | `0x31EE5E2B` |
 | `Config.scenery.objects[2]` | `BM_generator_2` ⚠ | `0xC4F70037` |

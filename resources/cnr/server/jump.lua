@@ -1,21 +1,7 @@
 -- Skok ze spadochronem: serwer wynosi gracza w górę i płaci za lądowanie według własnej, przyjętej pozycji.
 local cfg = Config.jump
 
-local function nearest(player)
-  local best, dist
-  for id, spot in ipairs(cfg.spots) do
-    local d = CnR.distance(player.pos, spot)
-    if not dist or d < dist then best, dist = id, d end
-  end
-  return best, dist
-end
-
-CnR.on("cnr:jump", {}, {}, function(player)
-  if not CnR.near(player, player, 0) then return CnR.say(player, "work_no_pos") end
-  local id, dist = nearest(player)
-  CnR.send(player, "cnr:jump:route", id)
-  CnR.say(player, "jump_route", math.ceil(dist / 10) * 10)
-end)
+CnR.on("cnr:jump", {}, {}, function(player) CnR.startRoute(player, "jump", cfg.spots) end)
 
 CnR.on("cnr:jump:start", { CnR.int(1, #cfg.spots) }, { alive = true }, function(player, id)
   local spot = cfg.spots[id]

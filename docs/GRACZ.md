@@ -69,6 +69,10 @@ Cywil zarobi też tak:
 
 W każdej roli możesz też driftować: jedź autem bokiem, łącz poślizgi i nie uderzaj w nic, bo combo przepadnie. `/drift` pokazuje rekordy. W salonie jest grupa **Drift** z autami, które łatwiej się ślizgają.
 
+Tor motocyklowy solo znajdziesz na nabrzeżu Broker i w Westdyke. Wpisz `/bike` albo wybierz **Tor motocyklowy** w Rozrywce. Podejdź pieszo do koła bez gwiazdek i zajęcia, naciśnij klawisz akcji. Po odliczaniu przejedź Sanchezem przez bramki po kolei. Po upadku wróć na ten sam motocykl. Oddalenie się o ponad 80 m od następnej bramki lub upływ 4 minut kończy próbę.
+
+Zegar pokazuje, ile czasu zostało na złoto, potem srebro i brąz. Na nabrzeżu limity wynoszą 48, 60 i 80 s, w Westdyke 38, 50 i 70 s. Za złoto dostajesz $600 i 60 XP, za srebro $400 i 45 XP, za brąz $250 i 30 XP, a za samą metę $100 i 15 XP przed premiami. Wypłata jest raz na 10 minut łącznie na obu torach. Rekord każdej trasy możesz poprawiać przy każdym przejeździe.
+
 W każdej roli możesz skakać ze spadochronem. `/jump` prowadzi do najbliższego skoku. Klawisz akcji otwiera spadochron, A i D skręcają, W przyspiesza, S hamuje. Płacimy za lądowanie do 40 m od środka celu, najwięcej za sam środek, raz na 10 minut.
 
 W każdej roli możesz szukać ośmiu skrytek dnia. `/stash` podaje odległość do najbliższej. Za każde 15 minut w ruchu dostajesz wypłatę.
