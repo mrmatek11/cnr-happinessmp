@@ -16,8 +16,8 @@ function hud() {
   return [
     h("div.corner", { "data-k": "corner" },
       s.stars > 0 && stars(s.stars, num(S.catalog.maxStars)),
-      s.stars > 0 && s.role === "civ" && h("small.flee", { "data-k": "flee" }, t("ui_flee")),
       h("div.wallet", { "data-k": "wallet" },
+        s.stars > 0 && s.role === "civ" && h("p.flee", { "data-k": "flee" }, t("ui_flee")),
         h("div.selfrow", null,
           h("span", null, h("i.dot", { class: s.role || "civ" }), roleName(s.role)), h("b", null, t("ui_level", s.level)),
           bar(x.ratio), h("small", null, day.key && h("span.bonus", null, `${t("day_" + day.key)} x${dec(day.bonus)}`),

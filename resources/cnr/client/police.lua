@@ -149,6 +149,23 @@ end
 copCommand("/arrest", "cnr:arrest:start", function(stars) return stars >= Config.police.arrestStars end)
 copCommand("/ticket", "cnr:ticket:give", function(stars) return stars < Config.police.arrestStars end)
 CnR.sends("/pay", "cnr:ticket:pay")
+CnR.sends("/inspect", "cnr:trucker:inspect")
+
+-- NIESPRAWDZONE w grze: ktoś obok siedzi w aucie dostawczym; co wiezie, wie tylko serwer.
+local function freightNear()
+  local me, self = CnR.here(), Game.GetPlayerId()
+  for id = 0, 31 do
+    if id ~= self and Game.IsNetworkPlayerActive(id) then
+      local char = Game.GetPlayerChar(id)
+      local x, y, z = Game.GetCharCoordinates(char)
+      if CnR.distance(me, { x = x, y = y, z = z }) <= Config.trucker.inspect.distance then
+        for _, cargo in ipairs(Config.trucker.cargo) do
+          if Game.IsCharInModel(char, Game.GetHashKey(cargo.model)) then return true end
+        end
+      end
+    end
+  end
+end
 
 -- co wolno policji przy tylu gwiazdkach
 local function reaction(stars)
@@ -204,7 +221,10 @@ CnR.addAction(function()
   local target = nearestWanted(function() return true end)
   local w = target and wantedPlayers[target]
   -- pozycja celu przychodzi co kilka sekund, więc podpowiedź działa z zapasem; odległość sprawdza serwer
-  if not w or CnR.distance(CnR.here(), w) > 3 * Config.police.arrestDistance then return end
+  if not w or CnR.distance(CnR.here(), w) > 3 * Config.police.arrestDistance then
+    return freightNear() and { text = CnR.t(CnR.lang, "inspect_action"),
+      run = function() Events.CallRemote("cnr:trucker:inspect", {}) end } or nil
+  end
   local arrest = w.stars >= Config.police.arrestStars
   return { text = CnR.t(CnR.lang, arrest and "police_action_arrest" or "police_action_ticket", w.name),
     run = function() Events.CallRemote(arrest and "cnr:arrest:start" or "cnr:ticket:give", { target }) end }

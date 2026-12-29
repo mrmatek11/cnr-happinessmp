@@ -24,6 +24,17 @@ local function report(health)
   fire(p, "state", true, health or cfg.full)
 end
 local base = cfg.spots[1]
+local function loadUp(a)
+  local j = a.job
+  assert(j.kind == "truckload" and j.load and j.x == j.load.x and not j.limit)
+  Mock.now = Mock.now + math.ceil(j.minTime)
+  for _ = 0, cfg.unload / 1000 + 1 do
+    at(a, j)
+    fire(a, "state", true, cfg.full)
+    if not j.load then break end
+  end
+  assert(a.job == j and j.kind == "truck" and not j.load and j.x == j.target.x and a.money == 0)
+end
 at(p, base, true)
 local rows = list(p)
 assert(#rows == cfg.orders and list(q)[1].id == rows[1].id)
@@ -43,6 +54,8 @@ fire(q, "load", rows[1].id)
 assert(not q.job and p.job.pay == rows[1].pay)
 fire(p, "load", rows[5].id)
 assert(p.job.pay == rows[1].pay)
+assert(rows[1].load and math.abs(p.job.metres - (CnR.distance(base, p.job.load) + CnR.distance(p.job.load, p.job.target))) < 1)
+loadUp(p)
 Mock.fire(1, "cnr:job:reach")
 report(500)
 assert(not p.job.since and p.money == 0)
@@ -56,7 +69,7 @@ assert(p.job == saved and p.job.health == 500)
 for count = 1, cfg.limit do
   local j = p.job
   assert(j.count == count and j.kind == "truck")
-  local expected = math.floor((cfg.base + cfg.perKm * CnR.distance(count == 1 and base or saved.target, j) / 1000)
+  local expected = count == 1 and j.pay or math.floor((cfg.base + cfg.perKm * CnR.distance(saved.target, j) / 1000)
     * (100 + (count - 1) * cfg.chain) / 100)
   assert(j.pay == expected)
   saved = j
@@ -93,6 +106,11 @@ Mock.now = Mock.now + Config.job.cooldown
 at(q, base, true)
 fire(q, "load", list(q)[1].id)
 local lost = q.job
+fire(q, "lost")
+at(q, base, true)
+fire(q, "start", 1)
+assert(lost.kind == "truckload" and lost.health == cfg.full, "puste auto bez kary")
+loadUp(q)
 at(q, lost)
 fire(q, "lost")
 assert(q.job == lost and lost.kind == "trucklost" and lost.health == cfg.full / 2)
@@ -126,10 +144,61 @@ q.job.kind, q.job.driver = "truckback", Mock.now
 for _, row in ipairs(list(q)) do assert(row.van, "bus bierze tylko małe paczki") end
 Mock.fire(2, "cnr:job:quit")
 
+-- kontrola: legalny towar jedzie dalej, kontrabanda przepada raz i tylko gdy auto stoi
+local crimes = {}
+function CnR.addCrime(a, crime) crimes[#crimes + 1] = { a, crime } end
+function CnR.sameParty() return false end
+function CnR.pairReady() return true end
+local cop = Mock.join(3, "cop")
+local function carry(key)
+  Mock.now = Mock.now + Config.job.cooldown
+  at(q, base, true)
+  q.level = 10
+  for _, row in ipairs(list(q)) do if row.cargo == key and not q.job then fire(q, "load", row.id) end end
+  assert(q.job.cargo.key == key)
+  q.job.load, q.job.kind = nil, "truck"
+  fire(q, "state", true, cfg.full)
+end
+local function inspect()
+  local speed = q.speed
+  at(q, q.pos) -- świeże zgłoszenie kierowcy
+  fire(q, "state", true, cfg.full)
+  q.speed = speed
+  at(cop, q.pos, true)
+  fire(cop, "inspect")
+end
+carry("produce")
+inspect()
+assert(q.job and #crimes == 0 and cop.money == 0)
+Mock.fire(2, "cnr:job:quit")
+q.inspectedUntil = nil
+carry("contraband")
+q.speed = cfg.stop + 5
+inspect()
+assert(q.job, "jadącego nie kontroluje")
+q.speed = 0
+fire(q, "inspect")
+assert(q.job, "cywil nie kontroluje")
+inspect()
+assert(not q.job and #crimes == 1 and crimes[1][1] == q and cop.money == cfg.inspect.reward)
+inspect()
+assert(#crimes == 1 and cop.money == cfg.inspect.reward)
+assert(crimes[1][2] == Config.crimes.smuggling)
+-- donos przy załadunku kontrabandy, ładunek zostaje
+carry("contraband")
+q.job.load, q.job.kind = { x = q.job.x, y = q.job.y, z = q.job.z }, "truckload"
+local tip = cfg.inspect.tip
+cfg.inspect.tip = 1
+loadUp(q)
+cfg.inspect.tip = tip
+assert(#crimes == 2 and q.job.kind == "truck")
+Mock.fire(2, "cnr:job:quit")
+
 Mock.now = Mock.now + Config.job.cooldown
 at(q, base, true)
 q.level = cfg.cargo[3].level
 fire(q, "load", list(q)[3].id)
+loadUp(q)
 Mock.now = Mock.now + q.job.limit
 at(q, q.job)
 fire(q, "state", true, -1)

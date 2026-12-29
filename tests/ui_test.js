@@ -727,10 +727,12 @@ const tests = {
     await page.click("[data-act=quit]");
     eq(await sends(page), [["cnr:job:quit"]], "porzucenie");
     await emit(page, "trucker", { ready: true, orders: Array.from({ length: 8 }, (_, i) =>
-      ({ id: i + 12, from: 0, to: 18, level: 1, cargo: "produce", pay: 720, metres: 1800, left: 60 })) });
+      ({ id: i + 12, from: 0, load: 25, to: 18, level: 1 + i % 4, van: i % 2 === 0, cargo: ["produce", "tech", "express", "fuel"][i % 4], limit: i % 4 === 2 ? 140 : undefined, pay: 720, metres: 1800, left: 60 })) });
     await menu(page, "trucker");
     eq(await page.locator(".dispatch .item").count(), 8, "tablica");
+    ok((await text(page, ".dispatch")).includes(lua.pl.depot_25), "punkt załadunku");
     await noOverflow(page, "transport");
+    if (shots) await page.screenshot({ path: path.join(shots, "trucker.png"), animations: "disabled" });
     await page.click("[data-act=loadTruck][data-arg='12']");
     eq(await sends(page), [["cnr:trucker:load", 12]], "tylko ID kursu");
     await emit(page, "trucker", { run: { kind: "truck", cargo: "express", pay: 720, count: 2, extra: 4, metres: 560, health: 83, left: 79 },

@@ -39,9 +39,13 @@ local function start(p)
 end
 local function unload(p)
   p.speed, p.onFoot = 0, false
-  for i = 1, 7 do
-    at(p, p.job)
-    fire(p.id, "cnr:trucker:state", true, 1000)
+  for _ = 1, 2 do -- załadunek (kurs z bazy) i rozładunek
+    for _ = 1, 7 do
+      if p.job.kind == "truckback" then break end
+      at(p, p.job)
+      fire(p.id, "cnr:trucker:state", true, 1000)
+    end
+    Mock.now = Mock.now + math.ceil(p.job.minTime)
   end
   assert(p.job.kind == "truckback")
   fire(p.id, "cnr:job:quit")
@@ -151,7 +155,7 @@ assert(not rookie.job)
 rookie.stars = 0
 tick()
 job = assert(rookie.job)
-assert(job.kind == "truck" and Mock.last(3, "cnr:job")[2] == job.x)
+assert(job.kind == "truckload" and Mock.last(3, "cnr:job")[2] == job.x)
 assert(Mock.chat[#Mock.chat].text == CnR.t("pl", "first_truck_chat", job.pay, job.xp))
 fire(3, "cnr:job:quit")
 CnR.enterProgress(rookie)

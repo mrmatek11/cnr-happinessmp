@@ -15,6 +15,7 @@ local texts = {
   ui_untrack = { pl = "Wyłącz GPS", en = "Stop GPS" },
   ui_bounty_base = { pl = "Podstawa za areszt", en = "Base arrest reward" },
   ui_bounty_note = { pl = "Wypłata zależy od premii i limitów. Za członka ekipy nie ma nagrody.", en = "Bonuses and limits affect payouts. No reward for party members." },
+  ui_first_load = { pl = "Zatrzymaj busa w punkcie załadunku.", en = "Stop the van at the loading point." },
   ui_first_drive = { pl = "Zatrzymaj busa w punkcie dostawy.", en = "Stop the van at the delivery point." },
   ui_first_rob = { pl = "W sklepie wyceluj w sprzedawcę, wybierz Obrabuj w jego menu albo wpisz /rob. Po ucieczce wpłać łup w banku.", en = "Aim at a shopkeeper, pick Rob in the shop menu or type /rob. Escape and deposit the loot at a bank." },
   ui_next_action = { pl = "Następny krok", en = "Next step" },

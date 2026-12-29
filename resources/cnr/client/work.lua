@@ -94,7 +94,7 @@ CnR.hear("cnr:job", function(kind, x, y, z, msLeft)
   targets.job = { x = x + 0.0, y = y + 0.0, z = z + 0.0, size = kind:match("^truck") and Config.trucker.radius + 0.0 or 5.0, model = kind == "export" and exportCar or nil }
   targets.job.truck = kind:match("^truck")
   CnR.marker("job", x, y, z, 0, true)
-  if kind == "truck" and CnR.menu == "trucker" then CnR.closeMenu() end
+  if (kind == "truck" or kind == "truckload") and CnR.menu == "trucker" then CnR.closeMenu() end
   if first then CnR.show("job_new_" .. kind) end
 end)
 

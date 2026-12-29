@@ -53,7 +53,8 @@ svg.glyph { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; str
 .selfrow > .bar { grid-column: 1 / -1; }
 .wallet .selfrow small { grid-column: 1 / -1; justify-content: flex-end; font-size: .8rem; }
 .selfrow .bonus { flex: 1; color: var(--accent); }
-.flee { max-width: 16rem; margin-bottom: .35rem; text-align: right; font-size: .85rem; }
+.flee { width: 0; min-width: 100%; box-sizing: border-box; margin: 0; padding: .45rem .75rem; border-bottom: 1px solid #ffffff1f; font-size: .85rem; color: #ffca80; }
+.items + .btn { margin-top: .6rem; }
 #app.minimal .selfrow > :is(.bar, small) { display: none; }
 .wallet .cash { margin-right: -.25rem; border-right: .25rem solid var(--accent); background: #07090d73; font-size: 1.3rem; color: var(--accent); }
 .wallet .cash :is(small,.glyph) { color: #ffca80; }

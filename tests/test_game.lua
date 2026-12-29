@@ -112,12 +112,16 @@ local job, cash = thief.job, thief.money
 assert(job)
 act(1, "cnr:job:reach")
 assert(thief.job and thief.money == cash)
-go(1, job)
-spots[1].foot = false
-play(math.ceil(job.minTime) + 2000)
-for i = 1, 7 do
-  play(1000)
-  act(1, "cnr:trucker:state", true, 1000)
+for _, stage in ipairs({ "truckload", "truck" }) do -- załadunek, potem rozładunek
+  assert(job.kind == stage and thief.money == cash)
+  go(1, job)
+  spots[1].foot = false
+  play(math.ceil(job.minTime) + 2000)
+  for _ = 1, 7 do
+    if job.kind ~= stage then break end
+    play(1000)
+    act(1, "cnr:trucker:state", true, 1000)
+  end
 end
 assert(thief.job.kind == "truckback")
 act(1, "cnr:job:quit")

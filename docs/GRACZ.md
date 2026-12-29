@@ -5,7 +5,7 @@ Dołącz przez klienta HappinessMP. Zmień język poleceniem `/lang pl`, załó�
 ## Pierwsze trzy zadania
 
 1. Po założeniu konta grasz od razu jako cywil. Pierwszy kurs busem z żywnością ruszy sam, gdy jesteś pieszo przy bazie startowej, bez gwiazdek i wolny od innych zajęć. Na czacie zobaczysz zapłatę i XP. Postęp sprawdzisz w **M → Wyzwania**. Po `/quit` lub nieudanej próbie do końca sesji zaczynasz kurs ręcznie przez `/job`.
-2. Dostaniesz busa na pasie obok dyspozytora. Zatrzymaj się na 5 sekund w punkcie dostawy. Ukończenie kursu zalicza też odbiór auta. Zakończ pracę przed napadem.
+2. Dostaniesz busa na pasie obok dyspozytora. Zatrzymaj się na 5 sekund w punkcie załadunku, a potem tak samo w punkcie dostawy. Ukończenie kursu zalicza też odbiór auta. Zakończ pracę przed napadem.
 3. Podejdź do sprzedawcy w sklepie i wpisz `/rob`. Wytrzymaj przynajmniej połowę odliczania, żeby zaliczyć zadanie. Uciekaj z łupem. Oddal się ponad 200 m od miejsca przestępstwa, unikaj policji i poczekaj na zniknięcie gwiazdek. W banku lub bazie użyj `/bank`.
 
 Za komplet dostajesz dodatkowe $1000 i 100 XP raz na konto. Stan banku jest bezpieczniejszy od gotówki przy sobie. Przy aresztowaniu tracisz łup. Gdy zginiesz z łupem od NPC albo w wypadku, leży 5 minut w miejscu śmierci i możesz po niego wrócić jako cywil: trasa jest na mapie, a na ekranie widać kwotę, odległość i czas. Zabity przez gracza za gwiazdki tracisz łup od razu. Łup wpłacisz też w bankomacie (ikona banku na mapie), bez gwiazdek. Przy jednej gwiazdce masz 15 s na opłacenie wystawionego mandatu przez `/pay`. Od dwóch policjant może Cię aresztować, od trzech może strzelać.
@@ -62,7 +62,7 @@ Jeden warsztat stoi przy bazie, drugi w Broker. Poznasz je po niebieskim kole i 
 
 | Rola | Co zrobić |
 |---|---|
-| Policjant | W bazie lub na komisariacie wybierz `/role cop`. Sprawdź `/wanted`, wystaw mandat przez `/ticket` albo zatrzymaj poszukiwanego przez `/arrest`. Wezwij wsparcie komendą `/backup`. |
+| Policjant | W bazie lub na komisariacie wybierz `/role cop`. Sprawdź `/wanted`, wystaw mandat przez `/ticket` albo zatrzymaj poszukiwanego przez `/arrest`. Stojące auto z ładunkiem skontrolujesz przez `/inspect`. Wezwij wsparcie komendą `/backup`. |
 | Medyk | W bazie wybierz `/role med`. Podejdź na 3 m do rannego i użyj E lub `/revive`. Gdy nie ma wezwań, spróbuj `/blood` albo `/job`. |
 | Mechanik | W bazie wybierz `/role mech`. Podejdź pieszo na 6 m do uszkodzonego auta innego gracza i użyj E lub `/repair`. Wezwania widać na mapie. Gdy ich nie ma, `/job` prowadzi do awarii na mieście. Auto służbowe dostaniesz w bazie i w warsztacie. |
 | Cywil | Wybierz `/role civ`. Zagraj w `/waves`, weź udział w `/race` albo z ekipą spróbuj `/heist`. |
