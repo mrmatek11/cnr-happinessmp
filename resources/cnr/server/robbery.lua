@@ -2,6 +2,26 @@
 local robbery = Config.robbery
 local placeFree = {} -- placeId -> od kiedy znów można rabować
 local nextRobId = 0
+local chain = robbery.chain
+
+function CnR.endChain(player)
+  if not player.chain then return end
+  player.chain = nil
+  CnR.sendUi(player, "timer", { key = "chain", ms = 0 })
+end
+
+local function chainBonus(player, now)
+  local c = player.chain
+  return c and now < c.endsAt and chain.step * math.min(c.n, chain.max) or 0
+end
+
+local function growChain(player, now)
+  local c = player.chain
+  player.chain = { n = (c and now < c.endsAt and c.n or 0) + 1, endsAt = now + chain.window }
+  CnR.sendUi(player, "timer", { key = "chain", ms = chain.window })
+  CnR.say(player, "rob_chain", player.chain.n, chain.window // Config.minute, math.floor(chainBonus(player, now) * 100 + 0.5))
+end
+
 local function robbersAt(placeId)
   local n, clerk = 0, nil
   for _, player in pairs(CnR.players) do
@@ -45,6 +65,7 @@ local function endRob(player)
   CnR.addXp(player, math.floor(rob.kind.xp * share * rob.bonus))
   if share >= 0.5 then
     CnR.did(player, "rob")
+    growChain(player, System.GetTime())
     if CnR.battleCut and not player.leaving then CnR.battleCut(player, rob.placeId, rob.given) end
     player.doubleRob = { placeId = rob.placeId, from = rob.startedAt, to = rob.paidAt, given = rob.given }
   end
@@ -84,7 +105,7 @@ local function startRob(player, placeId, force)
     local armed = spec and (force or math.random() < spec.chance)
     clerk = { id = nextRobId, drawAt = armed and now + Config.clerk.delay, dead = false }
   end
-  local bonus = CnR.bonus(player, "rob")
+  local bonus = CnR.bonus(player, "rob") * (1 + chainBonus(player, now))
   local crowd = kind.eventOnly and CnR.crowd and CnR.crowd() or 1 -- bank ze zdarzenia
   player.rob = { clerk = clerk, placeId = placeId, kind = kind, startedAt = now, paidAt = now, shownAt = now, bonus = bonus,
     total = math.random(kind.min, kind.max) * bonus * crowd, cash = 0, given = 0 }
@@ -119,6 +140,7 @@ end)
 
 CnR.onReset(function(player)
   if player.rob then endRob(player) end
+  CnR.endChain(player)
 end)
 
 CnR.every(Config.tick, function()

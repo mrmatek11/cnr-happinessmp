@@ -1,7 +1,14 @@
 # Historia zmian
 
-## W przygotowaniu
+## 0.1 (wersja testowa)
 
+- Seria napadów: kolejny napad w ciągu 10 minut daje większy łup i XP. Wpłata w banku, śmierć i areszt kończą serię.
+- Taksówka: kurs za kursem, rosnąca stawka i napiwek za tempo. Komenda `/taxi` i zakładka Praca.
+- Okradanie przechodniów: wyceluj z bliska, poczekaj i uciekaj z gotówką.
+- Osiem skrytek dnia na mapie, co dzień w innych miejscach. Komenda `/stash`.
+- Wypłata za każde 15 minut aktywnej gry.
+- Miejsce, punkty i czas w trakcie wyścigu.
+- Nowe wyzwania dnia i osiągnięcia: kursy taksówką, przechodnie, skrytki.
 - Menu przy lewej krawędzi ekranu: lista działów, strzałki, Enter i Backspace. Radar i postać zostają widoczne.
 - Obsługa pada: przytrzymany Select otwiera menu, krzyżak wybiera, A zatwierdza, B cofa, LB uruchamia akcję.
 - Policjant dostaje za darmo tylko nóż i pistolet. Lepszą broń kupuje w bazie albo u handlarza. Kupiona broń zostaje na koncie i działa u cywila i policjanta.

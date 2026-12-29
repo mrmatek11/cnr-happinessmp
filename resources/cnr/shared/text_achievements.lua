@@ -18,7 +18,7 @@ CnR.addTexts({
   ach_patrol = { pl = "Patrole", en = "Patrol calls" },
   ach_patient = { pl = "Pacjenci w terenie", en = "Field patients" },
   ach_convoy = { pl = "Zdobyte lub zabezpieczone konwoje", en = "Convoys taken or secured" },
-  ach_jobs = { pl = "Dostawy, patrole i pacjenci", en = "Deliveries, patrols and field patients" },
+  ach_jobs = { pl = "Dostawy, taksówka, patrole i pacjenci", en = "Deliveries, taxi, patrols and field patients" },
   ach_aid = { pl = "Pacjenci i podniesienia", en = "Field patients and revives" },
   ach_crime = { pl = "Napady, ucieczki i eksport", en = "Robberies, escapes and exports" },
 })

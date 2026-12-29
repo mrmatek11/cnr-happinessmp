@@ -45,7 +45,7 @@ const ARGS = {
   "cnr:achievements": 1,
   "cnr:auth": 2, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
   "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 0, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
-  "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
+  "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
   "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4,
 };
 const MENUS = ["main", "base", "dealer", "guns", "clothes", "bank", "food", "shop", "bar", "club", "hospital", "police", "garage", "market"];
@@ -654,7 +654,7 @@ const tests = {
     }
     await emit(page, "redzones", { always: {}, top: {} });
     ok((await text(page, "main")).includes("Ruchoma redzone jest zamknięta"), "strefa zamknięta");
-    for (const event of ["cnr:race", "cnr:waves", "cnr:hill", "cnr:manhunt", "cnr:case", "cnr:blackmarket"]) {
+    for (const event of ["cnr:race", "cnr:waves", "cnr:hill", "cnr:manhunt", "cnr:stash", "cnr:case", "cnr:blackmarket"]) {
       await page.click(`[data-act=fun][data-arg="${event}"]`);
       eq(await sends(page), [[event]], event);
     }
@@ -675,6 +675,16 @@ const tests = {
     await emit(page, "timer", { key: "race", ms: 60000 });
     await page.click("[data-act=fun][data-arg='cnr:race:quit']");
     eq(await sends(page), [["cnr:race:quit"]], "rezygnacja z wyścigu");
+    await menu(page, null);
+    await emit(page, "race", { place: 1, of: 3, cp: 2, cps: 5, ms: 62000 });
+    const raceHud = (await text(page, ".race")).replace(/\s+/g, " ");
+    for (const part of ["1/3", "2/5", "1:02"]) ok(raceHud.includes(part), raceHud);
+    if (shots) await page.screenshot({ path: path.join(shots, "hud-race.png"), animations: "disabled" });
+    await emit(page, "race", {});
+    eq(await page.locator(".race").count(), 0, "HUD wyścigu znika");
+    await menu(page, "main");
+    await tab(page, "fun");
+    await calls(page);
     await emit(page, "timer", { key: "race", ms: 0 });
     await emit(page, "state", state({ role: "cop" }));
     await page.click("[data-act=fun][data-arg='cnr:race']", { force: true });

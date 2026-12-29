@@ -38,9 +38,9 @@ Każdą część czytamy w całości. Wynik to lista błędów z plikiem, linią
 
 ## Później
 
-Jeszcze jeden skok (mnożnik za kolejne napady), noc klubowa, wyścig w gubieniu gwiazdek, kierowca do ucieczki, spadochron.
+Noc klubowa, wyścig w gubieniu gwiazdek, kierowca do ucieczki, spadochron.
 
-Z dawnej listy pomysłów: taksówka jako nowe zadanie, wypłata co 15 minut dla policji i medyków (nie dla stojących), mechanik jako czwarta rola i gangi przy stałych graczach. Garaże przy bazie, salonach i warsztacie czekają na próbę w grze. Tuning odkładamy. Gdy serwer zwolni: zapisy do bazy w wersjach Async i czyszczenie starych wierszy `daily`.
+Z dawnej listy pomysłów: mechanik jako czwarta rola i gangi przy stałych graczach. Garaże przy bazie, salonach i warsztacie czekają na próbę w grze. Tuning odkładamy. Gdy serwer zwolni: zapisy do bazy w wersjach Async i czyszczenie starych wierszy `daily`.
 
 ## Zanim wejdą inni
 

@@ -105,6 +105,13 @@ local function begin(players)
   enter(players)
   stay(players, cfg.join + cfg.countdown + 1000)
   for _, p in ipairs(players) do assert(p.race and Mock.last(p.id, "cnr:race")[1] == "cp", "start") end
+  local places = {}
+  for _, p in ipairs(players) do
+    local hud = Mock.ui(p.id, "race")
+    assert(hud.of == #players and hud.cp == 0 and hud.cps >= cfg.checkpointsMin, "HUD na starcie")
+    places[hud.place] = true
+  end
+  assert(#places == #players, "każde miejsce raz")
 end
 
 local function expire()
@@ -376,7 +383,9 @@ Mock.fire(1, "cnr:pos", cp.x + 35.0, cp.y, cp.z, false)
 assert(not CnR.near(a, cp, cfg.radius) and a.race.next == 2)
 Mock.run(Config.tick)
 assert(a.race.next == 3, "punkt przejechany między pozycjami")
+assert(Mock.ui(1, "race").place == 1 and Mock.ui(1, "race").cp == 1 and Mock.ui(2, "race").place == 2, "HUD po punkcie")
 fire(a, "cnr:race:quit") fire(b, "cnr:race:quit")
+assert(not Mock.ui(1, "race").of, "HUD znika")
 Mock.run(Config.tick)
 
 -- stałe trasy: z każdego miejsca da się ją ułożyć, zawsze tę samą

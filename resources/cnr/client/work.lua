@@ -65,7 +65,7 @@ choose("/weapon", Config.weapons, "cnr:weapon:buy", "weapon_usage")
 CnR.sends("/service", "cnr:car:service")
 CnR.sends("/quit", "cnr:job:quit")
 CnR.sends("/heist", "cnr:heist")
-for _, kind in ipairs({ "blood", "witness" }) do
+for _, kind in ipairs({ "blood", "witness", "taxi" }) do
   CnR.sends("/" .. kind, "cnr:job:start", kind)
 end
 CnR.sends("/smuggle", "cnr:smuggle")

@@ -1,8 +1,8 @@
--- Zadania służb z etapami: transport krwi (medyk) i poszukiwanie świadka (policjant).
+-- Zadania z etapami: transport krwi (medyk), poszukiwanie świadka (policjant) i taksówka (cywil).
 -- O etapie i przejściu dalej decyduje tylko serwer; klient dostaje w cnr:job jedynie bieżący cel.
 -- Śmierć, areszt, wyjście i /quit kończą je jak inne zadania (player.job, server/work.lua).
 
-local cfg, blood, witness = Config.job, Config.service.blood, Config.service.witness
+local cfg, blood, witness, taxi = Config.job, Config.service.blood, Config.service.witness, Config.service.taxi
 
 -- szpital najbliższy (far = false) albo najdalszy (far = true) od punktu, nie bliżej niż min
 local function hospital(from, min, far)
@@ -49,7 +49,39 @@ local function finish(player, job)
   CnR.did(player, counts)
 end
 
+-- pasażer wsiada i wysiada tylko z auta, które prawie stoi
+local function stopped(player)
+  if player.onFoot and CnR.ready(player, "taxi_car", 15000) then CnR.say(player, "taxi_car") end
+  return not player.onFoot and player.speed <= taxi.stop
+end
+
+local function ride(player, job)
+  local now, target = System.GetTime(), CnR.pickTarget(player.pos)
+  if job.kind == "taxi" then
+    if player.stars > 0 or not target then
+      CnR.endJob(player)
+      return CnR.say(player, player.stars > 0 and "taxi_wanted" or "not_now")
+    end
+    local d = CnR.distance(player.pos, target)
+    job.fare, job.tipUntil = d / 1000, now + d / taxi.speed * 1000
+    return leg(player, "taxidrop", target)
+  end
+  local bonus = CnR.bonus(player, "taxi") * (1 + taxi.streak * math.min(job.stop - 1, taxi.max))
+  local fast = now <= job.tipUntil
+  local pay = math.floor((taxi.base + taxi.perKm * job.fare) * bonus * (1 + (fast and taxi.tip or 0)))
+  local xp = math.floor((taxi.xpBase + taxi.xpPerKm * job.fare) * bonus)
+  local ride = job.stop
+  -- najpierw następny etap, potem zapłata: wypłata tylko raz; startedAt, bo limit czasu jest na kurs
+  job.stop, job.startedAt = ride + 1, now
+  if target then leg(player, "taxi", target) else CnR.endJob(player) end
+  CnR.pay(player, pay)
+  CnR.addXp(player, xp)
+  CnR.say(player, fast and "taxi_tip" or "taxi_done", ride, pay, xp)
+  CnR.did(player, "taxi")
+end
+
 local function arrived(player, job)
+  if job.task == "taxi" then return ride(player, job) end
   if job.kind == "blood" then
     -- drugi szpital, a gdy nie ma: zwykłe miejsce
     local target = hospital(job.target, cfg.minDistance, true) or CnR.pickTarget(job.target)
@@ -82,7 +114,7 @@ CnR.every(Config.tick, function()
         CnR.endJob(player)
         CnR.say(player, "blood_late")
       elseif CnR.able(player) and now - job.legAt >= job.minTime
-          and CnR.near(player, job, cfg.radius) then
+          and CnR.near(player, job, cfg.radius) and (job.task ~= "taxi" or stopped(player)) then
         arrived(player, job)
       end
     end
