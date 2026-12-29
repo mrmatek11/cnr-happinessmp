@@ -204,6 +204,23 @@ at(q, q.job)
 fire(q, "state", true, -1)
 assert(not q.job and q.money == 0)
 
+-- plac w Acter: własne zlecenia, auto z podjazdu placu i zwrot tamże; rozładunek na placu zwraca auto do bazy
+local yard = cfg.spots[2]
+Mock.now = Mock.now + Config.job.cooldown + 1000
+at(q, yard, true)
+fire(q, "load", list(q)[1].id)
+assert(q.job and q.job.base == yard and Mock.last(2, "cnr:trucker:spawn")[3] == 2)
+assert(q.job.load and CnR.distance(yard, q.job.load) >= cfg.distance)
+fire(q, "lost")
+assert(q.job.kind == "trucklost" and q.job.x == yard.x)
+at(q, yard, true)
+fire(q, "start", 2)
+assert(q.job.kind == "truckload" and Mock.last(2, "cnr:trucker:spawn")[3] == 2)
+Mock.fire(2, "cnr:job:quit")
+for _, lane in ipairs(cfg.yard.lane) do
+  assert(CnR.distance(yard, { x = lane[1], y = lane[2], z = yard.z }) < 20)
+end
+
 dofile(ROOT .. "/tests/mock_client.lua")
 Client.reset()
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work",
@@ -230,7 +247,8 @@ n.IsCarDead = function() return true end
 Mock.run(Config.pos.interval + 500)
 assert(Client.count(Client.sent, "cnr:trucker:lost") == 1 and Client.count(Client.sent, "cnr:job:quit") == 0)
 n.IsCarDead = function() return false end
-Mock.fire(0, "cnr:trucker:spawn", 1, "MULE")
+Mock.fire(0, "cnr:trucker:spawn", 1, "MULE", 2)
 Mock.run(500)
+assert(select(2, Client.count(Client.calls, "Game.CreateCar")).args[2] == cfg.yard.lane[1][1])
 Mock.builtin("resourceStop", "cnr")
 assert(Client.count(Client.calls, "Game.DeleteCar") == 3)

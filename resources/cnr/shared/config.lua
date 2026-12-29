@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.4.10",
+    version = "0.4.11",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -612,6 +612,7 @@ Config = {
     trucker = {
         sprite = 33, talk = 3, heading = 270, full = 1000,
         lane = { { -291, -609 }, { -288.5, -617 }, { -285, -625 } }, z = 5.1, halfLength = 6.5, halfWidth = 2.8,
+        yard = { lane = { { -2008, -451.4 }, { -2024, -451.4 } }, z = 4.6 }, -- podjazd placu w Acter, przodem do wyjazdu
         stops = { 18, 19, 20, 21, 23, 25, 28, 29, 37, 40, 45 },
         orders = 8, ttl = 180000, stagger = 15000, startRadius = 32, poll = 2000,
         distance = 1200, radius = 16, stop = 1, unload = 5000, speed = 32,
@@ -1065,4 +1066,4 @@ for i, track in ipairs(Config.bike.tracks) do
     track.gates[1].name = track.name -- własna nazwa na mapie
 end
 
-Config.trucker.spots = { Config.scenery.people[1] }
+Config.trucker.spots = { Config.scenery.people[1], Config.scenery.yard.people[1] }

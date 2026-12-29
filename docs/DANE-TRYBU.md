@@ -287,6 +287,7 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
 | `Config.scenery.yard.people[3]` | -2032, -441.1, 4.5 | 90 |
 | `Config.spawn` | -275.5, -602.7, 5.2 | 122.8 |
 | `Config.trucker.spots[1]` | -302.6, -613.5, 5 | 270 |
+| `Config.trucker.spots[2]` | -2012.2, -439.2, 4.5 |  |
 
 ## Ludzie w miejscach i zadaniach
 
@@ -432,6 +433,7 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 | `Config.trucker.cargo[4]` | `MULE` | `0x35ED670B` |
 | `Config.trucker.cargo[5]` | `BURRITO` | `0xAFBB2CA4` |
 | `Config.trucker.spots[1]` | `M_M_BUSINESS_03` | `0x976C0D95` |
+| `Config.trucker.spots[2]` | `M_M_TRUCKER_01` | `0xFD3979FD` |
 | `Config.waves.levels[1]` | `M_Y_GALB_LO_01` | `0xE1F6A366` |
 | `Config.waves.levels[2]` | `M_Y_GJAM_LO_01` | `0xA691BED3` |
 | `Config.waves.levels[3]` | `M_Y_GTRI_LO_01` | `0xBF635A9F` |

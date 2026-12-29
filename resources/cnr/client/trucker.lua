@@ -43,10 +43,10 @@ local function cancel()
   Events.CallRemote("cnr:job:quit", {})
 end
 
-local function create(model, slot)
-  local z, l, w = cfg.z + 0.0, cfg.halfLength, cfg.halfWidth
-  for i = 0, #cfg.lane - 1 do
-    local spot = cfg.lane[(slot + i - 1) % #cfg.lane + 1]
+local function create(model, slot, from)
+  local z, l, w = from.z + 0.0, cfg.halfLength, cfg.halfWidth
+  for i = 0, #from.lane - 1 do
+    local spot = from.lane[(slot + i - 1) % #from.lane + 1]
     local x, y = spot[1] + 0.0, spot[2] + 0.0
     if not Game.IsAreaOccupied(x-l, y-w, z-w, x+l, y+w, z+w, false, true, true, false, false) then -- te same flagi co przy parkingu bazy
       return Game.CreateCar(model, x, y, z, true)
@@ -54,7 +54,7 @@ local function create(model, slot)
   end
 end
 
-CnR.hear("cnr:trucker:spawn", function(slot, name)
+CnR.hear("cnr:trucker:spawn", function(slot, name, base)
   CnR.clearTruck()
   CnR.unmark("trucker")
   local request = {}
@@ -69,7 +69,7 @@ CnR.hear("cnr:trucker:spawn", function(slot, name)
     end
     loading = nil
     if not model then return cancel() end
-    truck = create(model, slot)
+    truck = create(model, slot, base == 2 and cfg.yard or cfg)
     Game.MarkModelAsNoLongerNeeded(model)
     if not truck or truck == 0 then return cancel() end
     Game.SetCarHeading(truck, cfg.heading + 0.0)
