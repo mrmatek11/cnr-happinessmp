@@ -72,6 +72,7 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 29 | Obrabuj trzy różne sklepy w 10 min, potem wpłać łup w banku. | Licznik serii na ekranie, rosnąca premia, po wpłacie licznik znika. |
 | 30 | `/stash`, idź według odległości do najbliższej skrytki. Wejdź ponownie na serwer. | Poniżej 60 m zielony znacznik, nagroda tylko pieszo. Po ponownym wejściu znaleziona skrytka się nie wraca. |
 | 31 | Wyścig dwóch graczy. | Po prawej miejsce, punkty i czas. Miejsce zmienia się po wyprzedzeniu, po mecie panel znika. |
+| 32 | Cywil z 2 gwiazdkami i policjant (nikt jeszcze tego nie sprawdził w grze). Odjedź ponad 200 m od miejsca przestępstwa i ponad 150 m od policjanta. Policjant dogania w połowie licznika, potem znowu ucieknij i poczekaj. | Licznik „Ucieczka: gwiazdka mniej” rusza od 60 s, znika przy policjancie i zaczyna od nowa. Po każdym końcu ubywa jedna gwiazdka. |
 
 ## Kontrola menu i HUD
 

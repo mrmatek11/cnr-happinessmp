@@ -17,6 +17,7 @@ CnR.addTexts({
   police_rob_none = { pl = "{FF5555}Nie stoisz przy miejscu do napadu.", en = "{FF5555}You are not at a place you can rob." },
   police_rob_closed = { pl = "{FF5555}Bank można rabować tylko podczas zdarzenia. Z ekipą: skok w menu banku.", en = "{FF5555}The bank can be robbed only during the event. With a party: heist in the bank menu." },
   heist_party = { pl = "Przyjdź do banku z wolnym cywilem z ekipy.", en = "Bring an available civilian from your party to the bank." },
+  timer_escape = { pl = "Ucieczka: gwiazdka mniej", en = "Escape: one star less" },
   timer_vault = { pl = "Sejf", en = "Vault" },
   timer_delivery = { pl = "Dostawa łupu", en = "Loot delivery" },
   job_short_vault = { pl = "Utrzymaj sejf w banku.", en = "Hold the bank vault." },

@@ -69,6 +69,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | stars | 0-6 | gwiazdki; tyle, ile linii ma `Config.wanted.levels` |
 | bounty | int | gwiazdki potwierdzone przez serwer (napad, atak na gracza); podstawa nagrody za areszt i za głowę |
 | lastCrimeAt, crimeAt | ms, {x,y,z} | czas i miejsce ostatniego przestępstwa, do wygasania gwiazdek |
+| hideSince | ms/nil | od kiedy bez przerwy ukryty przed policją i z dala od miejsca przestępstwa; tylko police.lua |
 | hitBy | {by, at}/nil | kto ostatnio trafił; do obrony i do ustalenia zabójcy |
 | botLevel, botDown | int/nil, bool/nil | poziom przydzielonego patrolu i ranny bez pewnego sprawcy |
 | ticket | {cop, endsAt}/nil | niezapłacony mandat |
@@ -337,6 +338,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:alarm` | placeId, active | napad trwa albo się skończył |
 | `cnr:rob` | placeId, msLeft, id napadu, ms do obrony, zabity | obrona lokalna, -1 bez broni, msLeft = 0 kończy (tylko dwa pierwsze argumenty) |
 | `cnr:clerk:down` | id napadu | usuń obrońcę u wszystkich uczestników do końca napadu |
+| `cnr:escape` | msLeft | tyle ukrywania się do spadku gwiazdki (`wanted.decayTime`). Zaczyna się od nowa po każdej gwiazdce i przestępstwie. 0 = przerwane: policjant w `police.chaseDistance`, trafienie przez policjanta, miejsce przestępstwa w `wanted.decayDistance`, napad, ranny albo stara pozycja |
 | `cnr:arrest` | otherId, msLeft | do obu stron; 0 = koniec lub przerwanie |
 | `cnr:jailed` | x, y, z, heading, ms | przenieś i zablokuj ruch na ms |
 | `cnr:med:call` | target, name, x, y, z, active | wezwanie: dodaj albo usuń |
@@ -386,7 +388,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `open` | {menu, pad}; {} = zamknij; pad = gracz używa pada, więc podpowiedzi pokazują jego przyciski | ui.lua |
 | `pad` | {key} = naciśnięty przycisk pada jako nazwa klawisza (`Config.pad.keys`); strona obsługuje go tak jak klawiaturę | ui.lua |
 | `prompt` | {text, key}; bez text = schowaj | ui.lua |
-| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug | ui.lua |
+| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug, escape | ui.lua |
 | `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
 | `dead` | {text, ms} = nakładka rannego z odliczaniem (ms może nie być); {} = koniec | medic.lua |
 | `toast` | {text} powiadomienie na ekranie i w menu, z kodami `{RRGGBB}`; kilka naraz układa się w stos, a powtórka i kolejna liczba odliczania (`3...`) zastępują starą | main.lua |

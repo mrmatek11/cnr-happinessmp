@@ -145,7 +145,7 @@ Config = {
             { chat = "FF5533", colour = 4 },
             { chat = "CC3333", colour = 6 },
         },
-        decayTime = 60000,          -- tyle bez przestępstwa i z dala od policji = jedna gwiazdka mniej
+        decayTime = 60000,          -- tyle bez przerwy bez przestępstwa i z dala od policji = jedna gwiazdka mniej
         decayDistance = 200,        -- i tak daleko od miejsca ostatniego przestępstwa
         broadcast = 2000,           -- co ile policja dostaje pozycje poszukiwanych
         silentKick = 60000,         -- poszukiwany, który tyle nie wysyła pozycji, wylatuje z serwera
