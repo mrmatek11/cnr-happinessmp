@@ -255,6 +255,7 @@ const VIEWS = {
         item("hill", "fun", "cnr:hill", t("ui_fun_hill"), null),
         item("stash", "fun", "cnr:stash", t("ui_fun_stash"), null, { desc: t("ui_fun_stash_note") }),
         item("jump", "fun", "cnr:jump", t("ui_fun_jump"), null, { desc: t("ui_fun_jump_note") }),
+        item("bike", "fun", "cnr:bike", t("ui_fun_bike"), null, { desc: t("ui_fun_bike_note") }),
         item("club", "fun", "cnr:club", t("ui_fun_club"), null, { desc: t("ui_fun_club_note") }),
         item("case", "fun", "cnr:case", t("ui_fun_case"), null),
         item("market", "fun", "cnr:blackmarket", t("ui_fun_market"), null),

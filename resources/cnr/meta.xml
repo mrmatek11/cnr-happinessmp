@@ -16,6 +16,7 @@
     <script type="shared" src="shared/text_places.lua"/>
     <script type="shared" src="shared/text_atm.lua"/>
     <script type="shared" src="shared/text_jump.lua"/>
+    <script type="shared" src="shared/text_bike.lua"/>
     <script type="shared" src="shared/text_waves.lua"/>
     <script type="shared" src="shared/text_redzone.lua"/>
     <script type="shared" src="shared/text_director.lua"/>
@@ -64,6 +65,7 @@
     <script type="server" src="server/places.lua"/>
     <script type="server" src="server/atm.lua"/>
     <script type="server" src="server/jump.lua"/>
+    <script type="server" src="server/bike.lua"/>
     <script type="server" src="server/backup.lua"/>
     <script type="server" src="server/dev.lua"/>
 
@@ -83,6 +85,7 @@
     <script type="client" src="client/places.lua"/>
     <script type="client" src="client/atm.lua"/>
     <script type="client" src="client/jump.lua"/>
+    <script type="client" src="client/bike.lua"/>
     <script type="client" src="client/scenery.lua"/>
     <script type="client" src="client/work.lua"/>
     <script type="client" src="client/workshop.lua"/>

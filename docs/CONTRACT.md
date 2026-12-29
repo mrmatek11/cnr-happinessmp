@@ -32,6 +32,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/smuggle.lua | przemyt na czas; teksty w text_work | 4. Auta i prace |
 | server/waves.lua, client/waves.lua, shared/text_waves.lua | fale bandytów: serwer liczy czas i płaci, bandyci tylko u klienta | 4. Auta i prace |
 | server/redzone.lua, client/redzone.lua, shared/text_redzone.lua | redzone: walki cywilów bez policji, /redzone | 2. Policja |
+| server/bike.lua, client/bike.lua, shared/text_bike.lua | tor motocyklowy solo, Config.bike, rekord bike:N | wspólne |
 | server/jump.lua, client/jump.lua, shared/text_jump.lua | skoki ze spadochronem: start, lot na kliencie, ocena lądowania na serwerze | wspólne |
 | server/atm.lua, client/atm.lua, shared/text_atm.lua | bankomaty z mapy gry: lista w bazie, szukanie przez klienta administratora, wpłata | wspólne |
 | server/club.lua, client/club.lua, shared/text_club.lua | noc w klubie: /club, /dance | 4. Auta i prace |
@@ -98,6 +99,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | doubleRob | table/nil | ostatni napad doprowadzony co najmniej do połowy: placeId, from, to, given. Zapisuje police.lua, zużywa albo przy resecie kasuje doublehit.lua |
 | inZone, zoneCash, zoneStreak | strefa/nil, int/nil, int/nil | w redzone; kasa za zabójstwa od wejścia (przepada przy śmierci tam); seria. Tylko redzone.lua |
 | zoneDeath, zoneKilled, protectUntil | miejsce/nil, bool/nil, ms | śmierć na zasadach strefy (środek koła), strefa już policzyła zabójstwo, ochrona po wstaniu; czyści je medic.lua |
+| bike | tabela/nil | numer trasy, czas startu przygotowań, run i finish, następna bramka. Tylko server/bike.lua |
 | race | {next, at}/nil | udział w wyścigu: numer następnego punktu trasy i czas poprzedniego; tylko server/race.lua |
 | drift | {at, pos, metres}/nil | trwające combo driftu: start i droga według serwera; tylko server/drift.lua |
 | hot | bool/nil | miał co najmniej 2 gwiazdki od ostatniego wyczyszczenia; tylko police.lua |
@@ -124,6 +126,10 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.allowTeleport(player, x, y, z)` | core | przed każdym przeniesieniem przez serwer |
 | `CnR.setOwed(account, kwota)`, `CnR.collect(player)` | data | pieniądze z wyścigu należne kontu (tabela `owed`); collect zmienia saldo i usuwa należność w jednej transakcji, zwraca false po odmowie |
 | `CnR.settleRace(owed, stakes)` | data | zatwierdza podział całej puli. Po błędzie race ponawia zapis co `race.retry` i blokuje kolejne zapisy do wyścigu |
+| `CnR.startRoute(player, kind, spots)`, `CnR.checkRecord(track, player, ms)` | core | najbliższy start oraz zapis i ogłoszenie rekordu |
+| `CnR.crossed(player, spot, radius)` | core | przecięcie odcinka przyjętych pozycji z bramką i ułamek odcinka |
+| `CnR.bikePosition(player)` | bike | po przyjęciu pozycji podczas przejazdu, kolejne bramki w jednym takcie |
+| `CnR.starts(kind, cfg)` | client main | znaczniki, trasa, koło i akcja najbliższego startu skoku i toru |
 | `CnR.nearRecord(player)` | race | rekord trasy z najbliższego startu dla menu |
 | `CnR.driftBoard(player)` | drift | {best, top: [{name, score}]} dla menu i `/drift` |
 | `CnR.raceRecord(track)`, `CnR.setRaceRecord(track, player, ms)` | data | rekord trasy |
@@ -138,7 +144,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.chatText(player, text, usage)` -> string/nil | core | tekst na czat ekipy i gangu: wyciszenie, `CnR.cleanChat`, przycięcie do `party.chatLength` znaków |
 | `CnR.minutesLeft(endsAt)` -> liczba | core | ile minut zostało, w górę |
 | `CnR.dress(player)` | role | model, ubranie i broń roli |
-| `CnR.free(player)` -> bool | core | zalogowany, na nogach, bez więzienia, zadania, napadu i wyścigu: może wejść w zdarzenie |
+| `CnR.free(player)` -> bool | core | zalogowany, na nogach, bez więzienia, zadania, napadu, toru i wyścigu: może wejść w zdarzenie |
 | `CnR.placesWhere(fits)` -> lista, `CnR.pick(lista)` -> element/nil | core | włączone miejsca na zewnątrz spełniające fits(place); losowy element |
 | `CnR.say(player, key, ...)`, `CnR.sayRole(role, key, ...)`, `CnR.sayAll(key, ...)` | core | przetłumaczony komunikat: powiadomienie albo czat, zależnie od `CnR.onChat(key)` |
 | `CnR.sendUi(player, name, data)` | core | dane prosto dla strony GUI, patrz punkt 7 |
@@ -379,6 +385,11 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:place` | akcja (go/next/prev/set/off/list), id:int, heading:num | alive, dev i administrator, wybór na serwerze, set włącza miejsce ze świeżą przyjętą pozycją |
 | `cnr:place:ready` | id:int | alive, dev i administrator, jednorazowo po wczytaniu celu przed upływem limitu |
 | `cnr:test` | akcja, cel:int (ID gracza), wartość:string (do 240 bajtów, może być ""), heading:num | - | tylko administrator, co 100 ms; każda akcja trafia do server.log z `[TEST]` |
+| `cnr:bike` | - | - | /bike lub kafelek Rozrywki, GPS do najbliższego startu |
+| `cnr:bike:start` | numer trasy | alive | pieszo przy pierwszej bramce, bez gwiazdek, CnR.free |
+| `cnr:bike:run` | - | alive | raz przy starcie po odliczaniu |
+| `cnr:bike:finish` | - | alive | czas odbioru, do 3 s na potwierdzenie pozycji, minimum z job.maxSpeed |
+| `cnr:bike:cancel` | - | - | brak lub zniszczenie motocykla |
 | `cnr:jump` | - | - | `/jump`: trasa do najbliższego skoku |
 | `cnr:jump:start` | numer 1..#`jump.spots` | alive | pieszo przy starcie, bez gwiazdek i zajęcia; serwer dopuszcza teleport w górę |
 | `cnr:jump:land` | - | alive | tylko po starcie, między `jump.minTime` a `jump.time`; odległość od celu serwer liczy ze swojej pozycji |
@@ -433,6 +444,9 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:goods:give` | goodsKey | dodaj zdrowie, pancerz albo napraw i umyj auto (używane, a pieszo to, którym gracz przyjechał do warsztatu) |
 | `cnr:weapon:give` | weaponId, ammo | daj broń |
 | `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery, blooddrop, pickup i smuggle także czas etapu, kind = "" usuwa |
+| `cnr:bike:route` | numer | GPS do toru |
+| `cnr:bike:go` | numer | Sanchez, odliczanie, lokalne przeszkody i timery gold, silver, bronze |
+| `cnr:bike:stop` | - | sprzątanie po zakończeniu lub przerwaniu próby |
 | `cnr:jump:route` | numer | trasa do startu skoku |
 | `cnr:jump:go` | numer | przeniesienie nad start i znacznik celu |
 | `cnr:atms` | lista {x, y, z} | bankomaty do dopisania obok miejsc `point` z configu: całość przy wejściu, potem po jednym |
@@ -593,7 +607,7 @@ CREATE TABLE IF NOT EXISTS gang_members (   -- rank: 3 szef, 2 oficer, 1 człone
   account_id INTEGER PRIMARY KEY, gang_id INTEGER NOT NULL, rank INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS turfs (place INTEGER PRIMARY KEY, gang_id INTEGER NOT NULL, since INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS race_records (   -- track = numery miejsc trasy i jej długość
+CREATE TABLE IF NOT EXISTS race_records (   -- track = numery miejsc trasy i jej długość albo bike:N
   track TEXT PRIMARY KEY, account_id INTEGER NOT NULL, ms INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS drift_records (  -- najlepsze combo konta
@@ -622,6 +636,7 @@ Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się 
 - Przyjęte ograniczenia: kto raz trafi gracza, a ten zaraz zgłosi śmierć, dostaje gwiazdki za zabójstwo, nawet gdy ofiara kłamie. Ktoś z wieloma wcześniej założonymi kontami może farmić areszty co `rewardCooldown`. Stojące konta podnoszą limit policji.
 - Model auta na eksport zna tylko klient. Chroni minimalny czas dojazdu i przerwa po dostawie.
 - Warsztat: serwer nie widzi auta ani kierowcy. Fałszywy klient zapłaci i zapisze lakier własnego auta, którego nie ma obok, albo zgubi gwiazdki bez auta. Miejsce, opłatę, limit gwiazdek, policjanta i przerwę sprawdza serwer.
+- Tor motocyklowy (NIESPRAWDZONE): tylko klient rozpoznaje konkretny motocykl. Serwer sprawdza kolejność bramek i czas, płaci raz na bike.cooldown dla obu tras łącznie.
 - Drift: serwer nie widzi kąta, kierowcy ani zderzeń. Oszust jadący prosto dostanie najwyżej `drift.hourMoney` na godzinę, ale może wpisać się do rekordów i wygrać konkurs wynikiem do granicy.
 - Pierwsza pozycja po wejściu jest przyjmowana bez sprawdzania, więc oszust może się przenieść przez ponowne wejście.
 - Ograniczenie: oszust może "jechać" do limitu prędkości bez auta i może kłamać, że nie jest ranny. Nagrody mają dlatego minimalny czas i cooldown.

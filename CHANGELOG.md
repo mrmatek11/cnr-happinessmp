@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.3.4
+
+- Dwa tory motocyklowe solo z przeszkodami, medalami i rekordami. Do startu prowadzi `/bike` lub kafelek w Rozrywce. NIESPRAWDZONE w grze.
+
 ## 0.3.3
 
 - Sprzedawcy i zleceniodawcy nie stoją już jak słupy: wycierają bar, rozglądają się, patrzą na zegarek, rozmawiają przez telefon i witają gracza.

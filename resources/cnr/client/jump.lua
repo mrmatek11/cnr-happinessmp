@@ -1,11 +1,11 @@
 -- Spadochron: własny lot na modelu z gry. Skrypty spadochronu z TBoGT wymagają stanu kampanii, więc ich nie uruchamiamy.
 -- Klawisz otwiera go przy każdym spadaniu, nie tylko w skoku z mapy.
 local cfg = Config.jump
-local blips, stopped = {}, false
+local stopped = false
 local jumping         -- skok z mapy: numer
 local chute           -- { object, heading }
 local opening = false
-local nearest
+local drawStart, startAction = CnR.starts("jump", cfg)
 
 local function key(id) return Game.IsGameKeyboardKeyPressed(id) end
 
@@ -65,12 +65,6 @@ local function finish()
   CnR.unmark("jump")
 end
 
-CnR.hear("cnr:jump:route", function(id)
-  local spot = cfg.spots[id]
-  CnR.unmark("jump")
-  if spot then CnR.marker("jump", spot.x, spot.y, spot.z, cfg.sprite, true) end
-end)
-
 CnR.hear("cnr:jump:go", function(id)
   local spot = cfg.spots[id]
   local _, char = CnR.me()
@@ -99,29 +93,24 @@ CnR.hear("cnr:jump:go", function(id)
   end)
 end)
 
-CnR.sends("/jump", "cnr:jump")
-
 CnR.addAction(function()
   local id, char = CnR.me()
   if Game.IsPlayerDead(id) then return end
   if chute then return { text = CnR.t(CnR.lang, "jump_cut"), run = close } end
   if falling(char) then return { text = CnR.t(CnR.lang, "jump_open"), run = open } end
-  if not nearest or Game.IsCharInAnyCar(char) or CnR.distance(CnR.here(), cfg.spots[nearest]) > cfg.talk then return end
-  return { text = CnR.t(CnR.lang, "jump_action"), run = function() Events.CallRemote("cnr:jump:start", { nearest }) end }
+  if not jumping then return startAction(char) end
 end)
 
 CnR.onStop(function()
   stopped = true
   close()
-  for _, blip in pairs(blips) do Game.RemoveBlip(blip) end
 end)
 
 Events.Subscribe("scriptInit", function()
   Thread.Create(function()
     while not CnR.spawned do Thread.Pause(500) end
     if stopped then return end
-    for i, spot in ipairs(cfg.spots) do blips[i] = CnR.placeBlip(spot, cfg.sprite, "jump") end
-    local before, slow = System.GetTime(), 0
+    local before = System.GetTime()
     while not stopped do
       local now = System.GetTime()
       local id, char = CnR.me()
@@ -131,18 +120,12 @@ Events.Subscribe("scriptInit", function()
         open()
       end
       before = now
-      if now >= slow then
-        slow, nearest = now + 500, nil
-        local me = CnR.here()
-        for i, spot in ipairs(cfg.spots) do
-          if CnR.distance(me, spot) <= Config.markers.distance then nearest = i end
-        end
+      if jumping and not CnR.menu then
+        local mark = cfg.spots[jumping].to
+        Game.DrawCheckpoint(mark.x + 0.0, mark.y + 0.0, mark.z - 1.0, cfg.bull + 0.0, 230, 60, 160)
       end
-      if not CnR.menu then
-        local mark = jumping and cfg.spots[jumping].to or nearest and cfg.spots[nearest]
-        if mark then Game.DrawCheckpoint(mark.x + 0.0, mark.y + 0.0, mark.z - 1.0, jumping and cfg.bull + 0.0 or 1.5, 230, 60, 160) end
-      end
-      Thread.Pause((chute or jumping or nearest) and 0 or 250)
+      local nearby = not jumping and drawStart()
+      Thread.Pause((chute or jumping or nearby) and 0 or 250)
     end
   end)
 end)

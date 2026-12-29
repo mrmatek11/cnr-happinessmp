@@ -104,6 +104,7 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 55 | Otwórz mapę w menu gry i najedź na ikony. | Salon to auto, baza to dom, bankomaty to znak dolara, każda ikona ma nazwę. |
 | 52 | Zgiń z łupem od patrolu, wyjdź ze szpitala, wróć na miejsce w 5 minut. | Trasa prowadzi do zielonego koła, gotówka wraca do ręki. |
 | 56 | Postój po minucie przy barze, klubie, sklepie, salonie i w dokach. Naciśnij E, potem zacznij napad. | Postać co kilkanaście sekund coś robi, przy E patrzy na Ciebie i się wita. Przy napadzie od razu podnosi ręce. |
+| 57 | NIESPRAWDZONE. Na obu torach sprawdź /bike i kafelek, nazwę ikony, start pieszo, odliczanie i przejazd. Powtórz wolniej i po upadku, zniszcz motor, odjedź ponad 80 m, zatrzymaj zasób w siodle. Obserwuj też z drugiego klienta. | Sanchez stoi do startu skierowany na drugą bramkę. Inni widzą motor, tylko kierowca widzi przeszkody na cztery bramki. Sprawdź grunt, naprzemienne beczki i co czwartą barierkę, czasy medali, rekordy, wypłatę raz na 10 min i sprzątanie dopiero po zejściu. |
 
 ## Kontrola menu i HUD
 
