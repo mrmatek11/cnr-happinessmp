@@ -63,6 +63,8 @@ Cywil zarobi też tak:
 - **Przechodnie:** wyceluj z bliska w pieszego i poczekaj, aż odda gotówkę. Następnego znajdź co najmniej 60 m dalej.
 - **Seria napadów:** kolejny napad w ciągu 10 min daje większy łup. Wpłata w banku kończy serię, więc wybierasz między ryzykiem a pewną kasą.
 
+**Rozłączyło Cię w trakcie zadania?** Zaloguj się w ciągu 5 minut, a dostaniesz je z powrotem razem z rolą: ten sam cel i zapłata, droga od nowa z bazy, bez premii za szybkość. Dotyczy kursów, taksówki, przemytu, eksportu oraz zadań policjanta, medyka i mechanika. Napad, skok na bank i wyścig przepadają, a po restarcie serwera przepada każde zadanie.
+
 W każdej roli możesz też driftować: jedź autem bokiem, łącz poślizgi i nie uderzaj w nic, bo combo przepadnie. `/drift` pokazuje rekordy. W salonie jest grupa **Drift** z autami, które łatwiej się ślizgają.
 
 W każdej roli możesz szukać ośmiu skrytek dnia. `/stash` podaje odległość do najbliższej. Za każde 15 minut w ruchu dostajesz wypłatę.

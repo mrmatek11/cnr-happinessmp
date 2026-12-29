@@ -22,9 +22,7 @@ local function start(dev)
 end
 
 start(false)
-assert(not Mock.subs["cnr:test"] and not Mock.subs["cnr:test:ready"], "bez dev nie ma panelu")
-
-start(true)
+assert(not Mock.subs["cnr:dev:self"], "bez dev nikt nie podnosi się sam") -- panel sprawdza nick, więc działa i bez dev
 local function join(id)
   Database.Execute("INSERT INTO accounts (id, name, rockstar_id, salt, hash, money, created_at, seen_at) VALUES (?, ?, '', '', '', 0, 0, 0)",
     { id, "nick" .. id })

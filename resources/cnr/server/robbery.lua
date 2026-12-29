@@ -102,7 +102,7 @@ local function startRob(player, placeId, force)
   if not clerk then
     nextRobId = nextRobId + 1
     local spec = Config.clerk.kinds[place.kind]
-    local armed = spec and (force or math.random() < spec.chance)
+    local armed = spec and (force or Config.clerk.on and math.random() < spec.chance)
     clerk = { id = nextRobId, drawAt = armed and now + Config.clerk.delay, dead = false }
   end
   local bonus = CnR.bonus(player, "rob") * (1 + chainBonus(player, now))

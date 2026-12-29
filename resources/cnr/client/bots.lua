@@ -2,10 +2,23 @@
 local cfg, peds, cars = Config.bots, {}, {}
 local level, expires, loading, stopped, testing
 
+-- Widocznych na ekranie nie kasujemy, tylko oddajemy grze: żywi odjeżdżają lub odchodzą, a gra usuwa ich poza kadrem.
 local function removePed(i)
-  local ped = peds[i].id
+  local unit = peds[i]
+  local ped, car = unit.id, unit.car
   peds[i] = nil
-  if Game.DoesCharExist(ped) then Game.DeleteChar(ped) end
+  if not Game.DoesCharExist(ped) then return end
+  if stopped or not Game.IsCharOnScreen(ped) then return Game.DeleteChar(ped) end
+  if not Game.IsCharDead(ped) then
+    Game.ClearCharTasks(ped)
+    Game.SetBlockingOfNonTemporaryEvents(ped, false)
+    if car and Game.DoesVehicleExist(car) and Game.IsCharInCar(ped, car) then
+      if unit.driver then Game.TaskCarDriveWander(ped, car, cfg.leaveSpeed, cfg.leaveMode) end
+    else
+      Game.TaskWanderStandard(ped)
+    end
+  end
+  Game.MarkCharAsNoLongerNeeded(ped)
 end
 
 local function removeCar(i)
@@ -14,7 +27,8 @@ local function removeCar(i)
   if not Game.DoesVehicleExist(car) then return end
   local _, char = CnR.me()
   -- gracz mógł zabrać radiowóz: wtedy tylko oddajemy go grze
-  if Game.IsCharInCar(char, car) then Game.MarkCarAsNoLongerNeeded(car) else Game.DeleteCar(car) end
+  if Game.IsCharInCar(char, car) or not stopped and Game.IsCarOnScreen(car) then Game.MarkCarAsNoLongerNeeded(car)
+  else Game.DeleteCar(car) end
 end
 
 local function release()
@@ -35,9 +49,19 @@ local function distance(me, x, y, z)
   return CnR.distance(me, { x = x, y = y, z = z })
 end
 
+-- Prędkość celu w aucie jako vx, vy albo nil, gdy stoi lub idzie pieszo.
+local function driving()
+  local _, char = CnR.me()
+  if not Game.IsCharInAnyCar(char) then return end
+  local vx, vy = Game.GetCarSpeedVector(Game.GetCarCharIsUsing(char), false)
+  if vx * vx + vy * vy > cfg.driving ^ 2 then return vx, vy end
+end
+
 local function road(me)
+  local vx, vy = driving()
   return CnR.roadSpot(me, cfg, function(spot, d)
     if d > cfg.maxSpawn then return false end
+    if vx and (spot.x - me.x) * vx + (spot.y - me.y) * vy <= 0 then return false end -- z tyłu już nie dogonią
     for _, car in pairs(cars) do
       if distance(spot, Game.GetCarCoordinates(car)) < cfg.spacing then return false end
     end
@@ -69,6 +93,7 @@ local function fill(me)
         if not car or car == 0 or not Game.DoesVehicleExist(car) then goto continue end
         cars[slot] = car
         Game.SetCarHeading(car, h)
+        Game.SwitchCarSiren(car, true)
         ped = Game.CreateCharInsideCar(car, cfg.charType, loading.ped)
       elseif car and peds[i - 1] and peds[i - 1].car == car
         and Game.IsCharInCar(peds[i - 1].id, car) and Game.IsCarPassengerSeatFree(car, 0) then
@@ -96,7 +121,7 @@ end
 local function chase(unit, target, d)
   local ped, car = unit.id, unit.car
   if car and Game.DoesVehicleExist(car) and Game.IsCharInCar(ped, car) then
-    if d <= cfg.exit or Game.IsCarDead(car) or Game.GetDriverOfCar(car) == 0 then
+    if d <= cfg.exit and not driving() or Game.IsCarDead(car) or Game.GetDriverOfCar(car) == 0 then
       if unit.task ~= "exit" then Game.TaskLeaveCar(ped, car) end
       unit.task = "exit"
     elseif unit.driver and unit.task ~= "drive" then

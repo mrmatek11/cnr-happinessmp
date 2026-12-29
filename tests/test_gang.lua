@@ -250,9 +250,9 @@ assert(money(2) == cash + bankBefore and not p[2].gang and not rank(2) and not o
 assert(count("SELECT COUNT(*) AS n FROM gangs") == 1 and Mock.last(6, "cnr:turf")[6] == turf.freeColour)
 create(2, "Mewy", "MEW"); assert(p[2].gang and p[2].gang.id ~= mew.id, "nazwa znów wolna")
 
--- każdy teren jest na dworze, ma nazwę w obu językach i nie nachodzi na inny
+-- każdy teren jest na dworze (albo za drzwiami od ulicy, jak Perseus z ID 1 i bank z ID 22), ma nazwę w obu językach i nie nachodzi na inny
 for i, a in ipairs(turf.places) do
-  assert(Config.places[a] and not Config.places[a].inside, a)
+  assert(Config.places[a] and (a == 1 or a == 22 or not Config.places[a].inside), a)
   for _, lang in ipairs({ "pl", "en" }) do assert(CnR.allTexts(lang)["turf_" .. a], a) end
   for j = 1, i - 1 do assert(CnR.distance(Config.places[a], Config.places[turf.places[j]]) > 2 * turf.radius, a) end
 end

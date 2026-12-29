@@ -39,7 +39,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/radio.lua, client/radio.lua | czat policji i wezwanie wsparcia | 2. Policja |
 | server/places.lua, client/places.lua, shared/text_places.lua | /place, poprawki po ID także przy wyłączonym dev | wspólne |
 | server/bots.lua, client/bots.lua | przydział patroli i lokalny pościg | 2. Policja |
-| server/dev.lua, client/dev.lua, shared/text_dev.lua | komendy testowe i zakładka Test, działają tylko przy `Config.dev`; zakładka wymaga nicku w `admins.txt` | wspólne |
+| server/dev.lua, client/dev.lua, shared/text_dev.lua | zakładka Test, `/test` i `/mark`: zawsze, tylko nicki z `admins.txt`; pozostałe komendy tylko przy `Config.dev` | wspólne |
 | server/sha256.lua, server/data.lua, server/account.lua, server/role.lua, client/data.lua | baza, kasa i XP (data), rejestracja i logowanie (account), role i stroje (role), HUD zapasowy | 1. Dane |
 | server/robbery.lua | napady: łup, wspólnicy, alarm, sprzedawca z bronią | 2. Policja |
 | server/police.lua, client/police.lua | gwiazdki, mandat, areszt, obrażenia, nagroda za głowę | 2. Policja |
@@ -164,6 +164,8 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.recordAction(player, kind)` | achievements | tylko z `CnR.did`, przed limitem dziennym. Nagroda raz za próg na konto. Areszty i podniesienia po limicie pary, napady jak w wyzwaniach (co najmniej połowa). Tydzień od poniedziałku, przy remisie niższe ID konta wyżej |
 | `CnR.levelUp(player, level)` | progress | woła data przy każdym nowym poziomie: nagroda, `cnr:levelup` |
 | `CnR.enterProgress(player)` | progress | woła data po zalogowaniu: wysyła wyzwania dnia |
+| `CnR.pausedRole(player)`, `CnR.resumeJob(player)` | work | woła account po zalogowaniu: rola i zadanie przerwane rozłączeniem, czekają `Config.job.resume` (tylko w pamięci). Skok, napad i wyścig nie wracają |
+| `CnR.roleFree(role)` | role | czy jest miejsce w roli; limit ma tylko policja |
 | `CnR.clubAction(player)` | club | taniec albo zakup: liczy się, gdy gracz jest w dzisiejszym klubie |
 | `CnR.payDriver(player, cash)` | getaway | po udanej wpłacie łupu: premia dla kierowcy z ekipy, z którym gracz uciekał |
 | `CnR.sameParty(a, b)` -> bool | party | dwaj różni gracze z jednej ekipy |
@@ -371,8 +373,8 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:gang:chat` | tekst:string | cooldown 1000 | jak czat ekipy, do członków gangu |
 | `cnr:place` | akcja (go/next/prev/set/off/list), id:int, heading:num | alive, dev i administrator, wybór na serwerze, set włącza miejsce ze świeżą przyjętą pozycją |
 | `cnr:place:ready` | id:int | alive, dev i administrator, jednorazowo po wczytaniu celu przed upływem limitu |
-| `cnr:test` | akcja, cel:int (ID gracza), wartość:string (do 240 bajtów, może być ""), heading:num | - | tylko Config.dev i administrator, co 100 ms; każda akcja trafia do server.log z `[TEST]` |
-| `cnr:test:ready` | - | - | tylko Config.dev, jednorazowo po wczytaniu terenu, przed upływem limitu |
+| `cnr:test` | akcja, cel:int (ID gracza), wartość:string (do 240 bajtów, może być ""), heading:num | - | tylko administrator, co 100 ms; każda akcja trafia do server.log z `[TEST]` |
+| `cnr:test:ready` | - | - | tylko administrator, jednorazowo po wczytaniu terenu, przed upływem limitu |
 | `cnr:waves` | - | civ, alive | /waves: bez gwiazdek, zadania i napadu, świeża pozycja, przerwa na konto, limit bandytów; koło wokół gracza |
 | `cnr:waves:clear` | fala:int | civ, alive | trwa ta fala; tylko przyspiesza koniec, nie wcześniej niż `min` fali |
 | `cnr:dev:self` | - | - | tylko przy `Config.dev`; jest ranny |

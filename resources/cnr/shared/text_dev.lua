@@ -1,4 +1,4 @@
--- Panel testowy (tylko Config.dev i admins.txt).
+-- Panel testowy (tylko nicki z admins.txt).
 CnR.addTexts({
   test_done = { pl = "{55FF55}Zrobione.", en = "{55FF55}Done." },
   test_failed = { pl = "{FF5555}Teraz się nie da.", en = "{FF5555}Not possible right now." },

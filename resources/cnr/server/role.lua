@@ -68,6 +68,19 @@ function CnR.setRole(player, role)
   CnR.say(player, "role_now", CnR.t(player.lang, "role_" .. role))
 end
 
+-- czy jest miejsce w roli; limit ma tylko policja
+function CnR.roleFree(role)
+  if role ~= "cop" then return true end
+  local cops, total = 0, 0
+  for _, other in pairs(CnR.players) do
+    if other.account then
+      total = total + 1
+      if other.role == "cop" and CnR.active(other) then cops = cops + 1 end
+    end
+  end
+  return CnR.canBeCop(cops, total)
+end
+
 CnR.on("cnr:role:pick", { CnR.oneOf({ "civ", "cop", "med", "mech" }) }, { alive = true }, function(player, role)
   local name = CnR.t(player.lang, "role_" .. role)
   if player.role == role then return CnR.say(player, "role_same", name) end
@@ -75,16 +88,7 @@ CnR.on("cnr:role:pick", { CnR.oneOf({ "civ", "cop", "med", "mech" }) }, { alive 
   if player.stars > 0 then return CnR.say(player, "role_wanted") end
   if CnR.inChase(player) then return CnR.say(player, "role_chase") end
   if player.job then return CnR.say(player, "role_job") end
-  if role == "cop" then
-    local cops, total = 0, 0
-    for _, other in pairs(CnR.players) do
-      if other.account then
-        total = total + 1
-        if other.role == "cop" and CnR.active(other) then cops = cops + 1 end
-      end
-    end
-    if not CnR.canBeCop(cops, total) then return CnR.say(player, "role_cop_full") end
-  end
+  if not CnR.roleFree(role) then return CnR.say(player, "role_cop_full") end
   CnR.setRole(player, role)
 end)
 

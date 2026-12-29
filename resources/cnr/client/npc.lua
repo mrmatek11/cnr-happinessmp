@@ -42,7 +42,7 @@ local function add(slot, place, number)
     -- w czasie ładowania miejsce mogło wyjść z zasięgu
     if peds[slot] == entry then
       local ped = Game.CreateChar(1, model, place.x + 0.0, place.y + 0.0, place.z + 0.0, false)
-      entry.ped = ped
+      entry.ped, entry.at = ped, System.GetTime()
       Game.SetCharDefaultComponentVariation(ped)
       Game.SetBlockingOfNonTemporaryEvents(ped, true)
       Game.SetCharInvincible(ped, true)
@@ -58,9 +58,14 @@ local function update(slot, place, number, me)
   if peds[slot] and peds[slot].ped and not exists(peds[slot]) then peds[slot] = nil end
   local d, shown = CnR.distance(me, place), place.inside and Config.npc.inside or Config.npc.distance
   if defense and defense.slot == slot and defense.dead then return end
-  if place.inside and peds[slot] and peds[slot].ped then
-    local _, _, z = Game.GetCharCoordinates(peds[slot].ped)
-    if place.z - z > Config.npc.fall then remove(slot) end -- wnętrze wczytało się za późno i wpadł pod podłogę
+  local entry = peds[slot]
+  if entry and entry.ped and not entry.fighting then
+    local x, y, z = Game.GetCharCoordinates(entry.ped)
+    local fell = place.inside and place.z - z > Config.npc.fall -- wnętrze wczytało się za późno i wpadł pod podłogę
+    -- przepchnięty wraca na miejsce; przerwa, bo coś może tam stać na stałe
+    local pushed = CnR.distance({ x = x, y = y, z = 0 }, { x = place.x, y = place.y, z = 0 }) > Config.npc.push
+      and System.GetTime() >= (entry.at or 0) + Config.npc.back
+    if fell or pushed then remove(slot) end
   end
   if not peds[slot] then
     if d <= shown then add(slot, place, number) end
@@ -110,17 +115,26 @@ CnR.addAction(function()
   end
   local me, best, bestDist = CnR.here(), nil, Config.npc.talk
   for slot, entry in pairs(peds) do
-    local d = CnR.distance(me, entry.place)
-    if math.type(slot) == "integer" and menus[entry.place.kind] and d <= bestDist and exists(entry) then
-      best, bestDist = slot, d
+    if math.type(slot) == "integer" and menus[entry.place.kind] and exists(entry) then
+      local x, y, z = Game.GetCharCoordinates(entry.ped) -- przepchnięty też ma odpowiadać
+      local d = math.min(CnR.distance(me, entry.place), CnR.distance(me, { x = x, y = y, z = z }))
+      if d <= bestDist then best, bestDist = slot, d end
     end
   end
   if not best then return end
   local kind = Config.places[best].kind
-  if CnR.state.stars ~= 0 and cleanOnly[kind] then return end
+  local canRob = CnR.state.role == "civ" and robbable(best)
+    and (kind ~= "bank" or System.GetTime() < (CnR.bankUntil or 0)) -- bank tylko w czasie zdarzenia
+  if CnR.state.stars ~= 0 and cleanOnly[kind] then -- poszukiwanego nie obsłużą, ale obrabować może
+    if not canRob then -- bez tego klawisz milczał i wyglądało to na błąd
+      return { text = CnR.t(CnR.lang, "ui_need_clean"), run = function() CnR.show("bank_wanted") end }
+    end
+    return { text = CnR.t(CnR.lang, "ui_rob_wanted", CnR.t(CnR.lang, "place_" .. kind)),
+      run = function() Events.CallRemote("cnr:rob:start", { best }) end }
+  end
   local text = kind == "base" and CnR.t(CnR.lang, "ui_base")
     or CnR.t(CnR.lang, "ui_talk", CnR.t(CnR.lang, "place_" .. kind))
-  if CnR.state.role == "civ" and robbable(best) and armed(char) then
+  if canRob then
     text = text .. " · " .. CnR.t(CnR.lang, "ui_rob_hint")
   end
   return { text = text, run = function() CnR.openMenu(kind) end }
@@ -237,6 +251,7 @@ local function findNearby(me)
 end
 
 local function drawNearby()
+  if CnR.menu then return end -- kamera podglądu stoi w kole
   local markers = Config.markers
   for _, mark in ipairs(nearby) do
     local p, c = mark.place, mark.colour

@@ -19,15 +19,51 @@ local function pickTarget(from)
 end
 CnR.pickTarget = pickTarget
 
+-- Zadania graczy, których rozłączyło: konto -> { job, role, at }. Skok, napad i wyścig przepadają.
+-- ponytail: tylko w pamięci, restart serwera kasuje; do bazy, gdy restarty będą częste
+local paused = {}
+
 local function endJob(player)
   if not player.job then return end
   if player.job.heist then return CnR.quitHeist(player) end
+  if player.leaving and player.account then
+    paused[player.account] = { job = player.job, role = player.role, at = System.GetTime() }
+  end
   player.job = nil
   send(player, "", 0, 0, 0)
 end
 
 CnR.onReset(endJob)
 CnR.endJob = endJob
+
+-- rola z przerwanego zadania albo nil, gdy nie ma do czego wracać (także: brak miejsca w policji)
+function CnR.pausedRole(player)
+  local old = paused[player.account]
+  if old and (System.GetTime() - old.at > Config.job.resume or CnR.jailed(player) or not CnR.roleFree(old.role)) then
+    paused[player.account], old = nil, nil
+  end
+  return old and old.role
+end
+
+-- Ten sam cel i zapłata, ale droga od nowa z miejsca startu i bez premii za szybkość, więc rozłączenie nic nie skraca.
+function CnR.resumeJob(player)
+  local old, now = paused[player.account], System.GetTime()
+  if not old then return end
+  paused[player.account] = nil
+  local job, msLeft = old.job, nil
+  local d = CnR.distance(Config.spawn, job)
+  if job.deadline then -- co najmniej tyle, ile zajmuje droga
+    local left = job.deadline - (old.at - (job.smuggle and job.startedAt or 0))
+    msLeft = math.floor(math.max(left, d / (job.smuggle and Config.smuggle.speed or Config.service.blood.speed) * 1000))
+    job.deadline = job.smuggle and msLeft or now + msLeft
+  end
+  job.startedAt, job.legAt, job.tipUntil, job.rushed = now, now, 0, true
+  job.minTime = d / Config.job.maxSpeed * 1000
+  player.job = job
+  if job.kind == "export" then CnR.send(player, "cnr:export", CnR.exportCar()) end -- klient jeszcze nie zna modelu
+  CnR.send(player, "cnr:job", job.kind, job.x, job.y, job.z, msLeft)
+  CnR.say(player, "job_resumed")
+end
 
 -- czego nie wolno zaczynać w trakcie innych rzeczy; true = powiedziano graczowi, czemu nie
 function CnR.occupied(player)
@@ -66,6 +102,7 @@ end)
 -- minimalny czas dojazdu i przerwa po dostawie.
 local export, exportCar = Config.export, nil
 local exportUntil = 0
+function CnR.exportCar() return exportCar end
 
 local function announceExport()
   CnR.sendRole("civ", "cnr:export", exportCar)
@@ -155,10 +192,17 @@ local function eventPlace(kind)
     local place = Config.places[centres[math.random(#centres)]]
     return not place.disabled and place or nil
   end
+  if kind == "bank" then -- kasa stoi w środku, a placesWhere zwraca tylko miejsca na dworze
+    local banks = {}
+    for _, place in ipairs(Config.places) do
+      if place.kind == "bank" and not place.disabled then banks[#banks + 1] = place end
+    end
+    return CnR.pick(banks)
+  end
   return CnR.pick(CnR.placesWhere(function(place)
     if kind == "convoy" then return place.kind == "point" or place.kind == "shop" end
     if kind == "case" then return place.kind ~= "base" end -- w bazie wchodzi się do gry
-    return place.kind == "bank"
+    return false
   end))
 end
 

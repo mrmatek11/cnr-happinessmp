@@ -1,103 +1,11 @@
--- Komendy testowe i zapis tego, co robi gra przy śmierci. Na publicznym serwerze Config.dev = false.
+-- Panel testowy (zakładka Test, /test, /mark) działa wszędzie, ale tylko administratorowi: sprawdza to serwer.
+-- Komendy na końcu pliku i zapis tego, co robi gra przy śmierci: tylko przy Config.dev, bo serwer ich nie pilnuje.
 -- Komunikaty [TEST] są tylko dla autora serwera, dlatego nie ma ich w tekstach pl/en.
-if not Config.dev then return end
-
-local deadSince, nextNote
-
 local function log(text, ...)
   text = "[TEST] " .. text:format(...)
   Chat.AddMessage("{FFFF00}" .. text)
   Console.Log(text)
 end
-
-local function watchDeath()
-  local id, char = CnR.me()
-  local dead, now = Game.IsPlayerDead(id), System.GetTime()
-  if dead and not deadSince then
-    deadSince, nextNote = now, now + 15000
-    log("smierc wykryta: IsCharDead=%s, zdrowie=%d, licznik gry=%d ms",
-      tostring(Game.IsCharDead(char)), Game.GetCharHealth(char), Game.HowLongHasNetworkPlayerBeenDeadFor(id))
-  elseif dead and now >= nextNote then
-    nextNote = now + 15000
-    if (CnR.raisedAt or 0) > deadSince then
-      log("BLAD: ResurrectNetworkPlayer wywolane, a gracz nadal lezy")
-    else
-      log("nadal lezy, %.0f s, gra nie odradza sama", (now - deadSince) / 1000)
-    end
-  elseif not dead and deadSince then
-    log("%s po %.1f s, zdrowie=%d", (CnR.raisedAt or 0) >= deadSince and "OK: podniesiony przez skrypt"
-      or "UWAGA: gra odrodzila sama", (now - deadSince) / 1000, Game.GetCharHealth(char))
-    deadSince = nil
-  end
-end
-
-Events.Subscribe("scriptInit", function()
-  log("panel: M > Test (nick w admins.txt). Komendy: /id /kill /self /spawn /mark OPIS /test AKCJA WARTOSC ID /colour N /tag N /traction N /obj MODEL")
-  Thread.Create(function()
-    while true do
-      if CnR.spawned then watchDeath() end
-      Thread.Pause(100)
-    end
-  end)
-end)
-
-CnR.command("/id", function()
-  log("ID %d, RockstarID %s", Player.GetServerID(Game.GetPlayerId()), tostring(Player.GetRockstarID()))
-end)
-
-CnR.command("/kill", function()
-  local _, char = CnR.me()
-  Game.SetCharHealth(char, 99)
-end)
-
-CnR.sends("/self", "cnr:dev:self")
-
-CnR.command("/spawn", function()
-  Thread.Create(CnR.spawn)
-end)
-
-CnR.command("/tag", function(word)
-  local n = math.tointeger(tonumber(word))
-  if not n or n < 0 or n > #Config.wanted.levels then return end
-  CnR.testTag = n > 0 and { stars = n, log = log } or nil
-end)
-
--- Do wybrania numerów w Config.wanted.levels: maluje znacznik obok gracza i jego nick.
-CnR.command("/colour", function(word)
-  local n = math.tointeger(tonumber(word)) or 0
-  local pos = CnR.here()
-  CnR.marker("colour", pos.x + 20, pos.y, pos.z, 6, false, n)
-  Game.SetPlayerColour(Game.GetPlayerId(), n)
-  log("kolor %d: znacznik na mapie i nick (nick widzi drugi klient tylko po swojej komendzie)", n)
-end)
-
--- Strojenie Config.drift.traction: działa od razu na auto, w którym siedzisz, i na własny driftowóz do wyjścia z gry.
--- Jeden obiekt przed graczem i gotowa linia do Config.scenery.objects. Samo /obj go usuwa.
-local sample
-CnR.command("/obj", function(model)
-  if sample then CnR.dropObject(sample) end
-  sample = nil
-  if not model then return end
-  local _, char = CnR.me()
-  local x, y, z = Game.GetOffsetFromCharInWorldCoords(char, 0.0, 3.0, -1.0)
-  local spot = { model = model, x = x, y = y, z = z, heading = Game.GetCharHeading(char) }
-  Thread.Create(function()
-    local object, why = CnR.putObject(spot)
-    if not object then return log("obiekt %s: %s", model, why == "model" and "nie ma takiego modelu" or "brak gruntu") end
-    CnR.dropObject(sample)
-    sample = object
-    log('{ model = "%s", x = %.1f, y = %.1f, z = %.1f, heading = %.0f },', model, x, y, z, spot.heading)
-  end)
-end)
-CnR.onStop(function() if sample then CnR.dropObject(sample) end end)
-
-CnR.command("/traction", function(word)
-  local n, _, char = tonumber(word), CnR.me()
-  if not n or not Game.IsCharInAnyCar(char) then return end
-  Config.drift.traction = n
-  Game.SetCarTraction(Game.GetCarCharIsUsing(char), n + 0.0)
-  log("przyczepnosc %.2f", n)
-end)
 
 -- Akcja panelu testowego; serwer sprawdza, czy nadawca jest administratorem.
 local function test(action, who, value)
@@ -206,4 +114,99 @@ CnR.command("/mark", function(kind, ...)
   local text = table.concat({ kind, ... }, " ")
   local cut = utf8.len(text) and utf8.offset(text, 61) -- 60 znaków, jak w panelu
   test("mark", myId(), cut and text:sub(1, cut - 1) or text)
+end)
+
+---------------------------------------------------------------- tylko Config.dev
+
+if not Config.dev then return end
+
+local deadSince, nextNote
+
+local function watchDeath()
+  local id, char = CnR.me()
+  local dead, now = Game.IsPlayerDead(id), System.GetTime()
+  if dead and not deadSince then
+    deadSince, nextNote = now, now + 15000
+    log("smierc wykryta: IsCharDead=%s, zdrowie=%d, licznik gry=%d ms",
+      tostring(Game.IsCharDead(char)), Game.GetCharHealth(char), Game.HowLongHasNetworkPlayerBeenDeadFor(id))
+  elseif dead and now >= nextNote then
+    nextNote = now + 15000
+    if (CnR.raisedAt or 0) > deadSince then
+      log("BLAD: ResurrectNetworkPlayer wywolane, a gracz nadal lezy")
+    else
+      log("nadal lezy, %.0f s, gra nie odradza sama", (now - deadSince) / 1000)
+    end
+  elseif not dead and deadSince then
+    log("%s po %.1f s, zdrowie=%d", (CnR.raisedAt or 0) >= deadSince and "OK: podniesiony przez skrypt"
+      or "UWAGA: gra odrodzila sama", (now - deadSince) / 1000, Game.GetCharHealth(char))
+    deadSince = nil
+  end
+end
+
+Events.Subscribe("scriptInit", function()
+  log("panel: M > Test (nick w admins.txt). Komendy: /id /kill /self /spawn /mark OPIS /test AKCJA WARTOSC ID /colour N /tag N /traction N /obj MODEL")
+  Thread.Create(function()
+    while true do
+      if CnR.spawned then watchDeath() end
+      Thread.Pause(100)
+    end
+  end)
+end)
+
+CnR.command("/id", function()
+  log("ID %d, RockstarID %s", Player.GetServerID(Game.GetPlayerId()), tostring(Player.GetRockstarID()))
+end)
+
+CnR.command("/kill", function()
+  local _, char = CnR.me()
+  Game.SetCharHealth(char, 99)
+end)
+
+CnR.sends("/self", "cnr:dev:self")
+
+CnR.command("/spawn", function()
+  Thread.Create(CnR.spawn)
+end)
+
+CnR.command("/tag", function(word)
+  local n = math.tointeger(tonumber(word))
+  if not n or n < 0 or n > #Config.wanted.levels then return end
+  CnR.testTag = n > 0 and { stars = n, log = log } or nil
+end)
+
+-- Do wybrania numerów w Config.wanted.levels: maluje znacznik obok gracza i jego nick.
+CnR.command("/colour", function(word)
+  local n = math.tointeger(tonumber(word)) or 0
+  local pos = CnR.here()
+  CnR.marker("colour", pos.x + 20, pos.y, pos.z, 6, false, n)
+  Game.SetPlayerColour(Game.GetPlayerId(), n)
+  log("kolor %d: znacznik na mapie i nick (nick widzi drugi klient tylko po swojej komendzie)", n)
+end)
+
+-- Strojenie Config.drift.traction: działa od razu na auto, w którym siedzisz, i na własny driftowóz do wyjścia z gry.
+-- Jeden obiekt przed graczem i gotowa linia do Config.scenery.objects. Samo /obj go usuwa.
+local sample
+CnR.command("/obj", function(model)
+  if sample then CnR.dropObject(sample) end
+  sample = nil
+  if not model then return end
+  local _, char = CnR.me()
+  local x, y, z = Game.GetOffsetFromCharInWorldCoords(char, 0.0, 3.0, -1.0)
+  local spot = { model = model, x = x, y = y, z = z, heading = Game.GetCharHeading(char) }
+  Thread.Create(function()
+    local object, why = CnR.putObject(spot)
+    if not object then return log("obiekt %s: %s", model, why == "model" and "nie ma takiego modelu" or "brak gruntu") end
+    CnR.dropObject(sample)
+    sample = object
+    log('{ model = "%s", x = %.1f, y = %.1f, z = %.1f, heading = %.0f },', model, x, y, z, spot.heading)
+  end)
+end)
+CnR.onStop(function() if sample then CnR.dropObject(sample) end end)
+
+CnR.command("/traction", function(word)
+  local n, _, char = tonumber(word), CnR.me()
+  if not n or not Game.IsCharInAnyCar(char) then return end
+  Config.drift.traction = n
+  Game.SetCarTraction(Game.GetCarCharIsUsing(char), n + 0.0)
+  log("przyczepnosc %.2f", n)
 end)

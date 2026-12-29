@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.3",
+    version = "0.3.1",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -180,10 +180,13 @@ Config = {
     },
     hunt = { stars = 6, bounty = 100, xp = 30 }, -- od tylu gwiazdek każdy widzi i może upolować; nagroda za gwiazdkę
     bots = {
-        delay = 15000, retry = 30000, wave = 45000, maxPeds = 18, maxCars = 9,
+        delay = 15000, retry = 30000, wave = 20000, maxPeds = 18, maxCars = 9,
         renew = 2000, expiry = 6000, loadTimeout = 5000,
-        minSpawn = 80, maxSpawn = 150, remove = 300, exit = 20, spacing = 8,
-        mission = 4, speed = 25.0, drivingMode = 0, stop = 8.0, straight = 10.0,
+        minSpawn = 80, maxSpawn = 150, remove = 200, exit = 20, spacing = 8,
+        driving = 5,                -- m/s; szybszego celu w aucie nie gonią pieszo, a radiowozy stają przed nim
+        -- mission 6 = pościg z taranowaniem, straight = z tylu metrów jadą prosto na cel; tabela: docs/HAPPINESSMP.md, wiersz o jeździe botów
+        mission = 6, speed = 45.0, drivingMode = 2, stop = 8.0, straight = 40.0,
+        leaveSpeed = 15.0, leaveMode = 1, -- odwołany patrol odjeżdża zgodnie z przepisami
         seekTime = -1, seekRadius = 1.5, seats = 2, charType = 1, attempts = 12,
         levels = {
             { peds = 1, cars = 0, health = 130 },
@@ -213,6 +216,9 @@ Config = {
     hospital = { x = -275.5, y = -602.7, z = 5.2, heading = 122.8 }, -- na razie = start; kandydat: 1432.9, 690.2, 32.6
 
     clerk = {
+        -- Wyłączone po crashu gry podczas napadu na bank 29.12.2026, kilka sekund po wyjęciu broni przez kasjera.
+        -- Przyczyna niepotwierdzona. Przed włączeniem sprawdzić /testclerk na lokalnym serwerze.
+        on = false,
         delay = 2500, crime = { stars = { 1, 6 } },
         kinds = {
             guns = { chance = 0.65, weapon = "pistol", health = 180, accuracy = 30 },
@@ -483,6 +489,7 @@ Config = {
         base = 50, perKm = 220,     -- wypłata = base + perKm * km
         xpBase = 5, xpPerKm = 20,
         cooldown = 60000,           -- między początkami zadań
+        resume = 300000,            -- tyle po rozłączeniu zadanie czeka na powrót gracza
     },
 
     -- Eksport: ukradnij z ulicy poszukiwane auto i dowieź do doków. Nie dawać tu aut z cars ani serviceCars.
@@ -669,6 +676,7 @@ Config = {
         distance = 60,              -- dalej znikają
         inside = 25,                -- za ladą dopiero z tylu metrów, gdy wnętrze jest już wczytane
         fall = 4,                   -- kto spadł o tyle, tego stawiamy od nowa
+        push = 1.5, back = 5000,    -- przepchnięty o tyle metrów wraca na miejsce, najwyżej raz na back ms
         talk = 3,                   -- z tylu metrów działa klawisz
         models = {                  -- typ miejsca -> możliwe modele (wybór stały dla miejsca)
             food = { "M_M_SHORTORDER", "F_Y_WAITRESS_01" }, shop = { "M_Y_SHOPASST_01", "M_M_KOREACOOK_01" },
@@ -689,7 +697,7 @@ Config = {
 -- atBase: punkt należy do bazy, więc nie ma tam napadów, zdarzeń, celów zadań ani skrytek.
 -- W miejscu stoi człowiek z Config.npc.models; heading (opcjonalny) = w którą stronę patrzy.
 Config.places = {
-    { kind = "clothes",  x = 10.8, y = -657.2, z = 14.9 }, -- Perseus
+    { kind = "clothes",  x = 10.8, y = -670.5, z = 14.9, heading = 0, inside = true }, -- Perseus, w głębi sklepu, twarzą do drzwi; do poprawienia w grze przez /place
     { kind = "clothes",  x = 22.3, y = 811.5, z = 14.8 }, -- Perseus
     { kind = "clothes",  x = 888.6, y = -447.9, z = 15.9, heading = 0, inside = true }, -- rosyjski sklep z ubraniami, za CJ_SKANK_COUNTER / CJ_till_2
     { kind = "food",     x = -170.8, y = 287.4, z = 14.8, heading = 90, inside = true }, -- Burger Shot, punkt foodServer
@@ -710,7 +718,7 @@ Config.places = {
     { kind = "dealer",   x = -1081.0, y = 1468.0, z = 24.0 }, -- salon
     { kind = "dealer",   x = -1487.0, y = 1131.0, z = 23.0 }, -- salon
     { kind = "garage",   x = 1055.5, y = -285.5, z = 21.3 }, -- lakiernia
-    { kind = "bank",     x = -29.9, y = -468.4, z = 15.4 }, -- bank ze skarbcem; kasa w środku: -8.4, -464.7, 15.4, heading 124, gdy drzwi okażą się otwarte
+    { kind = "bank",     x = -8.4, y = -464.7, z = 15.4, heading = 124, inside = true }, -- bank ze skarbcem, kasa w środku (lev4_bank3_tills); wejście: -29.9, -468.4, 15.4
     { kind = "hospital", x = 1249.4, y = 173.1, z = 33.0 }, -- Schottler
     { kind = "hospital", x = -1372.7, y = 1262.5, z = 23.0 }, -- szpital w Alderney
     { kind = "police",   x = -411.7, y = 1125.7, z = 13.4 }, -- parking komisariatu

@@ -1,10 +1,10 @@
--- Komendy testowe i zakładka Test w menu. Na publicznym serwerze Config.dev = false.
-if not Config.dev then return end
-Console.Log("[cnr] UWAGA: Config.dev = true, komendy testowe sa wlaczone")
-
-CnR.on("cnr:dev:self", {}, { cooldown = 1000 }, function(player)
-  if player.dead then CnR.revive(player) end
-end)
+-- Zakładka Test w menu: także na publicznym serwerze, tylko dla administratora.
+if Config.dev then -- to może każdy gracz
+  Console.Log("[cnr] UWAGA: Config.dev = true, komendy testowe sa wlaczone")
+  CnR.on("cnr:dev:self", {}, { cooldown = 1000 }, function(player)
+    if player.dead then CnR.revive(player) end
+  end)
+end
 
 -- Panel testowy: tylko dla nicków z admins.txt. Znaczniki zostają w bazie i w server.log.
 Database.Execute([[CREATE TABLE IF NOT EXISTS test_marks (
