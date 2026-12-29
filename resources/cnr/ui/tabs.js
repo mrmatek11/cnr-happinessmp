@@ -91,11 +91,11 @@ const VIEWS = {
     return [
       first && [
         head(t("ui_first")), note(t("ui_first_note"), "first"),
+        st().role === "civ" && !S.job && (needs("courier") || needs("car")) &&
+          button(t("ui_first_start"), "job", "courier", { reason: needClean() }),
+        st().role === "civ" && courier && needs("car") && button(t("ui_service"), "service", ""),
         h("ul.tasks", { "data-k": "firsttasks" }, list(first.tasks).map(task => taskRow(task, t("daily_" + task.key, task.goal)))),
         h("div.line", { "data-k": "firstall" }, h("span", null, t("ui_first_all")), h("b", null, `${money(first.money)} · ${num(first.xp)} XP`)),
-        st().role === "civ" && !S.job && (needs("courier") || needs("car")) &&
-          button(t("ui_job_start"), "job", "courier", { reason: needClean() }),
-        st().role === "civ" && courier && needs("car") && button(t("ui_service"), "service", ""),
         head(t("ui_today")),
       ],
       h("div.hero", null,

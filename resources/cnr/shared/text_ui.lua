@@ -29,7 +29,8 @@ local texts = {
 
   ui_tab_profile = { pl = "Profil", en = "Profile" },
   ui_first = { pl = "Pierwsze kroki", en = "First steps" },
-  ui_first_note = { pl = "Jako cywil weź kurs w zakładce Praca i przywołaj auto. Potem okradnij sklep.", en = "As a civilian, start a delivery in the Work tab and call a car. Then rob a store." },
+  ui_first_note = { pl = "Jako cywil zacznij kurs, przywołaj auto służbowe i dostarcz paczkę. Potem okradnij sklep.", en = "As a civilian, start a delivery, call a work vehicle and deliver the package. Then rob a store." },
+  ui_first_start = { pl = "Rozpocznij kurs kurierski", en = "Start courier job" },
   ui_first_all = { pl = "Za wszystkie trzy", en = "For all three" },
   ui_today = { pl = "Na dziś", en = "Today" },
   ui_tab_daily = { pl = "Wyzwania", en = "Daily" },

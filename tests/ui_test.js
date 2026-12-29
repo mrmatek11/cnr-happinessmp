@@ -444,7 +444,7 @@ const tests = {
     await fill(page, { job: {} });
     await menu(page, "main");
     await tab(page, "daily");
-    await page.click("[data-act=job][data-arg=courier]");
+    await page.getByRole("button", { name: lua.pl.ui_first_start, exact: true }).click();
     eq(await sends(page), [["cnr:job:start", "courier"]], "kurs prosto z Wyzwań");
     await emit(page, "job", { kind: "courier", text: "Dowieź paczkę" });
     await page.click("[data-act=service]");
