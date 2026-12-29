@@ -50,12 +50,14 @@ local function tagPosition(target, self, me)
   if CnR.distance(me, { x = x, y = y, z = z }) <= tag.distance then return id, x, y, z end
 end
 
-local function drawTag(stars, x, y, z, log)
-  local key = "CNRW" .. CnR.lang .. stars
+local function drawTag(stars, x, y, z, log, bounty)
+  local hunted = stars >= Config.hunt.stars
+  local prize = hunted and bounty or 0
+  local key = "CNRW" .. CnR.lang .. stars .. "_" .. prize
   local label = labels[key]
   if not label then
-    local text = stars >= Config.hunt.stars and "police_tag_hunt" or "police_tag"
-    Text.AddEntry(key, CnR.t(CnR.lang, text, stars, #Config.wanted.levels))
+    local text = prize > 0 and "police_tag_prize" or hunted and "police_tag_hunt" or "police_tag"
+    Text.AddEntry(key, CnR.t(CnR.lang, text, stars, #Config.wanted.levels, prize))
     local r, g, b = Config.wanted.levels[stars].chat:match("(%x%x)(%x%x)(%x%x)")
     label = { tonumber("0x" .. r), tonumber("0x" .. g), tonumber("0x" .. b) }
     labels[key] = label
@@ -76,7 +78,7 @@ Thread.Create(function()
         if w then
           local id, x, y, z = tagPosition(target, self, me)
           near[target] = id
-          if id and Game.IsNetworkPlayerVisible(id) then drawTag(w.stars, x, y, z) end
+          if id and Game.IsNetworkPlayerVisible(id) then drawTag(w.stars, x, y, z, nil, w.bounty) end
         else
           near[target] = nil
         end
@@ -87,7 +89,7 @@ Thread.Create(function()
     local test = CnR.spawned and CnR.testTag
     if test then
       local me = CnR.here()
-      drawTag(test.stars, me.x, me.y, me.z, test.log)
+      drawTag(test.stars, me.x, me.y, me.z, test.log, test.stars * Config.hunt.bounty)
       test.log = nil
     end
     Thread.Pause((test or next(near)) and 0 or tag.scan)

@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.4.9
+
+- Od pięciu gwiazdek gracz ma czerwony nick, a nad nim kwotę nagrody. Każdy widzi go na mapie i może go zabić bez gwiazdek (wcześniej od sześciu).
+
 ## 0.4.8
 
 - Pięć strzelanin dla jednej lub dwóch osób: klub motocyklowy, ruiny szpitala, restauracja Triady, magazyn i plac budowy. Miejsca z modyfikacji Cowboy69. NIESPRAWDZONE w grze.

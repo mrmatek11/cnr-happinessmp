@@ -33,7 +33,7 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 8c | `/wanted` i nick poszukiwanego | Lista w kolorach. Zapisz, jaki kolor ma nick nad głową i znacznik; numery sprawdzisz przez `/colour N`. |
 | 8d | Cywil: `/export`, ukradnij z ulicy podany model | Trasa do doków, gwiazdka, po dojeździe $1500 gotówki. Zapisz, czy takie auta w ogóle jeżdżą. |
 | 8d1 | Samemu wpisz `/tag 1`, `/tag 6`, potem `/tag 0`. | Sprawdź położenie, rozmiar i kolor napisu nad własną głową. Przy 6 jest czerwony, przy 0 znika. Gwiazdki się nie zmieniają. W logu po jednym wpisie `[TEST]` z x, y, ID widoku i rozdzielczością dla 1 i 6. |
-| 8e | Drugi cywil obserwuje gracza przy 0, 5 i 6 gwiazdkach, zza ściany i z ponad 40 m. Zmień język. | Nad nickiem z bliska kolejno brak napisu, 5/6 i czerwone 6/6 NAGRODA lub BOUNTY. Za ścianą i z daleka napis znika. Dopiero przy 6 cel jest na mapie cywila i daje nagrodę. |
+| 8e | Drugi cywil obserwuje gracza przy 0, 4 i 5 gwiazdkach, zza ściany i z ponad 40 m. Zmień język. | Nad nickiem z bliska kolejno brak napisu, 4/6 i czerwone 5/6 NAGRODA z kwotą lub BOUNTY. Za ścianą i z daleka napis znika. Dopiero przy 5 cel jest na mapie cywila i daje nagrodę. |
 | 9 | `/job` w każdej roli | Cel z trasą na mapie, wypłata po dojeździe. |
 | 9a | `/role med`, `/blood` (albo menu, Praca). Dojedź do szpitala, potem do drugiego przed końcem odliczania. Powtórz i spóźnij się. | Po odbiorze nowy znacznik i licznik „Krew”. Wypłata raz, po terminie komunikat i brak pieniędzy. Sprawdź, czy czas starcza na przejazd drogami. |
 | 9b | `/role cop`, `/witness`. Odwiedź trzy kolejne znaczniki. | Po każdym postoju nowy cel i informacja, ile zostało. Rozmówca stoi w znaczniku. Wypłata dopiero po trzecim. |

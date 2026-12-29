@@ -36,9 +36,10 @@ CnR.addTexts({
   police_alarm = { pl = "{FFAA00}Napad! Sprawca: %s. Miejsce na mapie.", en = "{FFAA00}Robbery! Suspect: %s. Marked on the map." },
   police_tag = { pl = "%d/%d", en = "%d/%d" },
   police_tag_hunt = { pl = "%d/%d NAGRODA", en = "%d/%d BOUNTY" },
+  police_tag_prize = { pl = "%d/%d NAGRODA $%d", en = "%d/%d BOUNTY $%d" },
   police_hunted = {
-    pl = "{CC3333}%s ma maksimum gwiazdek. Każdy może go upolować za nagrodę, miejsce jest na mapie!",
-    en = "{CC3333}%s has the maximum of stars. Anyone may hunt them for a reward, see the map!",
+    pl = "{CC3333}%s: nagroda $%d. Każdy może zabić i ją zgarnąć, miejsce jest na mapie!",
+    en = "{CC3333}%s: bounty $%d. Anyone may kill them and collect it, see the map!",
   },
   police_kill_reward = { pl = "{55FF55}Upolowano: %s. Nagroda $%d.", en = "{55FF55}Taken down: %s. Reward $%d." },
   police_killed = { pl = "{FF5555}%s cię dopadł. Gwiazdki przepadły.", en = "{FF5555}%s took you down. Your stars are gone." },
