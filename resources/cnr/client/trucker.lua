@@ -140,7 +140,8 @@ Events.Subscribe("scriptInit", function()
         report = now + Config.pos.interval
       end
       if truck and due then
-        local dead = not Game.DoesVehicleExist(truck) or Game.IsCarDead(truck)
+        local gone = not Game.DoesVehicleExist(truck)
+        local dead = gone or Game.IsCarDead(truck)
         -- NIESPRAWDZONE w grze: po dachowaniu dajemy czas na powrót na koła.
         if not dead then
           tipped = math.abs(Game.GetCarRoll(truck)) > cfg.roll and (tipped or now) or nil
@@ -148,7 +149,7 @@ Events.Subscribe("scriptInit", function()
         end
         if dead then
           CnR.clearTruck()
-          Events.CallRemote("cnr:trucker:lost", { issue })
+          Events.CallRemote("cnr:trucker:lost", { not gone, issue })
         else
           local _, char = CnR.me()
           local driver = Game.GetDriverOfCar(truck) == char

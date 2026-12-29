@@ -66,6 +66,8 @@ function CnR.resumeTruck(p, j, pausedAt)
     local car = CnR.ownedCar(p, j.own)
     if not car then return CnR.endJob(p) end
     if car.health == 0 then
+      local now = System.GetTime()
+      j.startedAt, j.lostAt = j.startedAt + now - pausedAt, now -- czas rozłączenia nie liczy się do kursu
       CnR.send(p, "cnr:job", "trucklost", j.base.x, j.base.y, j.base.z)
       return CnR.say(p, "truck_wreck", j.own, Config.cars[j.own].recovery)
     end
@@ -112,8 +114,9 @@ local function lost(p, unissued, destroyed)
   end
 end
 
-CnR.on("cnr:trucker:lost", { CnR.int(1) }, civ, function(p, id)
-  if p.job and p.job.issue == id then lost(p, false, true) end
+-- wrecked = false: auto znikło z gry. To nie wrak, więc bez opłaty i bez strat w ładunku.
+CnR.on("cnr:trucker:lost", { CnR.oneOf({ true, false }), CnR.int(1) }, civ, function(p, wrecked, id)
+  if p.job and p.job.issue == id then lost(p, not wrecked, wrecked) end
 end)
 
 function CnR.tickTruck(p, j, now)
@@ -310,7 +313,7 @@ local function take(p, rows, i, own)
   end
   p.job, p.firstTruck = j, nil
   if not old then spawn(p) else j.issue, j.absent = old.issue, old.absent end
-  if j.load then route(p, j, "truckload", from, j.load) else route(p, j, "truck", old.target, target) end
+  if j.load then route(p, j, "truckload", old and old.target or from, j.load) else route(p, j, "truck", old.target, target) end
   if j.limit then CnR.say(p, "truck_time", limit / 1000) end
   CnR.say(p, "truck_load", CnR.t(p.lang, "cargo_" .. cargo.key), count, (count - 1) * cfg.chain, j.pay)
 end
