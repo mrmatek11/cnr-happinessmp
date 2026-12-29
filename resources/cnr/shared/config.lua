@@ -369,7 +369,7 @@ Config = {
         respawnDelay = 3000,        -- "od razu": tyle leży, żeby serwer zdążył policzyć strzał zabójcy
         respawnAfter = 30000,       -- mimo medyka obok ranny może wtedy wybrać szpital
         hospitalFee = 100,
-        dropTime = 300000, dropRadius = 4, -- gotówka z ręki leży tyle ms tam, gdzie ranny padł; podniesie ją tylko on
+        dropTime = 300000, dropRadius = 4, dropWarn = 60000, -- gotówka z ręki leży tyle ms tam, gdzie ranny padł; podniesie ją tylko on
         reward = 200, xp = 40,
     },
     -- Mechanik. Stan auta zna tylko klient kierowcy; progi do sprawdzenia w grze.

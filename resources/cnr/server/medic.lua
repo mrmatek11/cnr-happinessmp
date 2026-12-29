@@ -3,6 +3,7 @@ local RESEND = 3000          -- co ile medycy dostają otwarte wezwania (ruch zn
 local ANNOUNCE = 3000        -- nie częściej ogłaszamy tego samego rannego na czacie
 local ORDER_VALID = 10000    -- tyle po rozkazie przyjmujemy "wstałem"
 local drops = {}             -- konto -> { x, y, z, cash, ends, shownTo }: gotówka leżąca w miejscu śmierci, do restartu serwera
+local function hideDrop(player) CnR.send(player, "cnr:drop", 0, 0, 0, false, 0, 0) end
 
 -- medyk, który zaraz może pomóc
 local function medicNear(player)
@@ -46,6 +47,9 @@ function CnR.setDead(player, dead)
   player.zoneDeath = CnR.redzoneDeath and CnR.redzoneDeath(player) -- przed killed, póki gwiazdki są prawdziwe
   CnR.killed(player)
   CnR.reset(player)
+  -- po reset: fale już odłożyły keptLoot; zabity za gwiazdki ma tu 0 (komunikat w CnR.killed)
+  local atRisk = player.loot - (player.keptLoot or 0)
+  if player.role == "civ" and not player.zoneDeath and atRisk > 0 then CnR.say(player, "med_drop_risk", atRisk) end
 end
 
 local function wait(player, medic)
@@ -113,7 +117,8 @@ local function toHospital(player)
     CnR.sendState(player)
     CnR.say(player, "med_hospital", fee)
     if lost > 0 and player.fellAt and player.account then -- nowa kupka zastępuje starą
-      local at = player.fellAt
+      local at, old = player.fellAt, drops[player.account]
+      if old then CnR.say(player, "med_drop_replaced", old.cash) end
       drops[player.account] = { x = at.x, y = at.y, z = at.z, cash = lost, ends = System.GetTime() + Config.medic.dropTime }
       CnR.say(player, "med_drop", lost, Config.medic.dropTime // Config.minute)
     end
@@ -154,19 +159,27 @@ CnR.every(Config.tick, function()
     local drop = player.account and drops[player.account]
     if drop and now >= drop.ends then
       drops[player.account] = nil
-      CnR.send(player, "cnr:drop", 0, 0, 0, false)
-      CnR.say(player, "med_drop_gone")
-    elseif drop and player.role == "civ" and CnR.able(player) then
-      if drop.shownTo ~= player then
+      hideDrop(player)
+      CnR.say(player, "med_drop_gone", drop.cash)
+    elseif drop then
+      if drop.shownTo ~= player then -- w każdej roli: licznik i trasa, także po powrocie do gry
         drop.shownTo = player
-        CnR.send(player, "cnr:drop", drop.x, drop.y, drop.z, true)
+        CnR.send(player, "cnr:drop", drop.x, drop.y, drop.z, true, drop.cash, drop.ends - now)
       end
-      if CnR.near(player, drop, Config.medic.dropRadius) then
+      if not drop.warned and drop.ends - now <= Config.medic.dropWarn then
+        drop.warned = true
+        CnR.say(player, "med_drop_soon", math.ceil((drop.ends - now) / 1000), drop.cash)
+      end
+      local near = CnR.able(player) and CnR.near(player, drop, Config.medic.dropRadius)
+      if near and player.role == "civ" then
         drops[player.account] = nil
         player.loot = player.loot + drop.cash
         CnR.sendState(player)
-        CnR.send(player, "cnr:drop", 0, 0, 0, false)
+        hideDrop(player)
         CnR.say(player, "med_drop_taken", drop.cash)
+      else
+        if near and not drop.told then CnR.say(player, "med_drop_role") end -- raz na podejście
+        drop.told = near
       end
     end
   end

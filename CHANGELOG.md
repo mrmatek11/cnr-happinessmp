@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.3.3
+
+- Gdy po śmierci gotówka leży na mieście, na ekranie cały czas widać kwotę, odległość i pozostały czas. Gra mówi też, kiedy gotówka zostanie na ulicy, kiedy została minuta, kiedy i dlaczego przepadła oraz czemu nie da się jej podnieść w innej roli niż cywil.
+
 ## 0.3.2
 
 - Gwiazdki rosną wolniej: strzał, pobicie i kradzież auta mają wspólną przerwę 60 s, a napady i atak na gracza niższe progi.

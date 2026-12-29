@@ -8,7 +8,7 @@ Dołącz przez klienta HappinessMP. Zmień język poleceniem `/lang pl`, załó�
 2. Po przyjęciu kursu kliknij przycisk auta służbowego na tej samej karcie albo wpisz `/service`. Dojedź do znacznika i dostarcz paczkę.
 3. Podejdź do sprzedawcy w sklepie i wpisz `/rob`. Wytrzymaj przynajmniej połowę odliczania, żeby zaliczyć zadanie. Uciekaj z łupem. Oddal się ponad 200 m od miejsca przestępstwa, unikaj policji i poczekaj na zniknięcie gwiazdek. W banku lub bazie użyj `/bank`.
 
-Za komplet dostajesz dodatkowe $1000 i 100 XP raz na konto. Stan banku jest bezpieczniejszy od gotówki przy sobie. Przy aresztowaniu tracisz łup. Gdy zginiesz z łupem od NPC albo w wypadku, leży 5 minut w miejscu śmierci i możesz po niego wrócić. Łup wpłacisz też w bankomacie (ikona banku na mapie), bez gwiazdek. Przy jednej gwiazdce masz 15 s na opłacenie wystawionego mandatu przez `/pay`. Od dwóch policjant może Cię aresztować, od trzech może strzelać.
+Za komplet dostajesz dodatkowe $1000 i 100 XP raz na konto. Stan banku jest bezpieczniejszy od gotówki przy sobie. Przy aresztowaniu tracisz łup. Gdy zginiesz z łupem od NPC albo w wypadku, leży 5 minut w miejscu śmierci i możesz po niego wrócić jako cywil: trasa jest na mapie, a na ekranie widać kwotę, odległość i czas. Zabity przez gracza za gwiazdki tracisz łup od razu. Łup wpłacisz też w bankomacie (ikona banku na mapie), bez gwiazdek. Przy jednej gwiazdce masz 15 s na opłacenie wystawionego mandatu przez `/pay`. Od dwóch policjant może Cię aresztować, od trzech może strzelać.
 
 ## Role i poziom służby
 
