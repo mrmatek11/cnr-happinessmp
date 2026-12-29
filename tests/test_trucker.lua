@@ -103,6 +103,14 @@ assert(lost.health == cfg.full / 2 and lost.kind == "trucklost" and q.money == 0
 at(q, base, true)
 fire(q, "start", 1)
 assert(q.job == lost and lost.kind == "truck" and lost.x == lost.target.x)
+-- auto utknęło, ale jest całe: pieszo u dyspozytora też jest nowe
+lost.health = cfg.full
+at(q, base)
+fire(q, "start", 1)
+assert(lost.health == cfg.full, "z auta nie ma wymiany")
+at(q, base, true)
+fire(q, "start", 1)
+assert(q.job == lost and lost.kind == "truck" and lost.health == cfg.full / 2)
 -- śmierć zostawia kurs, areszt i zmiana roli go kończą
 q.dead = true
 CnR.reset(q)

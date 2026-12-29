@@ -141,9 +141,9 @@ CnR.on("cnr:trucker:poll", {}, civ, function(p) panel(p, false) end)
 CnR.on("cnr:trucker:start", { CnR.int(1, #cfg.spots) }, civ, function(p)
   if not CnR.near(p, base, cfg.talk) then return end
   local j = p.job
-  if not j or j.kind ~= "trucklost" then return panel(p, true) end
+  if not j or j.kind ~= "trucklost" and j.kind ~= "truck" then return panel(p, true) end
   if p.stars > 0 then return CnR.say(p, "job_wanted") end
-  if p.onFoot then CnR.resumeTruck(p, j, j.lostAt) end
+  if p.onFoot and CnR.truckLost(p) then CnR.resumeTruck(p, j, j.lostAt) end
 end)
 
 local function take(p, rows, i)

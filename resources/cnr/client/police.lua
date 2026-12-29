@@ -132,6 +132,10 @@ local function rob(event)
 end
 
 CnR.command("/rob", function() rob("cnr:rob:start") end)
+CnR.onPage("rob", function()
+  CnR.closeMenu()
+  rob("cnr:rob:start")
+end)
 if Config.dev then CnR.command("/testclerk", function() rob("cnr:dev:clerk") end) end
 
 local function copCommand(name, event, fits)

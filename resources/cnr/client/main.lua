@@ -64,6 +64,7 @@ function CnR.worldText(key, x, y, z, colour, alpha, scale, offset, log)
   sy = sy - offset
   if sx < 0 or sx > 1 or sy < 0 or sy > 1 then return end
   Game.SetTextCentre(true)
+  Game.SetTextDropshadow(2, 0, 0, 0, 255) -- jasne tło
   Game.SetTextScale(scale, scale)
   Game.SetTextColour(colour[1], colour[2], colour[3], alpha)
   Game.DisplayText(sx, sy, key)

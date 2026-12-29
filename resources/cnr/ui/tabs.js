@@ -115,9 +115,13 @@ function firstStep() {
   if (job?.kind === "truck") return {
     text: t("ui_first_drive"), action: button(t("place_trucker"), "trucker", "", { cls: "primary" }),
   };
-  if (!job && needs("rob")) return { text: t("ui_first_rob") };
+  if (!job && needs("rob")) return { text: t("ui_first_rob"), action: button(t("ui_guide"), "guide", "", { cls: "primary" }) };
   return {};
 }
+
+// Napad także z menu miejsca: pad nie ma jak wpisać /rob.
+const robButton = () => st().role === "civ" && S.tab !== "cars" && list(S.catalog.robKinds).includes(S.menu) // przy autach zabiera miejsce liście
+  && button(t("ui_rob_here"), "rob", "", { cls: "danger" });
 
 // Zadania na HUD: pierwsze kroki, a po nich wyzwania dnia. null = nie ma czego pokazać.
 function hudTasks() {
@@ -314,8 +318,7 @@ const VIEWS = {
         : [s.role !== "civ" && kind, SERVICE_JOBS[s.role]].filter(Boolean).map(k => item(k === kind ? "job" : k, "job", k,
           t(k === kind ? "ui_job_start" : "ui_job_" + k), null, { reason: needClean() })),
         s.role === "civ" && !job && item("smuggle", "smuggle", "", t("ui_smuggle"), null, { reason: needClean() })),
-      head(t("ui_tab_service")),
-      serviceBlock(),
+      (s.role !== "civ" || ["taxi", "taxidrop"].includes(job?.kind)) && [head(t("ui_tab_service")), serviceBlock()],
       s.role === "civ" && [
         head(t("ui_export")),
         filled(S.export)

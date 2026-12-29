@@ -86,6 +86,10 @@ local function catalog()
       skins[role][i] = { id = i, model = skin.model, price = skin.price, level = skin.level }
     end
   end
+  local robKinds = {}
+  for kind, k in pairs(Config.robbery.kinds) do
+    if not k.eventOnly then robKinds[#robKinds + 1] = kind end
+  end
   return {
     cars = sorted(Config.cars, "car"), weapons = sorted(Config.weapons, "weapon"), goods = sorted(Config.goods, "goods"),
     carGroups = Config.carGroups, skins = skins, serviceCars = Config.serviceCars, colours = Config.carColours, sell = Config.carSell, slots = Config.carSlots,
@@ -97,7 +101,7 @@ local function catalog()
       pay = Config.gang.turf.pay, payMinutes = Config.gang.turf.payEvery // Config.minute },
     workshop = Config.workshop,
     version = Config.version, menuKey = keys.menu.name, useKey = keys.use.name,
-    padMenuKey = pad.menuName, tasksKey = keys.tasks.name,
+    padMenuKey = pad.menuName, tasksKey = keys.tasks.name, robKinds = robKinds,
   }
 end
 

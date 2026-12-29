@@ -13,6 +13,7 @@ CnR.addTexts({
   job_new_truck = { pl = "Jedź do znacznika. Szkody obniżają wypłatę.", en = "Drive to the marker. Damage reduces pay." },
   truck_gone = { pl = "To zlecenie jest już niedostępne.", en = "This order is no longer available." },
   truck_failed = { pl = "Brak wolnego auta lub miejsca na pasie. Kurs przerwany.", en = "Vehicle or lane unavailable. Run cancelled." },
+  truck_new = { pl = "Weź nowe auto (niższa wypłata)", en = "Get a new vehicle (lower pay)" },
   truck_lost = { pl = "Auto stracone. Nowe odbierzesz pieszo u dyspozytora, ale wypłata będzie niższa. Rezygnacja /quit.", en = "Vehicle lost. Get a new one on foot at dispatch, but the pay drops. Cancel with /quit." },
   truck_lost_end = { pl = "Auto stracone. Dostawa już rozliczona, kurs zakończony.", en = "Vehicle lost. The delivery is already paid, run finished." },
   truck_other = { pl = "Ten ładunek nie pasuje do twojego auta. Weź go w bazie.", en = "This freight does not fit your vehicle. Take it at the base." },

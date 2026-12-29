@@ -11,7 +11,10 @@ CnR.command("/load", function(id)
 end)
 CnR.addAction(function()
   local id, char = CnR.me()
-  if not truck and not Game.IsPlayerDead(id) then return action(char) end
+  if Game.IsPlayerDead(id) then return end
+  local offer = action(char)
+  if offer and truck then offer.text = CnR.t(CnR.lang, "truck_new") end -- utknęło albo zostało daleko
+  return offer
 end)
 
 function CnR.clearTruck()
@@ -95,7 +98,7 @@ Events.Subscribe("scriptInit", function()
           Events.CallRemote("cnr:trucker:state", { Game.GetDriverOfCar(truck) == char, Game.GetCarHealth(truck) })
         end
       end
-      Thread.Pause(CnR.spawned and not truck and draw() and 0 or Config.tick)
+      Thread.Pause(CnR.spawned and draw() and 0 or Config.tick)
     end
   end)
 end)

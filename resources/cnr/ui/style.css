@@ -38,13 +38,11 @@ svg.glyph { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; str
 #app { --strip: rgba(10,13,18,.84); }
 #app.light { --strip: rgba(10,13,18,.64); }
 #app.solid { --strip: #0a0d12; }
-#app.minimal :is(.mates,.xp) { display: none; }
-.corner, .strips, .bottom, .xp { scale: var(--hud-scale); }
+#app.minimal .mates { display: none; }
+.corner, .strips, .bottom { scale: var(--hud-scale); }
 .corner { transform-origin: right top; }
 .strips { transform-origin: right bottom; }
 .bottom { transform-origin: left bottom; max-width: 44vw; }
-.xp { transform-origin: left top; }
-#app.in-menu .xp { opacity: 0; }
 #app.in-menu .mates { visibility: hidden; }
 .wallet { display: grid; background: var(--strip); border-right: .25rem solid var(--money); box-shadow: 0 .25rem 1rem #0003; }
 .deposit, .cash { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .5rem .75rem; }
@@ -54,6 +52,8 @@ svg.glyph { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; str
 .selfrow span { display: flex; align-items: center; gap: .45rem; }
 .selfrow > .bar { grid-column: 1 / -1; }
 .wallet .selfrow small { grid-column: 1 / -1; justify-content: flex-end; font-size: .8rem; }
+.selfrow .bonus { flex: 1; color: var(--accent); }
+.flee { max-width: 16rem; margin-bottom: .35rem; text-align: right; font-size: .85rem; }
 #app.minimal .selfrow > :is(.bar, small) { display: none; }
 .wallet .cash { margin-right: -.25rem; border-right: .25rem solid var(--accent); background: #07090d73; font-size: 1.3rem; color: var(--accent); }
 .wallet .cash :is(small,.glyph) { color: #ffca80; }
@@ -96,12 +96,6 @@ svg.glyph { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; str
 em.hurt { color: var(--bad); }
 em.hot { color: var(--accent); }
 
-.xp { position: absolute; top: 1.1rem; left: 50%; transform: translateX(-50%); width: 30rem; font-weight: 700; opacity: 0; transition: opacity .4s; }
-.xp.show { opacity: 1; }
-.xpline { display: flex; align-items: center; gap: .6rem; font-size: 1.25rem; line-height: 1; }
-.xpline .bar { flex: 1; height: .35rem; margin: 0; background: rgba(0, 0, 0, .65); border: .08rem solid #000; }
-.xpinfo { display: flex; justify-content: center; gap: 1.2rem; font-size: .92rem; margin-top: .2rem; }
-.xpinfo .bonus { color: var(--accent); }
 
 .bar { height: .3rem; background: rgba(255, 255, 255, .18); overflow: hidden; margin: .3rem 0; }
 .bar i { display: block; height: 100%; background: var(--accent); transition: width .15s; }
