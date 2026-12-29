@@ -3,6 +3,7 @@
 ## 0.3.5
 
 - Transport ciężarowy zastępuje kuriera. Dyspozytor, wspólna tablica zleceń, cztery ładunki, serie dostaw, zwrot ciężarówki i statystyki. Dotychczasowy postęp pozostaje na koncie. NIESPRAWDZONE w grze.
+- Plac startowy, jego obsada i przeszkody na torze znowu się pojawiają. Test wolnego miejsca zgłaszał w grze zajęte wszędzie i pomijał wszystko.
 
 ## 0.3.4
 

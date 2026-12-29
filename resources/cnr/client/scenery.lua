@@ -3,9 +3,9 @@ local scenery = Config.scenery
 local placed, failed, stopped = {}, {}, false
 
 -- NIESPRAWDZONE w grze: obrys, osadzenie i blokada ciężarówki.
--- Liczą się budynki i stałe elementy mapy, a przy ciężarówce także auta. Nasze rekwizyty stoją
--- obok siebie, a przechodzień zaraz odejdzie, więc tych nie liczymy.
-local function occupied(spot, ground, x1, y1, x2, y2, height, vehicle)
+-- Tylko auta i tylko przed ciężarówką. Z flagą budynków natyw zgłasza zajęte wszędzie:
+-- 29.12.2026 gra pominęła przez to całą scenerię. Ściany trzeba obejrzeć w grze.
+local function occupied(spot, ground, x1, y1, x2, y2, height)
   local angle = math.rad(spot.heading)
   local c, s = math.cos(angle), math.sin(angle)
   local x = spot.x + (c * (x1 + x2) - s * (y1 + y2)) / 2
@@ -13,7 +13,7 @@ local function occupied(spot, ground, x1, y1, x2, y2, height, vehicle)
   local w = (math.abs(c) * (x2 - x1) + math.abs(s) * (y2 - y1)) / 2
   local h = (math.abs(s) * (x2 - x1) + math.abs(c) * (y2 - y1)) / 2
   return Game.IsAreaOccupied(x - w, y - h, ground + scenery.floor, x + w, y + h,
-    ground + math.max(height, scenery.height) + 0.0, true, vehicle or false, false, false, true)
+    ground + math.max(height, scenery.height) + 0.0, false, true, false, false, false)
 end
 
 local function park(model, spot, ground, z1)
@@ -45,7 +45,7 @@ function CnR.putObject(spot, vehicle, slot)
     why = "stopped"
   elseif vehicle and (x1 < -bay.x or x2 > bay.x or y1 < -bay.y or y2 > bay.y) then
     why = "model"
-  elseif occupied(spot, ground, x1, y1, x2, y2, z2 - z1, vehicle) then
+  elseif vehicle and occupied(spot, ground, x1, y1, x2, y2, z2 - z1) then
     why = "blocked"
   elseif slot then
     CnR.updateCrew(slot, spot, CnR.here(), model, ground + scenery.lift)
