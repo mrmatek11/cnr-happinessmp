@@ -102,6 +102,27 @@ end
 
 CnR.findAccount = findAccount
 
+-- Hasło serwera do zakładania kont: pierwszy wiersz haslo-serwera.txt obok cnr.db, czytany za każdym razem.
+-- Bez pliku albo z pustym wierszem serwer jest otwarty.
+local function serverPassword()
+  local file = io.open("haslo-serwera.txt", "r")
+  if not file then return end
+  local line = (file:read("l") or ""):gsub("^\239\187\191", ""):match("^%s*(.-)%s*$")
+  file:close()
+  return line ~= "" and line or nil
+end
+
+local function guestLimit(player)
+  if player.account or player.guestLimit or not serverPassword() then return end
+  player.guestLimit = true
+  Thread.Create(function()
+    Thread.Pause(Config.account.guestTime)
+    if CnR.players[player.id] == player and not player.account and serverPassword() then
+      Player.Kick(player.id, CnR.t(player.lang, "access_kick"))
+    end
+  end)
+end
+
 -- hasło tymczasowe dla gracza, który zapomniał swojego
 function CnR.resetPassword(admin, row, done)
   local password = newSalt():sub(1, 20)
@@ -137,11 +158,25 @@ end
 
 -- strona GUI jest gotowa (także po przeładowaniu)
 CnR.on("cnr:hello", {}, { guest = true }, function(player)
-  CnR.sendUi(player, "account", { name = player.name, exists = findAccount(player.name) ~= nil })
+  guestLimit(player)
+  CnR.sendUi(player, "account", { name = player.name, exists = findAccount(player.name) ~= nil,
+    access = serverPassword() ~= nil })
   if not player.account then return end
   CnR.sendState(player)
   CnR.sendCars(player)
   CnR.enterProgress(player)
+end)
+
+-- hasło serwera; idzie tuż przed rejestracją
+CnR.on("cnr:access", { CnR.str(64) }, { guest = true }, function(player, password)
+  if player.account then return end
+  local failed = counter(failures, Player.GetIP(player.id), Config.account.lockTime)
+  if failed.count >= Config.account.tries then return end -- powie to rejestracja
+  player.access = password == serverPassword()
+  if not player.access then
+    fail(failed)
+    CnR.say(player, "access_wrong")
+  end
 end)
 
 CnR.on("cnr:auth", { CnR.oneOf({ "login", "register" }), CnR.str(256) }, { guest = true },
@@ -153,6 +188,9 @@ CnR.on("cnr:auth", { CnR.oneOf({ "login", "register" }), CnR.str(256) }, { guest
 
     if action == "register" then
       if row then return CnR.say(player, "auth_exists") end
+      if serverPassword() and not player.access then
+        return player.access == nil and CnR.say(player, "access_needed") or nil
+      end
       local new = counter(newAccounts, Player.GetIP(player.id), account.newWindow)
       if new.count >= account.newPerIp then return CnR.say(player, "auth_too_many") end
       local salt = newSalt()

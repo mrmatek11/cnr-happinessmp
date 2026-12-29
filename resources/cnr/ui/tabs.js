@@ -528,6 +528,7 @@ function loginView() {
       passwordField("p1", "ui_password", mode === "login" ? "current-password" : "new-password"),
       mode === "register" && note(t("ui_pass_length", S.catalog.passwordMin, S.catalog.passwordMax) + " " + t("ui_pass_spaces"), "rules"),
       mode === "register" && passwordField("p2", "ui_password2", "new-password"),
+      mode === "register" && acc.access && passwordField("access", "ui_access", "off"),
       h("p.error", { "data-k": "err", role: "alert" }, S.error),
       button(t(`ui_${mode}_go`), "none", "", { submit: true, k: "go", cls: "wide" })),
     mode === "login" && h("p.legal", { "data-k": "forgot" }, t("ui_forgot")),

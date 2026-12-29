@@ -39,6 +39,7 @@ Config = {
         lockTime = 600000,          -- ...i blokada tego IP
         newPerIp = 3, newWindow = 3600000, -- najwyżej tyle nowych kont z jednego IP w tym czasie
         startMoney = 500,
+        guestTime = 300000,         -- z hasłem serwera: tyle czasu na zalogowanie, potem wyrzucenie
     },
 
     -- Klawisze GUI; numery: https://happinessmp.net/docs/game/keys

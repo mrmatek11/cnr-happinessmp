@@ -278,12 +278,15 @@ document.addEventListener("submit", e => {
   if (form.dataset.form === "mark") return ACTIONS.mark();
   if (form.dataset.form === "admin") return; // Enter w polu nic nie robi, decyduje przycisk
   const p0 = form.elements.p0, p1 = form.elements.p1, p2 = form.elements.p2, password = p1.value;
+  const access = form.elements.access;
   const length = new TextEncoder().encode(password).length; // serwer liczy bajty
   S.error = length < c.passwordMin || length > c.passwordMax ? t("ui_pass_length", c.passwordMin, c.passwordMax)
     : /\s/.test(password) ? t("ui_pass_spaces") // komendy /login nie przyjmą spacji
-    : p2 && p2.value !== password ? t("ui_pass_match") : "";
+    : p2 && p2.value !== password ? t("ui_pass_match")
+    : access && !access.value ? t("ui_access_needed") : "";
+  if (!S.error && access) send("cnr:access", access.value);
   if (!S.error && !(p0 && !p0.value) && (p0 ? send("cnr:password", p0.value, password) : send("cnr:auth", form.dataset.mode, password))) {
-    for (const p of [p0, p1, p2]) if (p) p.value = "";
+    for (const p of [p0, p1, p2, access]) if (p) p.value = "";
   }
   render();
 });

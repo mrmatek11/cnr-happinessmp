@@ -32,7 +32,7 @@ Serwer publiczny dodatkowo:
 - wpisz `listingkey` z https://happinessmp.net/portal (od 1.01.2027 bez niego serwera nie ma na liście),
 - poinformuj graczy, że HappinessMP jest od 18 lat (zasady operatora) i jakie dane zbiera serwer.
 
-Po zmianach w `addons/` zatrzymaj serwer całkowicie i uruchom go ponownie. Do repo nie dodawaj plików `settings.xml`, `admins.txt`, `cnr-auth.key` ani baz `*.db`.
+Po zmianach w `addons/` zatrzymaj serwer całkowicie i uruchom go ponownie. Do repo nie dodawaj plików `settings.xml`, `admins.txt`, `haslo-serwera.txt`, `cnr-auth.key` ani baz `*.db`.
 
 Domyślny język zmienisz w `resources/cnr/shared/config.lua` (`lang`).
 
@@ -43,6 +43,8 @@ Czcionki w GUI (Antonio, Kaushan Script, Bowlby One) są na wolnej licencji SIL 
 1. Najpierw załóż konto w grze. **Kolejność jest ważna:** wpisany nick bez konta mógłby zarejestrować ktoś obcy i zostać administratorem.
 2. W folderze serwera, obok `cnr.db`, utwórz plik `admins.txt` i wpisz swój nick. Jeden nick w wierszu. Uważaj, żeby Windows nie zapisał go jako `admins.txt.txt`.
 3. Po zalogowaniu w menu (M) pojawi się zakładka **Admin**. Zmiany w pliku działają od razu, bez restartu.
+
+**Serwer na hasło.** Obok `cnr.db` utwórz `haslo-serwera.txt` z hasłem w pierwszym wierszu. Nowe konto założy tylko ten, kto je zna (pole przy rejestracji albo `/register HASŁO HASŁO_SERWERA`). Kto nie zaloguje się w 5 minut, zostaje wyrzucony. Istniejące konta wchodzą bez niego. Zmiana działa od razu; usunięcie pliku otwiera serwer.
 
 | Komenda | Co robi |
 |---|---|

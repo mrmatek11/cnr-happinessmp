@@ -1,8 +1,9 @@
 -- Komendy konta i roli, model i broń roli, HUD.
 
 local function auth(command, action)
-  CnR.command(command, function(password, extra)
-    if not password or extra then return CnR.show("auth_usage", command) end
+  CnR.command(command, function(password, access, extra)
+    if not password or extra or access and action ~= "register" then return CnR.show("auth_usage", command) end
+    if access then Events.CallRemote("cnr:access", { access }) end
     Events.CallRemote("cnr:auth", { action, password })
   end)
 end
