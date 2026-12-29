@@ -1,7 +1,7 @@
 -- client/freeroam.lua: kogo wolno okraść, przerwanie i znacznik skrytki.
 dofile(ROOT .. "/tests/mock_client.lua")
 
-local me, ped
+local me, ped, drop
 local n
 local function fresh()
   Client.reset()
@@ -21,6 +21,7 @@ local function fresh()
   n.IsPlayerTargettingChar = function() return false end
   Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_freeroam", "client/main")
   CnR.timer = function() end
+  CnR.ui = function(name, data) if name == "drop" then drop = data end end
   Mock.load("client/freeroam")
   Mock.builtin("scriptInit")
   CnR.spawned, CnR.state.role = true, "civ"
@@ -70,11 +71,13 @@ assert(calls("AddBlipForCoord") == blips + 1 and calls("DrawCheckpoint") > 0)
 Mock.subs["cnr:stash"][1].fn(0, 0, 0, false)
 -- własna gotówka w miejscu śmierci
 local before = calls("DrawCheckpoint")
-Mock.subs["cnr:drop"][1].fn(10, 20, 30, true)
+Mock.subs["cnr:drop"][1].fn(10, 20, 30, true, 765, 300000)
 Mock.run(600)
+assert(drop.cash == 765 and drop.ms < 300000 and drop.ms > 298000 and drop.distance > 0)
 assert(calls("AddBlipForCoord") == blips + 2 and calls("DrawCheckpoint") > before)
-Mock.subs["cnr:drop"][1].fn(0, 0, 0, false)
+Mock.subs["cnr:drop"][1].fn(0, 0, 0, false, 0, 0)
 Mock.run(400)
+assert(not drop.cash)
 local drawn = calls("DrawCheckpoint")
 Mock.run(400)
 assert(calls("DrawCheckpoint") == drawn)

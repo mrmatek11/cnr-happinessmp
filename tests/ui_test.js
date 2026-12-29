@@ -763,6 +763,13 @@ const tests = {
     if (shots) await page.screenshot({ path: path.join(shots, "hud-race.png"), animations: "disabled" });
     await emit(page, "race", {});
     eq(await page.locator(".race").count(), 0, "HUD wyścigu znika");
+    await emit(page, "drop", { cash: 125000, ms: 252000, total: 300000, distance: 1350 });
+    const dropHud = await text(page, "[data-k=drop]");
+    for (const part of [/125/, /4:12/, /km/i]) ok(part.test(dropHud), dropHud);
+    await noOverflow(page, "gotówka po śmierci");
+    if (shots) await page.screenshot({ path: path.join(shots, "hud-drop.png"), animations: "disabled" });
+    await emit(page, "drop", {});
+    eq(await page.locator("[data-k=drop]").count(), 0, "licznik gotówki znika");
     const shot = async name => { if (shots) await page.screenshot({ path: path.join(shots, name), animations: "disabled" }); };
     await emit(page, "drift", { points: 12840, mult: 4, left: 600, link: 1500 });
     for (const part of ["12\u00a0840", "×4"]) ok((await text(page, ".drift")).includes(part), part);

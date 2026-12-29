@@ -122,6 +122,7 @@ em.hot { color: var(--accent); }
 .strip { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 1rem; padding: .3rem .8rem; background: var(--strip); }
 .strip span { text-transform: uppercase; letter-spacing: .06em; font-size: .86rem; }
 .strip b { font-size: 1.45rem; line-height: 1.2; }
+.strip i { font-style: normal; text-transform: none; } /* "350 m", nie "350 M" */
 .strip .bar { grid-column: 1 / -1; height: .18rem; margin: .1rem 0 0; }
 
 /* zadania i ważne klawisze */

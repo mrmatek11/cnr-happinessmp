@@ -12,9 +12,20 @@ CnR.hear("cnr:stash", function(x, y, z, near)
   stash = near and { x = x + 0.0, y = y + 0.0, z = z + 0.0 } or nil
   if stash then CnR.marker("stash", x, y, z, 0) CnR.show("stash_near") else CnR.unmark("stash") end
 end)
-CnR.hear("cnr:drop", function(x, y, z, active)
-  cash = active and { x = x + 0.0, y = y + 0.0, z = z + 0.0 } or nil
-  if cash then CnR.marker("cash", x, y, z, 0, true) else CnR.unmark("cash") end
+-- licznik na ekranie: kwota, odległość i czas; strona tylko wyświetla
+local function showCash(now)
+  CnR.ui("drop", { cash = cash.cash, ms = math.max(0, cash.ends - now), total = Config.medic.dropTime,
+    distance = CnR.distance(CnR.here(), cash) })
+end
+CnR.hear("cnr:drop", function(x, y, z, active, amount, msLeft)
+  cash = active and { x = x + 0.0, y = y + 0.0, z = z + 0.0, cash = amount, ends = System.GetTime() + msLeft } or nil
+  if cash then
+    CnR.marker("cash", x, y, z, 0, true)
+    if CnR.spawned then showCash(System.GetTime()) end
+  else
+    CnR.unmark("cash")
+    CnR.ui("drop", {})
+  end
 end)
 CnR.sends("/stash", "cnr:stash")
 
@@ -87,6 +98,7 @@ Events.Subscribe("scriptInit", function()
       if CnR.spawned and now >= nextStep then
         nextStep = now + 200
         step(now)
+        if cash then showCash(now) end
       end
       if stash then Game.DrawCheckpoint(stash.x, stash.y, stash.z - 1.0, 1.5, 80, 220, 120) end
       if cash then Game.DrawCheckpoint(cash.x, cash.y, cash.z - 1.0, 1.5, 80, 220, 120) end
