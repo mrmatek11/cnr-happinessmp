@@ -456,10 +456,12 @@ Numer stroju to pozycja na liście roli.
 | `faggio2` | Faggio Classic | `FAGGIO2` | `0x0350D1AB` | bikes | 1 | $1500 |
 | `manana` | Manana | `MANANA` | `0x81634188` | cars | 1 | $1800 |
 | `blista` | Blista | `BLISTA` | `0xEB70965F` | cars | 1 | $2500 |
+| `burrito` | Burrito | `BURRITO` | `0xAFBB2CA4` | trucks | 1 | $6000 |
 | `caddy` | Caddy | `CADDY` | `0x44623884` | cars | 2 | $3000 |
 | `sanchez` | Sanchez | `SANCHEZ` | `0x2EF89E46` | bikes | 2 | $4000 |
 | `peyote` | Peyote | `PEYOTE` | `0x6D19CCBC` | cars | 3 | $4500 |
 | `futo` | Futo | `FUTO` | `0x7836CE2F` | sport | 3 | $5000 |
+| `mule` | Mule | `MULE` | `0x35ED670B` | trucks | 3 | $12000 |
 | `voodoo` | Voodoo | `VOODOO` | `0x779B4F2D` | cars | 4 | $6000 |
 | `pcj` | PCJ-600 | `PCJ` | `0xC9CEAF06` | bikes | 4 | $7000 |
 | `ruiner` | Ruiner | `RUINER` | `0xF26CEFF9` | cars | 4 | $7000 |
@@ -467,6 +469,7 @@ Numer stroju to pozycja na liście roli.
 | `buccaneer` | Buccaneer | `BUCCANEER` | `0xD756460C` | cars | 5 | $8000 |
 | `vigero` | Vigero | `VIGERO` | `0xCEC6B9B7` | cars | 5 | $9500 |
 | `vader` | Vader | `VADER` | `0xF79A00F7` | bikes | 5 | $10000 |
+| `flatbed` | Flatbed | `FLATBED` | `0x50B0215A` | trucks | 5 | $24000 |
 | `stallion` | Stallion | `STALION` | `0x72A4C31E` | cars | 6 | $10500 |
 | `sabre` | Sabre | `SABRE` | `0xE53C7459` | cars | 6 | $12000 |
 | `zombie` | Zombie | `ZOMBIEB` | `0xDE05FB87` | bikes | 6 | $13000 |
@@ -475,6 +478,7 @@ Numer stroju to pozycja na liście roli.
 | `nrg` | NRG 900 | `NRG900` | `0x47B9138A` | bikes | 7 | $16000 |
 | `sentinel` | Sentinel | `SENTINEL` | `0x50732C82` | sport | 7 | $17000 |
 | `rebla` | Rebla | `REBLA` | `0x04F48FC4` | suv | 7 | $19000 |
+| `packer` | Packer | `PACKER` | `0x21EEE87D` | trucks | 7 | $36000 |
 | `slamvan` | Slamvan | `SLAMVAN` | `0x2B7F9DE3` | cars | 8 | $18000 |
 | `sultan` | Sultan | `SULTAN` | `0x39DA2754` | sport | 8 | $20000 |
 | `bobber` | Bobber | `BOBBER` | `0x92E56A2C` | bikes | 8 | $21000 |
@@ -511,6 +515,8 @@ Numer stroju to pozycja na liście roli.
 | `superd` | Super Diamond | `SUPERD` | `0x42F2ED16` | cars | 27 | $180000 |
 | `bullet` | Bullet GT | `BULLET` | `0x9AE6DDA1` | sport | 28 | $200000 |
 | `stretch` | Stretch | `STRETCH` | `0x8B13F083` | cars | 30 | $250000 |
+
+Najem od drugiej dostawy kosztuje 30% stawki przed premią firmy. Odzyskanie wraku u dyspozytora: BURRITO $600, MULE $1200, FLATBED $2400, PACKER $3600.
 
 ## Auta służbowe
 

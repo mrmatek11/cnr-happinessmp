@@ -2,6 +2,13 @@
 
 Do pierwszych prób wystarczy jeden PC. Wypłaty zależne od IP sprawdź na dwóch różnych łączach. [Arkusz wyników](WYNIKI-TESTOW.md). `settings.example.xml` ma włączony tryb `developer`: połącz się, naciśnij F1 i wpisz `newinstance`, a otworzy się drugi klient z nickiem `Nick_2`. Komunikaty `[TEST]` trafiają też do logu gry (folder `logs`). Współrzędne sklepów pochodzą z internetu i mogą być nietrafione.
 
+### 0.6.0 — własne ciężarówki (NIESPRAWDZONE w grze)
+
+1. Na nowym koncie sprawdź równą stawkę w pierwszej dostawie. Potem porównaj najem i własne auto przy tym samym ładunku. Najem zabiera 30% przed premią firmy, XP bez zmian.
+2. Kup busa w salonie, Mule w bazie i większe auta w Acter. Sprawdź limit miejsc, drugi zakup, odbiór, znacznik, /park, warsztat i sprzedaż. Powtórz zlecenia firmowe z Flatbed i Packer przy obu pasach.
+3. Zajmij pas i zostaw pasażera w poprzednim aucie. Drugi egzemplarz nie może się pojawić. Sprawdź kolejkę, zwalnianie pasa, E, /quit i serię.
+4. Uszkodź własne auto, sprawdź stan i wygląd po ponownym wejściu i restarcie. Rozbij je podczas dostawy. Przed opłatą odbiór zablokowany, po jednej opłacie u drugiego dyspozytora E wznawia kurs z połową stanu towaru. Sprawdź brak drugiej wypłaty i drugiego obciążenia.
+
 **A. Podstawy (najpierw to, od tego zależy reszta)**
 
 | # | Co zrobić | Co powinno się stać |

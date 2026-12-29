@@ -9,6 +9,8 @@ local function desk(p)
   return CnR.near(p, base, cfg.talk) and base or CnR.near(p, yard, cfg.talk) and yard or nil
 end
 
+CnR.truckDesk = desk
+
 -- Rezerwacja dotyczy konkretnego stanowiska, także podczas ładowania modelu.
 local function reserve(p, j, now)
   local lane = j.base == yard and cfg.yard.lane or cfg.lane
@@ -18,6 +20,13 @@ local function reserve(p, j, now)
       issue = issue + 1
       leases[bay] = now + cfg.lease
       j.issue, j.retry = issue, nil
+      if j.own then
+        local car = CnR.ownedCar(p, j.own)
+        if not car or car.health == 0 then return CnR.endJob(p) end
+        j.vehicle = car
+        return CnR.send(p, "cnr:trucker:spawn", i, j.cargo.model, j.base == yard and 2 or 1, issue,
+          car.colour, j.own, car.health, car.colour2, car.gloss, car.livery, car.extras)
+      end
       return CnR.send(p, "cnr:trucker:spawn", i, j.cargo.model, j.base == yard and 2 or 1, issue, j.colour)
     end
   end
@@ -27,6 +36,7 @@ end
 
 local function spawn(p)
   local j, now = p.job, System.GetTime()
+  p.garageTruck = nil
   j.waitUntil, j.warned, j.issue, j.driver, j.absent = now + cfg.wait, nil, nil, nil, nil
   reserve(p, j, now)
 end
@@ -52,6 +62,14 @@ function CnR.resumeTruck(p, j, pausedAt)
   end
   p.job, p.firstTruck = j, nil
   j.base = desk(p) or base -- po powrocie do gry gracz stoi w głównej bazie
+  if j.own then
+    local car = CnR.ownedCar(p, j.own)
+    if not car then return CnR.endJob(p) end
+    if car.health == 0 then
+      CnR.send(p, "cnr:job", "trucklost", j.base.x, j.base.y, j.base.z)
+      return CnR.say(p, "truck_wreck", j.own, Config.cars[j.own].recovery)
+    end
+  end
   spawn(p)
   -- Po wypłacie powrót przez ostatni punkt, bez premii za samą teleportację.
   if j.limit then
@@ -82,7 +100,12 @@ function CnR.truckLost(p, unissued)
   return true
 end
 
-local function lost(p, unissued)
+local function lost(p, unissued, destroyed)
+  local j = p.job
+  if destroyed and j.own then
+    CnR.damageTruck(p, j.vehicle, 0)
+    CnR.say(p, "truck_wreck", j.own, Config.cars[j.own].recovery)
+  end
   if not CnR.truckLost(p, unissued) then
     CnR.endJob(p)
     CnR.say(p, "truck_lost_end")
@@ -90,7 +113,7 @@ local function lost(p, unissued)
 end
 
 CnR.on("cnr:trucker:lost", { CnR.int(1) }, civ, function(p, id)
-  if p.job and p.job.issue == id then lost(p) end
+  if p.job and p.job.issue == id then lost(p, false, true) end
 end)
 
 function CnR.tickTruck(p, j, now)
@@ -159,12 +182,15 @@ local function eligible(c, row)
   return not row.cargo.tier or c and c.level >= row.cargo.tier
 end
 
-local function quote(p, row, count, c)
+local function quote(p, row, count, c, first)
   local km, cargo = row.distance / 1000, row.cargo
   local bonus = CnR.bonus(p, "truck")
   local pay = (cfg.base + cfg.perKm * km) * (100 + cargo.premium + (count - 1) * cfg.chain) / 100
-  if c then pay = pay * (100 + Config.company.levels[c.level].bonus) / 100 end
-  return math.floor(pay * bonus), math.floor((Config.job.xpBase + Config.job.xpPerKm * km) * bonus),
+  local function rate(amount)
+    if c then amount = amount * (100 + Config.company.levels[c.level].bonus) / 100 end
+    return math.floor(amount * bonus)
+  end
+  return rate(first and pay or pay * (100 - cfg.rental) / 100), rate(pay), math.floor((Config.job.xpBase + Config.job.xpPerKm * km) * bonus),
     cargo.speed and math.ceil(row.leg / cargo.speed) * 1000 + cfg.unload
 end
 
@@ -187,17 +213,26 @@ local function panel(p, open)
   local from, ready = origin(p)
   local data = { open = open, orders = {}, stats = CnR.truckStats(p), ready = ready and p.stars == 0 or false, back = cfg.back }
   local c = CnR.company(p)
+  data.fleet, data.desk = {}, desk(p) ~= nil
+  local owned = {}
+  for _, car in ipairs(CnR.carsOf(p)) do owned[car.car_key] = car end
+  for key, car in pairs(Config.cars) do
+    if car.group == "trucks" then
+      data.fleet[key] = { price = car.price, level = car.level, recovery = car.recovery,
+        owned = owned[key] ~= nil, wreck = owned[key] and owned[key].health == 0 }
+    end
+  end
   data.company = CnR.companyPanel(p, c)
   if j and j.cargo then
-    data.run = { kind = j.kind, cargo = j.cargo.key, van = j.cargo.van, count = j.count, extra = (j.count - 1) * cfg.chain,
+    data.run = { own = j.own, kind = j.kind, cargo = j.cargo.key, van = j.cargo.van, count = j.count, extra = (j.count - 1) * cfg.chain,
       health = math.floor(j.health * 100 / cfg.full), metres = CnR.position(p) and math.ceil(CnR.distance(p.pos, j)),
       left = j.limit and math.ceil((j.startedAt + j.limit - now) / 1000), pay = j.pay }
   end
   if from then
     for _, row in ipairs(board(from)) do
       if eligible(c, row) and (not j or fits(j, row)) then
-      local pay, _, limit = quote(p, row, j and j.count + 1 or 1, c)
-      data.orders[#data.orders + 1] = { id = row.id, from = j and j.index or 0, load = row.loadIndex, to = row.index,
+      local pay, ownPay, _, limit = quote(p, row, j and j.count + 1 or 1, c, data.stats.runs == 0)
+      data.orders[#data.orders + 1] = { id = row.id, key = row.cargo.model:lower(), ownPay = ownPay, from = j and j.index or 0, load = row.loadIndex, to = row.index,
         cargo = row.cargo.key, model = row.cargo.tier and row.cargo.model, level = row.cargo.level, metres = math.ceil(row.distance), pay = pay,
         left = math.ceil((row.expires - now) / 1000), limit = limit and limit / 1000, van = row.cargo.van }
       end
@@ -214,29 +249,57 @@ end
 
 CnR.on("cnr:trucker", {}, civ, CnR.openTrucker)
 CnR.on("cnr:trucker:poll", {}, civ, function(p) panel(p, false) end)
+CnR.on("cnr:trucker:recover", { CnR.str(16) }, civ, function(p, key)
+  local car = Config.cars[key]
+  if not car or car.group ~= "trucks" or not desk(p) or not p.onFoot then return end
+  local owned = CnR.ownedCar(p, key)
+  if not owned or owned.health ~= 0 then return end
+  local fee = car.recovery
+  if fee <= 0 or fee >= car.price then return end
+  if p.money < fee then return CnR.say(p, "no_money") end
+  if not CnR.addMoney(p, -fee, function() return CnR.restoreTruck(p, key) end) then
+    return CnR.say(p, "payment_failed")
+  end
+  if p.garageTruck and p.garageTruck.car_key == key then p.garageTruck = nil end
+  CnR.say(p, "truck_restored", key, fee)
+  panel(p, false)
+end)
+
 CnR.on("cnr:trucker:start", { CnR.int(1, #cfg.spots) }, civ, function(p)
   if not desk(p) then return end
   local j = p.job
   if not j or j.kind ~= "trucklost" and j.kind ~= "truck" and j.kind ~= "truckload" then return panel(p, true) end
   if p.stars > 0 then return CnR.say(p, "job_wanted") end
   if not p.onFoot then return end
+  if j.own then
+    local car = CnR.ownedCar(p, j.own)
+    if not car or car.health == 0 then return panel(p, true) end
+  end
   if j.waitUntil or not CnR.ready(p, "truckReplace", cfg.replace) then return CnR.say(p, "wait") end
   if CnR.truckLost(p) then CnR.resumeTruck(p, j, j.lostAt) end
 end)
 
-local function take(p, rows, i)
+local function take(p, rows, i, own)
   local old, row = p.job, rows[i]
   local cargo, target = row.cargo, row.target
   local c = CnR.company(p)
   if not eligible(c, row) then return CnR.say(p, "co_fail") end
   if old and not fits(old, row) then return CnR.say(p, "truck_other") end
+  if old and own and not old.own then return CnR.say(p, "truck_other") end
+  local key = old and old.own or own and cargo.model:lower() or nil
+  if key then
+    local spec, car = Config.cars[key], CnR.ownedCar(p, key)
+    if not spec or spec.group ~= "trucks" or spec.model ~= cargo.model or not car then return CnR.say(p, "car_not_owned") end
+    if car.health == 0 then return CnR.say(p, "truck_wreck", key, spec.recovery) end
+  end
   if p.level < cargo.level then return CnR.say(p, "ui_need_level", cargo.level) end
   if not old and not CnR.ready(p, "job", Config.job.cooldown) then return CnR.say(p, "wait") end
   local count = old and old.count + 1 or 1
-  local pay, xp, limit = quote(p, row, count, c)
+  local rent, full, xp, limit = quote(p, row, count, c, CnR.truckStats(p).runs == 0)
+  local pay = key and full or rent
   rows[i] = nil
   local from = old and old.base or desk(p) or base
-  local j = { base = from, target = target, index = row.index, cargo = cargo, count = count, health = old and old.health or cfg.full,
+  local j = { own = key, vehicle = old and old.vehicle, base = from, target = target, index = row.index, cargo = cargo, count = count, health = old and old.health or cfg.full,
     pay = pay, xp = xp, load = row.load, due = limit, limit = not row.load and limit or nil, metres = math.floor(row.distance) }
   if c then
     j.company, j.share = c.id, c.share
@@ -262,16 +325,19 @@ function CnR.firstTruck(p)
   end
 end
 
-CnR.on("cnr:trucker:load", { CnR.int(1) }, civ, function(p, id)
+local function accept(p, id, own)
   local from, ready = origin(p)
   if p.stars > 0 then return CnR.say(p, "job_wanted") end
   if not ready then return CnR.say(p, "not_now") end
   local rows = board(from)
   for i, row in ipairs(rows) do
-    if row.id == id then return take(p, rows, i) end
+    if row.id == id then return take(p, rows, i, own) end
   end
   CnR.say(p, "truck_gone")
-end)
+end
+
+CnR.on("cnr:trucker:load", { CnR.int(1) }, civ, accept)
+CnR.on("cnr:trucker:own", { CnR.int(1) }, civ, function(p, id) accept(p, id, true) end)
 
 -- Kontrola: policjant pieszo przy stojącym aucie z ładunkiem. Serwer sam szuka najbliższego kierowcy.
 CnR.on("cnr:trucker:inspect", {}, { role = "cop", alive = true }, function(cop)
@@ -317,7 +383,8 @@ CnR.on("cnr:trucker:state", { CnR.oneOf({ true, false }), CnR.num(), CnR.int(1) 
   local j, now = p.job, System.GetTime()
   if not j or j.issue ~= id then return end
   if now - j.startedAt >= (j.limit or Config.job.timeout) then return CnR.endJob(p) end
-  if health <= 0 then return lost(p) end
+  if health < 1 then return lost(p, false, true) end
+  if j.own then CnR.damageTruck(p, j.vehicle, health) end
   j.waitUntil = nil
   driver = driver and p.onFoot == false and CnR.position(p) ~= nil
   if driver or not j.absent then j.absent = now + cfg.abandon end

@@ -45,7 +45,7 @@ if #Database.Select("SELECT name FROM pragma_table_info('cars') WHERE name = ?",
   Database.Execute("ALTER TABLE cars ADD COLUMN colour INTEGER NOT NULL DEFAULT 0", {})
 end
 -- wygląd z warsztatu; -1 = jak z fabryki, a drugi kolor wtedy taki jak pierwszy
-for _, name in ipairs({ "colour2", "gloss", "livery", "extras" }) do
+for _, name in ipairs({ "colour2", "gloss", "livery", "extras", "health" }) do
   if #Database.Select("SELECT name FROM pragma_table_info('cars') WHERE name = ?", { name }) == 0 then
     Database.Execute("ALTER TABLE cars ADD COLUMN " .. name .. " INTEGER NOT NULL DEFAULT -1", {})
   end
@@ -221,7 +221,36 @@ function CnR.addXp(player, amount, own)
 end
 
 function CnR.carsOf(player)
-  return Database.Select("SELECT car_key, colour, colour2, gloss, livery, extras FROM cars WHERE account_id = ? ORDER BY id", { player.account })
+  return Database.Select("SELECT car_key, colour, colour2, gloss, livery, extras, health FROM cars WHERE account_id = ? ORDER BY id", { player.account })
+end
+
+function CnR.ownedCar(player, key)
+  for _, car in ipairs(CnR.carsOf(player)) do
+    if car.car_key == key then return car end
+  end
+end
+
+function CnR.damageTruck(p, car, value)
+  local health = math.max(0, math.floor(value))
+  if health >= (car.health < 0 and Config.trucker.full or car.health) then return end
+  if Database.Execute([[UPDATE cars SET health = ? WHERE account_id = ? AND car_key = ?
+    AND (health < 0 OR health > ?)]], { health, p.account, car.car_key, health }) == 1 then
+    car.health = health
+  end
+end
+
+-- Naprawa w warsztacie albo u mechanika cofa zapisane szkody. Wraka nie rusza: ten wraca przez /recover.
+function CnR.fixTruck(p)
+  local car = p.garageTruck or p.job and p.job.own and p.job.vehicle
+  if car and Database.Execute("UPDATE cars SET health = ? WHERE account_id = ? AND car_key = ? AND health > 0",
+    { Config.trucker.full, p.account, car.car_key }) == 1 then
+    car.health = Config.trucker.full
+  end
+end
+
+function CnR.restoreTruck(p, key)
+  return Database.Execute("UPDATE cars SET health = ? WHERE account_id = ? AND car_key = ? AND health = 0",
+    { Config.trucker.full, p.account, key }) == 1
 end
 
 function CnR.addCar(player, key, colour)

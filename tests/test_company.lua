@@ -19,6 +19,8 @@ local name = "Łódź & Syn"
 if Database.Select("SELECT id FROM accounts WHERE id = ?", { 2 })[1] then
   Mock.load("server/company")
   local q = login(2)
+  assert(CnR.ownedCar(q, "flatbed").health == 740 and CnR.ownedCar(q, "packer").health == 0)
+  assert(CnR.truckStats(q).runs == 2)
   local d = CnR.companyPanel(q, CnR.company(q))
   assert(d.boss and d.share == cfg.max and d.level == 4 and d.top[1].name == name)
   assert(#d.members == 3 and #d.log == 4 and d.log[1].kind == "order")
@@ -121,7 +123,8 @@ for i, spot in ipairs(truck.spots) do
   local spawn = Mock.last(q.id, "cnr:trucker:spawn")
   assert(spawn[2] == row.model and spawn[3] == i and spawn[5] == cfg.colours[1])
   local distance = CnR.distance(spot, j.load) + CnR.distance(j.load, j.target)
-  local gross = math.floor((truck.base + truck.perKm * (distance / 1000)) * (100 + j.cargo.premium) / 100 * 115 / 100)
+  local gross = math.floor((truck.base + truck.perKm * (distance / 1000)) * (100 + j.cargo.premium) / 100
+    * (i == 1 and 100 or 100 - truck.rental) / 100 * 115 / 100)
   assert(j.pay == gross)
   local bank, xp, money = CnR.company(q).bank, CnR.company(q).xp, q.money
   if i == 1 then send(q, "share", cfg.min) end
@@ -138,3 +141,89 @@ for i, spot in ipairs(truck.spots) do
   send(q, "share", cfg.max)
   CnR.endJob(q)
 end
+
+-- Zakup, wydanie, uszkodzenia i wznowienie nad tą samą bazą co firma.
+Mock.load("server/shop")
+function CnR.inChase() return false end
+local function car(action, ...)
+  Mock.now = Mock.now + 1000
+  Mock.fire(q.id, "cnr:car:" .. action, ...)
+end
+local colour = Config.carColours[2][1]
+assert(CnR.addMoney(q, 100000))
+local start = q.money
+for i, spot in ipairs(truck.spots) do
+  local key = cfg.cargo[i].model:lower()
+  local spec = Config.cars[key]
+  assert(spec.recovery > 0 and spec.recovery < spec.price)
+  Mock.now = Mock.now + Config.job.cooldown + truck.lease
+  local row = board(q, spot)[truck.orders + i]
+  assert(row.ownPay > row.pay)
+  fire(q, "own", row.id)
+  assert(not q.job)
+  q.level = spec.level - 1
+  car("buy", key, colour)
+  assert(not CnR.ownedCar(q, key))
+  q.level = spec.level
+  at(q, spot, true)
+  car("buy", key, colour)
+  car("buy", key, colour)
+  start = start - spec.price
+  assert(q.money == start and CnR.ownedCar(q, key))
+  at(q, spot, true)
+  fire(q, "own", row.id)
+  local j = assert(q.job)
+  local spawn = Mock.last(q.id, "cnr:trucker:spawn")
+  assert(j.own == key and j.pay == row.ownPay and spawn[3] == i and spawn[5] == colour and spawn[6] == key)
+  car("call", key)
+  assert(not Mock.last(q.id, "cnr:car:spawn"))
+  car("sell", key)
+  assert(q.money == start)
+  fire(q, "state", false, 740)
+  fire(q, "state", false, truck.full)
+  assert(CnR.ownedCar(q, key).health == 740)
+  q.leaving = true
+  CnR.endJob(q)
+  q.leaving = nil
+  Mock.now = Mock.now + truck.lease
+  at(q, spot, true)
+  CnR.resumeJob(q)
+  assert(Mock.last(q.id, "cnr:trucker:spawn")[7] == 740 and q.money == start)
+  if i == 2 then
+    fire(q, "lost")
+    assert(j.kind == "trucklost" and CnR.ownedCar(q, key).health == 0)
+    local id = Mock.last(q.id, "cnr:trucker:spawn")[4]
+    fire(q, "start", i)
+    assert(Mock.last(q.id, "cnr:trucker:spawn")[4] == id)
+    at(q, j.target, true)
+    fire(q, "recover", key)
+    assert(q.money == start)
+    at(q, spot, true)
+    fire(q, "recover", key)
+    fire(q, "recover", key)
+    start = start - spec.recovery
+    assert(q.money == start and CnR.ownedCar(q, key).health == truck.full)
+    Mock.now = Mock.now + truck.lease + truck.replace
+    at(q, spot, true)
+    fire(q, "start", i)
+    assert(j.kind == "truckload" and j.issue ~= id)
+    fire(q, "lost")
+  end
+  CnR.endJob(q)
+  assert(q.money == start)
+end
+car("call", "packer")
+assert(not Mock.last(q.id, "cnr:car:spawn"))
+car("call", "flatbed")
+local issued = Mock.last(q.id, "cnr:car:spawn")
+assert(issued[8] == 740)
+car("health", issued[9] + 1, 0)
+assert(CnR.ownedCar(q, "flatbed").health == 740)
+-- naprawa cofa szkody, ale nie podnosi wraka
+CnR.fixTruck(q)
+assert(CnR.ownedCar(q, "flatbed").health == truck.full)
+car("health", issued[9], 740)
+assert(CnR.ownedCar(q, "flatbed").health == 740)
+q.garageTruck = CnR.ownedCar(q, "packer")
+CnR.fixTruck(q)
+assert(q.garageTruck.health == 0 and CnR.ownedCar(q, "packer").health == 0)

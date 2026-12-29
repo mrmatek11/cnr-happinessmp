@@ -41,6 +41,7 @@ CnR.on("cnr:mech:fixed", {}, {}, function(player)
   local fix = w.fix
   if not fix or System.GetTime() - fix.at > ORDER_VALID then return end
   local mech = fix.mech
+  CnR.fixTruck(player)
   CnR.say(player, "mech_fixed", mech.name)
   if CnR.players[mech.id] ~= mech then return end
   if not fix.earns or not CnR.pairReady("repair", mech, player) then return CnR.say(mech, "mech_free") end

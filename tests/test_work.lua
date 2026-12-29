@@ -1,5 +1,5 @@
 -- Auta, broń, zadania i zdarzenia: pieniądze i odmowy.
-Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "server/core")
+Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "server/core", "server/data")
 
 local cars, carFails = {}, false
 function CnR.inBase(p) return p.base == true end

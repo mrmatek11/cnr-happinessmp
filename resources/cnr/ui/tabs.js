@@ -298,11 +298,22 @@ const VIEWS = {
         h("p.lead", null, t("job_short_" + r.kind), r.left && " · " + clock(r.left * 1000))],
       !r && note(t("truck_tip"), "tip"),
       rows.length > 0 && [head(t(d.ready ? "truck_choose" : back ? "job_short_truck" : "truck_here"), t("truck_pay")),
-        h("ul.items.dispatch", { "data-k": "orders" }, rows.map(o => item("order" + o.id, "loadTruck", o.id,
+        h("ul.items.dispatch", { "data-k": "orders" }, rows.flatMap(o => {
+          const car = d.fleet?.[o.key], opts = { reason: st().level < o.level ? t("ui_need_level", o.level) : null, off: !d.ready };
+          return [item("order" + o.id, r?.own ? "ownTruck" : "loadTruck", o.id,
           [h("b", null, o.model ? t("co_title") + " · " + o.model : t(o.van ? "truck_van" : "truck_big"), " · ", t("cargo_" + o.cargo), " · ", distance(o.metres)),
             h("small", null, t("depot_" + o.from), " → ", o.load && t("depot_" + o.load) + " → ", t("depot_" + o.to)),
             h("small", null, t("truck_row", o.level, t("risk_" + o.cargo, o.limit && clock(o.limit * 1000)), clock(o.left * 1000)))],
-          h("b", null, money(o.pay)), { reason: st().level < o.level ? t("ui_need_level", o.level) : null, off: !d.ready })))],
+          h("b", null, t(r?.own ? "truck_own" : "truck_rent"), " ", money(r?.own ? o.ownPay : o.pay)), opts),
+          !r && car && item("own" + o.id, "ownTruck", o.id,
+            t("truck_own") + " · " + t("item_" + o.key) + (!car.owned ? " · " + t("truck_missing") : ""),
+            money(o.ownPay), { ...opts, off: !d.ready || !car.owned || car.wreck })];
+        }))],
+      (!r || r.kind === "trucklost") && d.fleet && [head(t("ui_trucks")),
+        h("ul.items", { "data-k": "fleet" }, Object.entries(d.fleet).map(([key, car]) =>
+          (!car.owned || car.wreck) && item(key, car.wreck ? "recoverTruck" : "buyTruck", key,
+            t(car.wreck ? "truck_recover" : "ui_buy") + " · " + t("item_" + key) + " · " + t("ui_level_short", car.level),
+            money(car.wreck ? car.recovery : car.price), { off: !d.desk })))],
       r && h("ul.items", { "data-k": "end" },
         back && item("back", "truckBack", "", t("truck_back", money(d.back))),
         item("quit", "quit", "", t(back ? "truck_finish" : "ui_job_quit"))),

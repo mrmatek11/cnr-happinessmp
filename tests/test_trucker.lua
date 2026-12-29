@@ -75,7 +75,7 @@ for count = 1, cfg.limit do
   local j = p.job
   assert(j.count == count and j.kind == "truck")
   local expected = count == 1 and j.pay or math.floor((cfg.base + cfg.perKm * CnR.distance(saved.target, j) / 1000)
-    * (100 + (count - 1) * cfg.chain) / 100)
+    * (100 + (count - 1) * cfg.chain) / 100 * (100 - cfg.rental) / 100)
   assert(j.pay == expected)
   saved = j
   Mock.now = Mock.now + math.ceil(j.minTime)
@@ -339,8 +339,12 @@ Mock.fire(0, "cnr:trucker:spawn", 2, "MULE", 2, 8)
 Mock.run(500)
 assert(Client.count(Client.calls, "Game.CreateCar") == 6, "długie auto też wyjeżdża")
 n.GetModelDimensions = function() return -1, -3, -1, 1, 3, 3 end
-Mock.fire(0, "cnr:trucker:spawn", 2, "MULE", 2, 9)
+n.IsCarModel = function() return true end
+Mock.fire(0, "cnr:trucker:spawn", 2, "MULE", 2, 9, 27, "mule", 640, 32, -1, -1, -1)
 Mock.run(500)
+local health = select(2, Client.count(Client.calls, "Game.SetCarHealth"))
+assert(health.args[2] == 640 and CnR.privateKey(health.args[1]) == "mule")
+assert(select(2, Client.count(Client.calls, "Game.ChangeCarColour")).args[3] == 32)
 Mock.fire(0, "cnr:trucker:spawn", 2, "MULE", 2, 9)
 Mock.run(500)
 assert(Client.count(Client.calls, "Game.CreateCar") == 7)

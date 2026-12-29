@@ -128,7 +128,7 @@ CnR.hear("cnr:ui", function(name, data)
   if name == "trucker" and data.open then
     if ready then return CnR.openMenu("trucker") end
     for _, row in ipairs(data.orders) do
-      CnR.show("truck_line", row.id, CnR.t(CnR.lang, "cargo_" .. row.cargo), CnR.t(CnR.lang, "depot_" .. row.to), row.level, row.pay)
+      CnR.show("truck_line", row.id, CnR.t(CnR.lang, "cargo_" .. row.cargo), CnR.t(CnR.lang, "depot_" .. row.to), row.level, row.pay, row.ownPay, row.key)
     end
   end
 end)

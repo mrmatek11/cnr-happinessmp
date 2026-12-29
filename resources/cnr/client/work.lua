@@ -176,7 +176,9 @@ CnR.hear("cnr:goods:give", function(key)
   end
 end)
 
-local function setCar(handle, key)
+local garageIssue, lastHealth
+local function setCar(handle, key, issue, health)
+  garageIssue, lastHealth = issue, health
   car, privateKey = handle, key
   if CnR.ui then CnR.ui("garage", { active = key }) end
 end
@@ -198,8 +200,26 @@ end
 
 local pendingCars = {}
 
+-- NIESPRAWDZONE w grze: wspólny znacznik i warsztat także dla auta z pasa.
+function CnR.dispatchCar(handle, key)
+  setCar(handle, key)
+end
+
+function CnR.clearGarageTruck(all)
+  if loadingCar and (all or loadingCar.key and Config.cars[loadingCar.key].group == "trucks") then loadingCar = nil end
+  if privateKey and (all or Config.cars[privateKey].group == "trucks") and exists() then
+    CnR.removeRide(car, pendingCars)
+    if Game.DoesVehicleExist(car) then pendingCars[car] = true return false end
+    setCar(nil)
+  end
+  return not next(pendingCars)
+end
+
 local function dropCar()
-  if exists() then CnR.removeRide(car, pendingCars) end
+  if exists() then
+    CnR.removeRide(car, pendingCars)
+    if garageIssue and Game.DoesVehicleExist(car) then pendingCars[car] = true end
+  end
   setCar(nil)
 end
 -- NIESPRAWDZONE w grze: po służbie oddaj radiowóz, także w trakcie ładowania.
@@ -253,6 +273,7 @@ CnR.hear("cnr:car:park", function(key)
   end
   if CnR.rideBusy(car) then return CnR.show("garage_busy") end
   Game.DeleteCar(car)
+  if garageIssue and Game.DoesVehicleExist(car) then pendingCars[car] = true end
   setCar(nil)
   setGarageRoute(nil)
   CnR.show("garage_parked")
@@ -307,7 +328,7 @@ function CnR.paint(handle, colour, colour2, gloss, livery, extras)
   end
 end
 
-CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, extras)
+CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, extras, health, issue)
   local request = { key = key ~= "" and key or nil }
   loadingCar = request
   Thread.Create(function()
@@ -318,6 +339,10 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
     end
     loadingCar = nil
     if not model then return CnR.show("garage_failed") end
+    if CnR.truckBusy and CnR.truckBusy() or not CnR.clearGarageTruck(false) then
+      Game.MarkModelAsNoLongerNeeded(model)
+      return CnR.show("garage_busy")
+    end
     local x, y, z, heading = carSpot(CnR.here(), colour == -2, model)
     -- nie oznaczamy auta jako niepotrzebnego, żeby gra go nie usunęła
     local handle = x and Game.CreateCar(model, x, y, z, true)
@@ -332,7 +357,8 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
       return CnR.show("garage_failed")
     end
     dropCar()
-    setCar(handle, request.key)
+    setCar(handle, request.key, issue, health)
+    if issue and health > 0 then Game.SetCarHealth(handle, health) end -- NIESPRAWDZONE w grze
     if colour >= 0 then CnR.paint(car, colour, (colour2 or -1) >= 0 and colour2 or colour, gloss, livery, extras) end
     Game.MarkModelAsNoLongerNeeded(model)
   end)
@@ -360,6 +386,14 @@ Events.Subscribe("scriptInit", function()
       if System.GetTime() >= garageCheck then
         garageCheck = System.GetTime() + Config.pos.interval
         for handle in pairs(pendingCars) do CnR.removeRide(handle, pendingCars) end
+        if garageIssue and exists() then -- auto, które samo zniknęło, to nie wrak
+          -- NIESPRAWDZONE w grze: stan prywatnej ciężarówki poza kursem.
+          local health = not Game.IsCarDead(car) and Game.GetCarHealth(car) or 0
+          if health < (lastHealth < 0 and Config.trucker.full or lastHealth) then
+            Events.CallRemote("cnr:car:health", { garageIssue, health })
+          end
+          lastHealth = health -- rośnie po naprawie
+        end
         if car and not exists() then setCar(nil) end
         if garageRoute and CnR.spawned then
           if garageRoute.disabled then setGarageRoute(nil)
