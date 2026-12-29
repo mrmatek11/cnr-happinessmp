@@ -230,6 +230,7 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
 | `Config.scenery.people[8]` | -301, -604, 5.1 | 90 |
 | `Config.scenery.people[9]` | -302.4, -599, 5.1 | 270 |
 | `Config.spawn` | -275.5, -602.7, 5.2 | 122.8 |
+| `Config.trucker.spots[1]` | -299, -605, 5.1 | 180 |
 
 ## Ludzie w miejscach i zadaniach
 
@@ -244,8 +245,6 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 | Sklep z ubraniami (`clothes`) | `F_Y_SHOP_04` | `0x6E2671EB` |
 | Klub (`club`) | `M_Y_BOUNCER_01` | `0x95DCB0F5` |
 | Klub (`club`) | `M_Y_BOUNCER_02` | `0xE79AD470` |
-| Odbiorca kuriera (`courier`) | `M_M_SELLER_01` | `0x1916A97C` |
-| Odbiorca kuriera (`courier`) | `F_M_BUSINESS_01` | `0x093E163C` |
 | Salon aut (`dealer`) | `M_Y_BUSINESS_02` | `0x2924DBD8` |
 | Salon aut (`dealer`) | `M_M_BUSINESS_03` | `0x976C0D95` |
 | Doki (`docks`) | `M_Y_DODGY_01` | `0xBE9A3CD6` |
@@ -366,6 +365,11 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 | `Config.scenery.people[8]` | `M_M_SELLER_01` | `0x1916A97C` |
 | `Config.scenery.people[9]` | `M_Y_VENDOR` | `0xF4E8205B` |
 | `Config.spawn` | `M_Y_MULTIPLAYER` | `0x879495E2` |
+| `Config.trucker.cargo[1]` | `BURRITO` | `0xAFBB2CA4` |
+| `Config.trucker.cargo[2]` | `MULE` | `0x35ED670B` |
+| `Config.trucker.cargo[3]` | `BURRITO` | `0xAFBB2CA4` |
+| `Config.trucker.cargo[4]` | `MULE` | `0x35ED670B` |
+| `Config.trucker.spots[1]` | `M_M_BUSINESS_03` | `0x976C0D95` |
 | `Config.waves.levels[1]` | `M_Y_GALB_LO_01` | `0xE1F6A366` |
 | `Config.waves.levels[2]` | `M_Y_GJAM_LO_01` | `0xA691BED3` |
 | `Config.waves.levels[3]` | `M_Y_GTRI_LO_01` | `0xBF635A9F` |
@@ -496,7 +500,6 @@ Numer stroju to pozycja na liście roli.
 
 | Rola | Model | Numer | Od poziomu |
 |---|---|---|---|
-| civ | `BURRITO` | `0xAFBB2CA4` | 1 |
 | cop | `POLICE` | `0x79FBB0C5` | 1 |
 | cop | `POLICE2` | `0x9F05F101` | 5 |
 | cop | `POLPATRIOT` | `0xEB221FC2` | 10 |

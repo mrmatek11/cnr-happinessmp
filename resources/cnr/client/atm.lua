@@ -79,6 +79,9 @@ Events.Subscribe("scriptInit", function()
       if near and not CnR.menu then
         local c = Config.markers.colours.bank
         Game.DrawCheckpoint(nearest.x + 0.0, nearest.y + 0.0, nearest.z - 1.0, 1.0, c[1], c[2], c[3])
+        if CnR.distance(CnR.here(), nearest) <= Config.markers.text then
+          CnR.placeLabel(nearest, "atm", CnR.state.role == "civ" and CnR.keyHint("atm_use") or nil, c)
+        end
       end
       Thread.Pause(near and 0 or 250)
     end

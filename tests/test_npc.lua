@@ -58,7 +58,7 @@ local function fresh()
 
   Mock.load("shared/config", "shared/util", "shared/locale", "client/main")
   CnR.addTexts({ ui_talk = { pl = "Porozmawiaj: %s", en = "Talk: %s" }, ui_rob_hint = { pl = "celuj", en = "aim" },
-    ui_rob_wanted = { pl = "Obrabuj: %s", en = "Rob: %s" } })
+    ui_rob_wanted = { pl = "Obrabuj: %s", en = "Rob: %s" }, hint_talk = { pl = "rozmowa", en = "talk" } })
   for kind in pairs(Config.npc.models) do CnR.addTexts({ ["place_" .. kind] = { pl = kind, en = kind } }) end
   CnR.addAction = function(fn) actions[#actions + 1] = fn end
   CnR.onPage = function(name, fn) pages[name] = fn end
@@ -137,7 +137,7 @@ go(shop, 2.0)
 ped = assert(pedAt(shop))
 assert(ped.model == model and math.abs(ped.heading - 270.0) < 1, "twarzą do gracza na wschodzie")
 assert(Client.count(Client.calls, "Game.DrawCheckpoint") > 0)
--- koła: każde miejsce w zasięgu, także bez postaci, w kolorze swojego typu; napis tylko nad warsztatem
+-- koła: każde miejsce w zasięgu, także bez postaci, w kolorze swojego typu; napis z podpowiedzią z bliska
 do
   fresh()
   loaded = false
@@ -153,8 +153,13 @@ do
   look(Config.spawn)
   assert(circle(base) == table.concat(Config.markers.colours.base, " "), "koło bazy od razu")
   assert(circle(workshop) == table.concat(Config.markers.colours.garage, " ") and circle(workshop) ~= circle(base))
-  assert(count(drawn) == 2 and texts() > 0 and Client.count(Client.calls, "Text.AddEntry") == 1)
-  look({ x = workshop.x, y = workshop.y + Config.markers.text + 2, z = workshop.z })
+  assert(count(drawn) == 2 and texts() > 0)
+  local said = {}
+  for _, c in ipairs(Client.calls) do if c.name == "Text.AddEntry" then said[c.args[2]] = true end end
+  assert(said["base"] and said["E: talk"], "nazwa i klawisz nad bazą")
+  -- od warsztatu w stronę przeciwną do bazy, żeby oba napisy były za daleko
+  local away = (Config.markers.text + 2) / CnR.distance(base, workshop)
+  look({ x = workshop.x + (workshop.x - base.x) * away, y = workshop.y + (workshop.y - base.y) * away, z = workshop.z })
   local seen = texts()
   Mock.run(300)
   assert(circle(workshop) and texts() == seen, "napis tylko z bliska")
@@ -272,10 +277,10 @@ assert(not peds[target].hands and prompt())
 
 -- ped przy celu zadania
 go({ x = 5000.0, y = 0.0, z = 0.0 })
-CnR.npcAt("courier", 5010, 0, 0)
+CnR.npcAt("patrol", 5010, 0, 0)
 Mock.run(600)
 assert(count(peds) == 1)
-CnR.npcAt("courier", 5010, 0, 0)
+CnR.npcAt("patrol", 5010, 0, 0)
 Mock.run(600)
 assert(count(peds) == 1)
 CnR.npcAt("patient", 5020, 0, 0)

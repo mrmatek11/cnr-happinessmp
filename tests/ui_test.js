@@ -38,6 +38,13 @@ print(json.dumps({"catalog": plain(lua.eval('Client.shown("catalog")')),
                   "pl": plain(lua.eval('CnR.allTexts("pl")')), "en": plain(lua.eval('CnR.allTexts("en")'))}))
 `;
 const lua = JSON.parse(execFileSync(python, ["-c", DUMP, root], { encoding: "utf8" }));
+const fs = require("fs");
+const retired = /courier|kurier/i;
+for (const lang of ["pl", "en"]) for (const [key, value] of Object.entries(lua[lang]))
+  assert.doesNotMatch(value, retired, key);
+for (const file of fs.readdirSync(path.join(root, "resources/cnr/ui")).filter(f => /\.(js|html|css)$/.test(f)))
+  assert.doesNotMatch(fs.readFileSync(path.join(root, "resources/cnr/ui", file), "utf8"), retired, file);
+
 const { catalog } = lua;
 
 // liczba argumentów zdarzeń z punktu 5 kontraktu
@@ -45,7 +52,7 @@ const ARGS = {
   "cnr:achievements": 1,
   "cnr:auth": 2, "cnr:access": 1, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
   "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 0, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
-  "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:club": 0, "cnr:jump": 0, "cnr:bike": 0, "cnr:dance": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:mech:request": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
+  "cnr:trucker": 0, "cnr:trucker:load": 1, "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:club": 0, "cnr:jump": 0, "cnr:bike": 0, "cnr:dance": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:mech:request": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
   "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4,
   "cnr:gang": 1, "cnr:gang:create": 3, "cnr:gang:invite": 1, "cnr:gang:accept": 0, "cnr:gang:leave": 0, "cnr:gang:member": 2,
   "cnr:gang:disband": 1, "cnr:gang:bank": 2, "cnr:gang:chat": 1,
@@ -63,10 +70,10 @@ const sample = {
   skin: { role: "civ", id: 1 },
   daily: {
     day: { key: "rob", bonus: 1.5 }, left: 7322, streak: 2,
-    tasks: [{ key: "courier", progress: 3, goal: 3, money: 600, xp: 80 }, { key: "rob", progress: 1, goal: 2, money: 700, xp: 100 },
+    tasks: [{ key: "truck", progress: 3, goal: 3, money: 600, xp: 80 }, { key: "rob", progress: 1, goal: 2, money: 700, xp: 100 },
       { key: "patient", progress: 0, goal: 3, money: 600, xp: 80 }],
     all: { money: 1800, xp: 180, done: false },
-    first: { tasks: { 1: { key: "car", progress: 0, goal: 1, money: 300, xp: 30 }, 2: { key: "courier", progress: 0, goal: 1, money: 300, xp: 30 }, 3: { key: "rob", progress: 0, goal: 1, money: 400, xp: 40 } }, money: 1000, xp: 100 },
+    first: { tasks: { 1: { key: "car", progress: 0, goal: 1, money: 300, xp: 30 }, 2: { key: "truck", progress: 0, goal: 1, money: 300, xp: 30 }, 3: { key: "rob", progress: 0, goal: 1, money: 400, xp: 40 } }, money: 1000, xp: 100 },
   },
   party: { me: 1, leader: 1, members: [
     { id: 1, name: "Niko", role: "civ", level: 8, stars: 0, dead: false, distance: 0 },
@@ -88,7 +95,7 @@ const sample = {
     { name: XSS, rank: 1, online: false }] },
   gangs: { top: [{ name: XSS.slice(0, 20), tag: "WLK", colour: "B41D00", level: 2, members: 3, turfs: 1 }, { name: "Mewy", tag: "MEW", colour: "3DA6EB", level: 1, members: 1, turfs: 0 }],
     turfs: [{ id: 1, name: XSS.slice(0, 20), tag: "WLK", colour: "B41D00" }, { id: 2 }, { id: 19 }, { id: 36 }] },
-  job: { kind: "courier", text: "Dowieź paczkę do znacznika" },
+  job: { kind: "truck", text: "Dowieź ładunek do znacznika" },
   export: { model: "BANSHEE", reward: 1500 },
 };
 
@@ -230,11 +237,10 @@ const tests = {
     eq(await page.locator("main .unlocks li").count(), 1, "tylko kolejny poziom");
     await page.click("[data-act=unlocks]");
     ok(await page.locator("main .unlocks li").count() > 1, "pełna lista");
-    await page.click(".mission [data-act=job]");
-    eq(await sends(page), [["cnr:job:start", "courier"]], "pierwszy kurs z profilu");
+    await page.click(".mission [data-act=trucker]");
+    eq(await sends(page), [["cnr:trucker"]], "pierwszy kurs z profilu");
     await emit(page, "job", sample.job);
-    await page.click(".mission [data-act=service]");
-    eq(await sends(page), [["cnr:car:service"]], "drugi krok z profilu");
+    ok(await page.locator("[data-act=trucker]").count(), "panel podczas kursu");
     await tab(page, "mycars");
     await emit(page, "garage", { active: "blista" });
     eq(await page.locator(".vehicle.outside [data-act=park]").count(), 1, "parkowanie przy aktywnym aucie");
@@ -261,7 +267,7 @@ const tests = {
     ok((await rank.innerText()).includes("400 XP"), "XP służby obok poziomu konta");
     ok((await text(page, "main")).includes("Police Patrol"), "następne auto służbowe");
     await noOverflow(page, "poziom służby");
-    await page.screenshot({ path: `${process.argv[2]}/profil-policjant.png` });
+    if (shots) await page.screenshot({ path: path.join(shots, "profil-policjant.png") });
     eq(page.errors, [], "błędy strony");
     await page.close();
   },
@@ -601,10 +607,9 @@ const tests = {
     await menu(page, "main");
     await tab(page, "daily");
     await page.getByRole("button", { name: lua.pl.ui_first_start, exact: true }).click();
-    eq(await sends(page), [["cnr:job:start", "courier"]], "kurs prosto z Wyzwań");
-    await emit(page, "job", { kind: "courier", text: "Dowieź paczkę" });
-    await page.click("[data-act=service]");
-    eq(await sends(page), [["cnr:car:service"]], "auto do pierwszego kursu");
+    eq(await sends(page), [["cnr:trucker"]], "kurs prosto z Wyzwań");
+    await emit(page, "job", { kind: "truck", text: "Dowieź ładunek" });
+    ok(await page.locator("[data-act=trucker]").count(), "panel podczas kursu");
     await tab(page, "mycars");
     await calls(page);
     eq(await page.locator("[data-act=park]").count(), 0, "bez auta w świecie");
@@ -714,13 +719,27 @@ const tests = {
 
     await menu(page, "main");
     await tab(page, "work");
-    await page.click("[data-act=job]");
-    eq(await sends(page), [["cnr:job:start", "courier"]], "start zadania");
+    await page.click("[data-act=trucker]");
+    eq(await sends(page), [["cnr:trucker"]], "start zadania");
     ok((await text(page, "main")).includes("BANSHEE"), "auto na eksport");
     await emit(page, "job", sample.job);
     await page.click("[data-act=quit]");
     eq(await sends(page), [["cnr:job:quit"]], "porzucenie");
-
+    await emit(page, "trucker", { ready: true, orders: Array.from({ length: 8 }, (_, i) =>
+      ({ id: i + 12, from: 0, to: 18, level: 1, cargo: "produce", pay: 720, metres: 1800, left: 60 })) });
+    await menu(page, "trucker");
+    eq(await page.locator(".dispatch .item").count(), 8, "tablica");
+    await noOverflow(page, "transport");
+    await page.click("[data-act=loadTruck][data-arg='12']");
+    eq(await sends(page), [["cnr:trucker:load", 12]], "tylko ID kursu");
+    await emit(page, "trucker", { run: { kind: "truck", cargo: "express", pay: 720, count: 2, extra: 4, metres: 560, health: 83, left: 79 },
+      stats: { runs: 5, earned: 3000, metres: 9000, best: 805 } });
+    for (const part of ["83%", "560 m", "+4%", "$805"]) ok((await text(page, "main")).includes(part), part);
+    await page.waitForTimeout(650); // po blokadzie podwójnego kliknięcia /quit
+    await page.locator("main [data-act=quit]").focus();
+    await page.keyboard.press("Enter");
+    eq(await sends(page), [["cnr:job:quit"]], "anulowanie z tablicy");
+    await menu(page, "main");
     await tab(page, "fun");
     eq(await sends(page), [["cnr:events", "menu"], ["cnr:redzone:info", "menu"]], "dane dopiero przy otwarciu zakładki");
     await emit(page, "events", { kind: "hill", ms: 240000, hour: 20, bonus: 50, record: { name: XSS, time: "81.4" },
@@ -1052,14 +1071,14 @@ const tests = {
     const goals = () => page.locator(".goals").count();
     const now = () => text(page, ".goals .now");
     eq([await goals(), await page.locator(".goals li").count(), await page.locator(".goals .segs .bar").count()], [1, 3, 3], "pierwsze kroki");
-    ok((await now()).includes(lua.pl.ui_job_courier) && (await text(page, ".goals .now .key")).includes(lua.pl.ui_tab_daily), "wskazówka i gdzie zacząć");
+    ok((await now()).includes(lua.pl.ui_job_truck) && (await text(page, ".goals .now .key")).includes(lua.pl.ui_tab_daily), "wskazówka i gdzie zacząć");
     ok((await text(page, ".goals .line")).includes("$1\u00a0000 · 100 XP"), "nagroda");
     eq(await page.locator(".hotkeys kbd").allInnerTexts(), [catalog.menuKey, catalog.tasksKey], "klawisze z katalogu");
     await emit(page, "prompt", { key: "LB", pad: true });
     eq((await page.locator(".hotkeys kbd").allInnerTexts())[0], catalog.padMenuKey, "pad");
     await emit(page, "prompt", { key: "E", pad: false });
 
-    const first = { ...sample.daily.first, tasks: [{ key: "car", progress: 1, goal: 1 }, { key: "courier", progress: 1, goal: 1 }, { key: "rob", progress: 0, goal: 1 }] };
+    const first = { ...sample.daily.first, tasks: [{ key: "car", progress: 1, goal: 1 }, { key: "truck", progress: 1, goal: 1 }, { key: "rob", progress: 0, goal: 1 }] };
     await emit(page, "daily", { ...sample.daily, first });
     eq([await page.locator(".goals .done .check svg").count(), await page.locator(".goals .now").count()], [2, 1], "zrobione odhaczone");
     ok((await now()).includes(lua.pl.ui_first_rob), "następny krok");
@@ -1210,7 +1229,7 @@ for (const [w, h, suffix] of [[1280, 720, ""], [3440, 1440, "-wide"], [3840, 216
     tests[`układ ${w}x${h} ${lang} oraz zrzuty`] = async () => {
       const page = await open(w, h, lang);
       const pic = name => lang === "en" ? shoot(page, name + suffix) : null;
-      await fill(page, { job: { kind: "courier", text: lua[lang].ui_job_courier } });
+      await fill(page, { job: { kind: "truck", text: lua[lang].ui_job_truck } });
       await emit(page, "state", state({ money: 1284350, cash: 6400, stars: 3 }));
       await emit(page, "timer", { key: "rob", ms: 42000 });
       await emit(page, "timer", { key: "ticket", ms: 12000 });

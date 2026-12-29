@@ -68,6 +68,11 @@ function CnR.able(player)
 end
 
 -- i bez zajęcia: może wejść w zdarzenie
+-- Stare klucze w daily i achievements.
+function CnR.progressKey(key)
+  return key == "truck" and "courier" or key
+end
+
 function CnR.free(player)
   return CnR.able(player) and not player.bike and not player.job and not player.rob and not player.race
 end

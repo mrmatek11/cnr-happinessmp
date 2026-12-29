@@ -1,5 +1,12 @@
 # Historia zmian
 
+## 0.4
+
+- Transport ciężarowy zastępuje kuriera. Dyspozytor, wspólna tablica zleceń, cztery ładunki, serie dostaw, zwrot ciężarówki i statystyki. Dotychczasowy postęp pozostaje na koncie. NIESPRAWDZONE w grze.
+- Małe paczki wozi bus, duże ciężarówka. Auto dostajesz razem z ładunkiem. Po jego stracie lub śmierci nowe czeka u dyspozytora, a wypłata jest niższa.
+- Nad miejscami wisi napis: nazwa, klawisz i komenda, np. `E: rozmowa   /rob: napad`. Widać tylko to, co możesz zrobić teraz. `/hints` go wyłącza do wyjścia z gry.
+- Wystrój placu startowego wyłączony, bo wchodził w ściany. U administratora gra zapisuje do logu mapę terenu, z której powstanie nowy układ.
+
 ## 0.3.5
 
 - Plac startowy, jego obsada i przeszkody na torze znowu się pojawiają. Test wolnego miejsca zgłaszał w grze zajęte wszędzie i pomijał wszystko.

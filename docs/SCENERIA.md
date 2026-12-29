@@ -12,7 +12,7 @@ Układ jest w `Config.scenery` na końcu `shared/config.lua`. Każdy klient staw
 
 Od zachodniego zakrętu pętli pas szerokości 6 m prowadzi między znakami do bazy. Jedź na zachód wzdłuż ciężarówek, za skrzyniami skręć w prawo i wróć łukiem na ten sam pas. Promień obu łuków osi wynosi 10 m. To rezerwa geometryczna. Promień skrętu konkretnego auta i przejazd między elementami oryginalnej mapy trzeba potwierdzić w grze.
 
-Dziewięć lokalnych postaci z `peds.ide` korzysta z animacji w [ANIMACJE.md](ANIMACJE.md) i rozmowy telefonicznej. Dyspozytor, ładowacze, kierowca, pomocnik, klientka, rozmówcy i sprzedawca nie mają menu, napadów ani znaczników. Nie dodają miejsc ani pracy na serwerze.
+Dziewięć lokalnych postaci z `peds.ide` korzysta z animacji w [ANIMACJE.md](ANIMACJE.md) i rozmowy telefonicznej. Dyspozytor, ładowacze, kierowca, pomocnik, klientka, rozmówcy i sprzedawca są lokalni. Przy dyspozytorze działa osobny punkt pracy ciężarówką (NIESPRAWDZONE).
 
 Od 20 do 6 rano w promieniu 60 m klient rysuje do sześciu świateł. Informacja ma ciepłe światło, warsztat chłodne, a plac załadunkowy bursztynowe. W dzień i poza zasięgiem sprawdza warunki co pół sekundy.
 

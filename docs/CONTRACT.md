@@ -94,7 +94,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | movedAt | ms | ostatni ruch; stojący policjant nie zajmuje miejsca w limicie |
 | inJail | bool/nil | czeka na komunikat o wyjściu; sam koniec kary jest w cooldowns.jail |
 | rob | table/nil | trwający napad: placeId, kind, startedAt, paidAt, shownAt, total, cash, given, clerk (wspólna reakcja miejsca do odejścia ostatniego rabusia) |
-| firstCourier | bool/nil | Czeka na pierwszy kurs. Przy logowaniu sprawdzamy postęp kuriera w pierwszych krokach (daily, dzień 0). Start lub wznowienie kursu kasuje flagę do końca połączenia. |
+| firstTruck | bool/nil | Czeka na pierwszy kurs. Przy logowaniu sprawdzamy postęp transportu w pierwszych krokach (daily, dzień 0). Start lub wznowienie kursu kasuje flagę do końca połączenia. |
 | job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp. Skok (server/heist.lua): heist = true, kind = vault albo delivery, startedAt, share (łup przy dostawie). Zadanie z etapami (server/service.lua): service = true, task = blood albo witness, kind = blood, blooddrop albo witness, stop, km, legAt, minTime, deadline |
 | doubleRob | table/nil | ostatni napad doprowadzony co najmniej do połowy: placeId, from, to, given. Zapisuje police.lua, zużywa albo przy resecie kasuje doublehit.lua |
 | inZone, zoneCash, zoneStreak | strefa/nil, int/nil, int/nil | w redzone; kasa za zabójstwa od wejścia (przepada przy śmierci tam); seria. Tylko redzone.lua |
@@ -162,13 +162,13 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.loadRank(player)` | data | wczytuje XP służby po zmianie roli |
 | `CnR.inBase(player)`, `CnR.atPlace(player, kind)` | data | w bazie; w bazie albo przy miejscu danego typu |
 | `CnR.occupied(player)` -> klucz tekstu albo nil | work | trwa zadanie, napad albo brak świeżej pozycji; gracz dostaje powód na czat |
-| `CnR.worldText(key, x, y, z, colour, alpha, scale, offset, log?)` | client main | napis nad punktem na jedną klatkę; `key` z `Text.AddEntry`. Używają go gwiazdki nad graczem i napis nad warsztatem |
+| `CnR.worldText(key, x, y, z, colour, alpha, scale, offset, log?)` | client main | napis nad punktem na jedną klatkę; `key` z `Text.AddEntry`. Używają go gwiazdki nad graczem i `CnR.placeLabel(place, kind, hint, colour)`: nazwa miejsca i podpowiedź; `CnR.keyHint(tekst)` dokleja klawisz akcji |
 | `CnR.atWorkshop(pos)` -> bool | util | punkt przy czynnym miejscu typu `garage`; baza go nie zastępuje, inaczej niż w `CnR.atPlace` |
 | `CnR.copNear(player)` -> bool | police | policjant bliżej niż `police.chaseDistance` |
 | `CnR.paintCar(player, car, colour, colour2, gloss, livery, extras)` -> bool | data | zapis wyglądu auta z `CnR.carsOf`; -1 = bez zmian |
 | `CnR.carsOf(player)` -> lista {car_key, colour, colour2, gloss, livery, extras}, `CnR.addCar(player, key, colour)` -> bool, `CnR.removeCar(player, key)` -> bool | data | auta w bazie |
 | `CnR.bonus(player, kind)` -> liczba | progress | mnożnik kasy i XP: bonus dnia razy bonus poziomu; kind jak w `CnR.did` |
-| `CnR.did(player, kind)` | progress | gracz zrobił rzecz, za którą serwer właśnie dał nagrodę; liczy wyzwania dnia. kind: courier, patrol, patient, export, rob, escape, arrest, revive, convoy, wreck, repair, car (tylko pierwsze kroki) |
+| `CnR.did(player, kind)` | progress | gracz zrobił rzecz, za którą serwer właśnie dał nagrodę; liczy wyzwania dnia. kind: truck, patrol, patient, export, rob, escape, arrest, revive, convoy, wreck, repair, car (tylko pierwsze kroki) |
 | `CnR.dayNumber(t)` | progress | numer dnia z lokalnej daty serwera |
 | `CnR.recordAction(player, kind)` | achievements | tylko z `CnR.did`, przed limitem dziennym. Nagroda raz za próg na konto. Areszty i podniesienia po limicie pary, napady jak w wyzwaniach (co najmniej połowa). Tydzień od poniedziałku, przy remisie niższe ID konta wyżej |
 | `CnR.levelUp(player, level)` | progress | woła data przy każdym nowym poziomie: nagroda, `cnr:levelup` |
@@ -215,7 +215,7 @@ Wspólne u klienta (client/main.lua): `CnR.onStop(fn)` (sprzątanie po zatrzyman
 
 GUI u klienta (client/ui.lua): `CnR.ui(name, data)` = dane dla strony (punkt 7), `CnR.openMenu(name)`, `CnR.closeMenu()`, `CnR.menu` = nazwa otwartego menu albo nil, `CnR.timer(key, msLeft)` = odliczanie na ekranie (tekst `timer_<key>`, 0 kończy), `CnR.onPage(name, fn)` = zdarzenie ze strony, `CnR.addAction(fn)` = podpowiedź przy klawiszu akcji: `fn()` zwraca nil albo `{ text = "...", run = function }`, `CnR.uiReady()`.
 
-Pedy (client/npc.lua): `CnR.npcAt(kind, x, y, z)` stawia człowieka przy celu zadania (kind: courier, patient, patrol, wreck), `CnR.npcAt(nil)` go zabiera.
+Pedy (client/npc.lua): `CnR.npcAt(kind, x, y, z)` stawia człowieka przy celu zadania (kind: patient, patrol, wreck), `CnR.npcAt(nil)` go zabiera.
 
 Podgląd (client/preview.lua): `CnR.closePreview()`, a dla pętli z npc.lua `CnR.checkPreview()`, `CnR.characterView()` i `CnR.updateCharacter()`.
 
@@ -284,7 +284,15 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 
 ## 5. Zdarzenia klient -> serwer
 
-Serwer co `Config.tick` sprawdza, czy może uruchomić pierwszy kurs przez obsługę `/job`. Kurs rusza, gdy cywil spełnia `CnR.free`, ma świeżą pozycję, nie ma gwiazdek i minęła przerwa. Czat podaje zapłatę, XP i `/quit`. Po rezygnacji lub porażce kolejny kurs w tej sesji tylko na żądanie.
+Serwer co `Config.tick` sprawdza, czy może uruchomić pierwszy kurs przez `CnR.firstTruck`. Kurs rusza, gdy cywil spełnia `CnR.free`, ma świeżą pozycję, nie ma gwiazdek i minęła przerwa. Czat podaje zapłatę, XP i `/quit`. Po rezygnacji lub porażce kolejny kurs w tej sesji tylko na żądanie.
+
+Transport ciężarowy. Klucz courier pozostaje w daily i achievements. Ranking weekly dodaje truck. Klient dostaje wyłącznie klucz truck. CnR.firstTruck uruchamia najłatwiejszy kurs pieszo przy spawnie. CnR.resumeTruck przyjmuje też dawny wpis z pamięci (bez zapisu zadań w SQLite). server/data.lua obsługuje truck_stats przez CnR.truckStats i CnR.recordTruck. Tablica trucker z cnr:ui ma orders (id, cargo, from, to, metres, pay, level, left, limit), stats, run, ready, back i open. Klient odświeża przez cnr:trucker:poll. ID oferty wspólne dla punktu, jednorazowe.
+Transport (NIESPRAWDZONE w grze). server/trucker.lua i client/trucker.lua używają Config.trucker, CnR.starts, text_work i player.job. Od klienta przez CnR.on dla żywego cywila
+- `cnr:trucker` prowadzi do dyspozytora, `cnr:trucker:start` (id) otwiera menu trucker, `cnr:trucker:load` (id oferty) zaczyna kurs lub serię przy ostatnim rozładunku.
+- `cnr:trucker:state` (kierowca, zdrowie auta) potwierdza postój. Tylko klient zna auto, zajętość pasa i uszkodzenia. Serwer pilnuje czasu, pozycji, prędkości i najgorszego stanu. CnR.truckStopped sprawdza postój również w tick work.lua. `cnr:job:reach` ignorowane.
+- Do klienta `cnr:trucker:route` (id), `cnr:trucker:spawn` (pierwsze stanowisko do sprawdzenia). Pusty cnr:job usuwa auto. Komendy /trucker, /kurier, /courier, /job cywila i /load ID.
+- job.cargo, count i health wracają przez CnR.resumeTruck. Etapy truck (dostawa), truckback (powrót lub kolejny kurs), truckcheck (po rozłączeniu po wypłacie najpierw odwiedź ostatni punkt). Brak drugiej wypłaty za ten sam kurs.
+- Ładunek ma `model`: małe paczki BURRITO, duże MULE; w serii tylko ładunki na to samo auto. `cnr:trucker:lost` () i śmierć zmieniają etap truck na trucklost (`CnR.truckLost`): kurs czeka w bazie, stan spada o połowę, a `cnr:trucker:start` pieszo daje nowe auto.
 
 Przemyt: `/smuggle`, odbiór w miejscu typu point (do `smuggle.pickup`), potem dostawa do innego punktu co najmniej `smuggle.minDistance` dalej. Etapy sprawdza serwer sam, w `player.job` z `smuggle = true` (kind pickup albo smuggle, deadline, minTime, km, rushed). Odbiór daje gwiazdki potwierdzone (`crimes.smuggling`). Płaci łup do ręki: baza i droga plus premia za szybkość; kto dotrze przed `minTime`, czeka i premii nie dostaje. Po terminie, przy areszcie, śmierci, /quit i wyjściu przemyt przepada.
 
@@ -344,7 +352,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:car:call` | carKey | civ, alive | właściciel, także poza bazą, cooldown, bez pościgu |
 | `cnr:car:park` | carKey | civ, alive | właściciel, świeża pozycja przy bazie, salonie lub warsztacie, bez gwiazdek, napadu i wyścigu |
 | `cnr:car:paint` | carKey albo "-", colour, colour2, gloss: z `carColours` lub -1, livery:int -1..31, extras:int -1..511, hide: 0 lub 1 | alive | warsztat (`CnR.atWorkshop`), właściciel przy kluczu, kasa, cooldown 1 s. -1 = bez zmian, płaci się za zmienione rzeczy z `Config.workshop`. `hide` = 1 zdejmuje gwiazdki: nowy kolor, cywil w aucie, do `stars.max`, bez policjanta w pobliżu, napadu, skoku, wyścigu, obławy i aresztu, cooldown `stars.cooldown`. Odmowa nie pobiera opłaty |
-| `cnr:car:service` | - | alive | rola; baza, a dla policji też "police", dla medyka "hospital", dla mechanika "garage"; cywil tylko w czasie kursu; cooldown |
+| `cnr:car:service` | - | alive | rola; baza, a dla policji też "police", dla medyka "hospital", dla mechanika "garage"; cywil tylko na zmianie taksówkowej; cooldown |
 | `cnr:weapon:buy` | weaponKey | alive | poziom i kasa; baza lub "guns" bez gwiazdek, albo dzisiejszy handlarz (tylko cywil do market.stars, zniżka) |
 | `cnr:redzone:info` | "menu" \| "chat" | - | stan ruchomej strefy, czas, odległości i pierwsza trójka; "chat" (/redzone) pisze wiersze, "menu" (otwarcie Rozrywki) odsyła `cnr:ui` `redzones` |
 | `cnr:hot` | - | - | /hot podaje czas i premię albo brak zdarzenia |
@@ -443,7 +451,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:car:sold` | key | anuluj ładowanie albo usuń puste sprzedane auto. Zajęte oddaj grze |
 | `cnr:goods:give` | goodsKey | dodaj zdrowie, pancerz albo napraw i umyj auto (używane, a pieszo to, którym gracz przyjechał do warsztatu) |
 | `cnr:weapon:give` | weaponId, ammo | daj broń |
-| `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery, blooddrop, pickup i smuggle także czas etapu, kind = "" usuwa |
+| `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery, blooddrop, pickup, truck i smuggle także czas etapu, kind = "" usuwa |
 | `cnr:bike:route` | numer | GPS do toru |
 | `cnr:bike:go` | numer | Sanchez, odliczanie, lokalne przeszkody i timery gold, silver, bronze |
 | `cnr:bike:stop` | - | sprzątanie po zakończeniu lub przerwaniu próby |
@@ -503,13 +511,13 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `pad` | {key} = naciśnięty przycisk pada jako nazwa klawisza (`Config.pad.keys`); strona obsługuje go tak jak klawiaturę | ui.lua |
 | `prompt` | {text, key, pad}; bez text = schowaj; pad = gracz używa pada, więc klawisze na HUD pokazują jego przyciski | ui.lua |
 | `tasks` | {} = schowaj albo pokaż panel zadań (klawisz `Config.keys.tasks`, `/tasks`); strona pomija to, gdy panelu i tak nie byłoby widać | ui.lua |
-| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug | ui.lua |
+| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, truck, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug | ui.lua |
 | `prompt` | {text, key}; bez text = schowaj | ui.lua |
-| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug, drift | ui.lua |
+| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, truck, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug, drift | ui.lua |
 | `prompt` | {text, key}; bez text = schowaj | ui.lua |
-| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug, escape | ui.lua |
+| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, truck, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug, escape | ui.lua |
 | `prompt` | {text, key}; bez text = schowaj | ui.lua |
-| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug, turf | ui.lua |
+| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, truck, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug, turf | ui.lua |
 | `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
 | `drop` | {cash, ms, total, distance} = gotówka po śmierci: ile, ile zostało, z ilu i jak daleko; {} = koniec | freeroam.lua |
 | `dead` | {text, ms} = nakładka rannego z odliczaniem (ms może nie być); {} = koniec | medic.lua |
@@ -539,6 +547,9 @@ Nazwy: auto = `item_<key>`, broń i zakupy = `item_<key>`, strój = `skin_<MODEL
 ## 8. Baza (SQLite, `cnr.db`)
 
 ```sql
+CREATE TABLE IF NOT EXISTS truck_stats (
+  account_id INTEGER PRIMARY KEY, runs INTEGER, metres INTEGER, earned INTEGER, best INTEGER
+);
 CREATE TABLE IF NOT EXISTS owed (account_id INTEGER PRIMARY KEY, amount INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS atms (
   id INTEGER PRIMARY KEY AUTOINCREMENT, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL

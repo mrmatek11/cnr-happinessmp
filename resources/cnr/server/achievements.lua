@@ -15,12 +15,12 @@ local function monday()
 end
 
 local function advance(player, key, field)
-  local args = { player.account, key }
+  local args = { player.account, CnR.progressKey(key) }
   Database.Execute("INSERT OR IGNORE INTO achievements (account_id, key, progress) VALUES (?, ?, 0)", args)
   -- Tylko udana zmiana licznika na wartość progu daje nagrodę.
   if Database.Execute([[UPDATE achievements SET progress = progress + 1
     WHERE account_id = ? AND key = ? AND progress < ?]],
-    { player.account, key, cfg.tiers[#cfg.tiers][field] }) ~= 1 then return end
+    { player.account, CnR.progressKey(key), cfg.tiers[#cfg.tiers][field] }) ~= 1 then return end
   local progress = Database.Select("SELECT progress FROM achievements WHERE account_id = ? AND key = ?", args)[1].progress
   for i, tier in ipairs(cfg.tiers) do
     if progress == tier[field] then
@@ -54,7 +54,7 @@ local function tasksOf(player)
     counts[row.key] = row.progress
   end
   local function add(key, field)
-    local progress = counts[key] or 0
+    local progress = counts[CnR.progressKey(key)] or 0
     for i, tier in ipairs(cfg.tiers) do
       if progress < tier[field] or i == #cfg.tiers then
         tasks[#tasks + 1] = { key = key, tier = i, progress = progress, goal = tier[field], money = tier.money, xp = tier.xp }

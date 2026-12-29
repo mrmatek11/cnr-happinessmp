@@ -97,7 +97,7 @@ const taskRow = (task, label) => h("li.task", { "data-k": task.key, class: task.
 
 function serviceBlock() {
   const role = st().role;
-  const reason = !role ? t("ui_need_role") : role === "civ" && !["courier", "taxi", "taxidrop"].includes(obj(S.job).kind) ? t("ui_service_note") : null;
+  const reason = !role ? t("ui_need_role") : role === "civ" && !["taxi", "taxidrop"].includes(obj(S.job).kind) ? t("ui_service_note") : null;
   return h("ul.items", { "data-k": "service" },
     role === "cop" && (S.menu === "police" || S.menu === "base") && item("gear", "gear", "", t("ui_gear"), null, { desc: t("ui_gear_note") }),
     item("service", "service", "", t("ui_service"), null, { reason, desc: t("ui_service_note") }));
@@ -109,11 +109,11 @@ function firstStep() {
   const needs = key => tasks.some(task => task.key === key && num(task.progress) < num(task.goal));
   const job = filled(S.job);
   if (st().role !== "civ") return {};
-  if (!job && (needs("courier") || needs("car"))) return {
-    text: t("ui_job_courier"), action: button(t("ui_first_start"), "job", "courier", { reason: needClean(), cls: "primary" }),
+  if (!job && (needs("truck") || needs("car"))) return {
+    text: t("ui_job_truck"), action: button(t("ui_first_start"), "trucker", "", { reason: needClean(), cls: "primary" }),
   };
-  if (job?.kind === "courier" && needs("car")) return {
-    text: t("ui_first_drive"), action: button(t("ui_service"), "service", "", { cls: "primary" }),
+  if (job?.kind === "truck") return {
+    text: t("ui_first_drive"), action: button(t("place_trucker"), "trucker", "", { cls: "primary" }),
   };
   if (!job && needs("rob")) return { text: t("ui_first_rob") };
   return {};
@@ -280,14 +280,38 @@ const VIEWS = {
     ];
   },
 
+  // NIESPRAWDZONE w grze: tablica dyspozytora.
+  trucker() {
+    const d = obj(S.trucker), r = d.run, s = d.stats, rows = list(d.orders);
+    const back = r?.kind === "truckback";
+    return [
+      s && note(t("truck_stats", s.runs, distance(s.metres), money(s.earned), money(s.best)), "stats"),
+      r && [head(t(r.van ? "truck_van" : "truck_big") + " · " + t("cargo_" + r.cargo), back ? money(d.back) : money(r.pay)),
+        note(t("truck_active", r.health, distance(r.metres), r.count, r.extra), "state"),
+        h("p.lead", null, t("job_short_" + r.kind), r.left && " · " + clock(r.left * 1000))],
+      !r && note(t("truck_tip"), "tip"),
+      rows.length > 0 && [head(t(d.ready ? "truck_choose" : back ? "job_short_truck" : "truck_here"), t("truck_pay")),
+        h("ul.items.dispatch", { "data-k": "orders" }, rows.map(o => item("order" + o.id, "loadTruck", o.id,
+          [h("b", null, t(o.van ? "truck_van" : "truck_big"), " · ", t("cargo_" + o.cargo), " · ", distance(o.metres)),
+            h("small", null, t("depot_" + o.from), " → ", t("depot_" + o.to)),
+            h("small", null, t("truck_row", o.level, t("risk_" + o.cargo, o.limit && clock(o.limit * 1000)), clock(o.left * 1000)))],
+          h("b", null, money(o.pay)), { reason: st().level < o.level ? t("ui_need_level", o.level) : null, off: !d.ready })))],
+      r && h("ul.items", { "data-k": "end" },
+        back && item("back", "truckBack", "", t("truck_back", money(d.back))),
+        item("quit", "quit", "", t(back ? "truck_finish" : "ui_job_quit"))),
+    ];
+  },
+
   work() {
     const s = st(), kind = JOBS[s.role], job = filled(S.job);
     if (!kind) return [note(t("ui_need_role"))];
     return [
       head(t("ui_job_now")),
       h("p.lead", null, job ? rich(job.text) : t("ui_job_" + kind)),
-      h("ul.items", { "data-k": "job" }, job ? item("job", "quit", "", t("ui_job_quit"), null)
-        : [kind, SERVICE_JOBS[s.role]].filter(Boolean).map(k => item(k === kind ? "job" : k, "job", k,
+      h("ul.items", { "data-k": "job" },
+        s.role === "civ" && (!job || job.kind?.startsWith("truck")) && item("trucker", "trucker", "", t("ui_first_start"), null),
+        job ? item("job", "quit", "", t("ui_job_quit"), null)
+        : [s.role !== "civ" && kind, SERVICE_JOBS[s.role]].filter(Boolean).map(k => item(k === kind ? "job" : k, "job", k,
           t(k === kind ? "ui_job_start" : "ui_job_" + k), null, { reason: needClean() })),
         s.role === "civ" && !job && item("smuggle", "smuggle", "", t("ui_smuggle"), null, { reason: needClean() })),
       head(t("ui_tab_service")),

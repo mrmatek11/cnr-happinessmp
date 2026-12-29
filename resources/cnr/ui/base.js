@@ -4,7 +4,7 @@
 // a morph() nanosi różnice na żywy DOM, więc pola, fokus i przewijanie przetrwają nowe dane.
 
 const TABS = {
-  login: [],
+  login: [], trucker: ["trucker"],
   main: ["profile", "daily", "achievements", "work", "fun", "mycars", "party", "gang", "wanted", "settings", "admin", "test"],
   base: ["role", "cars", "mycars", "weapons", "goods", "outfits", "look", "bank"],
   market: ["weapons"], dealer: ["cars", "mycars"], guns: ["weapons", "goods"], clothes: ["outfits", "look"], bank: ["bank"], atm: ["bank"],
@@ -13,7 +13,7 @@ const TABS = {
 };
 // zakładkę admina widzi tylko ktoś, komu serwer przysłał jej dane
 const tabsOf = menu => TABS[menu].filter(tab => tab !== "admin" && tab !== "test" || S[tab]);
-const JOBS = { civ: "courier", cop: "patrol", med: "patient", mech: "wreck" };
+const JOBS = { civ: "truck", cop: "patrol", med: "patient", mech: "wreck" };
 const SERVICE_JOBS = { civ: "taxi", cop: "witness", med: "blood" };
 const EMPTY_CATALOG = { cars: [], weapons: [], goods: [], skins: {}, colours: [] };
 const INFO_MS = 6000; // tyle widać poziom i XP po zmianie

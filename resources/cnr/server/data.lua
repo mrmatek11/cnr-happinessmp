@@ -285,3 +285,19 @@ Events.Subscribe("resourceStop", function(name)
   if name ~= "cnr" then return end
   for _, player in pairs(CnR.players) do save(player) end
 end)
+
+-- NIESPRAWDZONE w grze. Osobna tabela, stare postępy zostają.
+Database.Execute([[CREATE TABLE IF NOT EXISTS truck_stats (
+  account_id INTEGER PRIMARY KEY, runs INTEGER, metres INTEGER, earned INTEGER, best INTEGER
+)]], {})
+
+function CnR.truckStats(p)
+  return Database.Select("SELECT runs, metres, earned, best FROM truck_stats WHERE account_id = ?", { p.account })[1]
+    or { runs = 0, metres = 0, earned = 0, best = 0 }
+end
+
+function CnR.recordTruck(p, metres, pay)
+  Database.Execute([[INSERT INTO truck_stats VALUES (?, 1, ?, ?, ?)
+    ON CONFLICT(account_id) DO UPDATE SET runs = runs + 1, metres = metres + excluded.metres,
+    earned = earned + excluded.earned, best = MAX(best, excluded.best)]], { p.account, metres, pay, pay })
+end

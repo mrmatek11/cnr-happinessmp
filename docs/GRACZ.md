@@ -4,11 +4,19 @@ Dołącz przez klienta HappinessMP. Zmień język poleceniem `/lang pl`, załó�
 
 ## Pierwsze trzy zadania
 
-1. Po założeniu konta grasz od razu jako cywil. Pierwszy kurs kuriera ruszy sam, gdy jesteś na nogach, bez gwiazdek i wolny od innych zajęć. Na czacie zobaczysz zapłatę i XP. Postęp sprawdzisz w **M → Wyzwania**. Po `/quit` lub nieudanej próbie do końca sesji zaczynasz kurs ręcznie przez `/job`.
-2. W **M → Profil** wybierz auto służbowe albo wpisz `/service`. Dojedź do znacznika i dostarcz paczkę.
+1. Po założeniu konta grasz od razu jako cywil. Pierwszy kurs ciężarówką z żywnością ruszy sam, gdy jesteś pieszo przy bazie startowej, bez gwiazdek i wolny od innych zajęć. Na czacie zobaczysz zapłatę i XP. Postęp sprawdzisz w **M → Wyzwania**. Po `/quit` lub nieudanej próbie do końca sesji zaczynasz kurs ręcznie przez `/job`.
+2. Dostaniesz MULE na pasie obok dyspozytora. Zatrzymaj się na 5 sekund w punkcie dostawy. Ukończenie kursu zalicza też odbiór auta. Zakończ pracę przed napadem.
 3. Podejdź do sprzedawcy w sklepie i wpisz `/rob`. Wytrzymaj przynajmniej połowę odliczania, żeby zaliczyć zadanie. Uciekaj z łupem. Oddal się ponad 200 m od miejsca przestępstwa, unikaj policji i poczekaj na zniknięcie gwiazdek. W banku lub bazie użyj `/bank`.
 
 Za komplet dostajesz dodatkowe $1000 i 100 XP raz na konto. Stan banku jest bezpieczniejszy od gotówki przy sobie. Przy aresztowaniu tracisz łup. Gdy zginiesz z łupem od NPC albo w wypadku, leży 5 minut w miejscu śmierci i możesz po niego wrócić jako cywil: trasa jest na mapie, a na ekranie widać kwotę, odległość i czas. Zabity przez gracza za gwiazdki tracisz łup od razu. Łup wpłacisz też w bankomacie (ikona banku na mapie), bez gwiazdek. Przy jednej gwiazdce masz 15 s na opłacenie wystawionego mandatu przez `/pay`. Od dwóch policjant może Cię aresztować, od trzech może strzelać.
+
+## Transport ciężarowy (NIESPRAWDZONE w grze)
+
+**M → Praca → Zlecenia transportowe** lub `/trucker` otwiera tablicę i prowadzi do bazy. Działają też `/kurier`, `/courier` i cywilne `/job`. Podejdź do dyspozytora, naciśnij E i wybierz wiersz myszą, Enterem lub A. Bez menu użyj `/load ID` z listy na czacie. Ofertę dostaje pierwsza osoba, która ją przyjmie.
+
+Na poziomie 1 wozisz żywność, od 3 delikatną elektronikę, od 4 legalny ekspres z limitem obejmującym rozładunek, a od 6 paliwo. Uszkodzenia najmocniej obniżają stawkę za paliwo. Czas wygaśnięcia oferty dotyczy tylko jej przyjęcia. W trasie otwórz panel, żeby sprawdzić stan auta, odległość i swoje wyniki.
+
+Po rozładunku możesz od razu załadować kolejny towar. Drugi kurs daje +4%, trzeci +8%. Możesz też zakończyć przez `/quit` albo zamknąć tablicę i wrócić do bazy po $90. Masz 5 minut na ponowne połączenie. Po wypłacie wznowienie wymaga odwiedzenia ostatniego punktu przed zwrotem.
 
 Pistolet odblokujesz na poziomie 2 (100 XP). Pracuj, wykonuj wyzwania dnia lub rób napady. Przy zablokowanej broni i autach w menu widać, ile XP jeszcze brakuje.
 

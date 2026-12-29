@@ -70,6 +70,31 @@ function CnR.worldText(key, x, y, z, colour, alpha, scale, offset, log)
   Game.SetTextCentre(false)
 end
 
+-- Napis nad miejscem, na jedną klatkę: nazwa, a pod nią co tu zrobić (klawisz i komenda).
+local labels, entries, hints = {}, 0, true
+CnR.command("/hints", function() hints = not hints end)
+
+local function entry(text)
+  if not labels[text] then
+    entries = entries + 1
+    labels[text] = "CNRL" .. entries
+    Text.AddEntry(labels[text], text)
+  end
+  return labels[text]
+end
+
+function CnR.placeLabel(place, kind, hint, colour)
+  if not hints then return end
+  local cfg, x, y, z = Config.markers, place.x + 0.0, place.y + 0.0, place.z + Config.markers.height
+  CnR.worldText(entry(CnR.t(CnR.lang, "place_" .. kind)), x, y, z, colour, 255, cfg.scale, cfg.line)
+  if hint then CnR.worldText(entry(hint), x, y, z, { 255, 255, 255 }, 255, cfg.hintScale, 0) end
+end
+
+-- "E: rozmowa", a na padzie "LB: rozmowa"
+function CnR.keyHint(text)
+  return (Game.IsUsingController() and Config.pad.use.name or Config.keys.use.name) .. ": " .. CnR.t(CnR.lang, text)
+end
+
 -- Stała ikona miejsca. Legenda mapy bierze tekst ASCII, więc bez polskich liter.
 local ascii = { ["ą"] = "a", ["ć"] = "c", ["ę"] = "e", ["ł"] = "l", ["ń"] = "n", ["ó"] = "o", ["ś"] = "s", ["ź"] = "z", ["ż"] = "z", ["Ś"] = "S", ["Ż"] = "Z" }
 function CnR.placeBlip(place, sprite, kind)
@@ -251,7 +276,13 @@ function CnR.starts(kind, cfg)
       end
     end
     local mark = cfg.spots[nearest]
-    if mark and not CnR.menu then Game.DrawCheckpoint(mark.x + 0.0, mark.y + 0.0, mark.z - 1.0, 1.5, 230, 60, 160) end
+    if mark and not CnR.menu then
+      Game.DrawCheckpoint(mark.x + 0.0, mark.y + 0.0, mark.z - 1.0, 1.5, 230, 60, 160)
+      local _, char = CnR.me()
+      if CnR.distance(CnR.here(), mark) <= Config.markers.text and not Game.IsCharInAnyCar(char) then
+        CnR.placeLabel(mark, kind, CnR.keyHint(kind .. "_action"), { 255, 120, 200 })
+      end
+    end
     return nearest
   end
   local function action(char)
@@ -260,4 +291,16 @@ function CnR.starts(kind, cfg)
     return { text = CnR.t(CnR.lang, kind .. "_action"), run = function() Events.CallRemote(event .. ":start", { id }) end }
   end
   return draw, action
+end
+
+-- Po wysadzeniu gra może jeszcze przez chwilę zgłaszać kierowcę.
+function CnR.removeRide(car, pending, stopped)
+  if not Game.DoesVehicleExist(car) then pending[car] = nil; return end
+  local _, char = CnR.me()
+  if Game.IsCharInCar(char, car) or Game.GetDriverOfCar(car) ~= 0 or Game.GetNumberOfPassengers(car) > 0 then
+    if stopped then Game.MarkCarAsNoLongerNeeded(car) else pending[car] = true end
+  else
+    pending[car] = nil
+    Game.DeleteCar(car)
+  end
 end
