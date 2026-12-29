@@ -721,6 +721,7 @@ const tests = {
     await tab(page, "work");
     await page.click("[data-act=trucker]");
     eq(await sends(page), [["cnr:trucker"]], "start zadania");
+    for (const part of ["Cywil", "Poziom 8", "3200 / 3600 XP"]) ok((await text(page, ".selfrow")).includes(part), "HUD: " + part);
     ok((await text(page, "main")).includes("BANSHEE"), "auto na eksport");
     await emit(page, "job", sample.job);
     await page.click("[data-act=quit]");

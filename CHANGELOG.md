@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.4.1
+
+- Rola, poziom i XP są stale widoczne nad stanem konta. Minimalny HUD zostawia samą rolę i poziom.
+
 ## 0.4
 
 - Transport ciężarowy zastępuje kuriera. Dyspozytor, wspólna tablica zleceń, cztery ładunki, serie dostaw, zwrot ciężarówki i statystyki. Dotychczasowy postęp pozostaje na koncie. NIESPRAWDZONE w grze.
