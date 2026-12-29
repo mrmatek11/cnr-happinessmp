@@ -3,6 +3,8 @@
 ## 0.6.5
 
 - Dziesięć nowych aut w salonie: Issi 1959, Phoenix, Gauntlet 1970, Yosemite, Sultan 1998, Elegy 1989, Comet 1975, Torero, Turismo 1987 i Cheetah 1984. Gracz pobiera je przed wejściem (9,6 MB). Autor modeli: Thundersmacker, paczka First Degree (DrShagz, danieldraken). Jazda NIESPRAWDZONA w grze.
+- Nowy HUD. Kasę, gwiazdki, broń i radar rysuje gra, w układzie i kolorach z addonu `cnr_hud`. Od nas zostaje kilka linijek obok radaru: rola, poziom, gotówka do stracenia i bieżące zadanie. Pełny panel zadań otwiera F7. NIESPRAWDZONE w grze.
+- Błąd skryptu u gracza nie wyłącza już klawiszy ani znaczników do końca sesji: pętla rusza od nowa. Błędy graczy zapisują się w logu serwera (`BLAD U GRACZA`).
 
 ## 0.6.4
 

@@ -203,7 +203,7 @@ function skyline() {
 
 // Tylko ustawienia obrazu. Niektóre wersje WebUI blokują dostęp do localStorage.
 const HUD_OPTIONS = { size: ["85", "100", "115"], shade: ["light", "normal", "solid"], detail: ["full", "minimal"], tasks: ["show", "hide"] };
-const hudPrefs = { size: "100", shade: "normal", detail: "full", tasks: "show" };
+const hudPrefs = { size: "100", shade: "normal", detail: "full", tasks: "hide" };
 try {
   const saved = JSON.parse(localStorage.getItem("cnr.hud"));
   for (const [k, values] of Object.entries(HUD_OPTIONS)) if (values.includes(saved?.[k])) hudPrefs[k] = saved[k];

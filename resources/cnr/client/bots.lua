@@ -56,7 +56,6 @@ local function native(stars)
     Game.SetCreateRandomCops(true)
     Game.AllowEmergencyServices(true)
     Game.SetPoliceRadarBlips(true)
-    for _, part in ipairs(cfg.starsHud) do Game.DisableHud(part, true) end -- gwiazdki pokazuje nasz HUD
   end
   if Game.IsWantedLevelGreater(id, stars) or not Game.IsWantedLevelGreater(id, stars - 1) then
     Game.AlterWantedLevel(id, stars)

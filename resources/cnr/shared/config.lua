@@ -184,7 +184,6 @@ Config = {
         native = true,              -- true: ściga prawdziwa policja z GTA IV, serwer mówi kiedy i ile gwiazdek; false: nasze boty według levels
         delay = 5000, retry = 30000, wave = 30000, maxPeds = 18, maxCars = 9,
         renew = 2000, expiry = 6000, loadTimeout = 5000,
-        starsHud = { "HUD_WANTED_FRONT", "HUD_WANTED_BACK" },
         minSpawn = 80, maxSpawn = 150, remove = 200, exit = 20, spacing = 8,
         driving = 5,                -- m/s; szybszego celu w aucie nie gonią pieszo, a radiowozy stają przed nim
         -- mission 6 = pościg z taranowaniem, straight = z tylu metrów jadą prosto na cel; tabela: docs/HAPPINESSMP.md, wiersz o jeździe botów

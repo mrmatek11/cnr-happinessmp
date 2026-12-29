@@ -209,8 +209,11 @@ Events.Subscribe("scriptInit", function()
 
   CnR.loop(function()
     local nextScan, nextSlow, action, shown, board = 0, 0, nil, nil, false
+    Game.DisplayCash(true)
     while true do
       local now = System.GetTime()
+      -- Kasę i gwiazdki rysuje gra (układ i kolory: addon cnr_hud). NIESPRAWDZONE w grze.
+      if CnR.logged then Game.SetMultiplayerHudCash(CnR.state.money) end
       if CnR.spawned and ready then
         if now >= nextScan then
           nextScan, action = now + 200, nil

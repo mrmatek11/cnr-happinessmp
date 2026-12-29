@@ -249,8 +249,8 @@ const tests = {
     for (const arg of ["size:115", "shade:solid", "detail:minimal"]) await page.click('[data-act=hud][data-arg="' + arg + '"]');
     await menu(page);
     eq(await page.locator(".mates").isVisible(), false, "ekipa ukryta");
-    eq(await page.locator(".money").isVisible(), true, "bank nadal widoczny");
-    eq(await page.locator(".corner").evaluate(el => getComputedStyle(el).scale), "1.15", "skala HUD");
+    eq(await page.locator(".me .self").isVisible(), true, "rola i poziom zostają");
+    eq(await page.locator(".me").evaluate(el => getComputedStyle(el).scale), "1.15", "skala HUD");
     await noOverflow(page, "HUD 115%");
     await menu(page, "main");
     await tab(page, "wanted");
@@ -277,7 +277,7 @@ const tests = {
     const page = await open();
     await menu(page, "login");
     ok((await text(page)).includes(lua.pl.ui_connecting), "bez account: łączenie");
-    eq(await page.locator(".corner").count(), 0, "przed zalogowaniem nie ma HUD");
+    eq(await page.locator(".me").count(), 0, "przed zalogowaniem nie ma HUD");
     await emit(page, "account", { name: "Niko", exists: false });
     eq(await page.locator("input[type=password]").count(), 2, "nowe konto: dwa pola");
     eq(await page.evaluate(() => document.activeElement.name), "p1", "pierwsze pole zaznaczone, choć konto przyszło po otwarciu");
@@ -722,7 +722,7 @@ const tests = {
     await tab(page, "work");
     await page.click("[data-act=trucker]");
     eq(await sends(page), [["cnr:trucker"]], "start zadania");
-    for (const part of ["Cywil", "Poziom 8", "3200 / 3600 XP"]) ok((await text(page, ".selfrow")).includes(part), "HUD: " + part);
+    for (const part of ["Cywil", "poz. 8"]) ok((await page.locator(".me .self").textContent()).includes(part), "HUD: " + part);
     ok((await text(page, "main")).includes("BANSHEE"), "auto na eksport");
     await emit(page, "job", sample.job);
     await page.click("[data-act=quit]");
@@ -1118,6 +1118,9 @@ const tests = {
     const page = await open();
     await fill(page, { job: {} });
     const goals = () => page.locator(".goals").count();
+    ok(await goals() === 0 && (await text(page, ".me .todo")).includes("0/1") && (await text(page, ".me .todo kbd")) === catalog.tasksKey, "domyślnie jedna linijka obok radaru");
+    await emit(page, "tasks", {});
+    eq(await page.locator(".todo").count(), 0, "panel zastępuje linijkę");
     const now = () => text(page, ".goals .now");
     eq([await goals(), await page.locator(".goals li").count(), await page.locator(".goals .segs .bar").count()], [1, 3, 3], "pierwsze kroki");
     ok((await now()).includes(lua.pl.ui_job_truck) && (await text(page, ".goals .now .key")).includes(lua.pl.ui_tab_daily), "wskazówka i gdzie zacząć");
@@ -1138,7 +1141,7 @@ const tests = {
 
     await emit(page, "tasks", {});
     eq([await goals(), await page.evaluate(() => JSON.parse(localStorage.getItem("cnr.hud")).tasks)], [0, "hide"], "schowany i zapamiętany");
-    ok((await text(page, ".hotkeys")).includes(lua.pl.ui_key_tasks), "podpowiedź zostaje");
+    eq(await page.locator(".todo").count(), 1, "zostaje linijka z klawiszem");
     await menu(page, "main");
     eq([await goals(), await page.locator(".hotkeys").count()], [0, 0], "w menu nie ma panelu ani podpowiedzi");
     await emit(page, "tasks", {}); // przy otwartym menu nic nie robi
@@ -1160,7 +1163,7 @@ const tests = {
     eq([await goals(), await page.locator(".hotkeys").count()], [0, 0], "minimalny HUD");
     await page.evaluate(() => { setHud("detail:full"); render(); });
     await emit(page, "daily", { ...daily, tasks: daily.tasks.map(task => ({ ...task, progress: task.goal })) });
-    eq([await goals(), await page.locator(".hotkeys kbd").count()], [0, 2], "wszystko zrobione");
+    eq([await goals(), await page.locator(".hotkeys kbd").count()], [0, 0], "wszystko zrobione");
     eq(page.errors, [], "błędy JS");
     await page.close();
   },
@@ -1168,14 +1171,14 @@ const tests = {
   async "HUD: panel zadań na nic nie wchodzi"() {
     for (const [w, h] of [[1280, 720], [1920, 1080], [3440, 1440]]) for (const lang of ["pl", "en"]) for (const size of ["100", "115"]) {
       const page = await open(w, h, lang);
-      await page.evaluate(size => setHud("size:" + size), size);
+      await page.evaluate(size => { setHud("size:" + size); setHud("tasks:show"); }, size);
       await fill(page, { job: {}, state: state({ money: 1284350, cash: 6400, stars: 3 }),
         party: { ...sample.party, members: [...sample.party.members, { id: 8, name: "Packie", role: "civ", level: 5, stars: 2, dead: false, distance: 90 }] } });
       const check = async (what, visible) => {
         const seen = await page.evaluate(() => {
           const box = q => [...document.querySelectorAll("#app " + q)].map(e => [q, e.getBoundingClientRect()]).filter(([, r]) => r.width);
-          const mine = [...box(".goals"), ...box(".hotkeys")], out = [];
-          for (const [a, r] of mine) for (const [b, o] of [...box(".corner"), ...box(".toast"), ...box(".objective"), ...box(".prompt"), ...box(".invite"), ...mine]) {
+          const mine = [...box(".goals"), ...box(".hotkeys"), ...box(".me")], out = [];
+          for (const [a, r] of mine) for (const [b, o] of [...box(".mates"), ...box(".toast"), ...box(".objective"), ...box(".prompt"), ...box(".invite"), ...mine]) {
             if (a !== b && r.left < o.right - 1 && o.left < r.right - 1 && r.top < o.bottom - 1 && o.top < r.bottom - 1) out.push(a + b);
           }
           return [out, box(".goals").length];
@@ -1215,15 +1218,12 @@ const tests = {
   async "HUD: gwiazdki, kasa, poziom, odliczania, nakładki"() {
     const page = await open();
     await fill(page, { job: {}, party: {} });
-    eq(await page.locator(".corner .stars").count(), 0, "bez gwiazdek rząd ukryty");
-    ok((await text(page, ".money")).includes("$24\u00a0350"), "bank");
+    eq(await page.locator("#app .stars, #app .money").count(), 0, "gwiazdki i kasę rysuje gra");
     ok((await text(page, ".cash")).includes("$1\u00a0280"), "gotówka");
     eq(await page.locator(".flee").count(), 0, "rada tylko z gwiazdkami");
     await emit(page, "state", state({ stars: 3, money: 24550, xp: 3250 }));
-    eq(await page.locator(".corner .stars .on").count(), 3, "trzy gwiazdki");
-    eq(await page.locator(".corner .stars .off").count(), catalog.maxStars - 3, "reszta blada");
     eq(await text(page, ".delta"), "+$200", "zmiana kasy");
-    ok((await text(page, ".selfrow")).includes("3250 / 3600 XP"), "XP");
+    eq(await page.locator(".me .bar i").evaluate(el => el.style.width.slice(0, 2)), "56", "pasek XP");
     eq(await page.locator(".flee").count(), 1, "rada pod gwiazdkami");
     await page.waitForTimeout(2700);
     eq(await page.locator(".delta").count(), 0, "zmiana znika");
@@ -1238,7 +1238,7 @@ const tests = {
     eq(await text(page, ".prompt kbd"), "E", "klawisz");
     await emit(page, "prompt", { key: "E" });
     eq(await page.locator(".prompt").count(), 0, "bez tekstu nie ma podpowiedzi");
-    eq(await page.evaluate(() => getComputedStyle(document.querySelector(".corner")).pointerEvents), "none", "HUD nie łapie myszy");
+    eq(await page.evaluate(() => getComputedStyle(document.querySelector(".me")).pointerEvents), "none", "HUD nie łapie myszy");
     eq(page.errors, [], "błędy JS");
     await page.close();
   },
@@ -1285,8 +1285,8 @@ for (const [w, h, suffix] of [[1280, 720, ""], [3440, 1440, "-wide"], [3840, 216
       await emit(page, "prompt", { text: lua[lang].ui_talk.replace("%s", lua[lang].place_bar), key: "E" });
       for (const bg of Object.values(BG)) {
         await page.evaluate(css => { document.documentElement.style.background = css; }, bg);
-        ok(await page.evaluate(() => [".mates", ".objective", ".wallet"].every(sel =>
-          getComputedStyle(document.querySelector(sel)).backgroundColor !== "rgba(0, 0, 0, 0)")), "tło HUD " + w);
+        ok(await page.evaluate(() => [".mates", ".objective", ".me"].every(sel =>
+          getComputedStyle(document.querySelector(sel)).textShadow.split("rgb").length > 5)), "obrys napisów " + w);
         await noOverflow(page, "HUD " + w);
       }
       await pic("hud");

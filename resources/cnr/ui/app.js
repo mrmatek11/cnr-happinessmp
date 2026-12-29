@@ -8,31 +8,32 @@ function liveInvite() {
   return i && Date.now() < S.inviteEnds ? i : null;
 }
 
+// Radar, kasę, gwiazdki, broń i ulicę rysuje gra. Strona dokłada tylko to, czego gra nie zna: obok radaru rola,
+// poziom, gotówka do stracenia i bieżące zadanie, a po prawej ekipa.
 function hud() {
   const s = S.state;
   if (!s) return null;
-  const x = xpInfo(), day = obj(obj(S.daily).day), p = obj(S.party);
+  const x = xpInfo(), p = obj(S.party), tasks = !S.menu && hudPrefs.tasks !== "show" && hudTasks();
   const mates = list(p.members).filter(m => m.id !== p.me);
   return [
-    h("div.corner", { "data-k": "corner" },
-      s.stars > 0 && stars(s.stars, num(S.catalog.maxStars)),
-      h("div.wallet", { "data-k": "wallet" },
-        s.stars > 0 && s.role === "civ" && h("p.flee", { "data-k": "flee" }, t("ui_flee")),
-        h("div.selfrow", null,
-          h("span", null, h("i.dot", { class: s.role || "civ" }), roleName(s.role)), h("b", null, t("ui_level", s.level)),
-          bar(x.ratio), h("small", null, day.key && h("span.bonus", null, `${t("day_" + day.key)} x${dec(day.bonus)}`),
-            h("span", null, x.max ? t("ui_max_level") : `${s.xp} / ${s.nextXp} XP`))),
-        h("div.deposit", null, h("small", null, glyph("bank"), t("ui_bank")), h("div.money", null, money(s.money))),
-        s.cash > 0 && h("div.cash", { "data-k": "cash" }, h("small", null, glyph("cash"), t("ui_at_risk")), h("b", null, money(s.cash)))),
-      S.delta.map(d => h("div.delta", { "data-k": "d" + d.id, class: d.value < 0 ? "down" : "up" }, (d.value > 0 ? "+" : "") + money(d.value))),
-      mates.length ? h("ul.mates", { "data-k": "mates" }, mates.map(m => h("li", { "data-k": "m" + m.id, class: m.dead ? "hurt" : "" },
-        h("div", null, h("bdi", null, m.name), h("i.dot", { class: m.dead ? "dead" : m.role || "civ" })),
-        h("small", null,
-          m.dead && h("em.hurt", null, t("ui_dead_short") + " · "),
-          m.stars > 0 && h("em.hot", null, `${t("ui_wanted_short")} ${m.stars} · `),
-          `${t("ui_level_short", m.level)} · ${distance(m.distance)}`)))) : null),
+    h("div.me", { "data-k": "me" },
+      S.delta.map(d => h("b.delta", { "data-k": "d" + d.id, class: d.value < 0 ? "down" : "up" }, (d.value > 0 ? "+" : "") + money(d.value))),
+      s.stars > 0 && s.role === "civ" && h("p.flee", { "data-k": "flee" }, t("ui_flee")),
+      tasks && h("p.todo", { "data-k": "todo" }, h("kbd", null, S.catalog.tasksKey), " ", taskName(tasks.now), " ",
+        h("b", null, `${num(tasks.now.progress)}/${num(tasks.now.goal)}`)),
+      s.cash > 0 && h("p.cash", { "data-k": "cash" }, h("b", null, money(s.cash)), " " + t("ui_at_risk")),
+      h("p.self", null, h("i.dot", { class: s.role || "civ" }), h("b", null, roleName(s.role)), " " + t("ui_level_short", s.level)),
+      bar(x.ratio)),
+    mates.length ? h("ul.mates", { "data-k": "mates" }, mates.map(m => h("li", { "data-k": "m" + m.id, class: m.dead ? "hurt" : "" },
+      h("div", null, h("bdi", null, m.name), h("i.dot", { class: m.dead ? "dead" : m.role || "civ" })),
+      h("small", null,
+        m.dead && h("em.hurt", null, t("ui_dead_short") + " · "),
+        m.stars > 0 && h("em.hot", null, `${t("ui_wanted_short")} ${m.stars} · `),
+        `${t("ui_level_short", m.level)} · ${distance(m.distance)}`)))) : null,
   ];
 }
+
+const taskName = task => t("daily_" + task.key, task.goal).replace(/: \d+$/, ""); // liczbę pokazuje postęp obok
 
 // Tabela graczy, dopóki trzymany jest klawisz. Najwyższy poziom na górze.
 function board() {
@@ -57,7 +58,7 @@ function goals(g) {
     h("div.segs", null, g.tasks.map(task => bar(task.progress / task.goal))),
     h("ul", null, g.tasks.map(task => h("li", { "data-k": task.key, class: task === g.now ? "now" : task.progress >= task.goal ? "done" : "" },
       h("i.check", null, task.progress >= task.goal && glyph("ok")),
-      h("div", null, t("daily_" + task.key, task.goal).replace(/: \d+$/, ""), // liczbę pokazuje postęp obok
+      h("div", null, taskName(task),
         task === g.now && g.hint && h("small", null, g.hint),
         task === g.now && g.tab && h("small.key", null, h("kbd", null, menuKey()), t("ui_tab_" + g.tab))),
       h("b", null, `${num(task.progress)}/${num(task.goal)}`)))),
@@ -74,9 +75,9 @@ function hotkeys(g) {
     g && key(S.catalog.tasksKey, hudPrefs.tasks === "show" ? "ui_key_tasks_hide" : "ui_key_tasks"));
 }
 
-// Panel zadań i klawisze ustępują portfelowi, ekipie i powiadomieniom. W panelu najpierw zostaje samo bieżące zadanie.
+// Panel zadań i klawisze ustępują ekipie i powiadomieniom. W panelu najpierw zostaje samo bieżące zadanie.
 function fitGoals() {
-  const limit = Math.max(...[...document.querySelectorAll("#app :is(.corner, .notes)")].map(e => e.getBoundingClientRect().bottom));
+  const limit = Math.max(0, ...[...document.querySelectorAll("#app :is(.mates, .notes)")].map(e => e.getBoundingClientRect().bottom));
   for (const el of document.querySelectorAll("#app :is(.goals, .hotkeys)")) {
     for (const cls of ["tight", "away"]) if (el.getBoundingClientRect().top < limit + 8) el.classList.add(cls);
   }
@@ -105,9 +106,9 @@ function bottom() {
       Object.entries(S.timers).map(([key, timer]) =>
         strip("t" + key, t("timer_" + key), clock(timer.ends - now), (timer.ends - now) / timer.ms)),
       tasks && hudPrefs.tasks === "show" && goals(tasks),
-      !S.menu && hudPrefs.detail === "full" && hotkeys(tasks)),
+      tasks && hudPrefs.tasks === "show" && hotkeys(tasks)),
     !S.menu && h("div.bottom", { "data-k": "bottom" },
-      job && h("p.objective", { "data-k": "job" }, glyph("pin"), h("span", null, rich(job.text))),
+      job && h("p.objective", { "data-k": "job" }, h("span", null, rich(job.text))),
       prompt.text && h("div.prompt", { "data-k": "prompt" }, h("kbd", null, prompt.key), h("span", null, rich(prompt.text)))),
   ];
 }

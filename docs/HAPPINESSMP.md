@@ -228,6 +228,8 @@ Funkcje klienta przydatne przy miejscach. Są na liście HappinessMP, ale **nie 
 
 Tryb używa jednego: `cnr_auta`, dziesięć aut do salonu. Składa go `tools/addon_auta.py` z paczki pobranej z Nexusa, bo samych modeli nie wolno wrzucać do repozytorium. Gotowy folder idzie do `addons/`, a do `settings.xml` wpis `<addon>cnr_auta</addon>`. Autor modeli: Thundersmacker. Modeli z paczki nie wolno używać w rzeczach sprzedawanych za prawdziwe pieniądze.
 
+Drugi to `cnr_hud`: układ (`HUDDAT`), kolory (`HUDCOLOR`) i pierścień radaru (`HUDTXD`) prawdziwego HUD-u gry. Składa go `tools/addon_hud.py` z plików zainstalowanej gry. Tryb działa też bez niego, tylko w kolorach epizodu.
+
 ```
 addons/moje-auto/
 ├── meta.xml
