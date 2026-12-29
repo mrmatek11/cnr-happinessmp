@@ -16,6 +16,8 @@ py -3.12 -m venv .venv
 
 Na Linuksie utwórz środowisko przez `python3 -m venv .venv` i użyj `.venv/bin/python` zamiast ścieżki Windows. Przy następnych startach uruchamiaj tylko ostatnie polecenie. Proces tworzy `cnr-auth.key` w katalogu roboczym i nasłuchuje wyłącznie na `127.0.0.1:19471`. Nie wystawiaj tego portu w sieci. Ogranicz odczyt pliku do użytkownika serwera. Poczekaj na komunikat gotowości i pozostaw proces uruchomiony. W drugim oknie uruchom serwer z tego samego katalogu.
 
+Na Windows zamiast tych poleceń uruchom `tools\start.cmd`. Sam przygotuje środowisko, włączy proces kont, poczeka na gotowość i uruchomi serwer w tym samym oknie. Proces kont kończy się razem z serwerem. **Gdy powstanie `cnr-auth.key`, konta wymagają tego procesu także przy `Config.dev=true`, więc od tej pory zawsze włączaj serwer przez `start.cmd`.**
+
 - Po zmianie klucza zrestartuj oba procesy. Zasób odczytuje klucz przy starcie. Klucz służy wyłącznie do uwierzytelnienia lokalnych żądań. Nie kopiuj go do `resources`, logów ani repo.
 - Przy `Config.dev=false` lub po wykryciu pliku klucza usługa jest wymagana. Jeśli nie działa, sprawdź oba okna, katalog roboczy i port. Konto Argon2id wymaga usługi także po powrocie do trybu testowego.
 - Serwer przekazuje do usługi skrót SHA-256 z solą, przy weryfikacji również zapis Argon2id. Chroń oba jak dane kont. Argon2id używa własnej losowej soli, 64 MiB i trzech przebiegów. Nie zmieniaj `hashRounds` dla starej bazy. Po poprawnym logowaniu konto starego typu przechodzi automatycznie na Argon2id. Stary kod nie odczyta nowych skrótów.

@@ -228,8 +228,8 @@ const VIEWS = {
         const colour = colourHex(car.colour);
         return h("li.vehicle", { "data-k": car.key, class: active ? "outside" : "", style: "--paint:" + colour },
           h("div.line", null, h("strong", null, t("item_" + car.key)), h("span.status", null, t(active ? "ui_out" : "ui_parked"))),
-          vehicleArt(model?.group),
-          h("div.line.spec", null, h("small", null, h("i.dot", { style: "background:" + colour }), t("ui_colour") + " " + car.colour),
+          vehicleArt(car.key.startsWith("faggio") ? "scooter" : model?.group),
+          h("div.line.spec", null, h("small", null, h("i.dot", { style: "background:" + colour }), t("ui_colour")),
             h("small", null, model && t("ui_" + model.group))),
           selling && h("p", null, t("ui_sell_confirm", money(price))),
           h("div.acts", null, selling
@@ -484,7 +484,12 @@ function vehicleArt(group) {
   const bike = group === "bikes", suv = group === "suv", sport = group === "sport";
   return h("svg.motor", { viewBox: "0 0 200 68", "aria-hidden": "true" },
     path("M4 60q92-6 192 0-92 7-192 0", "#07090c"),
-    bike ? [wheel(60), wheel(141),
+    group === "scooter" ? [wheel(66), wheel(136),
+      path("M136 48 122 14h-9", "none", "#bac3cb", 4),
+      path("M50 38q2-14 18-14h24l5 17h14l9-24 7 2 5 21-9 9H54Z", "var(--paint)", "#a6acb6", 1),
+      path("M58 23q0-5 6-5h26q5 0 5 6Z", "#111922"),
+      path("M123 16h7v6h-6Z", "#ffe4a8")]
+    : bike ? [wheel(60), wheel(141),
       path("M60 48 78 28l26 22H60m81-2-22-35h-11", "none", "#bac3cb", 4),
       path("M49 21l27 2 9 5 18-11 21 5 6 13-15-2-7 19H88L72 32l-20-4Z", "var(--paint)", "#a6acb6", 1),
       path("M80 31h30l-7 15H91ZM112 16l7-9 10 14Z", "#111922"),
