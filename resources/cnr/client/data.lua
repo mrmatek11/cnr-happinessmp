@@ -173,7 +173,7 @@ CnR.hear("cnr:role", function(name, model, value)
   if name ~= lastRole then bought = {} end
   lastRole = name
   for _, weapon in ipairs(role.weapons) do
-    if CnR.state.level >= weapon.level then bought[weapon.id] = weapon.ammo end
+    bought[weapon.id] = CnR.state.level >= weapon.level and weapon.ammo or nil
   end
   parts, saved = {}, ""
   showLook()

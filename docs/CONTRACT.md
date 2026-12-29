@@ -291,7 +291,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:party:chat` | tekst:string | cooldown 1000 | ma ekipę; bez `{` i `}` |
 | `cnr:place` | akcja (go/next/prev/set/off/list), id:int, heading:num | alive, dev i administrator, wybór na serwerze, set włącza miejsce ze świeżą przyjętą pozycją |
 | `cnr:place:ready` | id:int | alive, dev i administrator, jednorazowo po wczytaniu celu przed upływem limitu |
-| `cnr:test` | akcja, cel:int (ID gracza), wartość:string (do 64 znaków, może być ""), heading:num | - | tylko Config.dev i administrator, co 100 ms; każda akcja trafia do server.log z `[TEST]` |
+| `cnr:test` | akcja, cel:int (ID gracza), wartość:string (do 240 bajtów, może być ""), heading:num | - | tylko Config.dev i administrator, co 100 ms; każda akcja trafia do server.log z `[TEST]` |
 | `cnr:test:ready` | - | - | tylko Config.dev, jednorazowo po wczytaniu terenu, przed upływem limitu |
 | `cnr:waves` | - | civ, alive | /waves: bez gwiazdek, zadania i napadu, świeża pozycja, przerwa na konto, limit bandytów; koło wokół gracza |
 | `cnr:waves:clear` | fala:int | civ, alive | trwa ta fala; tylko przyspiesza koniec, nie wcześniej niż `min` fali |

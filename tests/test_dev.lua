@@ -59,9 +59,15 @@ assert(test(a, "stars", a, 2) == DONE and a.stars == 2 and test(a, "stars", a, 9
 assert(test(a, "role", a, "cop") == DONE and a.role == "cop" and a.stars == 0 and test(a, "stars", a, 1) == FAILED)
 assert(test(a, "role", a, "boss") == FAILED and test(a, "role", a, "civ") == DONE)
 
+-- poziom od razu zmienia broń służbową, więc klient dostaje strój od nowa
+Mock.sent = {}
+assert(test(a, "level", a, 5) == DONE and Mock.last(1, "cnr:role"))
+test(a, "level", a, 1)
+
 -- więzienie i przerwy; wyciszenie zostaje
 CnR.jail(b, 30000)
 b.cooldowns.mute = Mock.now + 90000
+assert(test(a, "kill", b) == FAILED and not Mock.last(2, "cnr:test:do"))
 assert(test(a, "bring", b) == FAILED, "z więzienia najpierw wypuścić")
 assert(test(a, "reset", b) == DONE and not CnR.jailed(b) and CnR.muted(b))
 
@@ -102,6 +108,31 @@ assert(test(a, "coords", a, "1 2 3") == DONE and test(a, "coords", a, "1 2") == 
   and test(a, "coords", a, "1 2 99999") == FAILED and test(a, "goto", a) == FAILED)
 Mock.fire(1, "cnr:pos", 10.0, 20.0, 5.0, true)
 assert(test(a, "bring", b) == DONE and Mock.last(2, "cnr:test:load")[1] == 10.0)
+
+-- długi polski opis wchodzi w całości
+assert(test(a, "mark", a, ("ż"):rep(60)) == DONE and #Mock.ui(1, "test").marks == 2 and test(a, "unmark", a, 2) == DONE)
+assert(test(a, "mark", a, ("x"):rep(241)) ~= DONE or #Mock.ui(1, "test").marks == 1)
+
+-- obława zakończona z panelu: bez nagrody dla uciekającego i bez kolejnego zdarzenia zaraz po niej
+local function manhunt()
+  CnR.stopActivity() Mock.run(1100)
+  a.stars, a.dead, a.cooldowns.manhunt, b.role = 0, false, nil, "cop"
+  for id = 1, 2 do Mock.fire(id, "cnr:pos", 10.0, 20.0, 5.0, true) end
+  a.movedAt = Mock.now
+  assert(test(a, "event", a, "manhunt") == DONE)
+end
+manhunt()
+assert(test(a, "stop", a) == DONE)
+Mock.run(2500)
+assert(not select(2, CnR.activityKinds()), "po odwołanej ofercie nic od razu nie rusza")
+manhunt()
+Mock.fire(1, "cnr:manhunt")
+assert(CnR.runner == a)
+local loot, xp = a.loot, a.xp
+assert(test(a, "stop", a) == DONE)
+Mock.run(1100)
+assert(not CnR.runner and a.loot == loot and a.xp == xp)
+b.role = "civ"
 
 -- każde zdarzenie, które ruszy, da się zakończyć przed czasem
 local started = 0

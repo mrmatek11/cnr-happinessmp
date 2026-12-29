@@ -175,5 +175,7 @@ CnR.command("/mark", function(kind, ...)
   local _, char = CnR.me()
   local x, y, z = Game.GetCharCoordinates(char)
   log('{ kind = "%s", x = %.1f, y = %.1f, z = %.1f },', kind or "point", x, y, z)
-  test("mark", myId(), table.concat({ kind, ... }, " "))
+  local text = table.concat({ kind, ... }, " ")
+  local cut = utf8.len(text) and utf8.offset(text, 61) -- 60 znaków, jak w panelu
+  test("mark", myId(), cut and text:sub(1, cut - 1) or text)
 end)

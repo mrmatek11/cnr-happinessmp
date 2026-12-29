@@ -430,7 +430,7 @@ const VIEWS = {
       ],
       marks: () => [
         h("form", { "data-form": "mark", "data-k": "mark", autocomplete: "off" },
-          h("label", null, h("span", null, t("ui_test_mark_text")), h("input", { name: "mark", maxlength: 30 })),
+          h("label", null, h("span", null, t("ui_test_mark_text")), h("input", { name: "mark", maxlength: 60 })),
           button(t("ui_test_mark"), "", "", { submit: true, cls: "wide", k: "add" })),
         !list(d.marks).length && note(t("ui_test_no_marks"), "nomarks"),
         h("ul.rows", { "data-k": "marks" }, list(d.marks).map(m => row("m" + m.id, h("bdi", null, m.text),

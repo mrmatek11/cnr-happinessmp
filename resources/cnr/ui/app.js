@@ -227,7 +227,7 @@ const ACTIONS = {
   bots: arg => send("cnr:dev:bots", Number(arg)),
   mark: () => {
     const input = document.querySelector("#app [name=mark]");
-    call("test", "mark", obj(S.test).me, clean(input.value).slice(0, 30));
+    call("test", "mark", obj(S.test).me, clean(input.value).slice(0, 60));
     input.value = "";
   },
   unban: arg => send("cnr:admin", "unban", arg, 0, ""),
@@ -380,6 +380,7 @@ const RECEIVE = {
   admin: d => { S.admin = d.players ? d : null; },
   test: d => {
     S.test = d.players ? d : null;
+    if (!list(d.players).some(p => p.id === S.who)) S.who = null; // ID może dostać ktoś nowy
     if (S.menu && S.tab === "test") call("testplaces");
   },
   testplaces: d => { S.testPlaces = list(d.list); },

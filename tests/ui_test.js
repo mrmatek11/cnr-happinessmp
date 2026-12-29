@@ -369,6 +369,9 @@ const tests = {
     await emit(page, "test", { ...sample.test, players: [sample.test.players[0]], event: undefined });
     await press("events"); await press("event:bank");
     eq(await last(), [["test", "event", 1, "bank"]], "wybrany wyszedł, cel wraca na siebie");
+    await emit(page, "test", { ...sample.test, event: undefined });
+    await press("events"); await press("event:hill");
+    eq(await last(), [["test", "event", 1, "hill"]], "nowy gracz z tym samym ID nie jest celem");
     eq(page.errors, [], "błędy JS");
     await page.close();
   },

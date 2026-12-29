@@ -83,7 +83,9 @@ end
 
 function actions.level(_, p, value)
   local n = whole(value, 1, Config.maxLevel)
-  return n and CnR.setXp(p, CnR.xpFor(n))
+  if not n or not CnR.setXp(p, CnR.xpFor(n)) then return false end
+  if CnR.able(p) then CnR.dress(p) end -- broń służbowa zależy od poziomu
+  return true
 end
 
 function actions.stars(_, p, value)
@@ -107,6 +109,7 @@ function actions.heal(_, p)
 end
 
 function actions.kill(_, p)
+  if p.dead or CnR.jailed(p) then return false end -- serwer nie przyjmuje śmierci w więzieniu
   CnR.send(p, "cnr:test:do", "kill", true)
   return true
 end
@@ -194,7 +197,7 @@ end
 local names = {}
 for name in pairs(actions) do names[#names + 1] = name end
 local function short(v)
-  if type(v) == "string" and #v <= 64 and not v:find("%c") then return v end
+  if type(v) == "string" and #v <= 240 and not v:find("%c") then return v end
 end
 
 CnR.on("cnr:test", { CnR.oneOf(names), CnR.int(0), short, CnR.num(0, Config.placeEdit.headingMax) }, { cooldown = 100 },
