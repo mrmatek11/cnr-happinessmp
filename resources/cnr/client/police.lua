@@ -159,8 +159,10 @@ local function freightNear()
   for id = 0, 31 do
     if id ~= self and Game.IsNetworkPlayerActive(id) then
       local char = Game.GetPlayerChar(id)
-      local x, y, z = Game.GetCharCoordinates(char)
-      if CnR.distance(me, { x = x, y = y, z = z }) <= Config.trucker.inspect.distance then
+      local there = char and char > 0 and Game.DoesCharExist(char) -- wchodzący i wychodzący nie ma postaci
+      local x, y, z = 0, 0, 0
+      if there then x, y, z = Game.GetCharCoordinates(char) end
+      if there and CnR.distance(me, { x = x, y = y, z = z }) <= Config.trucker.inspect.distance then
         for _, cargo in ipairs(Config.trucker.cargo) do
           if Game.IsCharInModel(char, Game.GetHashKey(cargo.model)) then return true end
         end

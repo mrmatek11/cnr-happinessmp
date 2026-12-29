@@ -1,5 +1,13 @@
 # Historia zmian
 
+## 0.6.1
+
+- Własna ciężarówka, która sama zniknęła z gry, nie staje się wrakiem z opłatą. Ładunek też nie traci wtedy na wartości.
+- Powrót do gry z wrakiem: czas rozłączenia nie liczy się do limitu kursu.
+- Policjant nie pyta już gry o pozycję gracza, którego postać właśnie znika albo się wczytuje.
+- Kolejny kurs po dostawie na plac w Acter liczy czas dojazdu do załadunku z Acter, a nie z głównej bazy. Kierowca nie czeka już na punkcie.
+- Dwa nowe testy: losowa rozgrywka ośmiu graczy na całym serwerze i każda komenda klienta w każdej roli.
+
 ## 0.6.0
 
 - Salon i obie dyspozytornie sprzedają Burrito, Mule, Flatbed i Packer. Własne auta korzystają z garażu i warsztatu. Stan auta zapisuje się w nowej kolumnie cars.health.

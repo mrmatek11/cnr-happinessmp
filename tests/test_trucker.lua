@@ -29,6 +29,12 @@ local function report(health)
   fire(p, "state", true, health or cfg.full)
 end
 local base = cfg.spots[1]
+-- kurs z placu w Acter ma załadunek, a seria niżej sprawdza kursy bez niego
+local stops = cfg.stops
+cfg.stops = {}
+for _, index in ipairs(stops) do
+  if Config.places[index] ~= cfg.spots[2] then cfg.stops[#cfg.stops + 1] = index end
+end
 local function loadUp(a)
   local j = a.job
   assert(j.kind == "truckload" and j.load and j.x == j.load.x and not j.limit)
@@ -113,21 +119,28 @@ Mock.now = Mock.now + Config.job.cooldown
 at(q, base, true)
 fire(q, "load", list(q)[1].id)
 local lost = q.job
-fire(q, "lost")
+fire(q, "lost", true)
 at(q, base, true)
 fire(q, "start", 1)
 assert(lost.kind == "truckload" and lost.health == cfg.full, "puste auto bez kary")
 loadUp(q)
 at(q, lost)
-fire(q, "lost")
+fire(q, "lost", true)
 assert(q.job == lost and lost.kind == "trucklost" and lost.health == cfg.full / 2)
-fire(q, "lost")
+fire(q, "lost", true)
 fire(q, "state", true, cfg.full)
 fire(q, "start", 1)
 assert(lost.health == cfg.full / 2 and lost.kind == "trucklost" and q.money == 0)
 at(q, base, true)
 fire(q, "start", 1)
 assert(q.job == lost and lost.kind == "truck" and lost.x == lost.target.x)
+fire(q, "lost", false)
+assert(lost.kind == "trucklost" and lost.health == cfg.full / 2, "auto, które samo zniknęło, nie psuje ładunku")
+Mock.now = Mock.now + cfg.replace
+at(q, base, true)
+fire(q, "start", 1)
+assert(lost.kind == "truck" and lost.health == cfg.full / 2)
+Mock.now = Mock.now + cfg.replace
 -- auto utknęło, ale jest całe: pieszo u dyspozytora też jest nowe
 lost.health = cfg.full
 fire(q, "state", false, cfg.full)
@@ -227,7 +240,7 @@ at(q, yard, true)
 fire(q, "load", list(q)[1].id)
 assert(q.job and q.job.base == yard and Mock.last(2, "cnr:trucker:spawn")[3] == 2)
 assert(q.job.load and CnR.distance(yard, q.job.load) >= cfg.distance)
-fire(q, "lost")
+fire(q, "lost", true)
 assert(q.job.kind == "trucklost" and q.job.x == yard.x)
 at(q, yard, true)
 fire(q, "start", 2)
@@ -267,6 +280,17 @@ CnR.tickTruck(r, r.job, Mock.now)
 assert(r.job.kind == "trucklost" and r.money == 0)
 
 if not DEFS then return end
+-- seria po dostawie na plac w Acter: czas dojazdu do załadunku liczy się z Acter, nie z głównej bazy
+local s = Mock.join(9, "civ")
+at(s, base, true)
+fire(s, "load", list(s)[1].id)
+s.job.kind, s.job.target, s.job.load = "truckback", cfg.spots[2], nil
+at(s, cfg.spots[2])
+fire(s, "state", true, cfg.full)
+fire(s, "load", list(s)[1].id)
+assert(s.job.count == 2 and s.job.kind == "truckload")
+assert(math.abs(s.job.minTime - CnR.distance(cfg.spots[2], s.job.load) / cfg.speed * 1000) < 1, "czas dojazdu z Acter")
+
 dofile(ROOT .. "/tests/mock_client.lua")
 Client.reset()
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work",
@@ -314,6 +338,7 @@ Mock.run(500)
 n.IsCarDead = function() return true end
 Mock.run(Config.pos.interval + 500)
 assert(Client.count(Client.sent, "cnr:trucker:lost") == 1 and Client.count(Client.sent, "cnr:job:quit") == 0)
+assert(select(2, Client.count(Client.sent, "cnr:trucker:lost")).args[1] == true)
 n.IsCarDead = function() return false end
 Mock.fire(0, "cnr:trucker:spawn", 1, "MULE", 2, 4, Config.company.colours[1])
 Mock.run(500)
@@ -348,6 +373,9 @@ assert(select(2, Client.count(Client.calls, "Game.ChangeCarColour")).args[3] == 
 Mock.fire(0, "cnr:trucker:spawn", 2, "MULE", 2, 9)
 Mock.run(500)
 assert(Client.count(Client.calls, "Game.CreateCar") == 7)
+deleted[health.args[1]] = true
+Mock.run(Config.pos.interval + 500)
+assert(select(2, Client.count(Client.sent, "cnr:trucker:lost")).args[1] == false, "zniknięcie to nie wrak")
 Mock.builtin("resourceStop", "cnr")
 Mock.run(500)
-assert(Client.count(Client.calls, "Game.DeleteCar") == 7)
+assert(Client.count(Client.calls, "Game.DeleteCar") == 6)

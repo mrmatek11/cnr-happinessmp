@@ -190,8 +190,21 @@ for i, spot in ipairs(truck.spots) do
   CnR.resumeJob(q)
   assert(Mock.last(q.id, "cnr:trucker:spawn")[7] == 740 and q.money == start)
   if i == 2 then
-    fire(q, "lost")
+    fire(q, "lost", false)
+    assert(j.kind == "trucklost" and CnR.ownedCar(q, key).health == 740, "zniknięcie to nie wrak")
+    Mock.now = Mock.now + truck.lease + truck.replace
+    at(q, spot, true)
+    fire(q, "start", i)
+    fire(q, "lost", true)
     assert(j.kind == "trucklost" and CnR.ownedCar(q, key).health == 0)
+    q.leaving = true
+    CnR.endJob(q)
+    q.leaving = nil
+    local used, away = Mock.now - j.startedAt, Config.job.resume // 2
+    Mock.now = Mock.now + away
+    at(q, spot, true)
+    CnR.resumeJob(q)
+    assert(q.job == j and Mock.now - j.startedAt == used, "rozłączenie nie zjada czasu kursu")
     local id = Mock.last(q.id, "cnr:trucker:spawn")[4]
     fire(q, "start", i)
     assert(Mock.last(q.id, "cnr:trucker:spawn")[4] == id)
@@ -207,7 +220,7 @@ for i, spot in ipairs(truck.spots) do
     at(q, spot, true)
     fire(q, "start", i)
     assert(j.kind == "truckload" and j.issue ~= id)
-    fire(q, "lost")
+    fire(q, "lost", true)
   end
   CnR.endJob(q)
   assert(q.money == start)

@@ -586,6 +586,17 @@ Mock.run(7000)
 assert(colours[5] == 77, "bez powtórek z serwera znika sam")
 command("/arrest 5")
 assert(lastSent("cnr:arrest:start").args[1] == 5)
+do -- gracz w trakcie wchodzenia nie ma jeszcze postaci
+  local n, asked, looked = Client.natives, false, false
+  local active, char, coords, there = n.IsNetworkPlayerActive, n.GetPlayerChar, n.GetCharCoordinates, n.DoesCharExist
+  n.IsNetworkPlayerActive = function(id) return id == 3 end
+  n.GetPlayerChar = function(id) looked = looked or id == 3; return id == 3 and 0 or 1 end
+  n.DoesCharExist = function(c) return c ~= 0 end
+  n.GetCharCoordinates = function(c) asked = asked or c == 0; return me.x, me.y, me.z end
+  Mock.run(600)
+  assert(looked and not asked, "pozycja nieistniejącej postaci")
+  n.IsNetworkPlayerActive, n.GetPlayerChar, n.GetCharCoordinates, n.DoesCharExist = active, char, coords, there
+end
 
 -- przy ukrytej pozycji jest kolor, nie ma znacznika
 CnR.state.role = "civ"
