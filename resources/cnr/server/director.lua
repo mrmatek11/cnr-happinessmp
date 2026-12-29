@@ -26,9 +26,9 @@ function CnR.crowd()
 end
 
 -- fits(online) -> czy ma sens przy takim składzie; start(now) -> true, gdy ruszyło;
--- running() -> czy trwa[, ile ms zostało]
-function CnR.addActivity(kind, fits, start, running)
-  activities[#activities + 1] = { kind = kind, fits = fits, start = start, running = running }
+-- running() -> czy trwa[, ile ms zostało]; stop(now) kończy przed czasem (panel testowy)
+function CnR.addActivity(kind, fits, start, running, stop)
+  activities[#activities + 1] = { kind = kind, fits = fits, start = start, running = running, stop = stop }
 end
 
 -- cnr:event do wszystkich zalogowanych
@@ -67,6 +67,31 @@ local function startNext(now, online)
       return
     end
   end
+end
+
+-- Panel testowy: rodzaje i trwające zdarzenie, start bez patrzenia na skład, koniec przed czasem.
+function CnR.activityKinds()
+  local kinds, on = {}, current()
+  for i, activity in ipairs(activities) do kinds[i] = activity.kind end
+  return kinds, on and on.kind
+end
+
+function CnR.startActivity(kind)
+  if current() then return false end
+  for _, activity in ipairs(activities) do
+    if activity.kind == kind and activity.start(System.GetTime()) then
+      previous, last = last, activity
+      return true
+    end
+  end
+  return false
+end
+
+function CnR.stopActivity()
+  local activity = current()
+  if not activity then return false end
+  activity.stop(System.GetTime())
+  return true
 end
 
 CnR.every(Config.tick, function()

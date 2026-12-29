@@ -147,6 +147,7 @@ function setTab(tab) {
   S.outfit = null;
   S.tab = tab; S.confirm = null; S.error = "";
   if (tab === "achievements") send("cnr:achievements", "menu");
+  if (tab === "test") call("testplaces");
   if (tab === "fun") { send("cnr:events", "menu"); send("cnr:redzone:info", "menu"); }
   render();
   focusFirst();
@@ -213,6 +214,22 @@ const ACTIONS = {
     if (who) send("cnr:admin", action, who, Number(amount), field("reason"));
     else document.querySelector("#app [name=who]").focus();
   },
+  sub: arg => { S.sub = arg; },
+  who: arg => { S.who = Number(arg); },
+  test: arg => {
+    const [action, value = ""] = arg.split(":");
+    call("test", action, testWho().id, value);
+  },
+  place: arg => {
+    const [action, id] = arg.split(":");
+    call("place", id || action);
+  },
+  bots: arg => send("cnr:dev:bots", Number(arg)),
+  mark: () => {
+    const input = document.querySelector("#app [name=mark]");
+    call("test", "mark", obj(S.test).me, clean(input.value).slice(0, 30));
+    input.value = "";
+  },
   unban: arg => send("cnr:admin", "unban", arg, 0, ""),
 };
 
@@ -231,6 +248,7 @@ document.addEventListener("submit", e => {
     if (text && send("cnr:party:chat", text)) input.value = "";
     return;
   }
+  if (form.dataset.form === "mark") return ACTIONS.mark();
   if (form.dataset.form === "admin") return; // Enter w polu nic nie robi, decyduje przycisk
   const p0 = form.elements.p0, p1 = form.elements.p1, p2 = form.elements.p2, password = p1.value;
   const length = new TextEncoder().encode(password).length; // serwer liczy bajty
@@ -360,6 +378,11 @@ const RECEIVE = {
     later("invite", num(d.ms), () => { S.invite = null; });
   },
   admin: d => { S.admin = d.players ? d : null; },
+  test: d => {
+    S.test = d.players ? d : null;
+    if (S.menu && S.tab === "test") call("testplaces");
+  },
+  testplaces: d => { S.testPlaces = list(d.list); },
   players: d => { S.players = d; },
   wanted: d => { S.wanted = d; },
   job: d => { S.job = d.kind || d.text ? d : null; },

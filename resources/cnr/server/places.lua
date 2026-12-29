@@ -65,6 +65,7 @@ local function save(player, off, heading)
     send(other, id)
   end
   describe(player, id)
+  if CnR.pushTest then CnR.pushTest() end
 end
 
 local function allowed(player)
@@ -86,6 +87,7 @@ CnR.on("cnr:place", { actions, CnR.int(0, #places), CnR.num(0, edit.headingMax) 
     player.loadUntil = System.GetTime() + edit.loadTime
     describe(player, id)
     CnR.send(player, "cnr:place:load", id)
+    if CnR.pushTest then CnR.pushTest() end
   end)
 
 CnR.on("cnr:place:ready", { CnR.int(1, #places) }, { alive = true }, function(player, id)

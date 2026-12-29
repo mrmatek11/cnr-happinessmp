@@ -19,7 +19,7 @@ local function fresh(dev)
   n.GetCharCoordinates = function() return me.x, me.y, me.z end
   Mock.load("shared/config")
   Config.dev = dev
-  Mock.load("shared/util", "shared/locale", "client/main", "client/dev")
+  Mock.load("shared/util", "shared/locale", "shared/text_dev", "client/main", "client/dev")
 end
 
 local function command(text) Mock.builtin("chatCommand", text) end
@@ -309,6 +309,39 @@ Mock.fire(0, "cnr:place:load", 2)
 Mock.run(100)
 Mock.fire(0, "cnr:place:go", 2)
 assert(called("SetCarCoordinates") == 1 and called("SetCarOnGroundProperly") == 1)
+
+-- panel testowy: znaczniki na mapie, teleport po wczytaniu terenu, punkt z mapy przez drogę
+fresh(true)
+Mock.load("client/places")
+Client.natives.GetCharHeading = function() return -90.0 end
+command("/test stars 3 5")
+local tests, asked = sent("cnr:test")
+assert(tests == 1 and asked.args[1] == "stars" and asked.args[2] == 5 and asked.args[3] == "3" and asked.args[4] == 270.0)
+Mock.fire(0, "cnr:ui", "test", { marks = { { id = 4, text = "a", x = 1, y = 2, z = 3 }, { id = 9, text = "b", x = 5, y = 2, z = 3 } } })
+assert(called("AddBlipForCoord") == 2)
+Mock.fire(0, "cnr:ui", "test", { marks = { { id = 9, text = "b", x = 5, y = 2, z = 3 } } })
+assert(called("AddBlipForCoord") == 2 and called("RemoveBlip") == 1)
+Client.natives.UpdateLoadScene = function() return true end
+Client.natives.GetGroundZFor3dCoord = function() return true, 3.0 end
+Mock.fire(0, "cnr:test:go", 1, 2, 3, -1)
+assert(called("SetCharCoordinates") == 0, "bez prośby nie przenosi")
+Mock.fire(0, "cnr:test:load", 1, 2, 3)
+Mock.run(100)
+assert(sent("cnr:test:ready") == 1)
+Mock.fire(0, "cnr:test:go", 1, 2, 3, 90)
+assert(called("SetCharCoordinates") == 1 and called("SetCharHeading") == 1)
+Client.natives.DoesBlipExist = function() return false end
+command("/test waypoint")
+assert(lastChat() == CnR.t(CnR.lang, "test_no_waypoint"))
+Client.natives.DoesBlipExist = function() return true end
+Client.natives.GetBlipCoords = function() return 500.0, 600.0, 0.0 end
+Client.natives.GetClosestCarNodeWithHeading = function() return true, 510.0, 600.0, 7.5, 0.0 end
+command("/test waypoint")
+Mock.run(300)
+tests, asked = sent("cnr:test")
+assert(asked.args[1] == "coords" and asked.args[3] == "510.00 600.00 7.50")
+Mock.fire(0, "cnr:test:do", "god", true)
+assert(called("SetPlayerInvincible") == 1)
 
 -- zatrzymanie trybu zabiera znaczniki i przywołane auto
 fresh(true)

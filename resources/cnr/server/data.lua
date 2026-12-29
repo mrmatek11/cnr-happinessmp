@@ -158,6 +158,15 @@ function CnR.collect(player)
   return paid
 end
 
+-- tylko panel testowy: ustawia XP w obie strony, bez nagród za awans
+function CnR.setXp(player, xp)
+  if Database.Execute("UPDATE accounts SET xp = ? WHERE id = ?", { xp, player.account }) ~= 1 then return false end
+  player.xp, player.level = xp, CnR.levelFor(xp)
+  CnR.sendState(player)
+  CnR.sendCars(player)
+  return true
+end
+
 -- own = true: tylko dla niego, bez części dla ekipy
 function CnR.addXp(player, amount, own)
   amount = math.tointeger(amount)

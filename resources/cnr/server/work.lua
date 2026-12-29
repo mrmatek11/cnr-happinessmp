@@ -269,5 +269,5 @@ for _, spec in ipairs({
     function()
       if not event or event.kind ~= kind then return false end
       return true, math.max(0, event.endsAt - System.GetTime())
-    end)
+    end, function(now) event.endsAt = now end)
 end

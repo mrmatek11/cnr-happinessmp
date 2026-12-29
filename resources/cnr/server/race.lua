@@ -350,5 +350,5 @@ if CnR.addActivity then
     return true
   end, function()
     return race ~= nil, race and math.max(0, (race.endsAt or race.gatherEnds + race.limit) - System.GetTime())
-  end)
+  end, function() finish(true) end)
 end

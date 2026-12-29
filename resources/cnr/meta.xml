@@ -16,6 +16,7 @@
     <script type="shared" src="shared/text_waves.lua"/>
     <script type="shared" src="shared/text_redzone.lua"/>
     <script type="shared" src="shared/text_director.lua"/>
+    <script type="shared" src="shared/text_dev.lua"/>
     <script type="shared" src="shared/text_ui.lua"/>
 
     <script type="server" src="server/core.lua"/>

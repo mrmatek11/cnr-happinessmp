@@ -115,6 +115,8 @@ CnR.every(1000, function()
   end
 end)
 
+local function stop(now) hill.endsAt = now end
+
 local function running(kind)
   return function()
     if not hill or hill.kind ~= kind then return false end
@@ -123,9 +125,9 @@ local function running(kind)
 end
 
 CnR.addActivity("hill", function(online) return online.civ >= 2 and online.cop == 0 end,
-  function(now) return start("hill", now) end, running("hill"))
+  function(now) return start("hill", now) end, running("hill"), stop)
 CnR.addActivity("battle", function(online) return online.civ >= Config.battle.civs and online.cop == 0 end,
-  function(now) return start("battle", now) end, running("battle"))
+  function(now) return start("battle", now) end, running("battle"), stop)
 
 CnR.on("cnr:hill", {}, {}, function(player)
   if not hill then return CnR.say(player, "hill_none") end

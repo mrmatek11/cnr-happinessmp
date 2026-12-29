@@ -59,6 +59,14 @@ CnR.on("cnr:skin", { CnR.int(1) }, { alive = true }, function(player, id)
   CnR.say(player, "skin_done", skin.price)
 end)
 
+function CnR.setRole(player, role)
+  CnR.reset(player)
+  player.role = role
+  CnR.dress(player)
+  CnR.sendState(player)
+  CnR.say(player, "role_now", CnR.t(player.lang, "role_" .. role))
+end
+
 CnR.on("cnr:role:pick", { CnR.oneOf({ "civ", "cop", "med" }) }, { alive = true }, function(player, role)
   local name = CnR.t(player.lang, "role_" .. role)
   if player.role == role then return CnR.say(player, "role_same", name) end
@@ -76,11 +84,7 @@ CnR.on("cnr:role:pick", { CnR.oneOf({ "civ", "cop", "med" }) }, { alive = true }
     end
     if not CnR.canBeCop(cops, total) then return CnR.say(player, "role_cop_full") end
   end
-  CnR.reset(player)
-  player.role = role
-  CnR.dress(player)
-  CnR.sendState(player)
-  CnR.say(player, "role_now", name)
+  CnR.setRole(player, role)
 end)
 
 -- broń służbowa i amunicja od nowa

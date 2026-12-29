@@ -112,7 +112,7 @@ end)
 CnR.addActivity("manhunt", function(online) return online.total >= cfg.players and online.civ >= 1 end, start, function()
   local activity = offer or hunt
   return activity ~= nil, activity and math.max(0, activity.endsAt - System.GetTime())
-end)
+end, function(now) (offer or hunt).endsAt = now end)
 
 CnR.on("cnr:manhunt", {}, {}, function(player)
   local now = System.GetTime()

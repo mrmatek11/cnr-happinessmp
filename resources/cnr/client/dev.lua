@@ -32,7 +32,7 @@ local function watchDeath()
 end
 
 Events.Subscribe("scriptInit", function()
-  log("komendy testowe: /id /kill /self /spawn /mark TYP /colour N /tag N")
+  log("panel: M > Test (nick w admins.txt). Komendy: /id /kill /self /spawn /mark OPIS /test AKCJA WARTOSC ID /colour N /tag N")
   Thread.Create(function()
     while true do
       if CnR.spawned then watchDeath() end
@@ -71,9 +71,109 @@ CnR.command("/colour", function(word)
   log("kolor %d: znacznik na mapie i nick (nick widzi drugi klient tylko po swojej komendzie)", n)
 end)
 
--- Zapisuje w logu gry gotową linię do Config.places.
-CnR.command("/mark", function(kind)
+-- Akcja panelu testowego; serwer sprawdza, czy nadawca jest administratorem.
+local function test(action, who, value)
+  local _, char = CnR.me()
+  Events.CallRemote("cnr:test", { action, who, value, Game.GetCharHeading(char) % 360 })
+end
+
+local function myId() return Player.GetServerID(Game.GetPlayerId()) end
+
+-- Punkt z mapy gry nie ma wysokości, więc szukamy przy nim drogi.
+local function toWaypoint()
+  local blip = Game.GetFirstBlipInfoId(8)
+  if not Game.DoesBlipExist(blip) then return CnR.show("test_no_waypoint") end
+  local wx, wy = Game.GetBlipCoords(blip)
+  Thread.Create(function()
+    Game.LoadAllPathNodes(true)
+    local untilAt = System.GetTime() + Config.modelTimeout
+    local found, x, y, z
+    repeat
+      Thread.Pause(100)
+      found, x, y, z = Game.GetClosestCarNodeWithHeading(wx, wy, CnR.here().z)
+      found = found and (x - wx) ^ 2 + (y - wy) ^ 2 < 300 ^ 2
+    until found or System.GetTime() >= untilAt
+    Game.LoadAllPathNodes(false)
+    if not found then return CnR.show("test_no_road") end
+    test("coords", myId(), ("%.2f %.2f %.2f"):format(x, y, z))
+  end)
+end
+
+CnR.command("/test", function(action, value, id)
+  if not action then return CnR.show("test_usage") end
+  if action == "waypoint" then return toWaypoint() end
+  test(action, math.tointeger(tonumber(id)) or myId(), value or "")
+end)
+
+local shown = {} -- id -> znacznik testowy na mapie
+CnR.hear("cnr:ui", function(name, data)
+  if name ~= "test" then return end
+  local old = shown
+  shown = {}
+  for _, mark in pairs(data.marks) do
+    shown[mark.id] = { x = mark.x + 0.0, y = mark.y + 0.0, z = mark.z + 0.0 }
+    CnR.marker("test" .. mark.id, mark.x, mark.y, mark.z, 3, false)
+  end
+  for id in pairs(old) do
+    if not shown[id] then CnR.unmark("test" .. id) end
+  end
+end)
+
+if CnR.onPage then
+  CnR.onPage("test", function(action, who, value)
+    if action == "waypoint" then return toWaypoint() end
+    test(action, who, value)
+  end)
+  CnR.onPage("testplaces", function()
+    local list, here = {}, CnR.here()
+    for id, p in ipairs(Config.places) do
+      list[id] = { id = id, kind = p.kind, off = p.disabled == true, distance = math.floor(CnR.distance(here, p)) }
+    end
+    CnR.ui("testplaces", { list = list })
+  end)
+end
+
+CnR.hear("cnr:test:load", function(x, y, z)
+  CnR.loadSpot("test", { x = x + 0.0, y = y + 0.0, z = z + 0.0 }, function() Events.CallRemote("cnr:test:ready", {}) end)
+end)
+
+CnR.hear("cnr:test:go", function(x, y, z, heading)
+  CnR.moveTo("test", { x = x + 0.0, y = y + 0.0, z = z + 0.0, heading = heading >= 0 and heading + 0.0 or nil })
+end)
+
+CnR.hear("cnr:test:do", function(what, on)
+  local id, char = CnR.me()
+  if what == "heal" then Game.SetCharHealth(char, Config.medic.health)
+  elseif what == "kill" then Game.SetCharHealth(char, 99)
+  elseif what == "god" then Game.SetPlayerInvincible(id, on)
+  elseif what == "free" then
+    CnR.timer("jail", 0)
+    Game.SetPlayerControlForNetwork(id, true, false)
+  end
+end)
+
+Events.Subscribe("scriptInit", function()
+  Thread.Create(function()
+    while true do
+      local near = false
+      if CnR.spawned and next(shown) then
+        local here = CnR.here()
+        for _, mark in pairs(shown) do
+          if CnR.distance(here, mark) < 60 then
+            near = true
+            Game.DrawCheckpoint(mark.x, mark.y, mark.z - 1.0, 1.0, 80, 200, 255)
+          end
+        end
+      end
+      Thread.Pause(near and 0 or 500)
+    end
+  end)
+end)
+
+-- Znacznik z opisem na serwerze, a w logu gry gotowa linia do Config.places.
+CnR.command("/mark", function(kind, ...)
   local _, char = CnR.me()
   local x, y, z = Game.GetCharCoordinates(char)
   log('{ kind = "%s", x = %.1f, y = %.1f, z = %.1f },', kind or "point", x, y, z)
+  test("mark", myId(), table.concat({ kind, ... }, " "))
 end)
