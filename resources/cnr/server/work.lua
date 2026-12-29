@@ -70,6 +70,7 @@ end
 -- czego nie wolno zaczynać w trakcie innych rzeczy; true = powiedziano graczowi, czemu nie
 function CnR.occupied(player)
   local key = player.job and "job_busy" or player.rob and "job_rob" or player.race and "race_busy"
+    or player.mission and "mission_busy"
     or not CnR.near(player, player, 0) and "work_no_pos" -- "blisko siebie" = ma świeżą pozycję
   if key then CnR.say(player, key) end
   return key

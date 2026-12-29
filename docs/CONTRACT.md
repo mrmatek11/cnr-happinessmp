@@ -33,6 +33,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/waves.lua, client/waves.lua, shared/text_waves.lua | fale bandytów: serwer liczy czas i płaci, bandyci tylko u klienta | 4. Auta i prace |
 | server/redzone.lua, client/redzone.lua, shared/text_redzone.lua | redzone: walki cywilów bez policji, /redzone | 2. Policja |
 | server/bike.lua, client/bike.lua, shared/text_bike.lua | tor motocyklowy solo, Config.bike, rekord bike:N | wspólne |
+| server/missions.lua, client/missions.lua, shared/missions.lua, shared/text_missions.lua | strzelaniny dla 1-2 osób: przeciwników prowadzi klient otwierającego, serwer pilnuje czasu, terenu i drogi | wspólne |
 | server/jump.lua, client/jump.lua, shared/text_jump.lua | skoki ze spadochronem: start, lot na kliencie, ocena lądowania na serwerze | wspólne |
 | server/atm.lua, client/atm.lua, shared/text_atm.lua | bankomaty z mapy gry: lista w bazie, szukanie przez klienta administratora, wpłata | wspólne |
 | server/club.lua, client/club.lua, shared/text_club.lua | noc w klubie: /club, /dance | 4. Auta i prace |
@@ -399,6 +400,10 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:bike:run` | - | alive | raz przy starcie po odliczaniu |
 | `cnr:bike:finish` | - | alive | czas odbioru, do 3 s na potwierdzenie pozycji, minimum z job.maxSpeed |
 | `cnr:bike:cancel` | - | - | brak lub zniszczenie motocykla |
+| `cnr:mission` | - | - | `/mission`: trasa do najbliższej strzelaniny |
+| `cnr:mission:start` | numer 1..#`missions.spots` | civ, alive | pieszo przy starcie, bez gwiazdek i zajęcia; dołącza jeden partner z ekipy w `missions.gather` |
+| `cnr:mission:clear` | - | civ, alive | tylko otwierający; wygrana nie wcześniej niż po `perEnemy` na przeciwnika |
+| `cnr:mission:peds` | numery sieciowe po przecinku | civ, alive | tylko otwierający; serwer podaje je partnerowi |
 | `cnr:jump` | - | - | `/jump`: trasa do najbliższego skoku |
 | `cnr:jump:start` | numer 1..#`jump.spots` | alive | pieszo przy starcie, bez gwiazdek i zajęcia; serwer dopuszcza teleport w górę |
 | `cnr:jump:land` | - | alive | tylko po starcie, między `jump.minTime` a `jump.time`; odległość od celu serwer liczy ze swojej pozycji |
@@ -456,6 +461,10 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:bike:route` | numer | GPS do toru |
 | `cnr:bike:go` | numer | Sanchez, odliczanie, lokalne przeszkody i timery gold, silver, bronze |
 | `cnr:bike:stop` | - | sprzątanie po zakończeniu lub przerwaniu próby |
+| `cnr:mission:route` | numer | trasa do startu strzelaniny |
+| `cnr:mission:go` | numer, miejsce 1-2, ID partnera albo 0, msLeft | początek; miejsce 1 prowadzi przeciwników |
+| `cnr:mission:peds` | numery po przecinku | do partnera: kropki na mapie |
+| `cnr:mission:end` | numer, wyjście:bool | koniec; true = przeniesienie z wnętrza na start |
 | `cnr:jump:route` | numer | trasa do startu skoku |
 | `cnr:jump:go` | numer | przeniesienie nad start i znacznik celu |
 | `cnr:atms` | lista {x, y, z} | bankomaty do dopisania obok miejsc `point` z configu: całość przy wejściu, potem po jednym |

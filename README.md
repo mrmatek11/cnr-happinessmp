@@ -36,6 +36,8 @@ Po zmianach w `addons/` zatrzymaj serwer całkowicie i uruchom go ponownie. Do r
 
 Domyślny język zmienisz w `resources/cnr/shared/config.lua` (`lang`).
 
+Miejsca i ustawienie przeciwników w strzelaninach pochodzą z modyfikacji [Cooperative shootout missions](https://libertycity.net/files/242522-cooperative-shootout-missions.html), autor Cowboy69.
+
 Czcionki w GUI (Antonio, Kaushan Script, Bowlby One) są na wolnej licencji SIL OFL, jej treść jest w `resources/cnr/ui/FONTS-LICENSE.txt`. Pricedown, znany z logo GTA, nie pozwala na dołączanie do gier. Gracz, który ma go zainstalowanego w systemie, zobaczy nim kasę.
 
 ## Administracja

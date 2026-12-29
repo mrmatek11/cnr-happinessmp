@@ -256,6 +256,7 @@ const VIEWS = {
         S.timers.race ? item("race", "fun", "cnr:race:quit", t("ui_fun_race_quit"), null)
           : item("race", "fun", "cnr:race", t("ui_fun_race"), null, { reason: civ, desc: t("ui_fun_race_note") }),
         !S.timers.waves && item("waves", "fun", "cnr:waves", t("ui_fun_waves"), null, { reason: start, desc: t("ui_fun_waves_note") }),
+        item("mission", "fun", "cnr:mission", t("ui_fun_mission"), null, { desc: t("ui_fun_mission_note") }),
         item("jump", "fun", "cnr:jump", t("ui_fun_jump"), null, { desc: t("ui_fun_jump_note") }),
         item("bike", "fun", "cnr:bike", t("ui_fun_bike"), null, { desc: t("ui_fun_bike_note") })),
       head(t("ui_fun_find")),
