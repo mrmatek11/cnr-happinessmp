@@ -2,6 +2,7 @@
 
 ## 0.3.4
 
+- Nowy plac startowy: baza ciężarówek z czterema ciężarówkami, wózkiem widłowym i pasem do zawracania, brama, informacja z automatami, kiosk, hot dogi i zieleń. Dziewięć osób z obsługi, nocą światła. Na razie bez nowej pracy. NIESPRAWDZONE w grze.
 - Dwa tory motocyklowe solo z przeszkodami, medalami i rekordami. Do startu prowadzi `/bike` lub kafelek w Rozrywce. NIESPRAWDZONE w grze.
 
 ## 0.3.3

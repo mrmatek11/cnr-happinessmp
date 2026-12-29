@@ -140,8 +140,13 @@ Mock.run(1000)
 assert(Client.count(Client.calls, "Game.AddBlipForCoord") == 2)
 action().run()
 assert(Client.sent[#Client.sent].name == "cnr:bike:start")
+local ground = n.GetGroundZFor3dCoord
+n.GetGroundZFor3dCoord = function() return false, 0.0 end
 Mock.fire(0, "cnr:bike:go", 2)
-Mock.run(2900)
+Mock.run(500)
+assert(Client.count(Client.calls, "Game.CreateObject") == 0)
+n.GetGroundZFor3dCoord = ground -- teren się wczytał: przeszkody muszą się pojawić
+Mock.run(2400)
 assert(Client.count(Client.sent, "cnr:bike:run") == 0)
 assert(Client.count(Client.calls, "Game.CreateObject") == 12)
 Mock.run(500)
