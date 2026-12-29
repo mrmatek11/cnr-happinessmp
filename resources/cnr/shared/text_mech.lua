@@ -1,0 +1,31 @@
+CnR.addTexts({
+  help_mech = {
+    pl = "{33CCFF}Zepsute auto: /mechanic wzywa mechanika. Mechanik: /repair [ID], /job",
+    en = "{33CCFF}Broken car: /mechanic calls a mechanic. Mechanic: /repair [ID], /job",
+  },
+  role_mech = { pl = "Mechanik", en = "Mechanic" },
+  ui_role_mech_desc = { pl = "Naprawiaj auta graczy i jeździj do awarii.", en = "Repair players' cars and attend breakdowns." },
+  mech_action = { pl = "Napraw auto", en = "Repair the car" },
+  mech_call = {
+    pl = "{FFAA00}%s (ID %d) wzywa mechanika. Jedź do znacznika, wysiądź i naciśnij E.",
+    en = "{FFAA00}%s (ID %d) needs a mechanic. Go to the marker, get out and press E.",
+  },
+  mech_called = { pl = "{55FF55}Mechanik dostał wezwanie. Zostań przy aucie.", en = "{55FF55}A mechanic has been called. Stay by your car." },
+  mech_waiting = { pl = "Mechanik już wie. Zostań przy aucie.", en = "The mechanic already knows. Stay by your car." },
+  mech_none = { pl = "{FF5555}Nie ma teraz mechanika. Naprawę kupisz też w warsztacie.", en = "{FF5555}No mechanic is online. You can also pay for a repair at a workshop." },
+  mech_no_wreck = { pl = "{FF5555}Twoje auto jest sprawne albo stoi za daleko.", en = "{FF5555}Your car is fine or too far away." },
+  mech_own = { pl = "{FF5555}Własnego auta nie naprawisz w pracy.", en = "{FF5555}You cannot repair your own car on duty." },
+  mech_not_broken = { pl = "{FF5555}Ten gracz nie ma auta do naprawy.", en = "{FF5555}That player has no car to repair." },
+  mech_on_foot = { pl = "{FF5555}Najpierw wysiądź ze swojego auta.", en = "{FF5555}Get out of your car first." },
+  mech_fixed = { pl = "{55FF55}Auto naprawione. Naprawia: %s.", en = "{55FF55}Your car is repaired. Mechanic: %s." },
+  mech_reward = { pl = "{55FF55}Auto naprawione: $%d, %d XP.", en = "{55FF55}Repair completed: $%d, %d XP." },
+  mech_free = { pl = "Auto naprawione. Tym razem bez nagrody.", en = "Car repaired. No reward this time." },
+  mech_usage = { pl = "Użycie: /repair [ID]", en = "Usage: /repair [ID]" },
+  mech_no_calls = { pl = "Nie ma aut do naprawy.", en = "There are no cars to repair." },
+  ui_mechanic = { pl = "Wezwij mechanika", en = "Call a mechanic" },
+  ui_mechanic_note = { pl = "Gdy auto jest uszkodzone, a mechanik jest w grze.", en = "When your car is damaged and a mechanic is online." },
+
+  ui_job_wreck = { pl = "Pojedź do zepsutego auta w mieście.", en = "Attend a breakdown in the city." },
+  job_short_wreck = { pl = "Dojedź do awarii i wysiądź", en = "Reach the breakdown and get out" },
+  job_new_wreck = { pl = "{33CCFF}Awaria na mieście. Jedź do znacznika i wysiądź z auta.", en = "{33CCFF}Breakdown in the city. Drive to the marker and get out." },
+})

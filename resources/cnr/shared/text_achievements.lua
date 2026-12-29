@@ -17,8 +17,10 @@ CnR.addTexts({
   ach_escape = { pl = "Ucieczki", en = "Escapes" },
   ach_patrol = { pl = "Patrole", en = "Patrol calls" },
   ach_patient = { pl = "Pacjenci w terenie", en = "Field patients" },
+  ach_wreck = { pl = "Awarie na mieście", en = "City breakdowns" },
+  ach_repair = { pl = "Naprawione auta graczy", en = "Players' cars repaired" },
   ach_convoy = { pl = "Zdobyte lub zabezpieczone konwoje", en = "Convoys taken or secured" },
-  ach_jobs = { pl = "Dostawy, taksówka, patrole i pacjenci", en = "Deliveries, taxi, patrols and field patients" },
+  ach_jobs = { pl = "Dostawy, taksówka, patrole, pacjenci i awarie", en = "Deliveries, taxi, patrols, patients and breakdowns" },
   ach_aid = { pl = "Pacjenci i podniesienia", en = "Field patients and revives" },
   ach_crime = { pl = "Napady, ucieczki i eksport", en = "Robberies, escapes and exports" },
 })

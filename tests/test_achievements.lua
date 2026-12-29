@@ -31,7 +31,7 @@ CnR.did(p, "fake")
 assert(#Database.Select("SELECT * FROM achievements", {}) == 0)
 assert(#Database.Select("SELECT * FROM weekly", {}) == 0)
 local data = read(1, "menu")
-assert(#data.tasks == 15 and #data.top == 3 and #data.top[1].rows == 0)
+assert(#data.tasks == 17 and #data.top == 3 and #data.top[1].rows == 0)
 for _, a in ipairs(data.tasks) do
   for _, lang in ipairs({ "pl", "en" }) do assert(CnR.allTexts(lang)["ach_" .. a.key]) end
 end

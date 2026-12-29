@@ -74,6 +74,7 @@ Config = {
         civ = { weapons = {} },
         cop = { weapons = { { id = 3, ammo = 1 }, { id = 7, ammo = 120 } } },
         med = { weapons = {} },
+        mech = { weapons = {} },
     },
     -- Stroje: numer = pozycja na liście, nowe dopisywać na końcu. Pierwszy jest domyślny.
     -- Cywil kupuje je w sklepie z ubraniami, służby dostają swoje za darmo w bazie.
@@ -111,6 +112,13 @@ Config = {
             { model = "M_M_DOC_SCRUBS_01", level = 4,  price = 0 },
             { model = "F_Y_DOCTOR_01",     level = 7,  price = 0 },
             { model = "M_M_DOCTOR_01",     level = 10, price = 0 },
+        },
+        mech = {
+            { model = "M_Y_MECHANIC_02", level = 1,  price = 0 },
+            { model = "M_M_TRUCKER_01",  level = 2,  price = 0 },
+            { model = "M_Y_CONSTRUCT_01", level = 4, price = 0 },
+            { model = "M_Y_AIRWORKER",   level = 7,  price = 0 },
+            { model = "M_M_FACTORY_01",  level = 10, price = 0 },
         },
     },
     weapons = {                     -- id z dokumentacji HappinessMP; kupno w bazie albo w miejscu typu "guns"
@@ -325,7 +333,19 @@ Config = {
         hospitalFee = 100,
         reward = 200, xp = 40,
     },
-    pairCooldown = 600000,          -- ta sama para graczy: nagroda za areszt, zabicie lub podniesienie najwyżej tak często
+    -- Mechanik. Stan auta zna tylko klient kierowcy; progi do sprawdzenia w grze.
+    mech = {
+        damaged = 700,              -- niższe zdrowie karoserii albo silnika (pełne = 1000) = auto do naprawy
+        carDistance = 40,           -- dalej od swojego auta zgłoszenie znika
+        repairDistance = 6,         -- mechanik od auta
+        nearDistance = 50,          -- uszkodzone auto w tym promieniu mechanik naprawi także bez wezwania
+        minBroken = 5000,           -- szybsza naprawa nie daje nagrody
+        callCooldown = 30000,
+        sprite = 75,
+        reward = 150, xp = 30,
+        wreck = { models = { "EMPEROR2", "ESPERANTO", "WILLARD" }, health = 300.0 }, -- auto przy zadaniu "wreck"
+    },
+    pairCooldown = 600000,          -- ta sama para graczy: nagroda za areszt, zabicie, podniesienie lub naprawę najwyżej tak często
     rewardCooldown = 30000,         -- a jeden gracz: nagroda tego samego rodzaju najwyżej tak często
 
     -- Prywatne auta cywila, kupowane w salonie. group = zakładka w salonie.
@@ -396,6 +416,7 @@ Config = {
     serviceCars = {                 -- darmowe auta służbowe; najwyższe dostępne na danym poziomie
         cop = { { model = "POLICE", level = 1 }, { model = "POLICE2", level = 5 }, { model = "POLPATRIOT", level = 10 }, { model = "FBI", level = 15 }, { model = "NOOSE", level = 20 } },
         med = { { model = "AMBULANCE", level = 1 } },
+        mech = { { model = "BOBCAT", level = 1 } }, -- TOWTRUCK jest tylko w epizodzie 1, a serwer ma 2
         civ = { { model = "BURRITO", level = 1 } }, -- tylko w czasie kursu kuriera
         taxi = { { model = "TAXI", level = 1 } },   -- cywil w czasie zmiany na taksówce
     },
@@ -406,6 +427,7 @@ Config = {
         courier = { role = "civ" }, -- dowieź paczkę
         patrol  = { role = "cop" }, -- zgłoszenie na mieście
         patient = { role = "med" }, -- pacjent w terenie
+        wreck = { role = "mech", onFoot = true }, -- zepsute auto w terenie; liczy się dopiero po wyjściu ze swojego
     },
     -- zadania z etapami (server/service.lua), płatne jak job; counts = jako co liczą się w wyzwaniach i premiach
     service = {
@@ -507,9 +529,9 @@ Config = {
 
     achievements = {
         kinds = { "rob", "arrest", "revive", "courier", "export", "escape", "patrol", "patient", "convoy",
-            "taxi", "mug", "stash" },
+            "taxi", "mug", "stash", "wreck", "repair" },
         groups = {
-            { key = "jobs", kinds = { courier = true, taxi = true, patrol = true, patient = true } },
+            { key = "jobs", kinds = { courier = true, taxi = true, patrol = true, patient = true, wreck = true } },
             { key = "aid", kinds = { patient = true, revive = true } },
             { key = "crime", kinds = { rob = true, escape = true, export = true } },
         },
@@ -528,7 +550,8 @@ Config = {
               { key = "taxi", goal = 4, money = 800, xp = 100 } },
             { { key = "rob", goal = 2, money = 700, xp = 100 }, { key = "escape", goal = 1, money = 500, xp = 80 },
               { key = "export", goal = 1, money = 800, xp = 100 }, { key = "mug", goal = 5, money = 500, xp = 80 } },
-            { { key = "patrol", goal = 3, money = 600, xp = 80 }, { key = "patient", goal = 3, money = 600, xp = 80 } },
+            { { key = "patrol", goal = 3, money = 600, xp = 80 }, { key = "patient", goal = 3, money = 600, xp = 80 },
+              { key = "wreck", goal = 3, money = 600, xp = 80 } },
         },
         allMoney = 1500, allXp = 150, -- za komplet
         -- pierwsze kroki: raz na konto, w kolejności pokazywanej w menu
@@ -542,7 +565,7 @@ Config = {
         { key = "all",     bonus = 1.25 }, -- bez kinds = wszystko
         { key = "courier", bonus = 1.5, kinds = { courier = true, taxi = true } },
         { key = "export",  bonus = 1.5, kinds = { export = true } },
-        { key = "medic",   bonus = 1.5, kinds = { patient = true, revive = true } },
+        { key = "medic",   bonus = 1.5, kinds = { patient = true, revive = true, wreck = true, repair = true } },
         { key = "police",  bonus = 1.5, kinds = { patrol = true, arrest = true } },
         { key = "rob",     bonus = 1.5, kinds = { rob = true } },
         { key = "convoy",  bonus = 2,   kinds = { convoy = true } },
@@ -561,6 +584,7 @@ Config = {
             bank = { "F_Y_BANK_01" }, hospital = { "F_Y_NURSE" }, police = { "M_M_FATCOP_01" }, base = { "M_M_LAWYER_01" },
             docks = { "M_Y_DODGY_01" }, courier = { "M_M_SELLER_01", "F_M_BUSINESS_01" }, patient = { "M_M_GENBUM_01", "F_O_MAID_01" },
             patrol = { "M_Y_STREETPUNK_04" }, taxi = { "F_Y_BUSINESS_01", "M_Y_BUSINESS_02" }, witness = { "M_M_GENBUM_01", "F_O_MAID_01" },
+            wreck = { "M_Y_BUSINESS_02", "F_Y_BUSINESS_01" },
         },
     },
 }

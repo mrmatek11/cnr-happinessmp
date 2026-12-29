@@ -98,6 +98,7 @@ CnR.on("cnr:job:reach", {}, { alive = true }, function(player)
   local job = player.job
   -- bez komunikatu: klient zgłasza sam, a pozycja na serwerze bywa o sekundę w tyle
   if not job or job.heist or job.service or job.smuggle or not CnR.near(player, job, Config.job.radius) then return end
+  if Config.jobs[job.kind] and Config.jobs[job.kind].onFoot and not player.onFoot then return end
   local left = job.startedAt + job.minTime - System.GetTime()
   if left > 0 then return CnR.say(player, "job_too_fast", math.ceil(left / 1000)) end
   endJob(player) -- najpierw kasujemy, potem płacimy: wypłata tylko raz
@@ -211,7 +212,7 @@ end
 local function convoyWinner(now)
   local winner, winnerSince
   for _, player in pairs(CnR.players) do
-    if CnR.free(player) and player.role ~= "med" and CnR.near(player, event, Config.event.radius) then
+    if CnR.free(player) and player.role ~= "med" and player.role ~= "mech" and CnR.near(player, event, Config.event.radius) then
       local since = event.since[player] or now
       event.since[player] = since
       if now - since >= Config.event.holdTime and (not winner or since < winnerSince) then

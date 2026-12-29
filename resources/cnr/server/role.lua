@@ -2,7 +2,7 @@
 
 -- służba zaczyna się i przebiera w bazie, a policja także na komisariacie
 local function atStation(player, role)
-  if role == "med" then return CnR.inBase(player) end
+  if role == "med" or role == "mech" then return CnR.inBase(player) end
   return CnR.atPlace(player, "police")
 end
 
@@ -15,7 +15,7 @@ function CnR.dress(player)
     { player.account, player.skin })[1]
   CnR.send(player, "cnr:role", player.role, skins[player.skin].model, look and look.parts or "")
   CnR.sendUi(player, "skin", { role = player.role, id = player.skin })
-  if player.role == "med" then return end -- medyk nie nosi broni
+  if player.role == "med" or player.role == "mech" then return end -- medyk i mechanik nie noszą broni
   for _, owned in ipairs(Database.Select("SELECT weapon FROM weapons WHERE account_id = ?", { player.account })) do
     local weapon = Config.weapons[owned.weapon] -- nil, gdy broń zniknęła z configu
     if weapon then CnR.send(player, "cnr:weapon:give", weapon.id, weapon.ammo) end
@@ -67,7 +67,7 @@ function CnR.setRole(player, role)
   CnR.say(player, "role_now", CnR.t(player.lang, "role_" .. role))
 end
 
-CnR.on("cnr:role:pick", { CnR.oneOf({ "civ", "cop", "med" }) }, { alive = true }, function(player, role)
+CnR.on("cnr:role:pick", { CnR.oneOf({ "civ", "cop", "med", "mech" }) }, { alive = true }, function(player, role)
   local name = CnR.t(player.lang, "role_" .. role)
   if player.role == role then return CnR.say(player, "role_same", name) end
   if not atStation(player, role) then return CnR.say(player, "not_in_base") end

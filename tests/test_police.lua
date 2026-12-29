@@ -278,6 +278,10 @@ local function hit(a, b)
   Mock.source = nil
   return Mock.canceled
 end
+med.role = "mech"
+assert(hit(med, civ), "mechanik jak medyk")
+med.role = "med"
+Mock.now = Mock.now + 1000
 assert(hit(cop, civ) and hit(med, civ) and hit(guest, civ) and hit(civ, guest))
 assert(not hit(civ, other) and civ.stars == 2 and civ.bounty == 2 and hit(cop, civ), "2 gwiazdki: tylko areszt")
 assert(not hit(other, civ) and other.stars == 0, "obrona")

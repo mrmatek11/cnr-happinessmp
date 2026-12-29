@@ -9,11 +9,11 @@ const TABS = {
   base: ["role", "cars", "mycars", "weapons", "goods", "outfits", "look", "bank"],
   market: ["weapons"], dealer: ["cars", "mycars"], guns: ["weapons", "goods"], clothes: ["outfits", "look"], bank: ["bank"],
   food: ["goods"], shop: ["goods"], bar: ["goods"], club: ["goods"],
-  hospital: ["goods", "service"], police: ["role", "outfits", "goods", "service"], garage: ["goods", "mycars"],
+  hospital: ["goods", "service"], police: ["role", "outfits", "goods", "service"], garage: ["goods", "mycars", "service"],
 };
 // zakładkę admina widzi tylko ktoś, komu serwer przysłał jej dane
 const tabsOf = menu => TABS[menu].filter(tab => tab !== "admin" && tab !== "test" || S[tab]);
-const JOBS = { civ: "courier", cop: "patrol", med: "patient" };
+const JOBS = { civ: "courier", cop: "patrol", med: "patient", mech: "wreck" };
 const SERVICE_JOBS = { civ: "taxi", cop: "witness", med: "blood" };
 const EMPTY_CATALOG = { cars: [], weapons: [], goods: [], skins: {}, colours: [] };
 const INFO_MS = 6000; // tyle widać poziom i XP po zmianie

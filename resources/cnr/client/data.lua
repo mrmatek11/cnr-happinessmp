@@ -9,7 +9,8 @@ end
 auth("/register", "register")
 auth("/login", "login")
 
-local roles = { civ = "civ", cywil = "civ", cop = "cop", policjant = "cop", med = "med", medyk = "med" }
+local roles = { civ = "civ", cywil = "civ", cop = "cop", policjant = "cop", med = "med", medyk = "med",
+  mech = "mech", mechanik = "mech", mechanic = "mech" }
 
 CnR.command("/role", function(word)
   local role = roles[word]

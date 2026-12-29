@@ -121,6 +121,8 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 | Taksówka (`taxi`) | `M_Y_BUSINESS_02` | `0x2924DBD8` |
 | Świadek (`witness`) | `M_M_GENBUM_01` | `0xBF963CE7` |
 | Świadek (`witness`) | `F_O_MAID_01` | `0xD33B8FE9` |
+| Kierowca zepsutego auta (`wreck`) | `M_Y_BUSINESS_02` | `0x2924DBD8` |
+| Kierowca zepsutego auta (`wreck`) | `F_Y_BUSINESS_01` | `0x1B0DCC86` |
 
 ## Pozostałe modele
 
@@ -178,6 +180,16 @@ Numer stroju to pozycja na liście roli.
 | 3 | Chirurg | `M_M_DOC_SCRUBS_01` | `0x0D13AEF5` | 4 | $0 |
 | 4 | Lekarka | `F_Y_DOCTOR_01` | `0x14A4B50F` | 7 | $0 |
 | 5 | Ordynator | `M_M_DOCTOR_01` | `0xB940B896` | 10 | $0 |
+
+### Mechanik
+
+| Nr | Nazwa | Model | Numer | Poziom | Cena |
+|---|---|---|---|---|---|
+| 1 | Mechanik | `M_Y_MECHANIC_02` | `0xEABA11B9` | 1 | $0 |
+| 2 | Pomoc drogowa | `M_M_TRUCKER_01` | `0xFD3979FD` | 2 | $0 |
+| 3 | Majster | `M_Y_CONSTRUCT_01` | `0xD4F6DA2A` | 4 | $0 |
+| 4 | Mechanik lotniczy | `M_Y_AIRWORKER` | `0xA8B24166` | 7 | $0 |
+| 5 | Kierownik warsztatu | `M_M_FACTORY_01` | `0x2FB107C1` | 10 | $0 |
 
 ## Auta w salonie
 
@@ -247,6 +259,7 @@ Numer stroju to pozycja na liście roli.
 | cop | `POLPATRIOT` | `0xEB221FC2` | 10 |
 | cop | `FBI` | `0x432EA949` | 15 |
 | cop | `NOOSE` | `0x08DE2A8B` | 20 |
+| mech | `BOBCAT` | `0x4020325C` | 1 |
 | med | `AMBULANCE` | `0x45D56ADA` | 1 |
 | taxi | `TAXI` | `0xC703DB5F` | 1 |
 

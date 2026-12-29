@@ -5,6 +5,7 @@
     <script type="shared" src="shared/text_data.lua"/>
     <script type="shared" src="shared/text_police.lua"/>
     <script type="shared" src="shared/text_medic.lua"/>
+    <script type="shared" src="shared/text_mech.lua"/>
     <script type="shared" src="shared/text_work.lua"/>
     <script type="shared" src="shared/text_service.lua"/>
     <script type="shared" src="shared/text_party.lua"/>
@@ -33,6 +34,7 @@
     <script type="server" src="server/robbery.lua"/>
     <script type="server" src="server/bots.lua"/>
     <script type="server" src="server/medic.lua"/>
+    <script type="server" src="server/mech.lua"/>
     <script type="server" src="server/market.lua"/>
     <script type="server" src="server/director.lua"/>
     <script type="server" src="server/case.lua"/>
@@ -57,6 +59,7 @@
     <script type="client" src="client/ui.lua"/>
     <script type="client" src="client/data.lua"/>
     <script type="client" src="client/medic.lua"/>
+    <script type="client" src="client/mech.lua"/>
     <script type="client" src="client/police.lua"/>
     <script type="client" src="client/bots.lua"/>
     <script type="client" src="client/waves.lua"/>

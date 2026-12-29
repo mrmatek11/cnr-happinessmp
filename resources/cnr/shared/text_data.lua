@@ -1,8 +1,8 @@
 CnR.addTexts({
   look_usage = { pl = "Podgląd: /look CZĘŚĆ WARIANT TEKSTURA. Zakup: /look save", en = "Preview: /look COMPONENT DRAWABLE TEXTURE. Buy: /look save" },
   help_data = {
-    pl = "{33CCFF}/register HASŁO /login HASŁO /role civ|cop|med /bank (wpłać gotówkę) /stats /password STARE NOWE /look",
-    en = "{33CCFF}/register PASSWORD /login PASSWORD /role civ|cop|med /bank (deposit cash) /stats /password OLD NEW /look",
+    pl = "{33CCFF}/register HASŁO /login HASŁO /role civ|cop|med|mech /bank (wpłać gotówkę) /stats /password STARE NOWE /look",
+    en = "{33CCFF}/register PASSWORD /login PASSWORD /role civ|cop|med|mech /bank (deposit cash) /stats /password OLD NEW /look",
   },
   auth_unavailable = { pl = "{FF5555}Logowanie chwilowo niedostępne. Powiadom administratora.", en = "{FF5555}Sign-in unavailable. Contact the administrator." },
   auth_busy = { pl = "Trwa sprawdzanie hasła.", en = "Password verification in progress." },
@@ -21,7 +21,7 @@ CnR.addTexts({
     en = "{33CCFF}Pick a role with the base attendant (E).",
   },
   gear_done = { pl = "{55FF55}Pobrano broń służbową.", en = "{55FF55}Service weapons collected." },
-  role_usage = { pl = "Użycie: /role civ|cop|med", en = "Usage: /role civ|cop|med" },
+  role_usage = { pl = "Użycie: /role civ|cop|med|mech", en = "Usage: /role civ|cop|med|mech" },
   role_civ = { pl = "Cywil", en = "Civilian" },
   role_cop = { pl = "Policjant", en = "Police" },
   role_med = { pl = "Medyk", en = "Medic" },

@@ -45,7 +45,7 @@ const ARGS = {
   "cnr:achievements": 1,
   "cnr:auth": 2, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
   "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 0, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
-  "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
+  "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:mech:request": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
   "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4,
 };
 const MENUS = ["main", "base", "dealer", "guns", "clothes", "bank", "food", "shop", "bar", "club", "hospital", "police", "garage", "market"];
@@ -382,7 +382,7 @@ const tests = {
 
   async "wszystkie menu w obu językach, zdarzenia z kontraktu"() {
     for (const lang of ["pl", "en"]) {
-      for (const [role, over] of [["civ", {}], ["cop", {}], ["med", {}], ["", {}]]) {
+      for (const [role, over] of [["civ", {}], ["cop", {}], ["med", {}], ["mech", {}], ["", {}]]) {
         const page = await open(1280, 720, lang);
         await fill(page, { state: state({ role, ...over }), skin: { role, id: 1 } });
         for (const key of ["rob", "arrest", "ticket", "jail"]) await emit(page, "timer", { key, ms: 30000 });
@@ -607,10 +607,24 @@ const tests = {
     eq(await sends(page), [["cnr:bank"]], "wpłata");
 
     await menu(page, "base");
-    eq(await page.locator(".roles .item").count(), 3, "trzy role");
+    eq(await page.locator(".roles .item").count(), 4, "cztery role");
     await emit(page, "job", {});
     await page.click(".roles [data-arg=med]");
     eq(await sends(page), [["cnr:role:pick", "med"]], "wybór roli");
+    await page.click(".roles [data-arg=mech]");
+    eq(await sends(page), [["cnr:role:pick", "mech"]], "wybór mechanika");
+    if (shots) await shoot(page, "mechanik-rola");
+    await emit(page, "state", state({ role: "mech" }));
+    await menu(page, "main");
+    await tab(page, "work");
+    await page.click("main [data-act=job]");
+    eq(await sends(page), [["cnr:job:start", "wreck"]], "praca mechanika");
+    if (shots) await shoot(page, "mechanik-praca");
+    await emit(page, "state", state());
+    await tab(page, "mycars");
+    await page.click("[data-k=mechanic] .item");
+    eq(await sends(page), [["cnr:mech:request"]], "wezwanie mechanika");
+    if (shots) await shoot(page, "mechanik-wezwanie");
 
     await menu(page, "police");
     eq(await page.locator(".roles .item").count(), 2, "komisariat: cywil i policjant");
@@ -803,7 +817,7 @@ const tests = {
     eq(await focused(), "cop", "w dół");
     await page.keyboard.press("ArrowUp");
     await page.keyboard.press("ArrowUp");
-    eq(await focused(), "med", "zawija się");
+    eq(await focused(), "mech", "zawija się");
     await page.keyboard.press("ArrowRight");
     eq(await selected(), "cars", "w prawo: następna zakładka");
     await calls(page);

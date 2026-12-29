@@ -2,6 +2,7 @@
 
 ## 0.1 (wersja testowa)
 
+- Nowa rola: mechanik (`/role mech`). Naprawia auta innych graczy (E albo `/repair`), jeździ do awarii na mieście i ma własny strój, auto, wyzwanie dnia oraz osiągnięcia. Każdy wezwie go w Moich autach albo przez `/mechanic`.
 - Seria napadów: kolejny napad w ciągu 10 minut daje większy łup i XP. Wpłata w banku, śmierć i areszt kończą serię.
 - Taksówka: kurs za kursem, rosnąca stawka i napiwek za tempo. Komenda `/taxi` i zakładka Praca.
 - Okradanie przechodniów: wyceluj z bliska, poczekaj i uciekaj z gotówką.

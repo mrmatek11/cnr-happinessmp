@@ -203,6 +203,9 @@ Mock.fire(1, "cnr:pos", s.x, s.y, s.z, true)
 Mock.sent = {}
 pick(1, "med")
 assert(a.role == "med" and not Mock.last(1, "cnr:weapon:give"), "medyk bez broni")
+pick(1, "mech")
+assert(a.role == "mech" and a.skin == 1 and Mock.last(1, "cnr:role")[2] == Config.skins.mech[1].model)
+assert(not Mock.last(1, "cnr:weapon:give"), "mechanik bez broni")
 pick(1, "cop")
 assert(#Config.roles.cop.weapons == 2, "za darmo tylko nóż i pistolet")
 

@@ -225,6 +225,8 @@ const VIEWS = {
         button([glyph("pin"), t("ui_garage")], "garage", "", { cls: "primary" }),
         note(t("ui_garage_note"), "parking")),
       !canSell && civ && free > 0 && !s.stars && S.catalog.useKey && note(t("ui_base_cars", S.catalog.useKey), "base"),
+      h("ul.items", { "data-k": "mechanic" },
+        item("mechanic", "fun", "cnr:mech:request", t("ui_mechanic"), null, { desc: t("ui_mechanic_note") })),
       h("ul.fleet", null, owned.map(car => {
         const model = list(S.catalog.cars).find(c => c.key === car.key);
         const price = Math.floor(num(model?.price) * num(S.catalog.sell));
@@ -349,7 +351,7 @@ const VIEWS = {
     const s = st();
     const blocked = needClean() || (filled(S.job) ? t("ui_need_job") : null);
     return [
-      h("ul.items.roles", null, (S.menu === "police" ? ["civ", "cop"] : ["civ", "cop", "med"]).map(role => item(role, "role", role,
+      h("ul.items.roles", null, (S.menu === "police" ? ["civ", "cop"] : ["civ", "cop", "med", "mech"]).map(role => item(role, "role", role,
         [t("role_" + role), h("small", null, t(`ui_role_${role}_desc`))],
         s.role === role ? h("em.own", null, t("ui_current_role")) : null,
         { off: s.role === role, reason: s.role === role ? null : blocked }))),
@@ -401,7 +403,7 @@ const VIEWS = {
         group(t("ui_test_level"), [1, 5, 10, 20, 30, num(c.maxLevel)].map(n => act(String(n), "level:" + n, { pressed: who.level === n })),
           act(t("ui_test_xp", 500), "xp:500")),
         group(t("ui_test_stars"), Array.from({ length: num(c.maxStars) + 1 }, (_, n) => act(String(n), "stars:" + n, { pressed: who.stars === n }))),
-        group(t("ui_tab_role"), ["civ", "cop", "med"].map(r => act(roleName(r), "role:" + r, { pressed: who.role === r }))),
+        group(t("ui_tab_role"), ["civ", "cop", "med", "mech"].map(r => act(roleName(r), "role:" + r, { pressed: who.role === r }))),
         group(t("ui_test_state"), act(t("ui_test_heal"), "heal"), act(t("ui_test_kill"), "kill"),
           act(t("ui_test_god"), "god", { pressed: !!who.god }), act(t("ui_test_reset"), "reset")),
       ],
