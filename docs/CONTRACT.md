@@ -267,6 +267,11 @@ Obrażenia i zabójstwa cywil-cywil nie dają gwiazdek ani morderstwa tylko, gdy
 
 Nagroda za zabójstwo (kasa do ręki, XP, seria, mnożniki `redzone.streaks`, nagroda za lidera) tylko przez `CnR.pairReady("redzone")` i nigdy za gracza z tego samego IP. Śmierć bez gwiazdek w środku: bez rachunku i czekania na medyka, wstanie po `redzone.respawn` w miejscu z `Config.places` przy brzegu koła (`redzone.edge`), inaczej w środku, a w ostateczności w szpitalu; przepada tylko kasa za zabójstwa od wejścia. Poszukiwany, więzień i aresztowany umierają zwykłymi zasadami. Po wstaniu `redzone.protect` ochrony przed graczami, kończy ją własne trafienie. Przy wejściu pistolet raz na strefę i `redzone.gun.cooldown`.
 
+### Firmy transportowe
+
+server/company.lua wykonuje SQL z parametrami tylko dla companies (nazwa, klucz, właściciel, bank, XP, udział), company_members (konto jako klucz) i company_log oraz odczytu nazw kont. Migracja wyłącznie CREATE IF NOT EXISTS. CnR.addMoney z funkcją zapisu obejmuje też dziennik i rozliczenie kursu. CnR.groupName w core sprawdza nazwy gangów i firm.
+cnr:company przez CnR.on (akcja z listy, tekst argumentu lub "-"). /company w client/trucker.lua. Kwota tylko dla przelewu jak w gangu. Dane trucker.company zawierają ranking, zaproszenie lub stan firmy, członków, historię i następny próg Config.company. Serwer przy przyjęciu blokuje stawkę i udział, po rozładunku księguje udział i XP dla tej samej firmy. Zmiana członkostwa nie przenosi kursu. Po rozwiązaniu firmy jej część przepada. Zlecenia firmowe w obu bazach i w serii. Kolor z company.colours według ID firmy.
+
 ### Gang
 
 Gang jest w bazie i trwa po wyjściu z gry; ekipa (niżej) żyje tylko w pamięci i służy do wspólnej gry tu i teraz. Najwyżej `gang.size` osób, konto jest w jednym gangu. Rangi: 3 szef (dokładnie jeden), 2 oficer, 1 członek. Zaprasza oficer i szef, wyrzuca tylko osoby niższej rangi, awans, degradację, przekazanie i rozwiązanie robi tylko szef. Zarządza się po nicku, więc działa też na członków poza grą. Szef nie może odejść, dopóki nie przekaże gangu albo go nie rozwiąże.
@@ -291,7 +296,7 @@ Transport ciężarowy. Klucz courier pozostaje w daily i achievements. Ranking w
 Transport (NIESPRAWDZONE w grze). server/trucker.lua i client/trucker.lua używają Config.trucker, CnR.starts, text_work i player.job. Od klienta przez CnR.on dla żywego cywila
 - `cnr:trucker` prowadzi do dyspozytora, `cnr:trucker:start` (id) otwiera menu trucker, `cnr:trucker:load` (id oferty) zaczyna kurs lub serię przy ostatnim rozładunku.
 - `cnr:trucker:state` (kierowca, zdrowie auta) potwierdza postój. Tylko klient zna auto, zajętość pasa i uszkodzenia. Serwer pilnuje czasu, pozycji, prędkości i najgorszego stanu. CnR.truckStopped sprawdza postój również w tick work.lua. `cnr:job:reach` ignorowane.
-- Do klienta `cnr:trucker:route` (id), `cnr:trucker:spawn` (pierwsze stanowisko do sprawdzenia, model, dyspozytornia: 1 = baza, 2 = plac w Acter). Pusty cnr:job usuwa auto. Komendy /trucker, /kurier, /courier, /job cywila i /load ID.
+- Do klienta `cnr:trucker:route` (id), `cnr:trucker:spawn` (pierwsze stanowisko do sprawdzenia, model, dyspozytornia: 1 = baza, 2 = plac w Acter, opcjonalny kolor firmy). Pusty cnr:job usuwa auto. Komendy /trucker, /kurier, /courier, /job cywila i /load ID.
 - job.cargo, count i health wracają przez CnR.resumeTruck. Etapy truckload (załadunek, tylko kurs z bazy; `job.load` do chwili załadunku, w serii towar czeka na miejscu), truck (dostawa), truckback (powrót lub kolejny kurs), truckcheck (po rozłączeniu po wypłacie najpierw odwiedź ostatni punkt). Brak drugiej wypłaty za ten sam kurs.
 - `cnr:trucker:inspect` () od policjanta pieszo: serwer bierze najbliższego kierowcę z ładunkiem w `inspect.distance`, raz na `inspect.cooldown`. Załadowana kontrabanda (`cargo.illegal`) kończy kurs, daje gwiazdki `smuggling` i nagrodę przez `CnR.pairReady`.
 - Ładunek ma `model`: małe paczki BURRITO, duże MULE; w serii tylko ładunki na to samo auto. `cnr:trucker:lost` () i śmierć zmieniają etap truck na trucklost (`CnR.truckLost`): kurs czeka w bazie, stan spada o połowę, a `cnr:trucker:start` pieszo daje nowe auto.
@@ -384,6 +389,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:party:kick` | target:int | - | lider, cel w jego ekipie |
 | `cnr:party:chat` | tekst:string | cooldown 1000 | ma ekipę; bez `{` i `}` |
 | `cnr:gang` | "menu"/"chat"/"top"/"turfs" | - | tylko odczyt: zakładka Gang albo czat (`/gang`, `/gang top`, `/gang turfs`) |
+| `cnr:company` | akcja:string, argument:string | - | info, top, create, invite, accept, leave, kick, boss, close, share, deposit, withdraw. Zamknięcie wymaga nazwy, zaproszenie ID, zarządzanie członkiem nicku. |
 | `cnr:gang:create` | nazwa:string, tag:string, kolor:string | - | bez gangu i wyciszenia, poprawna i wolna nazwa oraz tag, `gang.cost` w banku; kolor z `gang.colours` |
 | `cnr:gang:invite` | target:int | - | oficer lub szef, wolne miejsce, cel zalogowany i bez gangu |
 | `cnr:gang:accept` | - | - | ważne zaproszenie, zapraszający nadal w tym gangu, wolne miejsce |

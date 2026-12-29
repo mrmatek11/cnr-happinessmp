@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 0.5.0
+
+- Firmy transportowe mają własny skład, bank z historią, poziomy i ranking. Szef ustala udział firmy w kursach.
+- W bazie i w Acter firmy odblokowują lakier oraz większe zlecenia na stal i maszyny. NIESPRAWDZONE w grze.
+
 ## 0.4.11
 
 - Dyspozytor na placu ciężarówek w Acter wydaje kursy (E), a auto czeka na podjeździe placu. Wcześniej był tylko ozdobą.

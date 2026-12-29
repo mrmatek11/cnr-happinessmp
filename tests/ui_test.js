@@ -52,7 +52,7 @@ const ARGS = {
   "cnr:achievements": 1,
   "cnr:auth": 2, "cnr:access": 1, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
   "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 0, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
-  "cnr:trucker": 0, "cnr:trucker:load": 1, "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:club": 0, "cnr:jump": 0, "cnr:mission": 0, "cnr:bike": 0, "cnr:dance": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:mech:request": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
+  "cnr:company": 2, "cnr:trucker": 0, "cnr:trucker:load": 1, "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:club": 0, "cnr:jump": 0, "cnr:mission": 0, "cnr:bike": 0, "cnr:dance": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:mech:request": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
   "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4,
   "cnr:gang": 1, "cnr:gang:create": 3, "cnr:gang:invite": 1, "cnr:gang:accept": 0, "cnr:gang:leave": 0, "cnr:gang:member": 2,
   "cnr:gang:disband": 1, "cnr:gang:bank": 2, "cnr:gang:chat": 1,
@@ -726,6 +726,25 @@ const tests = {
     await emit(page, "job", sample.job);
     await page.click("[data-act=quit]");
     eq(await sends(page), [["cnr:job:quit"]], "porzucenie");
+    await emit(page, "trucker", { company: { invite: "Port", top: [{ name: "Port", xp: 500 }] } });
+    await menu(page, "trucker");
+    await page.fill("[name=co_create]", "Gdynia");
+    await page.click("[data-arg=create][data-act=company]");
+    await page.click("[data-arg=accept][data-act=company]");
+    eq(await sends(page), [["cnr:company", "create", "Gdynia"], ["cnr:company", "accept", "-"]], "firma i zaproszenie");
+    const company = { name: "Port", level: 2, xp: 500, share: 10, bank: 250, members: [{ name: "Jan", boss: true }, { name: "Ola" }],
+      log: [{ name: "Ola", amount: 45, kind: "order" }], top: [{ name: "Port", xp: 500 }] };
+    await emit(page, "trucker", { company });
+    eq(await page.locator("[name=co_withdraw]").count(), 0, "wypłaca tylko szef");
+    await emit(page, "trucker", { company: { ...company, boss: true } });
+    ok((await text(page, "main")).includes("FLATBED"), "następny model");
+    await page.fill("[name=co_withdraw]", "25");
+    await page.click("[data-arg=withdraw][data-act=company]");
+    eq(await sends(page), [["cnr:company", "withdraw", "25"]], "bank firmy");
+    await noOverflow(page, "firma");
+    await page.click("[data-act=confirm][data-arg='boss:Ola']");
+    await page.click("[data-act=company][data-arg='boss:Ola']");
+    eq(await sends(page), [["cnr:company", "boss", "Ola"]], "przekazanie z potwierdzeniem");
     await emit(page, "trucker", { ready: true, orders: Array.from({ length: 8 }, (_, i) =>
       ({ id: i + 12, from: 0, load: 25, to: 18, level: 1 + i % 4, van: i % 2 === 0, cargo: ["produce", "tech", "express", "fuel"][i % 4], limit: i % 4 === 2 ? 140 : undefined, pay: 720, metres: 1800, left: 60 })) });
     await menu(page, "trucker");

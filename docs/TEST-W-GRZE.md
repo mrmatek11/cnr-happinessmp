@@ -124,3 +124,10 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 - W Ustawieniach zmień rozmiar na 115%, włącz ciemne tło i minimalny HUD. Zamknij M. Sprawdź bank, łup, cel pracy, podpowiedź E i gwiazdki. Po ponownym wejściu sprawdź, czy klient utrzymuje ustawienia.
 - Na koncie policjanta wybierz Prowadź, przełącz cel, wyłącz GPS. Powtórz po zniknięciu gwiazdek celu, jego rozłączeniu i zmianie roli policjanta. Sprawdź, czy trasa znika. Cywil nie powinien widzieć przycisku GPS ani kwot policyjnych.
 - Weź łup i zgiń od NPC. Po szpitalu na dole po prawej widać gotówkę, odległość i czas, odległość maleje w drodze. Rozłącz się i wróć: licznik idzie dalej, nie od 5:00. Po 4 minutach przychodzi ostrzeżenie. Stań na gotówce jako policjant (raz mówi, czemu nie), potem podnieś jako cywil. Powtórz z aresztem i ze śmiercią z ręki gracza przy gwiazdkach: gra mówi, ile przepadło.
+
+## 0.5.0 · Firmy transportowe (NIESPRAWDZONE w grze)
+
+1. Sprawdź odmowę przed poziomem 5 i bez $10 000. Załóż „Łódź”, odrzuć duplikat „łÓDŹ”. Sprawdź PL i EN oraz /company bez strony.
+2. Zaproś drugiego gracza z gangu. Sprawdź wygaśnięcie, limit miejsc, wpłatę, odmowę wypłaty, wyrzucenie i powrót. Porównaj historię i ranking po restarcie.
+3. Na każdym progu sprawdź oba punkty (baza i Acter). Zobacz, czy FLATBED i PACKER mieszczą się na pasie, czy kierowca wsiada i czy drugi klient widzi kolor po wznowieniu. Zrób serię i kurs z uszkodzeniami. Zmień udział w trasie i porównaj oba salda z ofertą.
+4. Przekaż firmę, wyjdź i sprawdź brak wypłaty. Nowy szef zamyka firmę dwa razy. Tylko pierwsza próba zwraca bank, gang zostaje.
