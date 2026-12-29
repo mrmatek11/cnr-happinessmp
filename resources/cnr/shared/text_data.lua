@@ -37,7 +37,7 @@ CnR.addTexts({
   role_chase = { pl = "{FF5555}Nie można zmienić roli w czasie pościgu.", en = "{FF5555}You cannot change role during a chase." },
   role_job = { pl = "{FF5555}Najpierw skończ zadanie (albo je porzuć).", en = "{FF5555}Finish or quit your job first." },
   role_cop_full = { pl = "{FF5555}Za dużo policjantów na tylu graczy.", en = "{FF5555}Too many police officers for this many players." },
-  bank_where = { pl = "{FF5555}Gotówkę wpłacisz w banku albo w bazie.", en = "{FF5555}Deposit cash at the bank or in the base." },
+  bank_where = { pl = "{FF5555}Gotówkę wpłacisz w banku, bankomacie albo w bazie.", en = "{FF5555}Deposit cash at the bank, an ATM or in the base." },
   bank_wanted = { pl = "{FF5555}Najpierw zgub gwiazdki.", en = "{FF5555}Lose your stars first." },
   bank_empty = { pl = "Nie masz gotówki przy sobie.", en = "You carry no cash." },
   bank_done = { pl = "{55FF55}Wpłacono $%d.", en = "{55FF55}Deposited $%d." },

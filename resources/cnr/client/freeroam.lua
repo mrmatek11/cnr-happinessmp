@@ -2,7 +2,7 @@
 local cfg = Config.mug
 local victim, until_, nextMug, mugAt = nil, 0, 0, nil
 local busy = {}  -- napad, zadanie i wyścig: serwer i tak by odmówił
-local stash
+local stash, cash -- skrytka w pobliżu; własna gotówka w miejscu śmierci
 
 CnR.hear("cnr:rob", function(_, msLeft) busy.rob = msLeft > 0 or nil end)
 CnR.hear("cnr:job", function(kind) busy.job = kind ~= "" or nil end)
@@ -11,6 +11,10 @@ CnR.hear("cnr:race", function(kind) busy.race = kind ~= "" or nil end)
 CnR.hear("cnr:stash", function(x, y, z, near)
   stash = near and { x = x + 0.0, y = y + 0.0, z = z + 0.0 } or nil
   if stash then CnR.marker("stash", x, y, z, 0) CnR.show("stash_near") else CnR.unmark("stash") end
+end)
+CnR.hear("cnr:drop", function(x, y, z, active)
+  cash = active and { x = x + 0.0, y = y + 0.0, z = z + 0.0 } or nil
+  if cash then CnR.marker("cash", x, y, z, 0, true) else CnR.unmark("cash") end
 end)
 CnR.sends("/stash", "cnr:stash")
 
@@ -85,7 +89,8 @@ Events.Subscribe("scriptInit", function()
         step(now)
       end
       if stash then Game.DrawCheckpoint(stash.x, stash.y, stash.z - 1.0, 1.5, 80, 220, 120) end
-      Thread.Pause(stash and 0 or 200)
+      if cash then Game.DrawCheckpoint(cash.x, cash.y, cash.z - 1.0, 1.5, 80, 220, 120) end
+      Thread.Pause((stash or cash) and 0 or 200)
     end
   end)
 end)

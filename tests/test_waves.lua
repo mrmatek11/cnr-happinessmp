@@ -103,6 +103,7 @@ assert(a.cooldowns.waves - Mock.now > cfg.retry)
 stop(a)
 r = first(a)
 a.loot = 500
+Config.medic.dropTime = 0 -- kupkę w miejscu śmierci sprawdza test_drop
 play(a, cfg.levels[1].time, true)
 paid = r.earned
 assert(paid > 0)
@@ -148,10 +149,11 @@ assert(a.stars > 0)
 stop(a)
 r = first(a)
 a.pos = { x = cfg.radius + 10.0, y = 0.0, z = 0.0, at = Mock.now }
+a.cooldowns["crime:report"] = nil
 Mock.fire(1, "cnr:crime:report", "shooting")
 assert(a.stars > 0, "poza kołem")
 stop(a)
-a.cooldowns["crime:shooting"] = nil
+a.cooldowns["crime:report"] = nil
 Mock.fire(1, "cnr:crime:report", "shooting")
 assert(a.stars > 0, "bez walki")
 CnR.clearStars(a, false)

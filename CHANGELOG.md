@@ -1,5 +1,12 @@
 # Historia zmian
 
+## 0.3.2
+
+- Gwiazdki rosną wolniej: strzał, pobicie i kradzież auta mają wspólną przerwę 60 s, a napady i atak na gracza niższe progi.
+- Ściga prawdziwa policja z GTA IV: liczbę gwiazdek dalej ustala serwer. Dawne boty wracają po ustawieniu `Config.bots.native = false`.
+- Bankomaty: wpłata gotówki klawiszem akcji albo `/bank`, ikony na mapie. Działają prawdziwe bankomaty z gry. Lista powstaje sama, gdy administrator jeździ po mieście, i zostaje w bazie.
+- Po śmierci gotówka z ręki nie przepada od razu. Leży 5 minut tam, gdzie padłeś, z trasą na mapie, i podniesiesz ją tylko Ty. Przepada dalej przy areszcie i gdy za gwiazdki zabije Cię inny gracz.
+
 ## 0.3.1
 
 - Po rozłączeniu zadanie czeka 5 minut: po zalogowaniu wraca ten sam cel, zapłata i rola. Napad, skok i wyścig dalej przepadają.

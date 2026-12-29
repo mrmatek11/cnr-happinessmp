@@ -97,6 +97,9 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 48a | Odjedź na 150 m i wróć. We dwóch uderzcie autem w budkę i pachołki. | Obiekty znikają i wracają bez podwójnych. U obu graczy stoją w tych samych miejscach i się nie przesuwają. |
 | 49 | Wejdź do gry i od razu rozejrzyj się przy starcie, otwórz mapę. Potem podjedź do salonu, banku, sklepu z bronią i sklepu z ubraniami. | Od startu widać pomarańczowe koło bazy i niebieskie koło warsztatu z napisem „Warsztat”. Na mapie są ikony wszystkich miejsc. Salon ma koło fioletowe, bank zielone, broń czerwone, ubrania różowe. Koła leżą na ziemi, a napis nie skacze i nie zasłania widoku. |
 | 50 | Weź kurs, wyjdź z gry w drodze i zaloguj się w ciągu 5 minut. Powtórz z taksówką, eksportem, przemytem i jako policjant z `/witness`. | Wraca ten sam cel na mapie, licznik czasu (przemyt) i rola. Zapłata taka sama, w taksówce bez napiwku. Przy eksporcie trzeba ukraść auto jeszcze raz. |
+| 51 | Jako administrator jeździj po mieście obok bankomatów. Podejdź do dodanego z łupem i bez gwiazdek, wciśnij E. | Czat mówi o nowym bankomacie, ikona jest na mapie, zielone koło stoi przy nim. Wpłata działa. Drugi gracz widzi te same. |
+| 53 | Zdobądź 1, 3 i 5 gwiazdek, uciekaj autem i pieszo, daj się złapać i zabić. | Po 5 s ściga policja z gry, siła rośnie z gwiazdkami. Nie ma podwójnych gwiazdek na ekranie. Po zgubieniu naszych gwiazdek policja odpuszcza. Złapanie przez policję z gry nie blokuje postaci. |
+| 52 | Zgiń z łupem od patrolu, wyjdź ze szpitala, wróć na miejsce w 5 minut. | Trasa prowadzi do zielonego koła, gotówka wraca do ręki. |
 
 ## Kontrola menu i HUD
 

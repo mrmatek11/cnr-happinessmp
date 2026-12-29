@@ -2,6 +2,7 @@ if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "client/main", "client/bots")
 local cfg, n = Config.bots, Client.natives
+cfg.native = false -- najpierw nasze boty, na końcu policja z gry
 local peds, cars, inside = {}, {}, {}
 local handle, loaded, far, dead = 100, true, false, false
 local speed, targetX = nil, 100.0
@@ -103,3 +104,31 @@ peds, cars, speed, targetX = {}, {}, nil, 100.0
 send(2, true)
 Mock.builtin("resourceStop", "cnr")
 assert(not next(peds) and not next(cars))
+
+-- policja z gry: gwiazdki gry równe naszym, poprawka po zmianie w grze, a po odwołaniu cisza
+Client.reset()
+n = Client.natives
+Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "client/main", "client/bots")
+cfg = Config.bots
+assert(cfg.native)
+local wanted = 0
+n.IsWantedLevelGreater = function(_, l) return wanted > l end
+n.AlterWantedLevel = function(_, l) wanted = l end
+n.ClearWantedLevel = function() wanted = 0 end
+Mock.builtin("scriptInit")
+Mock.fire(0, "cnr:state", "civ", 0, 0, 1, 4, 0, 0, 0)
+send(4, true)
+assert(wanted == 4 and CnR.nativeCops and count("CreateChar") == 0 and count("CreateCar") == 0)
+send(4, false)
+assert(count("AlterWantedLevel") == 1, "bez zmiany nie rusza")
+wanted = 1
+send(4, false)
+assert(wanted == 4)
+wanted = 6
+send(2, false)
+assert(wanted == 2)
+Mock.run(cfg.expiry)
+assert(wanted == 0 and not CnR.nativeCops, "cisza z serwera odwołuje")
+send(3, true)
+Mock.fire(0, "cnr:state", "civ", 0, 0, 1, 0, 0, 0, 0)
+assert(wanted == 0 and not CnR.nativeCops)

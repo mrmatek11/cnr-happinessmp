@@ -2,6 +2,7 @@
 local RESEND = 3000          -- co ile medycy dostają otwarte wezwania (ruch znacznika, nowi medycy)
 local ANNOUNCE = 3000        -- nie częściej ogłaszamy tego samego rannego na czacie
 local ORDER_VALID = 10000    -- tyle po rozkazie przyjmujemy "wstałem"
+local drops = {}             -- konto -> { x, y, z, cash, ends, shownTo }: gotówka leżąca w miejscu śmierci, do restartu serwera
 
 -- medyk, który zaraz może pomóc
 local function medicNear(player)
@@ -40,6 +41,8 @@ function CnR.setDead(player, dead)
   end
 
   player.deadAt = System.GetTime()
+  local pos = player.pos
+  player.fellAt = pos and { x = pos.x, y = pos.y, z = pos.z }
   player.zoneDeath = CnR.redzoneDeath and CnR.redzoneDeath(player) -- przed killed, póki gwiazdki są prawdziwe
   CnR.killed(player)
   CnR.reset(player)
@@ -104,9 +107,16 @@ local function toHospital(player)
     player.billed = true
     local fee = math.min(Config.medic.hospitalFee, player.money)
     if fee > 0 and not CnR.addMoney(player, -fee) then fee = 0 end -- błąd bazy: leczenie za darmo, bez fałszywej kwoty
-    player.loot = math.min(player.loot, player.keptLoot or 0) -- zapłata za fale zostaje
+    local kept = math.min(player.loot, player.keptLoot or 0) -- zapłata za fale zostaje
+    local lost = player.loot - kept
+    player.loot = kept
     CnR.sendState(player)
     CnR.say(player, "med_hospital", fee)
+    if lost > 0 and player.fellAt and player.account then -- nowa kupka zastępuje starą
+      local at = player.fellAt
+      drops[player.account] = { x = at.x, y = at.y, z = at.z, cash = lost, ends = System.GetTime() + Config.medic.dropTime }
+      CnR.say(player, "med_drop", lost, Config.medic.dropTime // Config.minute)
+    end
   end
 
   -- /respawn nie może być ucieczką z więzienia
@@ -133,6 +143,31 @@ CnR.every(Config.tick, function()
       and now - (player.orderedAt or -ORDER_VALID) >= ORDER_VALID and not CnR.arrested(player) then
       local medic = not player.zoneDeath and medicNear(player) -- w redzone nie czeka na medyka
       if not medic then toHospital(player) elseif not player.waiting then wait(player, medic) end
+    end
+  end
+end)
+
+-- Kupka czeka także na gracza, którego rozłączyło: znacznik dostaje po zalogowaniu.
+CnR.every(Config.tick, function()
+  local now = System.GetTime()
+  for _, player in pairs(CnR.players) do
+    local drop = player.account and drops[player.account]
+    if drop and now >= drop.ends then
+      drops[player.account] = nil
+      CnR.send(player, "cnr:drop", 0, 0, 0, false)
+      CnR.say(player, "med_drop_gone")
+    elseif drop and player.role == "civ" and CnR.able(player) then
+      if drop.shownTo ~= player then
+        drop.shownTo = player
+        CnR.send(player, "cnr:drop", drop.x, drop.y, drop.z, true)
+      end
+      if CnR.near(player, drop, Config.medic.dropRadius) then
+        drops[player.account] = nil
+        player.loot = player.loot + drop.cash
+        CnR.sendState(player)
+        CnR.send(player, "cnr:drop", 0, 0, 0, false)
+        CnR.say(player, "med_drop_taken", drop.cash)
+      end
     end
   end
 end)
