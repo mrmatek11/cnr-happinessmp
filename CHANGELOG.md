@@ -2,6 +2,7 @@
 
 ## 0.3.3
 
+- Sprzedawcy i zleceniodawcy nie stoją już jak słupy: wycierają bar, rozglądają się, patrzą na zegarek, rozmawiają przez telefon i witają gracza.
 - Skoki ze spadochronem: pięć miejsc na mapie, `/jump` prowadzi do najbliższego. Lądowanie w celu płaci tym więcej, im bliżej środka. Klawisz akcji otwiera spadochron przy każdym spadaniu z dużej wysokości.
 - Salony, baza, sklepy i doki mają czytelne ikony na mapie. Dwie dotychczasowe były w grze prawie niewidoczne. Legenda mapy podaje nazwę miejsca.
 - Czternaście bankomatów jest na mapie od razu, następne dopisuje administrator, jeżdżąc po mieście.

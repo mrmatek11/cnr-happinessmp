@@ -704,6 +704,19 @@ Config = {
         fall = 4,                   -- kto spadł o tyle, tego stawiamy od nowa
         push = 1.5, back = 5000,    -- przepchnięty o tyle metrów wraca na miejsce, najwyżej raz na back ms
         talk = 3,                   -- z tylu metrów działa klawisz
+        -- co robią, gdy stoją: { zestaw, animacja } z docs/ANIMACJE.md albo "phone"; typ miejsca, a bez niego płeć
+        idle = 9000,                -- przerwa między animacjami, do dwóch razy dłuższa
+        idles = {
+            male = { { "amb@standing_male", "crick_neck" }, { "amb@standing_male", "look_around" }, { "amb@standing_male", "look_at_watch" } },
+            female = { { "amb@standing_female", "look_around" }, { "amb@standing_female", "look_at_nails" }, { "amb@standing_female", "look_at_watch" } },
+            shop = { { "amb@standing_vendor", "idle_a" }, { "amb@standing_vendor", "idle_b" }, { "amb@standing_vendor", "idle_c" } },
+            food = { { "amb@standing_vendor", "idle_a" }, { "amb@standing_vendor", "idle_b" }, { "amb@standing_vendor", "idle_c" } },
+            bar = { { "amb@bar", "wipe_counter" }, { "amb@bar", "clean_glass" } },
+            club = { { "amb@bouncer_idles_a", "crack_knuckles" }, { "amb@bouncer_idles_a", "lookaround_b" }, { "amb@bouncer_idles_a", "shake_legs" } },
+            garage = { { "amb@service_idles_b", "scratch_head" }, { "amb@misc", "aches_back" }, { "amb@standing_male", "look_around" } },
+            dealer = { "phone", { "amb@standing_male", "look_at_watch" }, { "amb@standing_male", "look_around" } },
+            docks = { "phone", { "amb@standing_male", "look_around" } }, courier = { "phone" }, taxi = { "phone" },
+        },
         models = {                  -- typ miejsca -> możliwe modele (wybór stały dla miejsca)
             food = { "M_M_SHORTORDER", "F_Y_WAITRESS_01" }, shop = { "M_Y_SHOPASST_01", "M_M_KOREACOOK_01" },
             clothes = { "F_Y_SHOP_03", "F_Y_SHOP_04" }, bar = { "M_Y_BARMAN_01" }, club = { "M_Y_BOUNCER_01", "M_Y_BOUNCER_02" },

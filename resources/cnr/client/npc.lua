@@ -85,6 +85,24 @@ local function turn(slot, entry, me)
   Game.SetCharHeading(entry.ped, heading)
 end
 
+-- Stojący co jakiś czas coś robi: raz odtworzona animacja albo rozmowa przez telefon.
+-- ponytail: zestawów nie zwalniamy, jest ich kilka i są małe
+local function idle(slot, entry, now)
+  if entry.place.kind == "patient" or entry.fighting or entry.drawing or (handsUp[slot] or 0) > now or now < (entry.idleAt or 0) then return end
+  local cfg = Config.npc
+  local list = cfg.idles[entry.place.kind] or Game.IsCharMale(entry.ped) and cfg.idles.male or cfg.idles.female
+  entry.anim = entry.anim or list[math.random(#list)]
+  local anim = entry.anim
+  if anim == "phone" then
+    Game.TaskUseMobilePhoneTimed(entry.ped, cfg.idle)
+  else
+    Game.RequestAnims(anim[1])
+    if not Game.HaveAnimsLoaded(anim[1]) then return end
+    Game.TaskPlayAnim(entry.ped, anim[2], anim[1], 4.0, false, false, false, false, -1)
+  end
+  entry.anim, entry.idleAt = nil, now + math.random(cfg.idle, cfg.idle * 2)
+end
+
 function CnR.npcAt(kind, x, y, z)
   if job and job.kind == kind and job.x == x and job.y == y and job.z == z then return end
   remove("job")
@@ -137,7 +155,14 @@ CnR.addAction(function()
   if canRob then
     text = text .. " · " .. CnR.t(CnR.lang, "ui_rob_hint")
   end
-  return { text = text, run = function() CnR.openMenu(kind) end }
+  return { text = text, run = function()
+    local ped, _, char = peds[best] and peds[best].ped, CnR.me()
+    if ped and Game.DoesCharExist(ped) then -- spojrzenie i powitanie głosem z gry
+      Game.TaskLookAtChar(ped, char, 5000, 0)
+      Game.SayAmbientSpeech(ped, "GENERIC_HI", true, true, 0)
+    end
+    CnR.openMenu(kind)
+  end }
 end)
 
 local function aim(me)
@@ -301,7 +326,7 @@ Events.Subscribe("scriptInit", function()
         if job then update("job", job, math.floor(math.abs(job.x + job.y)) + 1, me) end
 
         for slot, entry in pairs(peds) do
-          if exists(entry) then turn(slot, entry, me) end
+          if exists(entry) then turn(slot, entry, me); idle(slot, entry, now) end
         end
         findNearby(me)
         defend(me, now)

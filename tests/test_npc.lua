@@ -91,6 +91,25 @@ assert(Client.count(Client.calls, "Game.AddBlipForCoord") == shops)
 assert(Client.count(Client.calls, "Game.SetBlipAsShortRange") == shops)
 assert(count(peds) == 0 and Client.count(Client.calls, "Game.DrawCheckpoint") == 0)
 
+-- postacie się ruszają: animacje i telefon są w danych gry, a gra nie zaczyna tej samej w kółko
+do
+  local known = io.open(ROOT .. "/docs/ANIMACJE.md", "rb"):read("a")
+  for kind, list in pairs(Config.npc.idles) do
+    for _, a in ipairs(list) do
+      local row = a == "phone" or known:match("| `" .. a[1]:gsub("%p", "%%%0") .. "` | ([^\n]+)")
+      assert(row == true or row and (", " .. row):find(", " .. a[2] .. "[, ]"), kind .. ": nieznana animacja")
+    end
+  end
+  local barId, bar = placeOf("bar")
+  Client.natives.HaveAnimsLoaded = function() return true end
+  go(bar)
+  local n, call = Client.count(Client.calls, "Game.TaskPlayAnim")
+  assert(barId and n == 1, "od razu jedna animacja")
+  Mock.run(Config.npc.idle * 2 + 1000)
+  assert(Client.count(Client.calls, "Game.TaskPlayAnim") > 1)
+end
+fresh()
+
 -- jeden ped na miejsce, histereza, stały model, heading
 local marketId = Config.market.spots[1].id
 local market = Config.places[marketId]
