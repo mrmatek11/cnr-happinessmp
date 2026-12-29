@@ -4,9 +4,9 @@ CnR.menu = nil          -- nazwa otwartego menu albo nil
 
 local page, ready, account, greeted
 local kept = {}         -- ostatnie dane dla strony: po jej przeładowaniu idą jeszcze raz
-local once = { toast = true, levelup = true }
+local once = { toast = true, levelup = true, pad = true }
 local actions, handlers, timers = {}, {}, {}
-local keys = Config.keys
+local keys, pad = Config.keys, Config.pad
 
 function CnR.uiReady() return ready end
 
@@ -30,7 +30,11 @@ function CnR.openMenu(name)
   if CnR.menu and CnR.menu ~= name and CnR.cancelLook then CnR.cancelLook() end
   CnR.menu = name
   WebUI.SetFocus(page)
-  CnR.ui("open", { menu = name })
+  WebUI.SetZIndex(page, 1) -- menu nad czatem
+  -- Fokus strony zabiera grze tylko klawiaturę i mysz. Zwykłe odebranie sterowania chroniłoby gracza przed obrażeniami.
+  local usesPad = Game.IsUsingController()
+  if usesPad then Game.SetPlayerControlForTextChat(Game.GetPlayerId(), false) end
+  CnR.ui("open", { menu = name, pad = usesPad })
 end
 
 function CnR.closeMenu()
@@ -39,6 +43,8 @@ function CnR.closeMenu()
   if CnR.cancelLook then CnR.cancelLook() end
   CnR.menu = nil
   CnR.ui("open", {})
+  WebUI.SetZIndex(page, -1)
+  Game.SetPlayerControlForTextChat(Game.GetPlayerId(), true)
   if WebUI.GetFocus() == page then WebUI.SetFocus(-1) end
 end
 
@@ -158,6 +164,28 @@ end)
 
 local function pressed(key) return Game.IsGameKeyboardKeyJustPressed(key.id) end
 
+-- Przyciski pada idą do otwartego menu jako klawisze; przytrzymany krzyżak powtarza.
+local held = {}
+local function padKeys(now)
+  for button, key in pairs(pad.keys) do
+    if not Game.IsButtonPressed(0, button) then held[button] = nil
+    elseif not held[button] or now >= held[button] and key:sub(1, 5) == "Arrow" then
+      held[button] = now + (held[button] and pad.step or pad.delay)
+      if CnR.menu then CnR.ui("pad", { key = key }) end
+    end
+  end
+end
+
+-- true raz, gdy przycisk menu jest trzymany dość długo
+local menuSince
+local function padMenu(now)
+  if not Game.IsButtonPressed(0, pad.menu) then menuSince = nil return false end
+  menuSince = menuSince or now
+  if now - menuSince < pad.hold then return false end
+  menuSince = math.huge
+  return true
+end
+
 Events.Subscribe("scriptInit", function()
   local width, height = Game.GetScreenResolution()
   page = WebUI.Create("resource://cnr/ui/index.html", width, height, true)
@@ -177,18 +205,21 @@ Events.Subscribe("scriptInit", function()
             end
           end
           local text = action and action.text
-          if text ~= shown then
-            shown = text
-            CnR.ui("prompt", { text = text, key = keys.use.name })
+          local key = Game.IsUsingController() and pad.use.name or keys.use.name
+          if (text and key .. text) ~= shown then
+            shown = text and key .. text
+            CnR.ui("prompt", { text = text, key = key })
           end
         end
         if account and not greeted then
           greeted = true
           if not CnR.logged then CnR.openMenu("login") end
         end
+        padKeys(now)
+        local wantsMenu = padMenu(now)
         if not CnR.menu and not Chat.IsInputActive() and not Game.IsPauseMenuActive() then
-          if action and pressed(keys.use) then action.run()
-          elseif pressed(keys.menu) then CnR.openMenu("main") end
+          if action and (pressed(keys.use) or Game.IsButtonJustPressed(0, pad.use.id)) then action.run()
+          elseif wantsMenu or pressed(keys.menu) then CnR.openMenu("main") end
         end
       end
 

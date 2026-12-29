@@ -368,7 +368,8 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `wanted` | [{id, name, stars, colour: "RRGGBB", text, distance?, bounty?, tracked}] | police.lua |
 | `job` | {kind, text} albo {} | work.lua |
 | `export` | {model, reward} | work.lua |
-| `open` | {menu}; {} = zamknij | ui.lua |
+| `open` | {menu, pad}; {} = zamknij; pad = gracz używa pada, więc podpowiedzi pokazują jego przyciski | ui.lua |
+| `pad` | {key} = naciśnięty przycisk pada jako nazwa klawisza (`Config.pad.keys`); strona obsługuje go tak jak klawiaturę | ui.lua |
 | `prompt` | {text, key}; bez text = schowaj | ui.lua |
 | `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, smuggle, waves, redzone, race, hill, battle, manhunt | ui.lua |
 | `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
@@ -385,6 +386,8 @@ Lokalnie: `["camera", akcja, wartość?]` na kartach outfits i look w base, clot
 WebUI wysyła lokalne `["track", id]` do klienta policji. GPS przełącza się na istniejącym znaczniku. Działa tylko dla policjanta z widocznym celem. Znika przy utracie widoczności, przedawnieniu celu lub zmianie roli. Odległość jest w metrach, a `bounty` to podstawowa kwota za areszt przed premiami i limitami. Serwer przesyła 0 dla osób bez uprawnień, pozycji lub podstaw do aresztu. Rozliczenie pozostaje na serwerze.
 
 WebUI trzyma rozmiar, kontrast tła i szczegółowość HUD w `localStorage` pod kluczem `cnr.hud`, jeśli klient pozwala na zapis. Przy braku dostępu działają w pamięci strony.
+
+Menu stoi przy lewej krawędzi. `main` zaczyna od listy działów, pozostałe menu od pierwszej zakładki. Otwarte menu jest nad czatem (`WebUI.SetZIndex`). Fokus strony nie blokuje pada, więc przy padzie klient woła `SetPlayerControlForTextChat(false)`, a przy zamknięciu zawsze oddaje sterowanie.
 
 Menu (`open.menu`) i zakładki: `login`; `main` (profil z poziomem i odblokowaniami, wyzwania dnia, praca, rozrywka (na górze co trwa, na dole redzone z odległościami i pierwszą trójką; dane tylko przy otwarciu zakładki, przez `cnr:events` i `cnr:redzone:info` z "menu"; przyciski wysyłają te same zdarzenia co komendy: `cnr:race`, `cnr:race:quit`, `cnr:waves`, `cnr:hill`, `cnr:manhunt`, `cnr:case`, `cnr:blackmarket`), auta, ekipa, poszukiwani, ustawienia ze zmianą hasła i pomoc, dla administratora także Admin); `base` (rola, auta, moje auta, broń, stroje, ubrania (`look`), bank); `dealer` (auta, moje auta); `guns` (broń, zakupy); `clothes` (stroje, ubrania (`look`)); `bank`; `food`, `shop`, `bar`, `club`, `hospital`, `police`, `garage` (zakupy; `garage` także moje auta; `police` i `hospital` także auto służbowe, a `police` też rola, stroje i broń służbowa); `market` (broń u handlarza z czarnego rynku). W bazie są też zakupy, w menu `bank` skok na sejf, a u policjanta w Poszukiwanych wezwanie wsparcia.
 Nazwy: auto = `item_<key>`, broń i zakupy = `item_<key>`, strój = `skin_<MODEL>`, rola = `role_<rola>`, wyzwanie = `daily_<key>`, bonus dnia = `day_<key>`, miejsce = `place_<typ>`.
@@ -487,6 +490,7 @@ Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się 
 | Czy czat i napis na ekranie pokazują polskie znaki? | teksty |
 | Co robi etykieta "STRING" i flaga 1 w `PrintStringWithLiteralStringNow`? | HUD |
 | Czy strona GUI się wczytuje, a klawisze E i M działają przez `IsGameKeyboardKeyJustPressed`? | całe GUI; zapas: komendy |
+| Czy `IsButtonPressed(0, ...)` widzi pada przy otwartym menu, a `SetPlayerControlForTextChat` zatrzymuje postać i telefon bez ochrony przed obrażeniami? | menu na padzie; zapas: klawiatura |
 | Czy ped z `CreateChar(1, ..., false)` stoi na ziemi i we właściwym miejscu? | ludzie za ladą |
 | Czy `IsPlayerFreeAimingAtChar` i `IsPlayerTargettingChar` widzą celowanie w peda? | napad przez celowanie; zapas: /rob |
 | Czy kamera ze skryptu pokazuje auto w salonie i wraca do gracza? | podgląd; wyłącznik: `Config.preview` |

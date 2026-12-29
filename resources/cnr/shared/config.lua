@@ -42,6 +42,15 @@ Config = {
 
     -- Klawisze GUI; numery: https://happinessmp.net/docs/game/keys
     keys = { use = { id = 18, name = "E" }, menu = { id = 50, name = "M" } },
+    -- Pad; numery przycisków w docs/NUMERY.md. Menu po przytrzymaniu, bo krótkie Select zmienia kamerę.
+    pad = {
+        use = { id = 4, name = "LB" }, menu = 13, hold = 500,
+        delay = 400, step = 120,    -- przytrzymany krzyżak: pierwsza i kolejne powtórki (ms)
+        keys = {                    -- przycisk -> klawisz, który dostaje strona
+            [8] = "ArrowUp", [9] = "ArrowDown", [10] = "ArrowLeft", [11] = "ArrowRight",
+            [16] = "Enter", [17] = "Backspace", [4] = "j", [6] = "l",
+        },
+    },
     preview = true,                 -- wspólna kamera auta i postaci
     camera = {
         kind = 14, distance = 2.6, offset = 0.14, -- część szerokości ekranu od środka

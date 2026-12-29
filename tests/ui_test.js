@@ -133,7 +133,10 @@ const calls = page => page.evaluate(() => window.__calls.splice(0).map(c => c.sl
 const sends = async page => (await calls(page)).filter(c => c[0] === "send").map(c => c.slice(1));
 const text = (page, sel = "#app") => page.locator(sel).innerText();
 const menu = (page, name) => emit(page, "open", name ? { menu: name } : {});
-const tab = (page, name) => page.click(`nav [data-arg=${name}]`);
+const tab = async (page, name) => { // dział menu głównego otwiera się z listy
+  if (await page.locator(".back").count()) await page.click(".back");
+  await page.click(`nav [data-arg=${name}]`);
+};
 
 // żaden klucz tekstu nie wychodzi na ekran (także w podpisach dla czytników i podpowiedziach pól)
 async function noMissing(page, where) {
@@ -177,6 +180,7 @@ const tests = {
     const page = await open(1280, 720, "pl");
     await fill(page, { job: {} });
     await menu(page, "main");
+    await tab(page, "profile");
     eq(await page.locator("main .unlocks li").count(), 1, "tylko kolejny poziom");
     await page.click("[data-act=unlocks]");
     ok(await page.locator("main .unlocks li").count() > 1, "pełna lista");
@@ -185,7 +189,7 @@ const tests = {
     await emit(page, "job", sample.job);
     await page.click(".mission [data-act=service]");
     eq(await sends(page), [["cnr:car:service"]], "drugi krok z profilu");
-    await page.click(".shortcuts [data-arg=mycars]");
+    await tab(page, "mycars");
     await emit(page, "garage", { active: "blista" });
     eq(await page.locator(".vehicle.outside [data-act=park]").count(), 1, "parkowanie przy aktywnym aucie");
     eq(await page.locator(".vehicle:not(.outside) [data-act=park]").count(), 0, "bez parkowania schowanego auta");
@@ -390,7 +394,7 @@ const tests = {
         await noMissing(page, `HUD ${lang} ${role}`);
         for (const name of MENUS) {
           await menu(page, name);
-          const tabs = await page.locator("nav [role=tab]").evaluateAll(els => els.map(e => e.dataset.arg));
+          const tabs = await page.locator("nav [data-act=tab]").evaluateAll(els => els.map(e => e.dataset.arg));
           for (const t of tabs.length ? tabs : [null]) {
             if (t) await tab(page, t);
             await noMissing(page, `${name}/${t} ${lang} ${role}`);
@@ -734,7 +738,7 @@ const tests = {
       await emit(page, "catalog", { ...catalog, goods: empty });
       for (const name of MENUS) {
         await menu(page, name);
-        for (const t of await page.locator("nav [role=tab]").evaluateAll(els => els.map(e => e.dataset.arg))) await tab(page, t);
+        for (const t of await page.locator("nav [data-act=tab]").evaluateAll(els => els.map(e => e.dataset.arg))) await tab(page, t);
       }
       await emit(page, "open", empty);
       await emit(page, "nieznane", empty);
@@ -797,12 +801,50 @@ const tests = {
     eq((await calls(page))[0][0], "preview", "samo zaznaczenie auta je pokazuje");
     await page.keyboard.press("Enter");
     eq(await sends(page), [], "Enter na aucie nie kupuje");
-    await page.keyboard.press("ArrowDown");
-    ok(await focused(), "dalej po liście");
+    eq(await page.evaluate(() => document.activeElement.dataset.act), "buycar", "tylko przechodzi do przycisku");
     await page.keyboard.press("ArrowLeft");
     eq(await selected(), "role", "w lewo");
     const ring = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
     eq(ring, "solid", "widoczna ramka fokusu");
+    await page.close();
+  },
+
+  async "menu główne: lista działów, Backspace i pad"() {
+    const page = await open();
+    await fill(page);
+    const pad = key => emit(page, "pad", { key });
+    const focused = () => page.evaluate(() => document.activeElement.dataset.arg);
+    await pad("ArrowDown"); // bez menu nic nie robi
+    await emit(page, "open", { menu: "main", pad: true });
+    eq([await focused(), await page.locator("main").count()], ["profile", 0], "sama lista działów");
+    ok(!(await text(page, ".hints")).includes("Enter"), "podpowiedzi pada");
+    await emit(page, "state", state({ money: 5 }));
+    await pad("ArrowDown");
+    await emit(page, "state", state());
+    eq(await focused(), "daily", "nowe dane nie ruszają zaznaczenia");
+    for (let i = 0; i < 7; i++) await pad("ArrowDown");
+    eq(await focused(), "settings", "krzyżak w dół");
+    await pad("Enter");
+    eq(await text(page, "h1"), lua.pl.ui_tab_settings, "A otwiera dział");
+    ok(await page.evaluate(() => !!document.activeElement.closest("main")), "fokus w dziale");
+    await page.fill("[name=p0]", "ab");
+    await page.keyboard.press("Backspace");
+    eq(await page.locator("[name=p0]").inputValue(), "a", "Backspace w polu kasuje literę");
+    ok((await text(page, ".hints")).includes("Backspace"), "klawiatura zmienia podpowiedzi");
+    await pad("Backspace");
+    eq([await focused(), await page.locator("main").count()], ["settings", 0], "B wraca na to samo miejsce listy");
+    await calls(page);
+    await page.keyboard.press("Backspace");
+    eq([await calls(page), await page.locator(".panel").count()], [[["close"]], 0], "z listy zamyka");
+
+    await emit(page, "open", { menu: "dealer", pad: true });
+    await page.click(".pick [data-arg=manana]");
+    await pad("Enter");
+    eq(await page.evaluate(() => document.activeElement.dataset.act), "buycar", "A na aucie idzie do kupna");
+    eq(await sends(page), [], "i jeszcze nie kupuje");
+    await pad("Enter");
+    eq((await sends(page)).length, 1, "drugie A kupuje raz");
+    eq(page.errors, [], "błędy JS");
     await page.close();
   },
 
@@ -844,6 +886,7 @@ const tests = {
       await fill(page);
       await emit(page, "catalog", { ...catalog, useKey: "F7" });
       await menu(page, "main");
+      await tab(page, "profile");
       ok((await text(page, "main")).includes(lua[lang].ui_base_use.replace("%s", "F7")), "profil");
       await tab(page, "mycars");
       ok((await text(page, "main")).includes(lua[lang].ui_base_cars.replace("%s", "F7")), "moje auta");
@@ -856,9 +899,8 @@ const tests = {
       await page.keyboard.press("ArrowDown");
       await page.keyboard.press("Enter");
       eq(await calls(page), [], "Enter na liście tylko zaznacza");
-      eq(await text(page, ".controls"), lua[lang].ui_hint_keys + "\n" + lua[lang].ui_camera_keys, "stała instrukcja");
-      await page.keyboard.press("Tab");
-      eq(await page.evaluate(() => document.activeElement.dataset.act), "skin", "Tab do przycisku");
+      ok((await text(page, ".controls")).includes(lua[lang].ui_camera_keys), "stała instrukcja");
+      eq(await page.evaluate(() => document.activeElement.dataset.act), "skin", "Enter przechodzi do przycisku");
       await page.keyboard.press("Enter");
       eq(await sends(page), [["cnr:skin", 2]], "założenie w bazie");
       await page.close();
@@ -900,7 +942,7 @@ for (const [w, h, suffix] of [[1280, 720, ""], [3440, 1440, "-wide"], [3840, 216
       await emit(page, "invite", {});
       for (const name of MENUS) {
         await menu(page, name);
-        const tabs = await page.locator("nav [role=tab]").evaluateAll(els => els.map(e => e.dataset.arg));
+        const tabs = await page.locator("nav [data-act=tab]").evaluateAll(els => els.map(e => e.dataset.arg));
         for (const t of tabs.length ? tabs : [null]) {
           if (t) await tab(page, t);
           await noOverflow(page, `${w} ${lang} ${name}/${t}`);

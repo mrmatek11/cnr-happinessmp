@@ -70,6 +70,7 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 
 ## Kontrola menu i HUD
 
-- Przy 1280×720 sprawdź profil cywila, pierwszy kurs, przywołanie auta i powrót do profilu po ukończeniu zadania. Porównaj z postępem w Wyzwaniach. Sprawdź również strzałki i Enter.
+- Przy 1280×720 sprawdź profil cywila, pierwszy kurs, przywołanie auta i powrót do profilu po ukończeniu zadania. Porównaj z postępem w Wyzwaniach. Sprawdź również strzałki, Enter i Backspace.
+- Pad: przytrzymaj Select pół sekundy, przejdź krzyżakiem do Moich aut, wejdź A, wróć B, zamknij B. Postać nie rusza się i nie wyjmuje telefonu, gdy menu jest otwarte, a po zamknięciu sterowanie wraca. Niech drugi gracz strzeli do Ciebie przy otwartym menu: obrażenia muszą wejść. Przy sprzedawcy sprawdź podpowiedź LB i samą akcję, w bazie zmianę zakładek i kupno auta.
 - W Ustawieniach zmień rozmiar na 115%, włącz ciemne tło i ukryj XP oraz ekipę. Zamknij M. Sprawdź bank, łup, cel pracy, podpowiedź E i gwiazdki. Po ponownym wejściu sprawdź, czy klient utrzymuje ustawienia.
 - Na koncie policjanta wybierz Prowadź, przełącz cel, wyłącz GPS. Powtórz po zniknięciu gwiazdek celu, jego rozłączeniu i zmianie roli policjanta. Sprawdź, czy trasa znika. Cywil nie powinien widzieć przycisku GPS ani kwot policyjnych.
