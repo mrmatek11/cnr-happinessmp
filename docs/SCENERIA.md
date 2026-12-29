@@ -53,6 +53,24 @@ Lokalne granice podstawy w metrach względem początku modelu z `pc/data/maps/pr
 | `GB_hotdogstand01` | `st_vend.ide` | -1.45226 | -0.112617 | 0.890324 | 0.513502 | 60 |
 | `GB_plantpotext01` | `ext_veg.ide` | -0.467649 | -0.604852 | 0.551267 | 0.425317 | 40 |
 | `GB_plantpotext03` | `ext_veg.ide` | -0.765041 | -0.759731 | 0.718932 | 0.569122 | 50 |
+| `BM_IND_CRATE_01` | `rubbish.ide` | -1.2766 | -0.7644 | 0.6971 | 0.297 | 60 |
+| `BM_IND_CRATE_02` | `rubbish.ide` | -0.6322 | -0.57 | 0.5077 | 0.5701 | 80 |
+| `BM_IND_CRATE_03` | `rubbish.ide` | -0.6323 | -0.5773 | 0.5079 | 0.5773 | 60 |
+| `BM_bigskip_Y` | `skips.ide` | -1.2069 | -2.3746 | 1.2204 | 2.5684 | 100 |
+| `BM_cont_Red_low` | `skips.ide` | -1.3316 | -3.3875 | 1.3442 | 3.0354 | 100 |
+| `BM_cont_blue_Low` | `skips.ide` | -1.3316 | -3.3875 | 1.3442 | 3.0354 | 100 |
+| `BM_cont_yellow_low` | `skips.ide` | -1.3316 | -3.3875 | 1.3442 | 3.0354 | 100 |
+| `CJ_BARRIER_7b` | `works.ide` | -1.0346 | -0.3164 | 5.271 | 0.4968 | 110 |
+| `CJ_BRIAZER` | `bins.ide` | -0.3433 | -0.3318 | 0.3242 | 0.3254 | 20 |
+| `CJ_IND_LIGHT_1` | `works.ide` | -1.4563 | -0.3803 | 1.5142 | 0.3803 | 40 |
+| `CJ_IND_LIGHT_2` | `works.ide` | -0.9879 | -0.3803 | 1.0166 | 0.3803 | 40 |
+| `CJ_IND_WOODPILE_5` | `rubbish.ide` | -1.417 | -4.7094 | 1.4458 | 4.7094 | 40 |
+| `CJ_PORTA_CABIN_1` | `works.ide` | -2.2757 | -2.3232 | 2.2757 | 2.3232 | 80 |
+| `EC_trailer_Pipe` | `industrial.ide` | -1.398 | -3.2374 | 1.398 | 9.2083 | 120 |
+| `EC_trailer_Ptank1` | `industrial.ide` | -1.5064 | -2.6489 | 1.5064 | 9.2874 | 120 |
+| `EC_trailer_side2` | `industrial.ide` | -1.3484 | -2.1978 | 1.3497 | 10.0343 | 120 |
+| `EC_trailer_side_LSD` | `industrial.ide` | -1.3488 | -2.2626 | 1.3488 | 10.1002 | 120 |
+| `GB_portaloo01` | `amenitie.ide` | -0.7469 | -0.6961 | 0.7469 | 0.6961 | 50 |
 
 W tych plikach nie ma samodzielnego budynku garażu ani narzędzi warsztatowych. Są tylko same bramy (`Garage_Door_1`) i kontenery biurowe (`CJ_PORTA_CABIN_1`, 4,6 × 4,6 m). Dlatego warsztat oznaczają budka, agregat, beczki, opona i pachołki.
 

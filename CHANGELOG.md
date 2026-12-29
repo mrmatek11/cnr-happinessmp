@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 0.4.5
+
+- Plac ciężarówek ułożony od nowa na wzór prawdziwych placów z gry: naczepy na skos, cysterna, drewno, kontenery, biuro z dwóch kabin, toaleta, skrzynie, robotnicy przy koksowniku i maszty świateł. NIESPRAWDZONE w grze.
+- Rajd wokół lotniska: 2 km drogi technicznej, własny Sultan RS, medale na czas i rekord trasy. NIESPRAWDZONE w grze.
+
 ## 0.4.4
 
 - Plac ciężarówek w Acter (Alderney): kontenery, palety, wózek widłowy, budka, lampy i kierowcy. Ma ikonę na mapie, a kursy mogą się tam ładować i rozładowywać. Teren wybrany z plików mapy tak, żeby nic nie weszło w budynek. NIESPRAWDZONE w grze.
