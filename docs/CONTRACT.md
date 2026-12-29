@@ -8,7 +8,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 2. Każde zdarzenie klient -> serwer idzie przez `CnR.on` (server/core.lua). Zakaz gołego `Events.Subscribe(..., true)` na serwerze.
 3. Zdarzenia wbudowane (`playerDisconnect`, `playerDamage`) subskrybujemy **bez** `true`, żeby klient nie mógł ich udać.
 4. Klient nigdy nie wysyła kwot, XP, nagród ani liczby gwiazdek. Wysyła tylko zamiar i ID.
-5. SQL tylko z `?` i tylko w server/data.lua (także `owed` i `race_records` wyścigów), server/account.lua i server/role.lua, a dla tabeli `daily` w server/progress.lua, `achievements` i `weekly` w server/achievements.lua, `bans` w server/admin.lua `place_fixes` w server/places.lua, `drift_records` w server/drift.lua i `test_marks` w server/dev.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
+5. SQL tylko z `?` i tylko w server/data.lua (także `owed` i `race_records` wyścigów), server/account.lua i server/role.lua, a dla tabeli `daily` w server/progress.lua, `achievements` i `weekly` w server/achievements.lua, `bans` w server/admin.lua `place_fixes` w server/places.lua, `atms` w server/atm.lua, `drift_records` w server/drift.lua i `test_marks` w server/dev.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
 5. SQL tylko z `?` i tylko w server/data.lua (także `owed` i `race_records` wyścigów), server/account.lua i server/role.lua, a dla tabeli `daily` w server/progress.lua, `achievements` i `weekly` w server/achievements.lua, `bans` w server/admin.lua `gangs`, `gang_members` i `turfs` w server/gang.lua, `place_fixes` w server/places.lua i `test_marks` w server/dev.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
 6. Czas: `System.GetTime()` w ms. Każda pętla ma `Thread.Pause`.
 7. Kasa, XP, gwiazdki i stan rannego zmieniają się tylko przez funkcje z punktu 4.
@@ -32,6 +32,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/smuggle.lua | przemyt na czas; teksty w text_work | 4. Auta i prace |
 | server/waves.lua, client/waves.lua, shared/text_waves.lua | fale bandytów: serwer liczy czas i płaci, bandyci tylko u klienta | 4. Auta i prace |
 | server/redzone.lua, client/redzone.lua, shared/text_redzone.lua | redzone: walki cywilów bez policji, /redzone | 2. Policja |
+| server/atm.lua, client/atm.lua, shared/text_atm.lua | bankomaty z mapy gry: lista w bazie, szukanie przez klienta administratora, wpłata | wspólne |
 | server/club.lua, client/club.lua, shared/text_club.lua | noc w klubie: /club, /dance | 4. Auta i prace |
 | server/race.lua, client/race.lua, shared/text_race.lua | uliczne wyścigi: zapisy, punkty, pula, nagrody | 4. Auta i prace |
 | server/doublehit.lua | premia za dwa napady ekipy naraz | 2. Policja |
@@ -243,7 +244,7 @@ Obława: co najmniej `manhunt.players` aktywnych. Losowy aktywny cywil bez gwiaz
 
 ### Śmierć
 
-Po 15 s bez aktywnego policjanta do 150 m serwer przydziela lokalny patrol według Config.bots. Po przejęciu przez policjanta potrzeba 30 s jego nieobecności. Patrol nie wpływa na wygasanie gwiazdek. Podczas patrolu nie da się potwierdzić sprawcy śmierci, więc nawet prawdziwy gracz nie dostaje wtedy nagrody ani zarzutu zabójstwa. Przy wycofaniu patrolu wcześniejsze trafienie pozostaje tylko do obrony. Obowiązuje zwykłe `cnr:med:down` i utrata łupu w szpitalu.
+Po 5 s bez aktywnego policjanta do 150 m serwer przydziela lokalny patrol według Config.bots. Przy `bots.native = true` klient zamiast naszych botów włącza policję z gry: gwiazdki gry równe naszym, przy poziomie 0 wyłączone. Przy `false` jadą nasze boty. Po przejęciu przez policjanta potrzeba 30 s jego nieobecności. Patrol nie wpływa na wygasanie gwiazdek. Podczas patrolu nie da się potwierdzić sprawcy śmierci, więc nawet prawdziwy gracz nie dostaje wtedy nagrody ani zarzutu zabójstwa. Przy wycofaniu patrolu wcześniejsze trafienie pozostaje tylko do obrony. Obowiązuje zwykłe `cnr:med:down` i utrata łupu w szpitalu.
 
 Ranny leży `respawnDelay`, a potem serwer sam odsyła go do szpitala. Wyjątek: gdy w promieniu `nearDistance` jest medyk, który może pomóc (przytomny, wolny, ze świeżą pozycją), albo trwa areszt rannego. Wtedy ranny czeka, a gdy medyk odejdzie lub zniknie, jedzie do szpitala od razu. Po `respawnAfter` może wybrać szpital sam, także przy medyku.
 
@@ -374,6 +375,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:place` | akcja (go/next/prev/set/off/list), id:int, heading:num | alive, dev i administrator, wybór na serwerze, set włącza miejsce ze świeżą przyjętą pozycją |
 | `cnr:place:ready` | id:int | alive, dev i administrator, jednorazowo po wczytaniu celu przed upływem limitu |
 | `cnr:test` | akcja, cel:int (ID gracza), wartość:string (do 240 bajtów, może być ""), heading:num | - | tylko administrator, co 100 ms; każda akcja trafia do server.log z `[TEST]` |
+| `cnr:atm:found` | x, y, z:num | - | tylko administrator, blisko niego i dalej niż `atm.range` od znanych; pozostałym cicho odmawia |
 | `cnr:test:ready` | - | - | tylko administrator, jednorazowo po wczytaniu terenu, przed upływem limitu |
 | `cnr:waves` | - | civ, alive | /waves: bez gwiazdek, zadania i napadu, świeża pozycja, przerwa na konto, limit bandytów; koło wokół gracza |
 | `cnr:waves:clear` | fala:int | civ, alive | trwa ta fala; tylko przyspiesza koniec, nie wcześniej niż `min` fali |
@@ -424,6 +426,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:goods:give` | goodsKey | dodaj zdrowie, pancerz albo napraw i umyj auto (używane, a pieszo to, którym gracz przyjechał do warsztatu) |
 | `cnr:weapon:give` | weaponId, ammo | daj broń |
 | `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery, blooddrop, pickup i smuggle także czas etapu, kind = "" usuwa |
+| `cnr:atms` | lista {x, y, z} | bankomaty do dopisania: całość przy wejściu, potem po jednym |
 | `cnr:drop` | x, y, z, active | własna gotówka w miejscu śmierci; active = false usuwa znacznik |
 | `cnr:stash` | x, y, z, near | skrytka w pobliżu; near = false usuwa znacznik |
 | `cnr:club` | x, y, z, active | znacznik i trasa do dzisiejszego klubu; active = false usuwa |
@@ -509,6 +512,9 @@ Nazwy: auto = `item_<key>`, broń i zakupy = `item_<key>`, strój = `skin_<MODEL
 
 ```sql
 CREATE TABLE IF NOT EXISTS owed (account_id INTEGER PRIMARY KEY, amount INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS atms (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS place_fixes (
   id INTEGER PRIMARY KEY, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL,
   heading REAL NOT NULL, disabled INTEGER NOT NULL

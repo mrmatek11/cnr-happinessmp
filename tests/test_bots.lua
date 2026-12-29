@@ -5,6 +5,7 @@ function CnR.addMoney(p, n) p.money = p.money + n return true end
 function CnR.addXp(p, n) p.xp = p.xp + n end
 Mock.load("server/police", "server/robbery", "server/bots", "server/medic")
 local cfg = Config.bots
+cfg.delay = 15000 -- test liczy zdarzenia w trakcie dłuższego czekania
 local target, cop = Mock.join(1, "civ", 0), Mock.join(2, "cop", 150)
 target.stars, target.bounty, target.lastCrimeAt, target.crimeAt = 6, 6, Mock.now, target.pos
 

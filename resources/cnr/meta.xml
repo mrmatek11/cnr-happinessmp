@@ -14,6 +14,7 @@
     <script type="shared" src="shared/text_admin.lua"/>
     <script type="shared" src="shared/text_race.lua"/>
     <script type="shared" src="shared/text_places.lua"/>
+    <script type="shared" src="shared/text_atm.lua"/>
     <script type="shared" src="shared/text_waves.lua"/>
     <script type="shared" src="shared/text_redzone.lua"/>
     <script type="shared" src="shared/text_director.lua"/>
@@ -60,6 +61,7 @@
     <script type="server" src="server/drift.lua"/>
     <script type="server" src="server/admin.lua"/>
     <script type="server" src="server/places.lua"/>
+    <script type="server" src="server/atm.lua"/>
     <script type="server" src="server/backup.lua"/>
     <script type="server" src="server/dev.lua"/>
 
@@ -77,6 +79,7 @@
     <script type="client" src="client/preview.lua"/>
     <script type="client" src="client/npc.lua"/>
     <script type="client" src="client/places.lua"/>
+    <script type="client" src="client/atm.lua"/>
     <script type="client" src="client/scenery.lua"/>
     <script type="client" src="client/work.lua"/>
     <script type="client" src="client/workshop.lua"/>

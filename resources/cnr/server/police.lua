@@ -196,14 +196,14 @@ for kind, crime in pairs(Config.crimes) do
 end
 
 -- zgłasza klient, więc nigdy nagroda ani bounty
--- cooldown 0: strzał i pobicie przychodzą naraz, a spam hamuje CnR.ready
+-- cooldown 0: strzał i pobicie przychodzą naraz, a wspólna przerwa w CnR.ready liczy je jako jedno przestępstwo
 CnR.on("cnr:crime:report", { CnR.oneOf(reported) }, { role = "civ", alive = true, cooldown = 0 }, function(player, kind)
   local crime = Config.crimes[kind]
   if CnR.wavesSafe and CnR.wavesSafe(player, kind) then return end
   -- w redzone, w kole bitwy i na spornym terenie gangów strzały i bicie nie są przestępstwem; kradzież auta nadal jest
   if kind ~= "theft" and (CnR.inRedzone and CnR.inRedzone(player) or CnR.inHill and CnR.inHill(player)
     or CnR.turfFight and CnR.turfFight(player)) then return end
-  if CnR.ready(player, "crime:" .. kind, crime.cooldown) then CnR.addCrime(player, crime, false) end
+  if CnR.ready(player, "crime:report", crime.cooldown) then CnR.addCrime(player, crime, false) end
 end)
 
 -- wbudowane zdarzenie: bez `true`

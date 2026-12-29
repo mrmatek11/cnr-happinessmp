@@ -159,29 +159,31 @@ Config = {
         decayDistance = 200,        -- i tak daleko od miejsca ostatniego przestępstwa
         broadcast = 2000,           -- co ile policja dostaje pozycje poszukiwanych
         silentKick = 60000,         -- poszukiwany, który tyle nie wysyła pozycji, wylatuje z serwera
-        damageCooldown = 10000,     -- atak na gracza daje gwiazdkę najwyżej tak często
+        damageCooldown = 20000,     -- atak na gracza daje gwiazdkę najwyżej tak często
         hitMemory = 30000,          -- tak długo wolno oddać napastnikowi bez gwiazdek (obrona)
         killWindow = 15000,         -- śmierć w tym czasie po trafieniu = zabił ten, kto trafił
     },
     -- stars = {od, do}: przestępstwo podnosi co najmniej do "od", a powyżej "do" już nic nie dodaje.
     -- Napady mają swoje gwiazdki w robbery.kinds.
     crimes = {
-        shooting  = { stars = { 1, 2 }, cooldown = 20000, report = true }, -- report: zgłasza klient, więc bez nagrody
-        assault   = { stars = { 1, 2 }, cooldown = 20000, report = true }, -- pobicie przechodnia
-        theft     = { stars = { 1, 3 }, cooldown = 20000, report = true }, -- kradzież auta
-        attack    = { stars = { 2, 4 } },   -- atak na gracza
+        shooting  = { stars = { 1, 2 }, cooldown = 60000, report = true }, -- report: zgłasza klient, więc bez nagrody; przerwa wspólna dla tych trzech
+        assault   = { stars = { 1, 2 }, cooldown = 60000, report = true }, -- pobicie przechodnia
+        theft     = { stars = { 1, 2 }, cooldown = 60000, report = true }, -- kradzież auta
+        attack    = { stars = { 2, 3 } },   -- atak na gracza
         attackCop = { stars = { 3, 6 } },
         murder    = { stars = { 3, 6 } },   -- zabicie gracza
         convoy    = { stars = { 3, 6 } },
         resist    = { stars = { 2, 2 } },   -- niezapłacony mandat
         smuggling = { stars = { 2, 3 } },   -- odebrany przemyt
-        case      = { stars = { 2, 4 } },   -- zabrana walizka
+        case      = { stars = { 2, 3 } },   -- zabrana walizka
         mugging   = { stars = { 1, 2 } },   -- okradziony przechodzień
     },
     hunt = { stars = 6, bounty = 100, xp = 30 }, -- od tylu gwiazdek każdy widzi i może upolować; nagroda za gwiazdkę
     bots = {
-        delay = 15000, retry = 30000, wave = 30000, maxPeds = 18, maxCars = 9,
+        native = true,              -- true: ściga prawdziwa policja z GTA IV, serwer mówi kiedy i ile gwiazdek; false: nasze boty według levels
+        delay = 5000, retry = 30000, wave = 30000, maxPeds = 18, maxCars = 9,
         renew = 2000, expiry = 6000, loadTimeout = 5000,
+        starsHud = { "HUD_WANTED_FRONT", "HUD_WANTED_BACK" },
         minSpawn = 80, maxSpawn = 150, remove = 200, exit = 20, spacing = 8,
         driving = 5,                -- m/s; szybszego celu w aucie nie gonią pieszo, a radiowozy stają przed nim
         -- mission 6 = pościg z taranowaniem, straight = z tylu metrów jadą prosto na cel; tabela: docs/HAPPINESSMP.md, wiersz o jeździe botów
@@ -314,15 +316,15 @@ Config = {
         -- Każdy typ z tej listy da się obrabować; nowy typ = nowa linia.
         -- Łup rośnie równo przez cały time, a min-max to łup za cały napad.
         kinds = {
-            food    = { time = 30000, min = 200,  max = 400,  stars = { 2, 3 }, xp = 20 },
-            shop    = { time = 30000, min = 300,  max = 500,  stars = { 2, 3 }, xp = 25 },
-            clothes = { time = 30000, min = 400,  max = 700,  stars = { 2, 3 }, xp = 30 },
-            bar     = { time = 30000, min = 300,  max = 600,  stars = { 2, 3 }, xp = 25 },
-            club    = { time = 40000, min = 600,  max = 1000, stars = { 3, 4 }, xp = 40 },
-            garage  = { time = 40000, min = 500,  max = 900,  stars = { 2, 4 }, xp = 35 },
-            dealer  = { time = 45000, min = 900,  max = 1500, stars = { 3, 4 }, xp = 50 },
-            guns    = { time = 45000, min = 1000, max = 1800, stars = { 4, 5 }, xp = 60 },
-            bank    = { time = 60000, min = 4000, max = 7000, stars = { 5, 6 }, xp = 150, eventOnly = true },
+            food    = { time = 30000, min = 200,  max = 400,  stars = { 2, 2 }, xp = 20 },
+            shop    = { time = 30000, min = 300,  max = 500,  stars = { 2, 2 }, xp = 25 },
+            clothes = { time = 30000, min = 400,  max = 700,  stars = { 2, 2 }, xp = 30 },
+            bar     = { time = 30000, min = 300,  max = 600,  stars = { 2, 2 }, xp = 25 },
+            club    = { time = 40000, min = 600,  max = 1000, stars = { 2, 3 }, xp = 40 },
+            garage  = { time = 40000, min = 500,  max = 900,  stars = { 2, 3 }, xp = 35 },
+            dealer  = { time = 45000, min = 900,  max = 1500, stars = { 2, 3 }, xp = 50 },
+            guns    = { time = 45000, min = 1000, max = 1800, stars = { 3, 4 }, xp = 60 },
+            bank    = { time = 60000, min = 4000, max = 7000, stars = { 4, 6 }, xp = 150, eventOnly = true },
         },
     },
 
@@ -352,6 +354,13 @@ Config = {
         gun = { weapon = "pistol", cooldown = 600000 },
     },
 
+    -- Bankomaty z mapy gry. Listę zbiera klient administratora, gdy ten jeździ po mieście (client/atm.lua).
+    atm = {
+        models = { "CJ_NEW_ATM", "GB_cashmachine01", "GB_cashmachine02", "kmb_atm1", "kmb_atm2", "kmb_atm3" },
+        sprite = 72, talk = 2.5, radius = 5, -- ikona; z tylu metrów działa klawisz; tyle przyjmuje serwer
+        range = 25, exact = 0.7, step = 500, -- szukanie: zasięg i dokładność w metrach, co tyle ms
+        max = 200,
+    },
     medic = {
         reviveDistance = 3,
         health = 200,               -- zdrowie po podniesieniu (poniżej 100 gracz ginie)

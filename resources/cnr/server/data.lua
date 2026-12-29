@@ -260,7 +260,7 @@ end
 
 -- gotówkę z ręki można stracić, w banku jest bezpieczna
 CnR.on("cnr:bank", {}, { alive = true }, function(player)
-  if not CnR.atPlace(player, "bank") then return CnR.say(player, "bank_where") end
+  if not CnR.atPlace(player, "bank") and not (CnR.atAtm and CnR.atAtm(player)) then return CnR.say(player, "bank_where") end
   if player.stars > 0 then return CnR.say(player, "bank_wanted") end
   local cash = player.loot
   if cash == 0 then return CnR.say(player, "bank_empty") end

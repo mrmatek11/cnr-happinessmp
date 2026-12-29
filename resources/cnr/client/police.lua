@@ -243,7 +243,7 @@ Thread.Create(function()
 
     if now >= nextSlow then
       nextSlow = now + 500
-      Game.SetMaxWantedLevel(0) -- liczą się tylko nasze gwiazdki, bez policji z gry
+      if not CnR.nativeCops then Game.SetMaxWantedLevel(0) end -- liczą się tylko nasze gwiazdki (client/bots.lua)
       if CnR.state.role ~= "cop" then forgetAlarms(); track(nil) end
       for target, w in pairs(wantedPlayers) do -- serwer powtarza co wanted.broadcast; cisza = już go nie ma
         if now - w.at > 3 * Config.wanted.broadcast then forget(target) end

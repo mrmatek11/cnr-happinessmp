@@ -7,7 +7,7 @@ const TABS = {
   login: [],
   main: ["profile", "daily", "achievements", "work", "fun", "mycars", "party", "gang", "wanted", "settings", "admin", "test"],
   base: ["role", "cars", "mycars", "weapons", "goods", "outfits", "look", "bank"],
-  market: ["weapons"], dealer: ["cars", "mycars"], guns: ["weapons", "goods"], clothes: ["outfits", "look"], bank: ["bank"],
+  market: ["weapons"], dealer: ["cars", "mycars"], guns: ["weapons", "goods"], clothes: ["outfits", "look"], bank: ["bank"], atm: ["bank"],
   food: ["goods"], shop: ["goods"], bar: ["goods"], club: ["goods"],
   hospital: ["goods", "service"], police: ["role", "outfits", "goods", "service"], garage: ["workshop", "mycars", "service"],
 };

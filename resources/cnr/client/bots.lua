@@ -38,8 +38,35 @@ local function release()
   loading = nil
 end
 
+-- Policja z gry. Gwiazdki gry idą za naszymi: mnożnik 0 i poprawka co cfg.renew, więc sama ich nie dodaje ani nie zdejmuje.
+local function native(stars)
+  local id = CnR.me()
+  if stars == 0 then
+    if not CnR.nativeCops then return end
+    CnR.nativeCops = nil
+    Game.ClearWantedLevel(id)
+    return Game.SetMaxWantedLevel(0)
+  end
+  if not CnR.nativeCops then
+    CnR.nativeCops = true
+    Game.SetMaxWantedLevel(#cfg.levels)
+    Game.SetWantedMultiplier(0.0)
+    Game.SetPoliceIgnorePlayer(id, false)
+    Game.DontDispatchCopsForPlayer(id, false)
+    Game.SetCreateRandomCops(true)
+    Game.AllowEmergencyServices(true)
+    Game.SetPoliceRadarBlips(true)
+    for _, part in ipairs(cfg.starsHud) do Game.DisableHud(part, true) end -- gwiazdki pokazuje nasz HUD
+  end
+  if Game.IsWantedLevelGreater(id, stars) or not Game.IsWantedLevelGreater(id, stars - 1) then
+    Game.AlterWantedLevel(id, stars)
+    Game.ApplyWantedLevelChangeNow(id)
+  end
+end
+
 local function stop()
   level = nil
+  native(0)
   release()
   for i in pairs(peds) do removePed(i) end
   for i in pairs(cars) do removeCar(i) end
@@ -172,6 +199,7 @@ CnR.hear("cnr:bots", function(n, refill)
   local old = level
   if not old then testing = Config.dev and CnR.state.stars == 0 end
   level = cfg.levels[n]
+  if cfg.native then return native(n) end
   if old == level and not refill then return end
   local first = refill and 1 or (loading and loading.first or (old and old.peds + 1 or 1))
   release()
