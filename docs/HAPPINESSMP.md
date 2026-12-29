@@ -124,7 +124,7 @@ Serwer musi mieć `episode` = 2. Na epizodzie 0 gra najpewniej nie wczyta 17 aut
 | `developer` | `false` | `true` tylko do testów |
 | `loglevel` | 2 | 1 lub 0 pokazuje więcej |
 | `statstoken` | puste | włącza adres `/stats`; bez niego adres nie istnieje |
-| `chat` | `true` | bez tego nie działają komendy z ukośnikiem |
+| `chat` | `true` | **u nas `false`**, bo tryb ma własny czat, który sam zgłasza komendy; przy `Config.chat.own = false` musi być `true`, inaczej nie działają komendy z ukośnikiem |
 
 ## 5. Skrypty: co wolno, a co nie
 

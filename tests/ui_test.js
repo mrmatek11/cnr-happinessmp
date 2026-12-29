@@ -109,7 +109,7 @@ let browser, checks = 0;
 const ok = (cond, what) => { assert.ok(cond, what); checks++; };
 const eq = (a, b, what) => { assert.deepStrictEqual(a, b, what); checks++; };
 
-async function open(width = 1280, height = 720, lang = "pl") {
+async function open(width = 1280, height = 720, lang = "pl", file = "index.html") {
   const page = await browser.newPage({ viewport: { width, height } });
   page.errors = [];
   page.on("pageerror", e => page.errors.push(String(e)));
@@ -119,7 +119,7 @@ async function open(width = 1280, height = 720, lang = "pl") {
     window.__calls = [];
     const subs = {};
     window.Events = { Subscribe: (n, fn) => { subs[n] = fn; }, Call: (n, args) => window.__calls.push([n, ...args]) };
-    window.__emit = (name, data) => subs.cnr(name, data);
+    window.__emit = (name, data) => (subs.cnr || subs.chat)(name, data);
   });
   const ui = path.join(root, "resources/cnr/ui");
   if (process.env.CNR_CHROMIUM) {
@@ -130,10 +130,11 @@ async function open(width = 1280, height = 720, lang = "pl") {
       if (!/^[a-zA-Z0-9_-]+[.](html|css|js)$/.test(file)) return route.abort();
       return route.fulfill({ path: path.join(ui, file) });
     });
-    await page.goto("https://cnr.test/index.html");
+    await page.goto("https://cnr.test/" + file);
   } else {
-    await page.goto(pathToFileURL(path.join(ui, "index.html")).href);
+    await page.goto(pathToFileURL(path.join(ui, file)).href);
   }
+  if (file !== "index.html") return page;
   // kolory w kształcie z gry: para dochodzi jako obiekt, nie tablica
   await emit(page, "catalog", { ...catalog, colours: catalog.colours.map(c => ({ 1: c[0], 2: c[1] })) });
   await emit(page, "texts", { lang, list: lua[lang] });
@@ -1213,6 +1214,53 @@ const tests = {
       eq(page.errors, [], "błędy JS");
       await page.close();
     }
+  },
+
+  async "czat: wiersze, podpowiedzi, historia, wysyłka"() {
+    const page = await open(1280, 720, "pl", "chat.html");
+    const say = line => emit(page, "line", { text: line }), value = () => page.inputValue("#input");
+    const hints = { 1: { name: "/rob", text: "(napad)" }, 2: { name: "/role", text: "civ|cop" }, 3: { name: "/ticket", text: "[ID]" } };
+    const show = value => emit(page, "open", { text: value, hints, max: 120 });
+    await say("{6FB2FF}Niko: {FFFFFF}" + XSS);
+    eq(await text(page, "#log"), "Niko: " + XSS, "treść od gracza to tekst");
+    eq(await page.locator("#log span").first().evaluate(e => getComputedStyle(e).color), "rgb(111, 178, 255)", "kolor roli");
+    eq(await page.locator("#write").isVisible(), false, "pole schowane");
+    await page.keyboard.press("Enter");
+    eq(await calls(page), [], "zamknięty czat nie łapie klawiszy");
+    await show("/");
+    eq(await page.locator("#hints p").count(), 3, "wszystkie komendy");
+    await page.keyboard.type("ro");
+    eq(await page.locator("#hints b").allInnerTexts(), ["/rob", "/role"], "pasujące");
+    await page.keyboard.press("Tab"); await page.keyboard.press("Tab");
+    eq(await value(), "/role", "Tab idzie po kolei");
+    await page.keyboard.type(" cop");
+    eq(await text(page, "#hints"), "/role civ|cop", "po spacji zostaje jedna");
+    await page.keyboard.press("Enter");
+    eq(await calls(page), [["send", "/role cop"]], "wysłane");
+    await emit(page, "close", {});
+    await show("");
+    eq(await page.locator("#hints").isVisible(), false, "zwykły tekst bez podpowiedzi");
+    await page.keyboard.press("ArrowUp");
+    eq(await value(), "/role cop", "historia");
+    await page.keyboard.press("ArrowDown");
+    eq(await value(), "", "powrót do pustego");
+    await page.keyboard.press("Escape");
+    eq(await calls(page), [["cancel"]], "Esc");
+    for (let i = 0; i < 100; i++) await say("wiersz " + i);
+    const seen = () => page.evaluate(() => { const b = log.getBoundingClientRect(), r = log.lastElementChild.getBoundingClientRect(); return r.bottom <= b.bottom + 1 && r.top >= b.top; });
+    ok(await page.locator("#log p").count() === 80 && await seen(), "limit i najnowszy na dole");
+    await page.keyboard.press("PageUp");
+    await say("nowy");
+    eq(await seen(), false, "czytania starych nic nie przewija");
+    if (shots) await page.screenshot({ path: path.join(shots, "chat.png") });
+    await emit(page, "close", {});
+    ok(await seen(), "po zamknięciu znów najnowsze");
+    await page.waitForTimeout(12800);
+    eq(await page.locator("#log p:visible").count(), 0, "wiersze gasną same");
+    await show("");
+    ok(await page.locator("#log p:visible").count() === 80, "otwarty czat pokazuje je znowu");
+    eq(page.errors, [], "błędy JS");
+    await page.close();
   },
 
   async "HUD: gwiazdki, kasa, poziom, odliczania, nakładki"() {

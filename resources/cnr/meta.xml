@@ -41,6 +41,7 @@
     <script type="server" src="server/getaway.lua"/>
     <script type="server" src="server/gang.lua"/>
     <script type="server" src="server/radio.lua"/>
+    <script type="server" src="server/chat.lua"/>
     <script type="server" src="server/police.lua"/>
     <script type="server" src="server/robbery.lua"/>
     <script type="server" src="server/bots.lua"/>
@@ -76,6 +77,7 @@
 
     <script type="client" src="client/main.lua"/>
     <script type="client" src="client/ui.lua"/>
+    <script type="client" src="client/chat.lua"/>
     <script type="client" src="client/data.lua"/>
     <script type="client" src="client/medic.lua"/>
     <script type="client" src="client/mech.lua"/>
@@ -110,4 +112,6 @@
     <file src="ui/base.js"/>
     <file src="ui/tabs.js"/>
     <file src="ui/app.js"/>
+    <file src="ui/chat.html"/>
+    <file src="ui/chat.js"/>
 </meta>

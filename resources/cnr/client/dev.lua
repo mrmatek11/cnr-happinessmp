@@ -3,7 +3,7 @@
 -- Komunikaty [TEST] są tylko dla autora serwera, dlatego nie ma ich w tekstach pl/en.
 local function log(text, ...)
   text = "[TEST] " .. text:format(...)
-  Chat.AddMessage("{FFFF00}" .. text)
+  CnR.chat("{FFFF00}" .. text)
   Console.Log(text)
 end
 

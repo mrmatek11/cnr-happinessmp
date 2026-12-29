@@ -238,12 +238,12 @@ Events.Subscribe("scriptInit", function()
         end
         padKeys(now)
         local wantsMenu = padMenu(now)
-        if not CnR.menu and not Chat.IsInputActive() and not Game.IsPauseMenuActive() then
+        if not CnR.menu and not CnR.chatOpen() and not Game.IsPauseMenuActive() then
           if action and (pressed(keys.use) or Game.IsButtonJustPressed(0, pad.use.id)) then CnR.try(action.run)
           elseif wantsMenu or pressed(keys.menu) then CnR.openMenu("main")
           elseif pressed(keys.tasks) then CnR.ui("tasks", {}) end
         end
-        local wantsBoard = CnR.logged and not CnR.menu and not Chat.IsInputActive() and not Game.IsPauseMenuActive()
+        local wantsBoard = CnR.logged and not CnR.menu and not CnR.chatOpen() and not Game.IsPauseMenuActive()
           and Game.IsGameKeyboardKeyPressed(keys.board.id) or false
         if wantsBoard ~= board then
           board = wantsBoard

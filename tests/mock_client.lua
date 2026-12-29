@@ -101,9 +101,15 @@ Chat = stubs("Chat", { AddMessage = function(text) Client.chat[#Client.chat + 1]
 Player = stubs("Player", { GetRockstarID = function() return 7 end, GetServerID = function() return 1 end })
 Text, Gizmo, Resource = stubs("Text", {}), stubs("Gizmo", {}), stubs("Resource", {})
 WebUI = stubs("WebUI", {
-  Create = function() return PAGE end,
-  GetEventSource = function() return PAGE end,
-  CallEvent = function(_, name, args)
+  Create = function(url) return url:find("chat.html", 1, true) and PAGE + 1 or PAGE end,
+  GetEventSource = function() return Client.source or PAGE end,
+  CallEvent = function(page, name, args)
+    if page == PAGE + 1 then -- czat: wiersze tam, gdzie wiersze czatu gry
+      assert(name == "chat")
+      if args[1] == "line" then Client.chat[#Client.chat + 1] = args[2].text end
+      Client.chatPage = args[1] == "line" and Client.chatPage or { name = args[1], data = args[2] }
+      return
+    end
     assert(name == "cnr" and type(args[1]) == "string" and type(args[2]) == "table", "WebUI: cnr, {nazwa, tabela}")
     Client.page[#Client.page + 1] = { name = args[1], data = args[2] }
   end,

@@ -44,7 +44,7 @@ Config = {
 
     -- Klawisze GUI; numery: https://happinessmp.net/docs/game/keys
     keys = { use = { id = 18, name = "E" }, menu = { id = 50, name = "M" }, tasks = { id = 65, name = "F7" },
-        board = { id = 44, name = "Z" } }, -- trzymany pokazuje tabelę graczy; TAB zostaje dla broni,
+        board = { id = 44, name = "Z" }, chat = { id = 20, name = "T" }, command = { id = 53, name = "/" } }, -- trzymany pokazuje tabelę graczy; TAB zostaje dla broni,
     -- Pad; numery przycisków w docs/NUMERY.md. Menu po przytrzymaniu, bo krótkie Select zmienia kamerę.
     pad = {
         use = { id = 4, name = "LB" }, menu = 13, menuName = "Select", hold = 500,
@@ -584,6 +584,11 @@ Config = {
         double      = { group = "bikes", model = "DOUBLE",      price = 52000, level = 14 },
         hakuchou    = { group = "bikes", model = "HAKUCHOU",    price = 70000, level = 17 },
         hellfury    = { group = "bikes", model = "HELLFURY",    price = 90000, level = 19 },
+    },
+    -- Własny czat. true wymaga <chat>false</chat> w settings.xml, false: <chat>true</chat>.
+    chat = {
+        own = true, cooldown = 500,
+        colours = { civ = "E8EAEE", cop = "6FB2FF", med = "7FD99B", mech = "F2A03D" }, -- nick, jak kropki ról w menu
     },
     errors = { max = 20, length = 240, pause = 1000 }, -- zgłoszenia błędów skryptu od jednego gracza; pauza przed wznowieniem pętli
     carSell = 0.5,                  -- tyle ceny wraca przy sprzedaży

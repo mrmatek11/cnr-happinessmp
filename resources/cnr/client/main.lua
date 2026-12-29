@@ -34,11 +34,15 @@ function CnR.loop(fn)
   end)
 end
 
+-- Czat gry; client/chat.lua podmienia obie funkcje na własny czat.
+function CnR.chat(text) Chat.AddMessage(text) end
+function CnR.chatOpen() return Chat.IsInputActive() end
+
 -- Powiadomienie na ekranie; chat = true: na czat, a przy otwartym menu także w nim.
 -- Bez działającej strony wszystko idzie na czat.
 local function tell(text, chat)
   local page = CnR.uiReady and CnR.uiReady()
-  if chat or not page then Chat.AddMessage(text) end
+  if chat or not page then CnR.chat(text) end
   if page and (CnR.menu or not chat) then CnR.ui("toast", { text = text }) end
 end
 
@@ -270,9 +274,27 @@ Events.Subscribe("chatCommand", function(text)
   if fn then CnR.try(fn, table.unpack(words, 2)) else CnR.show("unknown_command") end
 end)
 
+local help = { "help", "help_data", "help_police", "help_medic", "help_mech", "help_work", "help_workshop", "help_freeroam", "help_drift", "help_party", "help_gang", "help_company", "help_race", "help_progress", "help_waves", "help_redzone", "help_club" }
+
 CnR.command("/help", function()
-  for _, key in ipairs({ "help", "help_data", "help_police", "help_medic", "help_mech", "help_work", "help_workshop", "help_freeroam", "help_drift", "help_party", "help_gang", "help_company", "help_race", "help_progress", "help_waves", "help_redzone", "help_club" }) do CnR.show(key) end
+  for _, key in ipairs(help) do CnR.show(key) end
 end)
+
+-- Podpowiedzi na czacie wyjęte z tekstów /help: { name = "/ticket", text = "[ID]" }, po alfabecie.
+function CnR.commandHints()
+  local found, list = {}, {}
+  for _, key in ipairs(help) do
+    for name, rest in CnR.t(CnR.lang, key):gmatch("(/[a-z]+)([^/]*)") do
+      local text = rest:match("^ *([^,.]*)"):gsub(" +$", "")
+      if #text >= #(found[name] or "") then found[name] = text end
+    end
+  end
+  for name, text in pairs(found) do
+    if commands[name] then list[#list + 1] = { name = name, text = text } end
+  end
+  table.sort(list, function(a, b) return a.name < b.name end)
+  return list
+end
 
 function CnR.setLang(lang)
   if lang ~= "pl" and lang ~= "en" then return CnR.show("lang_usage") end

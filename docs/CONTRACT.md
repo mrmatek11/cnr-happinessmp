@@ -61,6 +61,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/progress.lua, shared/text_progress.lua | wyzwania dnia, bonus dnia, mnożnik nagród, nagroda za awans | 5. Postęp |
 | server/achievements.lua, shared/text_achievements.lua | osiągnięcia i ranking tygodnia | 5. Postęp |
 | server/party.lua, client/party.lua, shared/text_party.lua | ekipy | 6. Ekipa |
+| server/chat.lua, client/chat.lua, ui/chat.html, ui/chat.js | własny czat (`Config.chat.own`); w skryptach pisz przez `CnR.chat(tekst)`, a czy gracz pisze, mówi `CnR.chatOpen()` | 6. Ekipa |
 | server/gang.lua, client/gang.lua, shared/text_gang.lua | gangi, ich bank, poziom i tereny | 6. Gang |
 | server/admin.lua, client/admin.lua, shared/text_admin.lua | administracja: wyrzucenie, ban, wyciszenie, reset hasła; komenda zmiany hasła | 9. Administracja |
 | client/npc.lua | ludzie w miejscach i przy celach zadań, znaczniki miejsc, napad przez celowanie | 7. Pedy |
@@ -397,6 +398,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:party:leave` | - | - | ma ekipę |
 | `cnr:driving` | bool | guest | zmiana: prowadzi albo nie. Tylko zawęża, kto mógł być kierowcą, sama niczego nie daje |
 | `cnr:party:kick` | target:int | - | lider, cel w jego ekipie |
+| `cnr:chat` | tekst:string | cooldown `chat.cooldown` | zwykły czat do wszystkich zalogowanych; bez wyciszenia, przycięty jak czat ekipy. Wraca do graczy jako `cnr:chat` (gotowy wiersz z kolorem roli) |
 | `cnr:party:chat` | tekst:string | cooldown 1000 | ma ekipę; bez `{` i `}` |
 | `cnr:gang` | "menu"/"chat"/"top"/"turfs" | - | tylko odczyt: zakładka Gang albo czat (`/gang`, `/gang top`, `/gang turfs`) |
 | `cnr:company` | akcja:string, argument:string | - | info, top, create, invite, accept, leave, kick, boss, close, share, deposit, withdraw. Zamknięcie wymaga nazwy, zaproszenie ID, zarządzanie członkiem nicku. |
@@ -708,4 +710,5 @@ Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się 
 | Czy kamera ze skryptu pokazuje auto w salonie i wraca do gracza? | podgląd; wyłącznik: `Config.preview` |
 | Czy 200 to pełne zdrowie? (przykład: /heal ustawia 200, /kill 99) | zdrowie po podniesieniu |
 | Czy powód z `Player.Kick` widać u wyrzuconego gracza? | tekst bana; zapas: wpis w logu serwera |
+| Czy własny czat otwiera się na T i `/`, bierze polskie litery i oddaje klawiaturę po Enter i Esc? | cały czat |
 | Czy `Events.Cancel` w `chatSubmit` zatrzymuje wiadomość? | wyciszenie na zwykłym czacie |

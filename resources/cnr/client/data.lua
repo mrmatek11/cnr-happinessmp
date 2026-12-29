@@ -36,7 +36,7 @@ end
 CnR.sends("/bank", "cnr:bank")
 
 CnR.command("/stats", function()
-  Chat.AddMessage(hudLine())
+  CnR.chat(hudLine())
 end)
 
 local look, parts, saved = Config.look, {}, ""

@@ -20,7 +20,7 @@ if CnR.onPage then CnR.onPage("place", place) end
 
 CnR.hear("cnr:place:line", function(line)
   Console.Log(line)
-  Chat.AddMessage(line)
+  CnR.chat(line)
 end)
 
 -- Gra nie wczytuje gruntu daleko od postaci (sprawdzone 29.12.2026: czekanie na niego zawsze kończyło się po 10 s).
