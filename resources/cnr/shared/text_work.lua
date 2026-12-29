@@ -64,6 +64,11 @@ CnR.addTexts({
   job_quit = { pl = "Zadanie porzucone.", en = "Job dropped." },
   job_timeout = { pl = "{FF5555}Czas na zadanie minął.", en = "{FF5555}The job timed out." },
   job_too_fast = { pl = "{FF5555}Za szybko. Poczekaj %d s.", en = "{FF5555}Too fast. Wait %d s." },
+  first_courier_chat = {
+    pl = "{33CCFF}Pierwszy kurs kuriera! Dowieź paczkę do znacznika za $%d i %d XP. Aby zrezygnować, wpisz /quit.",
+    en = "{33CCFF}Your first courier job! Deliver the parcel to the marker for $%d and %d XP. Type /quit to cancel.",
+  },
+  purchase_level_chat = { pl = "{FF5555}Potrzebny poziom %d. Brakuje %d XP.", en = "{FF5555}Level %d required. You need %d more XP." },
   job_done = { pl = "{55FF55}Zadanie wykonane: $%d, %d XP.", en = "{55FF55}Job done: $%d, %d XP." },
   job_new_courier = { pl = "{33CCFF}Kurs: dowieź paczkę do znacznika. Auto: M > Praca.", en = "{33CCFF}Delivery: take the parcel to the marker. Car: M > Work." },
   job_new_patrol = { pl = "{33CCFF}Zgłoszenie na mieście. Jedź do znacznika.", en = "{33CCFF}Call from the city. Drive to the marker." },

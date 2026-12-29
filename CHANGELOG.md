@@ -7,6 +7,8 @@
 - Salony, baza, sklepy i doki mają czytelne ikony na mapie. Dwie dotychczasowe były w grze prawie niewidoczne. Legenda mapy podaje nazwę miejsca.
 - Czternaście bankomatów jest na mapie od razu, następne dopisuje administrator, jeżdżąc po mieście.
 - Gdy po śmierci gotówka leży na mieście, na ekranie cały czas widać kwotę, odległość i pozostały czas. Gra mówi też, kiedy gotówka zostanie na ulicy, kiedy została minuta, kiedy i dlaczego przepadła oraz czemu nie da się jej podnieść w innej roli niż cywil.
+- Pierwszy kurs kuriera rusza automatycznie raz na sesję, dopóki cywil nie ukończy dostawy. Czat podaje zapłatę, XP i sposób rezygnacji.
+- Przy zablokowanej broni i autach widać brakujące XP i podpowiedź, jak je zdobyć. Brakujące XP podaje też czat przy odmowie zakupu.
 
 ## 0.3.2
 

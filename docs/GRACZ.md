@@ -4,11 +4,13 @@ Dołącz przez klienta HappinessMP. Zmień język poleceniem `/lang pl`, załó�
 
 ## Pierwsze trzy zadania
 
-1. Po założeniu konta grasz od razu jako cywil. Otwórz **M → Profil** i rozpocznij kurs. Pełny postęp znajdziesz w **Wyzwaniach**. Możesz też wpisać `/job`.
-2. Po przyjęciu kursu kliknij przycisk auta służbowego na tej samej karcie albo wpisz `/service`. Dojedź do znacznika i dostarcz paczkę.
+1. Po założeniu konta grasz od razu jako cywil. Pierwszy kurs kuriera ruszy sam, gdy jesteś na nogach, bez gwiazdek i wolny od innych zajęć. Na czacie zobaczysz zapłatę i XP. Postęp sprawdzisz w **M → Wyzwania**. Po `/quit` lub nieudanej próbie do końca sesji zaczynasz kurs ręcznie przez `/job`.
+2. W **M → Profil** wybierz auto służbowe albo wpisz `/service`. Dojedź do znacznika i dostarcz paczkę.
 3. Podejdź do sprzedawcy w sklepie i wpisz `/rob`. Wytrzymaj przynajmniej połowę odliczania, żeby zaliczyć zadanie. Uciekaj z łupem. Oddal się ponad 200 m od miejsca przestępstwa, unikaj policji i poczekaj na zniknięcie gwiazdek. W banku lub bazie użyj `/bank`.
 
 Za komplet dostajesz dodatkowe $1000 i 100 XP raz na konto. Stan banku jest bezpieczniejszy od gotówki przy sobie. Przy aresztowaniu tracisz łup. Gdy zginiesz z łupem od NPC albo w wypadku, leży 5 minut w miejscu śmierci i możesz po niego wrócić jako cywil: trasa jest na mapie, a na ekranie widać kwotę, odległość i czas. Zabity przez gracza za gwiazdki tracisz łup od razu. Łup wpłacisz też w bankomacie (ikona banku na mapie), bez gwiazdek. Przy jednej gwiazdce masz 15 s na opłacenie wystawionego mandatu przez `/pay`. Od dwóch policjant może Cię aresztować, od trzech może strzelać.
+
+Pistolet odblokujesz na poziomie 2 (100 XP). Pracuj, wykonuj wyzwania dnia lub rób napady. Przy zablokowanej broni i autach w menu widać, ile XP jeszcze brakuje.
 
 ## Role i poziom służby
 

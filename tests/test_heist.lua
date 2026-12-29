@@ -3,6 +3,7 @@ Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "
   "server/sha256", "server/data", "server/role", "server/account", "server/progress", "server/party", "server/police", "server/robbery", "server/medic",
   "server/case", "server/director", "server/work", "server/heist")
 
+Config.daily.first = {} -- bez kursu na start
 Config.levelReward = 0 -- oddzielamy premię za dostawę od awansu
 Config.event.kinds = { "hot" } -- znaleźne za walizkę przy banku zmieniałoby kwoty
 local bank, cfg = Config.robbery.kinds.bank, Config.heist

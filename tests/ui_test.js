@@ -551,6 +551,7 @@ const tests = {
     };
     await reason("blista", lua.pl.ui_need_owned);
     await reason("cavalcade", lua.pl.ui_need_level.replace("%d", 9));
+    eq(await text(page, ".pick [data-arg=cavalcade] small"), lua.pl.ui_missing_xp.replace("%d", 400), "XP do auta");
     await reason("manana", "");
     await emit(page, "state", state({ money: 100 }));
     await reason("manana", lua.pl.ui_need_money.replace("%s", "$1\u00a0700"));
@@ -647,6 +648,8 @@ const tests = {
     await menu(page, "guns");
     const sniper = page.locator("[data-arg=sniper]");
     eq(await sniper.getAttribute("aria-disabled"), "true", "za niski poziom");
+    eq(await text(page, "[data-arg=sniper] small"), lua.pl.ui_missing_xp.replace("%d", 15800), "XP do broni kilka poziomów wyżej");
+    eq(await text(page, ".note"), lua.pl.ui_xp_hint, "źródła XP");
     await sniper.focus();
     eq(await text(page, "footer"), lua.pl.ui_need_level.replace("%d", 20), "powód na dole");
     eq(await page.locator("footer.bad").count(), 1, "powód wyróżniony");

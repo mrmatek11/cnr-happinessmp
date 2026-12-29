@@ -60,6 +60,7 @@ function CnR.resumeJob(player)
   job.startedAt, job.legAt, job.tipUntil, job.rushed = now, now, 0, true
   job.minTime = d / Config.job.maxSpeed * 1000
   player.job = job
+  if job.kind == "courier" then player.firstCourier = nil end
   if job.kind == "export" then CnR.send(player, "cnr:export", CnR.exportCar()) end -- klient jeszcze nie zna modelu
   CnR.send(player, "cnr:job", job.kind, job.x, job.y, job.z, msLeft)
   CnR.say(player, "job_resumed")
@@ -83,7 +84,7 @@ local function startJob(player, kind, target, pay, xp)
   send(player, kind, target.x, target.y, target.z)
 end
 
-CnR.on("cnr:job:start", { CnR.str(16) }, { alive = true }, function(player, kind)
+local function requestJob(player, kind)
   local job = Config.jobs[kind] or Config.service[kind]
   if not job then return end
   if player.role ~= job.role then return CnR.say(player, "job_wrong_role") end
@@ -96,7 +97,10 @@ CnR.on("cnr:job:start", { CnR.str(16) }, { alive = true }, function(player, kind
 
   local km = CnR.distance(player.pos, target) / 1000
   startJob(player, kind, target, Config.job.base + Config.job.perKm * km, Config.job.xpBase + Config.job.xpPerKm * km)
-end)
+  if kind == "courier" then player.firstCourier = nil end
+end
+
+CnR.on("cnr:job:start", { CnR.str(16) }, { alive = true }, requestJob)
 
 -- Eksport: jedno poszukiwane auto naraz. Serwer nie widzi modelu auta, więc ufa klientowi; chroni przed tym
 -- minimalny czas dojazdu i przerwa po dostawie.
@@ -272,6 +276,11 @@ end
 CnR.every(Config.tick, function()
   local now = System.GetTime()
   for _, player in pairs(CnR.players) do
+    if player.firstCourier and player.role == "civ" and player.stars == 0 and CnR.free(player)
+      and CnR.position(player) and now >= (player.cooldowns.job or 0) then
+      requestJob(player, "courier")
+      if player.job then CnR.say(player, "first_courier_chat", player.job.pay, player.job.xp) end
+    end
     if player.job and now - player.job.startedAt >= Config.job.timeout then
       endJob(player)
       CnR.say(player, "job_timeout")

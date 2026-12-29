@@ -8,6 +8,7 @@ CnR.addActivity = function(kind, fits, start, running)
 end
 Mock.load("server/waves")
 
+Config.daily.first = {} -- bez kursu na start
 Config.levelReward = 0
 local cfg = Config.waves
 local function enter(n, role)
