@@ -142,6 +142,9 @@ function CnR.raise(x, y, z, heading)
   local char = Game.GetPlayerChar(id)
   Game.ClearCharTasksImmediately(char)
   Game.SetCharHealth(char, Config.medic.health)
+  -- Po śmierci gra nie oddaje sterowania sama. Areszt blokuje je dopiero po wstaniu.
+  Game.FreezeCharPosition(char, false)
+  Game.SetPlayerControlForNetwork(id, true, false)
 end
 
 -- losowy punkt na drodze co najmniej cfg.minSpawn od `me`; fits(spot, odległość) może go odrzucić
@@ -192,11 +195,9 @@ function CnR.spawn()
   Game.RequestCollisionAtPosn(s.x, s.y, s.z)
   CnR.raise(s.x, s.y, s.z, s.heading)
 
-  local id, char = CnR.me()
+  local _, char = CnR.me()
   Game.SetCharVisible(char, true)
   Game.SetCharCollision(char, true)
-  Game.FreezeCharPosition(char, false)
-  Game.SetPlayerControlForNetwork(id, true, false)
   Game.CamRestoreJumpcut()
   Game.ForceLoadingScreen(false)
   Game.DoScreenFadeIn(500)

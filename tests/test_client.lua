@@ -124,6 +124,10 @@ local function die()
   me.dead, me.health = true, 0
   Mock.run(1000)
 end
+local controls = called("SetPlayerControlForNetwork")
+CnR.raise(1.0, 2.0, 3.0, 0.0)
+local control = Client.calls[#Client.calls]
+assert(called("SetPlayerControlForNetwork") == controls + 1 and control.args[2] == true, "po wstaniu gracz ma sterowanie")
 local OK, SELF, STUCK = "OK: podniesiony przez skrypt", "gra odrodzila sama", "BLAD: ResurrectNetworkPlayer"
 
 die()

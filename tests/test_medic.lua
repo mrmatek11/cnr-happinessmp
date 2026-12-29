@@ -188,6 +188,7 @@ Game = {
   GetCharCoordinates = function() return 10.0, 20.0, 30.0 end,
   GetCharHeading = function() return 90.0 end,
   RequestCollisionAtPosn = function() end,
+  FreezeCharPosition = function() end, SetPlayerControlForNetwork = function() end,
   ResurrectNetworkPlayer = function(_, x, y, z, h) raised[#raised + 1] = { x, y, z, h }; dead = false end,
   ClearCharTasksImmediately = function() end,
   SetCharHealth = function() end,
