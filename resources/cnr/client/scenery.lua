@@ -41,8 +41,8 @@ function CnR.putObject(spot, vehicle, slot)
   local x1, y1, z1, x2, y2, z2 = Game.GetModelDimensions(model)
   local bay, r = spot.bay or scenery.bay, scenery.radius
   if slot then x1, y1, x2, y2 = -r, -r, r, r end
-  if stopped or CnR.distance(CnR.here(), spot) > scenery.distance then
-    why = "far"
+  if stopped then
+    why = "stopped"
   elseif vehicle and (x1 < -bay.x or x2 > bay.x or y1 < -bay.y or y2 > bay.y) then
     why = "model"
   elseif occupied(spot, ground, x1, y1, x2, y2, z2 - z1, vehicle) then

@@ -66,9 +66,11 @@ local function scenery(run)
   while ride == run and gates[run.next] do
     for i = run.next, math.min(#gates, run.next + cfg.ahead - 1) do
       if not run.objects[i] then
+        local a, b = gates[i - 1], gates[i]
+        -- daleki teren jeszcze się wczytuje, więc czekamy z całą bramką
+        if not Game.GetGroundZFor3dCoord(b.x + 0.0, b.y + 0.0, b.z + 3.0) then break end
         local objects = {}
         run.objects[i] = objects
-        local a, b = gates[i - 1], gates[i]
         local dx, dy = b.x - a.x, b.y - a.y
         local len = math.sqrt(dx * dx + dy * dy)
         local heading = Game.GetHeadingFromVector2d(dx + 0.0, dy + 0.0)
