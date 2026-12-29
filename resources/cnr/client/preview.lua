@@ -150,7 +150,7 @@ CnR.onPage("preview", function(key, colour)
     return Game.ChangeCarColour(view.car, colour, colour)
   end
   local request = wanted
-  Thread.Create(function() show(request) end)
+  CnR.thread(function() show(request) end)
 end)
 
 function CnR.characterView() return view and view.frame end

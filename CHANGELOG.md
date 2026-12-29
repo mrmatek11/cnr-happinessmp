@@ -1,5 +1,14 @@
 # Historia zmian
 
+## 0.6.5
+
+- Dziesięć nowych aut w salonie: Issi 1959, Phoenix, Gauntlet 1970, Yosemite, Sultan 1998, Elegy 1989, Comet 1975, Torero, Turismo 1987 i Cheetah 1984. Gracz pobiera je przed wejściem (9,6 MB). Autor modeli: Thundersmacker, paczka First Degree (DrShagz, danieldraken). Jazda NIESPRAWDZONA w grze.
+- Nowy HUD. Kasę, gwiazdki, broń i radar rysuje gra, w układzie i kolorach z addonu `cnr_hud`. Obok radaru na stałe jest tylko gotówka do stracenia, a poziom i bieżące zadanie pokazują się na chwilę po zmianie. Po wejściu do gry przez 20 sekund widać tam klawisze. Pełny panel zadań otwiera F7. NIESPRAWDZONE w grze.
+- Błąd skryptu u gracza nie wyłącza już klawiszy ani znaczników do końca sesji: pętla rusza od nowa. Błędy graczy zapisują się w logu serwera (`BLAD U GRACZA`).
+- Panel zadań, tabela graczy, awans, zaproszenie, wyścig i odliczanie w stylu powiadomień. Rola i poziom są stale widoczne przy radarze.
+- Powiadomienia z ikoną tematu na kolorowym kafelku: zielony to sukces, czerwony odmowa, bursztynowy informacja.
+- Własny czat w stylu HUD-u. Otwiera się na T, a `/` od razu pokazuje komendy z podpowiedzią, co wpisać. Tab uzupełnia, strzałki cofają do wpisanych, PageUp przewija. Wyciszenie sprawdza teraz serwer. Wymaga `<chat>false</chat>` w `settings.xml`. NIESPRAWDZONE w grze.
+
 ## 0.6.4
 
 - Trzymany klawisz Z pokazuje tabelę graczy: gang, rola, poziom, zabójstwa, zgony, kursy ciężarówką, ping i gwiazdki. Zabójstwa i zgony liczą się od tej wersji i zostają na koncie. NIESPRAWDZONE w grze.

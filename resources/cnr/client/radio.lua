@@ -15,7 +15,7 @@ CnR.hear("cnr:backup", function(id, x, y, z)
 end)
 
 Events.Subscribe("scriptInit", function()
-  Thread.Create(function()
+  CnR.loop(function()
     while true do
       for key, endsAt in pairs(calls) do
         if CnR.state.role ~= "cop" or System.GetTime() >= endsAt then

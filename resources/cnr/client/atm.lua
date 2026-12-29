@@ -66,7 +66,7 @@ CnR.onStop(function()
 end)
 
 Events.Subscribe("scriptInit", function()
-  Thread.Create(function()
+  CnR.loop(function()
     local nextStep, near = 0, false
     while not stopped do
       local now = System.GetTime()

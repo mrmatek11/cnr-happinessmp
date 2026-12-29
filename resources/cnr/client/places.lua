@@ -20,7 +20,7 @@ if CnR.onPage then CnR.onPage("place", place) end
 
 CnR.hear("cnr:place:line", function(line)
   Console.Log(line)
-  Chat.AddMessage(line)
+  CnR.chat(line)
 end)
 
 -- Gra nie wczytuje gruntu daleko od postaci (sprawdzone 29.12.2026: czekanie na niego zawsze kończyło się po 10 s).
@@ -59,7 +59,7 @@ function CnR.moveTo(id, p)
   if p.heading then
     if car then Game.SetCarHeading(car, p.heading + 0.0) else Game.SetCharHeading(char, p.heading + 0.0) end
   end
-  Thread.Create(function()
+  CnR.thread(function()
     local untilAt, ground = System.GetTime() + Config.placeEdit.loadTime, false
     repeat
       Game.RequestCollisionAtPosn(p.x, p.y, p.z)

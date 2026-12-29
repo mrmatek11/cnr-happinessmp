@@ -61,6 +61,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/progress.lua, shared/text_progress.lua | wyzwania dnia, bonus dnia, mnożnik nagród, nagroda za awans | 5. Postęp |
 | server/achievements.lua, shared/text_achievements.lua | osiągnięcia i ranking tygodnia | 5. Postęp |
 | server/party.lua, client/party.lua, shared/text_party.lua | ekipy | 6. Ekipa |
+| server/chat.lua, client/chat.lua, ui/chat.html, ui/chat.js | własny czat (`Config.chat.own`); w skryptach pisz przez `CnR.chat(tekst)`, a czy gracz pisze, mówi `CnR.chatOpen()` | 6. Ekipa |
 | server/gang.lua, client/gang.lua, shared/text_gang.lua | gangi, ich bank, poziom i tereny | 6. Gang |
 | server/admin.lua, client/admin.lua, shared/text_admin.lua | administracja: wyrzucenie, ban, wyciszenie, reset hasła; komenda zmiany hasła | 9. Administracja |
 | client/npc.lua | ludzie w miejscach i przy celach zadań, znaczniki miejsc, napad przez celowanie | 7. Pedy |
@@ -212,7 +213,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.setDead(player, bool)` | medic | jedyna droga zmiany stanu rannego |
 | `CnR.revive(player)` | medic | rozkaz wstania w miejscu, bez nagrody |
 
-Wspólne u klienta (client/main.lua): `CnR.onStop(fn)` (sprzątanie po zatrzymaniu trybu; znaczniki z `CnR.marker` znikają same), `CnR.show(key, ...)`, `CnR.roadSpot(me, cfg, fits)` (losowy punkt na drodze co najmniej `cfg.minSpawn` od gracza), `CnR.raise(x,y,z,heading)`, `CnR.spawn()`, `CnR.command(name, fn)` gdzie `fn(arg1, arg2, ...)` dostaje słowa po komendzie, `CnR.sends(komenda, zdarzenie, ...)` = komenda, która tylko wysyła zdarzenie z tymi argumentami, `CnR.hear(name, fn)` = zdarzenie z serwera, `CnR.marker(key, x, y, z, sprite, route, colour)` i `CnR.unmark(key)` = znacznik na mapie, `CnR.me()` -> playerId, char, `CnR.here()` -> {x,y,z}, `CnR.loadModel(name, hash?)` -> hash albo nil po błędzie lub przekroczeniu `Config.modelTimeout`, `CnR.setModel(name)` -> bool (oba tylko z wątku), `CnR.giveWeapon(id, ammo)` (client/data.lua), `CnR.state` = ostatnie `cnr:state` (role, money, xp, level, stars, loot).
+Wspólne u klienta (client/main.lua): `CnR.loop(fn)` = wątek z pętlą na całą grę (po błędzie rusza od nowa), `CnR.thread(fn)` = wątek jednorazowy, `CnR.try(fn, ...)` = `pcall`, który zgłasza błąd; gołego `Thread.Create` u klienta nie używamy, bo jego błąd kończy wątek po cichu. Zgłoszenie idzie do logu serwera zdarzeniem `cnr:error`. `CnR.onStop(fn)` (sprzątanie po zatrzymaniu trybu; znaczniki z `CnR.marker` znikają same), `CnR.show(key, ...)`, `CnR.roadSpot(me, cfg, fits)` (losowy punkt na drodze co najmniej `cfg.minSpawn` od gracza), `CnR.raise(x,y,z,heading)`, `CnR.spawn()`, `CnR.command(name, fn)` gdzie `fn(arg1, arg2, ...)` dostaje słowa po komendzie, `CnR.sends(komenda, zdarzenie, ...)` = komenda, która tylko wysyła zdarzenie z tymi argumentami, `CnR.hear(name, fn)` = zdarzenie z serwera, `CnR.marker(key, x, y, z, sprite, route, colour)` i `CnR.unmark(key)` = znacznik na mapie, `CnR.me()` -> playerId, char, `CnR.here()` -> {x,y,z}, `CnR.loadModel(name, hash?)` -> hash albo nil po błędzie lub przekroczeniu `Config.modelTimeout`, `CnR.setModel(name)` -> bool (oba tylko z wątku), `CnR.giveWeapon(id, ammo)` (client/data.lua), `CnR.state` = ostatnie `cnr:state` (role, money, xp, level, stars, loot).
 
 GUI u klienta (client/ui.lua): `CnR.ui(name, data)` = dane dla strony (punkt 7), `CnR.openMenu(name)`, `CnR.closeMenu()`, `CnR.menu` = nazwa otwartego menu albo nil, `CnR.timer(key, msLeft)` = odliczanie na ekranie (tekst `timer_<key>`, 0 kończy), `CnR.onPage(name, fn)` = zdarzenie ze strony, `CnR.addAction(fn)` = podpowiedź przy klawiszu akcji: `fn()` zwraca nil albo `{ text = "...", run = function }`, `CnR.uiReady()`.
 
@@ -397,6 +398,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:party:leave` | - | - | ma ekipę |
 | `cnr:driving` | bool | guest | zmiana: prowadzi albo nie. Tylko zawęża, kto mógł być kierowcą, sama niczego nie daje |
 | `cnr:party:kick` | target:int | - | lider, cel w jego ekipie |
+| `cnr:chat` | tekst:string | cooldown `chat.cooldown` | zwykły czat do wszystkich zalogowanych; bez wyciszenia, przycięty jak czat ekipy. Wraca do graczy jako `cnr:chat` (gotowy wiersz z kolorem roli) |
 | `cnr:party:chat` | tekst:string | cooldown 1000 | ma ekipę; bez `{` i `}` |
 | `cnr:gang` | "menu"/"chat"/"top"/"turfs" | - | tylko odczyt: zakładka Gang albo czat (`/gang`, `/gang top`, `/gang turfs`) |
 | `cnr:company` | akcja:string, argument:string | - | info, top, create, invite, accept, leave, kick, boss, close, share, deposit, withdraw. Zamknięcie wymaga nazwy, zaproszenie ID, zarządzanie członkiem nicku. |
@@ -439,7 +441,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:place:line` | tekst | wiersz do logu i na czat administratora |
 | `cnr:test:load`, `cnr:test:go` | x, y, z[, heading (-1 = brak)] | jak `cnr:place:load` i `cnr:place:go`, dla dowolnego punktu |
 | `cnr:test:do` | co (heal/kill/god/free), włącz:bool | tylko z panelu testowego |
-| `cnr:say` | tekst, chat:bool | gotowy komunikat: powiadomienie na ekranie, a przy chat = true czat (rozmowy, pomoc, listy; `CnR.onChat(key)`) |
+| `cnr:say` | tekst, chat:bool, klucz | gotowy komunikat: powiadomienie na ekranie, a przy chat = true czat (rozmowy, pomoc, listy; `CnR.onChat(key)`) |
 | `cnr:ui` | name, data:table | dane dla strony, bez zmian (punkt 7) |
 | `cnr:mute` | ms | tyle nie wolno pisać na czacie; 0 = już wolno |
 | `cnr:state` | role, money, xp, level, stars, loot, rank, rankXp | cały HUD; role = "" przed logowaniem; rank = poziom służby, 0 u cywila |
@@ -548,7 +550,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
 | `drop` | {cash, ms, total, distance} = gotówka po śmierci: ile, ile zostało, z ilu i jak daleko; {} = koniec | freeroam.lua |
 | `dead` | {text, ms} = nakładka rannego z odliczaniem (ms może nie być); {} = koniec | medic.lua |
-| `toast` | {text} powiadomienie na ekranie i w menu, z kodami `{RRGGBB}`; kilka naraz układa się w stos, a powtórka i kolejna liczba odliczania (`3...`) zastępują starą | main.lua |
+| `toast` | {text, key} ikonę wybiera początek klucza (`TOPICS` w ui/base.js), kolor kafelka pierwszy kod w tekście; powiadomienie na ekranie i w menu, z kodami `{RRGGBB}`; kilka naraz układa się w stos, a powtórka i kolejna liczba odliczania (`3...`) zastępują starą | main.lua |
 | `levelup` | {level, reward, new: [{key, kind}]}; kind: car, weapon, goods, skin | ui.lua |
 
 Ze strony: `["send", zdarzenie, argumenty...]` = zdarzenie do serwera z punktu 5, `["close"]`, `["lang", "pl"|"en"]`, `["preview", carKey, colour]` i `["preview"]` = pokaż lub schowaj auto w salonie.
@@ -708,4 +710,5 @@ Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się 
 | Czy kamera ze skryptu pokazuje auto w salonie i wraca do gracza? | podgląd; wyłącznik: `Config.preview` |
 | Czy 200 to pełne zdrowie? (przykład: /heal ustawia 200, /kill 99) | zdrowie po podniesieniu |
 | Czy powód z `Player.Kick` widać u wyrzuconego gracza? | tekst bana; zapas: wpis w logu serwera |
+| Czy własny czat otwiera się na T i `/`, bierze polskie litery i oddaje klawiaturę po Enter i Esc? | cały czat |
 | Czy `Events.Cancel` w `chatSubmit` zatrzymuje wiadomość? | wyciszenie na zwykłym czacie |

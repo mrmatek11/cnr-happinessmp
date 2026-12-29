@@ -458,6 +458,7 @@ Numer stroju to pozycja na liście roli.
 | `blista` | Blista | `BLISTA` | `0xEB70965F` | cars | 1 | $2500 |
 | `burrito` | Burrito | `BURRITO` | `0xAFBB2CA4` | trucks | 1 | $6000 |
 | `caddy` | Caddy | `CADDY` | `0x44623884` | cars | 2 | $3000 |
+| `issi` | Issi 1959 | `ISSI` ⚠ | `0x730CE01F` | cars | 2 | $3500 |
 | `sanchez` | Sanchez | `SANCHEZ` | `0x2EF89E46` | bikes | 2 | $4000 |
 | `peyote` | Peyote | `PEYOTE` | `0x6D19CCBC` | cars | 3 | $4500 |
 | `futo` | Futo | `FUTO` | `0x7836CE2F` | sport | 3 | $5000 |
@@ -477,13 +478,17 @@ Numer stroju to pozycja na liście roli.
 | `dukes` | Dukes | `DUKES` | `0x2B26F456` | cars | 7 | $15000 |
 | `nrg` | NRG 900 | `NRG900` | `0x47B9138A` | bikes | 7 | $16000 |
 | `sentinel` | Sentinel | `SENTINEL` | `0x50732C82` | sport | 7 | $17000 |
+| `sultan2` | Sultan 1998 | `SULTAN2` ⚠ | `0x3404691C` | sport | 7 | $18000 |
 | `rebla` | Rebla | `REBLA` | `0x04F48FC4` | suv | 7 | $19000 |
 | `packer` | Packer | `PACKER` | `0x21EEE87D` | trucks | 7 | $36000 |
 | `slamvan` | Slamvan | `SLAMVAN` | `0x2B7F9DE3` | cars | 8 | $18000 |
+| `phoenix` | Phoenix | `PHOENIX` ⚠ | `0x831A21D5` | cars | 8 | $20000 |
 | `sultan` | Sultan | `SULTAN` | `0x39DA2754` | sport | 8 | $20000 |
 | `bobber` | Bobber | `BOBBER` | `0x92E56A2C` | bikes | 8 | $21000 |
+| `yosemite2` | Yosemite | `YOSEMITE2` ⚠ | `0x64F49967` | suv | 8 | $22000 |
 | `drift_sentinel` | Sentinel Drift | `SENTINEL` | `0x50732C82` | drift | 8 | $24000 |
 | `sabregt` | Sabre GT | `SABREGT` | `0x9B909C94` | cars | 9 | $22000 |
+| `gauntlet` | Gauntlet 1970 | `GAUNTLET` ⚠ | `0x94B395C5` | cars | 9 | $24000 |
 | `cavalcade` | Cavalcade | `CAVALCADE` | `0x779F23AA` | suv | 9 | $27000 |
 | `bati` | Bati 800 | `BATI2` | `0xCADD5D2D` | bikes | 9 | $28000 |
 | `tampa` | Tampa | `TAMPA` | `0x39F9C898` | cars | 10 | $26000 |
@@ -493,6 +498,7 @@ Numer stroju to pozycja na liście roli.
 | `akuma` | Akuma | `AKUMA` | `0x63ABADE7` | bikes | 11 | $34000 |
 | `patriot` | Patriot | `PATRIOT` | `0xCFCFEB3B` | suv | 11 | $35000 |
 | `buffalo` | Buffalo | `BUFFALO` | `0xEDD516C6` | sport | 11 | $38000 |
+| `elegy2` | Elegy 1989 | `ELEGY2` ⚠ | `0xDE3D9D22` | sport | 12 | $40000 |
 | `hexer` | Hexer | `HEXER` | `0x11F76C14` | bikes | 12 | $42000 |
 | `feltzer` | Feltzer | `FELTZER` | `0xBE9075F1` | sport | 12 | $43000 |
 | `serrano` | Serrano | `SERRANO` | `0x4FB1A214` | suv | 13 | $46000 |
@@ -501,16 +507,20 @@ Numer stroju to pozycja na liście roli.
 | `double` | Double T | `DOUBLE` | `0x9C669788` | bikes | 14 | $52000 |
 | `banshee` | Banshee | `BANSHEE` | `0xC1E908D2` | sport | 15 | $58000 |
 | `cavalcade2` | Cavalcade FXT | `CAVALCADE2` | `0xD0EB2BE5` | suv | 15 | $60000 |
+| `comet2` | Comet 1975 | `COMET2` ⚠ | `0xC1AE4D16` | sport | 15 | $60000 |
 | `supergt` | SuperGT | `SUPERGT` | `0x6C9962A9` | sport | 16 | $65000 |
 | `hakuchou` | Hakuchou | `HAKUCHOU` | `0x4B6C568A` | bikes | 17 | $70000 |
 | `coquette` | Coquette | `COQUETTE` | `0x067BC037` | sport | 17 | $72000 |
 | `drift_banshee` | Banshee Drift | `BANSHEE` | `0xC1E908D2` | drift | 17 | $74000 |
 | `comet` | Comet | `COMET` | `0x3F637729` | sport | 18 | $80000 |
 | `hellfury` | Hellfury | `HELLFURY` | `0x22DC8E7F` | bikes | 19 | $90000 |
+| `torero` | Torero | `TORERO` ⚠ | `0x59A9E570` | sport | 19 | $95000 |
 | `cognoscenti` | Cognoscenti | `COGNOSCENTI` | `0x86FE0B60` | cars | 20 | $100000 |
 | `drift_comet` | Comet Drift | `COMET` | `0x3F637729` | drift | 20 | $100000 |
 | `f620` | F620 | `F620` | `0xDCBCBE48` | sport | 21 | $110000 |
+| `turismo2` | Turismo 1987 | `TURISMO2` ⚠ | `0xC575DF11` | sport | 21 | $115000 |
 | `turismo` | Turismo | `TURISMO` | `0x8EF34547` | sport | 22 | $125000 |
+| `cheetah1` | Cheetah 1984 | `CHEETAH1` ⚠ | `0x1D19FEF0` | sport | 23 | $135000 |
 | `infernus` | Infernus | `INFERNUS` | `0x18F25AC7` | sport | 25 | $150000 |
 | `superd` | Super Diamond | `SUPERD` | `0x42F2ED16` | cars | 27 | $180000 |
 | `bullet` | Bullet GT | `BULLET` | `0x9AE6DDA1` | sport | 28 | $200000 |
@@ -562,8 +572,8 @@ Najem od drugiej dostawy kosztuje 30% stawki przed premią firmy. Odzyskanie wra
 | `m4` | Karabinek | 15 | 240 | 16 | $10000 |
 | `sniper` | Karabin snajperski | 17 | 30 | 20 | $15000 |
 
-## ⚠ Modele spoza list GTA IV i TBoGT (31)
+## ⚠ Modele spoza list GTA IV i TBoGT (41)
 
-`BM_CONE_1`, `BM_IND_CRATE_01`, `BM_IND_CRATE_02`, `BM_IND_CRATE_03`, `BM_cont_Red`, `BM_cont_blue`, `BM_cratepallate`, `BM_drum_1`, `BM_drum_10`, `BM_generator_2`, `BM_newskiosk`, `BM_vend_snak`, `BM_vend_soda1`, `CJ_BIN_1`, `CJ_BRIAZER`, `CJ_IND_CRATE_2`, `CJ_IND_LIGHT_1`, `CJ_IND_LIGHT_2`, `CJ_IND_LIGHT_4`, `CJ_IND_WOODPILE_5`, `CJ_PORTA_CABIN_1`, `CJ_Pallet_trolly_2`, `E2_Parachute`, `EC_hbr_bench_1`, `EC_hbr_bench_2`, `EC_hbr_trucktyre`, `EC_trailer_Ptank1`, `GB_CAFEchair1`, `GB_CAFEtable1`, `GB_hotdogstand01`, `GB_portaloo01`
+`BM_CONE_1`, `BM_IND_CRATE_01`, `BM_IND_CRATE_02`, `BM_IND_CRATE_03`, `BM_cont_Red`, `BM_cont_blue`, `BM_cratepallate`, `BM_drum_1`, `BM_drum_10`, `BM_generator_2`, `BM_newskiosk`, `BM_vend_snak`, `BM_vend_soda1`, `CHEETAH1`, `CJ_BIN_1`, `CJ_BRIAZER`, `CJ_IND_CRATE_2`, `CJ_IND_LIGHT_1`, `CJ_IND_LIGHT_2`, `CJ_IND_LIGHT_4`, `CJ_IND_WOODPILE_5`, `CJ_PORTA_CABIN_1`, `CJ_Pallet_trolly_2`, `COMET2`, `E2_Parachute`, `EC_hbr_bench_1`, `EC_hbr_bench_2`, `EC_hbr_trucktyre`, `EC_trailer_Ptank1`, `ELEGY2`, `GAUNTLET`, `GB_CAFEchair1`, `GB_CAFEtable1`, `GB_hotdogstand01`, `GB_portaloo01`, `ISSI`, `PHOENIX`, `SULTAN2`, `TORERO`, `TURISMO2`, `YOSEMITE2`
 
 Serwer ma epizod 2 (TBoGT), a dokumentacja HappinessMP nie wymienia ich ani przy GTA IV, ani przy TBoGT. **Mogą się nie wczytać.** W grze wystarczy podejść do sprzedawcy w salonie i wybrać takie auto: jeśli obok menu nic się nie pojawi, a w logu gry jest `Nie wczytano modelu`, trzeba je usunąć albo podmienić. Kupno auta, którego gra nie ma, i tak pobierze pieniądze.

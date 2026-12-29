@@ -10,7 +10,7 @@ local function isDead()
 end
 
 Events.Subscribe("scriptInit", function()
-  Thread.Create(function()
+  CnR.loop(function()
     while true do
       if CnR.spawned then
         if isDead() then

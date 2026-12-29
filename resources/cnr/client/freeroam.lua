@@ -91,7 +91,7 @@ end
 CnR.onStop(function() if victim then release(1) end end)
 
 Events.Subscribe("scriptInit", function()
-  Thread.Create(function()
+  CnR.loop(function()
     local nextStep = 0
     while true do
       local now = System.GetTime()

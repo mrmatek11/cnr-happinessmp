@@ -235,3 +235,10 @@ CnR.on("cnr:password", { CnR.str(256), CnR.str(256) }, {}, function(player, old,
     setPassword(player, row, new, function() CnR.say(player, "password_done") end)
   end)
 end)
+
+-- Błędy skryptu od graczy, żeby było je widać w logu serwera.
+CnR.on("cnr:error", { CnR.str(Config.errors.length) }, { guest = true, cooldown = 50 }, function(player, text)
+  player.errors = (player.errors or 0) + 1
+  if player.errors > Config.errors.max then return end
+  Console.Log(("[cnr] BLAD U GRACZA %s: %s"):format(player.name or player.id, (text:gsub("[{}]", ""))))
+end)

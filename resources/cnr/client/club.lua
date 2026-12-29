@@ -11,7 +11,7 @@ CnR.hear("cnr:club", function(x, y, z, active)
 end)
 
 CnR.hear("cnr:dance", function()
-  Thread.Create(function()
+  CnR.thread(function()
     local _, char = CnR.me()
     local list = Game.IsCharMale(char) and cfg.dances.male or cfg.dances.female
     local dance = list[math.random(#list)]

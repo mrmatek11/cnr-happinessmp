@@ -36,7 +36,7 @@ end
 CnR.sends("/bank", "cnr:bank")
 
 CnR.command("/stats", function()
-  Chat.AddMessage(hudLine())
+  CnR.chat(hudLine())
 end)
 
 local look, parts, saved = Config.look, {}, ""
@@ -147,7 +147,7 @@ local bought = {} -- id -> ammo; zmiana stroju i szpital zabierają broń, więc
 function CnR.giveWeapon(id, ammo)
   bought[id] = ammo
   if dressing then return end
-  Thread.Create(function()
+  CnR.thread(function()
     local hash = Game.GetWeapontypeModel(id)
     local name = "broń " .. id
     for key, weapon in pairs(Config.weapons) do
@@ -182,7 +182,7 @@ CnR.hear("cnr:role", function(name, model, value)
   local busy = dressing
   dressing = { model = model, look = value }
   if busy then return end
-  Thread.Create(function()
+  CnR.thread(function()
     while not CnR.spawned do Thread.Pause(100) end -- spawn ustawia własny model
     local request, ready
     repeat
@@ -197,7 +197,7 @@ CnR.hear("cnr:role", function(name, model, value)
 end)
 
 CnR.hear("cnr:med:hospital", function()
-  Thread.Create(function()
+  CnR.thread(function()
     Thread.Pause(500) -- najpierw medic.lua stawia gracza na nogi
     if dressing then return end
     if lastRole == "civ" then readLook(saved) end
@@ -208,7 +208,7 @@ end)
 local beforeLogin = CnR.state -- main.lua podmienia tabelę przy pierwszym cnr:state
 
 Events.Subscribe("scriptInit", function()
-  Thread.Create(function()
+  CnR.loop(function()
     while true do
       if CnR.state ~= beforeLogin and not CnR.uiReady() then -- zapas, gdy strona GUI się nie wczyta
         -- ustawienia tekstu gra kasuje po każdym rysowaniu

@@ -65,7 +65,7 @@ local function drawTag(stars, x, y, z, log, bounty)
   CnR.worldText(key, x, y, z + tag.height, label, tag.alpha, tag.scale, tag.offset, log)
 end
 
-Thread.Create(function()
+CnR.loop(function()
   local near, nextScan = {}, 0
   while true do
     if CnR.spawned and next(wantedPlayers) then
@@ -240,7 +240,7 @@ CnR.hear("cnr:jailed", function(x, y, z, heading, ms)
   local mine = sentence
   CnR.closeMenu()
   CnR.timer("jail", ms)
-  Thread.Create(function()
+  CnR.thread(function()
     Game.RequestCollisionAtPosn(x + 0.0, y + 0.0, z + 0.0)
     CnR.raise(x, y, z, heading)
     local id = Game.GetPlayerId()
@@ -250,7 +250,7 @@ CnR.hear("cnr:jailed", function(x, y, z, heading, ms)
   end)
 end)
 
-Thread.Create(function()
+CnR.loop(function()
   while not CnR.spawned do Thread.Pause(500) end
 
   Game.ClearPlayerHasDamagedAtLeastOnePed(Game.GetPlayerId())

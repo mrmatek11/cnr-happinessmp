@@ -37,7 +37,7 @@ def packed():
     for folder in root.glob("resources/*/meta.xml"):
         listed = re.findall(r'src="([^"]+)"', folder.read_text(encoding="utf-8"))
         page = folder.parent / "ui"
-        used = {f"ui/{name}" for name in re.findall(r'(?:src|href)="([^"]+)"', (page / "index.html").read_text(encoding="utf-8"))}
+        used = {f"ui/{name}" for html in page.glob("*.html") for name in [html.name, *re.findall(r'(?:src|href)="([^"]+)"', html.read_text(encoding="utf-8"))]}
         lua = {p.relative_to(folder.parent).as_posix() for p in folder.parent.rglob("*.lua")}
         wrong = (used | lua) - set(listed) | {name for name in listed if not (folder.parent / name).is_file()}
         assert len(listed) == len(set(listed)) and not wrong, sorted(wrong)

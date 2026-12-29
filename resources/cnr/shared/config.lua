@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.6.4",
+    version = "0.6.5",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -44,7 +44,7 @@ Config = {
 
     -- Klawisze GUI; numery: https://happinessmp.net/docs/game/keys
     keys = { use = { id = 18, name = "E" }, menu = { id = 50, name = "M" }, tasks = { id = 65, name = "F7" },
-        board = { id = 44, name = "Z" } }, -- trzymany pokazuje tabelę graczy; TAB zostaje dla broni,
+        board = { id = 44, name = "Z" }, chat = { id = 20, name = "T" }, command = { id = 53, name = "/" } }, -- trzymany pokazuje tabelę graczy; TAB zostaje dla broni,
     -- Pad; numery przycisków w docs/NUMERY.md. Menu po przytrzymaniu, bo krótkie Select zmienia kamerę.
     pad = {
         use = { id = 4, name = "LB" }, menu = 13, menuName = "Select", hold = 500,
@@ -184,7 +184,6 @@ Config = {
         native = true,              -- true: ściga prawdziwa policja z GTA IV, serwer mówi kiedy i ile gwiazdek; false: nasze boty według levels
         delay = 5000, retry = 30000, wave = 30000, maxPeds = 18, maxCars = 9,
         renew = 2000, expiry = 6000, loadTimeout = 5000,
-        starsHud = { "HUD_WANTED_FRONT", "HUD_WANTED_BACK" },
         minSpawn = 80, maxSpawn = 150, remove = 200, exit = 20, spacing = 8,
         driving = 5,                -- m/s; szybszego celu w aucie nie gonią pieszo, a radiowozy stają przed nim
         -- mission 6 = pościg z taranowaniem, straight = z tylu metrów jadą prosto na cel; tabela: docs/HAPPINESSMP.md, wiersz o jeździe botów
@@ -560,6 +559,17 @@ Config = {
         patriot     = { group = "suv",   model = "PATRIOT",     price = 35000, level = 11 },
         serrano     = { group = "suv",   model = "SERRANO",     price = 46000, level = 13 },
         cavalcade2  = { group = "suv",   model = "CAVALCADE2",  price = 60000, level = 15 },
+        -- auta z addonu cnr_auta (tools/addon_auta.py); bez niego na serwerze te modele się nie pojawią
+        issi        = { group = "cars",  model = "ISSI",        price = 3500, level = 2 },
+        phoenix     = { group = "cars",  model = "PHOENIX",     price = 20000, level = 8 },
+        gauntlet    = { group = "cars",  model = "GAUNTLET",    price = 24000, level = 9 },
+        yosemite2   = { group = "suv",   model = "YOSEMITE2",   price = 22000, level = 8 },
+        sultan2     = { group = "sport", model = "SULTAN2",     price = 18000, level = 7 },
+        elegy2      = { group = "sport", model = "ELEGY2",      price = 40000, level = 12 },
+        comet2      = { group = "sport", model = "COMET2",      price = 60000, level = 15 },
+        torero      = { group = "sport", model = "TORERO",      price = 95000, level = 19 },
+        turismo2    = { group = "sport", model = "TURISMO2",    price = 115000, level = 21 },
+        cheetah1    = { group = "sport", model = "CHEETAH1",    price = 135000, level = 23 },
         faggio      = { group = "bikes", model = "FAGGIO",      price = 800, level = 1 },
         faggio2     = { group = "bikes", model = "FAGGIO2",     price = 1500, level = 1 },
         sanchez     = { group = "bikes", model = "SANCHEZ",     price = 4000, level = 2 },
@@ -575,6 +585,12 @@ Config = {
         hakuchou    = { group = "bikes", model = "HAKUCHOU",    price = 70000, level = 17 },
         hellfury    = { group = "bikes", model = "HELLFURY",    price = 90000, level = 19 },
     },
+    -- Własny czat. true wymaga <chat>false</chat> w settings.xml, false: <chat>true</chat>.
+    chat = {
+        own = true, cooldown = 500,
+        colours = { civ = "E8EAEE", cop = "6FB2FF", med = "7FD99B", mech = "F2A03D" }, -- nick, jak kropki ról w menu
+    },
+    errors = { max = 20, length = 240, pause = 1000 }, -- zgłoszenia błędów skryptu od jednego gracza; pauza przed wznowieniem pętli
     carSell = 0.5,                  -- tyle ceny wraca przy sprzedaży
     -- numer koloru z gry -> RGB z https://happinessmp.net/docs/game/vehicle
     carColours = {

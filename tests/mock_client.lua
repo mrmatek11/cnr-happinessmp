@@ -101,9 +101,15 @@ Chat = stubs("Chat", { AddMessage = function(text) Client.chat[#Client.chat + 1]
 Player = stubs("Player", { GetRockstarID = function() return 7 end, GetServerID = function() return 1 end })
 Text, Gizmo, Resource = stubs("Text", {}), stubs("Gizmo", {}), stubs("Resource", {})
 WebUI = stubs("WebUI", {
-  Create = function() return PAGE end,
-  GetEventSource = function() return PAGE end,
-  CallEvent = function(_, name, args)
+  Create = function(url) return url:find("chat.html", 1, true) and PAGE + 1 or PAGE end,
+  GetEventSource = function() return Client.source or PAGE end,
+  CallEvent = function(page, name, args)
+    if page == PAGE + 1 then -- czat: wiersze tam, gdzie wiersze czatu gry
+      assert(name == "chat")
+      if args[1] == "line" then Client.chat[#Client.chat + 1] = args[2].text end
+      Client.chatPage = args[1] == "line" and Client.chatPage or { name = args[1], data = args[2] }
+      return
+    end
     assert(name == "cnr" and type(args[1]) == "string" and type(args[2]) == "table", "WebUI: cnr, {nazwa, tabela}")
     Client.page[#Client.page + 1] = { name = args[1], data = args[2] }
   end,
@@ -122,6 +128,8 @@ function Events.CallRemote(name, args)
     assert(t == "number" or t == "string" or t == "boolean", name .. ": argument typu " .. t)
   end
   assert(n == #(args or {}), name .. ": dziura w argumentach")
+  -- tryb łapie własne błędy, więc bez tego przeszłyby przez testy po cichu
+  if name == "cnr:error" and not Client.errorsAllowed then error("błąd u klienta: " .. args[1], 0) end
   Client.sent[#Client.sent + 1] = { name = name, args = args or {} }
 end
 function Events.Call(name, args)
@@ -138,6 +146,7 @@ function Client.reset()
   defaults()
   Mock.subs, Mock.threads, CnR, Config = {}, {}, nil, nil
   Client.sent, Client.chat, Client.log, Client.calls, Client.page, Client.key = {}, {}, {}, {}, {}, nil
+  Client.errorsAllowed = nil
 end
 
 -- strona GUI się wczytała

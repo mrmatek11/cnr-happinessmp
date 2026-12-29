@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>CnR chat</title>
+<style>
+/* Ten sam wygląd co HUD (style.css): krój DIN, cień zamiast ramek, lewa krawędź w linii z radarem. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: clamp(14px, 1.65vh, 40px); }
+html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+body { color: #fff; font: 500 1.1rem/1.35 Bahnschrift, "Segoe UI", Arial, sans-serif; font-stretch: 87.5%; user-select: none; }
+#chat { position: absolute; left: 9.6vh; top: 4vh; width: 62vh; }
+#log { height: 27vh; overflow: hidden; display: flex; flex-direction: column;
+  text-shadow: .06rem .06rem .06rem #000, 0 0 .18rem #000, 0 0 .4rem rgba(0, 0, 0, .75); overflow-wrap: anywhere; }
+#log p { flex: none; }
+#log .old { opacity: 0; transition: opacity .5s; }
+#log .gone { display: none; }
+.open #log { overflow-y: auto; scrollbar-width: none; }
+.open #log p { display: block; opacity: 1; transition: none; }
+/* puste miejsce nad, nie pod: najnowszy wiersz stoi zawsze tuż nad polem */
+.open #log::before { content: ""; margin-top: auto; }
+#write { display: none; margin-top: .4rem; background: rgba(0, 0, 0, .7); }
+.open #write { display: block; }
+input { width: 100%; padding: .5rem .8rem; font: inherit; font-stretch: inherit; color: #fff; background: none; border: 0; outline: 0; caret-color: #ffb13e; user-select: text; }
+#hints { padding: 0 .8rem .5rem; }
+#hints:empty { display: none; }
+#hints p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #c9cdd4; }
+#hints b { font-weight: 600; color: #ffb13e; }
+</style>
+</head>
+<body>
+<div id="chat">
+  <div id="log" role="log"></div>
+  <div id="write"><input id="input" aria-label="Chat" autocomplete="off" spellcheck="false"><div id="hints"></div></div>
+</div>
+<script src="chat.js"></script>
+</body>
+</html>

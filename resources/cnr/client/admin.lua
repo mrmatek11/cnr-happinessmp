@@ -16,7 +16,7 @@ local numbered = { ban = true, mute = true } -- dni bana, minuty wyciszenia
 CnR.command("/admin", function(action, who, ...)
   if not who then
     CnR.show("admin_usage")
-    for _, p in ipairs(seen and seen.players or {}) do Chat.AddMessage(("%d: %s"):format(p.id, p.name)) end
+    for _, p in ipairs(seen and seen.players or {}) do CnR.chat(("%d: %s"):format(p.id, p.name)) end
     return
   end
   local words, amount = { ... }, 0
