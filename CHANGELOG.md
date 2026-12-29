@@ -1,5 +1,15 @@
 # Historia zmian
 
+## 0.4.2
+
+- Kurs z bazy ma dwa postoje: załadunek i rozładunek. Zapłata liczy się za całą drogę, a limit ekspresu rusza po załadunku.
+- Kontrabanda: płaci o 60% więcej, ale czasem ktoś doniesie. Policjant może skontrolować stojące auto (`E` albo `/inspect`): zabiera nielegalny towar, a kierowca dostaje gwiazdki. NIESPRAWDZONE w grze.
+- Dyspozytor znów stoi na swoim miejscu. Zniknął razem z wystrojem placu.
+- Napad zaczniesz też z menu miejsca, więc działa na padzie. W pierwszych krokach jest przycisk z trasą do najbliższego celu.
+- Pod gwiazdkami jest rada, jak je zgubić. Poziom i XP są w jednym miejscu, bez drugiego paska u góry.
+- Nowe auto do kursu dostaniesz pieszo u dyspozytora także wtedy, gdy stare utknęło.
+- Napisy nad miejscami mają cień, a teksty pierwszych kroków mówią o busie.
+
 ## 0.4.1
 
 - Rola, poziom i XP są stale widoczne nad stanem konta. Minimalny HUD zostawia samą rolę i poziom.

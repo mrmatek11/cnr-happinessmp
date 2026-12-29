@@ -110,7 +110,10 @@ CnR.hear("cnr:ui", function(name)
   end)
 end)
 
-if not scenery.on then return end
+-- Bez wystroju zostaje sam dyspozytor, bo to stanowisko pracy.
+if not scenery.on then
+  scenery = setmetatable({ objects = {}, cars = {}, lights = {}, people = { scenery.people[1] } }, { __index = scenery })
+end
 
 local admin, report
 local function logSkipped()

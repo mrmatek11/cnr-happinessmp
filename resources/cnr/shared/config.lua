@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.4.1",
+    version = "0.4.2",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -565,11 +565,14 @@ Config = {
         orders = 8, ttl = 180000, stagger = 15000, startRadius = 32, poll = 2000,
         distance = 1200, radius = 16, stop = 1, unload = 5000, speed = 32,
         base = 70, perKm = 350, chain = 4, limit = 3, back = 90,
+        -- kontrola policji: metry, przerwa na kierowcę (ms), nagroda za kontrabandę; tip = szansa na donos przy załadunku
+        inspect = { distance = 6, cooldown = 120000, reward = 300, xp = 40, tip = 0.3 },
         cargo = {                   -- model: tym i tylko tym autem wozi się ładunek
             { key = "produce", van = true, model = "BURRITO", level = 1, premium = 0, loss = 0.3 },
             { key = "tech", model = "MULE", level = 3, premium = 5, loss = 0.8 },
             { key = "express", van = true, model = "BURRITO", level = 4, premium = 8, loss = 0.4, speed = 10 },
             { key = "fuel", model = "MULE", level = 6, premium = 10, loss = 1.5 },
+            { key = "contraband", van = true, model = "BURRITO", level = 2, premium = 60, loss = 0.3, illegal = true },
         },
     },
 

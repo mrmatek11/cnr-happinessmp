@@ -13,14 +13,15 @@ function hud() {
   if (!s) return null;
   const x = xpInfo(), day = obj(obj(S.daily).day), p = obj(S.party);
   const mates = list(p.members).filter(m => m.id !== p.me);
-  const info = S.menu || Date.now() < S.infoUntil;
   return [
     h("div.corner", { "data-k": "corner" },
       s.stars > 0 && stars(s.stars, num(S.catalog.maxStars)),
       h("div.wallet", { "data-k": "wallet" },
+        s.stars > 0 && s.role === "civ" && h("p.flee", { "data-k": "flee" }, t("ui_flee")),
         h("div.selfrow", null,
           h("span", null, h("i.dot", { class: s.role || "civ" }), roleName(s.role)), h("b", null, t("ui_level", s.level)),
-          bar(x.ratio), h("small", null, x.max ? t("ui_max_level") : `${s.xp} / ${s.nextXp} XP`)),
+          bar(x.ratio), h("small", null, day.key && h("span.bonus", null, `${t("day_" + day.key)} x${dec(day.bonus)}`),
+            h("span", null, x.max ? t("ui_max_level") : `${s.xp} / ${s.nextXp} XP`))),
         h("div.deposit", null, h("small", null, glyph("bank"), t("ui_bank")), h("div.money", null, money(s.money))),
         s.cash > 0 && h("div.cash", { "data-k": "cash" }, h("small", null, glyph("cash"), t("ui_at_risk")), h("b", null, money(s.cash)))),
       S.delta.map(d => h("div.delta", { "data-k": "d" + d.id, class: d.value < 0 ? "down" : "up" }, (d.value > 0 ? "+" : "") + money(d.value))),
@@ -30,12 +31,6 @@ function hud() {
           m.dead && h("em.hurt", null, t("ui_dead_short") + " · "),
           m.stars > 0 && h("em.hot", null, `${t("ui_wanted_short")} ${m.stars} · `),
           `${t("ui_level_short", m.level)} · ${distance(m.distance)}`)))) : null),
-    h("div.xp", { "data-k": "xp", class: info ? "show" : "" },
-      h("div.xpline", null, h("b", null, s.level), bar(x.ratio), h("b", null, x.max ? "★" : s.level + 1)),
-      h("div.xpinfo", null,
-        h("span", null, roleName(s.role)),
-        h("span", null, x.max ? t("ui_max_level") : `${s.xp} / ${s.nextXp} XP`),
-        day.key && h("span.bonus", null, `${t("day_" + day.key)} x${dec(day.bonus)}`))),
   ];
 }
 
@@ -123,7 +118,7 @@ function menu() {
   const tabs = tabsOf(S.menu), login = S.menu === "login";
   const main = S.menu === "main", root = main && !S.tab;
   const title = login || root ? t("ui_login_title") : main ? t("ui_tab_" + S.tab) : t("place_" + S.menu);
-  const body = root ? null : login ? loginView() : S.state ? VIEWS[S.tab]() : [note(t("ui_loading"))];
+  const body = root ? null : login ? loginView() : S.state ? [...VIEWS[S.tab](), robButton()] : [note(t("ui_loading"))];
   return h("div.backdrop", { "data-k": "menu-" + S.menu, class: login ? "" : "left" },
     h("div.panel", { role: "dialog", "aria-label": root ? t("ui_menu_main") : title, class: S.menu },
       h("header", null, skyline(), h("div.identity", null, main && !root
@@ -260,6 +255,8 @@ const ACTIONS = {
   buycar: arg => send("cnr:car:buy", arg, S.colour),
   sell: arg => { if (send("cnr:car:sell", arg)) S.confirm = null; },
   garage: () => call("garage"),
+  rob: () => call("rob"),
+  guide: () => call("guide"),
   park: () => call("park"),
   callcar: arg => send("cnr:car:call", arg),
   weapon: arg => send("cnr:weapon:buy", arg),
@@ -467,11 +464,6 @@ function changed(old, fresh) {
   if (S.delta.length === 2 && S.delta[0].value === -S.delta[1].value) S.delta = [];
 }
 
-function showInfo() {
-  S.infoUntil = Date.now() + INFO_MS;
-  later("info", INFO_MS, () => {});
-}
-
 const RECEIVE = {
   workshop: d => { S.workshop = d; S.paint = [-1, -1, -1, -1, -1]; },
   pad: d => {
@@ -490,7 +482,6 @@ const RECEIVE = {
     if (old?.role !== d.role) S.outfit = null;
     S.state = d;
     if (old) changed(old, d);
-    if (!old || old.xp !== d.xp || old.level !== d.level || old.role !== d.role) showInfo();
   },
   cars: d => { S.cars = d; },
   garage: d => { S.activeCar = d.active; },

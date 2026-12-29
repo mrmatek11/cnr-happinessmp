@@ -29,7 +29,8 @@ function CnR.resumeTruck(p, j, pausedAt)
     j.limit = math.max(left, math.ceil(CnR.distance(base, j.target) / j.cargo.speed) * 1000 + cfg.unload)
   end
   local minimum = j.minTime or 0
-  route(p, j, (j.kind == "truck" or j.kind == "trucklost") and "truck" or "truckcheck", base, j.target)
+  route(p, j, j.load and "truckload" or (j.kind == "truck" or j.kind == "trucklost") and "truck" or "truckcheck",
+    base, j.load or j.target)
   j.minTime = math.max(minimum, j.minTime)
   CnR.say(p, "job_resumed")
 end
@@ -40,8 +41,9 @@ function CnR.truckLost(p)
   local j = p.job
   if not j or not j.cargo then return false end
   if j.kind == "trucklost" then return true end
-  if j.kind ~= "truck" then return false end
-  j.health, j.kind, j.lostAt = j.health / 2, "trucklost", System.GetTime()
+  if j.kind ~= "truck" and j.kind ~= "truckload" then return false end
+  if not j.load then j.health = j.health / 2 end -- puste auto nie psuje ładunku
+  j.kind, j.lostAt = "trucklost", System.GetTime()
   j.x, j.y, j.z = base.x, base.y, base.z
   CnR.send(p, "cnr:job", "", 0, 0, 0) -- klient sprząta stare auto
   CnR.send(p, "cnr:job", j.kind, j.x, j.y, j.z)
@@ -60,6 +62,17 @@ function CnR.truckStopped(p, point)
   return p.onFoot == false and p.speed <= cfg.stop and CnR.near(p, point, cfg.radius)
 end
 
+-- Załadunek dla kursu z bazy: jeden z trzech punktów, które najmniej wydłużają drogę.
+local function loadingFor(target, choices)
+  local points = {}
+  for _, index in ipairs(choices) do
+    if Config.places[index] ~= target then points[#points + 1] = index end
+  end
+  local function trip(index) return CnR.distance(base, Config.places[index]) + CnR.distance(Config.places[index], target) end
+  table.sort(points, function(a, b) return trip(a) < trip(b) end)
+  return points[math.random(math.min(3, #points))]
+end
+
 -- Jedna pula na punkt załadunku. Wygasłe wpisy wymieniamy przed odczytem i przyjęciem.
 local boards, serial = {}, 0
 local function board(from)
@@ -75,13 +88,19 @@ local function board(from)
   local available = { table.unpack(choices) }
   for i = 1, cfg.orders do
     local row = rows[i]
-    if not row or row.expires <= now or row.target.disabled or row.target.inside or CnR.distance(from, row.target) ~= row.distance then
+    if not row or row.expires <= now or row.target.disabled or row.target.inside or CnR.distance(from, row.target) ~= row.direct
+      or row.load and row.load.disabled then
       local index = #available > 0 and table.remove(available, math.random(#available)) or CnR.pick(choices)
       rows[i] = nil
       if index then
         local target = Config.places[index]
+        local loading = from == base and loadingFor(target, choices)
+        local load = loading and Config.places[loading] or nil
+        local direct = CnR.distance(from, target)
+        local leg = load and CnR.distance(load, target) or direct
         serial = serial + 1
-        rows[i] = { id = serial, index = index, target = target, distance = CnR.distance(from, target),
+        rows[i] = { id = serial, index = index, target = target, direct = direct, load = load, loadIndex = loading or nil,
+          leg = leg, distance = load and CnR.distance(from, load) + leg or direct,
           cargo = cfg.cargo[(i - 1) % #cfg.cargo + 1], expires = now + cfg.ttl + i * cfg.stagger }
       end
     end
@@ -94,7 +113,7 @@ local function quote(p, row, count)
   local bonus = CnR.bonus(p, "truck")
   local pay = (cfg.base + cfg.perKm * km) * (100 + cargo.premium + (count - 1) * cfg.chain) / 100
   return math.floor(pay * bonus), math.floor((Config.job.xpBase + Config.job.xpPerKm * km) * bonus),
-    cargo.speed and math.ceil(row.distance / cargo.speed) * 1000 + cfg.unload
+    cargo.speed and math.ceil(row.leg / cargo.speed) * 1000 + cfg.unload
 end
 
 local function origin(p)
@@ -121,7 +140,7 @@ local function panel(p, open)
     for _, row in ipairs(board(from)) do
       if not j or fits(j, row) then
       local pay, _, limit = quote(p, row, j and j.count + 1 or 1)
-      data.orders[#data.orders + 1] = { id = row.id, from = j and j.index or 0, to = row.index,
+      data.orders[#data.orders + 1] = { id = row.id, from = j and j.index or 0, load = row.loadIndex, to = row.index,
         cargo = row.cargo.key, level = row.cargo.level, metres = math.ceil(row.distance), pay = pay,
         left = math.ceil((row.expires - now) / 1000), limit = limit and limit / 1000, van = row.cargo.van }
       end
@@ -141,9 +160,9 @@ CnR.on("cnr:trucker:poll", {}, civ, function(p) panel(p, false) end)
 CnR.on("cnr:trucker:start", { CnR.int(1, #cfg.spots) }, civ, function(p)
   if not CnR.near(p, base, cfg.talk) then return end
   local j = p.job
-  if not j or j.kind ~= "trucklost" then return panel(p, true) end
+  if not j or j.kind ~= "trucklost" and j.kind ~= "truck" and j.kind ~= "truckload" then return panel(p, true) end
   if p.stars > 0 then return CnR.say(p, "job_wanted") end
-  if p.onFoot then CnR.resumeTruck(p, j, j.lostAt) end
+  if p.onFoot and CnR.truckLost(p) then CnR.resumeTruck(p, j, j.lostAt) end
 end)
 
 local function take(p, rows, i)
@@ -156,11 +175,11 @@ local function take(p, rows, i)
   local pay, xp, limit = quote(p, row, count)
   rows[i] = nil
   local j = { target = target, index = row.index, cargo = cargo, count = count, health = old and old.health or cfg.full,
-    pay = pay, xp = xp, limit = limit, metres = math.floor(row.distance) }
+    pay = pay, xp = xp, load = row.load, due = limit, limit = not row.load and limit or nil, metres = math.floor(row.distance) }
   p.job, p.firstTruck = j, nil
   if not old then spawn(p) end
-  route(p, j, "truck", old and old.target or base, target)
-  if limit then CnR.say(p, "truck_time", limit / 1000) end
+  if j.load then route(p, j, "truckload", base, j.load) else route(p, j, "truck", old.target, target) end
+  if j.limit then CnR.say(p, "truck_time", limit / 1000) end
   CnR.say(p, "truck_load", CnR.t(p.lang, "cargo_" .. cargo.key), count, (count - 1) * cfg.chain, j.pay)
 end
 
@@ -183,6 +202,37 @@ CnR.on("cnr:trucker:load", { CnR.int(1) }, civ, function(p, id)
     if row.id == id then return take(p, rows, i) end
   end
   CnR.say(p, "truck_gone")
+end)
+
+-- Kontrola: policjant pieszo przy stojącym aucie z ładunkiem. Serwer sam szuka najbliższego kierowcy.
+CnR.on("cnr:trucker:inspect", {}, { role = "cop", alive = true }, function(cop)
+  local now, check = System.GetTime(), cfg.inspect
+  local target, best = nil, check.distance
+  for _, p in pairs(CnR.players) do
+    local j = p.job
+    if p ~= cop and j and j.cargo and j.driver and now - j.driver <= Config.pos.maxAge and CnR.position(p)
+      and CnR.near(cop, p, best) then
+      target, best = p, CnR.distance(cop.pos, p.pos)
+    end
+  end
+  if not cop.onFoot or not target then return CnR.say(cop, "inspect_none") end
+  if target.speed > cfg.stop then return CnR.say(cop, "inspect_moving", target.name) end
+  if now < (target.inspectedUntil or 0) then return CnR.say(cop, "inspect_again", target.name) end
+  target.inspectedUntil = now + check.cooldown
+  local j = target.job
+  if not j.cargo.illegal or j.kind ~= "truck" then
+    CnR.say(target, "inspect_ok", cop.name)
+    return CnR.say(cop, "inspect_clean", target.name)
+  end
+  CnR.endJob(target)
+  CnR.addCrime(target, Config.crimes.smuggling, true)
+  CnR.say(target, "inspect_seized", cop.name)
+  CnR.say(cop, "inspect_found", target.name)
+  if not CnR.sameParty(cop, target) and CnR.pairReady("inspect", cop, target) then
+    CnR.pay(cop, check.reward)
+    CnR.addXp(cop, check.xp)
+    CnR.say(cop, "inspect_reward", check.reward, check.xp)
+  end
 end)
 
 local function offer(p, j)
@@ -213,9 +263,20 @@ CnR.on("cnr:trucker:state", { CnR.oneOf({ true, false }), CnR.num() }, civ, func
   j.last = now
   if not j.since then
     j.since, j.firstPos = now, p.pos.at
-    return CnR.say(p, "truck_wait", cfg.unload / 1000)
+    return CnR.say(p, j.load and "truck_wait_load" or "truck_wait", cfg.unload / 1000)
   end
   if now - j.since < cfg.unload or p.pos.at - j.firstPos < cfg.unload then return end
+  if j.load then
+    local from = j.load
+    j.load, j.limit, j.health = nil, j.due, cfg.full -- szkody sprzed załadunku nie dotyczą towaru
+    route(p, j, "truck", from, j.target)
+    if j.limit then CnR.say(p, "truck_time", j.limit / 1000) end
+    if j.cargo.illegal and math.random() < cfg.inspect.tip then -- ryzyko także bez policjantów na serwerze
+      CnR.addCrime(p, Config.crimes.smuggling, false)
+      return CnR.say(p, "truck_tip_off")
+    end
+    return CnR.say(p, "truck_loaded")
+  end
   local pay = math.floor(j.pay * math.max(0, 1 - (1 - j.health / cfg.full) * j.cargo.loss))
   CnR.recordTruck(p, j.metres, pay)
   offer(p, j)

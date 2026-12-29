@@ -186,6 +186,7 @@ local function fresh(on)
   Config.places = {}
   Mock.load("client/main")
   CnR.addAction = function(fn) action = fn end
+  CnR.onPage = function() end
   CnR.checkPreview = function() end
   CnR.characterView = function() return false end
   Mock.load("client/npc", "client/scenery", "client/dev")
@@ -255,7 +256,7 @@ go(base.x, base.y)
 assert(count() == #scenery.objects, "auto wystaje poza stanowisko")
 fresh(false)
 go(base.x, base.y)
-assert(count() == 0, "wyłącznik")
+assert(count() == 0 and next(crew) and not next(crew, next(crew)), "wyłącznik zostawia samego dyspozytora")
 
 fresh(true)
 blocked = true

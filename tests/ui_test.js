@@ -727,10 +727,12 @@ const tests = {
     await page.click("[data-act=quit]");
     eq(await sends(page), [["cnr:job:quit"]], "porzucenie");
     await emit(page, "trucker", { ready: true, orders: Array.from({ length: 8 }, (_, i) =>
-      ({ id: i + 12, from: 0, to: 18, level: 1, cargo: "produce", pay: 720, metres: 1800, left: 60 })) });
+      ({ id: i + 12, from: 0, load: 25, to: 18, level: 1 + i % 4, van: i % 2 === 0, cargo: ["produce", "tech", "express", "fuel"][i % 4], limit: i % 4 === 2 ? 140 : undefined, pay: 720, metres: 1800, left: 60 })) });
     await menu(page, "trucker");
     eq(await page.locator(".dispatch .item").count(), 8, "tablica");
+    ok((await text(page, ".dispatch")).includes(lua.pl.depot_25), "punkt załadunku");
     await noOverflow(page, "transport");
+    if (shots) await page.screenshot({ path: path.join(shots, "trucker.png"), animations: "disabled" });
     await page.click("[data-act=loadTruck][data-arg='12']");
     eq(await sends(page), [["cnr:trucker:load", 12]], "tylko ID kursu");
     await emit(page, "trucker", { run: { kind: "truck", cargo: "express", pay: 720, count: 2, extra: 4, metres: 560, health: 83, left: 79 },
@@ -1127,7 +1129,7 @@ const tests = {
         const seen = await page.evaluate(() => {
           const box = q => [...document.querySelectorAll("#app " + q)].map(e => [q, e.getBoundingClientRect()]).filter(([, r]) => r.width);
           const mine = [...box(".goals"), ...box(".hotkeys")], out = [];
-          for (const [a, r] of mine) for (const [b, o] of [...box(".corner"), ...box(".toast"), ...box(".objective"), ...box(".prompt"), ...box(".invite"), ...box(".xp"), ...mine]) {
+          for (const [a, r] of mine) for (const [b, o] of [...box(".corner"), ...box(".toast"), ...box(".objective"), ...box(".prompt"), ...box(".invite"), ...mine]) {
             if (a !== b && r.left < o.right - 1 && o.left < r.right - 1 && r.top < o.bottom - 1 && o.top < r.bottom - 1) out.push(a + b);
           }
           return [out, box(".goals").length];
@@ -1170,14 +1172,13 @@ const tests = {
     eq(await page.locator(".corner .stars").count(), 0, "bez gwiazdek rząd ukryty");
     ok((await text(page, ".money")).includes("$24\u00a0350"), "bank");
     ok((await text(page, ".cash")).includes("$1\u00a0280"), "gotówka");
-    eq(await page.locator(".xp.show").count(), 1, "poziom widać po zalogowaniu");
-    await page.waitForTimeout(6500);
-    eq(await page.locator(".xp.show").count(), 0, "i gaśnie");
+    eq(await page.locator(".flee").count(), 0, "rada tylko z gwiazdkami");
     await emit(page, "state", state({ stars: 3, money: 24550, xp: 3250 }));
     eq(await page.locator(".corner .stars .on").count(), 3, "trzy gwiazdki");
     eq(await page.locator(".corner .stars .off").count(), catalog.maxStars - 3, "reszta blada");
     eq(await text(page, ".delta"), "+$200", "zmiana kasy");
-    eq(await page.locator(".xp.show").count(), 1, "zmiana XP pokazuje pasek");
+    ok((await text(page, ".selfrow")).includes("3250 / 3600 XP"), "XP");
+    eq(await page.locator(".flee").count(), 1, "rada pod gwiazdkami");
     await page.waitForTimeout(2700);
     eq(await page.locator(".delta").count(), 0, "zmiana znika");
     await emit(page, "state", state({ money: 25830, cash: 0 }));
@@ -1238,7 +1239,7 @@ for (const [w, h, suffix] of [[1280, 720, ""], [3440, 1440, "-wide"], [3840, 216
       await emit(page, "prompt", { text: lua[lang].ui_talk.replace("%s", lua[lang].place_bar), key: "E" });
       for (const bg of Object.values(BG)) {
         await page.evaluate(css => { document.documentElement.style.background = css; }, bg);
-        ok(await page.evaluate(() => [".mates", ".objective", ".xp"].every(sel =>
+        ok(await page.evaluate(() => [".mates", ".objective", ".wallet"].every(sel =>
           getComputedStyle(document.querySelector(sel)).backgroundColor !== "rgba(0, 0, 0, 0)")), "tło HUD " + w);
         await noOverflow(page, "HUD " + w);
       }

@@ -112,12 +112,16 @@ function firstStep() {
   if (!job && (needs("truck") || needs("car"))) return {
     text: t("ui_job_truck"), action: button(t("ui_first_start"), "trucker", "", { reason: needClean(), cls: "primary" }),
   };
-  if (job?.kind === "truck") return {
-    text: t("ui_first_drive"), action: button(t("place_trucker"), "trucker", "", { cls: "primary" }),
+  if (["truck", "truckload"].includes(job?.kind)) return {
+    text: t(job.kind === "truck" ? "ui_first_drive" : "ui_first_load"), action: button(t("place_trucker"), "trucker", "", { cls: "primary" }),
   };
-  if (!job && needs("rob")) return { text: t("ui_first_rob") };
+  if (!job && needs("rob")) return { text: t("ui_first_rob"), action: button(t("ui_guide"), "guide", "", { cls: "primary" }) };
   return {};
 }
+
+// Napad także z menu miejsca: pad nie ma jak wpisać /rob.
+const robButton = () => st().role === "civ" && S.tab !== "cars" && list(S.catalog.robKinds).includes(S.menu) // przy autach zabiera miejsce liście
+  && button(t("ui_rob_here"), "rob", "", { cls: "danger" });
 
 // Zadania na HUD: pierwsze kroki, a po nich wyzwania dnia. null = nie ma czego pokazać.
 function hudTasks() {
@@ -293,7 +297,7 @@ const VIEWS = {
       rows.length > 0 && [head(t(d.ready ? "truck_choose" : back ? "job_short_truck" : "truck_here"), t("truck_pay")),
         h("ul.items.dispatch", { "data-k": "orders" }, rows.map(o => item("order" + o.id, "loadTruck", o.id,
           [h("b", null, t(o.van ? "truck_van" : "truck_big"), " · ", t("cargo_" + o.cargo), " · ", distance(o.metres)),
-            h("small", null, t("depot_" + o.from), " → ", t("depot_" + o.to)),
+            h("small", null, t("depot_" + o.from), " → ", o.load && t("depot_" + o.load) + " → ", t("depot_" + o.to)),
             h("small", null, t("truck_row", o.level, t("risk_" + o.cargo, o.limit && clock(o.limit * 1000)), clock(o.left * 1000)))],
           h("b", null, money(o.pay)), { reason: st().level < o.level ? t("ui_need_level", o.level) : null, off: !d.ready })))],
       r && h("ul.items", { "data-k": "end" },
@@ -314,8 +318,7 @@ const VIEWS = {
         : [s.role !== "civ" && kind, SERVICE_JOBS[s.role]].filter(Boolean).map(k => item(k === kind ? "job" : k, "job", k,
           t(k === kind ? "ui_job_start" : "ui_job_" + k), null, { reason: needClean() })),
         s.role === "civ" && !job && item("smuggle", "smuggle", "", t("ui_smuggle"), null, { reason: needClean() })),
-      head(t("ui_tab_service")),
-      serviceBlock(),
+      (s.role !== "civ" || ["taxi", "taxidrop"].includes(job?.kind)) && [head(t("ui_tab_service")), serviceBlock()],
       s.role === "civ" && [
         head(t("ui_export")),
         filled(S.export)

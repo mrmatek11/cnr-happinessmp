@@ -1,8 +1,8 @@
 CnR.addTexts({
   bots_warning = { pl = "Tu policja! Zatrzymaj się!", en = "Police! Stop!" },
   help_police = {
-    pl = "{33CCFF}/rob (napad) /heist (bank z ekipą) /pay (mandat) /wanted. Policja: /ticket [ID] /arrest [ID] /radio TEKST /backup",
-    en = "{33CCFF}/rob (robbery) /heist (party bank heist) /pay (ticket) /wanted. Police: /ticket [ID] /arrest [ID] /radio TEXT /backup",
+    pl = "{33CCFF}/rob (napad) /heist (bank z ekipą) /pay (mandat) /wanted. Policja: /ticket [ID] /arrest [ID] /inspect /radio TEKST /backup",
+    en = "{33CCFF}/rob (robbery) /heist (party bank heist) /pay (ticket) /wanted. Police: /ticket [ID] /arrest [ID] /inspect /radio TEXT /backup",
   },
   radio_usage = { pl = "/radio TEKST", en = "/radio TEXT" },
   radio_chat = { pl = "{33CCFF}[Radio] %s: %s", en = "{33CCFF}[Radio] %s: %s" },

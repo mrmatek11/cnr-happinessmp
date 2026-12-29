@@ -16,10 +16,9 @@ const tabsOf = menu => TABS[menu].filter(tab => tab !== "admin" && tab !== "test
 const JOBS = { civ: "truck", cop: "patrol", med: "patient", mech: "wreck" };
 const SERVICE_JOBS = { civ: "taxi", cop: "witness", med: "blood" };
 const EMPTY_CATALOG = { cars: [], weapons: [], goods: [], skins: {}, colours: [] };
-const INFO_MS = 6000; // tyle widać poziom i XP po zmianie
 
 const S = {
-  texts: {}, lang: "en", catalog: EMPTY_CATALOG, timers: {}, delta: [], infoUntil: 0,
+  texts: {}, lang: "en", catalog: EMPTY_CATALOG, timers: {}, delta: [],
   menu: null, tab: null, filter: "cars", car: null, colour: null, part: 0, paint: [-1, -1, -1, -1, -1], confirm: null, mode: null, error: "", notes: [],
 };
 

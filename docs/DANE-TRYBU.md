@@ -369,6 +369,7 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 | `Config.trucker.cargo[2]` | `MULE` | `0x35ED670B` |
 | `Config.trucker.cargo[3]` | `BURRITO` | `0xAFBB2CA4` |
 | `Config.trucker.cargo[4]` | `MULE` | `0x35ED670B` |
+| `Config.trucker.cargo[5]` | `BURRITO` | `0xAFBB2CA4` |
 | `Config.trucker.spots[1]` | `M_M_BUSINESS_03` | `0x976C0D95` |
 | `Config.waves.levels[1]` | `M_Y_GALB_LO_01` | `0xE1F6A366` |
 | `Config.waves.levels[2]` | `M_Y_GJAM_LO_01` | `0xA691BED3` |

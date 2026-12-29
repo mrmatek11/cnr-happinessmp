@@ -144,6 +144,20 @@ local function robbable(slot)
   return math.type(slot) == "integer" and not Config.places[slot].atBase and Config.robbery.kinds[Config.places[slot].kind] ~= nil
 end
 
+-- Trasa do najbliższego miejsca, które można obrabować od ręki; znika na miejscu.
+local guide
+CnR.onPage("guide", function()
+  local me, best = CnR.here(), math.huge
+  for id, place in ipairs(Config.places) do
+    local d = robbable(id) and place.kind ~= "bank" and not place.disabled and CnR.distance(me, place) or math.huge
+    if d < best then guide, best = place, d end
+  end
+  if not guide then return end
+  CnR.closeMenu()
+  CnR.marker("guide", guide.x, guide.y, guide.z, 0, true)
+  CnR.show("guide_rob", CnR.t(CnR.lang, "place_" .. guide.kind), math.floor(best))
+end)
+
 local function robNow(slot)
   return CnR.state.role == "civ" and robbable(slot)
     and (Config.places[slot].kind ~= "bank" or System.GetTime() < (CnR.bankUntil or 0)) -- bank tylko w czasie zdarzenia
@@ -354,6 +368,10 @@ Events.Subscribe("scriptInit", function()
           if exists(entry) then turn(slot, entry, me); idle(slot, entry, now) end
         end
         findNearby(me)
+        if guide and CnR.distance(me, guide) < 20 then
+          guide = nil
+          CnR.unmark("guide")
+        end
         defend(me, now)
         aim(me)
         CnR.checkPreview()
