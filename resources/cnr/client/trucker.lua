@@ -4,6 +4,11 @@ local draw, action = CnR.starts("trucker", cfg)
 local truck, loading, stopped
 local pending = {}
 
+CnR.command("/company", function(action, ...)
+  local arg = table.concat({ ... }, " ")
+  Events.CallRemote("cnr:company", { action or "info", arg ~= "" and arg or "-" })
+end)
+
 CnR.sends("/kurier", "cnr:trucker")
 CnR.sends("/courier", "cnr:trucker")
 CnR.command("/load", function(id)
@@ -54,7 +59,7 @@ local function create(model, slot, from)
   end
 end
 
-CnR.hear("cnr:trucker:spawn", function(slot, name, base)
+CnR.hear("cnr:trucker:spawn", function(slot, name, base, colour)
   CnR.clearTruck()
   CnR.unmark("trucker")
   local request = {}
@@ -72,6 +77,7 @@ CnR.hear("cnr:trucker:spawn", function(slot, name, base)
     truck = create(model, slot, base == 2 and cfg.yard or cfg)
     Game.MarkModelAsNoLongerNeeded(model)
     if not truck or truck == 0 then return cancel() end
+    if colour then Game.ChangeCarColour(truck, colour, colour) end -- NIESPRAWDZONE w grze
     Game.SetCarHeading(truck, cfg.heading + 0.0)
     Game.SetCarOnGroundProperly(truck)
     local _, char = CnR.me()

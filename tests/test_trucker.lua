@@ -1,6 +1,6 @@
 -- NIESPRAWDZONE w grze. Dwa konta, wspólne oferty i atrapy natywów.
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "shared/text_ui",
-  "server/core", "server/data", "server/director", "server/work", "server/trucker")
+  "server/core", "server/data", "server/director", "server/work", "server/company", "server/trucker")
 local cfg, p, q = Config.trucker, Mock.join(1, "civ"), Mock.join(2, "civ")
 function CnR.bonus() return 1 end
 function CnR.roleFree() return true end
@@ -247,8 +247,9 @@ n.IsCarDead = function() return true end
 Mock.run(Config.pos.interval + 500)
 assert(Client.count(Client.sent, "cnr:trucker:lost") == 1 and Client.count(Client.sent, "cnr:job:quit") == 0)
 n.IsCarDead = function() return false end
-Mock.fire(0, "cnr:trucker:spawn", 1, "MULE", 2)
+Mock.fire(0, "cnr:trucker:spawn", 1, "MULE", 2, Config.company.colours[1])
 Mock.run(500)
+assert(select(2, Client.count(Client.calls, "Game.ChangeCarColour")).args[2] == Config.company.colours[1])
 assert(select(2, Client.count(Client.calls, "Game.CreateCar")).args[2] == cfg.yard.lane[1][1])
 Mock.builtin("resourceStop", "cnr")
 assert(Client.count(Client.calls, "Game.DeleteCar") == 3)

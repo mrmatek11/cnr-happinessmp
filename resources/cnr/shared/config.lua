@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.4.13",
+    version = "0.5.1",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -610,6 +610,21 @@ Config = {
             streak = 0.1, max = 5, tip = 0.25, speed = 14, stop = 5 },
     },
     -- NIESPRAWDZONE w grze: pas, dojazdy, stan MULE i stawki.
+    company = {
+        cost = 10000, level = 5, share = 10, min = 5, max = 25, transferMax = 1000000000,
+        argBytes = 80, history = 8, top = 10, colours = { 63, 27, 59, 132, 101, 118 },
+        levels = {
+            { xp = 0, bonus = 0, size = 4 },
+            { xp = 500, bonus = 5, size = 6, paint = true },
+            { xp = 1500, bonus = 10, size = 8, paint = true },
+            { xp = 3000, bonus = 15, size = 10, paint = true },
+        },
+        cargo = {
+            { tier = 3, key = "steel", model = "FLATBED", level = 1, premium = 30, loss = 0.6 },
+            { tier = 4, key = "machines", model = "PACKER", level = 1, premium = 45, loss = 0.8 },
+        },
+    },
+
     trucker = {
         sprite = 33, talk = 3, heading = 270, full = 1000,
         lane = { { -291, -609 }, { -288.5, -617 }, { -285, -625 } }, z = 5.1, halfLength = 6.5, halfWidth = 2.8,
