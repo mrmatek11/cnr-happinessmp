@@ -130,7 +130,7 @@ end
 
 function actions.car(_, p, value)
   local car = Config.cars[value]
-  if car then CnR.send(p, "cnr:car:spawn", car.model, -1, "") end
+  if car then CnR.send(p, "cnr:car:spawn", car.model, -2, "") end
   return car ~= nil
 end
 

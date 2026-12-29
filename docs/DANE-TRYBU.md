@@ -179,104 +179,66 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
 | `Config.redzone.always[5].up[1]` | 1087.8, -616.5, 13.5 |  |
 | `Config.redzone.always[5].up[2]` | 954.4, -622.3, 14.3 |  |
 | `Config.redzone.always[5].up[3]` | 1083.2, -642.9, 13.4 |  |
-| `Config.scenery.cars[1]` | -301, -621.5, 4.1 | 5 |
-| `Config.scenery.cars[2]` | -307, -621.5, 4.1 | 180 |
-| `Config.scenery.cars[3]` | -313, -621.5, 4.1 | 355 |
-| `Config.scenery.cars[4]` | -319, -621.5, 4.1 |  |
-| `Config.scenery.cars[5]` | -325.5, -619, 4.1 | 90 |
-| `Config.scenery.lights[1]` | -298, -603, 7 |  |
-| `Config.scenery.lights[2]` | -304, -598, 7 |  |
-| `Config.scenery.lights[3]` | -267.9, -613.2, 7 |  |
-| `Config.scenery.lights[4]` | -298, -615, 7 |  |
-| `Config.scenery.lights[5]` | -322, -615, 7 |  |
-| `Config.scenery.lights[6]` | -341, -620, 7 |  |
-| `Config.scenery.objects[1]` | -268.8, -619.2, 4.1 |  |
-| `Config.scenery.objects[2]` | -266.1, -619.2, 4.1 | 90 |
-| `Config.scenery.objects[3]` | -270.3, -617.4, 4.1 |  |
-| `Config.scenery.objects[4]` | -269.6, -616.9, 4.1 |  |
-| `Config.scenery.objects[5]` | -266.2, -617.3, 4.1 |  |
-| `Config.scenery.objects[6]` | -269.6, -613.2, 4.1 |  |
-| `Config.scenery.objects[7]` | -267.9, -613.2, 4.1 |  |
-| `Config.scenery.objects[8]` | -271.3, -618.7, 4.1 |  |
-| `Config.scenery.objects[9]` | -271.6, -621.6, 4.1 |  |
-| `Config.scenery.objects[10]` | -264.9, -618.0, 4.1 |  |
-| `Config.scenery.objects[11]` | -265.1, -621.8, 4.1 |  |
-| `Config.scenery.objects[12]` | -280.6, -588.9, 4.1 | 30 |
-| `Config.scenery.objects[13]` | -292.0, -606, 4.1 |  |
-| `Config.scenery.objects[14]` | -296, -601, 4.1 | 120 |
-| `Config.scenery.objects[15]` | -293, -596, 4.1 | 30 |
-| `Config.scenery.objects[16]` | -291.2, -595, 4.1 |  |
-| `Config.scenery.objects[17]` | -296, -597.7, 4.1 | 120 |
-| `Config.scenery.objects[18]` | -296.6, -596.6, 4.1 | 120 |
-| `Config.scenery.objects[19]` | -298, -603, 4.1 |  |
-| `Config.scenery.objects[20]` | -285, -590, 4.1 | 30 |
-| `Config.scenery.objects[21]` | -283.3, -589, 4.1 |  |
-| `Config.scenery.objects[22]` | -273, -585, 4.1 |  |
-| `Config.scenery.objects[23]` | -271, -583.2, 4.1 | 30 |
-| `Config.scenery.objects[24]` | -269, -582.1, 4.1 | 30 |
-| `Config.scenery.objects[25]` | -266.2, -615.8, 4.1 |  |
-| `Config.scenery.objects[26]` | -269.4, -615.3, 4.1 |  |
-| `Config.scenery.objects[27]` | -254.732, -599.196, 4.1 | 30 |
-| `Config.scenery.objects[28]` | -253.606, -598.546, 4.1 | 30 |
-| `Config.scenery.objects[29]` | -251.268, -597.196, 4.1 | 30 |
-| `Config.scenery.objects[30]` | -260.732, -588.804, 4.1 | 30 |
-| `Config.scenery.objects[31]` | -259.606, -588.154, 4.1 | 30 |
-| `Config.scenery.objects[32]` | -257.268, -586.804, 4.1 | 30 |
-| `Config.scenery.objects[33]` | -301, -599, 4.1 | 90 |
-| `Config.scenery.objects[34]` | -302, -593, 4.1 | 30 |
-| `Config.scenery.objects[35]` | -299, -595, 4.1 |  |
-| `Config.scenery.objects[36]` | -305, -594, 4.1 |  |
-| `Config.scenery.objects[37]` | -299, -600, 4.1 |  |
-| `Config.scenery.objects[38]` | -294, -594, 4.1 |  |
-| `Config.scenery.objects[39]` | -300, -589, 4.1 | 30 |
-| `Config.scenery.objects[40]` | -295, -590, 4.1 | 210 |
-| `Config.scenery.objects[41]` | -298, -588, 4.1 |  |
-| `Config.scenery.objects[42]` | -301, -602, 4.1 |  |
-| `Config.scenery.objects[43]` | -304, -598, 4.1 |  |
-| `Config.scenery.objects[44]` | -296, -605, 4.1 | 90 |
-| `Config.scenery.objects[45]` | -296, -615, 4.1 | 90 |
-| `Config.scenery.objects[46]` | -295, -605, 4.1 |  |
-| `Config.scenery.objects[47]` | -295, -615, 4.1 |  |
-| `Config.scenery.objects[48]` | -293, -606, 4.1 |  |
-| `Config.scenery.objects[49]` | -293, -614, 4.1 |  |
-| `Config.scenery.objects[50]` | -298, -615, 4.1 | 20 |
-| `Config.scenery.objects[51]` | -322, -615, 4.1 | 330 |
-| `Config.scenery.objects[52]` | -338, -624, 4.1 |  |
-| `Config.scenery.objects[53]` | -334.6, -624, 4.1 |  |
-| `Config.scenery.objects[54]` | -331.5, -619, 4.1 |  |
-| `Config.scenery.objects[55]` | -330, -619, 4.1 |  |
-| `Config.scenery.objects[56]` | -331.5, -617.5, 4.1 |  |
-| `Config.scenery.objects[57]` | -339, -616, 4.1 | 330 |
-| `Config.scenery.objects[58]` | -341, -620, 4.1 | 310 |
-| `Config.scenery.objects[59]` | -344, -595, 4.1 |  |
-| `Config.scenery.objects[60]` | -332, -623, 4.1 |  |
-| `Config.scenery.objects[61]` | -331.2, -623, 4.1 |  |
-| `Config.scenery.objects[62]` | -332, -622.2, 4.1 |  |
-| `Config.scenery.objects[63]` | -331.2, -622.2, 4.1 |  |
-| `Config.scenery.objects[64]` | -337, -616, 4.1 |  |
-| `Config.scenery.objects[65]` | -337, -618, 4.1 |  |
-| `Config.scenery.objects[66]` | -335, -616, 4.1 |  |
-| `Config.scenery.objects[67]` | -335, -618, 4.1 |  |
-| `Config.scenery.objects[68]` | -333, -616, 4.1 |  |
-| `Config.scenery.objects[69]` | -333, -618, 4.1 |  |
-| `Config.scenery.objects[70]` | -302, -629, 4.1 |  |
-| `Config.scenery.objects[71]` | -303, -613.8, 4.1 |  |
-| `Config.scenery.objects[72]` | -308, -629, 4.1 |  |
-| `Config.scenery.objects[73]` | -309, -613.8, 4.1 |  |
-| `Config.scenery.objects[74]` | -314, -629, 4.1 |  |
-| `Config.scenery.objects[75]` | -315, -613.8, 4.1 |  |
-| `Config.scenery.objects[76]` | -320, -629, 4.1 |  |
-| `Config.scenery.objects[77]` | -321, -613.8, 4.1 |  |
-| `Config.scenery.objects[78]` | -297, -613.8, 4.1 |  |
-| `Config.scenery.people[1]` | -299, -605, 5.1 | 180 |
-| `Config.scenery.people[2]` | -335, -614, 5.1 | 230 |
-| `Config.scenery.people[3]` | -330, -616, 5.1 | 120 |
-| `Config.scenery.people[4]` | -310, -615, 5.1 | 40 |
-| `Config.scenery.people[5]` | -265.5, -613, 5.1 | 110 |
-| `Config.scenery.people[6]` | -294.7, -597, 5.1 | 118 |
-| `Config.scenery.people[7]` | -303, -604, 5.1 | 270 |
-| `Config.scenery.people[8]` | -301, -604, 5.1 | 90 |
-| `Config.scenery.people[9]` | -302.4, -599, 5.1 | 270 |
+| `Config.scenery.lights[1]` | -311.8, -597, 7 |  |
+| `Config.scenery.lights[2]` | -307, -607.5, 7 |  |
+| `Config.scenery.lights[3]` | -302.8, -619.5, 7 |  |
+| `Config.scenery.lights[4]` | -316.2, -596, 6 |  |
+| `Config.scenery.lights[5]` | -305, -614, 6 |  |
+| `Config.scenery.lights[6]` | -265.5, -619.6, 7 |  |
+| `Config.scenery.objects[1]` | -266.6, -613.6, 4 |  |
+| `Config.scenery.objects[2]` | -266.2, -617, 4 | 90 |
+| `Config.scenery.objects[3]` | -269, -612.2, 4 |  |
+| `Config.scenery.objects[4]` | -266.9, -619.2, 4 |  |
+| `Config.scenery.objects[5]` | -265.5, -619.6, 4 |  |
+| `Config.scenery.objects[6]` | -265.2, -620.9, 4 |  |
+| `Config.scenery.objects[7]` | -318, -593, 4 |  |
+| `Config.scenery.objects[8]` | -318, -593.8, 4 |  |
+| `Config.scenery.objects[9]` | -318, -592.2, 4 | 180 |
+| `Config.scenery.objects[10]` | -314.5, -594.5, 4 |  |
+| `Config.scenery.objects[11]` | -314.5, -595.3, 4 |  |
+| `Config.scenery.objects[12]` | -314.5, -593.7, 4 | 180 |
+| `Config.scenery.objects[13]` | -318, -597, 4 |  |
+| `Config.scenery.objects[14]` | -318, -597.8, 4 |  |
+| `Config.scenery.objects[15]` | -318, -596.2, 4 | 180 |
+| `Config.scenery.objects[16]` | -314.5, -598.5, 4 |  |
+| `Config.scenery.objects[17]` | -314.5, -599.3, 4 |  |
+| `Config.scenery.objects[18]` | -314.5, -597.7, 4 | 180 |
+| `Config.scenery.objects[19]` | -309.5, -600, 4 | 90 |
+| `Config.scenery.objects[20]` | -311, -606.5, 4 | 90 |
+| `Config.scenery.objects[21]` | -322.5, -597, 4 | 90 |
+| `Config.scenery.objects[22]` | -322.5, -595.8, 4 | 90 |
+| `Config.scenery.objects[23]` | -310, -596.4, 4 |  |
+| `Config.scenery.objects[24]` | -310.2, -602.4, 4 |  |
+| `Config.scenery.objects[25]` | -321.4, -593.8, 4 |  |
+| `Config.scenery.objects[26]` | -313.4, -605.3, 4 | 90 |
+| `Config.scenery.objects[27]` | -315.6, -587.5, 4 | 90 |
+| `Config.scenery.objects[28]` | -317.5, -600.8, 4 |  |
+| `Config.scenery.objects[29]` | -317.2, -588.9, 4 |  |
+| `Config.scenery.objects[30]` | -316.2, -590.5, 4 |  |
+| `Config.scenery.objects[31]` | -312, -592.5, 4 |  |
+| `Config.scenery.objects[32]` | -313.5, -602.5, 4 |  |
+| `Config.scenery.objects[33]` | -311.8, -597, 4 |  |
+| `Config.scenery.objects[34]` | -307, -607.5, 4 |  |
+| `Config.scenery.objects[35]` | -296.0, -598.0, 4 | 30 |
+| `Config.scenery.objects[36]` | -293.2, -596.3, 4 | 30 |
+| `Config.scenery.objects[37]` | -288.5, -593.5, 4 | 30 |
+| `Config.scenery.objects[38]` | -286.8, -592.5, 4 | 30 |
+| `Config.scenery.objects[39]` | -283.0, -589.5, 4 | 30 |
+| `Config.scenery.objects[40]` | -280.0, -587.5, 4 | 30 |
+| `Config.scenery.objects[41]` | -285.0, -591.0, 4 | 30 |
+| `Config.scenery.objects[42]` | -271.6, -582.6, 4 | 30 |
+| `Config.scenery.objects[43]` | -305, -614, 4 | 90 |
+| `Config.scenery.objects[44]` | -307.5, -618.5, 4 | 90 |
+| `Config.scenery.objects[45]` | -307.3, -616, 4 |  |
+| `Config.scenery.objects[46]` | -308.5, -611.5, 4 |  |
+| `Config.scenery.objects[47]` | -306, -621, 4 |  |
+| `Config.scenery.objects[48]` | -302.8, -619.5, 4 |  |
+| `Config.scenery.people[1]` | -302.6, -613.5, 5 | 270 |
+| `Config.scenery.people[2]` | -268.9, -614.2, 5 | 110 |
+| `Config.scenery.people[3]` | -310.9, -600, 5 | 270 |
+| `Config.scenery.people[4]` | -312.6, -599.6, 5 | 250 |
+| `Config.scenery.people[5]` | -317, -595, 5 | 270 |
+| `Config.scenery.people[6]` | -315.9, -595.4, 5 | 90 |
 | `Config.scenery.yard.cars[1]` | -2022, -461.2, 3.5 | 60 |
 | `Config.scenery.yard.cars[2]` | -2027, -441.8, 3.5 | 90 |
 | `Config.scenery.yard.lights[1]` | -2036, -439, 9 |  |
@@ -324,7 +286,7 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
 | `Config.scenery.yard.people[2]` | -2034.4, -441, 4.5 | 270 |
 | `Config.scenery.yard.people[3]` | -2032, -441.1, 4.5 | 90 |
 | `Config.spawn` | -275.5, -602.7, 5.2 | 122.8 |
-| `Config.trucker.spots[1]` | -299, -605, 5.1 | 180 |
+| `Config.trucker.spots[1]` | -302.6, -613.5, 5 | 270 |
 
 ## Ludzie w miejscach i zadaniach
 
@@ -368,98 +330,60 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 | `Config.bike` | `SANCHEZ` | `0x2EF89E46` |
 | `Config.bike.tracks[3]` | `SULTANRS` | `0xEE6024BC` |
 | `Config.jump` | `E2_Parachute` ⚠ | `0x58D6A0A0` |
-| `Config.scenery.cars[1]` | `PHANTOM` | `0x809AA4CB` |
-| `Config.scenery.cars[2]` | `MULE` | `0x35ED670B` |
-| `Config.scenery.cars[3]` | `BIFF` | `0x32B91AE8` |
-| `Config.scenery.cars[4]` | `FLATBED` | `0x50B0215A` |
-| `Config.scenery.cars[5]` | `FORKLIFT` | `0x58E49664` |
 | `Config.scenery.objects[1]` | `cj_SECURITY_hut_1` ⚠ | `0x31EE5E2B` |
 | `Config.scenery.objects[2]` | `BM_generator_2` ⚠ | `0xC4F70037` |
-| `Config.scenery.objects[3]` | `BM_drum_1` ⚠ | `0x5985A1D2` |
-| `Config.scenery.objects[4]` | `BM_drum_10` ⚠ | `0xF1D1EE6A` |
-| `Config.scenery.objects[5]` | `EC_hbr_trucktyre` ⚠ | `0xF40BE44B` |
-| `Config.scenery.objects[6]` | `CJ_Pallet_trolly_2` ⚠ | `0x27229EAF` |
-| `Config.scenery.objects[7]` | `CJ_IND_LIGHT_4` ⚠ | `0x388E3D03` |
-| `Config.scenery.objects[8]` | `BM_CONE_1` ⚠ | `0x1F925137` |
-| `Config.scenery.objects[9]` | `BM_CONE_1` ⚠ | `0x1F925137` |
-| `Config.scenery.objects[10]` | `BM_CONE_1` ⚠ | `0x1F925137` |
-| `Config.scenery.objects[11]` | `BM_CONE_1` ⚠ | `0x1F925137` |
-| `Config.scenery.objects[12]` | `cj_parking_sign_1` ⚠ | `0xD3B52D51` |
-| `Config.scenery.objects[13]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
-| `Config.scenery.objects[14]` | `cj_SECURITY_hut_1` ⚠ | `0x31EE5E2B` |
-| `Config.scenery.objects[15]` | `EC_hbr_bench_1` ⚠ | `0x383A7589` |
-| `Config.scenery.objects[16]` | `CJ_BIN_1` ⚠ | `0x94A8F60F` |
-| `Config.scenery.objects[17]` | `BM_vend_soda1` ⚠ | `0x86CEB6CC` |
-| `Config.scenery.objects[18]` | `BM_vend_snak` ⚠ | `0xAA9FA0ED` |
-| `Config.scenery.objects[19]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
-| `Config.scenery.objects[20]` | `EC_hbr_bench_1` ⚠ | `0x383A7589` |
-| `Config.scenery.objects[21]` | `CJ_BIN_1` ⚠ | `0x94A8F60F` |
-| `Config.scenery.objects[22]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
-| `Config.scenery.objects[23]` | `CJ_BARRIER_8` ⚠ | `0xF0BC89EB` |
-| `Config.scenery.objects[24]` | `CJ_BARRIER_8` ⚠ | `0xF0BC89EB` |
-| `Config.scenery.objects[25]` | `EC_hbr_trucktyre` ⚠ | `0xF40BE44B` |
-| `Config.scenery.objects[26]` | `CJ_IND_CRATE_2` ⚠ | `0xC94E6B80` |
-| `Config.scenery.objects[27]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
-| `Config.scenery.objects[28]` | `CJ_BARRIER_8` ⚠ | `0xF0BC89EB` |
-| `Config.scenery.objects[29]` | `BM_CONE_1` ⚠ | `0x1F925137` |
-| `Config.scenery.objects[30]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
-| `Config.scenery.objects[31]` | `CJ_BARRIER_8` ⚠ | `0xF0BC89EB` |
-| `Config.scenery.objects[32]` | `BM_CONE_1` ⚠ | `0x1F925137` |
-| `Config.scenery.objects[33]` | `GB_hotdogstand01` ⚠ | `0x1F5BA936` |
-| `Config.scenery.objects[34]` | `BM_newskiosk` ⚠ | `0x9D5BD895` |
-| `Config.scenery.objects[35]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
-| `Config.scenery.objects[36]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
-| `Config.scenery.objects[37]` | `GB_plantpotext03` ⚠ | `0x59007F07` |
-| `Config.scenery.objects[38]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
-| `Config.scenery.objects[39]` | `EC_hbr_bench_1` ⚠ | `0x383A7589` |
-| `Config.scenery.objects[40]` | `EC_hbr_bench_1` ⚠ | `0x383A7589` |
+| `Config.scenery.objects[3]` | `CJ_Pallet_trolly_2` ⚠ | `0x27229EAF` |
+| `Config.scenery.objects[4]` | `BM_drum_1` ⚠ | `0x5985A1D2` |
+| `Config.scenery.objects[5]` | `CJ_IND_LIGHT_4` ⚠ | `0x388E3D03` |
+| `Config.scenery.objects[6]` | `BM_CONE_1` ⚠ | `0x1F925137` |
+| `Config.scenery.objects[7]` | `GB_CAFEtable1` ⚠ | `0x991C53E3` |
+| `Config.scenery.objects[8]` | `GB_CAFEchair1` ⚠ | `0x1D4C9CC3` |
+| `Config.scenery.objects[9]` | `GB_CAFEchair1` ⚠ | `0x1D4C9CC3` |
+| `Config.scenery.objects[10]` | `GB_CAFEtable1` ⚠ | `0x991C53E3` |
+| `Config.scenery.objects[11]` | `GB_CAFEchair1` ⚠ | `0x1D4C9CC3` |
+| `Config.scenery.objects[12]` | `GB_CAFEchair1` ⚠ | `0x1D4C9CC3` |
+| `Config.scenery.objects[13]` | `GB_CAFEtable1` ⚠ | `0x991C53E3` |
+| `Config.scenery.objects[14]` | `GB_CAFEchair1` ⚠ | `0x1D4C9CC3` |
+| `Config.scenery.objects[15]` | `GB_CAFEchair1` ⚠ | `0x1D4C9CC3` |
+| `Config.scenery.objects[16]` | `GB_CAFEtable1` ⚠ | `0x991C53E3` |
+| `Config.scenery.objects[17]` | `GB_CAFEchair1` ⚠ | `0x1D4C9CC3` |
+| `Config.scenery.objects[18]` | `GB_CAFEchair1` ⚠ | `0x1D4C9CC3` |
+| `Config.scenery.objects[19]` | `GB_hotdogstand01` ⚠ | `0x1F5BA936` |
+| `Config.scenery.objects[20]` | `BM_newskiosk` ⚠ | `0x9D5BD895` |
+| `Config.scenery.objects[21]` | `BM_vend_soda1` ⚠ | `0x86CEB6CC` |
+| `Config.scenery.objects[22]` | `BM_vend_snak` ⚠ | `0xAA9FA0ED` |
+| `Config.scenery.objects[23]` | `CJ_NY_POSTBOX_2` ⚠ | `0x71E683A4` |
+| `Config.scenery.objects[24]` | `CJ_BIN_1` ⚠ | `0x94A8F60F` |
+| `Config.scenery.objects[25]` | `CJ_BIN_1` ⚠ | `0x94A8F60F` |
+| `Config.scenery.objects[26]` | `EC_hbr_bench_2` ⚠ | `0x5EBC4290` |
+| `Config.scenery.objects[27]` | `EC_hbr_bench_2` ⚠ | `0x5EBC4290` |
+| `Config.scenery.objects[28]` | `GB_plantpotext11` ⚠ | `0xDFD90BEE` |
+| `Config.scenery.objects[29]` | `GB_plantpotext12` ⚠ | `0x0D146664` |
+| `Config.scenery.objects[30]` | `GB_plantpotext12` ⚠ | `0x0D146664` |
+| `Config.scenery.objects[31]` | `GB_plantpotext12` ⚠ | `0x0D146664` |
+| `Config.scenery.objects[32]` | `GB_plantpotext13` ⚠ | `0x54A4756F` |
+| `Config.scenery.objects[33]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
+| `Config.scenery.objects[34]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
+| `Config.scenery.objects[35]` | `EC_hbr_bench_2` ⚠ | `0x5EBC4290` |
+| `Config.scenery.objects[36]` | `GB_plantpotext12` ⚠ | `0x0D146664` |
+| `Config.scenery.objects[37]` | `BM_vend_soda1` ⚠ | `0x86CEB6CC` |
+| `Config.scenery.objects[38]` | `BM_vend_snak` ⚠ | `0xAA9FA0ED` |
+| `Config.scenery.objects[39]` | `EC_hbr_bench_2` ⚠ | `0x5EBC4290` |
+| `Config.scenery.objects[40]` | `GB_plantpotext12` ⚠ | `0x0D146664` |
 | `Config.scenery.objects[41]` | `CJ_BIN_1` ⚠ | `0x94A8F60F` |
-| `Config.scenery.objects[42]` | `CJ_BIN_1` ⚠ | `0x94A8F60F` |
-| `Config.scenery.objects[43]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
-| `Config.scenery.objects[44]` | `cj_parking_sign_1` ⚠ | `0xD3B52D51` |
-| `Config.scenery.objects[45]` | `cj_parking_sign_1` ⚠ | `0xD3B52D51` |
-| `Config.scenery.objects[46]` | `CJ_BARRIER_8` ⚠ | `0xF0BC89EB` |
-| `Config.scenery.objects[47]` | `CJ_BARRIER_8` ⚠ | `0xF0BC89EB` |
-| `Config.scenery.objects[48]` | `BM_CONE_1` ⚠ | `0x1F925137` |
-| `Config.scenery.objects[49]` | `BM_CONE_1` ⚠ | `0x1F925137` |
-| `Config.scenery.objects[50]` | `CJ_IND_LIGHT_4` ⚠ | `0x388E3D03` |
-| `Config.scenery.objects[51]` | `CJ_IND_LIGHT_4` ⚠ | `0x388E3D03` |
-| `Config.scenery.objects[52]` | `BM_cont_blue` ⚠ | `0x6005BC67` |
-| `Config.scenery.objects[53]` | `BM_cont_Red` ⚠ | `0x54DF5524` |
-| `Config.scenery.objects[54]` | `BM_cratepallate` ⚠ | `0xDA87E2AA` |
-| `Config.scenery.objects[55]` | `BM_cratepallate` ⚠ | `0xDA87E2AA` |
-| `Config.scenery.objects[56]` | `BM_cratepallate` ⚠ | `0xDA87E2AA` |
-| `Config.scenery.objects[57]` | `CJ_Pallet_trolly_2` ⚠ | `0x27229EAF` |
-| `Config.scenery.objects[58]` | `CJ_IND_LIGHT_4` ⚠ | `0x388E3D03` |
-| `Config.scenery.objects[59]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
-| `Config.scenery.objects[60]` | `BM_drum_1` ⚠ | `0x5985A1D2` |
-| `Config.scenery.objects[61]` | `BM_drum_10` ⚠ | `0xF1D1EE6A` |
-| `Config.scenery.objects[62]` | `BM_drum_10` ⚠ | `0xF1D1EE6A` |
-| `Config.scenery.objects[63]` | `BM_drum_1` ⚠ | `0x5985A1D2` |
-| `Config.scenery.objects[64]` | `CJ_IND_CRATE_2` ⚠ | `0xC94E6B80` |
-| `Config.scenery.objects[65]` | `CJ_IND_CRATE_2` ⚠ | `0xC94E6B80` |
-| `Config.scenery.objects[66]` | `CJ_IND_CRATE_2` ⚠ | `0xC94E6B80` |
-| `Config.scenery.objects[67]` | `CJ_IND_CRATE_2` ⚠ | `0xC94E6B80` |
-| `Config.scenery.objects[68]` | `CJ_IND_CRATE_2` ⚠ | `0xC94E6B80` |
-| `Config.scenery.objects[69]` | `CJ_IND_CRATE_2` ⚠ | `0xC94E6B80` |
-| `Config.scenery.objects[70]` | `CJ_BARRIER_8` ⚠ | `0xF0BC89EB` |
-| `Config.scenery.objects[71]` | `BM_CONE_1` ⚠ | `0x1F925137` |
-| `Config.scenery.objects[72]` | `CJ_BARRIER_8` ⚠ | `0xF0BC89EB` |
-| `Config.scenery.objects[73]` | `BM_CONE_1` ⚠ | `0x1F925137` |
-| `Config.scenery.objects[74]` | `CJ_BARRIER_8` ⚠ | `0xF0BC89EB` |
-| `Config.scenery.objects[75]` | `BM_CONE_1` ⚠ | `0x1F925137` |
-| `Config.scenery.objects[76]` | `CJ_BARRIER_8` ⚠ | `0xF0BC89EB` |
-| `Config.scenery.objects[77]` | `BM_CONE_1` ⚠ | `0x1F925137` |
-| `Config.scenery.objects[78]` | `BM_CONE_1` ⚠ | `0x1F925137` |
+| `Config.scenery.objects[42]` | `EC_hbr_bench_2` ⚠ | `0x5EBC4290` |
+| `Config.scenery.objects[43]` | `cj_SECURITY_hut_1` ⚠ | `0x31EE5E2B` |
+| `Config.scenery.objects[44]` | `EC_hbr_bench_2` ⚠ | `0x5EBC4290` |
+| `Config.scenery.objects[45]` | `CJ_BIN_1` ⚠ | `0x94A8F60F` |
+| `Config.scenery.objects[46]` | `GB_plantpotext12` ⚠ | `0x0D146664` |
+| `Config.scenery.objects[47]` | `GB_plantpotext12` ⚠ | `0x0D146664` |
+| `Config.scenery.objects[48]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
 | `Config.scenery.people[1]` | `M_M_BUSINESS_03` | `0x976C0D95` |
-| `Config.scenery.people[2]` | `M_Y_CONSTRUCT_01` | `0xD4F6DA2A` |
-| `Config.scenery.people[3]` | `M_Y_CONSTRUCT_02` | `0xC371B720` |
-| `Config.scenery.people[4]` | `M_M_TRUCKER_01` | `0xFD3979FD` |
-| `Config.scenery.people[5]` | `M_Y_MECHANIC_02` | `0xEABA11B9` |
-| `Config.scenery.people[6]` | `F_Y_BUSINESS_01` | `0x1B0DCC86` |
-| `Config.scenery.people[7]` | `M_Y_BUSINESS_01` | `0x5B404032` |
-| `Config.scenery.people[8]` | `M_M_SELLER_01` | `0x1916A97C` |
-| `Config.scenery.people[9]` | `M_Y_VENDOR` | `0xF4E8205B` |
+| `Config.scenery.people[2]` | `M_Y_MECHANIC_02` | `0xEABA11B9` |
+| `Config.scenery.people[3]` | `M_Y_VENDOR` | `0xF4E8205B` |
+| `Config.scenery.people[4]` | `F_Y_BUSINESS_01` | `0x1B0DCC86` |
+| `Config.scenery.people[5]` | `M_Y_BUSINESS_01` | `0x5B404032` |
+| `Config.scenery.people[6]` | `M_M_SELLER_01` | `0x1916A97C` |
 | `Config.scenery.yard.cars[1]` | `PHANTOM` | `0x809AA4CB` |
 | `Config.scenery.yard.cars[2]` | `FORKLIFT` | `0x58E49664` |
 | `Config.scenery.yard.objects[1]` | `EC_trailer_side_LSD` ⚠ | `0x181F4BE2` |
@@ -680,6 +604,6 @@ Numer stroju to pozycja na liście roli.
 
 ## ⚠ Modele spoza list GTA IV i TBoGT (42)
 
-`BM_CONE_1`, `BM_IND_CRATE_01`, `BM_IND_CRATE_02`, `BM_IND_CRATE_03`, `BM_bigskip_Y`, `BM_cont_Red`, `BM_cont_Red_low`, `BM_cont_blue`, `BM_cont_blue_Low`, `BM_cont_yellow_low`, `BM_cratepallate`, `BM_drum_1`, `BM_drum_10`, `BM_generator_2`, `BM_newskiosk`, `BM_vend_snak`, `BM_vend_soda1`, `CJ_BARRIER_7b`, `CJ_BARRIER_8`, `CJ_BIN_1`, `CJ_BRIAZER`, `CJ_IND_CRATE_2`, `CJ_IND_LIGHT_1`, `CJ_IND_LIGHT_2`, `CJ_IND_LIGHT_4`, `CJ_IND_WOODPILE_5`, `CJ_PORTA_CABIN_1`, `CJ_Pallet_trolly_2`, `E2_Parachute`, `EC_hbr_bench_1`, `EC_hbr_trucktyre`, `EC_trailer_Pipe`, `EC_trailer_Ptank1`, `EC_trailer_side2`, `EC_trailer_side_LSD`, `GB_hotdogstand01`, `GB_plantpotext01`, `GB_plantpotext03`, `GB_portaloo01`, `NY_MAN_FD_LAMP1`, `cj_SECURITY_hut_1`, `cj_parking_sign_1`
+`BM_CONE_1`, `BM_IND_CRATE_01`, `BM_IND_CRATE_02`, `BM_IND_CRATE_03`, `BM_bigskip_Y`, `BM_cont_Red_low`, `BM_cont_blue_Low`, `BM_cont_yellow_low`, `BM_cratepallate`, `BM_drum_1`, `BM_drum_10`, `BM_generator_2`, `BM_newskiosk`, `BM_vend_snak`, `BM_vend_soda1`, `CJ_BARRIER_7b`, `CJ_BIN_1`, `CJ_BRIAZER`, `CJ_IND_LIGHT_1`, `CJ_IND_LIGHT_2`, `CJ_IND_LIGHT_4`, `CJ_IND_WOODPILE_5`, `CJ_NY_POSTBOX_2`, `CJ_PORTA_CABIN_1`, `CJ_Pallet_trolly_2`, `E2_Parachute`, `EC_hbr_bench_1`, `EC_hbr_bench_2`, `EC_hbr_trucktyre`, `EC_trailer_Pipe`, `EC_trailer_Ptank1`, `EC_trailer_side2`, `EC_trailer_side_LSD`, `GB_CAFEchair1`, `GB_CAFEtable1`, `GB_hotdogstand01`, `GB_plantpotext11`, `GB_plantpotext12`, `GB_plantpotext13`, `GB_portaloo01`, `NY_MAN_FD_LAMP1`, `cj_SECURITY_hut_1`
 
 Serwer ma epizod 2 (TBoGT), a dokumentacja HappinessMP nie wymienia ich ani przy GTA IV, ani przy TBoGT. **Mogą się nie wczytać.** W grze wystarczy podejść do sprzedawcy w salonie i wybrać takie auto: jeśli obok menu nic się nie pojawi, a w logu gry jest `Nie wczytano modelu`, trzeba je usunąć albo podmienić. Kupno auta, którego gra nie ma, i tak pobierze pieniądze.

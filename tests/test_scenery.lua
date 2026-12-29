@@ -57,11 +57,18 @@ local spots = { Config.spawn }
 for _, place in ipairs(Config.places) do spots[#spots + 1] = place end
 for _, spot in ipairs(Config.parking) do spots[#spots + 1] = spot end
 local all = #scenery.objects + #scenery.cars
-assert(#Config.parking > 0 and #scenery.cars >= 5 and all <= scenery.limit and scenery.limit <= 90)
-assert(#scenery.people >= 8 and #scenery.people <= scenery.crewLimit and scenery.crewLimit <= 10)
+assert(#Config.parking > 0 and all + #scenery.yard.objects + #scenery.yard.cars <= scenery.limit)
+assert(#scenery.people + #scenery.yard.people <= scenery.crewLimit and scenery.crewLimit <= 10)
 local function segment(x, y, u, v)
   local dx, dy = u - x, v - y
   return box(x + dx / 2, y + dy / 2, math.atan(dy, dx), math.sqrt(dx * dx + dy * dy) / 2, 0)
+end
+
+-- Pomiar z gry (cnr SCAN): wiersz to y, znak to x od -360. # dach, ? brak gruntu, - jezdnia, 0 i 1 chodnik.
+local terrain = {}
+for line in io.lines(ROOT .. "/tests/skan_bazy.txt") do
+  local y, row = line:match("^(%S+) (%S+)")
+  terrain[tonumber(y)] = row
 end
 
 local boxes = {}
@@ -85,14 +92,14 @@ for i = 1, all + #scenery.people do
   assert(b.x - rx > -348 and b.x + rx < -246 and b.y - ry > -640 and b.y + ry < -579, o.model)
   for _, p in ipairs(spots) do assert(distance(b, p) >= 5, o.model .. " miejsce " .. p.x) end
   for j, other in ipairs(boxes) do assert(gap(b, other) > 0, o.model .. " kolizja " .. j) end
-  -- Pas 6 m i dwa łuki o promieniu 10 m.
-  assert(gap(b, segment(-285, -610, -330, -610)) >= 3, o.model .. " pas " .. i)
-  for degree = 0, 360 do
-    local angle = math.rad(degree)
-    local x = degree <= 270 and -330 or -310
-    local dx = 10 * math.cos(angle)
-    local p = { x = x + (degree <= 270 and dx or -dx), y = -600 + 10 * math.sin(angle) }
-    assert(distance(b, p) >= 3.01, o.model .. " łuk " .. i)
+  -- Każdy metr pod bryłą, z zapasem pół metra, to zmierzony pusty chodnik.
+  for px = math.ceil(b.x - rx - 0.5), math.floor(b.x + rx + 0.5) do
+    for py = math.ceil(b.y - ry - 0.5), math.floor(b.y + ry + 0.5) do
+      if distance(b, { x = px, y = py }) <= 0.5 then
+        local cell = terrain[py]:sub(px + 361, px + 361)
+        assert(cell:match("[01]"), ("%s %d stoi na '%s' w %d %d"):format(o.model, i, cell, px, py))
+      end
+    end
   end
   boxes[i] = b
   for _, line in ipairs(roads) do
@@ -114,6 +121,21 @@ for _, p in ipairs(spots) do
     end
     local access = segment(p.x, p.y, nearest[1], nearest[2])
     for i, b in ipairs(boxes) do assert(gap(b, access) >= 2, "dojazd " .. i) end
+  end
+end
+
+-- Ciężarówki stają na jezdni, nie w ścianie ani na wystroju.
+do
+  local cfg = Config.trucker
+  for _, p in ipairs(cfg.lane) do
+    for px = math.ceil(p[1] - cfg.halfLength), math.floor(p[1] + cfg.halfLength) do
+      for py = math.ceil(p[2] - cfg.halfWidth), math.floor(p[2] + cfg.halfWidth) do
+        assert(terrain[py]:sub(px + 361, px + 361):match("[-01]"), ("ciężarówka w ścianie %d %d"):format(px, py))
+      end
+    end
+    local truck = box(p[1], p[2], 0, cfg.halfLength, cfg.halfWidth)
+    for i, b in ipairs(boxes) do assert(gap(b, truck) > 1, "ciężarówka na wystroju " .. i) end
+    for _, spot in ipairs(Config.parking) do assert(distance(truck, spot) >= 3, "ciężarówka na parkingu") end
   end
 end
 
@@ -171,7 +193,7 @@ local function fresh(on)
   n.CreateChar = function(_, _, x, y, z, net)
     assert(not net)
     nextHandle = nextHandle + 1
-    order[#order + 1] = { x = x, y = y, z = 5.1 }
+    order[#order + 1] = { x = x, y = y, z = 5 }
     crew[nextHandle] = { x = x, y = y, z = z }
     return nextHandle
   end
@@ -187,7 +209,7 @@ local function fresh(on)
   n.CreateObject = function(model, x, y, z, networked)
     assert(networked == false, "obiekt tylko lokalny")
     nextHandle = nextHandle + 1
-    order[#order + 1] = { x = x, y = y, z = 4.1 }
+    order[#order + 1] = { x = x, y = y, z = 4 }
     objects[nextHandle] = { x = x, y = y, z = z }
     return nextHandle
   end
@@ -241,7 +263,7 @@ go(base.x + 1000, base.y)
 assert(count() == 0, "po odejściu wszystko znika")
 
 -- grunt: brak, za wysoko, za nisko; potem się wczytał
-for _, z in ipairs({ false, 5.7, 2.5 }) do
+for _, z in ipairs({ false, 5.7, 2.4 }) do
   ground = z or nil
   go(base.x, base.y)
   assert(count() == 0, "zła wysokość")
@@ -289,8 +311,8 @@ assert(count() == #yard.objects + #yard.cars, "plac stoi mimo wyłącznika")
 
 fresh(true)
 blocked = true
-go(-302, -604)
-assert(next(crew) and count() > 60, "zajęte miejsce zatrzymuje tylko ciężarówki")
+go(yardPlace.x, yardPlace.y)
+assert(next(crew) and count() == #yard.objects, "zajęte miejsce zatrzymuje tylko ciężarówki")
 for _, o in pairs(objects) do assert(not o.car) end
 go(900, 0)
 blocked, order = false, {}

@@ -69,7 +69,7 @@ Mock.source = hunter.id
 Mock.builtin("playerDamage", target.id)
 run(Config.medic.respawnDelay + Config.tick)
 assert(Mock.last(1, "cnr:med:hospital") and target.loot == 0 and target.money == 500 - Config.medic.hospitalFee)
-assert(target.stars == 6 and target.bounty == 6 and hunter.money == 0 and hunter.xp == 0)
+assert(target.stars == 0 and target.bounty == 0 and hunter.money == 0 and hunter.xp == 0)
 Mock.fire(1, "cnr:med:up")
 assert(not target.botDown and not target.dead)
 Mock.builtin("playerDisconnect", 1)

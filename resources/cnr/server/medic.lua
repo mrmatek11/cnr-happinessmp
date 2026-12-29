@@ -106,6 +106,7 @@ CnR.on("cnr:med:revive", { CnR.int(0) }, { role = "med", alive = true }, functio
 end)
 
 local function toHospital(player)
+  if player.stars > 0 then CnR.clearStars(player, true) end -- śmierć kończy pościg, także gdy zabił patrol
   -- jeden rachunek na śmierć: gdy wstanie się nie uda, ponowne /respawn jest darmowe
   if not player.billed and not player.zoneDeath then
     player.billed = true

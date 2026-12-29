@@ -110,12 +110,13 @@ CnR.hear("cnr:ui", function(name)
   end)
 end)
 
--- Bez wystroju bazy zostaje jej dyspozytor, bo to stanowisko pracy, i plac ciężarówek.
-if not scenery.on then
-  local yard = scenery.yard
-  scenery = setmetatable({ objects = yard.objects, cars = yard.cars, lights = yard.lights,
-    people = { scenery.people[1], table.unpack(yard.people) } }, { __index = scenery })
+-- Baza i plac ciężarówek razem. Bez wystroju bazy zostaje jej dyspozytor, bo to stanowisko pracy.
+local function join(key, only)
+  local list = { table.unpack(scenery[key], 1, not scenery.on and only or nil) }
+  return table.move(scenery.yard[key], 1, #scenery.yard[key], #list + 1, list)
 end
+scenery = setmetatable({ objects = join("objects", 0), cars = join("cars", 0), lights = join("lights", 0),
+  people = join("people", 1) }, { __index = scenery })
 
 local admin, report
 local function logSkipped()

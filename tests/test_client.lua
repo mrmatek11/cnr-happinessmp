@@ -380,7 +380,7 @@ Client.natives.GetClosestCarNodeWithHeading = function() return true, 510.0, 600
 command("/test waypoint")
 Mock.run(300)
 tests, asked = sent("cnr:test")
-assert(asked.args[1] == "coords" and asked.args[3] == "510.00 600.00 7.50")
+assert(asked.args[1] == "coords" and asked.args[3] == "510.00 600.00 8.50")
 Mock.fire(0, "cnr:test:do", "god", true)
 assert(called("SetPlayerInvincible") == 1)
 
@@ -395,6 +395,18 @@ Mock.fire(0, "cnr:car:spawn", Config.cars.comet.model, -1)
 Mock.run(500)
 assert(called("CreateCar") == 1)
 Client.natives.DoesVehicleExist = function() return true end
+Client.natives.GetCarCoordinates = function() return 5.0, 6.0, 7.0 end
+CnR.spawned = true
+Mock.builtin("scriptInit")
+local marks, rings, inCar = called("AddBlipForCoord"), called("DrawCheckpoint"), false
+Client.natives.IsCharInCar = function() return inCar end
+Mock.run(1000)
+assert(called("AddBlipForCoord") == marks + 1 and called("DrawCheckpoint") > rings, "odebrane auto ma znacznik")
+local removed = called("RemoveBlip")
+inCar = true
+Mock.run(1000)
+assert(called("RemoveBlip") == removed + 1, "w aucie znacznik znika")
+inCar = false
 local blipsBefore = called("RemoveBlip")
 Mock.builtin("resourceStop", "inny")
 assert(called("RemoveBlip") == blipsBefore and called("DeleteCar") == 0)

@@ -71,6 +71,13 @@ Lokalne granice podstawy w metrach względem początku modelu z `pc/data/maps/pr
 | `EC_trailer_side2` | `industrial.ide` | -1.3484 | -2.1978 | 1.3497 | 10.0343 | 120 |
 | `EC_trailer_side_LSD` | `industrial.ide` | -1.3488 | -2.2626 | 1.3488 | 10.1002 | 120 |
 | `GB_portaloo01` | `amenitie.ide` | -0.7469 | -0.6961 | 0.7469 | 0.6961 | 50 |
+| `GB_CAFEtable1` | `amenitie.ide` | -0.3431 | -0.3431 | 0.3431 | 0.3431 | 40 |
+| `GB_CAFEchair1` | `amenitie.ide` | -0.2419 | -0.2783 | 0.2419 | 0.2783 | 40 |
+| `CJ_NY_POSTBOX_2` | `amenitie.ide` | -0.3434 | -0.2923 | 0.3199 | 0.2568 | 40 |
+| `EC_hbr_bench_2` | `amenitie.ide` | -1.2692 | -0.6622 | 1.2692 | 0.6622 | 40 |
+| `GB_plantpotext11` | `ext_veg.ide` | -0.7879 | -1.1399 | 0.9646 | 0.6319 | 40 |
+| `GB_plantpotext12` | `ext_veg.ide` | -0.6284 | -0.5976 | 0.6284 | 0.5976 | 40 |
+| `GB_plantpotext13` | `ext_veg.ide` | -0.9022 | -1.0031 | 0.9172 | 0.8175 | 40 |
 
 W tych plikach nie ma samodzielnego budynku garażu ani narzędzi warsztatowych. Są tylko same bramy (`Garage_Door_1`) i kontenery biurowe (`CJ_PORTA_CABIN_1`, 4,6 × 4,6 m). Dlatego warsztat oznaczają budka, agregat, beczki, opona i pachołki.
 
