@@ -12,7 +12,7 @@ CnR.addTexts({
   ach_rob = { pl = "Napady", en = "Robberies" },
   ach_arrest = { pl = "Areszty", en = "Arrests" },
   ach_revive = { pl = "Podniesienia rannych", en = "Revives" },
-  ach_courier = { pl = "Dostawy kurierskie", en = "Courier deliveries" },
+  ach_truck = { pl = "Dostawy ciężarówką", en = "Truck deliveries" },
   ach_export = { pl = "Wyeksportowane auta", en = "Cars exported" },
   ach_escape = { pl = "Ucieczki", en = "Escapes" },
   ach_patrol = { pl = "Patrole", en = "Patrol calls" },

@@ -40,7 +40,7 @@ end
 
 local function progressOf(player, day, key)
   local row = Database.Select("SELECT progress FROM daily WHERE account_id = ? AND day = ? AND key = ?",
-    { player.account, day, key })[1]
+    { player.account, day, CnR.progressKey(key) })[1]
   return row and row.progress or 0
 end
 
@@ -106,11 +106,11 @@ local function advance(player, day, list, kind)
   for _, c in ipairs(list) do
     if c.key == kind then
       Database.Execute("INSERT OR IGNORE INTO daily (account_id, day, key) VALUES (?, ?, ?)",
-        { player.account, day, kind })
+        { player.account, day, CnR.progressKey(kind) })
       -- warunek w UPDATE: po osiągnięciu celu nic się nie zmienia, więc nagroda jest raz
       if Database.Execute("UPDATE daily SET progress = progress + 1 "
         .. "WHERE account_id = ? AND day = ? AND key = ? AND progress < ?",
-        { player.account, day, kind, c.goal }) ~= 1 then return false end
+        { player.account, day, CnR.progressKey(kind), c.goal }) ~= 1 then return false end
       if progressOf(player, day, kind) >= c.goal then
         reward(player, c.money, c.xp)
         CnR.say(player, "daily_done", CnR.t(player.lang, "daily_" .. kind, c.goal), c.money, c.xp)
@@ -159,7 +159,7 @@ function CnR.enterProgress(player)
   if greeted[player] then return end
   greeted[player] = true
   if firstLeft(player) then
-    player.firstCourier = progressOf(player, 0, "courier") == 0
+    player.firstTruck = progressOf(player, 0, "truck") == 0
     return CnR.say(player, "first_hello")
   end
   local day = Config.days[os.date("*t").wday]

@@ -117,23 +117,19 @@ assert(civ.money == 800 and Mock.last(1, "cnr:weapon:give")[1] == Config.weapons
 
 -- zadania
 civ.money, civ.xp = 0, 0
+civ.role = "med"
 civ.stars = 1
-fire(1, "cnr:job:start", "courier")
+fire(1, "cnr:job:start", "patient")
 assert(not civ.job, "poszukiwany bez zadań")
 civ.stars = 0
 fire(1, "cnr:job:start", "patrol")
 assert(not civ.job, "zła rola")
 at(civ, Config.spawn)
-fire(1, "cnr:job:start", "courier")
+fire(1, "cnr:job:start", "patient")
 local job = assert(civ.job)
 local d = math.sqrt((job.x - Config.spawn.x) ^ 2 + (job.y - Config.spawn.y) ^ 2 + (job.z - Config.spawn.z) ^ 2)
 assert(d >= Config.job.minDistance and d <= Config.job.maxDistance)
 assert(job.pay == math.floor(Config.job.base + Config.job.perKm * d / 1000))
-fire(1, "cnr:car:service")
-Mock.now = Mock.now + Config.carCooldown
-at(civ, Config.spawn)
-fire(1, "cnr:car:service")
-assert(spawned(1) == "BURRITO")
 
 fire(1, "cnr:job:reach")
 assert(civ.money == 0, "daleko od celu")
@@ -146,12 +142,12 @@ at(civ, job)
 fire(1, "cnr:job:reach")
 fire(1, "cnr:job:reach")
 assert(civ.money == job.pay and civ.xp == job.xp and not civ.job, "wypłata dokładnie raz")
-assert(did["1courier"] == 1)
+assert(did["1patient"] == 1)
 
 local function startJob()
   Mock.now = Mock.now + Config.job.cooldown
   at(civ, Config.spawn)
-  fire(1, "cnr:job:start", "courier")
+  fire(1, "cnr:job:start", "patient")
   return assert(civ.job)
 end
 startJob()
@@ -165,6 +161,7 @@ startJob()
 Mock.run(Config.job.timeout + 1000)
 assert(not civ.job and civ.money == paid, "limit czasu bez wypłaty")
 
+civ.role = "civ"
 -- każde auto ma grupę z salonu, własny model w swojej części i nazwę
 do
   local groups, models = {}, {}
@@ -275,7 +272,7 @@ if DEFS then
     command(text)
   end
   assert(Client.count(Client.sent, "cnr:car:buy") == 1 and Client.count(Client.sent, "cnr:car:call") == 0)
-  assert(select(2, Client.count(Client.sent, "cnr:job:start")).args[1] == "courier")
+  assert(Client.count(Client.sent, "cnr:trucker") == 1)
 
   hear("cnr:weapon:give", 7, 120)
   assert(given == 7)
@@ -310,7 +307,7 @@ if DEFS then
   hear("cnr:job", "", 0, 0, 0)
   inside, Client.sent, Client.calls = false, {}, {}
 
-  hear("cnr:job", "courier", 0, 0, 0) -- gracz stoi w celu (atrapa daje 0,0,0)
+  hear("cnr:job", "patient", 0, 0, 0) -- gracz stoi w celu (atrapa daje 0,0,0)
   hear("cnr:event", "convoy", 1, 1, 1, 300000)
   Mock.run(1000)
   assert(Client.count(Client.calls, "Game.DrawCheckpoint") == 0, "od środka koło zalewałoby ekran")

@@ -244,8 +244,6 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 | Sklep z ubraniami (`clothes`) | `F_Y_SHOP_04` | `0x6E2671EB` |
 | Klub (`club`) | `M_Y_BOUNCER_01` | `0x95DCB0F5` |
 | Klub (`club`) | `M_Y_BOUNCER_02` | `0xE79AD470` |
-| Odbiorca kuriera (`courier`) | `M_M_SELLER_01` | `0x1916A97C` |
-| Odbiorca kuriera (`courier`) | `F_M_BUSINESS_01` | `0x093E163C` |
 | Salon aut (`dealer`) | `M_Y_BUSINESS_02` | `0x2924DBD8` |
 | Salon aut (`dealer`) | `M_M_BUSINESS_03` | `0x976C0D95` |
 | Doki (`docks`) | `M_Y_DODGY_01` | `0xBE9A3CD6` |
@@ -492,11 +490,17 @@ Numer stroju to pozycja na liście roli.
 | `bullet` | Bullet GT | `BULLET` | `0x9AE6DDA1` | sport | 28 | $200000 |
 | `stretch` | Stretch | `STRETCH` | `0x8B13F083` | cars | 30 | $250000 |
 
+## Transport (NIESPRAWDZONE w grze)
+
+Dyspozytor to `Config.scenery.people[1]`. Osobny sieciowy MULE bez przyczepy rusza na wschód pasem 6 m, Y −610, X −294, −308 lub −322. Cele `Config.places` 18–21, 23, 25, 28, 29, 37 i 40. Minimum 1200 m w linii prostej. Tablica każdego punktu ma 8 ofert. Serwer przyjmuje postój do 16 m od celu przy prędkości do 1 m/s.
+
+`truck_stats` liczy ukończone kursy od wprowadzenia transportu, metry w linii prostej, sumę i rekord wypłat po szkodach, bez premii za zwrot. Poprzednie osiągnięcia i wyzwania zachowują klucz `courier`. Dawne kursy czekały wyłącznie w pamięci, więc przed restartem trzeba pozwolić graczom je dokończyć.
+
 ## Auta służbowe
 
 | Rola | Model | Numer | Od poziomu |
 |---|---|---|---|
-| civ | `BURRITO` | `0xAFBB2CA4` | 1 |
+| transport | `MULE` | `0x35ED670B` | 1 |
 | cop | `POLICE` | `0x79FBB0C5` | 1 |
 | cop | `POLICE2` | `0x9F05F101` | 5 |
 | cop | `POLPATRIOT` | `0xEB221FC2` | 10 |

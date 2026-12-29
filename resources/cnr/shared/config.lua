@@ -531,7 +531,6 @@ Config = {
         cop = { { model = "POLICE", level = 1 }, { model = "POLICE2", level = 5 }, { model = "POLPATRIOT", level = 10 }, { model = "FBI", level = 15 }, { model = "NOOSE", level = 20 } },
         med = { { model = "AMBULANCE", level = 1 } },
         mech = { { model = "BOBCAT", level = 1 } }, -- TOWTRUCK jest tylko w epizodzie 1, a serwer ma 2
-        civ = { { model = "BURRITO", level = 1 } }, -- tylko w czasie kursu kuriera
         taxi = { { model = "TAXI", level = 1 } },   -- cywil w czasie zmiany na taksówce
     },
     carCooldown = 60000,
@@ -545,7 +544,6 @@ Config = {
     },
 
     jobs = {                        -- zadania z NPC, działają na pustym serwerze
-        courier = { role = "civ" }, -- dowieź paczkę
         patrol  = { role = "cop" }, -- zgłoszenie na mieście
         patient = { role = "med" }, -- pacjent w terenie
         wreck = { role = "mech", onFoot = true }, -- zepsute auto w terenie; liczy się dopiero po wyjściu ze swojego
@@ -559,6 +557,22 @@ Config = {
         taxi = { role = "civ", counts = "taxi", base = 60, perKm = 280, xpBase = 8, xpPerKm = 22,
             streak = 0.1, max = 5, tip = 0.25, speed = 14, stop = 5 },
     },
+    -- NIESPRAWDZONE w grze: pas, dojazdy, stan MULE i stawki.
+    trucker = {
+        sprite = 75, talk = 3, model = "MULE", heading = 270, full = 1000,
+        lane = { -294, -308, -322 }, y = -610, z = 5.1, halfLength = 6.5, halfWidth = 2.8,
+        stops = { 18, 19, 20, 21, 23, 25, 28, 29, 37, 40 },
+        orders = 8, ttl = 180000, stagger = 15000, startRadius = 32, poll = 2000,
+        distance = 1200, radius = 16, stop = 1, unload = 5000, speed = 32,
+        base = 70, perKm = 350, chain = 4, limit = 3, back = 90,
+        cargo = {
+            { key = "produce", level = 1, premium = 0, loss = 0.3 },
+            { key = "tech", level = 3, premium = 5, loss = 0.8 },
+            { key = "express", level = 4, premium = 8, loss = 0.4, speed = 10 },
+            { key = "fuel", level = 6, premium = 10, loss = 1.5 },
+        },
+    },
+
     job = {
         minDistance = 250, maxDistance = 1500, -- odległość celu od gracza
         radius = 25,
@@ -696,10 +710,10 @@ Config = {
     },
 
     achievements = {
-        kinds = { "rob", "arrest", "revive", "courier", "export", "escape", "patrol", "patient", "convoy",
+        kinds = { "rob", "arrest", "revive", "truck", "export", "escape", "patrol", "patient", "convoy",
             "taxi", "mug", "stash", "drift", "wreck", "repair" },
         groups = {
-            { key = "jobs", kinds = { courier = true, taxi = true, patrol = true, patient = true, wreck = true } },
+            { key = "jobs", kinds = { truck = true, taxi = true, patrol = true, patient = true, wreck = true } },
             { key = "aid", kinds = { patient = true, revive = true } },
             { key = "crime", kinds = { rob = true, escape = true, export = true } },
         },
@@ -708,13 +722,13 @@ Config = {
             { goal = 10, groupGoal = 50, money = 900, xp = 120 },
             { goal = 50, groupGoal = 100, money = 2500, xp = 350 },
         },
-        weekly = { "arrest", "revive", "rob" }, limit = 5,
+        weekly = { "arrest", "revive", "rob", "truck" }, limit = 5,
     },
 
     -- Wyzwania dnia: z każdej grupy jedno, codziennie następne. Każde da się zrobić samemu na pustym serwerze.
     daily = {
         groups = {
-            { { key = "courier", goal = 3, money = 600, xp = 80 }, { key = "courier", goal = 5, money = 1100, xp = 130 },
+            { { key = "truck", goal = 3, money = 600, xp = 80 }, { key = "truck", goal = 5, money = 1100, xp = 130 },
               { key = "taxi", goal = 4, money = 800, xp = 100 }, { key = "drift", goal = 2, money = 600, xp = 80 } },
             { { key = "rob", goal = 2, money = 700, xp = 100 }, { key = "escape", goal = 1, money = 500, xp = 80 },
               { key = "export", goal = 1, money = 800, xp = 100 }, { key = "mug", goal = 5, money = 500, xp = 80 } },
@@ -723,7 +737,7 @@ Config = {
         },
         allMoney = 1500, allXp = 150, -- za komplet
         -- pierwsze kroki: raz na konto, w kolejności pokazywanej w menu
-        first = { { key = "car", goal = 1, money = 300, xp = 30 }, { key = "courier", goal = 1, money = 300, xp = 30 },
+        first = { { key = "car", goal = 1, money = 300, xp = 30 }, { key = "truck", goal = 1, money = 300, xp = 30 },
           { key = "rob", goal = 1, money = 400, xp = 40 } },
         firstMoney = 1000, firstXp = 100,
         streakBonus = 0.1, maxStreak = 7, -- każdy kolejny dzień z kompletem podnosi nagrodę za komplet
@@ -731,7 +745,7 @@ Config = {
     -- Bonus dnia tygodnia (1 = niedziela): mnoży kasę i XP za podane rzeczy.
     days = {
         { key = "all",     bonus = 1.25 }, -- bez kinds = wszystko
-        { key = "courier", bonus = 1.5, kinds = { courier = true, taxi = true } },
+        { key = "truck", bonus = 1.5, kinds = { truck = true, taxi = true } },
         { key = "export",  bonus = 1.5, kinds = { export = true } },
         { key = "medic",   bonus = 1.5, kinds = { patient = true, revive = true, wreck = true, repair = true } },
         { key = "police",  bonus = 1.5, kinds = { patrol = true, arrest = true } },
@@ -769,14 +783,14 @@ Config = {
             club = { { "amb@bouncer_idles_a", "crack_knuckles" }, { "amb@bouncer_idles_a", "lookaround_b" }, { "amb@bouncer_idles_a", "shake_legs" } },
             garage = { { "amb@service_idles_b", "scratch_head" }, { "amb@misc", "aches_back" }, { "amb@standing_male", "look_around" } },
             dealer = { "phone", { "amb@standing_male", "look_at_watch" }, { "amb@standing_male", "look_around" } },
-            docks = { "phone", { "amb@standing_male", "look_around" } }, courier = { "phone" }, taxi = { "phone" },
+            docks = { "phone", { "amb@standing_male", "look_around" } }, truck = { "phone" }, taxi = { "phone" },
         },
         models = {                  -- typ miejsca -> możliwe modele (wybór stały dla miejsca)
             food = { "M_M_SHORTORDER", "F_Y_WAITRESS_01" }, shop = { "M_Y_SHOPASST_01", "M_M_KOREACOOK_01" },
             clothes = { "F_Y_SHOP_03", "F_Y_SHOP_04" }, bar = { "M_Y_BARMAN_01" }, club = { "M_Y_BOUNCER_01", "M_Y_BOUNCER_02" },
             garage = { "M_Y_MECHANIC_02" }, dealer = { "M_Y_BUSINESS_02", "M_M_BUSINESS_03" }, guns = { "M_M_GUNNUT_01" },
             bank = { "F_Y_BANK_01" }, hospital = { "F_Y_NURSE" }, police = { "M_M_FATCOP_01" }, base = { "M_M_LAWYER_01" },
-            docks = { "M_Y_DODGY_01" }, courier = { "M_M_SELLER_01", "F_M_BUSINESS_01" }, patient = { "M_M_GENBUM_01", "F_O_MAID_01" },
+            docks = { "M_Y_DODGY_01" }, patient = { "M_M_GENBUM_01", "F_O_MAID_01" },
             patrol = { "M_Y_STREETPUNK_04" }, taxi = { "F_Y_BUSINESS_01", "M_Y_BUSINESS_02" }, witness = { "M_M_GENBUM_01", "F_O_MAID_01" },
             wreck = { "M_Y_BUSINESS_02", "F_Y_BUSINESS_01" },
         },
@@ -942,10 +956,10 @@ Config.scenery = {
         { model = "FORKLIFT", x = -325.5, y = -619, z = 4.1, heading = 90, colour = 88, colour2 = 1, bay = { x = 1.6, y = 3.5 } },
     },
     people = {
-        { model = "M_M_BUSINESS_03", x = -299, y = -605, z = 5.1, heading = 180, idle = "courier" },
+        { model = "M_M_BUSINESS_03", x = -299, y = -605, z = 5.1, heading = 180, idle = "truck" },
         { model = "M_Y_CONSTRUCT_01", x = -335, y = -614, z = 5.1, heading = 230, idle = "garage" },
         { model = "M_Y_CONSTRUCT_02", x = -330, y = -616, z = 5.1, heading = 120, idle = "male" },
-        { model = "M_M_TRUCKER_01", x = -310, y = -615, z = 5.1, heading = 40, idle = "courier" },
+        { model = "M_M_TRUCKER_01", x = -310, y = -615, z = 5.1, heading = 40, idle = "truck" },
         { model = "M_Y_MECHANIC_02", x = -265.5, y = -613, z = 5.1, heading = 110, idle = "garage" },
         { model = "F_Y_BUSINESS_01", x = -294.7, y = -597, z = 5.1, heading = 118, idle = "female" },
         { model = "M_Y_BUSINESS_01", x = -303, y = -604, z = 5.1, heading = 270, idle = "chatA" },
@@ -965,3 +979,5 @@ Config.scenery = {
 
 Config.bike.spots = {}
 for i, track in ipairs(Config.bike.tracks) do Config.bike.spots[i] = track.gates[1] end
+
+Config.trucker.spots = { Config.scenery.people[1] }

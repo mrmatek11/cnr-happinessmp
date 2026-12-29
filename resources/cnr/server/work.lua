@@ -51,6 +51,7 @@ function CnR.resumeJob(player)
   if not old then return end
   paused[player.account] = nil
   local job, msLeft = old.job, nil
+  if job.cargo or job.kind == "courier" then return CnR.resumeTruck(player, job, old.at) end
   local d = CnR.distance(Config.spawn, job)
   if job.deadline then -- co najmniej tyle, ile zajmuje droga
     local left = job.deadline - (old.at - (job.smuggle and job.startedAt or 0))
@@ -60,7 +61,6 @@ function CnR.resumeJob(player)
   job.startedAt, job.legAt, job.tipUntil, job.rushed = now, now, 0, true
   job.minTime = d / Config.job.maxSpeed * 1000
   player.job = job
-  if job.kind == "courier" then player.firstCourier = nil end
   if job.kind == "export" then CnR.send(player, "cnr:export", CnR.exportCar()) end -- klient jeszcze nie zna modelu
   CnR.send(player, "cnr:job", job.kind, job.x, job.y, job.z, msLeft)
   CnR.say(player, "job_resumed")
@@ -85,6 +85,10 @@ local function startJob(player, kind, target, pay, xp)
 end
 
 local function requestJob(player, kind)
+  if kind == "truck" then
+    if not CnR.occupied(player) then CnR.openTrucker(player) end
+    return
+  end
   local job = Config.jobs[kind] or Config.service[kind]
   if not job then return end
   if player.role ~= job.role then return CnR.say(player, "job_wrong_role") end
@@ -97,7 +101,6 @@ local function requestJob(player, kind)
 
   local km = CnR.distance(player.pos, target) / 1000
   startJob(player, kind, target, Config.job.base + Config.job.perKm * km, Config.job.xpBase + Config.job.xpPerKm * km)
-  if kind == "courier" then player.firstCourier = nil end
 end
 
 CnR.on("cnr:job:start", { CnR.str(16) }, { alive = true }, requestJob)
@@ -138,7 +141,7 @@ end)
 CnR.on("cnr:job:reach", {}, { alive = true }, function(player)
   local job = player.job
   -- bez komunikatu: klient zgłasza sam, a pozycja na serwerze bywa o sekundę w tyle
-  if not job or job.heist or job.service or job.smuggle or not CnR.near(player, job, Config.job.radius) then return end
+  if not job or job.heist or job.service or job.smuggle or job.cargo or not CnR.near(player, job, Config.job.radius) then return end
   if Config.jobs[job.kind] and Config.jobs[job.kind].onFoot and not player.onFoot then return end
   local left = job.startedAt + job.minTime - System.GetTime()
   if left > 0 then return CnR.say(player, "job_too_fast", math.ceil(left / 1000)) end
@@ -276,12 +279,15 @@ end
 CnR.every(Config.tick, function()
   local now = System.GetTime()
   for _, player in pairs(CnR.players) do
-    if player.firstCourier and player.role == "civ" and player.stars == 0 and CnR.free(player)
+    if player.firstTruck and player.role == "civ" and player.stars == 0 and CnR.free(player)
       and CnR.position(player) and now >= (player.cooldowns.job or 0) then
-      requestJob(player, "courier")
-      if player.job then CnR.say(player, "first_courier_chat", player.job.pay, player.job.xp) end
+      CnR.firstTruck(player)
+      if player.job then CnR.say(player, "first_truck_chat", player.job.pay, player.job.xp) end
     end
-    if player.job and now - player.job.startedAt >= Config.job.timeout then
+    local job = player.job
+    -- NIESPRAWDZONE w grze: ruch między raportami auta przerywa rozładunek.
+    if job and job.cargo and job.since and not CnR.truckStopped(player, job) then job.since = nil end
+    if job and now - job.startedAt >= (job.limit or Config.job.timeout) then
       endJob(player)
       CnR.say(player, "job_timeout")
     end

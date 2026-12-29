@@ -94,7 +94,9 @@ fire(a, "cnr:pos", dest.x, dest.y, dest.z, true)
 place("set", 0, 45)
 assert(not p.disabled and p.heading == 45)
 
-fire(c, "cnr:job:start", "courier")
+c.role = "cop"
+fire(c, "cnr:job:start", "patrol")
+c.role = "civ"
 local target = assert(c.job).target
 for id, spot in ipairs(Config.places) do
   if spot == target then place("go", id) end

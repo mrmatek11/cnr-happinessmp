@@ -79,7 +79,7 @@ places = list(C.places.values())
 lines = [line for line in source[source.index("Config.places = {"):].splitlines() if line.strip().startswith("{ kind")]
 assert len(lines) == len(places), "każde miejsce musi być w osobnym wierszu configu"
 notes = [line.partition("--")[2].strip() for line in lines]
-other = {"point": "Punkt zadań", "docks": "Doki", "courier": "Odbiorca kuriera", "patient": "Pacjent",
+other = {"point": "Punkt zadań", "docks": "Doki", "patient": "Pacjent",
          "wreck": "Kierowca zepsutego auta", "patrol": "Cel patrolu", "witness": "Świadek",
          "taxi": "Taksówka"}
 

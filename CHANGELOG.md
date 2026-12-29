@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.3.5
+
+- Transport ciężarowy zastępuje kuriera. Dyspozytor, wspólna tablica zleceń, cztery ładunki, serie dostaw, zwrot ciężarówki i statystyki. Dotychczasowy postęp pozostaje na koncie. NIESPRAWDZONE w grze.
+
 ## 0.3.4
 
 - Nowy plac startowy: baza ciężarówek z czterema ciężarówkami, wózkiem widłowym i pasem do zawracania, brama, informacja z automatami, kiosk, hot dogi i zieleń. Dziewięć osób z obsługi, nocą światła. Na razie bez nowej pracy. NIESPRAWDZONE w grze.

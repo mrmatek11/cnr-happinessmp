@@ -1,7 +1,7 @@
 -- Cała rozgrywka na wszystkich modułach serwera naraz, przez te same zdarzenia, które wysyła klient.
 if not Mock.real then
   Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "shared/text_police", "shared/text_medic",
-    "shared/text_work", "shared/text_party", "shared/text_progress", "server/core", "server/sha256", "server/data", "server/role", "server/account", "server/progress", "server/party", "server/police", "server/robbery", "server/medic", "server/market", "server/case", "server/director", "server/work", "server/shop", "server/dev")
+    "shared/text_work", "shared/text_party", "shared/text_progress", "server/core", "server/sha256", "server/data", "server/role", "server/account", "server/progress", "server/party", "server/police", "server/robbery", "server/medic", "server/market", "server/case", "server/director", "server/work", "server/trucker", "server/shop", "server/dev")
   Mock.load("shared/text_achievements", "server/achievements")
   Config.event.kinds = { "bank", "convoy", "hot" } -- znaleziona walizka zmieniałaby kwoty w tym teście
 end
@@ -104,23 +104,32 @@ assert(Mock.last(1, "cnr:med:revived"))
 act(1, "cnr:med:up")
 assert(not thief.dead and medic.money == medicBefore + Config.medic.reward)
 
--- kurier: wypłata po dojeździe i tylko raz, zbyt szybki dojazd nic nie daje
-act(1, "cnr:job:start", "courier")
+-- transport: wypłata po dojeździe i tylko raz, zbyt szybki dojazd nic nie daje
+go(1, Config.trucker.spots[1])
+act(1, "cnr:trucker")
+act(1, "cnr:trucker:load", Mock.ui(1, "trucker").orders[1].id)
 local job, cash = thief.job, thief.money
 assert(job)
 act(1, "cnr:job:reach")
 assert(thief.job and thief.money == cash)
 go(1, job)
-play(30000)
-act(1, "cnr:job:reach") act(1, "cnr:job:reach")
+spots[1].foot = false
+play(math.ceil(job.minTime) + 2000)
+for i = 1, 7 do
+  play(1000)
+  act(1, "cnr:trucker:state", true, 1000)
+end
+assert(thief.job.kind == "truckback")
+act(1, "cnr:job:quit")
 assert(not thief.job and thief.money == cash + job.pay, "kurs")
 
 -- Tylko ukończone akcje, mimo prób z więzienia i powtórzonych zgłoszeń.
 act(1, "cnr:achievements", "menu")
 local stats = Mock.ui(1, "achievements")
 assert(stats.top[1].rows[1].score == 1 and stats.top[2].rows[1].score == 1 and stats.top[3].rows[1].score == 2)
+assert(stats.top[4].key == "truck" and stats.top[4].rows[1].score == 1)
 for _, task in ipairs(stats.tasks) do
-  if task.key == "courier" then assert(task.progress == 1) end
+  if task.key == "truck" then assert(task.progress == 1) end
 end
 
 -- auto: kupno w bazie, zapis w koncie

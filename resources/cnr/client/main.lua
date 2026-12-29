@@ -261,3 +261,15 @@ function CnR.starts(kind, cfg)
   end
   return draw, action
 end
+
+-- Po wysadzeniu gra może jeszcze przez chwilę zgłaszać kierowcę.
+function CnR.removeRide(car, pending, stopped)
+  if not Game.DoesVehicleExist(car) then pending[car] = nil; return end
+  local _, char = CnR.me()
+  if Game.IsCharInCar(char, car) or Game.GetDriverOfCar(car) ~= 0 or Game.GetNumberOfPassengers(car) > 0 then
+    if stopped then Game.MarkCarAsNoLongerNeeded(car) else pending[car] = true end
+  else
+    pending[car] = nil
+    Game.DeleteCar(car)
+  end
+end

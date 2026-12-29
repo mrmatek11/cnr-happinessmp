@@ -141,14 +141,14 @@ follows({ 2, 28, 12, 2027 }, { 3, 1, 12, 2027 })
 follows({ 2, 28, 12, 2028 }, { 2, 29, 12, 2028 })
 follows({ 2, 29, 12, 2028 }, { 3, 1, 12, 2028 })
 
--- bonus: 1 marca 2026 to niedziela (wszystko), 2 marca kurier
+-- bonus: 1 marca 2026 to niedziela (wszystko), 2 marca transport
 p.level = 1
 at(3, 1)
 assert(CnR.bonus(p, "rob") == 1.25)
 at(3, 2)
-assert(CnR.bonus(p, "courier") == 1.5 and CnR.bonus(p, "rob") == 1)
+assert(CnR.bonus(p, "truck") == 1.5 and CnR.bonus(p, "rob") == 1)
 p.level = 11
-assert(math.abs(CnR.bonus(p, "courier") - 1.5 * 1.1) < 1e-9 and math.abs(CnR.bonus(p, "rob") - 1.1) < 1e-9)
+assert(math.abs(CnR.bonus(p, "truck") - 1.5 * 1.1) < 1e-9 and math.abs(CnR.bonus(p, "rob") - 1.1) < 1e-9)
 
 -- awans
 money = {}

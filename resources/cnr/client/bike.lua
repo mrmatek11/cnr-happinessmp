@@ -15,18 +15,6 @@ local function timer(key, ms)
   if key then CnR.timer(key, ms) end
 end
 
--- Po wysadzeniu gra może jeszcze przez chwilę zgłaszać kierowcę.
-local function remove(car)
-  if not Game.DoesVehicleExist(car) then pending[car] = nil; return end
-  local _, char = CnR.me()
-  if Game.IsCharInCar(char, car) or Game.GetDriverOfCar(car) ~= 0 or Game.GetNumberOfPassengers(car) > 0 then
-    if stopped then Game.MarkCarAsNoLongerNeeded(car) else pending[car] = true end
-  else
-    pending[car] = nil
-    Game.DeleteCar(car)
-  end
-end
-
 local function stop()
   if not ride then return end
   timer(nil)
@@ -41,7 +29,7 @@ local function stop()
     local p = CnR.here()
     Game.WarpCharFromCarToCoord(char, p.x + 0.0, p.y + 0.0, p.z + 0.0)
   end
-  remove(car)
+  CnR.removeRide(car, pending, stopped)
 end
 
 local function cancel()
@@ -53,7 +41,7 @@ CnR.hear("cnr:bike:stop", stop)
 CnR.onStop(function()
   stopped = true
   stop()
-  for car in pairs(pending) do remove(car) end
+  for car in pairs(pending) do CnR.removeRide(car, pending, stopped) end
 end)
 CnR.addAction(function()
   local id, char = CnR.me()
@@ -167,7 +155,7 @@ Events.Subscribe("scriptInit", function()
   Thread.Create(function()
     while not CnR.spawned and not stopped do Thread.Pause(500) end
     while not stopped do
-      for car in pairs(pending) do remove(car) end
+      for car in pairs(pending) do CnR.removeRide(car, pending, stopped) end
       if ride then frame(ride); Thread.Pause(0)
       else Thread.Pause(drawStart() and 0 or cfg.tick) end
     end

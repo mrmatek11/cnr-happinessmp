@@ -129,9 +129,7 @@ CnR.on("cnr:car:service", {}, { alive = true }, function(player)
   local task = player.job and player.job.task
   local list = Config.serviceCars[task] or Config.serviceCars[player.role]
   if not list then return CnR.say(player, "work_no_role") end
-  if player.role == "civ" then
-    if task ~= "taxi" and not (player.job and player.job.kind == "courier") then return CnR.say(player, "car_no_courier") end
-  elseif not CnR.atPlace(player, garages[player.role]) then
+  if player.role ~= "civ" and not CnR.atPlace(player, garages[player.role]) then
     return CnR.say(player, "car_service_where")
   end
   local best

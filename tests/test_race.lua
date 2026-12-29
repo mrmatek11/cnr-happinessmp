@@ -141,7 +141,7 @@ assert(not b.race and said(b, "no_money"))
 fire(a, "cnr:race")
 assert(a.money == 1000 - cfg.fee, "drugi raz się nie płaci")
 Mock.now = Mock.now + Config.job.cooldown
-Mock.fire(1, "cnr:job:start", "courier")
+Mock.fire(1, "cnr:job:start", "truck")
 assert(not a.job and said(a, "race_busy"), "bez zadań w wyścigu")
 at(c, Config.spawn)
 fire(c, "cnr:race")

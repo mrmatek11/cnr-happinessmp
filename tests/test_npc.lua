@@ -272,10 +272,10 @@ assert(not peds[target].hands and prompt())
 
 -- ped przy celu zadania
 go({ x = 5000.0, y = 0.0, z = 0.0 })
-CnR.npcAt("courier", 5010, 0, 0)
+CnR.npcAt("patrol", 5010, 0, 0)
 Mock.run(600)
 assert(count(peds) == 1)
-CnR.npcAt("courier", 5010, 0, 0)
+CnR.npcAt("patrol", 5010, 0, 0)
 Mock.run(600)
 assert(count(peds) == 1)
 CnR.npcAt("patient", 5020, 0, 0)

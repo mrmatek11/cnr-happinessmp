@@ -70,6 +70,7 @@ for _, kind in ipairs({ "blood", "witness", "taxi" }) do
 end
 CnR.sends("/smuggle", "cnr:smuggle")
 CnR.command("/job", function()
+  if CnR.state.role == "civ" then return Events.CallRemote("cnr:trucker", {}) end
   for kind, job in pairs(Config.jobs) do
     if job.role == CnR.state.role then return Events.CallRemote("cnr:job:start", { kind }) end
   end
@@ -85,10 +86,15 @@ CnR.hear("cnr:job", function(kind, x, y, z, msLeft)
   local first = not targets.job -- kolejne etapy pokazuje już cel na dole ekranu
   targets.job = nil
   CnR.npcAt(kind ~= "" and kind or nil, x, y, z)
-  if kind == "" then return CnR.ui("job", {}) end
+  if kind == "" then
+    if CnR.clearTruck then CnR.clearTruck() end
+    return CnR.ui("job", {})
+  end
   CnR.ui("job", { kind = kind, text = CnR.t(CnR.lang, "job_short_" .. kind) })
-  targets.job = { x = x + 0.0, y = y + 0.0, z = z + 0.0, size = 5.0, model = kind == "export" and exportCar or nil }
+  targets.job = { x = x + 0.0, y = y + 0.0, z = z + 0.0, size = kind:match("^truck") and Config.trucker.radius + 0.0 or 5.0, model = kind == "export" and exportCar or nil }
+  targets.job.truck = kind:match("^truck")
   CnR.marker("job", x, y, z, 0, true)
+  if kind == "truck" and CnR.menu == "trucker" then CnR.closeMenu() end
   if first then CnR.show("job_new_" .. kind) end
 end)
 
@@ -335,7 +341,7 @@ Events.Subscribe("scriptInit", function()
             -- od środka koło zalewa kolorem cały ekran; 4 m to zapas na kamerę za plecami
             if d > t.size + 4 then Game.DrawCheckpoint(t.x, t.y, t.z - 1.0, t.size, 255, 200, 0) end
           end
-          if key == "job" and not stage and d <= Config.job.radius and System.GetTime() - reportedAt >= 2000
+          if key == "job" and not stage and not t.truck and d <= Config.job.radius and System.GetTime() - reportedAt >= 2000
             and (not t.model or inModel(t.model)) then
             reportedAt = System.GetTime()
             Events.CallRemote("cnr:job:reach", {})
