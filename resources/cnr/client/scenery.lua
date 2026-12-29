@@ -81,6 +81,35 @@ CnR.onStop(function()
   for i in pairs(placed) do remove(i) end
 end)
 
+-- Mapa terenu wokół startu do logu gry, raz na sesję i tylko u administratora: układ placu bierzemy z niej,
+-- bo rozmieszczenia ścian nie ma w czytelnych plikach. Znak = metr: # dach, ? brak gruntu, 0-9 co 10 cm nad 3.9 m, + wyżej, - niżej.
+local scanning
+CnR.hear("cnr:ui", function(name)
+  if name ~= "admin" or scanning then return end
+  scanning = true
+  Thread.Create(function()
+    local s = scenery.scan
+    while not CnR.spawned or CnR.distance(CnR.here(), Config.spawn) > s.near do
+      if stopped then return end
+      Thread.Pause(1000)
+    end
+    Thread.Pause(s.wait)
+    for y = s.y2, s.y1, -1 do
+      if stopped then return end
+      local row = {}
+      for x = s.x1, s.x2 do
+        local low, ground = Game.GetGroundZFor3dCoord(x + 0.0, y + 0.0, s.z + 2.0)
+        local high, roof = Game.GetGroundZFor3dCoord(x + 0.0, y + 0.0, 200.0)
+        local step = low and math.floor((ground - 3.9) * 10 + 0.5)
+        row[#row + 1] = high and roof > s.z + 2 and "#" or not low and "?" or step < 0 and "-" or step > 9 and "+" or tostring(step)
+      end
+      Console.Log(("[cnr] SCAN %d %s"):format(y, table.concat(row)))
+      Thread.Pause(0)
+    end
+    Console.Log("[cnr] SCAN koniec")
+  end)
+end)
+
 if not scenery.on then return end
 
 local admin, report
