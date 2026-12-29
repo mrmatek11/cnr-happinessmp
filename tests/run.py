@@ -81,7 +81,7 @@ def api(path):
     code = re.sub(r""""(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|--\[\[.*?\]\]|--[^\n]*""", '""',
                   path.read_text(encoding="utf-8"), flags=re.S)
     bad = []
-    tables = "Game|Events|Chat|Player|Database|Thread|System|Console|Timer|Text|WebUI"
+    tables = "Game|Events|Chat|Player|Database|Thread|System|Console|Timer|Text|WebUI|HTTP|JSON"
     for name in sorted({f"{t}.{f}" for t, f in re.findall(rf"(?<![\w.:])({tables})\s*[.:]\s*(\w+)", code)}):
         if name not in sides:
             bad.append(f"{name}: nie ma w definicjach")
@@ -109,12 +109,12 @@ def run_lua(path, database):
     lua = lua55.LuaRuntime()
     lua.globals().ROOT = str(root)
     lua.globals().DEFS = defs and str(defs)
-    db = sqlite3.connect(database)
+    db = sqlite3.connect(database, isolation_level=None)
     db.row_factory = sqlite3.Row
 
     def execute(sql, params):
-        with db:
-            return db.execute(sql, list(params.values()) if params else [])
+        # SQLite w HappinessMP zatwierdza pojedyncze zapytania poza BEGIN/COMMIT.
+        return db.execute(sql, list(params.values()) if params else [])
 
     # sqlite3 zwraca -1 dla VACUUM, API serwera liczy zmienione wiersze.
     lua.globals().SQL_execute = lambda sql, params: max(0, execute(sql, params).rowcount)
@@ -130,6 +130,8 @@ def run_lua(path, database):
 
 
 defs = definitions()
+if not defs and "--strict" in sys.argv:
+    sys.exit("Brak definicji HappinessMP. Pełny test wymaga tests/hmp-definitions.lua.")
 for f in sorted([*root.glob("resources/**/*.lua"), *root.glob("tests/**/*.lua")]):
     run(f"syntax {f.relative_to(root)}", lambda: syntax(f))
 run("meta.xml", packed)

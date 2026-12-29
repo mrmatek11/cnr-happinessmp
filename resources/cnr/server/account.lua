@@ -24,18 +24,76 @@ local function fail(failed)
   failed.count, failed.since = failed.count + 1, System.GetTime()
 end
 
-local function hashPassword(salt, password)
+-- Format ze starszych baz. Nowych kont w tym formacie używamy wyłącznie w lokalnym dev.
+local function legacy(salt, password)
   local hash = salt .. password
   for _ = 1, Config.account.hashRounds do hash = CnR.sha256(hash) end
   return hash
 end
 
--- sól ma być tylko niepowtarzalna, nie tajna
-local function newSalt() return ("%016x%016x"):format(math.random(0), math.random(0)) end
+local function newSalt()
+  return Database.Select("SELECT lower(hex(randomblob(16))) AS value", {})[1].value
+end
 
-local function setPassword(id, password)
+local keyFile = io.open("cnr-auth.key", "r")
+local key = keyFile and keyFile:read("l")
+if keyFile then keyFile:close() end
+local localTest = Config.dev and not keyFile
+if localTest then
+  Console.Log("[cnr] Test lokalny bez Argon2id. Uzywaj tylko kont testowych.")
+elseif not key or #key ~= 64 then
+  Console.Log("[cnr] Brak cnr-auth.key. Uruchom tools/cnr_auth.py i przeladuj cnr.")
+end
+
+local function unavailable(player)
+  CnR.say(player, "auth_unavailable")
+end
+
+-- Jedno żądanie na gracza. Po zmianie sesji lub przekroczeniu czasu stara odpowiedź przepada.
+local function derive(player, salt, password, stored, done)
+  if localTest and not stored then return done(legacy(salt, password)) end
+  if not key or #key ~= 64 then return unavailable(player) end
+  if player.authPending and System.GetTime() < player.authPending.untilAt then
+    return CnR.say(player, "auth_busy")
+  end
+  local request = { untilAt = System.GetTime() + Config.account.timeout }
+  player.authPending = request
+  local body = CnR.sha256(salt .. password) .. (stored and " " .. stored or "")
+  local function reply(status, result)
+    if CnR.players[player.id] ~= player or player.authPending ~= request then return end
+    player.authPending = nil
+    if System.GetTime() >= request.untilAt or status ~= 200 or type(result) ~= "string" then return unavailable(player) end
+    if stored and result == "wrong" then return done(false) end
+    if stored and result == "ok" then return done(stored) end
+    if not result:match("^%$argon2id%$v=%d+%$m=%d+,t=%d+,p=%d+%$[%w+/]+%$[%w+/]+$") then return unavailable(player) end
+    done(result)
+  end
+  local ok = pcall(HTTP.RequestAsync, "http://127.0.0.1:19471/v1", "post", body, "text/plain",
+    { ["X-CnR-Key"] = key }, reply)
+  if not ok then reply(0); return end
+  Thread.Create(function()
+    Thread.Pause(Config.account.timeout)
+    if player.authPending == request then reply(0) end
+  end)
+end
+
+local function verify(player, row, password, done)
+  if not row then return done(false) end
+  if row.hash:find("^%$argon2id%$") then return derive(player, row.salt, password, row.hash, done) end
+  if legacy(row.salt, password) ~= row.hash then return done(false) end
+  if localTest then return done(row.hash) end
+  derive(player, row.salt, password, nil, done)
+end
+
+local function setPassword(player, row, password, done)
+  if localTest and row.hash:find("^%$argon2id%$") then return unavailable(player) end
   local salt = newSalt()
-  Database.Execute("UPDATE accounts SET salt = ?, hash = ? WHERE id = ?", { salt, hashPassword(salt, password), id })
+  derive(player, salt, password, nil, function(hash)
+    if player.account ~= row.id and not CnR.isAdmin(player) then return end
+    if Database.Execute("UPDATE accounts SET salt = ?, hash = ? WHERE id = ? AND hash = ?",
+      { salt, hash, row.id, row.hash }) ~= 1 then return unavailable(player) end
+    done()
+  end)
 end
 
 local function findAccount(name)
@@ -45,26 +103,24 @@ end
 CnR.findAccount = findAccount
 
 -- hasło tymczasowe dla gracza, który zapomniał swojego
-function CnR.resetPassword(row)
-  local letters, password = "abcdefghjkmnpqrstuvwxyz23456789", "" -- bez znaków, które się mylą
-  for _ = 1, 10 do
-    local i = math.random(#letters)
-    password = password .. letters:sub(i, i)
-  end
-  setPassword(row.id, password)
-  for _, other in pairs(CnR.players) do -- zgadywał hasło, więc jego IP może być zablokowane
-    if not other.account and other.name:lower() == row.name:lower() then failures[Player.GetIP(other.id)] = nil end
-  end
-  return password
+function CnR.resetPassword(admin, row, done)
+  local password = newSalt():sub(1, 20)
+  setPassword(admin, row, password, function()
+    for _, other in pairs(CnR.players) do
+      if not other.account and other.name:lower() == row.name:lower() then failures[Player.GetIP(other.id)] = nil end
+    end
+    done(password)
+  end)
 end
 
-local function enter(player, row)
+local function enter(player, row, message)
+  -- Dopiero po udanym zapisie przenosimy stan z bazy do pamięci.
+  if Database.Execute("UPDATE accounts SET seen_at = ?, cash = 0, stars = 0, bounty = 0 WHERE id = ?",
+    { os.time(), row.id }) ~= 1 then return unavailable(player) end
   player.account, player.money, player.xp, player.stars = row.id, row.money, row.xp, row.stars
   player.level, player.bounty, player.loot = CnR.levelFor(row.xp), row.bounty, row.cash
   accountCooldowns[row.id] = accountCooldowns[row.id] or player.cooldowns
   player.cooldowns = accountCooldowns[row.id]
-  -- gotówka i gwiazdki są teraz przy graczu; zostawione w bazie wróciłyby drugi raz po awarii serwera
-  Database.Execute("UPDATE accounts SET seen_at = ?, cash = 0, stars = 0, bounty = 0 WHERE id = ?", { os.time(), row.id })
   if player.stars > 0 then -- poszukiwany po powrocie nadal jest poszukiwany
     player.lastCrimeAt, player.role = System.GetTime(), "civ"
   end
@@ -75,6 +131,8 @@ local function enter(player, row)
   CnR.enterProgress(player)
   if CnR.jailed(player) then CnR.jail(player, player.cooldowns.jail - System.GetTime()) end
   if CnR.muted(player) then CnR.send(player, "cnr:mute", player.cooldowns.mute - System.GetTime()) end
+  CnR.say(player, message, player.name)
+  CnR.say(player, "role_hint")
 end
 
 -- strona GUI jest gotowa (także po przeładowaniu)
@@ -97,34 +155,43 @@ CnR.on("cnr:auth", { CnR.oneOf({ "login", "register" }), CnR.str(256) }, { guest
       if row then return CnR.say(player, "auth_exists") end
       local new = counter(newAccounts, Player.GetIP(player.id), account.newWindow)
       if new.count >= account.newPerIp then return CnR.say(player, "auth_too_many") end
-      new.count = new.count + 1
-      local salt, created = newSalt(), os.time()
-      Database.Insert("INSERT INTO accounts (name, rockstar_id, salt, hash, money, created_at, seen_at) "
-        .. "VALUES (?, ?, ?, ?, ?, ?, ?)",
-        { player.name, player.rockstarId, salt, hashPassword(salt, password), account.startMoney, created, created })
-      enter(player, findAccount(player.name))
-      CnR.say(player, "auth_created", player.name)
-    else
-      if not row or hashPassword(row.salt, password) ~= row.hash then
-        -- udane logowanie nie zeruje licznika: własnym kontem dałoby się go czyścić między próbami
+      local salt = newSalt()
+      return derive(player, salt, password, nil, function(hash)
+        if player.account then return end
+        if new.count >= account.newPerIp then return CnR.say(player, "auth_too_many") end
+        local created = os.time()
+        if Database.Execute("INSERT OR IGNORE INTO accounts (name, rockstar_id, salt, hash, money, created_at, seen_at) "
+          .. "VALUES (?, ?, ?, ?, ?, ?, ?)",
+          { player.name, player.rockstarId, salt, hash, account.startMoney, created, created }) ~= 1 then
+          return CnR.say(player, "auth_exists")
+        end
+        new.count = new.count + 1
+        enter(player, findAccount(player.name), "auth_created")
+      end)
+    end
+    verify(player, row, password, function(hash)
+      if not hash then
         fail(failed)
         return CnR.say(player, "auth_wrong")
       end
-      if CnR.byAccount(row.id) then return CnR.say(player, "auth_in_use") end
-      enter(player, row)
-      CnR.say(player, "auth_welcome", player.name)
-    end
-    CnR.say(player, "role_hint")
+      if player.account or CnR.byAccount(row.id) then return CnR.say(player, "auth_in_use") end
+      local current = findAccount(player.name)
+      if not current or current.id ~= row.id or current.hash ~= row.hash then return unavailable(player) end
+      if hash ~= row.hash and Database.Execute("UPDATE accounts SET hash = ? WHERE id = ? AND hash = ?",
+        { hash, row.id, row.hash }) ~= 1 then return unavailable(player) end
+      enter(player, current, "auth_welcome")
+    end)
   end)
 
 CnR.on("cnr:password", { CnR.str(256), CnR.str(256) }, {}, function(player, old, new)
   local failed = attempts(player, new)
   if not failed then return end
   local row = findAccount(player.name)
-  if hashPassword(row.salt, old) ~= row.hash then
-    fail(failed)
-    return CnR.say(player, "password_wrong")
-  end
-  setPassword(row.id, new)
-  CnR.say(player, "password_done")
+  verify(player, row, old, function(hash)
+    if not hash then
+      fail(failed)
+      return CnR.say(player, "password_wrong")
+    end
+    setPassword(player, row, new, function() CnR.say(player, "password_done") end)
+  end)
 end)

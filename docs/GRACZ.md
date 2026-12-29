@@ -1,0 +1,38 @@
+# Pierwszy wieczór w Liberty City
+
+Dołącz przez klienta HappinessMP. Zmień język poleceniem `/lang pl`, załóż konto i zapamiętaj swój nick. Użyj hasła, którego nigdzie indziej nie używasz. M otwiera menu, E uruchamia podpowiadaną akcję, Esc zamyka okno. Polecenia znajdziesz pod `/help`.
+
+## Pierwsze trzy zadania
+
+1. W bazie wybierz cywila. Otwórz **M → Profil** i rozpocznij kurs. Pełny postęp znajdziesz w **Wyzwaniach**. Możesz też wpisać `/job`.
+2. Po przyjęciu kursu kliknij przycisk auta służbowego na tej samej karcie albo wpisz `/service`. Dojedź do znacznika i dostarcz paczkę.
+3. Podejdź do sprzedawcy w sklepie i wpisz `/rob`. Wytrzymaj przynajmniej połowę odliczania, żeby zaliczyć zadanie. Uciekaj z łupem. Oddal się ponad 200 m od miejsca przestępstwa, unikaj policji i poczekaj na zniknięcie gwiazdek. W banku lub bazie użyj `/bank`.
+
+Za komplet dostajesz dodatkowe $1000 i 100 XP raz na konto. Stan banku jest bezpieczniejszy od gotówki przy sobie. Przy aresztowaniu tracisz łup. Przy jednej gwiazdce masz 15 s na opłacenie wystawionego mandatu przez `/pay`. Od dwóch policjant może Cię aresztować, od trzech może strzelać.
+
+## Menu i HUD
+
+Profil podpowiada kolejny krok. Wybierz **Wszystkie odblokowania**, żeby zobaczyć pełną listę. Strzałki w lewo i prawo przełączają zakładki lub nawigują w grupie przycisków. Enter zatwierdza, Esc zamyka menu.
+
+W **M → Ustawienia** dopasuj rozmiar HUD (85, 100 lub 115%), tło oraz widoczność XP i ekipy. Bank jest zielony, gotówka do stracenia pomarańczowa. Jeśli WebUI blokuje zapis lokalny, ustawienia działają do przeładowania strony.
+
+Policjant w **M → Poszukiwani** może wybrać **Prowadź** przy widocznym celu. Odległość w linii prostej może się różnić od długości trasy. Przycisk **Wyłącz GPS** kończy prowadzenie. Kwota za areszt jest podstawą przed premiami i limitami.
+
+## Gdzie zaparkować
+
+W salonie lub bazie kup auto i wybierz kolor. W **M → Moje auta** przywołaj je albo wpisz np. `/car blista`, jeśli masz Blistę. Po zakupie auto czeka w garażu. Możesz przywołać je również poza garażem, jeśli nie trwa pościg.
+
+- **GPS do garażu** albo `/garage` prowadzi do najbliższego czynnego punktu. Powtórzenie wyłącza trasę. Dostępne są baza, trzy salony i warsztat.
+- **Schowaj** albo `/park` działa przy garażu. Wyjdź z pojazdu, poczekaj na pasażerów i stań do 12 m od auta. Nie możesz mieć gwiazdek ani uczestniczyć w napadzie lub wyścigu.
+- Auto służbowe i pojazdy z ulicy nie trafiają do prywatnego garażu. Parkowanie jest darmowe. Przywołania dzieli minuta, także po schowaniu.
+- Po zalogowaniu możesz ponownie przywołać swoje auta z zapisanym kolorem. Sprzedaż w salonie lub bazie zwraca połowę ceny. Stan uszkodzeń i dokładne miejsce postoju nie są zapisywane.
+
+## Pozostałe role
+
+| Rola | Co zrobić |
+|---|---|
+| Policjant | W bazie lub na komisariacie wybierz `/role cop`. Sprawdź `/wanted`, wystaw mandat przez `/ticket` albo zatrzymaj poszukiwanego przez `/arrest`. Wezwij wsparcie komendą `/backup`. |
+| Medyk | W bazie wybierz `/role med`. Podejdź na 3 m do rannego i użyj E lub `/revive`. Gdy nie ma wezwań, spróbuj `/blood` albo `/job`. |
+| Cywil | Wybierz `/role civ`. Zagraj w `/waves`, weź udział w `/race` albo z ekipą spróbuj `/heist`. |
+
+Listę zdarzeń znajdziesz w **M → Rozrywka**. O 20.00 czasu serwera przez godzinę zdarzenia ruszają częściej i mają większe nagrody.

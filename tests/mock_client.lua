@@ -79,6 +79,8 @@ local function defaults()
   n.IsModelInCdimage = function() return true end
   n.GetPlayerId = function() return 0 end
   n.GetPlayerChar = function() return 1 end
+  n.GetDriverOfCar = function() return 0 end
+  n.GetNumberOfPassengers = function() return 0 end
   n.GetHashKey = function(s)
     if not hashes[s] then nextHash = nextHash + 1; hashes[s] = nextHash end
     return hashes[s]

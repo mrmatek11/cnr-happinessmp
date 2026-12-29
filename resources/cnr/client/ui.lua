@@ -147,6 +147,7 @@ end)
 Events.Subscribe("webUIReady", function(id)
   if id ~= page then return end
   ready = true
+  if Config.dev then Console.Log("[TEST] cnr webUIReady") end
   CnR.ui("catalog", catalog())
   sendTexts()
   for name, data in pairs(kept) do

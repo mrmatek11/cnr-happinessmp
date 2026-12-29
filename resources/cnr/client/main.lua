@@ -64,6 +64,10 @@ function CnR.marker(key, x, y, z, sprite, route, colour)
   markers[key] = blip
 end
 
+function CnR.routeTo(key, enabled)
+  if markers[key] then Game.SetRoute(markers[key], enabled) end
+end
+
 function CnR.unmark(key)
   if markers[key] then Game.RemoveBlip(markers[key]) end
   markers[key] = nil
@@ -143,10 +147,12 @@ function CnR.spawn()
 end
 
 Events.Subscribe("sessionInit", function()
+  if Config.dev then Console.Log("[TEST] cnr sessionInit") end
   Thread.Create(CnR.spawn)
 end)
 
 Events.Subscribe("scriptInit", function()
+  if Config.dev then Console.Log("[TEST] cnr scriptInit") end
   Events.CallRemote("cnr:join", { tostring(Player.GetRockstarID()), CnR.lang })
   CnR.show("welcome")
   CnR.show("data_notice")

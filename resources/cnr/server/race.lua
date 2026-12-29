@@ -103,12 +103,27 @@ local function prizes(r)
   return pay
 end
 
+-- Po błędzie ponawiamy ten sam podział, bez nowego losowania ani naliczania limitów.
+local pending
+local function settle()
+  local batch = pending
+  batch.retryAt = System.GetTime() + cfg.retry
+  if not CnR.settleRace(batch.owed, batch.stakes) then return end
+  pending = nil
+  for _, player in pairs(CnR.players) do
+    local amount = batch.owed[player.account]
+    if amount and amount > 0 and CnR.collect(player) and batch.prizes[player.account] then
+      CnR.say(player, "race_prize", amount)
+    end
+  end
+end
+
 -- cancel = true albo nikt nie dojechał: każde wpisowe wraca, także tych, którzy odpadli
 local function finish(cancel)
   local r = race
   race = nil -- najpierw: wypłata tylko raz
   if cancel then r.finished = {} end
-  local owed = {}
+  local owed, winners = {}, {}
   if #r.finished == 0 then
     for account, fee in pairs(r.stakes) do owed[account] = fee end
   else
@@ -116,7 +131,7 @@ local function finish(cancel)
     local pay = prizes(r)
     for player, money in pairs(pay) do
       owed[player.account] = money
-      CnR.say(player, "race_prize", money)
+      winners[player.account] = true
     end
     -- nagroda serwera odrzucona przez limit
     if (r.server or r.starters == 1) and not pay[r.finished[1]] then CnR.say(r.finished[1], "race_no_reward") end
@@ -125,10 +140,8 @@ local function finish(cancel)
     clear(player)
     CnR.say(player, #r.finished == 0 and "race_cancelled" or "race_over")
   end
-  for account, money in pairs(owed) do CnR.setOwed(account, money) end
-  for _, player in pairs(CnR.players) do
-    if owed[player.account] then CnR.collect(player) end
-  end
+  pending = { owed = owed, stakes = r.stakes, prizes = winners }
+  settle()
 end
 
 local function open(route, length, track, fee, server)
@@ -144,8 +157,10 @@ end
 local function join(player)
   local fee = race.fee
   if fee > 0 then
-    if not CnR.addMoney(player, -fee) then return CnR.say(player, "no_money") end
-    CnR.setOwed(player.account, fee)
+    if player.money < fee then return CnR.say(player, "no_money") end
+    if not CnR.addMoney(player, -fee, function() return CnR.setOwed(player.account, fee) end) then
+      return CnR.say(player, "payment_failed")
+    end
     race.stakes[player.account] = fee
   end
   player.race = { next = 2 } -- numer następnego punktu w race.route
@@ -158,12 +173,15 @@ local function join(player)
 end
 
 CnR.on("cnr:race", {}, { role = "civ", alive = true }, function(player)
+  if pending then return CnR.say(player, "payment_failed") end
   if CnR.occupied(player) then return end
   if race then
     -- stakes: kto już zapłacił, nie wraca do tego samego wyścigu (także po wyjściu z gry)
     if race.phase ~= "join" or race.stakes[player.account] then return CnR.say(player, "race_late") end
+    if not CnR.collect(player) then return end
     return join(player)
   end
+  if not CnR.collect(player) then return end
   if player.money < cfg.fee then return CnR.say(player, "no_money") end
   local start = startNear(player.pos)
   if not start then return CnR.say(player, "race_no_start") end
@@ -172,6 +190,10 @@ CnR.on("cnr:race", {}, { role = "civ", alive = true }, function(player)
   if not CnR.ready(player, "race", cfg.cooldown) then return CnR.say(player, "wait") end
   open(route, length, track, cfg.fee, false)
   join(player)
+  if not player.race then
+    race, player.cooldowns.race = nil, nil
+    CnR.sayRole("civ", "race_cancelled")
+  end
 end)
 
 CnR.on("cnr:race:quit", {}, {}, function(player)
@@ -194,6 +216,7 @@ end
 
 -- przy logowaniu: zaległe wpisowe albo nagroda; w trakcie wyścigu z naszym wpisowym czekamy na rozliczenie
 function CnR.collectRace(player)
+  if pending and pending.owed[player.account] then return end
   if not (race and race.stakes[player.account]) then CnR.collect(player) end
 end
 
@@ -267,6 +290,7 @@ local function crossed(player, spot)
 end
 
 CnR.every(Config.tick, function()
+  if pending and System.GetTime() >= pending.retryAt then settle() end
   if not race then return end
   local now = System.GetTime()
   for i = #race.racers, 1, -1 do
@@ -311,7 +335,7 @@ end)
 
 if CnR.addActivity then
   CnR.addActivity("race", function(online) return online.civ >= 2 end, function(now)
-    if race then return false end
+    if race or pending then return false end
     local starts = {}
     for _, p in pairs(CnR.players) do
       if p.role == "civ" and CnR.able(p) and CnR.active(p) then

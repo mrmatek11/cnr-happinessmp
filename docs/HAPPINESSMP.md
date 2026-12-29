@@ -246,7 +246,7 @@ addons/moje-auto/
 
 ## 11. Serwer publiczny
 
-[Start serwera](https://happinessmp.net/docs/server/getting-started), [portal](https://happinessmp.net/docs/server/portal), [zasady operatora](https://happinessmp.net/server-policy). Kroki dla naszego trybu są w [README](../README.md#instalacja-windows).
+[Start serwera](https://happinessmp.net/docs/server/getting-started), [portal](https://happinessmp.net/docs/server/portal), [zasady operatora](https://happinessmp.net/server-policy). Przed udostępnieniem CnR w sieci uruchom obsługę kont, wyłącz oba tryby deweloperskie i zmień adres nasłuchu zgodnie z [instrukcją wdrożenia](WDROZENIE.md).
 
 - Porty: 9999 TCP i UDP, 9998 UDP. W zaporze i w routerze.
 - Dla samych znajomych: `listed` = `false`, wchodzą po adresie przez Quick Connect.

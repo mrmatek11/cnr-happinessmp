@@ -17,8 +17,9 @@ function hud() {
   return [
     h("div.corner", { "data-k": "corner" },
       s.stars > 0 && stars(s.stars, num(S.catalog.maxStars)),
-      h("div.money", { "aria-label": t("ui_bank") }, money(s.money)),
-      s.cash > 0 && h("div.cash", { "data-k": "cash" }, h("small", null, t("ui_at_risk")), h("b", null, money(s.cash))),
+      h("div.wallet", { "data-k": "wallet" },
+        h("div.deposit", null, h("small", null, glyph("bank"), t("ui_bank")), h("div.money", null, money(s.money))),
+        s.cash > 0 && h("div.cash", { "data-k": "cash" }, h("small", null, glyph("cash"), t("ui_at_risk")), h("b", null, money(s.cash)))),
       S.delta.map(d => h("div.delta", { "data-k": "d" + d.id, class: d.value < 0 ? "down" : "up" }, (d.value > 0 ? "+" : "") + money(d.value))),
       mates.length ? h("ul.mates", { "data-k": "mates" }, mates.map(m => h("li", { "data-k": "m" + m.id, class: m.dead ? "hurt" : "" },
         h("div", null, h("bdi", null, m.name), h("i.dot", { class: m.dead ? "dead" : m.role || "civ" })),
@@ -46,7 +47,7 @@ function bottom() {
       Object.entries(S.timers).map(([key, timer]) =>
         strip("t" + key, t("timer_" + key), clock(timer.ends - now), (timer.ends - now) / timer.ms))),
     !S.menu && h("div.bottom", { "data-k": "bottom" },
-      job && h("p.objective", { "data-k": "job" }, rich(job.text)),
+      job && h("p.objective", { "data-k": "job" }, glyph("pin"), h("span", null, rich(job.text))),
       prompt.text && h("div.prompt", { "data-k": "prompt" }, h("kbd", null, prompt.key), h("span", null, rich(prompt.text)))),
   ];
 }
@@ -61,11 +62,12 @@ function menu() {
   const left = S.menu === "dealer" || S.menu === "base" || characterTab();
   return h("div.backdrop", { "data-k": "menu-" + S.menu, class: left ? "left" : "" },
     h("div.panel", { role: "dialog", "aria-label": title, class: S.menu },
-      h("header", null, h("h1", null, title),
+      h("header", null, skyline(), h("div.identity", null, h("strong", null, "CnR"),
+        h("h1", null, S.menu === "main" ? t("ui_login_title") : title)),
         h("button.close", { type: "button", "data-act": "close", "aria-label": t("ui_close") }, h("kbd", null, "Esc"))),
-      tabs.length > 1 && h("nav", { "data-k": "nav", role: "tablist" }, tabs.map(tab => h("button", {
+      tabs.length > 1 && h("nav", { "data-k": "nav", role: "tablist", "aria-orientation": S.menu === "main" ? "vertical" : "horizontal" }, tabs.map(tab => h("button", {
         type: "button", role: "tab", "data-act": "tab", "data-arg": tab, "data-k": tab, "aria-selected": String(tab === S.tab),
-      }, t("ui_tab_" + tab)))),
+      }, S.menu === "main" && glyph(tab), t("ui_tab_" + tab)))),
       h("main", { "data-k": "body-" + (S.tab || "login") }, body),
       !login && h("footer", { "data-k": "foot" }),
       !login && h("div.controls", null, t("ui_hint_keys"),
@@ -74,7 +76,8 @@ function menu() {
 
 function view() {
   const dead = filled(S.dead), up = S.levelup, inv = liveInvite(), now = Date.now();
-  return h("div", { id: "app" },
+  return h("div", { id: "app", class: [hudPrefs.shade, hudPrefs.detail, S.menu && "in-menu"].filter(Boolean).join(" "),
+    style: "--hud-scale:" + Number(hudPrefs.size) / 100 },
     hud(),
     bottom(),
     dead && h("div.band.dead", { "data-k": "dead" },
@@ -93,7 +96,8 @@ function view() {
     menu(),
     // w grze pod stanem konta, w menu i przed logowaniem na dole ekranu
     S.notes.length > 0 && h("div.notes", { "data-k": "notes", class: S.menu || !S.state ? "low" : "", role: "status" },
-      S.notes.map(n => h("div.toast", { "data-k": "n" + n.id }, rich(n.text)))));
+      S.notes.map(n => h("div.toast", { "data-k": "n" + n.id, class: n.icon, style: "--life:" + n.ms + "ms" },
+        glyph(n.icon), h("div", null, rich(n.text))))));
 }
 
 // opis zaznaczonego wiersza na dole menu
@@ -131,6 +135,7 @@ function openMenu(name) {
   cameraTab = "";
   dragX = null;
   S.menu = next;
+  S.expanded = false;
   S.tab = next ? TABS[next][0] || null : null;
   S.confirm = null; S.mode = null; S.error = "";
   render();
@@ -160,6 +165,9 @@ const clean = text => text.replace(/[{}\u0000-\u001f]/g, "").trim();
 const ACTIONS = {
   close,
   tab: arg => setTab(arg),
+  hud: setHud,
+  unlocks: () => { S.expanded = !S.expanded; },
+  track: arg => call("track", Number(arg)),
   filter: arg => { S.filter = arg; S.car = null; },
   car: arg => { S.car = arg; },
   colour: arg => { S.colour = Number(arg); },
@@ -168,6 +176,8 @@ const ACTIONS = {
   unconfirm: () => { S.confirm = null; },
   buycar: arg => send("cnr:car:buy", arg, S.colour),
   sell: arg => { if (send("cnr:car:sell", arg)) S.confirm = null; },
+  garage: () => call("garage"),
+  park: () => call("park"),
   callcar: arg => send("cnr:car:call", arg),
   weapon: arg => send("cnr:weapon:buy", arg),
   goods: arg => send("cnr:goods:buy", arg),
@@ -265,6 +275,10 @@ document.addEventListener("keydown", e => {
     if (tabs.length > 1) setTab(step(tabs, tabs.indexOf(S.tab)));
     return;
   }
+  if (at.closest("nav") && S.menu === "main") {
+    const tabs = [...document.querySelectorAll("nav button")];
+    return step(tabs, tabs.indexOf(at)).focus();
+  }
   const all = [...document.querySelectorAll("#app main :is(button, input)")]
     .filter(el => !el.matches(".swatch:not([aria-pressed=true]), .seg button:not([aria-pressed=true])"));
   if (!all.length) return document.querySelector("#app main").scrollBy(0, dir * 60);
@@ -333,6 +347,7 @@ const RECEIVE = {
     if (!old || old.xp !== d.xp || old.level !== d.level || old.role !== d.role) showInfo();
   },
   cars: d => { S.cars = d; },
+  garage: d => { S.activeCar = d.active; },
   skin: d => { S.skin = d; },
   look: d => { S.look = d; },
   daily: d => { S.daily = d.day ? d : null; S.dailyEnds = Date.now() + num(d.left) * 1000; },
@@ -357,10 +372,12 @@ const RECEIVE = {
   rob: d => { S.rob = d.cash === undefined ? null : d; },
   dead: d => { S.dead = d.text ? d : null; S.deadEnds = d.ms > 0 ? Date.now() + d.ms : 0; },
   toast: d => {
-    const note = { id: ++noteId, text: String(d.text ?? "") };
+    const text = String(d.text ?? "");
+    const icon = /^\{FF5555\}/i.test(text) ? "alert" : /^\{55FF55\}/i.test(text) ? "ok" : "info";
+    const note = { id: ++noteId, text, icon, ms: 3500 + 50 * text.length };
     const same = text => text.replace(/\d+\.\.\.$/, ""); // odliczanie 3... 2... 1... to jedno powiadomienie
     S.notes = [...S.notes.filter(n => same(n.text) !== same(note.text)), note].slice(S.menu ? -9 : -5); // powtórka zastępuje starą
-    later("note" + note.id, 3500 + 50 * note.text.length, () => {
+    later("note" + note.id, note.ms, () => {
       S.notes = S.notes.filter(n => n !== note);
       delete timeouts["note" + note.id];
     });

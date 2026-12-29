@@ -1,6 +1,7 @@
 <!-- Skopiuj jako settings.xml. Prawdziwe secret i listingkey nigdy nie trafiaja do repo. -->
 <settings>
-    <hostaddress>::</hostaddress>
+    <!-- Lokalnie tylko ten komputer. Dla sieci ustaw odpowiedni interfejs i wylacz oba tryby dev. -->
+    <hostaddress>127.0.0.1</hostaddress>
     <hostname>CnR Liberty City</hostname>
 
     <!-- false = bez publicznej listy; na czas testow wystarczy polaczenie z 127.0.0.1 -->

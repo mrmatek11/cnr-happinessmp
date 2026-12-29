@@ -1,7 +1,7 @@
 CnR.addTexts({
   help_work = {
-    pl = "{33CCFF}/cars GRUPA /buy AUTO /sell AUTO /car AUTO /service /weapons /weapon BROŃ /shop /get RZECZ /job /blood /witness /quit /export /smuggle /hot /case /blackmarket /events /hill /manhunt",
-    en = "{33CCFF}/cars GROUP /buy CAR /sell CAR /car CAR /service /weapons /weapon WEAPON /shop /get ITEM /job /blood /witness /quit /export /smuggle /hot /case /blackmarket /events /hill /manhunt",
+    pl = "{33CCFF}/cars GRUPA /buy AUTO /sell AUTO /car AUTO /garage /park /service /weapons /weapon BROŃ /shop /get RZECZ /job /blood /witness /quit /export /smuggle /hot /case /blackmarket /events /hill /manhunt",
+    en = "{33CCFF}/cars GROUP /buy CAR /sell CAR /car CAR /garage /park /service /weapons /weapon WEAPON /shop /get ITEM /job /blood /witness /quit /export /smuggle /hot /case /blackmarket /events /hill /manhunt",
   },
   work_line = { pl = "  %s: $%d, poziom %d", en = "  %s: $%d, level %d" },
   work_no_role = { pl = "{FF5555}Najpierw wybierz rolę.", en = "{FF5555}Pick a role first." },
@@ -33,6 +33,16 @@ CnR.addTexts({
   car_owned = { pl = "{FF5555}Masz już to auto.", en = "{FF5555}You already own this car." },
   car_not_owned = { pl = "{FF5555}Nie masz tego auta.", en = "{FF5555}You do not own this car." },
   car_bought = { pl = "{55FF55}Kupione: %s za $%d. Przywołasz w menu (M > Moje auta).", en = "{55FF55}Bought: %s for $%d. Call it from the menu (M > My cars)." },
+  garage_route = { pl = "Trasa do garażu (%d m). /garage wyłącza trasę.", en = "Garage route (%d m). Use /garage to cancel." },
+  garage_cancel = { pl = "Trasa do garażu wyłączona.", en = "Garage route cancelled." },
+  garage_here = { pl = "Jesteś przy garażu. Wysiądź i schowaj auto w M > Moje auta lub /park.", en = "At the garage. Step out and park via M > My cars or /park." },
+  garage_where = { pl = "Podjedź do bazy, salonu lub warsztatu. /garage wyznacza trasę.", en = "Go to the base, dealer or workshop. Use /garage for directions." },
+  garage_closed = { pl = "Brak czynnego garażu.", en = "No garage is open." },
+  garage_near = { pl = "Stań przy garażu, do %d m od auta.", en = "Stand at the garage within %d m of your vehicle." },
+  garage_none = { pl = "Najpierw przywołaj własne auto.", en = "Call a private vehicle first." },
+  garage_busy = { pl = "Poczekaj, aż wszyscy wysiądą.", en = "Wait for everyone to get out." },
+  garage_parked = { pl = "Auto w garażu. Odbierzesz je w Moich autach.", en = "Parked. Retrieve your vehicle in My cars." },
+  garage_failed = { pl = "Nie udało się podstawić auta. Spróbuj ponownie.", en = "Vehicle spawn failed. Try again." },
   car_chase = { pl = "{FF5555}Nie przywołasz auta w czasie pościgu.", en = "{FF5555}You cannot call a car during a chase." },
   car_no_courier = { pl = "{FF5555}Auto służbowe dostaniesz tylko w czasie kursu (M > Praca).", en = "{FF5555}You get a work car only during a delivery (M > Work)." },
 

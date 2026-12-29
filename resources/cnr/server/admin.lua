@@ -123,10 +123,11 @@ function actions.reset(admin, player, row)
   row = row or player and CnR.findAccount(player.name)
   if not row then return "admin_not_found" end
   if row.id == admin.account then return "admin_reset_self" end
-  local password = CnR.resetPassword(row)
-  local online = CnR.byAccount(row.id)
-  if online then Player.Kick(online.id, CnR.t(online.lang, "admin_reset_kick")) end
-  return "admin_reset_done", row.name, password
+  CnR.resetPassword(admin, row, function(password)
+    local online = CnR.byAccount(row.id)
+    if online then Player.Kick(online.id, CnR.t(online.lang, "admin_reset_kick")) end
+    CnR.say(admin, "admin_reset_done", row.name, password)
+  end)
 end
 
 local function reasonText(v)
@@ -146,6 +147,7 @@ CnR.on("cnr:admin", { CnR.oneOf({ "kick", "mute", "ban", "unban", "reset" }), Cn
     local player, row = find(who)
     -- administratorów usuwa się z pliku, nie banuje; reset hasła wolno, bo ratuje zgubione konto
     if action ~= "reset" and row and list[row.name:lower()] then return CnR.say(admin, "admin_protected") end
-    CnR.say(admin, actions[action](admin, player, row, amount, reason))
+    local message, a, b = actions[action](admin, player, row, amount, reason)
+    if message then CnR.say(admin, message, a, b) end
     push(admin)
   end)
