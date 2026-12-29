@@ -74,6 +74,7 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 31 | Wyścig dwóch graczy. | Po prawej miejsce, punkty i czas. Miejsce zmienia się po wyprzedzeniu, po mecie panel znika. |
 | 32 | Cywil z 2 gwiazdkami i policjant (nikt jeszcze tego nie sprawdził w grze). Odjedź ponad 200 m od miejsca przestępstwa i ponad 150 m od policjanta. Policjant dogania w połowie licznika, potem znowu ucieknij i poczekaj. | Licznik „Ucieczka: gwiazdka mniej” rusza od 60 s, znika przy policjancie i zaczyna od nowa. Po każdym końcu ubywa jedna gwiazdka. |
 | 33 | Dwóch cywilów w ekipie, różne IP (nikt jeszcze tego nie sprawdził w grze). Pasażer ma co najmniej $300 łupu, kierowca wiezie go ponad 800 m do banku, pasażer wpłaca. Powtórz od razu. Potem niech łup wiezie sam kierowca. | Za pierwszym razem kierowca dostaje $150 i 30 XP, łup pasażera cały. Powtórka przed 10 min i jazda z własnym łupem bez premii. |
+| 34 | O 21:00 czasu serwera (albo zmień `Config.club.hour`) wpisz `/club`, dojedź, użyj „Zatańcz” w menu klubu i `/dance`, chodź po sali 2 min. Potem stój bez ruchu. Nikt jeszcze tego nie sprawdził w grze. | Trasa znika na miejscu. Postać tańczy około 10 s i wraca do sterowania; zapisz, czy taniec się zapętla i czy widzi go drugi gracz. Co 2 min zabawy 15 XP, bez ruchu nic. Zapisz, czy 25 m od lady obejmuje parkiet w każdym klubie. |
 
 ## Kontrola menu i HUD
 

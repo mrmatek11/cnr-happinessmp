@@ -45,7 +45,7 @@ const ARGS = {
   "cnr:achievements": 1,
   "cnr:auth": 2, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
   "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 0, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
-  "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
+  "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:club": 0, "cnr:dance": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
   "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4,
 };
 const MENUS = ["main", "base", "dealer", "guns", "clothes", "bank", "food", "shop", "bar", "club", "hospital", "police", "garage", "market"];
@@ -577,6 +577,9 @@ const tests = {
     eq(await page.locator(".items .item").count(), catalog.goods.filter(g => g.places.food).length, "tylko towary tego miejsca");
     await page.keyboard.press("Enter");
     eq(await sends(page), [["cnr:goods:buy", "snack"]], "Enter kupuje zaznaczone");
+    await menu(page, "club");
+    await page.click("[data-arg='cnr:dance']");
+    eq(await sends(page), [["cnr:dance"]], "taniec w menu klubu");
 
     await menu(page, "guns");
     const sniper = page.locator("[data-arg=sniper]");
@@ -654,7 +657,7 @@ const tests = {
     }
     await emit(page, "redzones", { always: {}, top: {} });
     ok((await text(page, "main")).includes("Ruchoma redzone jest zamknięta"), "strefa zamknięta");
-    for (const event of ["cnr:race", "cnr:waves", "cnr:hill", "cnr:manhunt", "cnr:stash", "cnr:case", "cnr:blackmarket"]) {
+    for (const event of ["cnr:race", "cnr:waves", "cnr:hill", "cnr:manhunt", "cnr:stash", "cnr:club", "cnr:case", "cnr:blackmarket"]) {
       await page.click(`[data-act=fun][data-arg="${event}"]`);
       eq(await sends(page), [[event]], event);
     }

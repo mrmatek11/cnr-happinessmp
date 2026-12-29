@@ -505,6 +505,19 @@ Config = {
         chatLength = 120, chatBytes = 480, -- także radio (UTF-8)
     },
 
+    -- Noc w klubie: codziennie, każdej nocy inny klub z places.
+    club = {
+        hour = 21, hours = 2,       -- czas serwera; musi skończyć się przed północą, bo limit jest na dobę
+        radius = 25,                -- od lady, obejmuje parkiet
+        every = 120000,             -- tyle zabawy na rundę; każda wymaga tańca albo zakupu i ruchu
+        rounds = 10, xp = 15,       -- rund na noc i XP za rundę
+        dance = 10000,              -- długość tańca
+        dances = {                  -- zestaw i animacja z docs/ANIMACJE.md
+            male = { { "amb@dance_maleidl_a", "loop_a" }, { "amb@dance_maleidl_b", "loop_b" } },
+            female = { { "amb@dance_femidl_a", "loop_a" }, { "amb@dance_femidl_b", "loop_b" } },
+        },
+    },
+
     -- Kierowca na ucieczkę: premia od serwera, gdy pasażer z ekipy wpłaci łup.
     getaway = {
         distance = 60,              -- pozycje przychodzą co sekundę, więc w pędzie dzieli ich droga z tej sekundy
