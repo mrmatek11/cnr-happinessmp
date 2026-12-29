@@ -85,6 +85,8 @@ local texts = {
   ui_need_civ = { pl = "Tylko dla cywila.", en = "Civilians only." },
   ui_fun_events = { pl = "Co się teraz dzieje", en = "What is on now" },
   ui_fun_hour = { pl = "Godzina zdarzeń: codziennie od %d:00 czasu serwera, częściej i nagrody +%d%%.", en = "Event hour: daily from %d:00 server time, more often and rewards +%d%%." },
+  ui_fun_start = { pl = "Zagraj", en = "Play" },
+  ui_fun_find = { pl = "Znajdź na mieście", en = "Find in the city" },
   ui_fun_redzone = { pl = "Redzone: gdzie i ranking", en = "Redzones: where and ranking" },
   ui_fun_race = { pl = "Wyścig uliczny", en = "Street race" },
   ui_fun_race_note = { pl = "Otwiera wyścig albo dołącza do otwartego. Jest wpisowe.", en = "Opens a race or joins an open one. There is an entry fee." },

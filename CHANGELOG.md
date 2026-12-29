@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 0.4.3
+
+- Dyspozytor ma na mapie własną ikonę, a trasa do garażu ikonę garażu. Warsztat zostaje przy swojej. NIESPRAWDZONE w grze.
+- Stałe redzone mają na mapie ikonę z nazwą, a doki koło i napis.
+- Rozrywka dzieli się na „Zagraj” i „Znajdź na mieście”.
+
 ## 0.4.2
 
 - Kurs z bazy ma dwa postoje: załadunek i rozładunek. Zapłata liczy się za całą drogę, a limit ekspresu rusza po załadunku.

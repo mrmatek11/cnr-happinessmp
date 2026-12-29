@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.4.2",
+    version = "0.4.3",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -331,6 +331,7 @@ Config = {
     redzone = {                     -- walki cywilów, gdy nie ma policji (server/redzone.lua)
         places = { 28, 37, 41, 39 },  -- ID miejsc na środek strefy, z dala od startu
         radius = 200, move = 600000, broadcast = 5000,
+        sprite = 77,                -- ikona z nazwą na środku stałej strefy
         -- stałe strefy, także przy policji; obiekty z plików mapy, up = wstanie na punktach dróg z mapy
         always = {
             { key = "casino", x = -1240.0, y = 1884.0, z = 6.4, radius = 110, up = { -- stare kasyno, Alderney
@@ -534,7 +535,7 @@ Config = {
         taxi = { { model = "TAXI", level = 1 } },   -- cywil w czasie zmiany na taksówce
     },
     carCooldown = 60000,
-    garage = { places = { base = true, garage = true, dealer = true }, carDistance = 12, sprite = 75 },
+    garage = { places = { base = true, garage = true, dealer = true }, carDistance = 12, sprite = 79 },
     -- Lakiernia w miejscach typu garage. Płaci się za każdą zmienioną rzecz, prywatne auto zapamiętuje wygląd.
     workshop = {
         paint = 400,                -- kolor główny i drugi razem
@@ -559,7 +560,7 @@ Config = {
     },
     -- NIESPRAWDZONE w grze: pas, dojazdy, stan MULE i stawki.
     trucker = {
-        sprite = 75, talk = 3, heading = 270, full = 1000,
+        sprite = 33, talk = 3, heading = 270, full = 1000,
         lane = { -294, -308, -322 }, y = -610, z = 5.1, halfLength = 6.5, halfWidth = 2.8,
         stops = { 18, 19, 20, 21, 23, 25, 28, 29, 37, 40 },
         orders = 8, ttl = 180000, stagger = 15000, startRadius = 32, poll = 2000,
@@ -763,7 +764,7 @@ Config = {
         colours = {                 -- typ miejsca -> kolor koła; bez wpisu nie ma koła
             base = { 255, 170, 0 }, garage = { 0, 190, 255 }, dealer = { 170, 90, 255 }, guns = { 230, 50, 50 },
             bank = { 40, 170, 70 }, clothes = { 255, 110, 190 }, hospital = { 120, 235, 215 }, police = { 60, 110, 255 },
-            shop = { 240, 240, 240 }, food = { 240, 240, 240 }, bar = { 240, 240, 240 }, club = { 240, 240, 240 },
+            docks = { 255, 120, 60 }, shop = { 240, 240, 240 }, food = { 240, 240, 240 }, bar = { 240, 240, 240 }, club = { 240, 240, 240 },
         },
     },
     npc = {
