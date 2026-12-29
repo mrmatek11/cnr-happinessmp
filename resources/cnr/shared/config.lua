@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.6.4",
+    version = "0.6.5",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -560,6 +560,17 @@ Config = {
         patriot     = { group = "suv",   model = "PATRIOT",     price = 35000, level = 11 },
         serrano     = { group = "suv",   model = "SERRANO",     price = 46000, level = 13 },
         cavalcade2  = { group = "suv",   model = "CAVALCADE2",  price = 60000, level = 15 },
+        -- auta z addonu cnr_auta (tools/addon_auta.py); bez niego na serwerze te modele się nie pojawią
+        issi        = { group = "cars",  model = "ISSI",        price = 3500, level = 2 },
+        phoenix     = { group = "cars",  model = "PHOENIX",     price = 20000, level = 8 },
+        gauntlet    = { group = "cars",  model = "GAUNTLET",    price = 24000, level = 9 },
+        yosemite2   = { group = "suv",   model = "YOSEMITE2",   price = 22000, level = 8 },
+        sultan2     = { group = "sport", model = "SULTAN2",     price = 18000, level = 7 },
+        elegy2      = { group = "sport", model = "ELEGY2",      price = 40000, level = 12 },
+        comet2      = { group = "sport", model = "COMET2",      price = 60000, level = 15 },
+        torero      = { group = "sport", model = "TORERO",      price = 95000, level = 19 },
+        turismo2    = { group = "sport", model = "TURISMO2",    price = 115000, level = 21 },
+        cheetah1    = { group = "sport", model = "CHEETAH1",    price = 135000, level = 23 },
         faggio      = { group = "bikes", model = "FAGGIO",      price = 800, level = 1 },
         faggio2     = { group = "bikes", model = "FAGGIO2",     price = 1500, level = 1 },
         sanchez     = { group = "bikes", model = "SANCHEZ",     price = 4000, level = 2 },

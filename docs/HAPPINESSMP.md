@@ -224,7 +224,9 @@ Funkcje klienta przydatne przy miejscach. Są na liście HappinessMP, ale **nie 
 
 ## 10. Własne auta i modele (addony)
 
-[Źródło](https://happinessmp.net/docs/scripting/addon). Tryb ich teraz nie używa.
+[Źródło](https://happinessmp.net/docs/scripting/addon).
+
+Tryb używa jednego: `cnr_auta`, dziesięć aut do salonu. Składa go `tools/addon_auta.py` z paczki pobranej z Nexusa, bo samych modeli nie wolno wrzucać do repozytorium. Gotowy folder idzie do `addons/`, a do `settings.xml` wpis `<addon>cnr_auta</addon>`. Autor modeli: Thundersmacker. Modeli z paczki nie wolno używać w rzeczach sprzedawanych za prawdziwe pieniądze.
 
 ```
 addons/moje-auto/

@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.6.5
+
+- Dziesięć nowych aut w salonie: Issi 1959, Phoenix, Gauntlet 1970, Yosemite, Sultan 1998, Elegy 1989, Comet 1975, Torero, Turismo 1987 i Cheetah 1984. Gracz pobiera je przed wejściem (9,6 MB). Autor modeli: Thundersmacker, paczka First Degree (DrShagz, danieldraken). Jazda NIESPRAWDZONA w grze.
+
 ## 0.6.4
 
 - Trzymany klawisz Z pokazuje tabelę graczy: gang, rola, poziom, zabójstwa, zgony, kursy ciężarówką, ping i gwiazdki. Zabójstwa i zgony liczą się od tej wersji i zostają na koncie. NIESPRAWDZONE w grze.

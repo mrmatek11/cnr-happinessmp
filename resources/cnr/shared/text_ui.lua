@@ -301,6 +301,8 @@ local items = {
   nrg = "NRG 900", bobber = "Bobber", bati = "Bati 800", akuma = "Akuma", hexer = "Hexer",
   drift_futo = "Futo Drift", drift_sentinel = "Sentinel Drift", drift_sabregt = "Sabre GT Drift",
   drift_buffalo = "Buffalo Drift", drift_banshee = "Banshee Drift", drift_comet = "Comet Drift",
+  issi = "Issi 1959", phoenix = "Phoenix", gauntlet = "Gauntlet 1970", yosemite2 = "Yosemite", sultan2 = "Sultan 1998",
+  elegy2 = "Elegy 1989", comet2 = "Comet 1975", torero = "Torero", turismo2 = "Turismo 1987", cheetah1 = "Cheetah 1984",
   double = "Double T", hakuchou = "Hakuchou", hellfury = "Hellfury",
   bat = { "Kij bejsbolowy", "Baseball bat" }, knife = { "Nóż", "Knife" }, pistol = { "Pistolet", "Pistol" },
   shotgun = { "Strzelba pompowa", "Pump shotgun" }, uzi = { "Mikro pistolet maszynowy", "Micro SMG" },
