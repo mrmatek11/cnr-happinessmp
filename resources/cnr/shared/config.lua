@@ -677,3 +677,30 @@ Config.places = {
     { kind = "base",     x = -278.9, y = -604.8, z = 5.2 }, -- 4 m przed startem
     { kind = "garage",   x = -269.0, y = -627.0, z = 5.2, atBase = true }, -- warsztat przy bazie, wyspa między jezdniami pętli przed ratuszem
 }
+
+-- Obiekty z gry przy bazie. Każdy klient stawia je u siebie, serwer o nich nie wie. Modele i zasady: docs/SCENERIA.md
+Config.scenery = {
+    on = true,       -- false wyłącza całą scenerię
+    limit = 30,      -- więcej obiektów z listy nie stawiamy
+    distance = 90,   -- z tylu metrów się pojawiają
+    drop = 1.5,      -- gdy grunt różni się od z o więcej metrów, obiektu nie ma
+    objects = {      -- z = grunt, nie wysokość postaci; gotową linię drukuje /obj MODEL (Config.dev)
+        { model = "cj_SECURITY_hut_1", x = -268.8, y = -619.2, z = 4.1, heading = 0 }, -- budka warsztatu, na wyspie na północ od mechanika
+        { model = "BM_generator_2", x = -266.1, y = -619.2, z = 4.1, heading = 90 }, -- agregat przy budce
+        { model = "BM_drum_1", x = -270.3, y = -617.4, z = 4.1, heading = 0 }, -- beczka
+        { model = "BM_drum_10", x = -269.6, y = -616.9, z = 4.1, heading = 0 }, -- beczka
+        { model = "EC_hbr_trucktyre", x = -266.2, y = -617.3, z = 4.1, heading = 0 }, -- opona
+        { model = "CJ_Pallet_trolly_2", x = -269.6, y = -613.2, z = 4.1, heading = 0 }, -- wózek
+        { model = "CJ_IND_LIGHT_4", x = -267.9, y = -613.2, z = 4.1, heading = 0 }, -- lampa robocza
+        { model = "BM_CONE_1", x = -271.3, y = -618.7, z = 4.1, heading = 0 }, -- cztery pachołki wyznaczają stanowisko
+        { model = "BM_CONE_1", x = -271.6, y = -621.6, z = 4.1, heading = 0 },
+        { model = "BM_CONE_1", x = -264.9, y = -618.0, z = 4.1, heading = 0 },
+        { model = "BM_CONE_1", x = -265.1, y = -621.8, z = 4.1, heading = 0 },
+        { model = "CJ_BARRIER_8", x = -259.8, y = -588.2, z = 4.1, heading = 30 }, -- wyjazd z parkingu, strona północna
+        { model = "BM_CONE_1", x = -257.6, y = -588.4, z = 4.1, heading = 0 },
+        { model = "CJ_BARRIER_8", x = -253.0, y = -597.8, z = 4.1, heading = 30 }, -- wyjazd z parkingu, strona południowa
+        { model = "BM_CONE_1", x = -250.8, y = -596.0, z = 4.1, heading = 0 },
+        { model = "cj_parking_sign_1", x = -280.6, y = -588.9, z = 4.1, heading = 30 }, -- znak przy miejscach na auta
+        { model = "NY_MAN_FD_LAMP1", x = -292.0, y = -606.8, z = 4.1, heading = 0 }, -- latarnia za miejscami na auta
+    },
+}

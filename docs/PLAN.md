@@ -18,7 +18,7 @@ Gotowe, do sprawdzenia w grze: pierwsze kroki (trzy zadania na konto), godzina z
 
 1. **Tytuł za wygrany tydzień.** Pierwszy w rankingu tygodnia ma przez następny tydzień tytuł przy nicku. Ranking już jest.
 2. **Fale bandytów dla ekipy.** Wspólna walka i podział nagrody, dla znajomych, którzy nie chcą walczyć ze sobą.
-3. **Własne miejsca na mapie.** Tor albo arena z obiektów, które gra już ma: `CreateObject`, `SetObjectRotation`, `FreezeObjectPosition`, układ w configu, każdy klient stawia je u siebie blisko gracza. Gracze nic nie pobierają. Zacząć od jednego miejsca i sprawdzić kolizje we dwóch. Nowe modele 3D przez addony dopiero potem: wymagają programu 3D i pobierania przed wejściem.
+3. **Własne miejsca na mapie.** Tor albo arena z obiektów, które gra już ma: `CreateObject`, `SetObjectRotation`, `FreezeObjectPosition`, układ w configu, każdy klient stawia je u siebie blisko gracza. Gracze nic nie pobierają. Podstawa jest gotowa: baza ma obiekty z `Config.scenery` ([SCENERIA.md](SCENERIA.md)), stawia je `client/scenery.lua`. Najpierw sprawdzić we dwóch kolizje przy bazie, potem dopisać układ toru albo areny. Nowe modele 3D przez addony dopiero potem: wymagają programu 3D i pobierania przed wejściem.
 
 Bez nagród za zapraszanie: łatwo je farmić drugim kontem.
 

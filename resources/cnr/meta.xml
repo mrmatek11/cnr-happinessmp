@@ -71,6 +71,7 @@
     <script type="client" src="client/preview.lua"/>
     <script type="client" src="client/npc.lua"/>
     <script type="client" src="client/places.lua"/>
+    <script type="client" src="client/scenery.lua"/>
     <script type="client" src="client/work.lua"/>
     <script type="client" src="client/workshop.lua"/>
     <script type="client" src="client/redzone.lua"/>

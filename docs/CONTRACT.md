@@ -44,6 +44,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/mech.lua, client/mech.lua, shared/text_mech.lua | uszkodzone auta graczy, wezwanie mechanika, naprawa, auto przy zadaniu `wreck` | 3. Medyk |
 | server/work.lua, client/work.lua | zadania, eksport, zdarzenia; po stronie klienta też auta, broń, zakupy | 4. Auta i prace |
 | server/shop.lua | zakup, sprzedaż i podstawienie auta, towary, broń | 4. Auta i prace |
+| client/scenery.lua | obiekty z `Config.scenery`, stawiane i usuwane lokalnie; układ i modele w [SCENERIA.md](SCENERIA.md) | wspólne |
 | client/workshop.lua, shared/text_workshop.lua (serwer: `cnr:car:paint` w server/shop.lua) | warsztat: podgląd i zakup wyglądu auta, komendy `/workshop /paint /respray /livery /extra`; `Config.workshop` | 4. Auta i prace |
 | server/service.lua, shared/text_service.lua | zadania z etapami: transport krwi, poszukiwanie świadka i taksówka | 4. Auta i prace |
 | server/director.lua, shared/text_director.lua | reżyser zdarzeń: kto aktywny, co i kiedy rusza, /events; teksty także hill i manhunt | 4. Auta i prace |
@@ -549,6 +550,7 @@ Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się 
 | Czy `GetCarSpeedVector(auto, false)` daje wektor w układzie świata? | kąt driftu; jeśli w układzie auta, jazda na wprost dawałaby punkty zależnie od kierunku świata |
 | Czy inni gracze widzą lakier, połysk (`SetExtraCarColours`), malowanie, dodatki i mycie zmienione w warsztacie? Czy podgląd bez zakupu też widzą? | warsztat |
 | Co zwraca `GetNumCarLiveries` i od ilu liczy `SetCarLivery`? Zakładamy 0 dla modelu bez malowań i numery od 0 | warsztat, `/livery` |
+| Czy obiekty z `CreateObject` stoją na gruncie, mają kolizję i nie blokują parkingu ani wyjazdu? Czy `GetGroundZFor3dCoord` trafia w grunt, a nie w koronę drzewa? | sceneria; wyłącznik: `Config.scenery.on` |
 | Czy `IsPedJacking` łapie kradzież auta? | gwiazdka za kradzież |
 | Czy czat i napis na ekranie pokazują polskie znaki? | teksty |
 | Co robi etykieta "STRING" i flaga 1 w `PrintStringWithLiteralStringNow`? | HUD |
