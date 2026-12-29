@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.4.11
+
+- Dyspozytor na placu ciężarówek w Acter wydaje kursy (E), a auto czeka na podjeździe placu. Wcześniej był tylko ozdobą.
+
 ## 0.4.10
 
 - Teleport administratora (/place i zakładka Test) działa także w odległe miejsca: postać czeka zatrzymana, aż gra wczyta grunt.
