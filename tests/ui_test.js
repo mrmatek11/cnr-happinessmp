@@ -47,6 +47,8 @@ const ARGS = {
   "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 0, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
   "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:club": 0, "cnr:dance": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:mech:request": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
   "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4,
+  "cnr:gang": 1, "cnr:gang:create": 3, "cnr:gang:invite": 1, "cnr:gang:accept": 0, "cnr:gang:leave": 0, "cnr:gang:member": 2,
+  "cnr:gang:disband": 1, "cnr:gang:bank": 2, "cnr:gang:chat": 1,
 };
 const MENUS = ["main", "base", "dealer", "guns", "clothes", "bank", "food", "shop", "bar", "club", "hospital", "police", "garage", "market"];
 const XSS = "<img src=x onerror=alert(1)>";
@@ -79,6 +81,11 @@ const sample = {
     players: [{ id: 1, name: "Niko", role: "civ", level: 5, stars: 2, dead: false, god: false }, { id: 5, name: XSS, role: "cop", level: 1, stars: 0, dead: false, god: true }],
     marks: { 1: { id: 7, text: XSS, x: -275.51, y: 602.7, z: 5, heading: 90 } } },
   testplaces: { list: [{ id: 1, kind: "clothes", off: false, distance: 120 }, { id: 3, kind: "point", off: true, distance: 1500 }] },
+  gang: { name: XSS.slice(0, 20), tag: "WLK", colour: "B41D00", bank: 12500, xp: 1800, level: 2, levelXp: 1000, nextXp: 3000, rank: 3, members: [
+    { name: "Niko", rank: 3, online: true }, { name: "Roman_the_very_long_nickname_42", rank: 2, online: true },
+    { name: XSS, rank: 1, online: false }] },
+  gangs: { top: [{ name: XSS.slice(0, 20), tag: "WLK", colour: "B41D00", level: 2, members: 3, turfs: 1 }, { name: "Mewy", tag: "MEW", colour: "3DA6EB", level: 1, members: 1, turfs: 0 }],
+    turfs: [{ id: 1, name: XSS.slice(0, 20), tag: "WLK", colour: "B41D00" }, { id: 2 }, { id: 19 }, { id: 36 }] },
   job: { kind: "courier", text: "Dowieź paczkę do znacznika" },
   export: { model: "BANSHEE", reward: 1500 },
 };
@@ -143,7 +150,7 @@ async function noMissing(page, where) {
   const all = await page.evaluate(() => [document.getElementById("app").innerText,
     ...[...document.querySelectorAll("[aria-label],[placeholder],[data-desc],[data-base]")].flatMap(e =>
       ["aria-label", "placeholder", "data-desc", "data-base"].map(a => e.getAttribute(a) || ""))].join("\n"));
-  const bad = all.match(/\b(ui|item|skin|timer|place|role|daily|day|help)_[A-Za-z0-9_]+|\bundefined\b|\bNaN\b|\[object/g);
+  const bad = all.match(/\b(ui|item|skin|timer|place|role|daily|day|help|gang|turf)_[A-Za-z0-9_]+|\bundefined\b|\bNaN\b|\[object/g);
   // "role_..." w nicku testowym nie występuje, więc każde trafienie to brakujący tekst
   eq(bad, null, where);
 }
@@ -707,7 +714,7 @@ const tests = {
     await menu(page, null);
     await emit(page, "race", { place: 1, of: 3, cp: 2, cps: 5, ms: 62000 });
     const raceHud = (await text(page, ".race")).replace(/\s+/g, " ");
-    for (const part of ["1/3", "2/5", "1:02"]) ok(raceHud.includes(part), raceHud);
+    for (const part of [/1\/3/, /2\/5/, /1:0[2-5]/]) ok(part.test(raceHud), raceHud); // zegar idzie w trakcie testu
     if (shots) await page.screenshot({ path: path.join(shots, "hud-race.png"), animations: "disabled" });
     await emit(page, "race", {});
     eq(await page.locator(".race").count(), 0, "HUD wyścigu znika");
@@ -758,14 +765,66 @@ const tests = {
     await page.close();
   },
 
+  async "gang: założenie, członkowie, bank i rangi"() {
+    const page = await open();
+    await fill(page, { gang: {}, state: state({ money: 4000 }) });
+    await menu(page, "main");
+    await tab(page, "gang");
+    eq(await sends(page), [["cnr:gang", "menu"]], "zakładka prosi o dane");
+    await page.fill("[name=name]", "Nocne Wilki");
+    await page.fill("[name=tag]", "WLK");
+    await page.press("[name=tag]", "Enter");
+    eq(await sends(page), [], "za mało pieniędzy");
+    await emit(page, "state", state());
+    await page.click("[data-act=gangcolour][data-arg=blue]");
+    await page.press("[name=tag]", "Enter");
+    await emit(page, "ganginvite", { from: "Brucie", name: "Mewy", tag: "MEW", ms: 60000 });
+    await page.click("[data-act=gangaccept]");
+    eq(await sends(page), [["cnr:gang:create", "Nocne Wilki", "WLK", "blue"], ["cnr:gang:accept"]], "założenie i zaproszenie");
+    await shoot(page, "gang-brak");
+    await emit(page, "gang", sample.gang);
+    eq(await page.locator("[data-act=gangaccept]").count(), 0, "z gangiem nie ma zaproszenia");
+    await shoot(page, "gang-szef");
+    await page.click("[data-arg='promote:" + XSS + "']");
+    await page.click("[data-act=confirm][data-arg='kick:" + XSS + "']");
+    eq((await sends(page)).length, 1, "wyrzucenie czeka na potwierdzenie");
+    await page.click("[data-act=gang][data-arg='kick:" + XSS + "']");
+    await page.fill("[name=amount]", "abc");
+    await page.click("[data-act=gangbank][data-arg=deposit]");
+    await page.fill("[name=amount]", "500");
+    await page.click("[data-act=gangbank][data-arg=withdraw]");
+    await page.fill("[name=chat]", " {FF0000}hej ");
+    await page.press("[name=chat]", "Enter");
+    await page.click("[data-act=ganginvite][data-arg='4']");
+    await page.click("[data-act=confirm][data-arg=disband]");
+    await page.click("[data-act=gangdisband]");
+    eq(await sends(page), [["cnr:gang:member", XSS, "kick"], ["cnr:gang:bank", "withdraw", 500], ["cnr:gang:chat", "FF0000hej"],
+      ["cnr:gang:invite", 4], ["cnr:gang:disband", "WLK"]], "akcje szefa");
+    if (shots) {
+      await page.evaluate(() => { document.querySelector("#app main").scrollTop = 1e6; });
+      await shoot(page, "gang-dol");
+    }
+    await emit(page, "gang", { ...sample.gang, rank: 1 });
+    eq(await page.locator("[data-act=gang], [data-act=ganginvite], [data-arg=withdraw], [data-arg^='kick:']").count(), 0, "członek nie zarządza");
+    await page.click("[data-act=confirm][data-arg=gangleave]");
+    await page.click("[data-act=gangleave]");
+    eq(await sends(page), [["cnr:gang:leave"]], "odejście");
+    eq(page.errors, [], "błędy JS");
+    await page.close();
+  },
+
   async "obce nicki są tekstem"() {
     const page = await open();
     await fill(page);
-    for (const name of ["party", "wanted"]) {
+    for (const name of ["party", "gang", "wanted"]) {
       await menu(page, "main");
       await tab(page, name);
       ok((await text(page, "main")).includes(XSS), name);
     }
+    await tab(page, "gang");
+    await emit(page, "gang", {});
+    await emit(page, "ganginvite", { from: XSS, name: XSS.slice(0, 20), tag: "WLK", ms: 60000 });
+    ok((await text(page, ".invited")).includes(XSS), "zaproszenie do gangu");
     await menu(page);
     ok((await text(page, ".mates")).includes(XSS), "HUD");
     await emit(page, "invite", { id: 3, name: XSS, ms: 5000 });
@@ -784,7 +843,7 @@ const tests = {
       await emit(page, "cars", { list: empty, slots: 2 });
       await emit(page, "party", { me: 1, leader: 1, members: empty });
       await emit(page, "daily", { day: { key: "all", bonus: 1.25 }, left: 10, streak: 0, tasks: empty, all: { money: 1, xp: 1, done: false } });
-      for (const name of ["players", "wanted", "party", "job", "export", "invite", "rob", "dead", "prompt", "skin", "daily"]) {
+      for (const name of ["players", "wanted", "party", "job", "export", "invite", "rob", "dead", "prompt", "skin", "gang", "gangs", "ganginvite", "daily"]) {
         if (name !== "daily") await emit(page, name, empty);
       }
       await emit(page, "levelup", { level: 2, reward: 200, new: empty });
@@ -872,6 +931,7 @@ const tests = {
     const pad = key => emit(page, "pad", { key });
     const focused = () => page.evaluate(() => document.activeElement.dataset.arg);
     await pad("ArrowDown"); // bez menu nic nie robi
+    await emit(page, "test", null); // bez zakładki Test ostatni rząd jest niepełny
     await emit(page, "open", { menu: "main", pad: true });
     eq([await focused(), await page.locator("main").count()], ["profile", 0], "same kafelki działów");
     ok(!(await text(page, ".hints")).includes("Enter"), "podpowiedzi pada");
@@ -883,10 +943,10 @@ const tests = {
     const walk = async (...keys) => { for (const k of keys) await pad("Arrow" + k); return focused(); };
     eq(await walk("Left"), "achievements", "w lewo o jeden, także do poprzedniego rzędu");
     eq(await walk("Right", "Up"), "profile", "w górę o rząd");
-    eq(await walk("Up"), "admin", "z góry na dół");
+    eq(await walk("Up"), "settings", "z góry na dół");
     eq(await walk("Right", "Right"), "profile", "za ostatnim jest pierwszy");
-    eq(await walk("Right", "Right", "Up"), "test", "w niepełnym rzędzie ostatni kafelek");
-    eq(await walk("Down", "Down", "Down", "Right"), "settings", "krzyżakiem do ustawień");
+    eq(await walk("Right", "Right", "Up"), "admin", "w niepełnym rzędzie ostatni kafelek");
+    eq(await walk("Down", "Down", "Down", "Right", "Right"), "settings", "krzyżakiem do ustawień");
     await pad("Enter");
     eq(await text(page, "h1"), lua.pl.ui_tab_settings, "A otwiera dział");
     ok(await page.evaluate(() => !!document.activeElement.closest("main")), "fokus w dziale");

@@ -22,6 +22,7 @@
     <script type="shared" src="shared/text_drift.lua"/>
     <script type="shared" src="shared/text_club.lua"/>
     <script type="shared" src="shared/text_ui.lua"/>
+    <script type="shared" src="shared/text_gang.lua"/>
 
     <script type="server" src="server/core.lua"/>
     <script type="server" src="server/sha256.lua"/>
@@ -32,6 +33,7 @@
     <script type="server" src="server/achievements.lua"/>
     <script type="server" src="server/party.lua"/>
     <script type="server" src="server/getaway.lua"/>
+    <script type="server" src="server/gang.lua"/>
     <script type="server" src="server/radio.lua"/>
     <script type="server" src="server/police.lua"/>
     <script type="server" src="server/robbery.lua"/>
@@ -69,6 +71,7 @@
     <script type="client" src="client/bots.lua"/>
     <script type="client" src="client/waves.lua"/>
     <script type="client" src="client/party.lua"/>
+    <script type="client" src="client/gang.lua"/>
     <script type="client" src="client/radio.lua"/>
     <script type="client" src="client/preview.lua"/>
     <script type="client" src="client/npc.lua"/>

@@ -9,6 +9,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 3. Zdarzenia wbudowane (`playerDisconnect`, `playerDamage`) subskrybujemy **bez** `true`, żeby klient nie mógł ich udać.
 4. Klient nigdy nie wysyła kwot, XP, nagród ani liczby gwiazdek. Wysyła tylko zamiar i ID.
 5. SQL tylko z `?` i tylko w server/data.lua (także `owed` i `race_records` wyścigów), server/account.lua i server/role.lua, a dla tabeli `daily` w server/progress.lua, `achievements` i `weekly` w server/achievements.lua, `bans` w server/admin.lua `place_fixes` w server/places.lua, `drift_records` w server/drift.lua i `test_marks` w server/dev.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
+5. SQL tylko z `?` i tylko w server/data.lua (także `owed` i `race_records` wyścigów), server/account.lua i server/role.lua, a dla tabeli `daily` w server/progress.lua, `achievements` i `weekly` w server/achievements.lua, `bans` w server/admin.lua `gangs`, `gang_members` i `turfs` w server/gang.lua, `place_fixes` w server/places.lua i `test_marks` w server/dev.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
 6. Czas: `System.GetTime()` w ms. Każda pętla ma `Thread.Pause`.
 7. Kasa, XP, gwiazdki i stan rannego zmieniają się tylko przez funkcje z punktu 4.
 8. Liczby są tylko w shared/config.lua, teksty dla gracza tylko w shared/locale.lua i shared/text_*.lua (pl i en).
@@ -54,6 +55,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/progress.lua, shared/text_progress.lua | wyzwania dnia, bonus dnia, mnożnik nagród, nagroda za awans | 5. Postęp |
 | server/achievements.lua, shared/text_achievements.lua | osiągnięcia i ranking tygodnia | 5. Postęp |
 | server/party.lua, client/party.lua, shared/text_party.lua | ekipy | 6. Ekipa |
+| server/gang.lua, client/gang.lua, shared/text_gang.lua | gangi, ich bank, poziom i tereny | 6. Gang |
 | server/admin.lua, client/admin.lua, shared/text_admin.lua | administracja: wyrzucenie, ban, wyciszenie, reset hasła; komenda zmiany hasła | 9. Administracja |
 | client/npc.lua | ludzie w miejscach i przy celach zadań, znaczniki miejsc, napad przez celowanie | 7. Pedy |
 | client/preview.lua | podgląd auta w salonie i kamera na postać | 7. Pedy |
@@ -97,6 +99,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | leaving | bool/nil | właśnie wychodzi z serwera; ustawia core, czyta police |
 | skin | int | numer stroju z `Config.skins[role]` dla obecnej roli |
 | party | table/nil | wspólna tabela ekipy: `leader` = gracz, `members` = lista graczy; tylko party.lua |
+| gang, gangRank | table/nil, int/nil | wspólny wpis gangu z bazy (`id`, `name`, `tag`, `colour`, `bank`, `xp`, `level`) i ranga 1-3; tylko gang.lua |
 | cooldowns | table | nazwa -> czas; po zalogowaniu wspólne dla konta, przetrwa ponowne wejście |
 
 ## 4. API wewnętrzne serwera
@@ -125,7 +128,9 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.able(player)` -> bool | core | gra swoją rolą: zalogowany, na nogach, poza więzieniem |
 | `CnR.active(player)` -> bool | core | ruszał się w ciągu `police.afk` |
 | `CnR.byAccount(id)` -> gracz/nil | core | zalogowany gracz z tym kontem |
-| `CnR.linked(a, b)` -> bool | core | ta sama ekipa albo ten sam IP: bez nagrody jednego za drugiego |
+| `CnR.linked(a, b)` -> bool | core | swoi albo ten sam IP: bez nagrody jednego za drugiego |
+| `CnR.allies(a, b)` -> bool | core | swoi: ta sama ekipa albo ten sam gang |
+| `CnR.chatText(player, text, usage)` -> string/nil | core | tekst na czat ekipy i gangu: wyciszenie, `CnR.cleanChat`, przycięcie do `party.chatLength` znaków |
 | `CnR.minutesLeft(endsAt)` -> liczba | core | ile minut zostało, w górę |
 | `CnR.dress(player)` | role | model, ubranie i broń roli |
 | `CnR.free(player)` -> bool | core | zalogowany, na nogach, bez więzienia, zadania, napadu i wyścigu: może wejść w zdarzenie |
@@ -155,6 +160,8 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.payDriver(player, cash)` | getaway | po udanej wpłacie łupu: premia dla kierowcy z ekipy, z którym gracz uciekał |
 | `CnR.sameParty(a, b)` -> bool | party | dwaj różni gracze z jednej ekipy |
 | `CnR.mates(player)` -> lista | party | inni członkowie ekipy, bez niego |
+| `CnR.sameGang(a, b)` -> bool | gang | dwaj różni gracze z jednego gangu, żaden nie jest policjantem |
+| `CnR.turfFight(player, target)` -> bool | gang | cywile z różnych gangów na tym samym terenie; bez `target`: czy gracz stoi na terenie spornym teraz albo przed chwilą |
 | `CnR.addCrime(player, crime, verified)` | police | `crime.stars = {od, do}`: podnosi co najmniej do "od", powyżej "do" nic nie dodaje; verified = potwierdził serwer, wtedy rośnie też bounty |
 | `CnR.clearStars(player, keepLoot)` | police | zeruje gwiazdki; bez keepLoot przepada też gotówka z ręki |
 | `CnR.arrested(player)` -> bool | police | ktoś właśnie go aresztuje |
@@ -239,6 +246,18 @@ Startuje sama, gdy `redzone.quiet` nie ma policji (wg `CnR.online()`) i jest co 
 Obrażenia i zabójstwa cywil-cywil nie dają gwiazdek ani morderstwa tylko, gdy w chwili trafienia obaj są w środku (`hitBy.zone`). Takie trafienie nie daje prawa do obrony na zewnątrz. Zgłoszenia klienta `shooting` i `assault` cywila w środku są ignorowane, `theft` się liczy. Istniejące gwiazdki zostają, ekipa się nie rani, zadanie i napad nie chronią.
 
 Nagroda za zabójstwo (kasa do ręki, XP, seria, mnożniki `redzone.streaks`, nagroda za lidera) tylko przez `CnR.pairReady("redzone")` i nigdy za gracza z tego samego IP. Śmierć bez gwiazdek w środku: bez rachunku i czekania na medyka, wstanie po `redzone.respawn` w miejscu z `Config.places` przy brzegu koła (`redzone.edge`), inaczej w środku, a w ostateczności w szpitalu; przepada tylko kasa za zabójstwa od wejścia. Poszukiwany, więzień i aresztowany umierają zwykłymi zasadami. Po wstaniu `redzone.protect` ochrony przed graczami, kończy ją własne trafienie. Przy wejściu pistolet raz na strefę i `redzone.gun.cooldown`.
+
+### Gang
+
+Gang jest w bazie i trwa po wyjściu z gry; ekipa (niżej) żyje tylko w pamięci i służy do wspólnej gry tu i teraz. Najwyżej `gang.size` osób, konto jest w jednym gangu. Rangi: 3 szef (dokładnie jeden), 2 oficer, 1 członek. Zaprasza oficer i szef, wyrzuca tylko osoby niższej rangi, awans, degradację, przekazanie i rozwiązanie robi tylko szef. Zarządza się po nicku, więc działa też na członków poza grą. Szef nie może odejść, dopóki nie przekaże gangu albo go nie rozwiąże.
+
+- Bank: wpłaca każdy z konta, wypłaca szef. Obie strony zmieniają się w jednej transakcji `CnR.addMoney(..., write)` z warunkiem `bank + ? >= 0`. Rozwiązanie usuwa gang, członków i tereny, a bank wraca do szefa w tej samej transakcji.
+- `player.gang` to wspólny wpis w pamięci; zmienia się dopiero po udanym zapisie.
+- XP gangu to XP zdobyte przez członków w czasie członkostwa. Każdy poziom ponad pierwszy mnoży `CnR.bonus` o `gang.levelBonus`.
+- Swoi (`CnR.allies`, ekipa albo gang) nie ranią się nawzajem i nie są sobie obcymi na wzgórzu. Policjant z gangu nie jest swój: zatrzymuje i strzela jak każdy.
+- Tereny: stała lista `gang.turf.places`. Cywile z gangu pieszo w promieniu `radius` przez `time` ms przejmują teren; obecność innego gangu wstrzymuje odliczanie. Co `payEvery` każdy teren wpłaca `pay` do banku gangu, jeśli ktoś z niego gra i nie stoi bez ruchu dłużej niż `police.afk`.
+- Walka cywilów z różnych gangów na tym samym terenie (`CnR.turfFight`) ma zasady wzgórza: bez gwiazdek, bez nagród. Zgłoszone strzały i bicie nie liczą się, dopóki teren jest sporny i jeszcze `hot` ms po tym. Atak na osobę bez gangu jest zwykłym przestępstwem.
+- Nazwa: 3-20 znaków, litery łacińskie (także z ogonkami), cyfry, spacje i `- ' . ! &`. Tag: 2-4 litery ASCII lub cyfry, zapisany wielkimi literami. Obie wartości są niepowtarzalne. Wyciszony gracz nie założy gangu.
 
 ### Ekipa
 
@@ -332,6 +351,15 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:driving` | bool | guest | zmiana: prowadzi albo nie. Tylko zawęża, kto mógł być kierowcą, sama niczego nie daje |
 | `cnr:party:kick` | target:int | - | lider, cel w jego ekipie |
 | `cnr:party:chat` | tekst:string | cooldown 1000 | ma ekipę; bez `{` i `}` |
+| `cnr:gang` | "menu"/"chat"/"top"/"turfs" | - | tylko odczyt: zakładka Gang albo czat (`/gang`, `/gang top`, `/gang turfs`) |
+| `cnr:gang:create` | nazwa:string, tag:string, kolor:string | - | bez gangu i wyciszenia, poprawna i wolna nazwa oraz tag, `gang.cost` w banku; kolor z `gang.colours` |
+| `cnr:gang:invite` | target:int | - | oficer lub szef, wolne miejsce, cel zalogowany i bez gangu |
+| `cnr:gang:accept` | - | - | ważne zaproszenie, zapraszający nadal w tym gangu, wolne miejsce |
+| `cnr:gang:leave` | - | - | ma gang i nie jest szefem |
+| `cnr:gang:member` | nick:string, "kick"/"promote"/"demote"/"boss" | - | cel w tym samym gangu i niższej rangi, także poza grą; "kick" oficer lub szef, reszta szef |
+| `cnr:gang:bank` | "deposit"/"withdraw", kwota:int > 0 | - | wpłata: tyle na koncie; wypłata: szef i tyle w banku gangu |
+| `cnr:gang:disband` | tag:string | - | szef; tag potwierdza zamiar |
+| `cnr:gang:chat` | tekst:string | cooldown 1000 | jak czat ekipy, do członków gangu |
 | `cnr:place` | akcja (go/next/prev/set/off/list), id:int, heading:num | alive, dev i administrator, wybór na serwerze, set włącza miejsce ze świeżą przyjętą pozycją |
 | `cnr:place:ready` | id:int | alive, dev i administrator, jednorazowo po wczytaniu celu przed upływem limitu |
 | `cnr:test` | akcja, cel:int (ID gracza), wartość:string (do 240 bajtów, może być ""), heading:num | - | tylko Config.dev i administrator, co 100 ms; każda akcja trafia do server.log z `[TEST]` |
@@ -358,6 +386,8 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:look:saved` | look | potwierdzenie zakupu. Klient cofa podgląd przy wysłaniu, zakłada dopiero potwierdzone ubrania |
 | `cnr:levelup` | level, reward | awans: klient sam wylicza z configu, co się odblokowało |
 | `cnr:party` | id, name, x, y, z, active | pozycja członka ekipy na mapę; active = false usuwa |
+| `cnr:turf` | id, x, y, z, promień, kolor | pole terenu na mapie w kolorze gangu; po wejściu na konto i po zmianie; promień 0 usuwa |
+| `cnr:turf:timer` | msLeft | odliczanie przejęcia (`timer_turf`); 0 kończy |
 | `cnr:wanted` | target, name, stars, visible, x, y, z, bounty | do wszystkich (kolor nicku i poziom nad nim dla widocznych, żywych graczy w zasięgu `Config.wanted.tag.distance`, bez siebie; od `hunt.stars` czerwony napis z nagrodą); visible i pozycja tylko dla policji, a od `hunt.stars` dla każdego; stars = 0 usuwa |
 | `cnr:ticket` | msLeft | mandat do zapłaty; 0 = koniec |
 | `cnr:bots` | poziom, uzupełnij:bool | tylko do ściganego, 0 usuwa patrol. Serwer odnawia przydział, pozwala uzupełnić straty co 45 s. Brak odnowienia po zerwaniu połączenia usuwa patrol |
@@ -403,6 +433,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `account` | {name, exists, access: czy rejestracja wymaga hasła serwera} | serwer data |
 | `catalog` | {cars, weapons, goods: [{key, kind, price, level, group?, places?: {typ: true}}], carGroups, skins: {civ, cop, med: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, passwordMin, passwordMax, menuKey, useKey, padMenuKey, tasksKey} (nazwy klawiszy z configu) | ui.lua |
 | `catalog` | {cars, weapons, goods: [{key, kind, price, level, group?, places?: {typ: true}}], carGroups, skins: {civ, cop, med, mech: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, passwordMin, passwordMax, menuKey, useKey} | ui.lua |
+| `catalog` | {cars, weapons, goods: [{key, kind, price, level, group?, places?: {typ: true}}], carGroups, skins: {civ, cop, med: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, gang: {cost, size, nameMax, colours: [{key, hex}], bonus, hold, pay, payMinutes}, passwordMin, passwordMax, menuKey, useKey} | ui.lua |
 | `account` | {name, exists} | serwer data |
 | `state` | {role, money, cash, xp, level, stars, levelXp, nextXp}; pierwszy `state` = zalogowany; role "" = brak | ui.lua |
 | `achievements` | {tasks: [{key, tier, progress, goal, money, xp}], top: [{key, rows: [{name, score}]}]} najbliższy lub ostatni próg i pierwsza piątka tygodnia przy otwarciu zakładki | serwer achievements |
@@ -414,8 +445,11 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `look` | {price, parts: [{id, drawable, texture, options: [{id, count}]}]} tylko części z wyborem, count = liczba tekstur | klient data |
 | `daily` | {day: {key, bonus}, left: sekundy do północy, streak, tasks: [{key, progress, goal, money, xp}], all: {money, xp, done}, first?: {tasks, money, xp}} (first = pierwsze kroki, dopóki nieskończone) | serwer progress |
 | `party` | {me: id, leader: id, members: [{id, name, role, level, stars, dead, distance}]}; bez ekipy {} | serwer party |
+| `gang` | {name, tag, colour: "RRGGBB", bank, xp, level, levelXp, nextXp (0 = najwyższy), rank, members: [{name, rank, online}]}; bez gangu {} | serwer gang |
+| `gangs` | {top: [{name, tag, colour, level, members, turfs}], turfs: [{id, name?, tag?, colour?}]} przy otwarciu zakładki | serwer gang |
+| `ganginvite` | {from, name, tag, ms}; {} = koniec | serwer gang |
 | `invite` | {id, name, ms}; {} = koniec | serwer party |
-| `players` | [{id, name, role, level, party: bool}] wszyscy zalogowani, co 5 s | serwer party |
+| `players` | [{id, name, role, level, party: bool, gang: bool}] wszyscy zalogowani, co 5 s | serwer party |
 | `admin` | {players: [{id, name, guest, muted}], bans: [{name, reason, left: sekundy, 0 = na zawsze}]} tylko do administratorów, co 5 s; odsłania zakładkę Admin | serwer admin |
 | `wanted` | [{id, name, stars, colour: "RRGGBB", text, distance?, bounty?, tracked}] | police.lua |
 | `job` | {kind, text} albo {} | work.lua |
@@ -432,6 +466,8 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug, drift | ui.lua |
 | `prompt` | {text, key}; bez text = schowaj | ui.lua |
 | `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug, escape | ui.lua |
+| `prompt` | {text, key}; bez text = schowaj | ui.lua |
+| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug, turf | ui.lua |
 | `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
 | `dead` | {text, ms} = nakładka rannego z odliczaniem (ms może nie być); {} = koniec | medic.lua |
 | `toast` | {text} powiadomienie na ekranie i w menu, z kodami `{RRGGBB}`; kilka naraz układa się w stos, a powtórka i kolejna liczba odliczania (`3...`) zastępują starą | main.lua |
@@ -507,6 +543,14 @@ CREATE TABLE IF NOT EXISTS weekly (
   week INTEGER NOT NULL, key TEXT NOT NULL, account_id INTEGER NOT NULL, score INTEGER NOT NULL,
   PRIMARY KEY (week, key, account_id)
 );
+CREATE TABLE IF NOT EXISTS gangs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE COLLATE NOCASE, tag TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  colour TEXT NOT NULL, bank INTEGER NOT NULL DEFAULT 0 CHECK (bank >= 0), xp INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS gang_members (   -- rank: 3 szef, 2 oficer, 1 członek
+  account_id INTEGER PRIMARY KEY, gang_id INTEGER NOT NULL, rank INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS turfs (place INTEGER PRIMARY KEY, gang_id INTEGER NOT NULL, since INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS race_records (   -- track = numery miejsc trasy i jej długość
   track TEXT PRIMARY KEY, account_id INTEGER NOT NULL, ms INTEGER NOT NULL
 );

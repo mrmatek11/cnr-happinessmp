@@ -468,6 +468,63 @@ const VIEWS = {
     ];
   },
 
+  // Nazwy, tagi i nicki to tekst od graczy: tylko jako węzły tekstu. Uprawnienia i tak sprawdza serwer.
+  gang() {
+    const g = filled(S.gang), c = obj(S.catalog.gang), board = obj(S.gangs);
+    const inv = filled(S.gangInvite), hue = v => "--c:#" + (/^[0-9A-Fa-f]{6}$/.test(v) ? v : "FFFFFF");
+    const dot = v => h("i.dot.turf", { style: hue(v) });
+    const turfs = [head(t("ui_gang_turfs")), note(t("ui_gang_turfs_note", num(c.hold), money(c.pay), num(c.payMinutes)), "turfnote"),
+      h("ul.rows", { "data-k": "turfs" }, list(board.turfs).map(f => row("t" + f.id, [dot(f.colour), t("turf_" + f.id)],
+        f.tag ? h("bdi", null, `${f.name} [${f.tag}]`) : t("turf_free"))))];
+    const top = [head(t("ui_gang_top")), !list(board.top).length && note(t("ui_gang_no_gangs"), "nogangs"),
+      h("ul.rows", { "data-k": "gangtop" }, list(board.top).map((q, i) => row("g" + q.tag, [dot(q.colour), h("bdi", null, `${i + 1}. ${q.name} [${q.tag}]`)],
+        t("ui_gang_top_meta", num(q.level), num(q.members), num(q.turfs)))))];
+    if (!g) {
+      const colours = list(c.colours), colour = S.gangColour || colours[0]?.key;
+      return [
+        inv && h("div.invited", { "data-k": "inv" }, h("p", null, t("ui_gang_invite", inv.from, inv.name, inv.tag)), button(t("ui_accept"), "gangaccept", "")),
+        head(t("ui_gang_create")),
+        h("form", { "data-form": "gang", "data-k": "create", autocomplete: "off" },
+          h("label", null, h("span", null, t("ui_gang_name")), h("input", { name: "name", maxlength: num(c.nameMax) })),
+          h("label", null, h("span", null, t("ui_gang_tag")), h("input", { name: "tag", maxlength: 4 })),
+          h("div.swatches", null, colours.map(q => h("button.swatch", { type: "button", "data-act": "gangcolour", "data-arg": q.key, "data-k": q.key,
+            style: hue(q.hex), "aria-label": t("gang_colour_" + q.key), "aria-pressed": String(q.key === colour) }))),
+          button(t("ui_gang_create_for", money(c.cost)), "none", "", { submit: true, reason: num(S.state.money) < num(c.cost) && t("ui_need_money", money(num(c.cost) - num(S.state.money))) })),
+        turfs, top,
+      ];
+    }
+    const members = list(g.members), me = obj(S.account).name, boss = g.rank === 3, officer = g.rank >= 2;
+    const others = list(S.players).filter(q => q.name !== me && !members.some(m => m.name === q.name));
+    const sure = (key, label, act, arg) => S.confirm === key ? button(t("ui_gang_sure"), act, arg, { cls: "danger" }) : button(label, "confirm", key);
+    return [
+      h("div.hero", { "data-k": "gang" }, dot(g.colour), h("div", null, h("b", null, h("bdi", null, `${g.name} [${g.tag}]`)),
+        h("small", null, `${t("ui_gang_level", num(g.level))} · ${num(g.xp)}${g.nextXp ? " / " + g.nextXp : ""} XP`))),
+      bar(g.nextXp ? (g.xp - g.levelXp) / (g.nextXp - g.levelXp) : 1),
+      note(t("ui_gang_perk", num(c.bonus)), "perk"),
+      head(t("ui_gang_bank"), money(g.bank)),
+      h("form.chat", { "data-form": "none", "data-k": "gangbank", autocomplete: "off" },
+        h("input", { name: "amount", inputmode: "numeric", maxlength: 9, placeholder: t("ui_gang_amount"), "aria-label": t("ui_gang_amount") }),
+        button(t("ui_gang_deposit"), "gangbank", "deposit"), boss && button(t("ui_gang_withdraw"), "gangbank", "withdraw")),
+      note(t("ui_gang_bank_note"), "banknote"),
+      head(t("ui_members"), `${members.length} / ${num(c.size)}`),
+      h("ul.rows", { "data-k": "members" }, members.map(m => row("m" + m.name, [h("bdi", null, m.name), m.name === me && h("span.tag", null, t("ui_you"))],
+        `${t("gang_rank_" + m.rank)} · ${t(m.online ? "ui_gang_online" : "ui_gang_offline")}`,
+        boss && m.rank === 1 && button(t("ui_gang_promote"), "gang", "promote:" + m.name),
+        boss && m.rank === 2 && button(t("ui_gang_demote"), "gang", "demote:" + m.name),
+        boss && m.rank === 2 && sure("boss:" + m.name, t("ui_gang_boss"), "gang", "boss:" + m.name),
+        officer && m.rank < g.rank && sure("kick:" + m.name, t("ui_kick"), "gang", "kick:" + m.name)))),
+      h("form.chat", { "data-form": "gangchat", "data-k": "gangchat", autocomplete: "off" },
+        h("input", { name: "chat", maxlength: 120, placeholder: t("ui_gang_chat"), "aria-label": t("ui_gang_chat") }),
+        button(t("ui_send"), "none", "", { submit: true })),
+      officer && members.length < num(c.size) && [head(t("ui_players")), !others.length && note(t("ui_no_players"), "nobody"),
+        h("ul.rows", { "data-k": "players" }, others.map(q => row("p" + q.id, h("bdi", null, q.name), t("ui_level_short", q.level),
+          q.gang ? h("span.tag", null, t("ui_gang_has")) : button(t("ui_invite_btn"), "ganginvite", q.id))))],
+      turfs, top,
+      boss && note(t("ui_gang_disband_note"), "disbandnote"),
+      h("div.actions", { "data-k": "gangleave" }, boss ? sure("disband", t("ui_gang_disband"), "gangdisband", g.tag)
+        : sure("gangleave", t("ui_gang_leave"), "gangleave", ""), (S.confirm === "disband" || S.confirm === "gangleave") && button(t("ui_cancel"), "unconfirm", "")),
+    ];
+  },
   wanted() {
     const wanted = list(S.wanted), cop = st().role === "cop";
     return [

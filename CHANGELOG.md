@@ -1,26 +1,27 @@
 # Historia zmian
 
-## Po 0.1
+## 0.2
 
 - Serwer na hasło: plik `haslo-serwera.txt` obok `cnr.db`. Bez hasła nie da się założyć konta, a niezalogowany gracz wylatuje po 5 minutach.
-
-## 0.1 (wersja testowa)
-
 - Panel zadań na ekranie: pierwsze kroki, potem wyzwania dnia, z postępem, wskazówką i nagrodą. F7 albo `/tasks` chowa go i pokazuje.
 - Podpowiedzi ważnych klawiszy na dole ekranu, także dla pada.
 - Menu główne jako kafelki, po trzy w rzędzie. Strzałki i krzyżak chodzą w cztery strony.
 - Nowa rola: mechanik (`/role mech`). Naprawia auta innych graczy (E albo `/repair`), jeździ do awarii na mieście i ma własny strój, auto, wyzwanie dnia oraz osiągnięcia. Każdy wezwie go w Moich autach albo przez `/mechanic`.
-- Seria napadów: kolejny napad w ciągu 10 minut daje większy łup i XP. Wpłata w banku, śmierć i areszt kończą serię.
+- Stałe gangi: nazwa, tag i kolor, rangi, wspólny bank, czat `/g`, poziom z małą premią do nagród, tereny na mapie z wypłatą i ranking. Zakładka Gang i komenda `/gang`. Członkowie jednego gangu nie ranią się nawzajem.
 - Ucieczka na czas: gdy policja Cię nie widzi, na ekranie leci licznik do spadku gwiazdki. Zobaczenie albo trafienie przez policjanta zaczyna go od nowa.
 - Kierowca na ucieczkę: wieziesz kogoś z ekipy z łupem albo gwiazdkami, a gdy wpłaci łup, dostajesz premię od serwera.
 - Noc w klubie: codziennie od 21:00 do 23:00 czasu serwera w jednym z klubów. Taniec (`/dance`) i zakupy przy barze dają XP. Trasa: `/club` albo zakładka Rozrywka.
+- Drift: punkty za kąt i prędkość, mnożnik za połączone poślizgi, nagroda i rekordy serwera. Komenda `/drift` i zakładka Rozrywka. Reżyser zdarzeń ogłasza konkurs na najlepsze combo.
+- Driftowozy w salonie: sześć aut z mniejszą przyczepnością, od Futo do Cometa.
+
+## 0.1 (wersja testowa)
+
+- Seria napadów: kolejny napad w ciągu 10 minut daje większy łup i XP. Wpłata w banku, śmierć i areszt kończą serię.
 - Taksówka: kurs za kursem, rosnąca stawka i napiwek za tempo. Komenda `/taxi` i zakładka Praca.
 - Okradanie przechodniów: wyceluj z bliska, poczekaj i uciekaj z gotówką.
 - Osiem skrytek dnia na mapie, co dzień w innych miejscach. Komenda `/stash`.
 - Wypłata za każde 15 minut aktywnej gry.
 - Miejsce, punkty i czas w trakcie wyścigu.
-- Drift: punkty za kąt i prędkość, mnożnik za połączone poślizgi, nagroda i rekordy serwera. Komenda `/drift` i zakładka Rozrywka. Reżyser zdarzeń ogłasza konkurs na najlepsze combo.
-- Driftowozy w salonie: sześć aut z mniejszą przyczepnością, od Futo do Cometa.
 - Nowe wyzwania dnia i osiągnięcia: kursy taksówką, przechodnie, skrytki.
 - Menu przy lewej krawędzi ekranu: lista działów, strzałki, Enter i Backspace. Radar i postać zostają widoczne.
 - Obsługa pada: przytrzymany Select otwiera menu, krzyżak wybiera, A zatwierdza, B cofa, LB uruchamia akcję.

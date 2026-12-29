@@ -1,4 +1,4 @@
--- Król wzgórza i bitwa o sklep: punkty za każdą sekundę samemu (albo tylko ze swoją ekipą) w kole. Liczy serwer.
+-- Król wzgórza i bitwa o sklep: punkty za każdą sekundę samemu (albo tylko ze swoją ekipą i gangiem) w kole. Liczy serwer.
 local kinds = {
   hill = { cfg = Config.hill, fits = function(p) return p.kind ~= "base" end },
   battle = { cfg = Config.battle, fits = function(p) return p.kind ~= "bank" and Config.robbery.kinds[p.kind] ~= nil end },
@@ -34,15 +34,15 @@ local function score()
   end
   local alone = true
   for i = 2, #here do
-    if not CnR.sameParty(here[1], here[i]) then alone = false end
+    if not CnR.allies(here[1], here[i]) then alone = false end
   end
   for _, player in ipairs(here) do
     local entry = hill.seen[player.account] or { score = 0, friends = {} }
     hill.seen[player.account] = entry
     if alone then entry.score = entry.score + 1 end
-    -- nagroda wymaga obcego w kole; kolega z ekipy nie staje się obcym, gdy z niej wyjdzie
+    -- nagroda wymaga obcego w kole; kolega z ekipy albo gangu nie staje się obcym, gdy z nich wyjdzie
     for _, other in ipairs(here) do
-      if CnR.sameParty(player, other) then
+      if CnR.allies(player, other) then
         entry.friends[other.account] = true
       elseif other ~= player and not entry.friends[other.account] then
         entry.contested = true

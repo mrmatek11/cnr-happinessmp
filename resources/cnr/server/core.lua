@@ -53,6 +53,15 @@ function CnR.cleanChat(text)
   return text:gsub("[{}]", ""):match("^%s*(.-)%s*$")
 end
 
+-- Tekst na czat ekipy albo gangu: wyczyszczony i przycięty do chatLength znaków. nil = gracz już wie czemu.
+function CnR.chatText(player, text, usage)
+  if not CnR.canChat(player) then return end
+  text = CnR.cleanChat(text)
+  if text == "" then return CnR.say(player, usage) end
+  local cut = utf8.offset(text, Config.party.chatLength + 1)
+  return cut and text:sub(1, cut - 1) or text
+end
+
 -- gra swoją rolą: zalogowany, na nogach i poza więzieniem
 function CnR.able(player)
   return player.account ~= nil and player.role ~= nil and not player.dead and not CnR.jailed(player)
@@ -75,9 +84,14 @@ function CnR.byAccount(id)
   end
 end
 
--- ta sama ekipa albo ten sam adres: nagroda jednego za drugiego byłaby farmieniem
+-- swoi: ekipa albo gang
+function CnR.allies(a, b)
+  return CnR.sameParty(a, b) or CnR.sameGang ~= nil and CnR.sameGang(a, b)
+end
+
+-- swoi albo ten sam adres: nagroda jednego za drugiego byłaby farmieniem
 function CnR.linked(a, b)
-  return CnR.sameParty(a, b) or Player.GetIP(a.id) == Player.GetIP(b.id)
+  return CnR.allies(a, b) or Player.GetIP(a.id) == Player.GetIP(b.id)
 end
 
 function CnR.minutesLeft(endsAt)
