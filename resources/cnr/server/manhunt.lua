@@ -24,7 +24,7 @@ local function start(now)
     end
   end
   if #list == 0 then return false end
-  offer = { player = list[math.random(#list)], endsAt = now + cfg.accept }
+  offer = { player = CnR.pick(list), endsAt = now + cfg.accept }
   CnR.say(offer.player, "manhunt_offer", cfg.accept // 1000, cfg.duration // Config.minute, cfg.prize)
   return true
 end

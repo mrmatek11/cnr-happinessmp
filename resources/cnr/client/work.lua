@@ -118,9 +118,7 @@ local function clearDistrict()
   district, districtKey = nil, nil
 end
 
-CnR.onStop(function()
-  clearDistrict()
-end)
+CnR.onStop(clearDistrict)
 
 CnR.hear("cnr:event", function(kind, x, y, z, msLeft, radius)
   if kind == "bank" then CnR.bankUntil = System.GetTime() + msLeft end -- dla podpowiedzi przy okienku banku
@@ -130,24 +128,19 @@ CnR.hear("cnr:event", function(kind, x, y, z, msLeft, radius)
   local key = area and ("%s:%s:%s:%s"):format(kind, x, y, radius)
   if key ~= districtKey then clearDistrict() end
   if area then
-    if not district then
-      district, districtKey = Game.AddBlipForRadius(x + 0.0, y + 0.0, z + 0.0, radius), key
-      if kind == "hot" then
-        CnR.show("event_hot", math.ceil(msLeft / Config.minute), Config.event.hotBonus * 100)
-      else
-        CnR.show("event_case_area", radius)
-      end
+    if district then return end
+    district, districtKey = Game.AddBlipForRadius(x + 0.0, y + 0.0, z + 0.0, radius), key
+    if kind == "hot" then
+      CnR.show("event_hot", math.ceil(msLeft / Config.minute), Config.event.hotBonus * 100)
+    else
+      CnR.show("event_case_area", radius)
     end
     return
   end
   if ring or kind == "manhunt" then CnR.timer(kind, math.max(0, msLeft)) end
-  if msLeft <= 0 then
+  if msLeft <= 0 or not targets.event or targets.event.kind ~= kind then
     CnR.unmark("event")
-    targets.event = nil
-    return
-  end
-  if not targets.event or targets.event.kind ~= kind then
-    CnR.unmark("event")
+    if msLeft <= 0 then targets.event = nil; return end
     if kind ~= "manhunt" then CnR.show("event_" .. kind, math.ceil(msLeft / 60000)) end -- obławę ogłasza manhunt_start
   end
   -- uciekający się rusza: sam znacznik, bez koła na ziemi i bez trasy
@@ -209,19 +202,19 @@ local function dropCar()
 end
 CnR.onStop(function() loadingCar = nil; dropCar() end)
 
-local function stopRoute()
-  garageRoute = nil
-  CnR.unmark("garage")
+local function setGarageRoute(place)
+  garageRoute = place
+  if not place then return CnR.unmark("garage") end
+  CnR.marker("garage", place.x, place.y, place.z, Config.garage.sprite, true)
 end
 
 local function routeGarage()
-  if garageRoute then stopRoute(); return CnR.show("garage_cancel") end
+  if garageRoute then setGarageRoute(nil); return CnR.show("garage_cancel") end
   local pos = CnR.here()
   if CnR.byGarage(pos) then return CnR.show("garage_here") end
   local place, distance = CnR.nearestGarage(pos)
   if not place then return CnR.show("garage_closed") end
-  garageRoute = place
-  CnR.marker("garage", place.x, place.y, place.z, Config.garage.sprite, true)
+  setGarageRoute(place)
   CnR.show("garage_route", math.ceil(distance))
 end
 CnR.command("/garage", routeGarage)
@@ -246,7 +239,7 @@ CnR.hear("cnr:car:park", function(key)
   if occupied() then return CnR.show("garage_busy") end
   Game.DeleteCar(car)
   setCar(nil)
-  stopRoute()
+  setGarageRoute(nil)
   CnR.show("garage_parked")
 end)
 
@@ -323,9 +316,9 @@ Events.Subscribe("scriptInit", function()
         garageCheck = System.GetTime() + Config.pos.interval
         if car and not exists() then setCar(nil) end
         if garageRoute and CnR.spawned then
-          if garageRoute.disabled then stopRoute()
-          elseif CnR.byGarage(CnR.here()) then stopRoute(); CnR.show("garage_here")
-          else CnR.marker("garage", garageRoute.x, garageRoute.y, garageRoute.z, Config.garage.sprite, true) end
+          if garageRoute.disabled then setGarageRoute(nil)
+          elseif CnR.byGarage(CnR.here()) then setGarageRoute(nil); CnR.show("garage_here")
+          else setGarageRoute(garageRoute) end
         end
       end
       if CnR.spawned and CnR.state.role == "civ" and exportCar and not targets.job then

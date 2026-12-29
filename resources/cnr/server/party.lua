@@ -120,15 +120,15 @@ CnR.on("cnr:party:accept", {}, {}, function(player)
   push(party)
 end)
 
-local function leave(player, key)
+local function leave(player)
   dropInvitesFrom(player)
-  remove(player, key)
+  if player.party then remove(player, "party_left") end
 end
 
 CnR.on("cnr:party:leave", {}, {}, function(player)
   if not player.party then return CnR.say(player, "party_none") end
   CnR.say(player, "party_you_left")
-  leave(player, "party_left")
+  leave(player)
 end)
 
 CnR.on("cnr:party:kick", { CnR.int(0) }, {}, function(player, id)
@@ -149,8 +149,7 @@ end)
 
 CnR.onLeave(function(player)
   dropInvite(player)
-  dropInvitesFrom(player)
-  if player.party then remove(player, "party_left") end
+  leave(player)
 end)
 
 CnR.every(Config.tick, function()
