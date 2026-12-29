@@ -3,10 +3,10 @@
 local cfg = Config.race
 local race -- {phase = join|gather|count|go, route, racers, stakes = {konto = wpisowe}, finished, passed, ...}
 
--- najbliższe włączone miejsce, nie dalej niż startMax
+-- najbliższe włączone miejsce, nie dalej niż startMax; plac ciężarówek leży za daleko od innych na trasę
 local function startNear(pos)
   local best, bestAt = nil, cfg.startMax
-  for _, place in ipairs(CnR.placesWhere(function() return true end)) do
+  for _, place in ipairs(CnR.placesWhere(function(place) return place.kind ~= "yard" end)) do
     local d = CnR.distance(pos, place)
     if d <= bestAt then best, bestAt = place, d end
   end

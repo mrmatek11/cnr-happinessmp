@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.4.4
+
+- Plac ciężarówek w Acter (Alderney): kontenery, palety, wózek widłowy, budka, lampy i kierowcy. Ma ikonę na mapie, a kursy mogą się tam ładować i rozładowywać. Teren wybrany z plików mapy tak, żeby nic nie weszło w budynek. NIESPRAWDZONE w grze.
+
 ## 0.4.3
 
 - Dyspozytor ma na mapie własną ikonę, a trasa do garażu ikonę garażu. Warsztat zostaje przy swojej. NIESPRAWDZONE w grze.

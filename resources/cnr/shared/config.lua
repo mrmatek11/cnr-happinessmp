@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.4.3",
+    version = "0.4.4",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -562,7 +562,7 @@ Config = {
     trucker = {
         sprite = 33, talk = 3, heading = 270, full = 1000,
         lane = { -294, -308, -322 }, y = -610, z = 5.1, halfLength = 6.5, halfWidth = 2.8,
-        stops = { 18, 19, 20, 21, 23, 25, 28, 29, 37, 40 },
+        stops = { 18, 19, 20, 21, 23, 25, 28, 29, 37, 40, 45 },
         orders = 8, ttl = 180000, stagger = 15000, startRadius = 32, poll = 2000,
         distance = 1200, radius = 16, stop = 1, unload = 5000, speed = 32,
         base = 70, perKm = 350, chain = 4, limit = 3, back = 90,
@@ -764,7 +764,7 @@ Config = {
         colours = {                 -- typ miejsca -> kolor koła; bez wpisu nie ma koła
             base = { 255, 170, 0 }, garage = { 0, 190, 255 }, dealer = { 170, 90, 255 }, guns = { 230, 50, 50 },
             bank = { 40, 170, 70 }, clothes = { 255, 110, 190 }, hospital = { 120, 235, 215 }, police = { 60, 110, 255 },
-            docks = { 255, 120, 60 }, shop = { 240, 240, 240 }, food = { 240, 240, 240 }, bar = { 240, 240, 240 }, club = { 240, 240, 240 },
+            docks = { 255, 120, 60 }, yard = { 255, 170, 0 }, shop = { 240, 240, 240 }, food = { 240, 240, 240 }, bar = { 240, 240, 240 }, club = { 240, 240, 240 },
         },
     },
     npc = {
@@ -786,14 +786,14 @@ Config = {
             club = { { "amb@bouncer_idles_a", "crack_knuckles" }, { "amb@bouncer_idles_a", "lookaround_b" }, { "amb@bouncer_idles_a", "shake_legs" } },
             garage = { { "amb@service_idles_b", "scratch_head" }, { "amb@misc", "aches_back" }, { "amb@standing_male", "look_around" } },
             dealer = { "phone", { "amb@standing_male", "look_at_watch" }, { "amb@standing_male", "look_around" } },
-            docks = { "phone", { "amb@standing_male", "look_around" } }, truck = { "phone" }, taxi = { "phone" },
+            docks = { "phone", { "amb@standing_male", "look_around" } }, yard = { "phone" }, truck = { "phone" }, taxi = { "phone" },
         },
         models = {                  -- typ miejsca -> możliwe modele (wybór stały dla miejsca)
             food = { "M_M_SHORTORDER", "F_Y_WAITRESS_01" }, shop = { "M_Y_SHOPASST_01", "M_M_KOREACOOK_01" },
             clothes = { "F_Y_SHOP_03", "F_Y_SHOP_04" }, bar = { "M_Y_BARMAN_01" }, club = { "M_Y_BOUNCER_01", "M_Y_BOUNCER_02" },
             garage = { "M_Y_MECHANIC_02" }, dealer = { "M_Y_BUSINESS_02", "M_M_BUSINESS_03" }, guns = { "M_M_GUNNUT_01" },
             bank = { "F_Y_BANK_01" }, hospital = { "F_Y_NURSE" }, police = { "M_M_FATCOP_01" }, base = { "M_M_LAWYER_01" },
-            docks = { "M_Y_DODGY_01" }, patient = { "M_M_GENBUM_01", "F_O_MAID_01" },
+            docks = { "M_Y_DODGY_01" }, yard = { "M_M_TRUCKER_01" }, patient = { "M_M_GENBUM_01", "F_O_MAID_01" },
             patrol = { "M_Y_STREETPUNK_04" }, taxi = { "F_Y_BUSINESS_01", "M_Y_BUSINESS_02" }, witness = { "M_M_GENBUM_01", "F_O_MAID_01" },
             wreck = { "M_Y_BUSINESS_02", "F_Y_BUSINESS_01" },
         },
@@ -851,6 +851,7 @@ Config.places = {
     { kind = "guns",     x = 71.0, y = -343.1, z = 11.2 }, -- sklep z bronią, Chinatown
     { kind = "base",     x = -278.9, y = -604.8, z = 5.2 }, -- 4 m przed startem
     { kind = "garage",   x = -269.0, y = -627.0, z = 5.2, atBase = true }, -- warsztat przy bazie, wyspa między jezdniami pętli przed ratuszem
+    { kind = "yard",     x = -2010.5, y = -444.0, z = 4.5 }, -- plac ciężarówek w Acter, Alderney
 }
 
 -- Obiekty z gry przy bazie. Każdy klient stawia je u siebie, serwer o nich nie wie. Modele i zasady: docs/SCENERIA.md
@@ -863,6 +864,59 @@ Config.scenery = {
     floor = 0.3, height = 2, radius = 0.45, lift = 1, poll = 500,
     bay = { x = 2, y = 6 }, -- półwymiary stanowiska; floor: pochyły grunt też liczy się jako przeszkoda
     lock = 2,
+    -- Plac ciężarówek w Acter, działa także przy on = false. Miejsce policzone z plików mapy (WPL i IDE):
+    -- pusty prostokąt area bez budynków, lane to przejazd. Drobnych przedmiotów mapy te pliki nie wymieniają.
+    yard = {
+        area = { x1 = -2043, x2 = -1984, y1 = -466, y2 = -435 },
+        lane = { { -1999.1, -435 }, { -1998.9, -440.9 }, { -1999.6, -451.3 }, { -2020.3, -451.4 }, { -2032.1, -449.3 }, { -2042.4, -443.3 } },
+        objects = {
+            { model = "cj_SECURITY_hut_1", x = -2016, y = -438, z = 3.5, heading = 180 },
+            { model = "EC_hbr_bench_1", x = -2019.5, y = -437.5, z = 3.5, heading = 0 },
+            { model = "CJ_BIN_1", x = -2021.4, y = -437.5, z = 3.5, heading = 0 },
+            { model = "BM_vend_soda1", x = -2012.5, y = -438, z = 3.5, heading = 0 },
+            { model = "BM_vend_snak", x = -2011.3, y = -438, z = 3.5, heading = 0 },
+            { model = "NY_MAN_FD_LAMP1", x = -2007.5, y = -438, z = 3.5, heading = 0 },
+            { model = "NY_MAN_FD_LAMP1", x = -2034, y = -440, z = 3.5, heading = 0 },
+            { model = "NY_MAN_FD_LAMP1", x = -2024, y = -464, z = 3.5, heading = 0 },
+            { model = "CJ_IND_LIGHT_4", x = -2028.5, y = -437.5, z = 3.5, heading = 0 },
+            { model = "CJ_IND_LIGHT_4", x = -1999, y = -460, z = 3.5, heading = 0 },
+            { model = "cj_parking_sign_1", x = -2005, y = -438.5, z = 3.5, heading = 0 },
+            { model = "EC_hbr_trucktyre", x = -2009.2, y = -439.5, z = 3.5, heading = 0 },
+            { model = "BM_cratepallate", x = -2025, y = -439.8, z = 3.5, heading = 0 },
+            { model = "BM_cratepallate", x = -2026.4, y = -439.8, z = 3.5, heading = 0 },
+            { model = "BM_cratepallate", x = -2025, y = -441.2, z = 3.5, heading = 0 },
+            { model = "CJ_IND_CRATE_2", x = -2028.4, y = -440.5, z = 3.5, heading = 0 },
+            { model = "CJ_IND_CRATE_2", x = -2030.3, y = -440.5, z = 3.5, heading = 0 },
+            { model = "CJ_Pallet_trolly_2", x = -2022.6, y = -441.5, z = 3.5, heading = 0 },
+            { model = "BM_drum_1", x = -2031.8, y = -438.4, z = 3.5, heading = 0 },
+            { model = "BM_drum_10", x = -2031, y = -438.4, z = 3.5, heading = 0 },
+            { model = "BM_drum_10", x = -2031.8, y = -437.6, z = 3.5, heading = 0 },
+            { model = "BM_cont_blue", x = -2004, y = -463, z = 3.5, heading = 90 },
+            { model = "BM_cont_Red", x = -2004, y = -460, z = 3.5, heading = 90 },
+            { model = "CJ_BARRIER_8", x = -2011, y = -458.5, z = 3.5, heading = 0 },
+            { model = "CJ_BARRIER_8", x = -2014, y = -458.5, z = 3.5, heading = 0 },
+            { model = "BM_CONE_1", x = -2024, y = -458.5, z = 3.5, heading = 0 },
+            { model = "BM_CONE_1", x = -2038, y = -458.5, z = 3.5, heading = 0 },
+            { model = "BM_CONE_1", x = -2008.7, y = -458.5, z = 3.5, heading = 0 },
+        },
+        cars = {
+            { model = "PHANTOM", x = -2031, y = -462, z = 3.5, heading = 90, colour = 27, colour2 = 111 },
+            { model = "MULE", x = -2017, y = -462, z = 3.5, heading = 270, colour = 111, colour2 = 1 },
+            { model = "FORKLIFT", x = -2027, y = -443.8, z = 3.5, heading = 90, colour = 88, colour2 = 1, bay = { x = 1.6, y = 3.5 } },
+        },
+        people = {
+            { model = "M_M_TRUCKER_01", x = -2018, y = -441, z = 4.5, heading = 200, idle = "truck" },
+            { model = "M_Y_CONSTRUCT_01", x = -2020.5, y = -440, z = 4.5, heading = 90, idle = "garage" },
+            { model = "M_Y_CONSTRUCT_02", x = -2032, y = -442, z = 4.5, heading = 270, idle = "male" },
+        },
+        lights = {
+            { x = -2007.5, y = -438, z = 7, rgb = { 255, 202, 143 }, range = 12 },
+            { x = -2034, y = -440, z = 7, rgb = { 255, 202, 143 }, range = 12 },
+            { x = -2024, y = -464, z = 7, rgb = { 255, 202, 143 }, range = 12 },
+            { x = -2028.5, y = -437.5, z = 7, rgb = { 210, 235, 255 }, range = 12 },
+            { x = -1999, y = -460, z = 7, rgb = { 210, 235, 255 }, range = 12 },
+        },
+    },
     distance = 90,   -- z tylu metrów się pojawiają
     drop = 1.5,      -- gdy grunt różni się od z o więcej metrów, obiektu nie ma
     objects = {      -- z = grunt, nie wysokość postaci; gotową linię drukuje /obj MODEL (Config.dev)
