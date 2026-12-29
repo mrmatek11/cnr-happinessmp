@@ -322,6 +322,16 @@ end
 Mock.now = Mock.now + Config.pairCooldown
 directed()
 assert(a.money == cfg.prize - cfg.prize * 30 // 100 and b.money == cfg.prize * 30 // 100 and c.money == 0)
+Mock.now = Mock.now + Config.pairCooldown
+local crowd = CnR.crowd
+CnR.crowd = function() return 1.5 end
+directed() -- godzina zdarzeń: większa nagroda i taka sama w ogłoszeniu
+CnR.crowd = crowd
+local prize = math.floor(cfg.prize * 1.5)
+assert(a.money + b.money == prize)
+local offered = false
+for _, line in ipairs(Mock.chat) do offered = offered or line.text:find("$" .. prize, 1, true) ~= nil end
+assert(offered, "ogłoszona kwota")
 directed() -- ta sama para: zwycięzca nic nie dostaje
 assert(a.money == 0)
 
@@ -427,3 +437,23 @@ if DEFS then
   Mock.builtin("chatCommand", "/race quit")
   assert(Client.count(Client.sent, "cnr:race") == 1 and Client.count(Client.sent, "cnr:race:quit") == 1)
 end
+
+---------------------------------------------------------------- klient: helikopter wyklucza dopiero po starcie
+if not DEFS then return end
+dofile(ROOT .. "/tests/mock_client.lua")
+Client.reset()
+local heli = true
+Client.natives.IsCharInAnyHeli = function() return heli end
+Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_race", "client/main", "client/ui", "client/race")
+Mock.builtin("scriptInit")
+local function quits() return (Client.count(Client.sent, "cnr:race:quit")) end
+Mock.fire(0, "cnr:race", "start", 500.0, 0.0, 0.0, 60000)
+Mock.run(2000)
+assert(quits() == 0)
+heli = false
+Mock.fire(0, "cnr:race", "cp", 500.0, 0.0, 0.0, 60000)
+Mock.run(2000)
+assert(quits() == 0)
+heli = true
+Mock.run(2000)
+assert(quits() == 1 and Client.said(CnR.t(CnR.lang, "race_no_heli")))

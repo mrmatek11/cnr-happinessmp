@@ -62,3 +62,4 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 20 | Nowe konto: menu, Wyzwania. Weź kurs, przywołaj auto służbowe, dowieź, okradnij sklep. | Na górze „Pierwsze kroki”. Każde zadanie płaci raz, po trzecim $1000 i sekcja znika. |
 | 21 | Bądź w grze o 20:00 czasu serwera, otwórz Rozrywkę. | Jedno powiadomienie o godzinie zdarzeń, przerwy około minuty, nagrody zdarzeń o połowę większe. O 21:00 wraca zwykły rytm. |
 | 22 | Dwa razy sam `/race` z tego samego miejsca, drugi raz szybciej. Otwórz Rozrywkę. | Ta sama trasa. Najpierw „Pierwszy rekord”, potem „Nowy rekord” u wszystkich. W Rozrywce widać nick i czas. |
+| 23 | `/race`, po starcie wsiądź do helikoptera. | Od razu „W wyścigu nie wolno latać helikopterem” i koniec wyścigu dla Ciebie. |

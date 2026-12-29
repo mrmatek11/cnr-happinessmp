@@ -33,7 +33,7 @@ end
 
 local function begin(p, at, now)
   if used() >= cfg.maxPeds then return false end
-  p.waves = { x = at.x, y = at.y, z = at.z, wave = 0, count = 0, earned = 0, last = p.pos,
+  p.waves = { event = at == event, x = at.x, y = at.y, z = at.z, wave = 0, count = 0, earned = 0, last = p.pos,
     breakUntil = now + cfg.prep }
   CnR.say(p, "waves_start", #cfg.levels, cfg.radius)
   send(p, now)
@@ -69,7 +69,7 @@ end)
 local function complete(p, r, level, now)
   -- kto nie chodził, ten nie grał
   if r.moved < cfg.move then return finish(p, "waves_idle") end
-  local bonus = CnR.bonus(p, "waves")
+  local bonus = CnR.bonus(p, "waves") * (r.event and CnR.crowd() or 1)
   local pay, xp = math.floor(level.pay * bonus), math.floor(level.xp * bonus)
   p.loot, r.earned = p.loot + pay, r.earned + pay
   CnR.sendState(p)

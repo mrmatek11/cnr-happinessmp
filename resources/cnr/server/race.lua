@@ -88,7 +88,7 @@ local function prizes(r)
     if CnR.ready(done[1], "race:solo", cfg.soloCooldown) then pay[done[1]] = cfg.solo end
     return pay
   end
-  local pot = r.server and cfg.prize or 0
+  local pot = r.prize or 0
   for _, fee in pairs(r.stakes) do pot = pot + fee end
   local shares, rest = cfg.shares[math.min(r.starters - 1, #cfg.shares)], pot
   for i = 2, math.min(#shares, #done) do
@@ -133,10 +133,12 @@ end
 
 local function open(route, length, track, fee, server)
   local now = System.GetTime()
-  race = { phase = "join", route = route, track = track, fee = fee, server = server, racers = {}, stakes = {}, finished = {},
+  -- ustalona przy otwarciu, żeby wypłata zgadzała się z ogłoszeniem
+  local prize = server and math.floor(cfg.prize * CnR.crowd()) or nil
+  race = { phase = "join", route = route, track = track, fee = fee, server = server, prize = prize, racers = {}, stakes = {}, finished = {},
     passed = {}, joinEnds = now + cfg.join, gatherEnds = now + cfg.join + cfg.gather,
     limit = math.floor(cfg.time + length / cfg.speed * 1000) }
-  CnR.sayRole("civ", server and "race_open_free" or "race_open", server and cfg.prize or fee, cfg.join // 1000)
+  CnR.sayRole("civ", server and "race_open_free" or "race_open", prize or fee, cfg.join // 1000)
 end
 
 local function join(player)

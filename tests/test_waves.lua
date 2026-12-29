@@ -209,6 +209,25 @@ assert(known and not a.waves and not Mock.last(2, "cnr:waves:site"))
 CnR.allowTeleport(a, spot.x, spot.y, spot.z)
 Mock.run(Config.tick)
 assert(a.waves and a.waves.x == spot.x)
+-- fala ze zdarzenia płaci z mnożnikiem zdarzeń, zwykła bez
+local crowd = CnR.crowd
+CnR.crowd = function() return 1.5 end
+local function wave()
+  local base = a.waves
+  for i = 1, (cfg.prep + cfg.levels[1].time) // 1000 + 2 do
+    a.pos, a.onFoot = { x = base.x + i % 2 * 5.0, y = base.y, z = base.z, at = Mock.now }, true
+    Mock.run(1000)
+  end
+  return a.waves.earned
+end
+local base = cfg.levels[1].pay * CnR.bonus(a, "waves")
+assert(wave() == math.floor(base * 1.5))
+stop(a)
+first(a)
+assert(wave() == math.floor(base))
+stop(a)
+CnR.crowd = crowd
+CnR.allowTeleport(a, spot.x, spot.y, spot.z)
 CnR.allowTeleport(a, 5000.0, 0.0, 0.0)
 Mock.run(Config.tick)
 assert(not a.waves)
