@@ -103,6 +103,7 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 54 | `/jump`, klawisz akcji na starcie, potem klawisz akcji w powietrzu. Skręcaj A i D, wyląduj w celu. Drugi gracz patrzy z ziemi. Powtórz bez otwierania i na padzie. | Czasza jest nad postacią i widzi ją drugi gracz. Bez klawisza otwiera się sama około 80 m nad ziemią. Lądowanie nie zabiera życia, nagroda zależy od odległości od środka. |
 | 55 | Otwórz mapę w menu gry i najedź na ikony. | Salon to auto, baza to dom, bankomaty to znak dolara, każda ikona ma nazwę. |
 | 52 | Zgiń z łupem od patrolu, wyjdź ze szpitala, wróć na miejsce w 5 minut. | Trasa prowadzi do zielonego koła, gotówka wraca do ręki. |
+| 56 | Postój po minucie przy barze, klubie, sklepie, salonie i w dokach. Naciśnij E, potem zacznij napad. | Postać co kilkanaście sekund coś robi, przy E patrzy na Ciebie i się wita. Przy napadzie od razu podnosi ręce. |
 
 ## Kontrola menu i HUD
 
