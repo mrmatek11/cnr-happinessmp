@@ -75,11 +75,12 @@ p.leaving = nil
 assert(not p.job and CnR.pausedRole(p) == "civ")
 CnR.resumeJob(p)
 assert(p.job == saved and p.job.health == 500)
-for count = 1, cfg.limit do
+local runs = cfg.streak + 2 -- o jeden dalej niż rośnie premia
+for count = 1, runs do
   local j = p.job
   assert(j.count == count and j.kind == "truck")
   local expected = count == 1 and j.pay or math.floor((cfg.base + cfg.perKm * CnR.distance(saved.target, j) / 1000)
-    * (100 + (count - 1) * cfg.chain) / 100 * (100 - cfg.rental) / 100)
+    * (100 + math.min(count - 1, cfg.streak) * cfg.chain) / 100 * (100 - cfg.rental) / 100)
   assert(j.pay == expected)
   saved = j
   Mock.now = Mock.now + math.ceil(j.minTime)
@@ -96,13 +97,13 @@ for count = 1, cfg.limit do
   local paid = math.floor(expected * (1 - cfg.cargo[1].loss / 2))
   total, metres, best = total + paid, metres + j.metres, math.max(best, paid)
   assert(p.money == total and j.kind == "truckback")
+  assert(Mock.ui(1, "trucker").open and Mock.ui(1, "trucker").ready, "menu wyskakuje po każdej dostawie")
   local nextRows = list(p)
-  if count < cfg.limit then fire(p, "load", nextRows[1].id)
-  else assert(#nextRows == 0) end
+  assert(#nextRows > 0)
+  if count < runs then fire(p, "load", nextRows[1].id) end
 end
-assert(list(p)[1] == nil)
 local stats = CnR.truckStats(p)
-assert(stats.runs == cfg.limit and stats.metres == metres and stats.earned == total and stats.best == best)
+assert(stats.runs == runs and stats.metres == metres and stats.earned == total and stats.best == best)
 Mock.now = Mock.now + math.ceil(p.job.minTime)
 report()
 assert(not p.job and p.money == total + cfg.back)

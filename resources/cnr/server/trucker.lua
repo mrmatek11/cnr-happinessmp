@@ -180,10 +180,13 @@ local function eligible(c, row)
   return not row.cargo.tier or c and c.level >= row.cargo.tier
 end
 
+-- premia za serię w procentach; kursów w serii może być dowolnie dużo
+local function streak(count) return math.min(count - 1, cfg.streak) * cfg.chain end
+
 local function quote(p, row, count, c, first)
   local km, cargo = row.distance / 1000, row.cargo
   local bonus = CnR.bonus(p, "truck")
-  local pay = (cfg.base + cfg.perKm * km) * (100 + cargo.premium + (count - 1) * cfg.chain) / 100
+  local pay = (cfg.base + cfg.perKm * km) * (100 + cargo.premium + streak(count)) / 100
   local function rate(amount)
     if c then amount = amount * (100 + Config.company.levels[c.level].bonus) / 100 end
     return math.floor(amount * bonus)
@@ -198,7 +201,7 @@ local function origin(p)
     local at = desk(p)
     return at or base, p.onFoot and CnR.free(p) and at ~= nil
   end
-  if j.kind == "truckback" and j.count < cfg.limit then
+  if j.kind == "truckback" then
     return j.target, CnR.truckStopped(p, j.target) and j.driver and System.GetTime() - j.driver <= Config.pos.maxAge
   end
 end
@@ -222,7 +225,7 @@ local function panel(p, open)
   end
   data.company = CnR.companyPanel(p, c)
   if j and j.cargo then
-    data.run = { own = j.own, kind = j.kind, cargo = j.cargo.key, van = j.cargo.van, count = j.count, extra = (j.count - 1) * cfg.chain,
+    data.run = { own = j.own, kind = j.kind, cargo = j.cargo.key, van = j.cargo.van, count = j.count, extra = streak(j.count),
       health = math.floor(j.health * 100 / cfg.full), metres = CnR.position(p) and math.ceil(CnR.distance(p.pos, j)),
       left = j.limit and math.ceil((j.startedAt + j.limit - now) / 1000), pay = j.pay }
   end
@@ -311,7 +314,7 @@ local function take(p, rows, i, own)
   if not old then spawn(p) else j.issue, j.absent = old.issue, old.absent end
   if j.load then route(p, j, "truckload", from, j.load) else route(p, j, "truck", old.target, target) end
   if j.limit then CnR.say(p, "truck_time", limit / 1000) end
-  CnR.say(p, "truck_load", CnR.t(p.lang, "cargo_" .. cargo.key), count, (count - 1) * cfg.chain, j.pay)
+  CnR.say(p, "truck_load", CnR.t(p.lang, "cargo_" .. cargo.key), count, streak(count), j.pay)
 end
 
 function CnR.firstTruck(p)
@@ -373,9 +376,8 @@ local function offer(p, j)
   j.limit = nil
   -- rozładunek na placu: zwrot do głównej bazy, inaczej kurs kończyłby się od razu
   route(p, j, "truckback", j.target, CnR.distance(j.target, j.base) < cfg.distance and base or j.base)
-  local more = j.count < cfg.limit
   panel(p, true)
-  CnR.say(p, more and "truck_more_chat" or "truck_end_chat", cfg.back)
+  CnR.say(p, "truck_more_chat", cfg.back)
 end
 
 CnR.on("cnr:trucker:state", { CnR.oneOf({ true, false }), CnR.num(), CnR.int(1) }, civ, function(p, driver, health, id)
