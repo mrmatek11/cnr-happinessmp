@@ -16,7 +16,7 @@ local defense         -- obrona na tym kliencie do końca naszego udziału
 local robUntil = 0    -- koniec naszego napadu
 local nextRob = 0
 local blips, stopped, started = {}, false, false
-local nearby, labels = {}, {} -- miejsca z kołem w tej chwili: { place, colour, label }; gotowe napisy
+local nearby = {}      -- miejsca z kołem w tej chwili: { place, colour, near, hint }
 
 ---------------------------------------------------------------- ludzie
 
@@ -144,6 +144,21 @@ local function robbable(slot)
   return math.type(slot) == "integer" and not Config.places[slot].atBase and Config.robbery.kinds[Config.places[slot].kind] ~= nil
 end
 
+local function robNow(slot)
+  return CnR.state.role == "civ" and robbable(slot)
+    and (Config.places[slot].kind ~= "bank" or System.GetTime() < (CnR.bankUntil or 0)) -- bank tylko w czasie zdarzenia
+end
+
+-- Tylko to, co ten gracz może tu zrobić teraz.
+local function hint(id, place, char)
+  if Game.IsCharInAnyCar(char) then return place.kind == "garage" and CnR.t(CnR.lang, "hint_stop") or nil end
+  local list = {}
+  if CnR.state.stars ~= 0 and cleanOnly[place.kind] then list[1] = CnR.t(CnR.lang, "ui_need_clean")
+  elseif menus[place.kind] then list[1] = CnR.keyHint("hint_talk") end
+  if robNow(id) and armed(char) then list[#list + 1] = CnR.t(CnR.lang, "hint_rob") end
+  return list[1] and table.concat(list, "   ")
+end
+
 CnR.addAction(function()
   local id, char = CnR.me()
   if System.GetTime() < robUntil or Game.IsCharInAnyCar(char) or Game.IsPlayerDead(id) then
@@ -159,8 +174,7 @@ CnR.addAction(function()
   end
   if not best then return end
   local kind = Config.places[best].kind
-  local canRob = CnR.state.role == "civ" and robbable(best)
-    and (kind ~= "bank" or System.GetTime() < (CnR.bankUntil or 0)) -- bank tylko w czasie zdarzenia
+  local canRob = robNow(best)
   if CnR.state.stars ~= 0 and cleanOnly[kind] then -- poszukiwanego nie obsłużą, ale obrabować może
     if not canRob then -- bez tego klawisz milczał i wyglądało to na błąd
       return { text = CnR.t(CnR.lang, "ui_need_clean"), run = function() CnR.show("bank_wanted") end }
@@ -277,30 +291,23 @@ end)
 local function findNearby(me)
   nearby = {}
   local markers = Config.markers
-  for _, place in ipairs(Config.places) do
+  local _, char = CnR.me()
+  for id, place in ipairs(Config.places) do
     local colour, d = markers.colours[place.kind], CnR.distance(me, place)
     if colour and not place.disabled and d <= (place.inside and Config.npc.inside or markers.distance) then
-      local key
-      if markers.label[place.kind] and d <= markers.text then
-        key = "CNRM" .. CnR.lang .. place.kind
-        if not labels[key] then
-          Text.AddEntry(key, CnR.t(CnR.lang, "place_" .. place.kind))
-          labels[key] = true
-        end
-      end
-      nearby[#nearby + 1] = { place = place, colour = colour, label = key }
+      local near = d <= markers.text
+      nearby[#nearby + 1] = { place = place, colour = colour, near = near, hint = near and hint(id, place, char) or nil }
     end
   end
 end
 
 local function drawNearby()
   if CnR.menu then return end -- kamera podglądu stoi w kole
-  local markers = Config.markers
   for _, mark in ipairs(nearby) do
     local p, c = mark.place, mark.colour
     -- z - 1: pozycja postaci jest ok. metr nad ziemią
     Game.DrawCheckpoint(p.x + 0.0, p.y + 0.0, p.z - 1.0, 1.5, c[1], c[2], c[3])
-    if mark.label then CnR.worldText(mark.label, p.x + 0.0, p.y + 0.0, p.z + markers.height, c, 255, markers.scale, 0) end
+    if mark.near then CnR.placeLabel(p, p.kind, mark.hint, c) end
   end
 end
 

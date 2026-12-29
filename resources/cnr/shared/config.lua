@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.3.5",
+    version = "0.3.6",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -756,8 +756,7 @@ Config = {
     -- Ludzie za ladą i na mieście. Stoją tylko u klienta, serwer o nich nie wie.
     markers = {                     -- koła na ziemi przy miejscach; ikony na mapie są niezależne
         distance = 40, text = 30,   -- z tylu metrów widać koło i napis; warsztat jest 25 m od startu
-        label = { garage = true },  -- nad tymi typami miejsc stoi napis z nazwą
-        height = 1.4, scale = 0.35, -- napis: metry nad miejscem i wielkość
+        height = 1.4, scale = 0.35, hintScale = 0.28, line = 0.025, -- napis: metry nad miejscem, wielkość nazwy i podpowiedzi, odstęp
         colours = {                 -- typ miejsca -> kolor koła; bez wpisu nie ma koła
             base = { 255, 170, 0 }, garage = { 0, 190, 255 }, dealer = { 170, 90, 255 }, guns = { 230, 50, 50 },
             bank = { 40, 170, 70 }, clothes = { 255, 110, 190 }, hospital = { 120, 235, 215 }, police = { 60, 110, 255 },
@@ -852,7 +851,8 @@ Config.places = {
 
 -- Obiekty z gry przy bazie. Każdy klient stawia je u siebie, serwer o nich nie wie. Modele i zasady: docs/SCENERIA.md
 Config.scenery = {
-    on = true,       -- false wyłącza całą scenerię
+    on = false,      -- wyłączone od 0.3.6: układ wchodził w ściany, nowy powstanie z pomiaru scan
+    scan = { x1 = -360, x2 = -230, y1 = -670, y2 = -565, z = 5.1, near = 25, wait = 5000 }, -- mapa terenu do logu
     -- NIESPRAWDZONE w grze: układ, postacie, światła, kolizje i blokada aut
     limit = 83, crewLimit = 10, -- obiekty z autami i osobno ludzie
     hysteresis = 20, clear = 3, -- zapas przy usuwaniu i odstęp od gracza

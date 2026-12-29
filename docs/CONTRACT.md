@@ -162,7 +162,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.loadRank(player)` | data | wczytuje XP służby po zmianie roli |
 | `CnR.inBase(player)`, `CnR.atPlace(player, kind)` | data | w bazie; w bazie albo przy miejscu danego typu |
 | `CnR.occupied(player)` -> klucz tekstu albo nil | work | trwa zadanie, napad albo brak świeżej pozycji; gracz dostaje powód na czat |
-| `CnR.worldText(key, x, y, z, colour, alpha, scale, offset, log?)` | client main | napis nad punktem na jedną klatkę; `key` z `Text.AddEntry`. Używają go gwiazdki nad graczem i napis nad warsztatem |
+| `CnR.worldText(key, x, y, z, colour, alpha, scale, offset, log?)` | client main | napis nad punktem na jedną klatkę; `key` z `Text.AddEntry`. Używają go gwiazdki nad graczem i `CnR.placeLabel(place, kind, hint, colour)`: nazwa miejsca i podpowiedź; `CnR.keyHint(tekst)` dokleja klawisz akcji |
 | `CnR.atWorkshop(pos)` -> bool | util | punkt przy czynnym miejscu typu `garage`; baza go nie zastępuje, inaczej niż w `CnR.atPlace` |
 | `CnR.copNear(player)` -> bool | police | policjant bliżej niż `police.chaseDistance` |
 | `CnR.paintCar(player, car, colour, colour2, gloss, livery, extras)` -> bool | data | zapis wyglądu auta z `CnR.carsOf`; -1 = bez zmian |

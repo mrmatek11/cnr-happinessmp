@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 0.3.6
+
+- Nad miejscami wisi napis: nazwa, klawisz i komenda, np. `E: rozmowa   /rob: napad`. Widać tylko to, co możesz zrobić teraz. `/hints` go wyłącza do wyjścia z gry.
+- Wystrój placu startowego wyłączony, bo wchodził w ściany. U administratora gra zapisuje do logu mapę terenu, z której powstanie nowy układ.
+
 ## 0.3.5
 
 - Transport ciężarowy zastępuje kuriera. Dyspozytor, wspólna tablica zleceń, cztery ładunki, serie dostaw, zwrot ciężarówki i statystyki. Dotychczasowy postęp pozostaje na koncie. NIESPRAWDZONE w grze.
