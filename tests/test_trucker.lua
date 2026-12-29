@@ -210,7 +210,7 @@ Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work",
   "client/main", "client/ui", "client/work", "client/trucker")
 function CnR.npcAt() end
 local n, driver = Client.natives, 0
-n.IsAreaOccupied = function(x) return x == cfg.lane[1] - cfg.halfLength end
+n.IsAreaOccupied = function(x) return x == cfg.lane[1][1] - cfg.halfLength end
 n.WarpCharIntoCar = function(char) driver = char end
 n.IsCharInCar = function(char) return char == driver end
 n.GetDriverOfCar = function() return driver end
@@ -220,7 +220,7 @@ CnR.spawned = true
 Mock.fire(0, "cnr:trucker:spawn", 1, "BURRITO")
 Mock.run(1500)
 local created, call = Client.count(Client.calls, "Game.CreateCar")
-assert(created == 1 and call.args[2] == cfg.lane[2] and call.args[5] == true and driver ~= 0)
+assert(created == 1 and call.args[2] == cfg.lane[2][1] and call.args[5] == true and driver ~= 0)
 assert(Client.count(Client.sent, "cnr:trucker:state") > 0)
 Mock.fire(0, "cnr:job", "", 0, 0, 0)
 assert(driver == 0 and Client.count(Client.calls, "Game.DeleteCar") == 1)

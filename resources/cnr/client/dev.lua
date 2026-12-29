@@ -31,7 +31,7 @@ local function toWaypoint()
     until found or System.GetTime() >= untilAt
     Game.LoadAllPathNodes(false)
     if not found then return CnR.show("test_no_road") end
-    test("coords", myId(), ("%.2f %.2f %.2f"):format(x, y, z))
+    test("coords", myId(), ("%.2f %.2f %.2f"):format(x, y, z + 1.0)) -- węzeł drogi leży pod asfaltem, tam gra nie znajduje gruntu
   end)
 end
 

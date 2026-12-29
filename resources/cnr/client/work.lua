@@ -255,7 +255,12 @@ CnR.hear("cnr:car:sold", function(key)
 end)
 
 -- na parkingu bazy pierwsze wolne miejsce, gdzie indziej najbliższa droga
-local function carSpot(me)
+local function carSpot(me, test)
+  if test then -- auto z panelu testowego staje przed graczem
+    local _, char = CnR.me()
+    local x, y, z = Game.GetOffsetFromCharInWorldCoords(char, 0.0, 5.0, 0.0)
+    return x, y, z, Game.GetCharHeading(char)
+  end
   if CnR.distance(me, Config.spawn) <= Config.baseRadius then
     for _, p in ipairs(Config.parking) do
       if not Game.IsAreaOccupied(p.x - 2.0, p.y - 2.0, p.z - 1.0, p.x + 2.0, p.y + 2.0, p.z + 2.0,
@@ -297,7 +302,7 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
     end
     loadingCar = nil
     if not model then return CnR.show("garage_failed") end
-    local x, y, z, heading = carSpot(CnR.here())
+    local x, y, z, heading = carSpot(CnR.here(), colour == -2)
     -- nie oznaczamy auta jako niepotrzebnego, żeby gra go nie usunęła
     local handle = Game.CreateCar(model, x, y, z, true)
     if not handle or handle == 0 then
@@ -313,11 +318,25 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
   end)
 end)
 
+-- Odebrane auto: ikona na mapie i znacznik nad nim, dopóki gracz w nim nie siedzi. NIESPRAWDZONE w grze.
+local function markCar()
+  local _, char = CnR.me()
+  if not CnR.spawned or not exists() or Game.IsCharInCar(char, car) then CnR.unmark("car") return end
+  local x, y, z = Game.GetCarCoordinates(car)
+  CnR.marker("car", x, y, z, Config.garage.sprite, false, 5)
+  local at = { x = x, y = y, z = z + 0.5 }
+  local d = CnR.distance(CnR.here(), at)
+  if d > Config.garage.carLabel then return end
+  if d > 6.5 then Game.DrawCheckpoint(x, y, z - 1.0, 2.5, 255, 200, 0) end -- z bliska koło zalewa ekran
+  CnR.placeLabel(at, "car", nil, { 255, 200, 0 })
+  return true
+end
+
 Events.Subscribe("scriptInit", function()
   Thread.Create(function()
     local reportedAt, garageCheck = 0, 0
     while true do
-      local drawing = false
+      local drawing = markCar()
       if System.GetTime() >= garageCheck then
         garageCheck = System.GetTime() + Config.pos.interval
         if car and not exists() then setCar(nil) end

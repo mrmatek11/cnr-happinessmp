@@ -44,9 +44,10 @@ local function cancel()
 end
 
 local function create(model, slot)
-  local y, z, l, w = cfg.y + 0.0, cfg.z + 0.0, cfg.halfLength, cfg.halfWidth
+  local z, l, w = cfg.z + 0.0, cfg.halfLength, cfg.halfWidth
   for i = 0, #cfg.lane - 1 do
-    local x = cfg.lane[(slot + i - 1) % #cfg.lane + 1] + 0.0
+    local spot = cfg.lane[(slot + i - 1) % #cfg.lane + 1]
+    local x, y = spot[1] + 0.0, spot[2] + 0.0
     if not Game.IsAreaOccupied(x-l, y-w, z-w, x+l, y+w, z+w, false, true, true, false, false) then -- te same flagi co przy parkingu bazy
       return Game.CreateCar(model, x, y, z, true)
     end

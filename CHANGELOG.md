@@ -1,5 +1,13 @@
 # Historia zmian
 
+## 0.4.6
+
+- Baza ma znowu wystrój: ogródek kawiarni, stoiska, ławki, zieleń, punkt dyspozytora i warsztat. Układ policzony z pomiaru terenu w grze. NIESPRAWDZONE w grze: wygląd.
+- Gwiazdki znikają po śmierci i powrocie ze szpitala, także gdy zabił patrol. Podniesienie przez medyka ich nie kasuje.
+- Panel testowy: teleport do punktu z mapy działa, a auto staje przed graczem.
+- Odebrane auto ma ikonę na mapie i znacznik nad dachem, dopóki do niego nie wsiądziesz.
+- Ciężarówki pojawiają się na jezdni. Dwa z trzech dawnych miejsc były w budynku.
+
 ## 0.4.5
 
 - Plac ciężarówek ułożony od nowa na wzór prawdziwych placów z gry: naczepy na skos, cysterna, drewno, kontenery, biuro z dwóch kabin, toaleta, skrzynie, robotnicy przy koksowniku i maszty świateł. NIESPRAWDZONE w grze.

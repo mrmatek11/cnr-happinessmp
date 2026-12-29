@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.4.5",
+    version = "0.4.6",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -585,7 +585,7 @@ Config = {
         taxi = { { model = "TAXI", level = 1 } },   -- cywil w czasie zmiany na taksówce
     },
     carCooldown = 60000,
-    garage = { places = { base = true, garage = true, dealer = true }, carDistance = 12, sprite = 79 },
+    garage = { places = { base = true, garage = true, dealer = true }, carDistance = 12, sprite = 79, carLabel = 80 },
     -- Lakiernia w miejscach typu garage. Płaci się za każdą zmienioną rzecz, prywatne auto zapamiętuje wygląd.
     workshop = {
         paint = 400,                -- kolor główny i drugi razem
@@ -611,7 +611,7 @@ Config = {
     -- NIESPRAWDZONE w grze: pas, dojazdy, stan MULE i stawki.
     trucker = {
         sprite = 33, talk = 3, heading = 270, full = 1000,
-        lane = { -294, -308, -322 }, y = -610, z = 5.1, halfLength = 6.5, halfWidth = 2.8,
+        lane = { { -291, -609 }, { -288.5, -617 }, { -285, -625 } }, z = 5.1, halfLength = 6.5, halfWidth = 2.8,
         stops = { 18, 19, 20, 21, 23, 25, 28, 29, 37, 40, 45 },
         orders = 8, ttl = 180000, stagger = 15000, startRadius = 32, poll = 2000,
         distance = 1200, radius = 16, stop = 1, unload = 5000, speed = 32,
@@ -906,10 +906,10 @@ Config.places = {
 
 -- Obiekty z gry przy bazie. Każdy klient stawia je u siebie, serwer o nich nie wie. Modele i zasady: docs/SCENERIA.md
 Config.scenery = {
-    on = false,      -- wyłączone od 0.3.6: układ wchodził w ściany, nowy powstanie z pomiaru scan
+    on = true,       -- wystrój bazy; plac ciężarówek stoi także przy false
     scan = { x1 = -360, x2 = -230, y1 = -670, y2 = -565, z = 5.1, near = 25, wait = 5000 }, -- mapa terenu do logu
     -- NIESPRAWDZONE w grze: układ, postacie, światła, kolizje i blokada aut
-    limit = 83, crewLimit = 10, -- obiekty z autami i osobno ludzie
+    limit = 100, crewLimit = 10, -- obiekty z autami i osobno ludzie
     hysteresis = 20, clear = 3, -- zapas przy usuwaniu i odstęp od gracza
     floor = 0.3, height = 2, radius = 0.45, lift = 1, poll = 500,
     bay = { x = 2, y = 6 }, -- półwymiary stanowiska; floor: pochyły grunt też liczy się jako przeszkoda
@@ -983,118 +983,79 @@ Config.scenery = {
     distance = 90,   -- z tylu metrów się pojawiają
     drop = 1.5,      -- gdy grunt różni się od z o więcej metrów, obiektu nie ma
     objects = {      -- z = grunt, nie wysokość postaci; gotową linię drukuje /obj MODEL (Config.dev)
-        { model = "cj_SECURITY_hut_1", x = -268.8, y = -619.2, z = 4.1, heading = 0 }, -- budka warsztatu, na wyspie na północ od mechanika
-        { model = "BM_generator_2", x = -266.1, y = -619.2, z = 4.1, heading = 90 }, -- agregat przy budce
-        { model = "BM_drum_1", x = -270.3, y = -617.4, z = 4.1, heading = 0 }, -- beczka
-        { model = "BM_drum_10", x = -269.6, y = -616.9, z = 4.1, heading = 0 }, -- beczka
-        { model = "EC_hbr_trucktyre", x = -266.2, y = -617.3, z = 4.1, heading = 0 }, -- opona
-        { model = "CJ_Pallet_trolly_2", x = -269.6, y = -613.2, z = 4.1, heading = 0 }, -- wózek
-        { model = "CJ_IND_LIGHT_4", x = -267.9, y = -613.2, z = 4.1, heading = 0 }, -- lampa robocza
-        { model = "BM_CONE_1", x = -271.3, y = -618.7, z = 4.1, heading = 0 }, -- cztery pachołki wyznaczają stanowisko
-        { model = "BM_CONE_1", x = -271.6, y = -621.6, z = 4.1, heading = 0 },
-        { model = "BM_CONE_1", x = -264.9, y = -618.0, z = 4.1, heading = 0 },
-        { model = "BM_CONE_1", x = -265.1, y = -621.8, z = 4.1, heading = 0 },
-        { model = "cj_parking_sign_1", x = -280.6, y = -588.9, z = 4.1, heading = 30 }, -- znak przy miejscach na auta
-        { model = "NY_MAN_FD_LAMP1", x = -292.0, y = -606, z = 4.1, heading = 0 }, -- latarnia za miejscami na auta
-        -- Informacja i poczekalnia za zachodnim końcem parkingu
-        { model = "cj_SECURITY_hut_1", x = -296, y = -601, z = 4.1, heading = 120 },
-        { model = "EC_hbr_bench_1", x = -293, y = -596, z = 4.1, heading = 30 },
-        { model = "CJ_BIN_1", x = -291.2, y = -595, z = 4.1, heading = 0 },
-        { model = "BM_vend_soda1", x = -296, y = -597.7, z = 4.1, heading = 120 },
-        { model = "BM_vend_snak", x = -296.6, y = -596.6, z = 4.1, heading = 120 },
-        { model = "NY_MAN_FD_LAMP1", x = -298, y = -603, z = 4.1, heading = 0 },
-        -- Skraj parkingu
-        { model = "EC_hbr_bench_1", x = -285, y = -590, z = 4.1, heading = 30 },
-        { model = "CJ_BIN_1", x = -283.3, y = -589, z = 4.1, heading = 0 },
-        { model = "NY_MAN_FD_LAMP1", x = -273, y = -585, z = 4.1, heading = 0 },
-        { model = "CJ_BARRIER_8", x = -271, y = -583.2, z = 4.1, heading = 30 },
-        { model = "CJ_BARRIER_8", x = -269, y = -582.1, z = 4.1, heading = 30 },
-        -- Warsztat
-        { model = "EC_hbr_trucktyre", x = -266.2, y = -615.8, z = 4.1, heading = 0 },
-        { model = "CJ_IND_CRATE_2", x = -269.4, y = -615.3, z = 4.1, heading = 0 },
-        -- Brama przy wschodnim wjeździe
-        { model = "NY_MAN_FD_LAMP1", x = -254.732, y = -599.196, z = 4.1, heading = 30 },
-        { model = "CJ_BARRIER_8", x = -253.606, y = -598.546, z = 4.1, heading = 30 },
-        { model = "BM_CONE_1", x = -251.268, y = -597.196, z = 4.1, heading = 30 },
-        { model = "NY_MAN_FD_LAMP1", x = -260.732, y = -588.804, z = 4.1, heading = 30 },
-        { model = "CJ_BARRIER_8", x = -259.606, y = -588.154, z = 4.1, heading = 30 },
-        { model = "BM_CONE_1", x = -257.268, y = -586.804, z = 4.1, heading = 30 },
-        -- Kioski i zieleń
-        { model = "GB_hotdogstand01", x = -301, y = -599, z = 4.1, heading = 90 },
-        { model = "BM_newskiosk", x = -302, y = -593, z = 4.1, heading = 30 },
-        { model = "GB_plantpotext01", x = -299, y = -595, z = 4.1, heading = 0 },
-        { model = "GB_plantpotext01", x = -305, y = -594, z = 4.1, heading = 0 },
-        { model = "GB_plantpotext03", x = -299, y = -600, z = 4.1, heading = 0 },
-        { model = "GB_plantpotext01", x = -294, y = -594, z = 4.1, heading = 0 },
-        { model = "EC_hbr_bench_1", x = -300, y = -589, z = 4.1, heading = 30 },
-        { model = "EC_hbr_bench_1", x = -295, y = -590, z = 4.1, heading = 210 },
-        { model = "CJ_BIN_1", x = -298, y = -588, z = 4.1, heading = 0 },
-        { model = "CJ_BIN_1", x = -301, y = -602, z = 4.1, heading = 0 },
-        { model = "NY_MAN_FD_LAMP1", x = -304, y = -598, z = 4.1, heading = 0 },
-        -- Wjazd dla ciężarówek
-        { model = "cj_parking_sign_1", x = -296, y = -605, z = 4.1, heading = 90 },
-        { model = "cj_parking_sign_1", x = -296, y = -615, z = 4.1, heading = 90 },
-        { model = "CJ_BARRIER_8", x = -295, y = -605, z = 4.1, heading = 0 },
-        { model = "CJ_BARRIER_8", x = -295, y = -615, z = 4.1, heading = 0 },
-        { model = "BM_CONE_1", x = -293, y = -606, z = 4.1, heading = 0 },
-        { model = "BM_CONE_1", x = -293, y = -614, z = 4.1, heading = 0 },
-        { model = "CJ_IND_LIGHT_4", x = -298, y = -615, z = 4.1, heading = 20 },
-        { model = "CJ_IND_LIGHT_4", x = -322, y = -615, z = 4.1, heading = 330 },
-        -- Załadunek
-        { model = "BM_cont_blue", x = -338, y = -624, z = 4.1, heading = 0 },
-        { model = "BM_cont_Red", x = -334.6, y = -624, z = 4.1, heading = 0 },
-        { model = "BM_cratepallate", x = -331.5, y = -619, z = 4.1, heading = 0 },
-        { model = "BM_cratepallate", x = -330, y = -619, z = 4.1, heading = 0 },
-        { model = "BM_cratepallate", x = -331.5, y = -617.5, z = 4.1, heading = 0 },
-        { model = "CJ_Pallet_trolly_2", x = -339, y = -616, z = 4.1, heading = 330 },
-        { model = "CJ_IND_LIGHT_4", x = -341, y = -620, z = 4.1, heading = 310 },
-        { model = "NY_MAN_FD_LAMP1", x = -344, y = -595, z = 4.1, heading = 0 },
-        { model = "BM_drum_1", x = -332, y = -623, z = 4.1, heading = 0 },
-        { model = "BM_drum_10", x = -331.2, y = -623, z = 4.1, heading = 0 },
-        { model = "BM_drum_10", x = -332, y = -622.2, z = 4.1, heading = 0 },
-        { model = "BM_drum_1", x = -331.2, y = -622.2, z = 4.1, heading = 0 },
-        { model = "CJ_IND_CRATE_2", x = -337, y = -616, z = 4.1, heading = 0 },
-        { model = "CJ_IND_CRATE_2", x = -337, y = -618, z = 4.1, heading = 0 },
-        { model = "CJ_IND_CRATE_2", x = -335, y = -616, z = 4.1, heading = 0 },
-        { model = "CJ_IND_CRATE_2", x = -335, y = -618, z = 4.1, heading = 0 },
-        { model = "CJ_IND_CRATE_2", x = -333, y = -616, z = 4.1, heading = 0 },
-        { model = "CJ_IND_CRATE_2", x = -333, y = -618, z = 4.1, heading = 0 },
-        { model = "CJ_BARRIER_8", x = -302, y = -629, z = 4.1, heading = 0 },
-        { model = "BM_CONE_1", x = -303, y = -613.8, z = 4.1, heading = 0 },
-        { model = "CJ_BARRIER_8", x = -308, y = -629, z = 4.1, heading = 0 },
-        { model = "BM_CONE_1", x = -309, y = -613.8, z = 4.1, heading = 0 },
-        { model = "CJ_BARRIER_8", x = -314, y = -629, z = 4.1, heading = 0 },
-        { model = "BM_CONE_1", x = -315, y = -613.8, z = 4.1, heading = 0 },
-        { model = "CJ_BARRIER_8", x = -320, y = -629, z = 4.1, heading = 0 },
-        { model = "BM_CONE_1", x = -321, y = -613.8, z = 4.1, heading = 0 },
-        { model = "BM_CONE_1", x = -297, y = -613.8, z = 4.1, heading = 0 },
+        -- Układ ze zmierzonego terenu (tests/skan_bazy.txt): wszystko stoi na pustym chodniku, nic w ścianie ani na jezdni
+        -- Warsztat na wyspie między jezdniami
+        { model = "cj_SECURITY_hut_1", x = -266.6, y = -613.6, z = 4, heading = 0 },
+        { model = "BM_generator_2", x = -266.2, y = -617, z = 4, heading = 90 },
+        { model = "CJ_Pallet_trolly_2", x = -269, y = -612.2, z = 4, heading = 0 },
+        { model = "BM_drum_1", x = -266.9, y = -619.2, z = 4, heading = 0 },
+        { model = "CJ_IND_LIGHT_4", x = -265.5, y = -619.6, z = 4, heading = 0 },
+        { model = "BM_CONE_1", x = -265.2, y = -620.9, z = 4, heading = 0 },
+        -- Ogródek kawiarni na deptaku
+        { model = "GB_CAFEtable1", x = -318, y = -593, z = 4, heading = 0 },
+        { model = "GB_CAFEchair1", x = -318, y = -593.8, z = 4, heading = 0 },
+        { model = "GB_CAFEchair1", x = -318, y = -592.2, z = 4, heading = 180 },
+        { model = "GB_CAFEtable1", x = -314.5, y = -594.5, z = 4, heading = 0 },
+        { model = "GB_CAFEchair1", x = -314.5, y = -595.3, z = 4, heading = 0 },
+        { model = "GB_CAFEchair1", x = -314.5, y = -593.7, z = 4, heading = 180 },
+        { model = "GB_CAFEtable1", x = -318, y = -597, z = 4, heading = 0 },
+        { model = "GB_CAFEchair1", x = -318, y = -597.8, z = 4, heading = 0 },
+        { model = "GB_CAFEchair1", x = -318, y = -596.2, z = 4, heading = 180 },
+        { model = "GB_CAFEtable1", x = -314.5, y = -598.5, z = 4, heading = 0 },
+        { model = "GB_CAFEchair1", x = -314.5, y = -599.3, z = 4, heading = 0 },
+        { model = "GB_CAFEchair1", x = -314.5, y = -597.7, z = 4, heading = 180 },
+        -- Stoiska i automaty
+        { model = "GB_hotdogstand01", x = -309.5, y = -600, z = 4, heading = 90 },
+        { model = "BM_newskiosk", x = -311, y = -606.5, z = 4, heading = 90 },
+        { model = "BM_vend_soda1", x = -322.5, y = -597, z = 4, heading = 90 },
+        { model = "BM_vend_snak", x = -322.5, y = -595.8, z = 4, heading = 90 },
+        { model = "CJ_NY_POSTBOX_2", x = -310, y = -596.4, z = 4, heading = 0 },
+        { model = "CJ_BIN_1", x = -310.2, y = -602.4, z = 4, heading = 0 },
+        { model = "CJ_BIN_1", x = -321.4, y = -593.8, z = 4, heading = 0 },
+        -- Ławki, zieleń i lampy
+        { model = "EC_hbr_bench_2", x = -313.4, y = -605.3, z = 4, heading = 90 },
+        { model = "EC_hbr_bench_2", x = -315.6, y = -587.5, z = 4, heading = 90 },
+        { model = "GB_plantpotext11", x = -317.5, y = -600.8, z = 4, heading = 0 },
+        { model = "GB_plantpotext12", x = -317.2, y = -588.9, z = 4, heading = 0 },
+        { model = "GB_plantpotext12", x = -316.2, y = -590.5, z = 4, heading = 0 },
+        { model = "GB_plantpotext12", x = -312, y = -592.5, z = 4, heading = 0 },
+        { model = "GB_plantpotext13", x = -313.5, y = -602.5, z = 4, heading = 0 },
+        { model = "NY_MAN_FD_LAMP1", x = -311.8, y = -597, z = 4, heading = 0 },
+        { model = "NY_MAN_FD_LAMP1", x = -307, y = -607.5, z = 4, heading = 0 },
+        -- Chodnik przy wejściu, bliżej startu
+        { model = "EC_hbr_bench_2", x = -296.0, y = -598.0, z = 4, heading = 30 },
+        { model = "GB_plantpotext12", x = -293.2, y = -596.3, z = 4, heading = 30 },
+        { model = "BM_vend_soda1", x = -288.5, y = -593.5, z = 4, heading = 30 },
+        { model = "BM_vend_snak", x = -286.8, y = -592.5, z = 4, heading = 30 },
+        { model = "EC_hbr_bench_2", x = -283.0, y = -589.5, z = 4, heading = 30 },
+        { model = "GB_plantpotext12", x = -280.0, y = -587.5, z = 4, heading = 30 },
+        { model = "CJ_BIN_1", x = -285.0, y = -591.0, z = 4, heading = 30 },
+        { model = "EC_hbr_bench_2", x = -271.6, y = -582.6, z = 4, heading = 30 },
+        -- Punkt dyspozytora na chodniku od południa
+        { model = "cj_SECURITY_hut_1", x = -305, y = -614, z = 4, heading = 90 },
+        { model = "EC_hbr_bench_2", x = -307.5, y = -618.5, z = 4, heading = 90 },
+        { model = "CJ_BIN_1", x = -307.3, y = -616, z = 4, heading = 0 },
+        { model = "GB_plantpotext12", x = -308.5, y = -611.5, z = 4, heading = 0 },
+        { model = "GB_plantpotext12", x = -306, y = -621, z = 4, heading = 0 },
+        { model = "NY_MAN_FD_LAMP1", x = -302.8, y = -619.5, z = 4, heading = 0 },
     },
-    cars = {
-        { model = "PHANTOM", x = -301, y = -621.5, z = 4.1, heading = 5, colour = 27, colour2 = 111 },
-        { model = "MULE", x = -307, y = -621.5, z = 4.1, heading = 180, colour = 111, colour2 = 1 },
-        { model = "BIFF", x = -313, y = -621.5, z = 4.1, heading = 355, colour = 89, colour2 = 0 },
-        { model = "FLATBED", x = -319, y = -621.5, z = 4.1, heading = 0, colour = 64, colour2 = 111 },
-        { model = "FORKLIFT", x = -325.5, y = -619, z = 4.1, heading = 90, colour = 88, colour2 = 1, bay = { x = 1.6, y = 3.5 } },
-    },
+    cars = {},
     people = {
-        { model = "M_M_BUSINESS_03", x = -299, y = -605, z = 5.1, heading = 180, idle = "truck" },
-        { model = "M_Y_CONSTRUCT_01", x = -335, y = -614, z = 5.1, heading = 230, idle = "garage" },
-        { model = "M_Y_CONSTRUCT_02", x = -330, y = -616, z = 5.1, heading = 120, idle = "male" },
-        { model = "M_M_TRUCKER_01", x = -310, y = -615, z = 5.1, heading = 40, idle = "truck" },
-        { model = "M_Y_MECHANIC_02", x = -265.5, y = -613, z = 5.1, heading = 110, idle = "garage" },
-        { model = "F_Y_BUSINESS_01", x = -294.7, y = -597, z = 5.1, heading = 118, idle = "female" },
-        { model = "M_Y_BUSINESS_01", x = -303, y = -604, z = 5.1, heading = 270, idle = "chatA" },
-        { model = "M_M_SELLER_01", x = -301, y = -604, z = 5.1, heading = 90, idle = "chatB" },
-        { model = "M_Y_VENDOR", x = -302.4, y = -599, z = 5.1, heading = 270, idle = "food" },
+        { model = "M_M_BUSINESS_03", x = -302.6, y = -613.5, z = 5, heading = 270, idle = "truck" },
+        { model = "M_Y_MECHANIC_02", x = -268.9, y = -614.2, z = 5, heading = 110, idle = "garage" },
+        { model = "M_Y_VENDOR", x = -310.9, y = -600, z = 5, heading = 270, idle = "food" },
+        { model = "F_Y_BUSINESS_01", x = -312.6, y = -599.6, z = 5, heading = 250, idle = "female" },
+        { model = "M_Y_BUSINESS_01", x = -317, y = -595, z = 5, heading = 270, idle = "chatA" },
+        { model = "M_M_SELLER_01", x = -315.9, y = -595.4, z = 5, heading = 90, idle = "chatB" },
     },
     night = { start = 20, finish = 6, distance = 60, limit = 6, intensity = 1.8 },
     lights = {
-        { x = -298, y = -603, z = 7, rgb = { 255, 202, 143 }, range = 10 },
-        { x = -304, y = -598, z = 7, rgb = { 255, 202, 143 }, range = 9 },
-        { x = -267.9, y = -613.2, z = 7, rgb = { 210, 235, 255 }, range = 12 },
-        { x = -298, y = -615, z = 7, rgb = { 255, 161, 52 }, range = 12 },
-        { x = -322, y = -615, z = 7, rgb = { 255, 161, 52 }, range = 15 },
-        { x = -341, y = -620, z = 7, rgb = { 255, 161, 52 }, range = 13 },
+        { x = -311.8, y = -597, z = 7, rgb = { 255, 202, 143 }, range = 12 },
+        { x = -307, y = -607.5, z = 7, rgb = { 255, 202, 143 }, range = 11 },
+        { x = -302.8, y = -619.5, z = 7, rgb = { 255, 202, 143 }, range = 11 },
+        { x = -316.2, y = -596, z = 6, rgb = { 255, 190, 120 }, range = 9 },
+        { x = -305, y = -614, z = 6, rgb = { 210, 235, 255 }, range = 8 },
+        { x = -265.5, y = -619.6, z = 7, rgb = { 210, 235, 255 }, range = 12 },
     },
 }
 

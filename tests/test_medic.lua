@@ -7,6 +7,7 @@ function CnR.addMoney(p, delta)
 end
 function CnR.addXp(p, n) p.xp = p.xp + n end
 function CnR.sendState() end
+function CnR.clearStars(p, keep) assert(keep, "łup rozlicza szpital") p.stars = 0 end
 function CnR.bonus() return 1 end
 local did = {}
 function CnR.did(p, kind) did[p.id .. kind] = (did[p.id .. kind] or 0) + 1 end
@@ -58,7 +59,7 @@ run(1000)
 assert(t.dead and not Mock.last(2, "cnr:med:hospital"), "chwila na policzenie strzału")
 run(3000)
 assert(Mock.last(2, "cnr:med:hospital") and not Mock.last(1, "cnr:med:call"))
-assert(t.money == 500 - Config.medic.hospitalFee and t.loot == 0 and t.stars == 1)
+assert(t.money == 500 - Config.medic.hospitalFee and t.loot == 0 and t.stars == 0)
 run(12000)
 assert(count(2, "cnr:med:hospital") == 2 and t.money == 400, "ponowny rozkaz bez drugiego rachunku")
 send(2, "cnr:med:up")
@@ -160,7 +161,7 @@ send(2, "cnr:med:respawn")
 assert(said(2, "med_respawn_wait", 29) == 1 and t.money == 30 and t.loot == 500, "za wcześnie")
 wait(30000)
 send(2, "cnr:med:respawn")
-assert(t.money == 0 and t.loot == 0 and t.stars == 2 and t.pos.x == Config.hospital.x)
+assert(t.money == 0 and t.loot == 0 and t.stars == 0 and t.pos.x == Config.hospital.x)
 assert(Mock.last(2, "cnr:med:hospital")[4] == Config.hospital.heading)
 t.money = 500
 send(2, "cnr:med:respawn")

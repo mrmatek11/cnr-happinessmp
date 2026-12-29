@@ -110,14 +110,14 @@ fire(b, "cnr:med:down")
 assert(a.stars == 0 and a.loot == 0 and a.xp == 0 and not b.zoneDeath)
 up(b)
 
--- poszukiwany nie ucieka przez śmierć w kole
+-- śmierć w kole też kosztuje łup; gwiazdki znikają dopiero w szpitalu
 reset(); put(a, true); put(b, true)
 b.stars, b.bounty, b.loot, b.lastCrimeAt = 2, 2, 500, Mock.now
 hit(a, b)
 fire(b, "cnr:med:down")
 assert(b.stars == 2 and b.bounty == 2 and not b.zoneDeath and a.stars == 0 and a.money == 0)
 up(b)
-assert(b.stars == 2 and b.loot == 0)
+assert(b.stars == 0 and b.bounty == 0 and b.loot == 0)
 finish()
 put(a, true); put(b, true); a.stars, b.stars, a.hitBy, b.hitBy = 0, 0, nil, nil
 hit(a, b)

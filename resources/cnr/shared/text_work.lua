@@ -21,6 +21,7 @@ CnR.addTexts({
   truck_wait_load = { pl = "Załadunek trwa %d s. Nie ruszaj się.", en = "Loading takes %d s. Stay still." },
   job_short_truckback = { pl = "Oddaj auto w bazie lub zakończ /quit", en = "Return the vehicle to base or finish with /quit" },
   job_short_truckcheck = { pl = "Wróć do miejsca rozładunku", en = "Revisit the unloading point" },
+  place_car = { pl = "Twoje auto", en = "Your car" },
   job_short_trucklost = { pl = "Wróć do dyspozytora po nowe auto", en = "Go back to dispatch for a new vehicle" },
   job_new_truckcheck = { pl = "Po wznowieniu odwiedź ostatni punkt dostawy.", en = "After reconnecting, visit your last drop." },
   job_new_trucklost = { pl = "Ładunek czeka u dyspozytora.", en = "Your freight waits at dispatch." },
