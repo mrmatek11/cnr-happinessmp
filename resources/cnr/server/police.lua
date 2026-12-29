@@ -10,9 +10,11 @@ local function showWanted(player)
       and (other.role == "cop" or player.stars >= hunt.stars)
     local x, y, z = 0, 0, 0
     if visible then x, y, z = player.pos.x, player.pos.y, player.pos.z end
-    local base = visible and other.role == "cop" and player.stars >= police.arrestStars
-      and player.bounty * police.bounty or 0
-    CnR.send(other, "cnr:wanted", player.id, player.name, player.stars, visible, x, y, z, base)
+    -- tyle dostanie ten, kto patrzy: policjant za areszt, reszta za zabicie
+    local prize = 0
+    if visible and other.role ~= "cop" then prize = player.bounty * hunt.bounty
+    elseif visible and player.stars >= police.arrestStars then prize = player.bounty * police.bounty end
+    CnR.send(other, "cnr:wanted", player.id, player.name, player.stars, visible, x, y, z, prize)
   end
 end
 
@@ -32,7 +34,7 @@ function CnR.addCrime(player, crime, verified)
   if player.stars >= police.arrestStars then endTicket(player) end
   CnR.sendState(player)
   showWanted(player)
-  if before < hunt.stars and player.stars >= hunt.stars then CnR.sayAll("police_hunted", player.name) end
+  if before < hunt.stars and player.stars >= hunt.stars then CnR.sayAll("police_hunted", player.name, player.bounty * hunt.bounty) end
 end
 
 -- Odliczanie do spadku gwiazdki. nil = widzi go policja, jest przy miejscu przestępstwa albo zajęty.

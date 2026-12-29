@@ -230,7 +230,7 @@ Podgląd (client/preview.lua): `CnR.closePreview()`, a dla pętli z npc.lua `CnR
 | 3-5 | areszt albo broń; zabicie płaci gorzej | jak wyżej |
 | 6 | jak wyżej | każdy widzi go na mapie i może upolować za nagrodę |
 
-Oddanie napastnikowi przez `hitMemory` to obrona, nie przestępstwo. Medyk i mechanik nie zadają obrażeń nikomu poniżej 6 gwiazdek. Do 6 prowadzą tylko atak na policjanta, morderstwo, konwój i napad na bank oraz zabicie uzbrojonego sprzedawcy.
+Oddanie napastnikowi przez `hitMemory` to obrona, nie przestępstwo. Medyk i mechanik nie zadają obrażeń nikomu poniżej `hunt.stars` (5) gwiazdek. Do 6 prowadzą tylko atak na policjanta, morderstwo, konwój i napad na bank oraz zabicie uzbrojonego sprzedawcy.
 
 ### Reżyser, wzgórze, obława
 

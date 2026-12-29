@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.4.8",
+    version = "0.4.9",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -152,7 +152,7 @@ Config = {
             { chat = "FFCC33", colour = 11 },
             { chat = "FF9933", colour = 13 },
             { chat = "FF7733", colour = 13 }, -- ten sam kolor gry co przy 3 gwiazdkach
-            { chat = "FF5533", colour = 4 },
+            { chat = "CC3333", colour = 6 },
             { chat = "CC3333", colour = 6 },
         },
         decayTime = 60000,          -- tyle bez przerwy bez przestępstwa i z dala od policji = jedna gwiazdka mniej
@@ -178,7 +178,7 @@ Config = {
         case      = { stars = { 2, 3 } },   -- zabrana walizka
         mugging   = { stars = { 1, 2 } },   -- okradziony przechodzień
     },
-    hunt = { stars = 6, bounty = 100, xp = 30 }, -- od tylu gwiazdek każdy widzi i może upolować; nagroda za gwiazdkę
+    hunt = { stars = 5, bounty = 100, xp = 30 }, -- od tylu gwiazdek każdy widzi i może upolować; nagroda za gwiazdkę
     bots = {
         native = true,              -- true: ściga prawdziwa policja z GTA IV, serwer mówi kiedy i ile gwiazdek; false: nasze boty według levels
         delay = 5000, retry = 30000, wave = 30000, maxPeds = 18, maxCars = 9,

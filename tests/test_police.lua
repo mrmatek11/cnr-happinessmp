@@ -16,7 +16,7 @@ Mock.load("server/police", "server/robbery")
 
 -- config: żadne przestępstwo nie wychodzi poza listę poziomów
 local top = #Config.wanted.levels
-assert(top == 6 and Config.hunt.stars == top)
+assert(top == 6 and Config.hunt.stars == 5)
 local reachesTop = { attackCop = true, murder = true, convoy = true, bank = true }
 for _, list in ipairs({ Config.crimes, Config.robbery.kinds }) do
   for name, crime in pairs(list) do
@@ -282,15 +282,15 @@ CnR.addCrime(civ, Config.crimes.convoy, false)
 CnR.addCrime(civ, Config.crimes.convoy, true)
 assert(civ.stars == 4 and civ.bounty == 1)
 
--- pozycję zna policja; przy maksimum gwiazdek każdy
+-- pozycję zna policja; od hunt.stars każdy, razem z kwotą za zabicie
 run(2500)
 assert(Mock.last(6, "cnr:wanted")[4] == true and Mock.last(7, "cnr:wanted")[4] == false)
 assert(Mock.last(7, "cnr:wanted")[8] == 0)
 assert(Mock.last(7, "cnr:wanted")[3] == 4 and Mock.last(5, "cnr:wanted")[4] == false)
 CnR.addCrime(civ, Config.crimes.convoy, true)
-assert(civ.stars == 5 and not Mock.last(7, "cnr:wanted")[4] and not said(pal, "police_hunted", "nick5"))
-CnR.addCrime(civ, Config.crimes.convoy, true)
-assert(civ.stars == top and Mock.last(7, "cnr:wanted")[4] == true and said(pal, "police_hunted", "nick5"))
+assert(civ.stars == 5 and civ.bounty == 2 and Mock.last(7, "cnr:wanted")[4] == true)
+assert(said(pal, "police_hunted", "nick5", 2 * Config.hunt.bounty))
+assert(Mock.last(7, "cnr:wanted")[8] == 2 * Config.hunt.bounty and Mock.last(6, "cnr:wanted")[8] == 2 * Config.police.bounty)
 reset(civ, cop, pal)
 
 -- obrażenia: kto kogo może -----------------------------------------------
@@ -319,11 +319,10 @@ assert(not hit(civ, cop) and civ.stars == 4, "strzał do policjanta to nie obron
 run(31000)
 assert(not hit(other, civ) and other.stars == 2, "po czasie to już atak, choć cel jest poszukiwany")
 CnR.clearStars(other, false)
-CnR.addCrime(civ, crime(5), true)
-assert(hit(med, civ), "przy 5 gwiazdkach medyk nie poluje")
+assert(civ.stars == 4 and hit(med, civ), "przy 4 gwiazdkach medyk nie poluje")
 CnR.addCrime(civ, Config.crimes.attackCop, true)
 run(11000)
-assert(not hit(other, civ) and other.stars == 0 and not hit(med, civ), "na 6 gwiazdek polują wszyscy")
+assert(not hit(other, civ) and other.stars == 0 and not hit(med, civ), "na 5 gwiazdek polują wszyscy")
 civ.cooldowns.jail = Mock.now + 1000
 assert(hit(other, civ) and hit(civ, other), "więzień")
 Mock.source, Mock.canceled = 99, false; Mock.builtin("playerDamage", 8, 7, 0, false, 0); Mock.source = nil
@@ -616,6 +615,9 @@ assert(rgb[1] > rgb[2] and rgb[2] == rgb[3], "czerwony napis")
 CnR.lang = "pl"
 Mock.run(100)
 assert(select(2, Client.count(Client.calls, "Text.AddEntry")).args[2] == "6/6 NAGRODA")
+remote("cnr:wanted", 5, "a", 5, true, 0, 0, 0, 500)
+Mock.run(600)
+assert(select(2, Client.count(Client.calls, "Text.AddEntry")).args[2] == "5/6 NAGRODA $500")
 remote("cnr:wanted", 5, "a", 0, false, 0, 0, 0)
 count = draws()
 Mock.run(600)
@@ -634,7 +636,7 @@ command("/tag 6")
 assert(#Client.sent == sent)
 Mock.run(600)
 local total, preview = draws()
-assert(total > count + 1 and preview.args[3] == "CNRWpl6" and CnR.state.stars == stars)
+assert(total > count + 1 and preview.args[3] == "CNRWpl6_600" and CnR.state.stars == stars)
 assert(preview.args[1] == 0.4 and preview.args[2] == 0.5 - Config.wanted.tag.offset)
 assert(#Client.log == logs + 1 and Client.said("[TEST] tag x=768.0 y=540.0 viewport=7 ekran=1920x1080"))
 command("/tag 0")
