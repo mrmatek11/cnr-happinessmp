@@ -87,7 +87,7 @@ local function setDone(player, day, list)
 end
 
 local function reward(player, money, xp)
-  CnR.addMoney(player, money)
+  CnR.pay(player, money)
   CnR.addXp(player, xp, true)
 end
 
@@ -139,7 +139,7 @@ end
 function CnR.levelUp(player, level)
   if not player.account then return end
   local reward = math.floor(Config.levelReward * level)
-  CnR.addMoney(player, reward)
+  CnR.pay(player, reward)
   CnR.send(player, "cnr:levelup", level, reward)
 end
 

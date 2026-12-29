@@ -9,13 +9,13 @@ function CnR.bonus() return 1 end
 function CnR.did() end
 function CnR.addXp(p, xp) p.xp = p.xp + xp end
 function CnR.atPlace() return false end
-function CnR.addMoney(p, delta)
-  if p.money + delta < 0 then return false end
+function CnR.addMoney(p, delta, write)
+  if p.money + delta < 0 or (write and not write()) then return false end
   p.money = p.money + delta
   return true
 end
 local bought = 0
-function CnR.addWeapon() bought = bought + 1 end
+function CnR.addWeapon() bought = bought + 1 return true end
 local p = Mock.join(1, "civ")
 local function at(place) CnR.allowTeleport(p, place.x, place.y, place.z) end
 local function fire(name, ...)

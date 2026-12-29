@@ -43,7 +43,7 @@ function CnR.takeCase(player)
     CnR.say(player, "convoy_loot", cash)
   else
     local cash = math.floor(cfg.secureReward * bonus)
-    CnR.addMoney(player, cash)
+    CnR.pay(player, cash)
     CnR.addXp(player, math.floor(cfg.secureXp * bonus))
     CnR.sayAll("case_secured", player.name)
     CnR.say(player, "case_reward", cash)

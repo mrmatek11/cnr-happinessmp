@@ -190,8 +190,9 @@ function CnR.removeCar(player, key)
   return Database.Execute("DELETE FROM cars WHERE account_id = ? AND car_key = ?", { player.account, key }) == 1
 end
 
+-- REPLACE, bo ponowny zakup tej samej broni (amunicja) też musi się liczyć jako udany zapis
 function CnR.addWeapon(player, key)
-  Database.Execute("INSERT OR IGNORE INTO weapons (account_id, weapon) VALUES (?, ?)", { player.account, key })
+  return Database.Execute("INSERT OR REPLACE INTO weapons (account_id, weapon) VALUES (?, ?)", { player.account, key }) == 1
 end
 
 function CnR.carSlots(player)
@@ -218,8 +219,10 @@ local function save(player)
   if not player.account then return end
   -- wyjście rannego kosztuje tyle, co szpital
   if player.dead then player.loot = math.min(player.loot, player.keptLoot or 0) end
-  Database.Execute("UPDATE accounts SET stars = ?, bounty = ?, cash = ?, seen_at = ? WHERE id = ?",
-    { player.stars, player.bounty, player.loot, os.time(), player.account })
+  -- z zaległą wypłatą (CnR.pay), której nie zdążyliśmy ponowić
+  Database.Execute("UPDATE accounts SET stars = ?, bounty = ?, cash = ?, money = money + ?, seen_at = ? WHERE id = ?",
+    { player.stars, player.bounty, player.loot, player.unpaid or 0, os.time(), player.account })
+  player.unpaid = nil
 end
 CnR.onLeave(save)
 -- przeładowanie trybu: nikt nie wychodzi, a stan graczy jest tylko w pamięci

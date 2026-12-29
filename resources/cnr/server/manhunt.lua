@@ -71,7 +71,7 @@ function CnR.killed(target)
   stop("manhunt_caught")
   if CnR.sameParty(killer, target) or not CnR.pairReady("manhunt", killer, target) then return end
   local money, xp = reward(killer, cfg.reward, cfg.xp)
-  CnR.addMoney(killer, money)
+  CnR.pay(killer, money)
   CnR.addXp(killer, xp)
   CnR.say(killer, "manhunt_reward", target.name, money)
 end

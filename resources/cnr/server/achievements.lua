@@ -24,7 +24,7 @@ local function advance(player, key, field)
   local progress = Database.Select("SELECT progress FROM achievements WHERE account_id = ? AND key = ?", args)[1].progress
   for i, tier in ipairs(cfg.tiers) do
     if progress == tier[field] then
-      CnR.addMoney(player, tier.money)
+      CnR.pay(player, tier.money)
       CnR.addXp(player, tier.xp, true)
       CnR.say(player, "ach_unlock", CnR.t(player.lang, "ach_" .. key), i, tier.money, tier.xp)
       return

@@ -43,7 +43,7 @@ local function finish(player, job)
   local pay = math.floor((cfg.base + cfg.perKm * job.km) * bonus)
   local xp = math.floor((cfg.xpBase + cfg.xpPerKm * job.km) * bonus)
   CnR.endJob(player) -- najpierw kasujemy, potem płacimy: wypłata tylko raz
-  CnR.addMoney(player, pay)
+  CnR.pay(player, pay)
   CnR.addXp(player, xp)
   CnR.say(player, "job_done", pay, xp)
   CnR.did(player, counts)

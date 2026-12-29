@@ -33,6 +33,10 @@ CnR.addTexts({
     pl = "{FF5555}Nie udało się rozliczyć płatności. Spróbuj ponownie lub zaloguj się jeszcze raz.",
     en = "{FF5555}Payment failed. Try again or sign in again.",
   },
+  payment_late = {
+    pl = "{FFCC00}Wypłata się opóźni. Dopiszemy ją do banku sami.",
+    en = "{FFCC00}Your payout is delayed. It will reach your bank automatically.",
+  },
   welcome = {
     pl = "{33CCFF}CnR Liberty City. M: menu, E: akcja.",
     en = "{33CCFF}CnR Liberty City. M: menu, E: action.",
