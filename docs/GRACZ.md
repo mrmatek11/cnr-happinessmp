@@ -1,6 +1,6 @@
 # Pierwszy wieczór w Liberty City
 
-Dołącz przez klienta HappinessMP. Zmień język poleceniem `/lang pl`, załóż konto i zapamiętaj swój nick. Użyj hasła, którego nigdzie indziej nie używasz. M otwiera menu, E uruchamia podpowiadaną akcję, Esc zamyka okno. Polecenia znajdziesz pod `/help`.
+Dołącz przez klienta HappinessMP. Zmień język poleceniem `/lang pl`, załóż konto i zapamiętaj swój nick. Użyj hasła, którego nigdzie indziej nie używasz. M otwiera menu, E uruchamia podpowiadaną akcję, Esc zamyka okno. Na padzie menu otwiera przytrzymany Select, a akcję uruchamia LB. Polecenia znajdziesz pod `/help`.
 
 ## Pierwsze trzy zadania
 
@@ -12,7 +12,9 @@ Za komplet dostajesz dodatkowe $1000 i 100 XP raz na konto. Stan banku jest bezp
 
 ## Menu i HUD
 
-Profil podpowiada kolejny krok. Wybierz **Wszystkie odblokowania**, żeby zobaczyć pełną listę. Strzałki w lewo i prawo przełączają zakładki lub nawigują w grupie przycisków. Enter zatwierdza, Esc zamyka menu.
+M otwiera listę działów z lewej strony ekranu. Strzałki w górę i w dół wybierają, Enter otwiera dział lub zatwierdza, Backspace cofa o krok, Esc zamyka całe menu. Na padzie to samo robią krzyżak, A i B. Tekst, na przykład hasło, wpiszesz tylko z klawiatury.
+
+Profil podpowiada kolejny krok. Wybierz **Wszystkie odblokowania**, żeby zobaczyć pełną listę. W bazie i sklepach strzałki w lewo i prawo przełączają zakładki, a w grupie przycisków przechodzą między nimi. Enter na aucie lub stroju przechodzi do przycisku kupna, dopiero drugi Enter kupuje.
 
 W **M → Ustawienia** dopasuj rozmiar HUD (85, 100 lub 115%), tło oraz widoczność XP i ekipy. Bank jest zielony, gotówka do stracenia pomarańczowa. Jeśli WebUI blokuje zapis lokalny, ustawienia działają do przeładowania strony.
 

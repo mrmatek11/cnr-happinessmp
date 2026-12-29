@@ -138,28 +138,18 @@ kbd { display: inline-block; min-width: 1.7rem; padding: 0 .4rem; text-align: ce
 
 /* ---------- menu ---------- */
 .backdrop { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .25); pointer-events: auto; animation: fade .15s; }
-.backdrop.left { justify-content: flex-start; align-items: flex-end; padding: 1.4rem; padding-left: calc(1.4rem + var(--edge)); background: transparent; }
+/* przy samej krawędzi: panel zasłania czat, a radar zostaje pod nim */
+.backdrop.left { justify-content: flex-start; align-items: flex-start; padding: 1.4rem 0; background: transparent; }
 .panel { display: flex; flex-direction: column; width: max(440px, 30rem); max-height: 80vh; background: var(--panel); box-shadow: 0 1rem 3rem rgba(0, 0, 0, .5); }
-/* Profil i zakładki M. Salon oraz baza zostają wąskie obok podglądu z kamery. */
-.panel.main {
-  width: min(57rem, 94vw); height: min(41rem, 82vh); max-height: 82vh;
-  display: grid; grid-template-columns: 12.8rem minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
-}
-.panel.main header { grid-column: 1 / -1; min-height: 5.3rem; padding-inline: 1.35rem; }
-.panel.main h1 { font-size: 2.75rem; }
-.panel.main nav { grid-row: 2 / -1; flex-direction: column; flex-wrap: nowrap; overflow-y: auto;
-  background: #0d1015; border-right: 1px solid var(--line); padding: .8rem .65rem; gap: .17rem; scrollbar-width: thin; }
-.panel.main nav button { display: flex; align-items: center; text-align: left; gap: .85rem; flex: none;
-  padding: .64rem .8rem; letter-spacing: .025em; font-size: 1.04rem; color: #c6ccd6; }
-.panel.main nav .glyph { width: 1.26rem; height: 1.26rem; }
-.panel.main nav [aria-selected=true] { color: #101217; background: var(--accent); font-weight: 700; }
-.panel.main nav [aria-selected=true]:focus-visible { outline-color: white; }
-.panel.main nav button[data-arg="settings"] { margin-top: auto; }
-.panel.main main { padding: 1.25rem 1.4rem; }
-.panel.main :is(footer, .controls) { grid-column: 2; background: #101319; }
-.panel.main footer { border-color: var(--line); }
-.panel.main .controls { padding: .58rem 1.4rem; }
+/* Lista działów M */
+.root { flex-direction: column; flex-wrap: nowrap; flex: 0 1 auto; min-height: 0; overflow-y: auto; background: transparent; }
+.root .item { flex: none; justify-content: flex-start; padding: .5rem 1.1rem; min-height: 2.6rem; font-size: 1.12rem; letter-spacing: .025em; text-transform: none; color: var(--text); }
+.root .item + .item { border-top: .08rem solid var(--line); }
+.root .name { flex: 1; }
+.root .right { gap: .5rem; }
+.root .item > .glyph { color: var(--accent); }
+.root .item:focus, .root .item:focus .glyph { color: #000; }
+.panel.main main { padding: 1rem 1.1rem; }
 .panel.main :is(.item, .row, .task) { padding: .63rem .75rem; }
 .panel.main .task { background: #20242c; }
 .panel.main .tight { font-size: .9rem; }
@@ -188,10 +178,15 @@ main { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: .7
 footer, .controls { flex: none; padding: .35rem 1.1rem; border-top: .15rem solid var(--accent); background: #000; font-size: .9rem; color: #cfd3da; }
 footer { min-height: 2.15rem; }
 footer:empty { min-height: 0; padding: 0; }
-/* panel stoi na dole: bez stałej wysokości przycisk uciekałby spod kursora w trakcie kliknięcia */
+/* bez stałej wysokości lista skracałaby się pod kursorem przy zmianie opisu */
 .left footer { min-height: 2.15rem; }
 main[data-k="body-cars"] + footer { min-height: 3.4rem; }
-footer + .controls { border: 0; color: var(--dim); }
+footer + .controls { border: 0; }
+.controls { color: var(--dim); }
+.hints { display: flex; gap: 1.1rem; }
+.hints span { display: flex; align-items: center; gap: .4rem; }
+.back { font-size: 1.5rem; line-height: 1; color: var(--accent); }
+header .back:focus-visible { outline-color: #fff; }
 footer.bad { color: var(--bad); }
 
 button, input { font: inherit; color: inherit; }
@@ -283,11 +278,6 @@ h2 { font-size: 1.05rem; font-weight: 700; text-transform: uppercase; letter-spa
 .mission > .glyph { font-size: 1.5rem; color: var(--accent); }
 .mission p { font-size: .97rem; margin-top: .23rem; }
 .mission .btn { max-width: 38%; white-space: normal; }
-.shortcuts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .6rem; }
-.shortcuts .btn { background: #222730; border-color: #363e4c; justify-content: start; min-height: 3.2rem; }
-.shortcuts .btn:focus,.shortcuts .btn:hover { color: #fff; background: #343c48; border-color: var(--accent); }
-.shortcuts .glyph:first-child { color: var(--accent); font-size: 1.18rem; }
-.shortcuts .glyph:last-child { margin-left: auto; opacity: .65; }
 .disclosure { margin-top: 1rem; }
 .panel.main .disclosure button { font-size: .85rem; color: #d0d5df; border: 0; text-decoration: underline; text-underline-offset: .24rem; }
 .disclosure button:is(:hover,:focus) { background: #303641; }

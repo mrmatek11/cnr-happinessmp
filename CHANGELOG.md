@@ -2,6 +2,8 @@
 
 ## W przygotowaniu
 
+- Menu przy lewej krawędzi ekranu: lista działów, strzałki, Enter i Backspace. Radar i postać zostają widoczne.
+- Obsługa pada: przytrzymany Select otwiera menu, krzyżak wybiera, A zatwierdza, B cofa, LB uruchamia akcję.
 - Policjant dostaje za darmo tylko nóż i pistolet. Lepszą broń kupuje w bazie albo u handlarza. Kupiona broń zostaje na koncie i działa u cywila i policjanta.
 - Zakładka Test dla administratora przy `Config.dev`: kasa, poziom, gwiazdki, rola, teleporty, auta, broń, start i koniec zdarzeń oraz znaczniki zapisywane w bazie.
 - Menu główne z boczną nawigacją, skrótami, bieżącym zadaniem i pierwszym kursem w profilu. Garaż pokazuje karty pojazdów w kolorach z zakupu. Sylwetki oznaczają klasy pojazdów.

@@ -100,7 +100,6 @@ const VIEWS = {
     const next = Math.min(...all.filter(e => e.level > s.level).map(e => e.level));
     const action = job ? "work" : step.text ? "daily" : s.role === "cop" ? "wanted" : "work";
     const hint = step.text || job?.text || (JOBS[s.role] ? t("ui_job_" + JOBS[s.role]) : t("ui_need_role"));
-    const shortcuts = ["daily", "mycars", s.role === "cop" ? "wanted" : "work"];
     return [
       h("div.rank", null,
         h("div", null, h("h2", null, roleName(s.role)), h("strong.big", null, t("ui_level", s.level))),
@@ -110,8 +109,6 @@ const VIEWS = {
         glyph(job ? "pin" : "daily"),
         h("div", null, h("h2", null, t(job ? "ui_job_now" : "ui_next_action")), h("p", null, rich(hint))),
         step.action || button([t("ui_tab_" + action), glyph("arrow")], "tab", action, { cls: "primary" })),
-      head(t("ui_shortcuts")),
-      h("div.shortcuts", null, shortcuts.map(tab => button([glyph(tab), t("ui_tab_" + tab), glyph("arrow")], "tab", tab))),
       h("div.line.disclosure", null, h("h2", null, t(S.expanded ? "ui_all_unlocks" : "ui_next_unlocks")),
         button(t(S.expanded ? "ui_next_unlocks" : "ui_all_unlocks"), "unlocks", "", { pressed: !!S.expanded })),
       S.expanded || !Number.isFinite(next) ? unlockList(all, s.level, "all") : unlockList(all.filter(e => e.level === next), s.level, "next"),
@@ -468,7 +465,7 @@ const VIEWS = {
       langSwitch(),
       Object.keys(HUD_OPTIONS).map(hudSettings),
       head(t("ui_keys")),
-      h("dl.keys", null, [[S.catalog.menuKey, "ui_key_menu"], [S.catalog.useKey, "ui_key_use"], ["Esc", "ui_key_close"]]
+      h("dl.keys", null, [[S.catalog.menuKey, "ui_key_menu"], [S.catalog.useKey, "ui_key_use"], ["Select", "ui_key_pad"], ["Esc", "ui_key_close"]]
         .map(([key, label]) => [h("dt", null, h("kbd", null, key)), h("dd", null, t(label))])),
       head(t("ui_password_change")),
       h("form", { "data-form": "auth", "data-mode": "password", "data-k": "password", novalidate: true },

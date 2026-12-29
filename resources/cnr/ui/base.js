@@ -179,7 +179,7 @@ const GLYPHS = {
   bank: "M2 9l10-6 10 6H2Zm4 3v6m6-6v6m6-6v6M3 21h18",
   cash: "M21 9V7H5a2 2 0 0 1 0-4h13v4M3 5v13q0 2 2 2h16v-4h-6v-5h6v5",
   pin: "M20 10q0 5-8 12Q4 15 4 10a8 8 0 0 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
-  arrow: "M4 12h16m-7-7 7 7-7 7", ok: "M4 12l5 5L20 6", alert: "M12 3 2 21h20ZM12 10v4m0 3v.2",
+  arrow: "M4 12h16m-7-7 7 7-7 7", next: "M9 5l7 7-7 7", back: "M15 5l-7 7 7 7", ok: "M4 12l5 5L20 6", alert: "M12 3 2 21h20ZM12 10v4m0 3v.2",
   info: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v6m0-10v.3",
 };
 const glyph = name => icon(GLYPHS[name], "glyph");

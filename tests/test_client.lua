@@ -48,6 +48,29 @@ Mock.builtin("scriptInit")
 Client.ready()
 local catalog = Client.shown("catalog")
 assert(catalog.menuKey == "F6" and catalog.useKey == "F7")
+-- pad: przytrzymany Select otwiera menu raz, krzyżak powtarza, A nie
+CnR.logged, CnR.spawned = true, true
+local down, seen = {}, 0
+Client.natives.IsButtonPressed = function(_, button) return down[button] or false end
+Client.natives.IsUsingController = function() return true end
+local function control() local _, last = Client.count(Client.calls, "Game.SetPlayerControlForTextChat"); return last.args[2] end
+local function keysFor(button, ms)
+  down[button] = true; Mock.run(ms); down[button] = nil; Mock.run(50)
+  local total = Client.count(Client.page, "pad")
+  seen, total = total, total - seen
+  return total
+end
+assert(keysFor(16, 100) == 0 and not CnR.menu, "bez menu pad nic nie wysyła")
+keysFor(Config.pad.menu, Config.pad.hold - 100)
+assert(not CnR.menu, "krótki Select to kamera")
+keysFor(Config.pad.menu, Config.pad.hold + 200)
+assert(CnR.menu == "main" and Client.shown("open").pad and control() == false)
+assert(keysFor(9, 100) == 1 and keysFor(16, 2000) == 1, "jedno naciśnięcie, jeden klawisz")
+assert(keysFor(9, Config.pad.delay + Config.pad.step * 3 + 50) >= 3, "krzyżak powtarza")
+CnR.closeMenu()
+assert(control() == true, "sterowanie wraca")
+CnR.logged = nil
+
 for _, mode in ipairs({ "achievements", "top" }) do
   command("/" .. mode)
   local _, last = sent("cnr:achievements")

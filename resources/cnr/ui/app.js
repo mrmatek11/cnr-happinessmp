@@ -54,24 +54,39 @@ function bottom() {
 
 // ---------- menu ----------
 
+// Lista działów menu głównego. Po prawej liczba, jeśli dział ma co pokazać.
+function rootView(tabs) {
+  const counts = { mycars: list(S.cars?.list).length, party: list(S.party?.members).length, wanted: list(S.wanted).length };
+  return h("nav.root", { "data-k": "root" }, tabs.map(tab => h("button.item", {
+    type: "button", "data-act": "tab", "data-arg": tab, "data-k": tab,
+  }, glyph(tab), h("span.name", null, t("ui_tab_" + tab)), h("span.right", null, counts[tab] > 0 && counts[tab], glyph("next")))));
+}
+
+function controls() {
+  const keys = { move: "↑ ↓", tab: S.menu !== "main" && tabsOf(S.menu).length > 1 && "← →", ok: S.pad ? "A" : "Enter", back: S.pad ? "B" : "Backspace" };
+  return h("div.controls", null,
+    h("div.hints", null, Object.entries(keys).map(([k, key]) => key && h("span", null, h("kbd", null, key), t("ui_hint_" + k)))),
+    characterTab() && h("div", null, t(S.pad ? "ui_camera_pad" : "ui_camera_keys")));
+}
+
 function menu() {
   if (!S.menu) return null;
   const tabs = tabsOf(S.menu), login = S.menu === "login";
-  const title = login ? t("ui_login_title") : S.menu === "main" ? t("ui_menu_main") : t("place_" + S.menu);
-  const body = login ? loginView() : S.state ? VIEWS[S.tab]() : [note(t("ui_loading"))];
-  const left = S.menu === "dealer" || S.menu === "base" || characterTab();
-  return h("div.backdrop", { "data-k": "menu-" + S.menu, class: left ? "left" : "" },
-    h("div.panel", { role: "dialog", "aria-label": title, class: S.menu },
-      h("header", null, skyline(), h("div.identity", null, h("strong", null, "CnR"),
-        h("h1", null, S.menu === "main" ? t("ui_login_title") : title)),
+  const main = S.menu === "main", root = main && !S.tab;
+  const title = login || root ? t("ui_login_title") : main ? t("ui_tab_" + S.tab) : t("place_" + S.menu);
+  const body = root ? null : login ? loginView() : S.state ? VIEWS[S.tab]() : [note(t("ui_loading"))];
+  return h("div.backdrop", { "data-k": "menu-" + S.menu, class: login ? "" : "left" },
+    h("div.panel", { role: "dialog", "aria-label": root ? t("ui_menu_main") : title, class: S.menu },
+      h("header", null, skyline(), h("div.identity", null, main && !root
+        ? h("button.back", { type: "button", "data-act": "back", "data-k": "back", "aria-label": t("ui_hint_back") }, glyph("back"))
+        : h("strong", null, "CnR"), h("h1", null, title)),
         h("button.close", { type: "button", "data-act": "close", "aria-label": t("ui_close") }, h("kbd", null, "Esc"))),
-      tabs.length > 1 && h("nav", { "data-k": "nav", role: "tablist", "aria-orientation": S.menu === "main" ? "vertical" : "horizontal" }, tabs.map(tab => h("button", {
+      root ? rootView(tabs) : !main && tabs.length > 1 && h("nav", { "data-k": "nav", role: "tablist" }, tabs.map(tab => h("button", {
         type: "button", role: "tab", "data-act": "tab", "data-arg": tab, "data-k": tab, "aria-selected": String(tab === S.tab),
-      }, S.menu === "main" && glyph(tab), t("ui_tab_" + tab)))),
-      h("main", { "data-k": "body-" + (S.tab || "login") }, body),
-      !login && h("footer", { "data-k": "foot" }),
-      !login && h("div.controls", null, t("ui_hint_keys"),
-        characterTab() && h("div", null, t("ui_camera_keys")))));
+      }, t("ui_tab_" + tab)))),
+      !root && h("main", { "data-k": "body-" + (S.tab || "login") }, body),
+      !login && !root && h("footer", { "data-k": "foot" }),
+      !login && controls()));
 }
 
 function view() {
@@ -119,10 +134,10 @@ function render() {
 
 // pierwsze pole, potem wybrany wiersz, potem pierwsza rzecz do kliknięcia
 function focusFirst() {
-  for (const q of ["main input:not([data-mode=password] input)", "main .pick [aria-pressed=true]", "main .item", "main button", "nav [aria-selected=true]", ".close"]) {
+  for (const q of ["main input:not([data-mode=password] input)", "main .pick [aria-pressed=true]", "main .item", "main button", "nav [aria-selected=true]", "nav button", ".close"]) {
     const el = document.querySelector("#app " + q);
     if (!el) continue;
-    S.unfocused = !el.closest("main"); // treści jeszcze nie ma: zaznaczymy ją, gdy przyjdzie
+    S.unfocused = !el.closest("main, .root"); // treści jeszcze nie ma: zaznaczymy ją, gdy przyjdzie
     return el.focus();
   }
 }
@@ -136,7 +151,7 @@ function openMenu(name) {
   dragX = null;
   S.menu = next;
   S.expanded = false;
-  S.tab = next ? TABS[next][0] || null : null;
+  S.tab = next && next !== "main" ? TABS[next][0] || null : null; // main zaczyna od listy działów
   S.confirm = null; S.mode = null; S.error = "";
   render();
   if (next) focusFirst();
@@ -153,6 +168,14 @@ function setTab(tab) {
   focusFirst();
 }
 
+// krok w górę: z działu do listy, z listy do gry
+function back() {
+  const from = S.tab;
+  if (S.menu !== "main" || !from) return close();
+  setTab(null);
+  document.querySelector(`#app nav [data-arg=${from}]`)?.focus();
+}
+
 function close() {
   call("close");
   openMenu(null);
@@ -164,7 +187,7 @@ function close() {
 const clean = text => text.replace(/[{}\u0000-\u001f]/g, "").trim();
 
 const ACTIONS = {
-  close,
+  close, back,
   tab: arg => setTab(arg),
   hud: setHud,
   unlocks: () => { S.expanded = !S.expanded; },
@@ -270,10 +293,21 @@ document.addEventListener("mousedown", e => {
 document.addEventListener("mouseup", () => { dragX = null; });
 
 // strzałki: góra/dół po rzeczach w menu, lewo/prawo po zakładkach (w kolorach i przełącznikach: po nich)
+// Pad przysyła te same klawisze jako zdarzenia bez isTrusted (RECEIVE.pad).
 document.addEventListener("keydown", e => {
   if (!S.menu) return;
+  if (e.isTrusted && S.pad) { S.pad = false; render(); }
   if (e.key === "Escape") return close();
-  if (cameraTab && !e.ctrlKey && !e.altKey && !e.metaKey) {
+  const at = document.activeElement, typing = e.isTrusted && at.tagName === "INPUT";
+  // przytrzymany Backspace w polu ma tylko skasować tekst
+  if (e.key === "Backspace" && S.menu !== "login" && !(typing && (at.value || e.repeat))) {
+    e.preventDefault();
+    return back();
+  }
+  // Enter na wybranym aucie lub stroju przechodzi do przycisku kupna
+  const buy = e.key === "Enter" && at.matches(".pick .item") && document.querySelector("#app .buy .btn");
+  if (buy) { e.preventDefault(); return buy.focus(); }
+  if (cameraTab && !typing && !e.ctrlKey && !e.altKey && !e.metaKey) {
     const action = { j: "left", l: "right", i: "in", k: "out" }[e.key.toLowerCase()];
     if (action) {
       e.preventDefault();
@@ -282,7 +316,7 @@ document.addEventListener("keydown", e => {
   }
   const dir = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
   if (!dir) return;
-  const horizontal = e.key === "ArrowLeft" || e.key === "ArrowRight", at = document.activeElement;
+  const horizontal = e.key === "ArrowLeft" || e.key === "ArrowRight";
   if (horizontal && at.tagName === "INPUT") return;
   e.preventDefault();
   const step = (all, from) => all[(from + dir + all.length) % all.length];
@@ -290,16 +324,12 @@ document.addEventListener("keydown", e => {
     const group = at.closest(".swatches, .seg, .acts, .actions");
     if (group) return step([...group.querySelectorAll("button")], [...group.querySelectorAll("button")].indexOf(at)).focus();
     const tabs = tabsOf(S.menu);
-    if (tabs.length > 1) setTab(step(tabs, tabs.indexOf(S.tab)));
+    if (tabs.length > 1 && S.menu !== "main") setTab(step(tabs, tabs.indexOf(S.tab)));
     return;
   }
-  if (at.closest("nav") && S.menu === "main") {
-    const tabs = [...document.querySelectorAll("nav button")];
-    return step(tabs, tabs.indexOf(at)).focus();
-  }
-  const all = [...document.querySelectorAll("#app main :is(button, input)")]
+  const all = [...document.querySelectorAll("#app :is(main, .root) :is(button, input)")]
     .filter(el => !el.matches(".swatch:not([aria-pressed=true]), .seg button:not([aria-pressed=true])"));
-  if (!all.length) return document.querySelector("#app main").scrollBy(0, dir * 60);
+  if (!all.length) return document.querySelector("#app main")?.scrollBy(0, dir * 60);
   const from = all.indexOf(at);
   step(all, from < 0 ? (dir > 0 ? -1 : 0) : from).focus();
 });
@@ -353,6 +383,13 @@ function showInfo() {
 }
 
 const RECEIVE = {
+  pad: d => {
+    S.pad = true;
+    if (!S.menu) return;
+    const at = document.activeElement;
+    const free = at.dispatchEvent(new KeyboardEvent("keydown", { key: d.key, bubbles: true, cancelable: true }));
+    if (free && d.key === "Enter") at.click();
+  },
   texts: d => { S.texts = obj(d.list); S.lang = d.lang; document.documentElement.lang = d.lang || "en"; },
   // w grze tablice z Lua dochodzą jako obiekty, także te zagnieżdżone
   catalog: d => { S.catalog = { ...EMPTY_CATALOG, ...d, colours: list(d.colours).map(list) }; },
@@ -411,7 +448,7 @@ const RECEIVE = {
 const LISTS = new Set(["players", "wanted"]); // te przychodzą jako lista, reszta jako obiekt
 
 window.Events.Subscribe("cnr", (name, data) => {
-  if (name === "open") return openMenu(obj(data).menu);
+  if (name === "open") { S.pad = !!obj(data).pad; return openMenu(obj(data).menu); }
   if (!Object.hasOwn(RECEIVE, name)) return;
   RECEIVE[name](LISTS.has(name) ? list(data) : obj(data));
   render();

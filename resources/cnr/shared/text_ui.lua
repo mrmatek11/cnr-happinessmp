@@ -8,7 +8,6 @@ local texts = {
   ui_hud_solid = { pl = "Ciemne", en = "Dark" },
   ui_hud_full = { pl = "Pełny HUD", en = "Full HUD" },
   ui_hud_minimal = { pl = "Bez XP i ekipy", en = "Hide XP and party" },
-  ui_shortcuts = { pl = "Na skróty", en = "Quick access" },
   ui_track = { pl = "Prowadź", en = "Route" },
   ui_untrack = { pl = "Wyłącz GPS", en = "Stop GPS" },
   ui_bounty_base = { pl = "Podstawa za areszt", en = "Base arrest reward" },
@@ -42,7 +41,11 @@ local texts = {
   ui_talk = { pl = "Porozmawiaj: %s", en = "Talk: %s" },
   ui_rob_hint = { pl = "Wyceluj bronią, żeby obrabować", en = "Aim a weapon to rob the place" },
   ui_camera_keys = { pl = "J/L lub przeciągnij: obrót · I/K: zoom", en = "J/L or drag: rotate · I/K: zoom" },
-  ui_hint_keys = { pl = "Strzałki: wybór · Enter: zatwierdź · Esc: zamknij", en = "Arrows: select · Enter: confirm · Esc: close" },
+  ui_camera_pad = { pl = "LB/RB: obrót", en = "LB/RB: rotate" },
+  ui_hint_move = { pl = "Wybór", en = "Move" },
+  ui_hint_tab = { pl = "Zakładka", en = "Tab" },
+  ui_hint_ok = { pl = "OK", en = "OK" },
+  ui_hint_back = { pl = "Wróć", en = "Back" },
 
   ui_tab_profile = { pl = "Profil", en = "Profile" },
   ui_first = { pl = "Pierwsze kroki", en = "First steps" },
@@ -220,6 +223,7 @@ local texts = {
   ui_keys = { pl = "Klawisze", en = "Keys" },
   ui_key_menu = { pl = "Menu", en = "Menu" },
   ui_key_use = { pl = "Akcja: rozmowa, napad, pomoc", en = "Action: talk, rob, help" },
+  ui_key_pad = { pl = "Menu na padzie (przytrzymaj)", en = "Menu on a gamepad (hold)" },
   ui_key_close = { pl = "Zamknięcie menu", en = "Close the menu" },
 
   timer_rob = { pl = "Napad", en = "Robbery" },
