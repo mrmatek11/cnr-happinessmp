@@ -117,6 +117,8 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 | Komisariat (`police`) | `M_M_FATCOP_01` | `0xE9EC3678` |
 | Sklep (`shop`) | `M_Y_SHOPASST_01` | `0x15556BF3` |
 | Sklep (`shop`) | `M_M_KOREACOOK_01` | `0x959D9B8A` |
+| Taksówka (`taxi`) | `F_Y_BUSINESS_01` | `0x1B0DCC86` |
+| Taksówka (`taxi`) | `M_Y_BUSINESS_02` | `0x2924DBD8` |
 | Świadek (`witness`) | `M_M_GENBUM_01` | `0xBF963CE7` |
 | Świadek (`witness`) | `F_O_MAID_01` | `0xD33B8FE9` |
 
@@ -246,6 +248,7 @@ Numer stroju to pozycja na liście roli.
 | cop | `FBI` | `0x432EA949` | 15 |
 | cop | `NOOSE` | `0x08DE2A8B` | 20 |
 | med | `AMBULANCE` | `0x45D56ADA` | 1 |
+| taxi | `TAXI` | `0xC703DB5F` | 1 |
 
 ## Auta do kradzieży na eksport
 

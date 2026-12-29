@@ -17,9 +17,19 @@ end
 CnR.dayNumber = dayNumber
 function CnR.today() return dayNumber(os.date("*t")) end
 
-function CnR.claimHint(player, day)
+-- true tylko za pierwszym razem na konto i dzień
+function CnR.claimDaily(player, day, key)
   return Database.Execute("INSERT OR IGNORE INTO daily (account_id, day, key, progress) VALUES (?, ?, ?, ?)",
-    { player.account, day, "market", 1 }) == 1
+    { player.account, day, key, 1 }) == 1
+end
+
+-- { klucz = true } odebranych dziś rzeczy, których klucz zaczyna się od prefix
+function CnR.claimedDaily(player, day, prefix)
+  local keys = {}
+  for _, row in ipairs(Database.Select("SELECT key FROM daily WHERE account_id = ? AND day = ?", { player.account, day })) do
+    if row.key:sub(1, #prefix) == prefix then keys[row.key] = true end
+  end
+  return keys
 end
 
 local function challenges(day)
@@ -152,6 +162,23 @@ function CnR.enterProgress(player)
   local day = Config.days[os.date("*t").wday]
   CnR.say(player, "daily_hello", CnR.t(player.lang, "day_" .. day.key), math.floor((day.bonus - 1) * 100 + 0.5))
 end
+
+-- Wypłata za aktywną grę: liczą się tylko minuty, w których gracz się ruszał.
+CnR.every(Config.minute, function()
+  local cfg = Config.playPay
+  for _, player in pairs(CnR.players) do
+    if CnR.able(player) and System.GetTime() - player.movedAt < Config.minute then
+      player.played = (player.played or 0) + 1
+      if player.played >= cfg.minutes then
+        player.played = 0
+        local factor = CnR.bonus(player, "play") * (player.role == "civ" and 1 or cfg.service)
+        local money, xp = math.floor(cfg.money * factor), math.floor(cfg.xp * factor)
+        reward(player, money, xp)
+        CnR.say(player, "play_pay", cfg.minutes, money, xp)
+      end
+    end
+  end
+end)
 
 local shownDay = dayNumber(os.date("*t"))
 CnR.every(1000, function()

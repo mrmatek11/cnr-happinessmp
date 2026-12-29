@@ -67,6 +67,11 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 25 | Cywil bez gwiazdek przywołuje prywatne auto. Użyj `/garage` poza bazą, dojedź, wyjdź i wybierz M → Moje auta → Schowaj. Po minucie przywołaj je ponownie. | GPS znika na miejscu, auto znika u obu graczy, status zmienia się na „W garażu”. Model i kolor wracają również po zalogowaniu. Parkowanie nie zeruje przerwy. |
 | 25a | Powtórz `/park` z pasażerem, z kierowcą, ponad 12 m od auta, poza garażem, z gwiazdką i z autem służbowym. W salonie sprzedaj puste prywatne auto. | W każdym przypadku odmowy auto pozostaje. Po sprzedaży znika ze świata i z listy, gracz dostaje połowę ceny raz. Sprawdź też ID 18–21 i 43 przez `/place`. |
 | 26 | Dwóch aktywnych cywilów bez policji. Poczekaj na bitwę o sklep. Jeden zdobędzie co najmniej 60 punktów i wygra. Drugi obrabuje sklep w ciągu 10 min. | Z innego IP i spoza ekipy właściciel otrzymuje 10% łupu, maksymalnie $1000 w czasie przejęcia. Przy wspólnym IP brak udziału. |
+| 27 | Cywil pieszo z bronią: celuj z 3–5 m w przechodnia, potem w policjanta z ulicy, sprzedawcę i drugiego gracza. | Przechodzień podnosi ręce, po 2,5 s oddaje gotówkę i ucieka, 1 gwiazdka. Pozostali nie liczą się jako przechodnie. Odejście przerywa. |
+| 28 | `/taxi`, podejdź do pasażera pieszo, weź auto z M → Praca, przejedź punkt bez hamowania, zatrzymaj się. Zrób trzy kursy, potem `/quit`. | Pieszo i w pędzie nic się nie dzieje. Kolejne kursy płacą więcej, szybki pokazuje napiwek. |
+| 29 | Obrabuj trzy różne sklepy w 10 min, potem wpłać łup w banku. | Licznik serii na ekranie, rosnąca premia, po wpłacie licznik znika. |
+| 30 | `/stash`, idź według odległości do najbliższej skrytki. Wejdź ponownie na serwer. | Poniżej 60 m zielony znacznik, nagroda tylko pieszo. Po ponownym wejściu znaleziona skrytka się nie wraca. |
+| 31 | Wyścig dwóch graczy. | Po prawej miejsce, punkty i czas. Miejsce zmienia się po wyprzedzeniu, po mecie panel znika. |
 
 ## Kontrola menu i HUD
 

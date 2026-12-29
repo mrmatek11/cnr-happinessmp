@@ -66,7 +66,7 @@ const taskRow = (task, label) => h("li.task", { "data-k": task.key, class: task.
 
 function serviceBlock() {
   const role = st().role;
-  const reason = !role ? t("ui_need_role") : role === "civ" && obj(S.job).kind !== "courier" ? t("ui_service_note") : null;
+  const reason = !role ? t("ui_need_role") : role === "civ" && !["courier", "taxi", "taxidrop"].includes(obj(S.job).kind) ? t("ui_service_note") : null;
   return h("ul.items", { "data-k": "service" },
     role === "cop" && (S.menu === "police" || S.menu === "base") && item("gear", "gear", "", t("ui_gear"), null, { desc: t("ui_gear_note") }),
     item("service", "service", "", t("ui_service"), null, { reason, desc: t("ui_service_note") }));
@@ -173,6 +173,7 @@ const VIEWS = {
           : item("race", "fun", "cnr:race", t("ui_fun_race"), null, { reason: civ, desc: t("ui_fun_race_note") }),
         !S.timers.waves && item("waves", "fun", "cnr:waves", t("ui_fun_waves"), null, { reason: start, desc: t("ui_fun_waves_note") }),
         item("hill", "fun", "cnr:hill", t("ui_fun_hill"), null),
+        item("stash", "fun", "cnr:stash", t("ui_fun_stash"), null, { desc: t("ui_fun_stash_note") }),
         item("case", "fun", "cnr:case", t("ui_fun_case"), null),
         item("market", "fun", "cnr:blackmarket", t("ui_fun_market"), null),
         item("manhunt", "fun", "cnr:manhunt", t("ui_fun_manhunt"), null, { desc: t("ui_fun_manhunt_note") })),
@@ -476,6 +477,7 @@ const VIEWS = {
         button(t("ui_password_change"), "none", "", { submit: true })),
       head(t("ui_help")),
       h("ul.help", null, ["ui_help_menu", "ui_help_rob", "ui_help_chat", "help_data"].map(k => h("li", { "data-k": k }, rich(t(k))))),
+      S.catalog.version && note(t("ui_version", S.catalog.version), "version"),
     ];
   },
 

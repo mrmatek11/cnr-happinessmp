@@ -1,6 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
+    version = "0.1",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -165,6 +166,7 @@ Config = {
         resist    = { stars = { 2, 2 } },   -- niezapłacony mandat
         smuggling = { stars = { 2, 3 } },   -- odebrany przemyt
         case      = { stars = { 2, 4 } },   -- zabrana walizka
+        mugging   = { stars = { 1, 2 } },   -- okradziony przechodzień
     },
     hunt = { stars = 6, bounty = 100, xp = 30 }, -- od tylu gwiazdek każdy widzi i może upolować; nagroda za gwiazdkę
     bots = {
@@ -219,6 +221,13 @@ Config = {
         base = 300, perKm = 400, fast = 800, -- łup do ręki; fast = najwyższa premia za szybkość
         xpBase = 20, xpPerKm = 25,
     },
+    -- Okradanie przechodniów. Przechodniów widzi tylko klient, więc zysk ograniczają przerwa i nowe miejsce.
+    mug = { hold = 2500, range = 8, cooldown = 45000, move = 60, min = 40, max = 120, xp = 5 },
+    -- Skrytki dnia: codziennie count innych miejsc z Config.places, nagroda raz na konto i dzień.
+    stash = { count = 8, radius = 6, show = 60, money = 150, xp = 15, allMoney = 1000, allXp = 150 },
+    -- Wypłata za każde `minutes` minut aktywnej gry; stojący się nie liczy, służby dostają więcej.
+    playPay = { minutes = 15, money = 300, xp = 40, service = 1.5 },
+
     waves = {                       -- fale bandytów (server/waves.lua)
         radius = 80,                -- wyjście z koła kończy walkę
         prep = 5000, pause = 10000, -- przed pierwszą falą i między falami
@@ -262,6 +271,9 @@ Config = {
         placeCooldown = 600000,     -- przerwa miejsca po całym napadzie; po krótszym odpowiednio mniej
         playerCooldown = 60000,     -- przerwa gracza po napadzie
         robbers = 4, partnerBonus = 0.25, -- razem: każdy ma swój łup, większy o tyle
+        -- Seria: każdy napad doprowadzony do połowy podnosi łup i XP następnego o step, najwyżej max razy.
+        -- Kończy ją wpłata w banku, śmierć, areszt albo brak napadu przez window.
+        chain = { window = 600000, step = 0.15, max = 5 },
         -- Każdy typ z tej listy da się obrabować; nowy typ = nowa linia.
         -- Łup rośnie równo przez cały time, a min-max to łup za cały napad.
         kinds = {
@@ -385,6 +397,7 @@ Config = {
         cop = { { model = "POLICE", level = 1 }, { model = "POLICE2", level = 5 }, { model = "POLPATRIOT", level = 10 }, { model = "FBI", level = 15 }, { model = "NOOSE", level = 20 } },
         med = { { model = "AMBULANCE", level = 1 } },
         civ = { { model = "BURRITO", level = 1 } }, -- tylko w czasie kursu kuriera
+        taxi = { { model = "TAXI", level = 1 } },   -- cywil w czasie zmiany na taksówce
     },
     carCooldown = 60000,
     garage = { places = { base = true, garage = true, dealer = true }, carDistance = 12, sprite = 75 },
@@ -398,6 +411,10 @@ Config = {
     service = {
         blood = { role = "med", counts = "patient", speed = 15, extra = 60000 }, -- czas dostawy = droga / speed + extra
         witness = { role = "cop", counts = "patrol", stops = 3 },
+        -- Taksówka: kurs za kursem aż do /quit. Kolejne kursy bez przerwy płacą o streak więcej (najwyżej max razy),
+        -- a dojazd szybszy niż droga / speed daje napiwek. stop = najwyższa prędkość (m/s) przy wsiadaniu.
+        taxi = { role = "civ", counts = "taxi", base = 60, perKm = 280, xpBase = 8, xpPerKm = 22,
+            streak = 0.1, max = 5, tip = 0.25, speed = 14, stop = 5 },
     },
     job = {
         minDistance = 250, maxDistance = 1500, -- odległość celu od gracza
@@ -489,9 +506,10 @@ Config = {
     },
 
     achievements = {
-        kinds = { "rob", "arrest", "revive", "courier", "export", "escape", "patrol", "patient", "convoy" },
+        kinds = { "rob", "arrest", "revive", "courier", "export", "escape", "patrol", "patient", "convoy",
+            "taxi", "mug", "stash" },
         groups = {
-            { key = "jobs", kinds = { courier = true, patrol = true, patient = true } },
+            { key = "jobs", kinds = { courier = true, taxi = true, patrol = true, patient = true } },
             { key = "aid", kinds = { patient = true, revive = true } },
             { key = "crime", kinds = { rob = true, escape = true, export = true } },
         },
@@ -506,9 +524,10 @@ Config = {
     -- Wyzwania dnia: z każdej grupy jedno, codziennie następne. Każde da się zrobić samemu na pustym serwerze.
     daily = {
         groups = {
-            { { key = "courier", goal = 3, money = 600, xp = 80 }, { key = "courier", goal = 5, money = 1100, xp = 130 } },
+            { { key = "courier", goal = 3, money = 600, xp = 80 }, { key = "courier", goal = 5, money = 1100, xp = 130 },
+              { key = "taxi", goal = 4, money = 800, xp = 100 } },
             { { key = "rob", goal = 2, money = 700, xp = 100 }, { key = "escape", goal = 1, money = 500, xp = 80 },
-              { key = "export", goal = 1, money = 800, xp = 100 } },
+              { key = "export", goal = 1, money = 800, xp = 100 }, { key = "mug", goal = 5, money = 500, xp = 80 } },
             { { key = "patrol", goal = 3, money = 600, xp = 80 }, { key = "patient", goal = 3, money = 600, xp = 80 } },
         },
         allMoney = 1500, allXp = 150, -- za komplet
@@ -521,7 +540,7 @@ Config = {
     -- Bonus dnia tygodnia (1 = niedziela): mnoży kasę i XP za podane rzeczy.
     days = {
         { key = "all",     bonus = 1.25 }, -- bez kinds = wszystko
-        { key = "courier", bonus = 1.5, kinds = { courier = true } },
+        { key = "courier", bonus = 1.5, kinds = { courier = true, taxi = true } },
         { key = "export",  bonus = 1.5, kinds = { export = true } },
         { key = "medic",   bonus = 1.5, kinds = { patient = true, revive = true } },
         { key = "police",  bonus = 1.5, kinds = { patrol = true, arrest = true } },
@@ -541,7 +560,7 @@ Config = {
             garage = { "M_Y_MECHANIC_02" }, dealer = { "M_Y_BUSINESS_02", "M_M_BUSINESS_03" }, guns = { "M_M_GUNNUT_01" },
             bank = { "F_Y_BANK_01" }, hospital = { "F_Y_NURSE" }, police = { "M_M_FATCOP_01" }, base = { "M_M_LAWYER_01" },
             docks = { "M_Y_DODGY_01" }, courier = { "M_M_SELLER_01", "F_M_BUSINESS_01" }, patient = { "M_M_GENBUM_01", "F_O_MAID_01" },
-            patrol = { "M_Y_STREETPUNK_04" }, witness = { "M_M_GENBUM_01", "F_O_MAID_01" },
+            patrol = { "M_Y_STREETPUNK_04" }, taxi = { "F_Y_BUSINESS_01", "M_Y_BUSINESS_02" }, witness = { "M_M_GENBUM_01", "F_O_MAID_01" },
         },
     },
 }

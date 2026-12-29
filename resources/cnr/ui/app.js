@@ -38,11 +38,15 @@ function hud() {
 
 function bottom() {
   if (!S.state) return null;
-  const now = Date.now(), job = filled(S.job), rob = filled(S.rob), prompt = obj(S.prompt);
+  const now = Date.now(), job = filled(S.job), rob = filled(S.rob), race = S.race, prompt = obj(S.prompt);
   const strip = (k, label, value, ratio) => h("div.strip", { "data-k": k },
     h("span", null, label), h("b", null, value), ratio !== undefined && bar(ratio, "drain"));
   return [
     h("div.strips", { "data-k": "strips" },
+      race && h("div.race", { "data-k": "race" },
+        h("b.place", { class: race.place === 1 && "first" }, String(num(race.place)), h("small", null, "/" + num(race.of))),
+        h("div", null, h("span", null, t("ui_race_points")), h("b", null, `${num(race.cp)}/${num(race.cps)}`)),
+        h("div", null, h("span", null, t("ui_race_time")), h("b", null, clock(now - race.started)))),
       rob && strip("rob", t("ui_loot"), money(rob.cash)),
       Object.entries(S.timers).map(([key, timer]) =>
         strip("t" + key, t("timer_" + key), clock(timer.ends - now), (timer.ends - now) / timer.ms))),
@@ -423,6 +427,7 @@ const RECEIVE = {
   testplaces: d => { S.testPlaces = list(d.list); },
   players: d => { S.players = d; },
   wanted: d => { S.wanted = d; },
+  race: d => { S.race = d.of ? { ...d, started: Date.now() - num(d.ms) } : null; },
   job: d => { S.job = d.kind || d.text ? d : null; },
   export: d => { S.export = d.model ? d : null; },
   prompt: d => { S.prompt = d; },

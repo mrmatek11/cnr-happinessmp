@@ -8,6 +8,11 @@ Wartości bazowe pochodzą z [config.lua](../resources/cnr/shared/config.lua). [
 | Kurs kurierski, patrol, pacjent | $50 + $220/km, 5 + 20 XP/km | odległość w linii prostej, między startami 60 s |
 | Napad na sklep | $300–500 do ręki za 30 s | łup narasta w czasie, wspólnicy dają +25% za wspólny czas |
 | Bank w zdarzeniu | $4000–7000 za 60 s | oddzielny skok ekipy przez `/heist` ma premię $750 za dostawę |
+| Seria napadów | +15% łupu i XP za każdy poprzedni, najwyżej +75% | 10 min na następny, wpłata w banku kończy serię |
+| Taksówka | $60 + $280/km, 8 + 22 XP/km | +10% za każdy kolejny kurs do +50%, napiwek 25% za tempo |
+| Przechodzień | $40–120 do ręki i 5 XP | co 45 s, co najmniej 60 m dalej, 1 gwiazdka |
+| Skrytki dnia | 8 po $150 i 15 XP, komplet $1000 i 150 XP | raz na konto i dzień |
+| Aktywna gra | $300 i 40 XP co 15 min, policja i medyk o połowę więcej | liczą się minuty w ruchu |
 | Eksport | $1500 i 60 XP | cel w dokach, łup do ręki |
 | Przemyt | $300 + $400/km i do $800 premii | odstęp 10 min, wymagany termin |
 | Reanimacja | $200 i 40 XP | od 5 s i po potwierdzeniu wstania |

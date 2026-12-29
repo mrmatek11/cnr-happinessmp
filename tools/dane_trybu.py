@@ -80,7 +80,8 @@ lines = [line for line in source[source.index("Config.places = {"):].splitlines(
 assert len(lines) == len(places), "każde miejsce musi być w osobnym wierszu configu"
 notes = [line.partition("--")[2].strip() for line in lines]
 other = {"point": "Punkt zadań", "docks": "Doki", "courier": "Odbiorca kuriera", "patient": "Pacjent",
-         "patrol": "Cel patrolu", "witness": "Świadek"}
+         "patrol": "Cel patrolu", "witness": "Świadek",
+         "taxi": "Taksówka"}
 
 
 def place_row(i, p):

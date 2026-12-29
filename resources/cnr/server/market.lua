@@ -9,7 +9,7 @@ end
 
 CnR.on("cnr:blackmarket", {}, {}, function(player)
   local day = CnR.today()
-  if not CnR.claimHint(player, day) then return CnR.say(player, "market_used") end
+  if not CnR.claimDaily(player, day, "market") then return CnR.say(player, "market_used") end
   CnR.say(player, spot(day).hint)
 end)
 

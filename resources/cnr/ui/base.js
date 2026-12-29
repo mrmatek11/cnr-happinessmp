@@ -14,7 +14,7 @@ const TABS = {
 // zakładkę admina widzi tylko ktoś, komu serwer przysłał jej dane
 const tabsOf = menu => TABS[menu].filter(tab => tab !== "admin" && tab !== "test" || S[tab]);
 const JOBS = { civ: "courier", cop: "patrol", med: "patient" };
-const SERVICE_JOBS = { cop: "witness", med: "blood" };
+const SERVICE_JOBS = { civ: "taxi", cop: "witness", med: "blood" };
 const EMPTY_CATALOG = { cars: [], weapons: [], goods: [], skins: {}, colours: [] };
 const INFO_MS = 6000; // tyle widać poziom i XP po zmianie
 

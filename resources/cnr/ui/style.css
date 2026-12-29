@@ -101,6 +101,13 @@ em.hot { color: var(--accent); }
 .bar.drain i { transition: width .25s linear; }
 
 .strips { position: absolute; right: 1.6rem; bottom: 1.6rem; width: 18rem; display: flex; flex-direction: column; gap: .3rem; }
+.race { display: grid; grid-template-columns: auto 1fr 1fr; align-items: center; gap: 0 1rem; padding: .3rem .8rem; background: var(--strip); }
+.race .place { font-size: 2.8rem; line-height: 1; color: #fff; }
+.race .place.first { color: var(--money); }
+.race .place small { font-size: 1.2rem; }
+.race div { display: grid; text-align: right; }
+.race span { text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; }
+.race div b { font-size: 1.3rem; line-height: 1.2; }
 .strip { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 1rem; padding: .3rem .8rem; background: var(--strip); }
 .strip span { text-transform: uppercase; letter-spacing: .06em; font-size: .86rem; }
 .strip b { font-size: 1.45rem; line-height: 1.2; }

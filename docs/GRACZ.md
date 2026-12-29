@@ -37,4 +37,12 @@ W salonie lub bazie kup auto i wybierz kolor. W **M → Moje auta** przywołaj j
 | Medyk | W bazie wybierz `/role med`. Podejdź na 3 m do rannego i użyj E lub `/revive`. Gdy nie ma wezwań, spróbuj `/blood` albo `/job`. |
 | Cywil | Wybierz `/role civ`. Zagraj w `/waves`, weź udział w `/race` albo z ekipą spróbuj `/heist`. |
 
+Cywil zarobi też tak:
+
+- **Taksówka:** `/taxi` albo M → Praca. Weź auto z tej samej zakładki, zatrzymaj się przy pasażerze i dowieź go. Każdy następny kurs płaci więcej, szybki dojazd daje napiwek. `/quit` kończy zmianę.
+- **Przechodnie:** wyceluj z bliska w pieszego i poczekaj, aż odda gotówkę. Następnego znajdź co najmniej 60 m dalej.
+- **Seria napadów:** kolejny napad w ciągu 10 min daje większy łup. Wpłata w banku kończy serię, więc wybierasz między ryzykiem a pewną kasą.
+
+W każdej roli możesz szukać ośmiu skrytek dnia. `/stash` podaje odległość do najbliższej. Za każde 15 minut w ruchu dostajesz wypłatę.
+
 Listę zdarzeń znajdziesz w **M → Rozrywka**. O 20.00 czasu serwera przez godzinę zdarzenia ruszają częściej i mają większe nagrody.

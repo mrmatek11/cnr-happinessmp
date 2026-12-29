@@ -91,7 +91,7 @@ local function catalog()
     maxLevel = Config.maxLevel, maxStars = #Config.wanted.levels, partySize = Config.party.size,
     passwordMin = Config.account.minPassword, passwordMax = Config.account.maxPassword,
     market = { stars = Config.market.stars, price = Config.market.price },
-    menuKey = keys.menu.name, useKey = keys.use.name,
+    version = Config.version, menuKey = keys.menu.name, useKey = keys.use.name,
   }
 end
 

@@ -59,6 +59,7 @@ end
 
 local function clear(player)
   player.race = nil
+  CnR.sendUi(player, "race", {})
   CnR.send(player, "cnr:race", "", 0, 0, 0, 0)
 end
 
@@ -224,6 +225,26 @@ local function atStart(player)
   return player.onFoot == false and CnR.near(player, race.route[1], cfg.radius)
 end
 
+-- Miejsca w trakcie jazdy: więcej punktów, potem bliżej następnego. Strona dostaje tylko zmiany.
+local function standings(now)
+  local order = {}
+  for i, p in ipairs(race.racers) do
+    order[i] = { p = p, next = p.race.next, left = p.pos and CnR.distance(p.pos, race.route[p.race.next]) or math.huge }
+  end
+  table.sort(order, function(a, b)
+    if a.next ~= b.next then return a.next > b.next end
+    return a.left < b.left
+  end)
+  for i, o in ipairs(order) do
+    local place, entry = #race.finished + i, o.p.race
+    if entry.place ~= place or entry.shown ~= o.next then
+      entry.place, entry.shown = place, o.next
+      CnR.sendUi(o.p, "race", { place = place, of = race.starters, cp = o.next - 2, cps = #race.route - 1,
+        ms = math.floor(now - (race.endsAt - race.limit)) })
+    end
+  end
+end
+
 local function go(now)
   for i = #race.racers, 1, -1 do
     if not atStart(race.racers[i]) then out(race.racers[i], "race_missed") end
@@ -329,6 +350,7 @@ CnR.every(Config.tick, function()
     -- w jednym takcie pierwszy ten, czyja pozycja przyszła wcześniej
     table.sort(arrived, function(a, b) return a.pos.at < b.pos.at end)
     for _, p in ipairs(arrived) do reached(p, now) end
+    standings(now)
     if #race.racers == 0 or now >= race.closeAt then finish() end
   end
 end)
