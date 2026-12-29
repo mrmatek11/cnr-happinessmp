@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.6.3
+
+- Ciężarówki: seria nie kończy się już po trzech kursach. Menu ze zleceniami wyskakuje po każdej dostawie, a premia za serię rośnie do 20%.
+
 ## 0.6.2
 
 - Ciężarówki: towar ładuje się od razu tam, gdzie pojawia się auto, w bazie na spawnie i na placu w Acter. Wystarczy zostać 5 sekund w aucie, nie trzeba już jechać po ładunek.

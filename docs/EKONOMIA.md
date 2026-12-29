@@ -5,7 +5,7 @@ Wartości bazowe pochodzą z [config.lua](../resources/cnr/shared/config.lua). [
 | Aktywność | Podstawa | Warunek |
 |---|---|---|
 | Pierwsze kroki | $300, $300, $400 i $1000 za komplet | raz na konto, łącznie 200 XP |
-| Ciężarówka (NIESPRAWDZONE) | $70 + $350/km, 5 + 20 XP/km | żywność +0%, elektronika +5%, ekspres +8%, paliwo +10%, seria +0/4/8%, potem potrącenie za szkody |
+| Ciężarówka (NIESPRAWDZONE) | $200 + $600/km, 5 + 20 XP/km | żywność +0%, elektronika +5%, ekspres +8%, paliwo +10%, seria +4% za każdy kolejny kurs, najwyżej +20%, potem potrącenie za szkody |
 | Patrol, pacjent, awaria | $50 + $220/km, 5 + 20 XP/km | odległość w linii prostej, między startami 60 s |
 | Napad na sklep | $300–500 do ręki za 30 s | łup narasta w czasie, wspólnicy dają +25% za wspólny czas |
 | Bank w zdarzeniu | $4000–7000 za 60 s | oddzielny skok ekipy przez `/heist` ma premię $750 za dostawę |
