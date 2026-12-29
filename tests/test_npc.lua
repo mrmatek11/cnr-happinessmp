@@ -276,6 +276,7 @@ Mock.fire(0, "cnr:rob", id, 0)
 assert(not peds[target].hands and prompt())
 
 -- ped przy celu zadania
+CnR.state.role = "cop"
 go({ x = 5000.0, y = 0.0, z = 0.0 })
 CnR.npcAt("patrol", 5010, 0, 0)
 Mock.run(600)
@@ -283,6 +284,20 @@ assert(count(peds) == 1)
 CnR.npcAt("patrol", 5010, 0, 0)
 Mock.run(600)
 assert(count(peds) == 1)
+local suspect, handle = only(peds)
+aimed = handle
+go(suspect)
+assert(suspect.hands and prompt())
+prompt().run()
+Mock.run(600)
+assert(select(2, Client.count(Client.sent, "cnr:patrol")).args[1] == "arrest")
+CnR.npcAt(nil)
+aimed = nil
+CnR.npcAt("patrol", 5010, 0, 0)
+Client.natives.IsCharDead = function() return true end
+Mock.run(1000)
+assert(select(2, Client.count(Client.sent, "cnr:patrol")).args[1] == "force")
+Client.natives.IsCharDead = nil
 CnR.npcAt("patient", 5020, 0, 0)
 Mock.run(600)
 assert(only(peds).cower and only(peds).x == 5020.0 and not prompt())

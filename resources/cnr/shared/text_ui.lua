@@ -13,6 +13,7 @@ local texts = {
   ui_hud_minimal = { pl = "Minimalny HUD", en = "Minimal HUD" },
   ui_track = { pl = "Prowadź", en = "Route" },
   ui_untrack = { pl = "Wyłącz GPS", en = "Stop GPS" },
+  ui_hunt_prize = { pl = "Za głowę", en = "Bounty" },
   ui_bounty_base = { pl = "Podstawa za areszt", en = "Base arrest reward" },
   ui_bounty_note = { pl = "Wypłata zależy od premii i limitów. Za członka ekipy nie ma nagrody.", en = "Bonuses and limits affect payouts. No reward for party members." },
   ui_first_load = { pl = "Zatrzymaj busa w punkcie załadunku.", en = "Stop the van at the loading point." },
@@ -219,7 +220,7 @@ local texts = {
   ui_loading = { pl = "Wczytywanie…", en = "Loading…" },
 
   ui_job_truck = { pl = "Wybierz ładunek u dyspozytora ciężarówek.", en = "Choose freight at the truck depot." },
-  ui_job_patrol = { pl = "Pojedź na zgłoszenie na mieście.", en = "Answer a call in the city." },
+  ui_job_patrol = { pl = "Napad przy bankomacie. Zatrzymanie płaci więcej.", en = "ATM robbery. Arrest pays more." },
   ui_job_patient = { pl = "Pojedź do pacjenta w terenie.", en = "Visit a patient in the field." },
   ui_job_blood = { pl = "Transport krwi", en = "Blood run" },
   ui_job_witness = { pl = "Poszukaj świadka", en = "Find a witness" },

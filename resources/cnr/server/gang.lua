@@ -145,11 +145,8 @@ end
 CnR.on("cnr:gang:create", { CnR.str(80), CnR.str(8), CnR.oneOf(keys) }, {}, function(player, name, tag, colour)
   if player.gang then return CnR.say(player, "gang_already") end
   if not CnR.canChat(player) then return end -- nazwę widzą wszyscy, więc wyciszenie obejmuje i ją
-  name = name:match("^ *(.-) *$"):gsub(" +", " ")
-  -- litera z ogonkiem (U+00C0-U+017F) to dwa bajty; po zamianie zostaje samo ASCII, a długość jest w znakach.
-  -- Bez %w i %s, bo przy polskich ustawieniach systemu łapią też bajty spoza ASCII.
-  local plain = name:gsub("[\xC3-\xC5][\x80-\xBF]", "x")
-  if #plain < cfg.nameMin or #plain > cfg.nameMax or not plain:find("^[A-Za-z0-9][A-Za-z0-9 %-'.!&]*$") then
+  name = CnR.groupName(name)
+  if not name then
     return CnR.say(player, "gang_bad_name", cfg.nameMin, cfg.nameMax)
   end
   if #tag < 2 or #tag > 4 or tag:find("[^A-Za-z0-9]") then return CnR.say(player, "gang_bad_tag") end

@@ -290,6 +290,7 @@ assert(Mock.last(7, "cnr:wanted")[3] == 4 and Mock.last(5, "cnr:wanted")[4] == f
 CnR.addCrime(civ, Config.crimes.convoy, true)
 assert(civ.stars == 5 and civ.bounty == 2 and Mock.last(7, "cnr:wanted")[4] == true)
 assert(said(pal, "police_hunted", "nick5", 2 * Config.hunt.bounty))
+assert(Mock.last(6, "cnr:wanted")[9] == 2 * Config.hunt.bounty)
 assert(Mock.last(7, "cnr:wanted")[8] == 2 * Config.hunt.bounty and Mock.last(6, "cnr:wanted")[8] == 2 * Config.police.bounty)
 reset(civ, cop, pal)
 
@@ -371,6 +372,20 @@ run(31000)
 hit(other, civ); die(civ)
 assert(other.stars == 3, "zabicie niewinnego to morderstwo")
 reset(civ, cop, other)
+
+-- Ranny policjant nie prowadzi pościgu. Mandat po zejściu ze służby nie daje XP.
+civ, cop = Mock.join(60, "civ", 0.0), Mock.join(61, "cop", 0.0)
+cop.dead = true
+assert(not CnR.copNear(civ))
+cop.dead = false
+assert(CnR.copNear(civ))
+CnR.addCrime(civ, Config.crimes.shooting, false)
+ticket(cop, civ.id)
+assert(civ.ticket)
+cop.role = "med"
+Mock.fire(civ.id, "cnr:ticket:pay")
+assert(civ.stars == 0 and cop.xp == 0)
+reset(civ, cop)
 
 -- mandat -------------------------------------------------------------------
 civ, cop = Mock.join(16, "civ", 0.0), Mock.join(17, "cop", 0.0)
@@ -615,8 +630,9 @@ assert(rgb[1] > rgb[2] and rgb[2] == rgb[3], "czerwony napis")
 CnR.lang = "pl"
 Mock.run(100)
 assert(select(2, Client.count(Client.calls, "Text.AddEntry")).args[2] == "6/6 NAGRODA")
-remote("cnr:wanted", 5, "a", 5, true, 0, 0, 0, 500)
+remote("cnr:wanted", 5, "a", 5, true, 0, 0, 0, 500, 500)
 Mock.run(600)
+assert(Client.shown("wanted")[1].huntPrize == 500 and not Client.shown("wanted")[1].bounty)
 assert(select(2, Client.count(Client.calls, "Text.AddEntry")).args[2] == "5/6 NAGRODA $500")
 remote("cnr:wanted", 5, "a", 0, false, 0, 0, 0)
 count = draws()

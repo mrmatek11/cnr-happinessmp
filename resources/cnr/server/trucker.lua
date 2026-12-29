@@ -18,7 +18,7 @@ local function reserve(p, j, now)
       issue = issue + 1
       leases[bay] = now + cfg.lease
       j.issue, j.retry = issue, nil
-      return CnR.send(p, "cnr:trucker:spawn", i, j.cargo.model, j.base == yard and 2 or 1, issue)
+      return CnR.send(p, "cnr:trucker:spawn", i, j.cargo.model, j.base == yard and 2 or 1, issue, j.colour)
     end
   end
   j.retry = now + cfg.retry
@@ -133,7 +133,7 @@ local function board(from)
     end
   end
   local available = { table.unpack(choices) }
-  for i = 1, cfg.orders do
+  for i = 1, cfg.orders + #Config.company.cargo do
     local row = rows[i]
     if not row or row.expires <= now or row.target.disabled or row.target.inside or CnR.distance(from, row.target) ~= row.direct
       or row.load and row.load.disabled then
@@ -148,17 +148,22 @@ local function board(from)
         serial = serial + 1
         rows[i] = { id = serial, index = index, target = target, direct = direct, load = load, loadIndex = loading or nil,
           leg = leg, distance = load and CnR.distance(from, load) + leg or direct,
-          cargo = cfg.cargo[(i - 1) % #cfg.cargo + 1], expires = now + cfg.ttl + i * cfg.stagger }
+          cargo = Config.company.cargo[i - cfg.orders] or cfg.cargo[(i - 1) % #cfg.cargo + 1], expires = now + cfg.ttl + i * cfg.stagger }
       end
     end
   end
   return rows
 end
 
-local function quote(p, row, count)
+local function eligible(c, row)
+  return not row.cargo.tier or c and c.level >= row.cargo.tier
+end
+
+local function quote(p, row, count, c)
   local km, cargo = row.distance / 1000, row.cargo
   local bonus = CnR.bonus(p, "truck")
   local pay = (cfg.base + cfg.perKm * km) * (100 + cargo.premium + (count - 1) * cfg.chain) / 100
+  if c then pay = pay * (100 + Config.company.levels[c.level].bonus) / 100 end
   return math.floor(pay * bonus), math.floor((Config.job.xpBase + Config.job.xpPerKm * km) * bonus),
     cargo.speed and math.ceil(row.leg / cargo.speed) * 1000 + cfg.unload
 end
@@ -181,6 +186,8 @@ local function panel(p, open)
   local j, now = p.job, System.GetTime()
   local from, ready = origin(p)
   local data = { open = open, orders = {}, stats = CnR.truckStats(p), ready = ready and p.stars == 0 or false, back = cfg.back }
+  local c = CnR.company(p)
+  data.company = CnR.companyPanel(p, c)
   if j and j.cargo then
     data.run = { kind = j.kind, cargo = j.cargo.key, van = j.cargo.van, count = j.count, extra = (j.count - 1) * cfg.chain,
       health = math.floor(j.health * 100 / cfg.full), metres = CnR.position(p) and math.ceil(CnR.distance(p.pos, j)),
@@ -188,10 +195,10 @@ local function panel(p, open)
   end
   if from then
     for _, row in ipairs(board(from)) do
-      if not j or fits(j, row) then
-      local pay, _, limit = quote(p, row, j and j.count + 1 or 1)
+      if eligible(c, row) and (not j or fits(j, row)) then
+      local pay, _, limit = quote(p, row, j and j.count + 1 or 1, c)
       data.orders[#data.orders + 1] = { id = row.id, from = j and j.index or 0, load = row.loadIndex, to = row.index,
-        cargo = row.cargo.key, level = row.cargo.level, metres = math.ceil(row.distance), pay = pay,
+        cargo = row.cargo.key, model = row.cargo.tier and row.cargo.model, level = row.cargo.level, metres = math.ceil(row.distance), pay = pay,
         left = math.ceil((row.expires - now) / 1000), limit = limit and limit / 1000, van = row.cargo.van }
       end
     end
@@ -220,15 +227,24 @@ end)
 local function take(p, rows, i)
   local old, row = p.job, rows[i]
   local cargo, target = row.cargo, row.target
+  local c = CnR.company(p)
+  if not eligible(c, row) then return CnR.say(p, "co_fail") end
   if old and not fits(old, row) then return CnR.say(p, "truck_other") end
   if p.level < cargo.level then return CnR.say(p, "ui_need_level", cargo.level) end
   if not old and not CnR.ready(p, "job", Config.job.cooldown) then return CnR.say(p, "wait") end
   local count = old and old.count + 1 or 1
-  local pay, xp, limit = quote(p, row, count)
+  local pay, xp, limit = quote(p, row, count, c)
   rows[i] = nil
   local from = old and old.base or desk(p) or base
   local j = { base = from, target = target, index = row.index, cargo = cargo, count = count, health = old and old.health or cfg.full,
     pay = pay, xp = xp, load = row.load, due = limit, limit = not row.load and limit or nil, metres = math.floor(row.distance) }
+  if c then
+    j.company, j.share = c.id, c.share
+    if Config.company.levels[c.level].paint then
+      local colours = Config.company.colours
+      j.colour = colours[(c.id - 1) % #colours + 1]
+    end
+  end
   p.job, p.firstTruck = j, nil
   if not old then spawn(p) else j.issue, j.absent = old.issue, old.absent end
   if j.load then route(p, j, "truckload", from, j.load) else route(p, j, "truck", old.target, target) end
@@ -297,7 +313,7 @@ local function offer(p, j)
   CnR.say(p, more and "truck_more_chat" or "truck_end_chat", cfg.back)
 end
 
-CnR.on("cnr:trucker:state", { CnR.oneOf({ true, false }), CnR.num(0, cfg.full), CnR.int(1) }, civ, function(p, driver, health, id)
+CnR.on("cnr:trucker:state", { CnR.oneOf({ true, false }), CnR.num(), CnR.int(1) }, civ, function(p, driver, health, id)
   local j, now = p.job, System.GetTime()
   if not j or j.issue ~= id then return end
   if now - j.startedAt >= (j.limit or Config.job.timeout) then return CnR.endJob(p) end
@@ -336,9 +352,12 @@ CnR.on("cnr:trucker:state", { CnR.oneOf({ true, false }), CnR.num(0, cfg.full), 
     return CnR.say(p, "truck_loaded")
   end
   local pay = math.floor(j.pay * math.max(0, 1 - (1 - j.health / cfg.full) * j.cargo.loss))
+  -- Po udanej wypłacie błąd statystyk nie może otworzyć drugiej wypłaty.
+  if not j.settled then j.settled = CnR.companyPay(p, j, pay) end
+  pay = j.settled
+  if not pay then return end
   CnR.recordTruck(p, j.metres, pay)
   offer(p, j)
-  CnR.pay(p, pay)
   CnR.addXp(p, j.xp)
   CnR.did(p, "car")
   CnR.did(p, "truck")

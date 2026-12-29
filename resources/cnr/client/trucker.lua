@@ -10,6 +10,11 @@ local function remove(car)
   if not stopped and Game.DoesVehicleExist(car) then pending[car] = true end
 end
 
+CnR.command("/company", function(action, ...)
+  local arg = table.concat({ ... }, " ")
+  Events.CallRemote("cnr:company", { action or "info", arg ~= "" and arg or "-" })
+end)
+
 CnR.sends("/kurier", "cnr:trucker")
 CnR.sends("/courier", "cnr:trucker")
 CnR.command("/load", function(id)
@@ -63,18 +68,19 @@ local function create(model, slot, from)
   local ok, z = Game.GetGroundZFor3dCoord(x, y, from.z + Config.scenery.probe)
   if not ok or math.abs(z - from.z) > Config.scenery.drop then return end
   local a, b, low, c, d, high = Game.GetModelDimensions(model)
-  if a >= c or b >= d or math.max(-a, c) + cfg.margin > w or math.max(-b, d) + cfg.margin > l then return end
+  if a >= c or b >= d or math.max(-a, c) + cfg.margin > w then return end
+  l = math.max(l, math.max(-b, d) + cfg.margin) -- dłuższe auto sprawdza dłuższy pas, zamiast nie wyjechać nigdy
   if Game.IsAreaOccupied(x-l, y-w, z+Config.scenery.floor, x+l, y+w, z+high-low+cfg.margin,
-    false, true, true, true, false) then return end
+    false, true, true, false, false) then return end -- bez obiektów: słupki i krawężniki mapy blokowałyby pas na stałe
   local car = Game.CreateCar(model, x, y, z-low+0.0, true)
   if not car or car == 0 or not Game.DoesVehicleExist(car) then return end
   Game.SetCarHeading(car, (spot[3] or cfg.heading) + 0.0)
-  if not Game.SetCarOnGroundProperly(car) then remove(car) return end
+  if Game.SetCarOnGroundProperly(car) == false then remove(car) return end
   Game.LockCarDoors(car, Config.scenery.lock)
   return car
 end
 
-CnR.hear("cnr:trucker:spawn", function(slot, name, base, id)
+CnR.hear("cnr:trucker:spawn", function(slot, name, base, id, colour)
   if stopped or id <= latest then return end
   latest, issue = id, id
   local expires = System.GetTime() + cfg.lease - cfg.retry
@@ -96,6 +102,7 @@ CnR.hear("cnr:trucker:spawn", function(slot, name, base, id)
       Game.MarkModelAsNoLongerNeeded(model)
     end
     if not truck then return Events.CallRemote("cnr:trucker:blocked", { id }) end
+    if colour then Game.ChangeCarColour(truck, colour, colour) end -- NIESPRAWDZONE w grze
     local _, char = CnR.me()
     Game.WarpCharIntoCar(char, truck)
   end)

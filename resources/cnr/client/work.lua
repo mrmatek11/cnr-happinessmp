@@ -80,6 +80,7 @@ end)
 local stage
 CnR.hear("cnr:job", function(kind, x, y, z, msLeft)
   if stage then CnR.timer(stage, 0) end
+  if kind == "patrol" then msLeft = Config.jobs.patrol.limit end
   stage = msLeft and kind or nil
   if stage then CnR.timer(stage, msLeft) end
   CnR.unmark("job")
@@ -201,6 +202,15 @@ local function dropCar()
   if exists() then CnR.removeRide(car, pendingCars) end
   setCar(nil)
 end
+-- NIESPRAWDZONE w grze: po służbie oddaj radiowóz, także w trakcie ładowania.
+local onDuty
+CnR.hear("cnr:role", function(role)
+  if onDuty and role ~= "cop" then
+    if loadingCar and not loadingCar.key then loadingCar = nil end
+    if car and not privateKey then dropCar() end
+  end
+  onDuty = role == "cop"
+end)
 CnR.onStop(function()
   loadingCar = nil
   dropCar()
@@ -316,7 +326,7 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
       return CnR.show("garage_failed")
     end
     Game.SetCarHeading(handle, heading)
-    if not Game.SetCarOnGroundProperly(handle) then
+    if Game.SetCarOnGroundProperly(handle) == false then
       CnR.removeRide(handle, pendingCars)
       Game.MarkModelAsNoLongerNeeded(model)
       return CnR.show("garage_failed")

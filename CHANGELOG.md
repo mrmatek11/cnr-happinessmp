@@ -1,10 +1,21 @@
 # Historia zmian
 
-## 0.4.12
+## 0.5.2
 
 - Baza i Acter rezerwują stanowiska osobno. Przy zajętym pasie kierowca czeka na ponowienie. Gra sprawdza grunt i wymiary auta.
 - Kierowca wraca do zamkniętego auta przez E. Porzucone, zatopione i przewrócone auto można odebrać ponownie u dyspozytora. Zajęte auto czeka na opuszczenie.
 - Poprawiono powrót dekoracji i wybór wolnego miejsca dla odebranych aut. NIESPRAWDZONE w grze.
+
+## 0.5.1
+
+- Patrol przez /job prowadzi do napadu przy bankomacie. Za zatrzymanie jest dwa razy więcej niż za zabicie. Poszukiwany gracz przerywa zgłoszenie.
+- Od pięciu gwiazdek widać nagrodę za głowę osobno od podstawy za areszt. Ranny policjant nie zatrzymuje spadku gwiazdek.
+- Po służbie znika pusty radiowóz, a spóźniona zapłata mandatu nie daje XP innej roli.
+
+## 0.5.0
+
+- Firmy transportowe mają własny skład, bank z historią, poziomy i ranking. Szef ustala udział firmy w kursach.
+- W bazie i w Acter firmy odblokowują lakier oraz większe zlecenia na stal i maszyny. NIESPRAWDZONE w grze.
 
 ## 0.4.11
 

@@ -216,6 +216,8 @@ Wspólne u klienta (client/main.lua): `CnR.onStop(fn)` (sprzątanie po zatrzyman
 
 GUI u klienta (client/ui.lua): `CnR.ui(name, data)` = dane dla strony (punkt 7), `CnR.openMenu(name)`, `CnR.closeMenu()`, `CnR.menu` = nazwa otwartego menu albo nil, `CnR.timer(key, msLeft)` = odliczanie na ekranie (tekst `timer_<key>`, 0 kończy), `CnR.onPage(name, fn)` = zdarzenie ze strony, `CnR.addAction(fn)` = podpowiedź przy klawiszu akcji: `fn()` zwraca nil albo `{ text = "...", run = function }`, `CnR.uiReady()`.
 
+Patrol korzysta z /job. Serwer proponuje punkt przy bankomacie (player.offer), po przyjęciu job.metres liczy drogę, job.last ostatnią próbkę, job.since pobyt na miejscu. Wynik NPC zna tylko klient. Poszukiwany przerywa zgłoszenie. Lokalny licznik `patrol` odmierza `Config.jobs.patrol.limit`. Po rozłączeniu patrol przepada. /cuff lub akcja po wycelowaniu zatrzymuje podejrzanego.
+
 Pedy (client/npc.lua): `CnR.npcAt(kind, x, y, z)` stawia człowieka przy celu zadania (kind: patient, patrol, wreck), `CnR.npcAt(nil)` go zabiera.
 
 Podgląd (client/preview.lua): `CnR.closePreview()`, a dla pętli z npc.lua `CnR.checkPreview()`, `CnR.characterView()` i `CnR.updateCharacter()`.
@@ -267,6 +269,11 @@ Obrażenia i zabójstwa cywil-cywil nie dają gwiazdek ani morderstwa tylko, gdy
 
 Nagroda za zabójstwo (kasa do ręki, XP, seria, mnożniki `redzone.streaks`, nagroda za lidera) tylko przez `CnR.pairReady("redzone")` i nigdy za gracza z tego samego IP. Śmierć bez gwiazdek w środku: bez rachunku i czekania na medyka, wstanie po `redzone.respawn` w miejscu z `Config.places` przy brzegu koła (`redzone.edge`), inaczej w środku, a w ostateczności w szpitalu; przepada tylko kasa za zabójstwa od wejścia. Poszukiwany, więzień i aresztowany umierają zwykłymi zasadami. Po wstaniu `redzone.protect` ochrony przed graczami, kończy ją własne trafienie. Przy wejściu pistolet raz na strefę i `redzone.gun.cooldown`.
 
+### Firmy transportowe
+
+server/company.lua wykonuje SQL z parametrami tylko dla companies (nazwa, klucz, właściciel, bank, XP, udział), company_members (konto jako klucz) i company_log oraz odczytu nazw kont. Migracja wyłącznie CREATE IF NOT EXISTS. CnR.addMoney z funkcją zapisu obejmuje też dziennik i rozliczenie kursu. CnR.groupName w core sprawdza nazwy gangów i firm.
+cnr:company przez CnR.on (akcja z listy, tekst argumentu lub "-"). /company w client/trucker.lua. Kwota tylko dla przelewu jak w gangu. Dane trucker.company zawierają ranking, zaproszenie lub stan firmy, członków, historię i następny próg Config.company. Serwer przy przyjęciu blokuje stawkę i udział, po rozładunku księguje udział i XP dla tej samej firmy. Zmiana członkostwa nie przenosi kursu. Po rozwiązaniu firmy jej część przepada. Zlecenia firmowe w obu bazach i w serii. Kolor z company.colours według ID firmy.
+
 ### Gang
 
 Gang jest w bazie i trwa po wyjściu z gry; ekipa (niżej) żyje tylko w pamięci i służy do wspólnej gry tu i teraz. Najwyżej `gang.size` osób, konto jest w jednym gangu. Rangi: 3 szef (dokładnie jeden), 2 oficer, 1 członek. Zaprasza oficer i szef, wyrzuca tylko osoby niższej rangi, awans, degradację, przekazanie i rozwiązanie robi tylko szef. Zarządza się po nicku, więc działa też na członków poza grą. Szef nie może odejść, dopóki nie przekaże gangu albo go nie rozwiąże.
@@ -291,7 +298,7 @@ Transport ciężarowy. Klucz courier pozostaje w daily i achievements. Ranking w
 Transport (NIESPRAWDZONE w grze). server/trucker.lua i client/trucker.lua używają Config.trucker, CnR.starts, text_work i player.job. Od klienta przez CnR.on dla żywego cywila
 - `cnr:trucker` prowadzi do dyspozytora, `cnr:trucker:start` (id) otwiera menu trucker, `cnr:trucker:load` (id oferty) zaczyna kurs lub serię przy ostatnim rozładunku.
 - `cnr:trucker:state` (kierowca, zdrowie auta, numer wydania) potwierdza postój. Tylko klient zna auto, zajętość pasa i uszkodzenia. Serwer pilnuje czasu, pozycji, prędkości i najgorszego stanu. CnR.truckStopped sprawdza postój również w tick work.lua. `cnr:job:reach` ignorowane.
-- Do klienta `cnr:trucker:route` (id), `cnr:trucker:spawn` (jedno zarezerwowane stanowisko, model, dyspozytornia: 1 = baza, 2 = plac w Acter, numer wydania). `cnr:trucker:blocked` (numer wydania) prosi o ponowienie. Serwer przydziela pas, ogranicza czas prób i wymiany, odrzuca stare raporty. Pusty cnr:job usuwa auto. Komendy /trucker, /kurier, /courier, /job cywila i /load ID.
+- Do klienta `cnr:trucker:route` (id), `cnr:trucker:spawn` (jedno zarezerwowane stanowisko, model, dyspozytornia: 1 = baza, 2 = plac w Acter, numer wydania, opcjonalny kolor firmy). `cnr:trucker:blocked` (numer wydania) prosi o ponowienie. Serwer przydziela pas, ogranicza czas prób i wymiany, odrzuca stare raporty. Pusty cnr:job usuwa auto. Komendy /trucker, /kurier, /courier, /job cywila i /load ID.
 - job.cargo, count i health wracają przez CnR.resumeTruck. Etapy truckload (załadunek, tylko kurs z bazy; `job.load` do chwili załadunku, w serii towar czeka na miejscu), truck (dostawa), truckback (powrót lub kolejny kurs), truckcheck (po rozłączeniu po wypłacie najpierw odwiedź ostatni punkt). Brak drugiej wypłaty za ten sam kurs.
 - `cnr:trucker:inspect` () od policjanta pieszo: serwer bierze najbliższego kierowcę z ładunkiem w `inspect.distance`, raz na `inspect.cooldown`. Załadowana kontrabanda (`cargo.illegal`) kończy kurs, daje gwiazdki `smuggling` i nagrodę przez `CnR.pairReady`.
 - `Config.trucker.lane` i `yard.lane` zawierają x, y oraz opcjonalny obrót. Z to przybliżony grunt. Klient mierzy model i grunt, sprawdza zapas `margin` oraz zajętość. Rezerwacja trwa `lease`, próby co `retry` przez `wait`, wymiana co `replace`. `CnR.tickTruck` obsługuje kolejkę i porzucenie po `abandon`. Czasy w ms.
@@ -366,7 +373,8 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:manhunt` | - | - | /manhunt: przyjęcie zaproszenia w `manhunt.accept` (tylko zaproszony, warunki sprawdzane ponownie), inaczej stan obławy |
 | `cnr:blackmarket` | - | - | /blackmarket daje wskazówkę raz na konto i dzień |
 | `cnr:job:start` | kind z `Config.jobs` albo `Config.service` | alive | rola, brak zadania, brak gwiazdek. Czat: `/job`, `/blood`, `/witness`, `/taxi` |
-| `cnr:job:reach` | - | alive | odległość do celu i minimalny czas, przy `onFoot` w `Config.jobs` także pieszo; dla zadań z etapami ignorowane, bo serwer sam sprawdza w tick pozycję, minimalny czas etapu i termin |
+| `cnr:patrol` | arrest albo force | cop, alive | wynik lokalnego starcia. Tylko patrol, bez poszukiwanych. Serwer sprawdza drogę z kolejnych pozycji, czas, pieszo na miejscu i przerwę konta. |
+| `cnr:job:reach` | - | alive | odległość do celu i minimalny czas, przy `onFoot` w `Config.jobs` także pieszo; dla patrolu i zadań z etapami ignorowane, bo serwer sam sprawdza w tick pozycję, minimalny czas etapu i termin |
 | `cnr:job:quit` | - | - | ma zadanie |
 | `cnr:smuggle` | - | civ, alive | bez gwiazdek, zadania i napadu, świeża pozycja, przerwa konta (`smuggle.cooldown`) |
 | `cnr:race` | - | civ, alive | `/race`: bez zadania i napadu, świeża pozycja; otwarcie: kasa, `race.cooldown`; dołączenie: trwają zapisy, kasa |
@@ -386,6 +394,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:party:kick` | target:int | - | lider, cel w jego ekipie |
 | `cnr:party:chat` | tekst:string | cooldown 1000 | ma ekipę; bez `{` i `}` |
 | `cnr:gang` | "menu"/"chat"/"top"/"turfs" | - | tylko odczyt: zakładka Gang albo czat (`/gang`, `/gang top`, `/gang turfs`) |
+| `cnr:company` | akcja:string, argument:string | - | info, top, create, invite, accept, leave, kick, boss, close, share, deposit, withdraw. Zamknięcie wymaga nazwy, zaproszenie ID, zarządzanie członkiem nicku. |
 | `cnr:gang:create` | nazwa:string, tag:string, kolor:string | - | bez gangu i wyciszenia, poprawna i wolna nazwa oraz tag, `gang.cost` w banku; kolor z `gang.colours` |
 | `cnr:gang:invite` | target:int | - | oficer lub szef, wolne miejsce, cel zalogowany i bez gangu |
 | `cnr:gang:accept` | - | - | ważne zaproszenie, zapraszający nadal w tym gangu, wolne miejsce |
@@ -435,7 +444,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:party` | id, name, x, y, z, active | pozycja członka ekipy na mapę; active = false usuwa |
 | `cnr:turf` | id, x, y, z, promień, kolor | pole terenu na mapie w kolorze gangu; po wejściu na konto i po zmianie; promień 0 usuwa |
 | `cnr:turf:timer` | msLeft | odliczanie przejęcia (`timer_turf`); 0 kończy |
-| `cnr:wanted` | target, name, stars, visible, x, y, z, bounty | do wszystkich (kolor nicku i poziom nad nim dla widocznych, żywych graczy w zasięgu `Config.wanted.tag.distance`, bez siebie; od `hunt.stars` czerwony napis z nagrodą); visible i pozycja tylko dla policji, a od `hunt.stars` dla każdego; stars = 0 usuwa |
+| `cnr:wanted` | target, name, stars, visible, x, y, z, bounty, [huntPrize] | huntPrize to nagroda za głowę niezależna od kwoty za areszt. Do wszystkich (kolor nicku i poziom nad nim dla widocznych, żywych graczy w zasięgu `Config.wanted.tag.distance`, bez siebie; od `hunt.stars` czerwony napis z nagrodą); visible i pozycja tylko dla policji, a od `hunt.stars` dla każdego; stars = 0 usuwa |
 | `cnr:ticket` | msLeft | mandat do zapłaty; 0 = koniec |
 | `cnr:bots` | poziom, uzupełnij:bool | tylko do ściganego, 0 usuwa patrol. Serwer odnawia przydział, pozwala uzupełnić straty co 45 s. Brak odnowienia po zerwaniu połączenia usuwa patrol |
 | `cnr:waves` | fala, ilu, x, y, z, msLeft | do uczestnika co `waves.renew`: środek koła i fala; ilu = 0 to przerwa, fala = 0 koniec. Cisza przez `waves.expiry` usuwa bandytów. Zapłata tylko za przeżyty czas w kole i przejście `waves.move` m pieszo |
@@ -513,7 +522,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `invite` | {id, name, ms}; {} = koniec | serwer party |
 | `players` | [{id, name, role, level, party: bool, gang: bool}] wszyscy zalogowani, co 5 s | serwer party |
 | `admin` | {players: [{id, name, guest, muted}], bans: [{name, reason, left: sekundy, 0 = na zawsze}]} tylko do administratorów, co 5 s; odsłania zakładkę Admin | serwer admin |
-| `wanted` | [{id, name, stars, colour: "RRGGBB", text, distance?, bounty?, tracked}] | police.lua |
+| `wanted` | [{id, name, stars, colour: "RRGGBB", text, distance?, bounty?, huntPrize?, tracked}] | police.lua |
 | `job` | {kind, text} albo {} | work.lua |
 | `race` | {place, of, cp, cps, ms} = miejsce, liczba na starcie, zaliczone punkty z metą i czas od startu; tylko przy zmianie; {} = koniec | serwer race |
 | `drift` | {points, mult, left, link} = trwające combo; left z link ms do jego końca; {} = koniec | drift.lua |
@@ -542,7 +551,7 @@ Ze strony: `["look", "drawable"|"texture", część, krok]` (krok ±1), `["look"
 
 Lokalnie: `["camera", akcja, wartość?]` na kartach outfits i look w base, clothes i police. Akcje: outfits (cała postać), look (numer części opcjonalny), left/right, in/out, drag (przesunięcie w pikselach), off. Z czatu `/camera outfits|look [część]|left|right|in|out|off`. Jedna kamera z salonem, bez zmiany modelu. Koniec po utracie fokusu, obrażeniach, śmierci, areszcie, wejściu do auta lub zdobyciu gwiazdek.
 
-WebUI wysyła lokalne `["track", id]` do klienta policji. GPS przełącza się na istniejącym znaczniku. Działa tylko dla policjanta z widocznym celem. Znika przy utracie widoczności, przedawnieniu celu lub zmianie roli. Odległość jest w metrach, a `bounty` to podstawowa kwota za areszt przed premiami i limitami. Serwer przesyła 0 dla osób bez uprawnień, pozycji lub podstaw do aresztu. Rozliczenie pozostaje na serwerze.
+WebUI wysyła lokalne `["track", id]` do klienta policji. GPS przełącza się na istniejącym znaczniku. Działa tylko dla policjanta z widocznym celem. Znika przy utracie widoczności, przedawnieniu celu lub zmianie roli. Odległość jest w metrach, a `huntPrize` to publiczna nagroda od pięciu gwiazdek, a `bounty` to podstawowa kwota za areszt przed premiami i limitami. Serwer przesyła 0 dla osób bez uprawnień, pozycji lub podstaw do aresztu. Rozliczenie pozostaje na serwerze.
 
 WebUI trzyma rozmiar, kontrast tła, szczegółowość HUD i widoczność panelu zadań w `localStorage` pod kluczem `cnr.hud`, jeśli klient pozwala na zapis. Przy braku dostępu działają w pamięci strony.
 

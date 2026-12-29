@@ -299,13 +299,14 @@ const VIEWS = {
       !r && note(t("truck_tip"), "tip"),
       rows.length > 0 && [head(t(d.ready ? "truck_choose" : back ? "job_short_truck" : "truck_here"), t("truck_pay")),
         h("ul.items.dispatch", { "data-k": "orders" }, rows.map(o => item("order" + o.id, "loadTruck", o.id,
-          [h("b", null, t(o.van ? "truck_van" : "truck_big"), " · ", t("cargo_" + o.cargo), " · ", distance(o.metres)),
+          [h("b", null, o.model ? t("co_title") + " · " + o.model : t(o.van ? "truck_van" : "truck_big"), " · ", t("cargo_" + o.cargo), " · ", distance(o.metres)),
             h("small", null, t("depot_" + o.from), " → ", o.load && t("depot_" + o.load) + " → ", t("depot_" + o.to)),
             h("small", null, t("truck_row", o.level, t("risk_" + o.cargo, o.limit && clock(o.limit * 1000)), clock(o.left * 1000)))],
           h("b", null, money(o.pay)), { reason: st().level < o.level ? t("ui_need_level", o.level) : null, off: !d.ready })))],
       r && h("ul.items", { "data-k": "end" },
         back && item("back", "truckBack", "", t("truck_back", money(d.back))),
         item("quit", "quit", "", t(back ? "truck_finish" : "ui_job_quit"))),
+      d.company && h("section", { "data-k": "company" }, companyPanel(d.company)),
     ];
   },
 
@@ -637,7 +638,8 @@ const VIEWS = {
       !wanted.length && note(t("ui_no_wanted"), "none"),
       h("ul.rows", null, wanted.map(w => row("w" + w.id,
         [h("i.dot", { style: /^[0-9A-Fa-f]{6}$/.test(w.colour) ? `background:#${w.colour}` : null }), h("bdi", null, w.name), h("small.id", null, "ID " + w.id)],
-        [rich(w.text), cop && w.bounty > 0 && h("span.reward", null, t("ui_bounty_base") + " " + money(w.bounty))],
+        [rich(w.text), cop && w.bounty > 0 && h("span.reward", null, t("ui_bounty_base") + " " + money(w.bounty)),
+          w.huntPrize > 0 && h("span.reward", null, t("ui_hunt_prize") + " " + money(w.huntPrize))],
         stars(w.stars, num(S.catalog.maxStars)),
         cop && w.distance != null && [h("b", null, distance(w.distance)),
           button(t(w.tracked ? "ui_untrack" : "ui_track"), "track", w.id, { pressed: !!w.tracked })]))),
@@ -752,4 +754,33 @@ function vehicleArt(group) {
       path("M11 40h176l2 9H11Z", "#080b1150"),
       path("M12 33h12v5H12Z", "#f7634e"), path("M171 35h13l2 5h-9Z", "#ffe4a8"),
       wheel(43), wheel(155)]);
+}
+
+function companyPanel(d) {
+  const c = S.catalog.company, tier = c.levels[d.level - 1], next = c.levels[d.level];
+  const field = (action, label, title) => h("form.chat", { "data-form": "none", "data-k": "co_" + action, autocomplete: "off" },
+    h("input", { name: "co_" + action, placeholder: label, "aria-label": label,
+      maxlength: action === "create" ? S.catalog.gang.nameMax : undefined, inputmode: action === "create" ? "text" : "numeric" }),
+    button(title, "company", action));
+  const sure = (action, label) => S.confirm === action ? button(t("ui_gang_sure"), "company", action, { cls: "danger" })
+    : button(t(label), "confirm", action);
+  return [head(t("co_title"), d.name),
+    !tier && [d.invite && [note(t("co_invite", d.invite), "coinvite"), button(t("ui_accept"), "company", "accept")],
+      field("create", t("ui_gang_name"), t("co_create", money(c.cost), c.level))],
+    tier && [
+      note(t("co_level", d.level, d.xp, tier.bonus, d.share), "colevel"),
+      next && note([t("co_next", next.xp, next.bonus, next.size), next.paint && !tier.paint && t("co_paint"),
+        ...list(c.cargo).filter(q => q.tier === d.level + 1).map(q => q.model + " · " + t("cargo_" + q.key))].filter(Boolean).join(" · "), "conext"),
+      note(t("co_gross"), "cogross"),
+      head(t("ui_members"), list(d.members).length + " / " + tier.size),
+      h("ul.rows", { "data-k": "coroster" }, list(d.members).map(m => row(m.name, m.name, m.boss && t("co_owner"),
+        d.boss && !m.boss && sure("boss:" + m.name, "ui_gang_boss"), d.boss && !m.boss && sure("kick:" + m.name, "ui_kick")))),
+      d.boss && field("invite", t("co_id"), t("ui_invite_btn")),
+      head(t("ui_bank"), money(d.bank)),
+      field("deposit", t("ui_gang_amount"), t("ui_gang_deposit")),
+      d.boss && [field("withdraw", t("ui_gang_amount"), t("ui_gang_withdraw")), field("share", t("co_share", c.min, c.max), t("co_set"))],
+      h("ul.rows", { "data-k": "colog" }, list(d.log).map((r, i) => row("log" + i, r.name,
+        t(r.kind === "order" ? "co_order" : "ui_gang_" + r.kind) + " · " + money(r.amount)))),
+      d.boss ? sure("close:" + d.name, "co_close") : sure("leave", "co_leave")],
+    head(t("co_top")), h("ul.rows", { "data-k": "cotop" }, list(d.top).map((r, i) => row("co" + i, (i + 1) + ". " + r.name, t("co_xp", r.xp))))];
 }

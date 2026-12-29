@@ -342,6 +342,8 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 |---|---|---|
 | `Config.bike` | `SANCHEZ` | `0x2EF89E46` |
 | `Config.bike.tracks[3]` | `SULTANRS` | `0xEE6024BC` |
+| `Config.company.cargo[1]` | `FLATBED` | `0x50B0215A` |
+| `Config.company.cargo[2]` | `PACKER` | `0x21EEE87D` |
 | `Config.jump` | `E2_Parachute` ⚠ | `0x58D6A0A0` |
 | `Config.scenery.objects[1]` | `cj_SECURITY_hut_1` ⚠ | `0x31EE5E2B` |
 | `Config.scenery.objects[2]` | `BM_generator_2` ⚠ | `0xC4F70037` |

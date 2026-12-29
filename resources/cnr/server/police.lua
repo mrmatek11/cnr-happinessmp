@@ -14,7 +14,8 @@ local function showWanted(player)
     local prize = 0
     if visible and other.role ~= "cop" then prize = player.bounty * hunt.bounty
     elseif visible and player.stars >= police.arrestStars then prize = player.bounty * police.bounty end
-    CnR.send(other, "cnr:wanted", player.id, player.name, player.stars, visible, x, y, z, prize)
+    CnR.send(other, "cnr:wanted", player.id, player.name, player.stars, visible, x, y, z, prize,
+      visible and player.stars >= hunt.stars and player.bounty * hunt.bounty or 0)
   end
 end
 
@@ -55,7 +56,7 @@ end
 
 local function copNear(player)
   for _, other in pairs(CnR.players) do
-    if other.role == "cop" and CnR.near(player, other, police.chaseDistance) then return true end
+    if other.role == "cop" and CnR.able(other) and CnR.near(player, other, police.chaseDistance) then return true end
   end
   return false
 end
@@ -111,7 +112,7 @@ CnR.on("cnr:ticket:pay", {}, { alive = true }, function(player)
   player.loot, fine = player.loot - cash, fine + cash
   CnR.clearStars(player, true)
   CnR.say(player, "police_ticket_paid", fine)
-  if CnR.players[cop.id] ~= cop then return end
+  if CnR.players[cop.id] ~= cop or cop.role ~= "cop" then return end
   CnR.say(cop, "police_ticket_done", player.name)
   -- tylko XP: grzywna dla policjanta byłaby przelewem między kontami
   if not CnR.sameParty(cop, player) and CnR.pairReady("ticket", cop, player) then CnR.addXp(cop, police.ticketXp) end

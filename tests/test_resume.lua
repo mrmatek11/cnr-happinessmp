@@ -1,7 +1,7 @@
 -- Rozłączenie w trakcie zadania: po zalogowaniu wraca ten sam cel, zapłata i rola, a teleport do bazy nic nie daje.
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "shared/text_work", "shared/text_service",
   "shared/text_police", "server/core", "server/sha256", "server/data", "server/role", "server/account", "server/progress", "server/party",
-  "server/police", "server/robbery", "server/case", "server/director", "server/work", "server/trucker", "server/shop", "server/service", "server/smuggle")
+  "server/police", "server/robbery", "server/case", "server/director", "server/work", "server/company", "server/trucker", "server/shop", "server/service", "server/smuggle")
 Config.event.kinds = {}
 Player.GetIP = function(id) return "10.0.0." .. id end
 Mock.load("server/achievements")

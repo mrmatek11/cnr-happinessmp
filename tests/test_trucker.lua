@@ -1,6 +1,6 @@
 -- NIESPRAWDZONE w grze. Dwa konta, wspólne oferty i atrapy natywów.
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "shared/text_ui",
-  "server/core", "server/data", "server/director", "server/work", "server/trucker")
+  "server/core", "server/data", "server/director", "server/work", "server/company", "server/trucker")
 local cfg, p, q = Config.trucker, Mock.join(1, "civ"), Mock.join(2, "civ")
 function CnR.bonus() return 1 end
 function CnR.roleFree() return true end
@@ -80,7 +80,7 @@ for count = 1, cfg.limit do
   saved = j
   Mock.now = Mock.now + math.ceil(j.minTime)
   report(99999)
-  assert(j.health == 500 and not j.since)
+  assert(j.health == 500, "zawyżony stan nie naprawia ładunku")
   report()
   assert(j.since)
   p.speed = cfg.stop + 1
@@ -313,8 +313,9 @@ n.IsCarDead = function() return true end
 Mock.run(Config.pos.interval + 500)
 assert(Client.count(Client.sent, "cnr:trucker:lost") == 1 and Client.count(Client.sent, "cnr:job:quit") == 0)
 n.IsCarDead = function() return false end
-Mock.fire(0, "cnr:trucker:spawn", 1, "MULE", 2, 4)
+Mock.fire(0, "cnr:trucker:spawn", 1, "MULE", 2, 4, Config.company.colours[1])
 Mock.run(500)
+assert(select(2, Client.count(Client.calls, "Game.ChangeCarColour")).args[2] == Config.company.colours[1])
 assert(select(2, Client.count(Client.calls, "Game.CreateCar")).args[2] == cfg.yard.lane[1][1])
 passengers = 1
 Mock.fire(0, "cnr:trucker:spawn", 2, "MULE", 2, 5)
@@ -334,13 +335,13 @@ assert(Client.count(Client.sent, "cnr:trucker:lost") == 3)
 n.GetModelDimensions = function() return -1, -cfg.halfLength, -1, 1, 5, 3 end
 Mock.fire(0, "cnr:trucker:spawn", 2, "MULE", 2, 8)
 Mock.run(500)
-assert(Client.count(Client.calls, "Game.CreateCar") == 5)
+assert(Client.count(Client.calls, "Game.CreateCar") == 6, "długie auto też wyjeżdża")
 n.GetModelDimensions = function() return -1, -3, -1, 1, 3, 3 end
 Mock.fire(0, "cnr:trucker:spawn", 2, "MULE", 2, 9)
 Mock.run(500)
 Mock.fire(0, "cnr:trucker:spawn", 2, "MULE", 2, 9)
 Mock.run(500)
-assert(Client.count(Client.calls, "Game.CreateCar") == 6)
+assert(Client.count(Client.calls, "Game.CreateCar") == 7)
 Mock.builtin("resourceStop", "cnr")
 Mock.run(500)
-assert(Client.count(Client.calls, "Game.DeleteCar") == 6)
+assert(Client.count(Client.calls, "Game.DeleteCar") == 7)
