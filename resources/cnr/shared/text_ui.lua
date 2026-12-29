@@ -271,7 +271,7 @@ local items = {
   molotov = { "Koktajl Mołotowa", "Molotov cocktail" }, ak47 = { "Karabin szturmowy", "Assault rifle" },
   m4 = { "Karabinek", "Carbine" }, sniper = { "Karabin snajperski", "Sniper rifle" },
   snack = { "Przekąska", "Snack" }, medkit = { "Apteczka", "First aid kit" }, light = { "Lekka kamizelka", "Light vest" },
-  heavy = { "Ciężka kamizelka", "Heavy vest" }, repair = { "Naprawa auta", "Car repair" },
+  heavy = { "Ciężka kamizelka", "Heavy vest" }, repair = { "Naprawa i mycie", "Repair and wash" },
 }
 
 local skins = {

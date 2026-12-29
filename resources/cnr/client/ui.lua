@@ -28,6 +28,7 @@ function CnR.openMenu(name)
   if not CnR.logged then name = "login" end
   if CnR.menu ~= name and CnR.closePreview then CnR.closePreview() end
   if CnR.menu and CnR.menu ~= name and CnR.cancelLook then CnR.cancelLook() end
+  if CnR.menu ~= name and CnR.cancelPaint then CnR.cancelPaint() end
   CnR.menu = name
   WebUI.SetFocus(page)
   WebUI.SetZIndex(page, 1) -- menu nad czatem
@@ -41,6 +42,7 @@ function CnR.closeMenu()
   if CnR.closePreview then CnR.closePreview() end
   if not CnR.menu then return end
   if CnR.cancelLook then CnR.cancelLook() end
+  if CnR.cancelPaint then CnR.cancelPaint() end
   CnR.menu = nil
   CnR.ui("open", {})
   WebUI.SetZIndex(page, -1)
@@ -91,6 +93,7 @@ local function catalog()
     maxLevel = Config.maxLevel, maxStars = #Config.wanted.levels, partySize = Config.party.size,
     passwordMin = Config.account.minPassword, passwordMax = Config.account.maxPassword,
     market = { stars = Config.market.stars, price = Config.market.price },
+    workshop = Config.workshop,
     version = Config.version, menuKey = keys.menu.name, useKey = keys.use.name,
     padMenuKey = pad.menuName, tasksKey = keys.tasks.name,
   }

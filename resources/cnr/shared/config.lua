@@ -451,6 +451,13 @@ Config = {
     },
     carCooldown = 60000,
     garage = { places = { base = true, garage = true, dealer = true }, carDistance = 12, sprite = 75 },
+    -- Lakiernia w miejscach typu garage. Płaci się za każdą zmienioną rzecz, prywatne auto zapamiętuje wygląd.
+    workshop = {
+        paint = 400,                -- kolor główny i drugi razem
+        gloss = 150, livery = 500, extras = 200,
+        -- "Lakieruj i zgub policję": tylko w aucie, do max gwiazdek i bez policjanta w promieniu police.chaseDistance
+        stars = { max = 3, price = 500, cooldown = 600000 }, -- price za każdą gwiazdkę, oprócz lakieru
+    },
 
     jobs = {                        -- zadania z NPC, działają na pustym serwerze
         courier = { role = "civ" }, -- dowieź paczkę
@@ -622,6 +629,7 @@ Config = {
 -- Źródło: pliki mapy gry (wejścia do prawdziwych lokali, punkty ze skryptów ulicznych). Z inside: sprzedawca w
 -- środku za ladą (z = podłoga + 1, dane wnętrz mlo), bez inside: 2 m przed drzwiami.
 -- Drzwi mogą być zamknięte w multi, NIESPRAWDZONE w grze. Poprawki: /place, nowe miejsca: /mark TYP.
+-- atBase: punkt należy do bazy, więc nie ma tam napadów, zdarzeń, celów zadań ani skrytek.
 -- W miejscu stoi człowiek z Config.npc.models; heading (opcjonalny) = w którą stronę patrzy.
 Config.places = {
     { kind = "clothes",  x = 10.8, y = -657.2, z = 14.9 }, -- Perseus
@@ -667,4 +675,5 @@ Config.places = {
     { kind = "guns",     x = 1055.4, y = 86.1, z = 34.2 }, -- sklep z bronią, Broker
     { kind = "guns",     x = 71.0, y = -343.1, z = 11.2 }, -- sklep z bronią, Chinatown
     { kind = "base",     x = -278.9, y = -604.8, z = 5.2 }, -- 4 m przed startem
+    { kind = "garage",   x = -269.0, y = -627.0, z = 5.2, atBase = true }, -- warsztat przy bazie, wyspa między jezdniami pętli przed ratuszem
 }

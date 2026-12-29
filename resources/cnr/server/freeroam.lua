@@ -26,7 +26,7 @@ local function refresh()
   if day == today then return end
   local ids = {}
   for id, place in ipairs(Config.places) do
-    if not place.disabled and not place.inside and place.kind ~= "base" then ids[#ids + 1] = id end
+    if not place.disabled and not place.inside and not place.atBase and place.kind ~= "base" then ids[#ids + 1] = id end
   end
   table.sort(ids, function(a, b)
     local x, y = shuffle(a, day), shuffle(b, day)

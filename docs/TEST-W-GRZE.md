@@ -80,6 +80,10 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 35 | Kup zwykłe Futo i Futo Drift. Przywołaj oba po kolei, wysiądź i wsiądź, przesiądź się do obcego auta i wróć, sprzedaj jedno. | Tylko Futo Drift się ślizga, także po powrocie. Sprzedaż jednego nie zabiera drugiego. |
 | 36 | W Futo Drift wpisuj `/traction 1`, `0.8`, `0.6`, `0.4` (tylko `Config.dev`). | Zapisz wartość, przy której auto łatwo wchodzi w poślizg i da się prowadzić, i wpisz ją do `Config.drift.traction`. |
 | 37 | Dwóch graczy z różnych adresów: M → Test → Zdarzenia → konkurs driftu. | Odliczanie u obu, po 4 min wygrywa lepsze combo. Gdy wynik ma jeden gracz, nagrody nie ma. |
+| 38 | Podjedź własnym autem do warsztatu przy bazie (na wyspie za parkingiem, ID 44), naciśnij E w aucie. Wybierz oba kolory i połysk, zamknij menu bez zakupu. Powtórz i zamów. Schowaj auto i przywołaj po minucie, także po ponownym zalogowaniu. | Auto od razu zmienia kolor, po zamknięciu wraca stary. Po zakupie opłata raz, a auto wraca w nowym lakierze. **Drugi gracz widzi nowy wygląd.** Zapisz, czy połysk w ogóle widać i czy mechanik stoi na ziemi, a nie na jezdni. |
+| 38a | To samo pieszo przy mechaniku, z autem z ulicy i służbowym. Sprawdź model z dodatkami (np. taksówka, Bobcat) i z malowaniami. | Lakier działa, komunikat mówi, że wygląd nie zostaje. Przyciski Dodatki i Malowanie są tylko przy modelach, które je mają. Włączenie dodatku nie naprawia auta. |
+| 38b | Pobrudź i uszkodź auto, kup naprawę w warsztacie. | Auto jest całe i czyste, także u drugiego gracza. |
+| 38c | Zdobądź 2 gwiazdki, zgub policję, podjedź i wybierz „Zamów i zgub policję”. Powtórz z policjantem w pobliżu, przy 4 gwiazdkach i od razu drugi raz. | Gwiazdki znikają, łup zostaje, koszt to lakier i $500 za gwiazdkę. W pozostałych przypadkach odmowa bez opłaty. |
 
 ## Kontrola menu i HUD
 

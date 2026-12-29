@@ -22,6 +22,8 @@ local function myCar()
   car = nil
 end
 
+CnR.myCar = myCar
+
 local function report(now)
   local mine = CnR.state.role ~= "" and myCar()
   if mine and math.min(Game.GetCarHealth(mine), Game.GetEngineHealth(mine)) < cfg.damaged then

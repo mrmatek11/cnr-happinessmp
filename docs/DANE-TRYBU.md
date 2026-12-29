@@ -53,6 +53,7 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
 | 41 | Handlarz bronią (`guns`) | 1055.4, 86.1, 34.2 |  |  | $1000-1800, 45 s | sklep z bronią, Broker |
 | 42 | Handlarz bronią (`guns`) | 71.0, -343.1, 11.2 |  |  | $1000-1800, 45 s | sklep z bronią, Chinatown |
 | 43 | Baza (`base`) | -278.9, -604.8, 5.2 |  |  |  | 4 m przed startem |
+| 44 | Warsztat (`garage`) | -269.0, -627.0, 5.2 |  |  | $500-900, 40 s | warsztat przy bazie, wyspa między jezdniami pętli przed ratuszem |
 
 ## Inne punkty w configu
 

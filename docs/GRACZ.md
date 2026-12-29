@@ -26,12 +26,21 @@ Policjant w **M → Poszukiwani** może wybrać **Prowadź** przy widocznym celu
 
 W salonie lub bazie kup auto i wybierz kolor. W **M → Moje auta** przywołaj je albo wpisz np. `/car blista`, jeśli masz Blistę. Po zakupie auto czeka w garażu. Możesz przywołać je również poza garażem, jeśli nie trwa pościg.
 
-- **GPS do garażu** albo `/garage` prowadzi do najbliższego czynnego punktu. Powtórzenie wyłącza trasę. Dostępne są baza, trzy salony i warsztat.
+- **GPS do garażu** albo `/garage` prowadzi do najbliższego czynnego punktu. Powtórzenie wyłącza trasę. Dostępne są baza, trzy salony i dwa warsztaty.
 - **Schowaj** albo `/park` działa przy garażu. Wyjdź z pojazdu, poczekaj na pasażerów i stań do 12 m od auta. Nie możesz mieć gwiazdek ani uczestniczyć w napadzie lub wyścigu.
 - Auto służbowe i pojazdy z ulicy nie trafiają do prywatnego garażu. Parkowanie jest darmowe. Przywołania dzieli minuta, także po schowaniu.
 - Po zalogowaniu możesz ponownie przywołać swoje auta z zapisanym kolorem. Sprzedaż w salonie lub bazie zwraca połowę ceny. Stan uszkodzeń i dokładne miejsce postoju nie są zapisywane.
 
 Gdy auto jest uszkodzone, wybierz **M → Moje auta → Wezwij mechanika** albo wpisz `/mechanic` i zostań przy aucie. Naprawa nic Cię nie kosztuje. Bez mechanika w grze kupisz ją w warsztacie za $250.
+
+## Warsztat
+
+Jeden warsztat stoi przy bazie, drugi w Broker. Podjedź autem jako kierowca i naciśnij **E**, w aucie albo pieszo przy mechaniku. Auto od razu pokazuje wybrany wygląd, a zamknięcie menu bez zakupu wszystko cofa.
+
+- Naprawa z myciem kosztuje $250, nowy lakier (oba kolory) $400, połysk $150, malowanie $500, dodatki $200. Malowanie i dodatki widać tylko przy modelach, które je mają.
+- Prywatne auto zapamiętuje wygląd i wraca w nim z garażu. Obce i służbowe też pomalujesz, ale bez zapisu.
+- **Zamów i zgub policję** zdejmuje najwyżej 3 gwiazdki: cena lakieru i $500 za każdą. Musisz siedzieć w aucie i mieć nowy kolor, a żaden policjant nie może być w promieniu 150 m. Działa raz na 10 minut. Łup zostaje w ręku.
+- Komendy: `/workshop` (cennik i numery lakierów), `/paint KOLOR [DRUGI] [POŁYSK]`, `/livery N`, `/extra N`, `/respray [KOLOR]` (lakier i zgubienie policji), `/get repair`.
 
 ## Pozostałe role
 

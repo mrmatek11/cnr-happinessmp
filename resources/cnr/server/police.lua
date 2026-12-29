@@ -50,6 +50,8 @@ local function copNear(player)
   return false
 end
 
+CnR.copNear = copNear
+
 function CnR.inChase(player)
   if player.role == "civ" then return player.stars > 0 end
   if player.role == "cop" then

@@ -20,6 +20,7 @@
     <script type="shared" src="shared/text_dev.lua"/>
     <script type="shared" src="shared/text_freeroam.lua"/>
     <script type="shared" src="shared/text_drift.lua"/>
+    <script type="shared" src="shared/text_workshop.lua"/>
     <script type="shared" src="shared/text_ui.lua"/>
 
     <script type="server" src="server/core.lua"/>
@@ -71,6 +72,7 @@
     <script type="client" src="client/npc.lua"/>
     <script type="client" src="client/places.lua"/>
     <script type="client" src="client/work.lua"/>
+    <script type="client" src="client/workshop.lua"/>
     <script type="client" src="client/redzone.lua"/>
     <script type="client" src="client/race.lua"/>
     <script type="client" src="client/freeroam.lua"/>

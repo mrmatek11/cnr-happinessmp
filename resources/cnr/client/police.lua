@@ -8,7 +8,7 @@ local reported = {}
 local function nearestPlace(radius)
   local me, best, bestDist = CnR.here(), nil, radius
   for id, place in ipairs(Config.places) do
-    if not place.disabled and Config.robbery.kinds[place.kind] then
+    if not place.disabled and not place.atBase and Config.robbery.kinds[place.kind] then
       local d = CnR.distance(me, place)
       if d <= bestDist then best, bestDist = id, d end
     end

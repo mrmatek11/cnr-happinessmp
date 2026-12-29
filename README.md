@@ -91,7 +91,7 @@ Po zmianach w konfiguracji uruchom `& $env:PYTHON tools/dane_trybu.py` i sprawd�
 ## Sterowanie
 
 **E** rozmowa, zakupy, mandat, areszt, podniesienie rannego. **M** menu. **F7** panel zadań. **Esc** zamyka. Wszystko działa też komendami (`/help`), na wypadek gdyby strona GUI się nie wczytała.
-Garaże obsługują baza, trzy salony i warsztat. W M → Moje auta wybierz GPS lub użyj `/garage`. Wysiądź i schowaj puste auto przez `/park`.
+Garaże obsługują baza, trzy salony i dwa warsztaty. W M → Moje auta wybierz GPS lub użyj `/garage`. Wysiądź i schowaj puste auto przez `/park`.
 
 Napad: wyceluj bronią w sprzedawcę albo wpisz `/rob`.
 

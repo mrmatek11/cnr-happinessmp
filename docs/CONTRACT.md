@@ -44,6 +44,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/mech.lua, client/mech.lua, shared/text_mech.lua | uszkodzone auta graczy, wezwanie mechanika, naprawa, auto przy zadaniu `wreck` | 3. Medyk |
 | server/work.lua, client/work.lua | zadania, eksport, zdarzenia; po stronie klienta też auta, broń, zakupy | 4. Auta i prace |
 | server/shop.lua | zakup, sprzedaż i podstawienie auta, towary, broń | 4. Auta i prace |
+| client/workshop.lua, shared/text_workshop.lua (serwer: `cnr:car:paint` w server/shop.lua) | warsztat: podgląd i zakup wyglądu auta, komendy `/workshop /paint /respray /livery /extra`; `Config.workshop` | 4. Auta i prace |
 | server/service.lua, shared/text_service.lua | zadania z etapami: transport krwi, poszukiwanie świadka i taksówka | 4. Auta i prace |
 | server/director.lua, shared/text_director.lua | reżyser zdarzeń: kto aktywny, co i kiedy rusza, /events; teksty także hill i manhunt | 4. Auta i prace |
 | server/hill.lua | król wzgórza i bitwa o sklep | 4. Auta i prace |
@@ -139,7 +140,10 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.sendState(player)` | data | wysyła `cnr:state` |
 | `CnR.inBase(player)`, `CnR.atPlace(player, kind)` | data | w bazie; w bazie albo przy miejscu danego typu |
 | `CnR.occupied(player)` -> klucz tekstu albo nil | work | trwa zadanie, napad albo brak świeżej pozycji; gracz dostaje powód na czat |
-| `CnR.carsOf(player)` -> lista {car_key, colour}, `CnR.addCar(player, key, colour)` -> bool, `CnR.removeCar(player, key)` -> bool | data | auta w bazie |
+| `CnR.atWorkshop(pos)` -> bool | util | punkt przy czynnym miejscu typu `garage`; baza go nie zastępuje, inaczej niż w `CnR.atPlace` |
+| `CnR.copNear(player)` -> bool | police | policjant bliżej niż `police.chaseDistance` |
+| `CnR.paintCar(player, car, colour, colour2, gloss, livery, extras)` -> bool | data | zapis wyglądu auta z `CnR.carsOf`; -1 = bez zmian |
+| `CnR.carsOf(player)` -> lista {car_key, colour, colour2, gloss, livery, extras}, `CnR.addCar(player, key, colour)` -> bool, `CnR.removeCar(player, key)` -> bool | data | auta w bazie |
 | `CnR.bonus(player, kind)` -> liczba | progress | mnożnik kasy i XP: bonus dnia razy bonus poziomu; kind jak w `CnR.did` |
 | `CnR.did(player, kind)` | progress | gracz zrobił rzecz, za którą serwer właśnie dał nagrodę; liczy wyzwania dnia. kind: courier, patrol, patient, export, rob, escape, arrest, revive, convoy, wreck, repair, car (tylko pierwsze kroki) |
 | `CnR.dayNumber(t)` | progress | numer dnia z lokalnej daty serwera |
@@ -293,6 +297,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:goods:buy` | goodsKey | alive | typ miejsca z `places` albo baza, poziom, kasa |
 | `cnr:car:call` | carKey | civ, alive | właściciel, także poza bazą, cooldown, bez pościgu |
 | `cnr:car:park` | carKey | civ, alive | właściciel, świeża pozycja przy bazie, salonie lub warsztacie, bez gwiazdek, napadu i wyścigu |
+| `cnr:car:paint` | carKey albo "-", colour, colour2, gloss: z `carColours` lub -1, livery:int -1..31, extras:int -1..511, hide: 0 lub 1 | alive | warsztat (`CnR.atWorkshop`), właściciel przy kluczu, kasa, cooldown 1 s. -1 = bez zmian, płaci się za zmienione rzeczy z `Config.workshop`. `hide` = 1 zdejmuje gwiazdki: nowy kolor, cywil w aucie, do `stars.max`, bez policjanta w pobliżu, napadu, skoku, wyścigu, obławy i aresztu, cooldown `stars.cooldown`. Odmowa nie pobiera opłaty |
 | `cnr:car:service` | - | alive | rola; baza, a dla policji też "police", dla medyka "hospital", dla mechanika "garage"; cywil tylko w czasie kursu; cooldown |
 | `cnr:weapon:buy` | weaponKey | alive | poziom i kasa; baza lub "guns" bez gwiazdek, albo dzisiejszy handlarz (tylko cywil do market.stars, zniżka) |
 | `cnr:redzone:info` | "menu" \| "chat" | - | stan ruchomej strefy, czas, odległości i pierwsza trójka; "chat" (/redzone) pisze wiersze, "menu" (otwarcie Rozrywki) odsyła `cnr:ui` `redzones` |
@@ -362,10 +367,11 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:med:hospital` | x, y, z, heading | odródź się w szpitalu |
 | `cnr:mech:calls` | lista {id, x, y, z, called} | do mechanika, co 2 s i po zmianie, zawsze cała: wezwania (called, znacznik na mapie) i uszkodzone auta do `mech.nearDistance` |
 | `cnr:mech:fix` | - | do właściciela: napraw swoje auto i odpowiedz `cnr:mech:fixed` |
-| `cnr:car:spawn` | model, colour, key | klucz prywatnego auta albo pusty tekst dla służbowego. Postaw auto na najbliższej drodze, a w bazie na wolnym miejscu z `Config.parking`; poprzednie usuń, chyba że ktoś w nim siedzi. Przy colour = -1 zostaw fabryczny |
+| `cnr:car:spawn` | model, colour, key, colour2?, gloss?, livery?, extras? | klucz prywatnego auta albo pusty tekst dla służbowego. Postaw auto na najbliższej drodze, a w bazie na wolnym miejscu z `Config.parking`; poprzednie usuń, chyba że ktoś w nim siedzi. Przy colour = -1 zostaw fabryczny, przy colour2 = -1 daj drugi kolor taki jak pierwszy, pozostałe -1 = bez zmian. extras: bit i-1 = dodatek i |
+| `cnr:car:paint` | colour, colour2, gloss, livery, extras | opłacony wygląd auta z ostatniego zamówienia; -1 = bez zmian |
 | `cnr:car:park` | key | schowaj zgodne prywatne auto, jeśli jest puste i do 12 m od gracza przy garażu |
 | `cnr:car:sold` | key | anuluj ładowanie albo usuń puste sprzedane auto. Zajęte oddaj grze |
-| `cnr:goods:give` | goodsKey | dodaj zdrowie, pancerz albo napraw auto |
+| `cnr:goods:give` | goodsKey | dodaj zdrowie, pancerz albo napraw i umyj auto (używane, a pieszo to, którym gracz przyjechał do warsztatu) |
 | `cnr:weapon:give` | weaponId, ammo | daj broń |
 | `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery, blooddrop, pickup i smuggle także czas etapu, kind = "" usuwa |
 | `cnr:stash` | x, y, z, near | skrytka w pobliżu; near = false usuwa znacznik |
@@ -393,6 +399,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `events` | {kind, ms, hour, bonus, record?: {name, time}, drift?: {best, top: [{name, score}]}} = trwa i tyle zostało; bez kind: za ms następne; hour i bonus (%) = godzina zdarzeń; record = rekord najbliższej trasy wyścigu, puste name = brak; przy otwarciu Rozrywki | serwer director |
 | `redzones` | {ms?, closing?, metres?, always: [{key, metres}], top: [{name, kills}]}; bez ms ruchoma zamknięta, metres "?" bez pozycji; przy otwarciu Rozrywki | serwer redzone |
 | `garage` | {active?: klucz auta} po zmianie aktywnego prywatnego pojazdu. Przycisk `garage` przełącza GPS, `park` prosi o schowanie | klient work |
+| `workshop` | {car: klucz albo "-", look: [kolor, drugi, połysk, malowanie, dodatki], liveries, extras: [numery]}; {} = brak auta. Strona woła `workshop` z "open", "off", "look" i pięcioma liczbami (podgląd, -1 = bez zmian) albo "buy" i 0/1 (zgubienie policji) | klient workshop |
 | `cars` | {list: [{key, colour}], slots} | serwer data |
 | `skin` | {role, id} obecny strój | serwer data |
 | `look` | {price, parts: [{id, drawable, texture, options: [{id, count}]}]} tylko części z wyborem, count = liczba tekstur | klient data |
@@ -433,7 +440,7 @@ Panel zadań na HUD bierze dane z `daily`: `first`, dopóki nieskończone, potem
 
 Menu stoi przy lewej krawędzi. `main` zaczyna od kafelków działów po trzy w rzędzie (góra i dół o rząd, lewo i prawo o jeden), pozostałe menu od pierwszej zakładki. Otwarte menu jest nad czatem (`WebUI.SetZIndex`). Fokus strony nie blokuje pada, więc przy padzie klient woła `SetPlayerControlForTextChat(false)`, a przy zamknięciu zawsze oddaje sterowanie.
 
-Menu (`open.menu`) i zakładki: `login`; `main` (profil z poziomem i odblokowaniami, wyzwania dnia, praca, rozrywka (na górze co trwa, na dole redzone z odległościami i pierwszą trójką; dane tylko przy otwarciu zakładki, przez `cnr:events` i `cnr:redzone:info` z "menu"; przyciski wysyłają te same zdarzenia co komendy: `cnr:race`, `cnr:race:quit`, `cnr:waves`, `cnr:hill`, `cnr:manhunt`, `cnr:stash`, `cnr:case`, `cnr:blackmarket`), auta, ekipa, poszukiwani, ustawienia ze zmianą hasła i pomoc, dla administratora także Admin); `base` (rola, auta, moje auta, broń, stroje, ubrania (`look`), bank); `dealer` (auta, moje auta); `guns` (broń, zakupy); `clothes` (stroje, ubrania (`look`)); `bank`; `food`, `shop`, `bar`, `club`, `hospital`, `police`, `garage` (zakupy; `garage` także moje auta; `police` i `hospital` także auto służbowe, a `police` też rola, stroje i broń służbowa); `market` (broń u handlarza z czarnego rynku). W bazie są też zakupy, w menu `bank` skok na sejf, a u policjanta w Poszukiwanych wezwanie wsparcia.
+Menu (`open.menu`) i zakładki: `login`; `main` (profil z poziomem i odblokowaniami, wyzwania dnia, praca, rozrywka (na górze co trwa, na dole redzone z odległościami i pierwszą trójką; dane tylko przy otwarciu zakładki, przez `cnr:events` i `cnr:redzone:info` z "menu"; przyciski wysyłają te same zdarzenia co komendy: `cnr:race`, `cnr:race:quit`, `cnr:waves`, `cnr:hill`, `cnr:manhunt`, `cnr:stash`, `cnr:case`, `cnr:blackmarket`), auta, ekipa, poszukiwani, ustawienia ze zmianą hasła i pomoc, dla administratora także Admin); `base` (rola, auta, moje auta, broń, stroje, ubrania (`look`), bank); `dealer` (auta, moje auta); `guns` (broń, zakupy); `clothes` (stroje, ubrania (`look`)); `bank`; `food`, `shop`, `bar`, `club`, `hospital`, `police`, `garage` (zakupy; `garage` zamiast nich warsztat z naprawą, a także moje auta; `police` i `hospital` także auto służbowe, a `police` też rola, stroje i broń służbowa); `market` (broń u handlarza z czarnego rynku). W bazie są też zakupy, w menu `bank` skok na sejf, a u policjanta w Poszukiwanych wezwanie wsparcia.
 Nazwy: auto = `item_<key>`, broń i zakupy = `item_<key>`, strój = `skin_<MODEL>`, rola = `role_<rola>`, wyzwanie = `daily_<key>`, bonus dnia = `day_<key>`, miejsce = `place_<typ>`.
 
 ## 8. Baza (SQLite, `cnr.db`)
@@ -467,6 +474,9 @@ CREATE TABLE IF NOT EXISTS cars (
   account_id INTEGER NOT NULL,
   car_key TEXT NOT NULL,
   colour INTEGER NOT NULL DEFAULT 0,
+  -- z warsztatu; -1 = fabryczne, a colour2 wtedy = colour
+  colour2 INTEGER NOT NULL DEFAULT -1, gloss INTEGER NOT NULL DEFAULT -1,
+  livery INTEGER NOT NULL DEFAULT -1, extras INTEGER NOT NULL DEFAULT -1,
   UNIQUE (account_id, car_key)
 );
 CREATE TABLE IF NOT EXISTS looks (
@@ -504,7 +514,7 @@ CREATE TABLE IF NOT EXISTS daily (          -- key = wyzwanie, a "all" = komplet
 
 Przy starcie i po zmianie lokalnej daty serwer tworzy `cnr-YYYY-MM-DD.db`. Nie nadpisuje ani nie usuwa kopii. Błąd trafia do konsoli.
 
-Baza z pierwszej paczki nie ma kolumny `cars.colour`; data.lua dodaje ją przy starcie.
+Baza z pierwszej paczki nie ma kolumny `cars.colour`, a starsze od warsztatu nie mają `colour2`, `gloss`, `livery` i `extras`; data.lua dodaje brakujące przy starcie, a dotychczasowe wiersze zostają bez zmian.
 
 Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się przy wyjściu, więc rozłączenie nie jest ucieczką. Po wejściu `cash` w bazie jest zerowane: awaria serwera może zabrać gotówkę z ręki, ale jej nie podwoi. Pieniądze w banku zapisują się od razu.
 
@@ -517,6 +527,7 @@ Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się 
 - Najwyżej `newPerIp` nowych kont z jednego IP na `newWindow`, żeby nie opłacało się farmić na świeżych kontach.
 - Przyjęte ograniczenia: kto raz trafi gracza, a ten zaraz zgłosi śmierć, dostaje gwiazdki za zabójstwo, nawet gdy ofiara kłamie. Ktoś z wieloma wcześniej założonymi kontami może farmić areszty co `rewardCooldown`. Stojące konta podnoszą limit policji.
 - Model auta na eksport zna tylko klient. Chroni minimalny czas dojazdu i przerwa po dostawie.
+- Warsztat: serwer nie widzi auta ani kierowcy. Fałszywy klient zapłaci i zapisze lakier własnego auta, którego nie ma obok, albo zgubi gwiazdki bez auta. Miejsce, opłatę, limit gwiazdek, policjanta i przerwę sprawdza serwer.
 - Drift: serwer nie widzi kąta, kierowcy ani zderzeń. Oszust jadący prosto dostanie najwyżej `drift.hourMoney` na godzinę, ale może wpisać się do rekordów i wygrać konkurs wynikiem do granicy.
 - Pierwsza pozycja po wejściu jest przyjmowana bez sprawdzania, więc oszust może się przenieść przez ponowne wejście.
 - Ograniczenie: oszust może "jechać" do limitu prędkości bez auta i może kłamać, że nie jest ranny. Nagrody mają dlatego minimalny czas i cooldown.
@@ -536,6 +547,8 @@ Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się 
 | Czy do doków z `Config.export.docks` da się dojechać? | eksport |
 | Jaką skalę ma `SetCarTraction` i czy ustawienie trzyma się do końca jazdy? (`/traction N`) | `drift.traction`, driftowozy |
 | Czy `GetCarSpeedVector(auto, false)` daje wektor w układzie świata? | kąt driftu; jeśli w układzie auta, jazda na wprost dawałaby punkty zależnie od kierunku świata |
+| Czy inni gracze widzą lakier, połysk (`SetExtraCarColours`), malowanie, dodatki i mycie zmienione w warsztacie? Czy podgląd bez zakupu też widzą? | warsztat |
+| Co zwraca `GetNumCarLiveries` i od ilu liczy `SetCarLivery`? Zakładamy 0 dla modelu bez malowań i numery od 0 | warsztat, `/livery` |
 | Czy `IsPedJacking` łapie kradzież auta? | gwiazdka za kradzież |
 | Czy czat i napis na ekranie pokazują polskie znaki? | teksty |
 | Co robi etykieta "STRING" i flaga 1 w `PrintStringWithLiteralStringNow`? | HUD |

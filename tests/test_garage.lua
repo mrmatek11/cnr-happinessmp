@@ -14,7 +14,7 @@ end
 local garage
 for _, place in ipairs(Config.places) do
   if Config.garage.places[place.kind] then assert(park(place)[1] == "blista") end
-  if place.kind == "garage" then garage = place end
+  if place.kind == "garage" and not place.atBase then garage = place end
 end
 garage.disabled = true
 assert(not park(garage) and CnR.nearestGarage(garage) ~= garage)

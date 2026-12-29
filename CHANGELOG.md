@@ -3,6 +3,7 @@
 ## Po 0.1
 
 - Serwer na hasło: plik `haslo-serwera.txt` obok `cnr.db`. Bez hasła nie da się założyć konta, a niezalogowany gracz wylatuje po 5 minutach.
+- Warsztat z podglądem na żywo: lakier główny i drugi, połysk, malowania i dodatki, naprawa z myciem. Prywatne auto zapamiętuje wygląd. Za dopłatą nowy lakier gubi policję (do 3 gwiazdek). Drugi warsztat stoi przy bazie. Komendy `/workshop`, `/paint`, `/respray`, `/livery`, `/extra`.
 
 ## 0.1 (wersja testowa)
 

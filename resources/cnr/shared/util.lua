@@ -19,8 +19,19 @@ function CnR.nearestGarage(pos)
 end
 
 function CnR.byGarage(pos)
-  local place, distance = CnR.nearestGarage(pos)
-  return place and distance <= (place.kind == "base" and Config.baseRadius or Config.robbery.radius)
+  for _, place in ipairs(Config.places) do
+    if not place.disabled and Config.garage.places[place.kind]
+      and CnR.distance(pos, place) <= (place.kind == "base" and Config.baseRadius or Config.robbery.radius) then return true end
+  end
+  return false
+end
+
+-- Sam warsztat: w odróżnieniu od CnR.atPlace baza go nie zastępuje.
+function CnR.atWorkshop(pos)
+  for _, place in ipairs(Config.places) do
+    if place.kind == "garage" and not place.disabled and CnR.distance(pos, place) <= Config.robbery.radius then return true end
+  end
+  return false
 end
 
 -- ile XP trzeba na ten poziom

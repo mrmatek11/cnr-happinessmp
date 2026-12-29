@@ -99,7 +99,7 @@ local function armed(char)
 end
 
 local function robbable(slot)
-  return math.type(slot) == "integer" and Config.robbery.kinds[Config.places[slot].kind] ~= nil
+  return math.type(slot) == "integer" and not Config.places[slot].atBase and Config.robbery.kinds[Config.places[slot].kind] ~= nil
 end
 
 CnR.addAction(function()

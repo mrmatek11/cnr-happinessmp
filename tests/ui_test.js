@@ -55,6 +55,7 @@ const state = (over = {}) => ({ role: "civ", money: 24350, cash: 1280, xp: 3200,
 const sample = {
   state: state(),
   account: { name: "Niko", exists: true },
+  workshop: { car: "blista", look: [133, 0, 1, 0, 1], liveries: 3, extras: { 1: 1, 2: 4 } },
   cars: { list: [{ key: "faggio", colour: 27 }, { key: "blista", colour: 133 }], slots: 3 },
   skin: { role: "civ", id: 1 },
   daily: {
@@ -176,6 +177,43 @@ async function shoot(page, name) {
 }
 
 const tests = {
+  async "warsztat: podgląd, zakup i zgubienie policji"() {
+    const page = await open();
+    await fill(page, { job: {} });
+    await calls(page);
+    await menu(page, "garage");
+    eq(await calls(page), [["workshop", "open"]], "auto z gry po otwarciu");
+    eq(await page.locator("main h2").first().textContent(), lua.pl.item_blista, "nazwa auta");
+    eq(await page.locator("[data-k=order]").getAttribute("aria-disabled"), "true", "bez wyboru nie ma zakupu");
+    eq(await page.locator("[data-k=hide]").count(), 0, "bez gwiazdek nie ma czego gubić");
+    await page.click("[data-act=paint][data-arg='27']");
+    await page.click("[data-act=part][data-arg='1']");
+    await page.click("[data-act=paint][data-arg='133']");
+    await page.click("[data-act=extra][data-arg='4']");
+    await page.click("[data-act=livery][data-arg='2']");
+    eq((await calls(page)).pop(), ["workshop", "look", 27, 133, -1, 2, 9], "podgląd wyboru");
+    const cost = catalog.workshop.paint + catalog.workshop.livery + catalog.workshop.extras;
+    ok((await page.locator("[data-k=order]").innerText()).replace(/\D/g, "") === String(cost), "suma za zmienione rzeczy");
+    await page.click("[data-act=livery][data-arg='0']");
+    eq((await calls(page)).pop(), ["workshop", "look", 27, 133, -1, -1, 9], "powrót do obecnego nic nie kosztuje");
+    await page.click("[data-k=order]");
+    eq(await calls(page), [["workshop", "buy", 0]], "zakup");
+    await shoot(page, "warsztat");
+    await emit(page, "state", state({ stars: 2 }));
+    await page.click("[data-k=hide]");
+    eq(await calls(page), [["workshop", "buy", 1]], "zgubienie policji");
+    await shoot(page, "warsztat-gwiazdki");
+    await emit(page, "state", state({ stars: 4 }));
+    eq(await page.locator("[data-k=hide]").getAttribute("aria-disabled"), "true", "za dużo gwiazdek");
+    await tab(page, "mycars");
+    eq((await calls(page)).pop(), ["workshop", "off"], "wyjście z zakładki cofa podgląd");
+    await tab(page, "workshop");
+    await emit(page, "workshop", {});
+    ok((await text(page, "main")).includes(lua.pl.ui_workshop_none), "brak auta");
+    eq(await page.locator("[data-act=goods][data-arg=repair]").count(), 1, "naprawa dalej w ofercie");
+    eq(page.errors, [], "błędy strony");
+    await page.close();
+  },
   async "profil, garaż, HUD i policyjny GPS"() {
     const page = await open(1280, 720, "pl");
     await fill(page, { job: {} });
