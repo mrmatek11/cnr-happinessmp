@@ -749,10 +749,10 @@ const tests = {
     await emit(page, "trucker", { ready: true, desk: true,
       fleet: { burrito: { owned: true }, mule: { level: 3, price: 12000 }, packer: { wreck: true, owned: true, recovery: 3600, level: 7 } },
       orders: Array.from({ length: 8 }, (_, i) =>
-      ({ id: i + 12, key: i % 2 ? "mule" : "burrito", ownPay: 1029, from: 0, load: 25, to: 18, level: 1 + i % 4, van: i % 2 === 0, cargo: ["produce", "tech", "express", "fuel"][i % 4], limit: i % 4 === 2 ? 140 : undefined, pay: 720, metres: 1800, left: 60 })) });
+      ({ id: i + 12, key: i % 2 ? "mule" : "burrito", ownPay: 1029, from: 0, to: 18, level: 1 + i % 4, van: i % 2 === 0, cargo: ["produce", "tech", "express", "fuel"][i % 4], limit: i % 4 === 2 ? 140 : undefined, pay: 720, metres: 1800, left: 60 })) });
     await menu(page, "trucker");
     eq(await page.locator(".dispatch .item").count(), 16, "tablica");
-    ok((await text(page, ".dispatch")).includes(lua.pl.depot_25), "punkt załadunku");
+    ok((await text(page, ".dispatch")).includes(lua.pl.depot_18), "cel kursu");
     await noOverflow(page, "transport");
     if (shots) await page.screenshot({ path: path.join(shots, "trucker.png"), animations: "disabled" });
     ok((await text(page, ".dispatch")).includes(lua.pl.truck_missing), "brak auta");

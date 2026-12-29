@@ -29,12 +29,6 @@ local function report(health)
   fire(p, "state", true, health or cfg.full)
 end
 local base = cfg.spots[1]
--- kurs z placu w Acter ma załadunek, a seria niżej sprawdza kursy bez niego
-local stops = cfg.stops
-cfg.stops = {}
-for _, index in ipairs(stops) do
-  if Config.places[index] ~= cfg.spots[2] then cfg.stops[#cfg.stops + 1] = index end
-end
 local function loadUp(a)
   local j = a.job
   assert(j.kind == "truckload" and j.load and j.x == j.load.x and not j.limit)
@@ -65,7 +59,11 @@ fire(q, "load", rows[1].id)
 assert(not q.job and p.job.pay == rows[1].pay)
 fire(p, "load", rows[5].id)
 assert(p.job.pay == rows[1].pay)
-assert(rows[1].load and math.abs(p.job.metres - (CnR.distance(base, p.job.load) + CnR.distance(p.job.load, p.job.target))) < 1)
+assert(math.abs(p.job.metres - CnR.distance(base, p.job.target)) < 1)
+for _, bay in ipairs(cfg.lane) do -- ładowanie rusza na każdym stanowisku, bez dojazdu
+  assert(CnR.near({ pos = { x = bay[1], y = bay[2], z = cfg.z, at = Mock.now } }, p.job.load, cfg.radius))
+end
+assert(p.job.minTime < 1000)
 loadUp(p)
 Mock.fire(1, "cnr:job:reach")
 report(500)
@@ -239,12 +237,18 @@ Mock.now = Mock.now + Config.job.cooldown + 1000
 at(q, yard, true)
 fire(q, "load", list(q)[1].id)
 assert(q.job and q.job.base == yard and Mock.last(2, "cnr:trucker:spawn")[3] == 2)
-assert(q.job.load and CnR.distance(yard, q.job.load) >= cfg.distance)
+for _, bay in ipairs(cfg.yard.lane) do
+  assert(CnR.near({ pos = { x = bay[1], y = bay[2], z = cfg.yard.z, at = Mock.now } }, q.job.load, cfg.radius))
+end
 fire(q, "lost", true)
 assert(q.job.kind == "trucklost" and q.job.x == yard.x)
 at(q, yard, true)
 fire(q, "start", 2)
 assert(q.job.kind == "truckload" and Mock.last(2, "cnr:trucker:spawn")[3] == 2)
+-- powrót do gry w głównej bazie: towar czeka tam, a nie na placu
+at(q, base, true)
+CnR.resumeTruck(q, q.job, Mock.now)
+assert(q.job.kind == "truckload" and CnR.distance(base, q.job.load) < cfg.radius)
 Mock.fire(2, "cnr:job:quit")
 for _, lane in ipairs(cfg.yard.lane) do
   assert(CnR.distance(yard, { x = lane[1], y = lane[2], z = yard.z }) < 20)
@@ -280,16 +284,15 @@ CnR.tickTruck(r, r.job, Mock.now)
 assert(r.job.kind == "trucklost" and r.money == 0)
 
 if not DEFS then return end
--- seria po dostawie na plac w Acter: czas dojazdu do załadunku liczy się z Acter, nie z głównej bazy
+-- seria po dostawie na plac w Acter: towar czeka na miejscu, bez ponownego załadunku
 local s = Mock.join(9, "civ")
 at(s, base, true)
 fire(s, "load", list(s)[1].id)
-s.job.kind, s.job.target, s.job.load = "truckback", cfg.spots[2], nil
-at(s, cfg.spots[2])
+s.job.kind, s.job.target, s.job.load = "truckback", yard, nil
+at(s, yard)
 fire(s, "state", true, cfg.full)
 fire(s, "load", list(s)[1].id)
-assert(s.job.count == 2 and s.job.kind == "truckload")
-assert(math.abs(s.job.minTime - CnR.distance(cfg.spots[2], s.job.load) / cfg.speed * 1000) < 1, "czas dojazdu z Acter")
+assert(s.job.count == 2 and s.job.kind == "truck" and not s.job.load)
 
 dofile(ROOT .. "/tests/mock_client.lua")
 Client.reset()

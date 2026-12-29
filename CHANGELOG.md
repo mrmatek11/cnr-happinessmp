@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 0.6.2
+
+- Ciężarówki: towar ładuje się od razu tam, gdzie pojawia się auto, w bazie na spawnie i na placu w Acter. Wystarczy zostać 5 sekund w aucie, nie trzeba już jechać po ładunek.
+- Kursy płacą więcej: $200 i $600 za kilometr zamiast $70 i $350.
+
 ## 0.6.1
 
 - Własna ciężarówka, która sama zniknęła z gry, nie staje się wrakiem z opłatą. Ładunek też nie traci wtedy na wartości.

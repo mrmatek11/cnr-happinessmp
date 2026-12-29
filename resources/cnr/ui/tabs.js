@@ -302,7 +302,7 @@ const VIEWS = {
           const car = d.fleet?.[o.key], opts = { reason: st().level < o.level ? t("ui_need_level", o.level) : null, off: !d.ready };
           return [item("order" + o.id, r?.own ? "ownTruck" : "loadTruck", o.id,
           [h("b", null, o.model ? t("co_title") + " · " + o.model : t(o.van ? "truck_van" : "truck_big"), " · ", t("cargo_" + o.cargo), " · ", distance(o.metres)),
-            h("small", null, t("depot_" + o.from), " → ", o.load && t("depot_" + o.load) + " → ", t("depot_" + o.to)),
+            h("small", null, t("depot_" + o.from), " → ", t("depot_" + o.to)),
             h("small", null, t("truck_row", o.level, t("risk_" + o.cargo, o.limit && clock(o.limit * 1000)), clock(o.left * 1000)))],
           h("b", null, t(r?.own ? "truck_own" : "truck_rent"), " ", money(r?.own ? o.ownPay : o.pay)), opts),
           !r && car && item("own" + o.id, "ownTruck", o.id,
