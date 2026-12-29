@@ -1,6 +1,9 @@
 -- Bankomaty: ikony na mapie, koło, klawisz akcji i szukanie nowych (tylko u administratora).
 local cfg, atms, blips = Config.atm, {}, {}
 local admin, nearest, stopped = false, nil, false
+for _, p in ipairs(Config.places) do
+  if p.kind == "point" then atms[#atms + 1] = p end
+end
 
 CnR.hear("cnr:ui", function(name) if name == "admin" then admin = true end end) -- te dane dostaje tylko administrator
 CnR.hear("cnr:atms", function(list)
@@ -48,13 +51,10 @@ local function find(me)
   local best, bestDist = nil, math.huge
   for i, atm in ipairs(atms) do
     if not blips[i] then
-      local blip = Game.AddBlipForCoord(atm.x, atm.y, atm.z)
-      Game.ChangeBlipSprite(blip, cfg.sprite)
-      Game.SetBlipAsShortRange(blip, true)
-      blips[i] = blip
+      blips[i] = CnR.placeBlip(atm, cfg.sprite, "atm")
     end
     local d = CnR.distance(me, atm)
-    if d < bestDist then best, bestDist = atm, d end
+    if d < bestDist and not atm.disabled then best, bestDist = atm, d end
   end
   nearest = best
   return bestDist
@@ -78,7 +78,7 @@ Events.Subscribe("scriptInit", function()
       end
       if near and not CnR.menu then
         local c = Config.markers.colours.bank
-        Game.DrawCheckpoint(nearest.x, nearest.y, nearest.z - 1.0, 1.0, c[1], c[2], c[3])
+        Game.DrawCheckpoint(nearest.x + 0.0, nearest.y + 0.0, nearest.z - 1.0, 1.0, c[1], c[2], c[3])
       end
       Thread.Pause(near and 0 or 250)
     end

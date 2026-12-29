@@ -67,6 +67,8 @@ Cywil zarobi też tak:
 
 W każdej roli możesz też driftować: jedź autem bokiem, łącz poślizgi i nie uderzaj w nic, bo combo przepadnie. `/drift` pokazuje rekordy. W salonie jest grupa **Drift** z autami, które łatwiej się ślizgają.
 
+W każdej roli możesz skakać ze spadochronem. `/jump` prowadzi do najbliższego skoku. Klawisz akcji otwiera spadochron, A i D skręcają, W przyspiesza, S hamuje. Płacimy za lądowanie do 40 m od środka celu, najwięcej za sam środek, raz na 10 minut.
+
 W każdej roli możesz szukać ośmiu skrytek dnia. `/stash` podaje odległość do najbliższej. Za każde 15 minut w ruchu dostajesz wypłatę.
 
 Gang na stałe założysz w **M → Gang** za $5000 albo przyjmiesz tam zaproszenie. Członkowie mają wspólny bank i czat (`/g`), nie ranią się nawzajem i przejmują tereny: stańcie pieszo w kole na mapie przez minutę, gdy nie ma tam innego gangu. Wypłaca tylko szef, więc wpłacaj do gangu, któremu ufasz.

@@ -1,9 +1,9 @@
 -- Ludzie w miejscach i przy celach zadań, znaczniki miejsc, napad przez celowanie.
 -- Wszystko lokalne: serwer o tych postaciach nie wie.
 
--- sprite'y: https://happinessmp.net/docs/game/blips
-local sprites = { food = 57, shop = 78, clothes = 50, bar = 47, club = 51, garage = 75, dealer = 68, guns = 59,
-  bank = 72, hospital = 62, police = 60, base = 94, docks = 79 }
+-- sprite'y: https://happinessmp.net/docs/game/blips; 68 i 94 to w grze blade kropki, 129 tylko w TBoGT
+local sprites = { food = 57, shop = 129, clothes = 50, bar = 47, club = 51, garage = 75, dealer = 79, guns = 59,
+  bank = 72, hospital = 62, police = 60, base = 29, docks = 48 }
 local menus = { base = true, dealer = true, guns = true, clothes = true, bank = true, food = true, shop = true,
   bar = true, club = true, hospital = true, police = true, garage = true }
 local cleanOnly = { base = true, dealer = true, guns = true, clothes = true, bank = true, police = true } -- nie dla poszukiwanych
@@ -269,10 +269,7 @@ function CnR.refreshPlace(id)
   remove(id)
   if blips[id] then Game.RemoveBlip(blips[id]) blips[id] = nil end
   if started and not stopped and not spot.disabled and sprites[spot.kind] then
-    local blip = Game.AddBlipForCoord(spot.x + 0.0, spot.y + 0.0, spot.z + 0.0)
-    Game.ChangeBlipSprite(blip, sprites[spot.kind])
-    Game.SetBlipAsShortRange(blip, true)
-    blips[id] = blip
+    blips[id] = CnR.placeBlip(spot, sprites[spot.kind], spot.kind)
   end
 end
 

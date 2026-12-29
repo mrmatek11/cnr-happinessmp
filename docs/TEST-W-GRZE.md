@@ -99,6 +99,8 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 50 | Weź kurs, wyjdź z gry w drodze i zaloguj się w ciągu 5 minut. Powtórz z taksówką, eksportem, przemytem i jako policjant z `/witness`. | Wraca ten sam cel na mapie, licznik czasu (przemyt) i rola. Zapłata taka sama, w taksówce bez napiwku. Przy eksporcie trzeba ukraść auto jeszcze raz. |
 | 51 | Jako administrator jeździj po mieście obok bankomatów. Podejdź do dodanego z łupem i bez gwiazdek, wciśnij E. | Czat mówi o nowym bankomacie, ikona jest na mapie, zielone koło stoi przy nim. Wpłata działa. Drugi gracz widzi te same. |
 | 53 | Zdobądź 1, 3 i 5 gwiazdek, uciekaj autem i pieszo, daj się złapać i zabić. | Po 5 s ściga policja z gry, siła rośnie z gwiazdkami. Nie ma podwójnych gwiazdek na ekranie. Po zgubieniu naszych gwiazdek policja odpuszcza. Złapanie przez policję z gry nie blokuje postaci. |
+| 54 | `/jump`, klawisz akcji na starcie, potem klawisz akcji w powietrzu. Skręcaj A i D, wyląduj w celu. Drugi gracz patrzy z ziemi. Powtórz bez otwierania i na padzie. | Czasza jest nad postacią i widzi ją drugi gracz. Bez klawisza otwiera się sama około 80 m nad ziemią. Lądowanie nie zabiera życia, nagroda zależy od odległości od środka. |
+| 55 | Otwórz mapę w menu gry i najedź na ikony. | Salon to auto, baza to dom, bankomaty to znak dolara, każda ikona ma nazwę. |
 | 52 | Zgiń z łupem od patrolu, wyjdź ze szpitala, wróć na miejsce w 5 minut. | Trasa prowadzi do zielonego koła, gotówka wraca do ręki. |
 
 ## Kontrola menu i HUD

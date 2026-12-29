@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 0.3.3
+
+- Skoki ze spadochronem: pięć miejsc na mapie, `/jump` prowadzi do najbliższego. Lądowanie w celu płaci tym więcej, im bliżej środka. Klawisz akcji otwiera spadochron przy każdym spadaniu z dużej wysokości.
+- Salony, baza, sklepy i doki mają czytelne ikony na mapie. Dwie dotychczasowe były w grze prawie niewidoczne. Legenda mapy podaje nazwę miejsca.
+- Czternaście bankomatów jest na mapie od razu, następne dopisuje administrator, jeżdżąc po mieście.
+
 ## 0.3.2
 
 - Gwiazdki rosną wolniej: strzał, pobicie i kradzież auta mają wspólną przerwę 60 s, a napady i atak na gracza niższe progi.
