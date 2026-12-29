@@ -133,9 +133,9 @@ local function fresh(on)
     lights = lights + 1
   end
   n.IsAreaOccupied = function(x, y, z, u, v, w, buildings, cars, people, props, dummy)
-    assert(x < u and y < v and z < w and buildings and dummy and not people and not props,
-      "własne rekwizyty i przechodnie nie blokują sceny")
-    seenCars = seenCars or cars
+    assert(x < u and y < v and z < w and cars and not (buildings or people or props or dummy),
+      "flaga budynków zgłasza zajęte wszędzie")
+    seenCars = true
     return blocked
   end
   n.RequestModel = function()
@@ -260,9 +260,10 @@ assert(count() == 0, "wyłącznik")
 fresh(true)
 blocked = true
 go(-302, -604)
-assert(not next(crew) and count() == 0 and Client.log[#Client.log]:find("crew1"))
+assert(next(crew) and count() > 60, "zajęte miejsce zatrzymuje tylko ciężarówki")
+for _, o in pairs(objects) do assert(not o.car) end
 go(900, 0)
-blocked = false
+blocked, order = false, {}
 go(-302, -604)
 for i = 2, #order do
   assert(CnR.distance(me, order[i - 1]) <= CnR.distance(me, order[i]), "kolejność ładowania")

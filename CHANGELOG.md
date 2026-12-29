@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.3.5
+
+- Plac startowy, jego obsada i przeszkody na torze znowu się pojawiają. Test wolnego miejsca zgłaszał w grze zajęte wszędzie i pomijał wszystko.
+
 ## 0.3.4
 
 - Nowy plac startowy: baza ciężarówek z czterema ciężarówkami, wózkiem widłowym i pasem do zawracania, brama, informacja z automatami, kiosk, hot dogi i zieleń. Dziewięć osób z obsługi, nocą światła. Na razie bez nowej pracy. NIESPRAWDZONE w grze.
