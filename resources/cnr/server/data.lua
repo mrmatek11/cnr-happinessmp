@@ -31,6 +31,11 @@ Database.Execute([[CREATE TABLE IF NOT EXISTS weapons (
   account_id INTEGER NOT NULL, weapon TEXT NOT NULL,
   PRIMARY KEY (account_id, weapon)
 )]], {})
+-- XP zdobyte pracą w policji, u medyka i mechanika; liczy się osobno, obok XP konta
+Database.Execute([[CREATE TABLE IF NOT EXISTS role_xp (
+  account_id INTEGER NOT NULL, role TEXT NOT NULL, xp INTEGER NOT NULL,
+  PRIMARY KEY (account_id, role)
+)]], {})
 -- pieniądze z wyścigu należne kontu: wpisowe w puli albo nagroda, której nie dało się wypłacić
 Database.Execute("CREATE TABLE IF NOT EXISTS owed (account_id INTEGER PRIMARY KEY, amount INTEGER NOT NULL)", {})
 -- rekordy tras wyścigów; track = numery miejsc i długość, więc przesunięte miejsce to nowa trasa
@@ -40,10 +45,27 @@ if #Database.Select("SELECT name FROM pragma_table_info('cars') WHERE name = ?",
   Database.Execute("ALTER TABLE cars ADD COLUMN colour INTEGER NOT NULL DEFAULT 0", {})
 end
 
-function CnR.levelFor(xp)
+function CnR.levelFor(xp, step)
   local level = 1
-  while level < Config.maxLevel and xp >= CnR.xpFor(level + 1) do level = level + 1 end
+  while level < Config.maxLevel and xp >= CnR.xpFor(level + 1, step) do level = level + 1 end
   return level
+end
+
+local function serving(player) return player.role and player.role ~= "civ" end
+
+function CnR.loadRank(player)
+  local row = Database.Select("SELECT xp FROM role_xp WHERE account_id = ? AND role = ?", { player.account, player.role })[1]
+  player.rankXp = row and row.xp or 0
+end
+
+local function saveRank(player, xp)
+  Database.Execute("INSERT OR REPLACE INTO role_xp (account_id, role, xp) VALUES (?, ?, ?)", { player.account, player.role, xp })
+  player.rankXp = xp
+end
+
+-- poziom, który odblokowuje mundury i auta służbowe; u cywila poziom konta
+function CnR.rankOf(player)
+  return serving(player) and CnR.levelFor(player.rankXp or 0, Config.rankXp) or player.level
 end
 
 function CnR.canBeCop(copsNow, total)
@@ -52,7 +74,8 @@ function CnR.canBeCop(copsNow, total)
 end
 
 function CnR.sendState(player)
-  CnR.send(player, "cnr:state", player.role or "", player.money, player.xp, player.level, player.stars, player.loot)
+  CnR.send(player, "cnr:state", player.role or "", player.money, player.xp, player.level, player.stars, player.loot,
+    serving(player) and CnR.rankOf(player) or 0, player.rankXp or 0)
 end
 
 function CnR.inBase(player)
@@ -162,19 +185,24 @@ end
 function CnR.setXp(player, xp)
   if Database.Execute("UPDATE accounts SET xp = ? WHERE id = ?", { xp, player.account }) ~= 1 then return false end
   player.xp, player.level = xp, CnR.levelFor(xp)
+  if serving(player) then saveRank(player, xp * Config.rankXp // Config.levelXp) end -- ten sam poziom służby
   CnR.sendState(player)
   CnR.sendCars(player)
   return true
 end
 
--- own = true: tylko dla niego, bez części dla ekipy
+-- own = true: tylko dla niego, bez części dla ekipy. To premie, nie praca, więc nie podnoszą poziomu służby.
 function CnR.addXp(player, amount, own)
   amount = math.tointeger(amount)
   if not amount or amount <= 0 or not player.account then return end
   Database.Execute("UPDATE accounts SET xp = xp + ? WHERE id = ?", { amount, player.account })
   player.xp = player.xp + amount
-  local before = player.level
+  local before, rank = player.level, CnR.rankOf(player)
   player.level = CnR.levelFor(player.xp)
+  if not own and serving(player) then
+    saveRank(player, (player.rankXp or 0) + amount)
+    if CnR.rankOf(player) > rank then CnR.say(player, "rank_up", CnR.rankOf(player)) end
+  end
   CnR.sendState(player)
   for level = before + 1, player.level do CnR.levelUp(player, level) end
   if player.level > before then CnR.sendCars(player) end -- mogło dojść miejsce na auto

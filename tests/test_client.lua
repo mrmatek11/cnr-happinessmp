@@ -53,7 +53,6 @@ CnR.logged, CnR.spawned = true, true
 local down, seen = {}, 0
 Client.natives.IsButtonPressed = function(_, button) return down[button] or false end
 Client.natives.IsUsingController = function() return true end
-local function control() local _, last = Client.count(Client.calls, "Game.SetPlayerControlForTextChat"); return last.args[2] end
 local function keysFor(button, ms)
   down[button] = true; Mock.run(ms); down[button] = nil; Mock.run(50)
   local total = Client.count(Client.page, "pad")
@@ -64,11 +63,11 @@ assert(keysFor(16, 100) == 0 and not CnR.menu, "bez menu pad nic nie wysyła")
 keysFor(Config.pad.menu, Config.pad.hold - 100)
 assert(not CnR.menu, "krótki Select to kamera")
 keysFor(Config.pad.menu, Config.pad.hold + 200)
-assert(CnR.menu == "main" and Client.shown("open").pad and control() == false)
+assert(CnR.menu == "main" and Client.shown("open").pad)
 assert(keysFor(9, 100) == 1 and keysFor(16, 2000) == 1, "jedno naciśnięcie, jeden klawisz")
 assert(keysFor(9, Config.pad.delay + Config.pad.step * 3 + 50) >= 3, "krzyżak powtarza")
 CnR.closeMenu()
-assert(control() == true, "sterowanie wraca")
+assert(Client.count(Client.calls, "Game.SetPlayerControlForTextChat") == 0, "menu nie rusza sterowania postacią")
 -- podpowiedź menu na HUD zna pada, także gdy nie ma akcji; zmiana na klawiaturę wysyła ją jeszcze raz
 assert(Client.shown("prompt").pad == true and not Client.shown("prompt").text)
 Client.natives.IsUsingController = function() return false end
@@ -190,7 +189,7 @@ assert(called("RemoveBlip") == 1, "drugie unmark nic nie robi")
 CnR.marker("job", 1, 2, 3, 5)
 assert(called("AddBlipForCoord") == 2 and called("SetRoute") == 1, "po unmark od nowa, bez trasy")
 
-Mock.fire(0, "cnr:state", "cop", 100, 250, 2, 3, 40)
+Mock.fire(0, "cnr:state", "cop", 100, 250, 2, 3, 40, 1, 0)
 local st = CnR.state
 assert(st.role == "cop" and st.money == 100 and st.xp == 250 and st.level == 2 and st.stars == 3 and st.loot == 40)
 
@@ -287,7 +286,7 @@ natives.SetCharComponentVariation = function(char, c, d, t)
   assert(char == 1 and c == 2 and d ~= 1)
   draw, texture = d, t
 end
-Mock.fire(0, "cnr:state", "civ", 100, 0, 1, 0, 0)
+Mock.fire(0, "cnr:state", "civ", 100, 0, 1, 0, 0, 0, 0)
 local loaded = false
 natives.HasModelLoaded = function() return loaded end
 local armed = called("GiveWeaponToChar")

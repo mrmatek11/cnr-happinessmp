@@ -54,6 +54,7 @@ const MENUS = ["main", "base", "dealer", "guns", "clothes", "bank", "food", "sho
 const XSS = "<img src=x onerror=alert(1)>";
 
 const state = (over = {}) => ({ role: "civ", money: 24350, cash: 1280, xp: 3200, level: 8, stars: 0, levelXp: 2800, nextXp: 3600, ...over });
+const cop = (over = {}) => state({ role: "cop", rank: 4, rankXp: 400, rankLevelXp: 300, rankNextXp: 500, ...over });
 const sample = {
   state: state(),
   account: { name: "Niko", exists: true },
@@ -211,12 +212,18 @@ const tests = {
     await tab(page, "wanted");
     await emit(page, "wanted", [{ ...sample.wanted[0], distance: 620, bounty: 1500 }, sample.wanted[1]]);
     eq(await page.locator("[data-act=track]").count(), 0, "cywil nie uruchamia policyjnego GPS");
-    await emit(page, "state", state({ role: "cop" }));
+    await emit(page, "state", cop());
     eq(await page.locator("[data-act=track]").count(), 1, "GPS tylko dla znanej pozycji");
     ok((await text(page, "main")).includes("620 m"), "odległość celu");
     await calls(page);
     await page.click("[data-act=track]");
     eq(await calls(page), [["track", 3]], "GPS pozostaje lokalny");
+    await tab(page, "profile");
+    const rank = page.locator("[data-k=service]");
+    ok((await rank.innerText()).includes("400 XP"), "XP służby obok poziomu konta");
+    ok((await text(page, "main")).includes("Police Patrol"), "następne auto służbowe");
+    await noOverflow(page, "poziom służby");
+    await page.screenshot({ path: `${process.argv[2]}/profil-policjant.png` });
     eq(page.errors, [], "błędy strony");
     await page.close();
   },
@@ -515,7 +522,7 @@ const tests = {
     await emit(page, "cars", { list: sample.cars.list, slots: 2 });
     await reason("manana", lua.pl.ui_need_slot);
     await emit(page, "cars", sample.cars);
-    await emit(page, "state", state({ role: "cop" }));
+    await emit(page, "state", cop());
     await reason("manana", lua.pl.ui_need_civ);
     await emit(page, "state", state());
     await calls(page);
@@ -617,7 +624,7 @@ const tests = {
     ok((await text(page, "[data-act=skin]")).includes(lua.pl.ui_buy_outfit), "przycisk stroju");
     await page.click("[data-act=skin]");
     eq(await sends(page), [["cnr:skin", 3]], "zmiana stroju");
-    await emit(page, "state", state({ role: "cop" }));
+    await emit(page, "state", cop());
     eq(await page.locator("[data-k=s2] .item").getAttribute("aria-disabled"), "true", "strój służbowy tylko w bazie");
 
     await emit(page, "state", state({ cash: 0 }));
@@ -651,7 +658,7 @@ const tests = {
     eq(await page.locator(".roles .item").count(), 2, "komisariat: cywil i policjant");
     await tab(page, "outfits");
     ok((await text(page, "main")).includes(lua.pl.ui_need_cop), "cywil nie dostanie munduru");
-    await emit(page, "state", state({ role: "cop" }));
+    await emit(page, "state", cop());
     await calls(page);
     await page.click("[data-k=s2] .item");
     eq(await calls(page), [], "wybór stroju bez zdarzenia");
@@ -736,7 +743,7 @@ const tests = {
     await tab(page, "fun");
     await calls(page);
     await emit(page, "timer", { key: "race", ms: 0 });
-    await emit(page, "state", state({ role: "cop" }));
+    await emit(page, "state", cop());
     await page.click("[data-act=fun][data-arg='cnr:race']", { force: true });
     eq(await sends(page), [], "policjant się nie ściga");
     await emit(page, "state", state());

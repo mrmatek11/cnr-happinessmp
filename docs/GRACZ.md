@@ -4,11 +4,17 @@ Dołącz przez klienta HappinessMP. Zmień język poleceniem `/lang pl`, załó�
 
 ## Pierwsze trzy zadania
 
-1. W bazie wybierz cywila. Otwórz **M → Profil** i rozpocznij kurs. Pełny postęp znajdziesz w **Wyzwaniach**. Możesz też wpisać `/job`.
+1. Po założeniu konta grasz od razu jako cywil. Otwórz **M → Profil** i rozpocznij kurs. Pełny postęp znajdziesz w **Wyzwaniach**. Możesz też wpisać `/job`.
 2. Po przyjęciu kursu kliknij przycisk auta służbowego na tej samej karcie albo wpisz `/service`. Dojedź do znacznika i dostarcz paczkę.
 3. Podejdź do sprzedawcy w sklepie i wpisz `/rob`. Wytrzymaj przynajmniej połowę odliczania, żeby zaliczyć zadanie. Uciekaj z łupem. Oddal się ponad 200 m od miejsca przestępstwa, unikaj policji i poczekaj na zniknięcie gwiazdek. W banku lub bazie użyj `/bank`.
 
 Za komplet dostajesz dodatkowe $1000 i 100 XP raz na konto. Stan banku jest bezpieczniejszy od gotówki przy sobie. Przy aresztowaniu tracisz łup. Przy jednej gwiazdce masz 15 s na opłacenie wystawionego mandatu przez `/pay`. Od dwóch policjant może Cię aresztować, od trzech może strzelać.
+
+## Role i poziom służby
+
+Rolę zmieniasz u pracownika bazy (E). Policjantem zostaniesz też na komisariacie. Nie możesz mieć gwiazdek ani trwającego zlecenia. Kasa, XP i poziom konta zostają bez względu na rolę.
+
+Policjant, medyk i mechanik mają obok osobny **poziom służby**. Rośnie tylko za pracę w tej roli i odblokowuje mundury oraz auta służbowe: policjant dostaje Police Patrol na 5, Police Patriot na 10, FIB Buffalo na 15 i NOOSE Cruiser na 20 poziomie służby. Po powrocie do roli poziom służby jest ten sam. Postęp widać w **M → Profil**.
 
 ## Menu i HUD
 

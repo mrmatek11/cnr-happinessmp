@@ -147,6 +147,8 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.addXp(player, amount, own)` | data | XP i poziom; członkowie ekipy w pobliżu dostają część (`Config.party.share`), chyba że `own` = true |
 | `CnR.levelFor(xp)`, `CnR.canBeCop(copsNow, total)` | data | copsNow bez pytającego, total = zalogowani z pytającym |
 | `CnR.sendState(player)` | data | wysyła `cnr:state` |
+| `CnR.rankOf(player)` | data | poziom, od którego zależą mundury i auta służbowe: w służbie osobny poziom roli (`role_xp`, `Config.rankXp`), u cywila poziom konta. Rośnie z `CnR.addXp` bez `own` |
+| `CnR.loadRank(player)` | data | wczytuje XP służby po zmianie roli |
 | `CnR.inBase(player)`, `CnR.atPlace(player, kind)` | data | w bazie; w bazie albo przy miejscu danego typu |
 | `CnR.occupied(player)` -> klucz tekstu albo nil | work | trwa zadanie, napad albo brak świeżej pozycji; gracz dostaje powód na czat |
 | `CnR.carsOf(player)` -> lista {car_key, colour}, `CnR.addCar(player, key, colour)` -> bool, `CnR.removeCar(player, key)` -> bool | data | auta w bazie |
@@ -381,7 +383,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:say` | tekst, chat:bool | gotowy komunikat: powiadomienie na ekranie, a przy chat = true czat (rozmowy, pomoc, listy; `CnR.onChat(key)`) |
 | `cnr:ui` | name, data:table | dane dla strony, bez zmian (punkt 7) |
 | `cnr:mute` | ms | tyle nie wolno pisać na czacie; 0 = już wolno |
-| `cnr:state` | role, money, xp, level, stars, loot | cały HUD; role = "" przed wyborem |
+| `cnr:state` | role, money, xp, level, stars, loot, rank, rankXp | cały HUD; role = "" przed logowaniem; rank = poziom służby, 0 u cywila |
 | `cnr:role` | role, model, look | po zmianie modelu załóż ubrania ("" = brak), potem daj darmową broń roli |
 | `cnr:look:saved` | look | potwierdzenie zakupu. Klient cofa podgląd przy wysłaniu, zakłada dopiero potwierdzone ubrania |
 | `cnr:levelup` | level, reward | awans: klient sam wylicza z configu, co się odblokowało |
@@ -435,7 +437,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `catalog` | {cars, weapons, goods: [{key, kind, price, level, group?, places?: {typ: true}}], carGroups, skins: {civ, cop, med, mech: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, passwordMin, passwordMax, menuKey, useKey} | ui.lua |
 | `catalog` | {cars, weapons, goods: [{key, kind, price, level, group?, places?: {typ: true}}], carGroups, skins: {civ, cop, med: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, gang: {cost, size, nameMax, colours: [{key, hex}], bonus, hold, pay, payMinutes}, passwordMin, passwordMax, menuKey, useKey} | ui.lua |
 | `account` | {name, exists} | serwer data |
-| `state` | {role, money, cash, xp, level, stars, levelXp, nextXp}; pierwszy `state` = zalogowany; role "" = brak | ui.lua |
+| `state` | {role, money, cash, xp, level, stars, levelXp, nextXp, rank?, rankXp?, rankLevelXp?, rankNextXp?}; pierwszy `state` = zalogowany; pola rank tylko w służbie | ui.lua |
 | `achievements` | {tasks: [{key, tier, progress, goal, money, xp}], top: [{key, rows: [{name, score}]}]} najbliższy lub ostatni próg i pierwsza piątka tygodnia przy otwarciu zakładki | serwer achievements |
 | `events` | {kind, ms, hour, bonus, record?: {name, time}, drift?: {best, top: [{name, score}]}} = trwa i tyle zostało; bez kind: za ms następne; hour i bonus (%) = godzina zdarzeń; record = rekord najbliższej trasy wyścigu, puste name = brak; przy otwarciu Rozrywki | serwer director |
 | `redzones` | {ms?, closing?, metres?, always: [{key, metres}], top: [{name, kills}]}; bez ms ruchoma zamknięta, metres "?" bez pozycji; przy otwarciu Rozrywki | serwer redzone |
@@ -485,7 +487,7 @@ WebUI trzyma rozmiar, kontrast tła, szczegółowość HUD i widoczność panelu
 
 Panel zadań na HUD bierze dane z `daily`: `first`, dopóki nieskończone, potem `tasks` z nagrodą `all`. Nie ma go, gdy wszystko zrobione, menu jest otwarte, trwa wyścig, napad lub odliczanie, gracz jest ranny albo HUD jest minimalny. Gdy brakuje miejsca pod portfelem, ekipą i powiadomieniami, zostaje samo bieżące zadanie, a potem panel i klawisze znikają na ten czas.
 
-Menu stoi przy lewej krawędzi. `main` zaczyna od kafelków działów po trzy w rzędzie (góra i dół o rząd, lewo i prawo o jeden), pozostałe menu od pierwszej zakładki. Otwarte menu jest nad czatem (`WebUI.SetZIndex`). Fokus strony nie blokuje pada, więc przy padzie klient woła `SetPlayerControlForTextChat(false)`, a przy zamknięciu zawsze oddaje sterowanie.
+Menu stoi przy lewej krawędzi. `main` zaczyna od kafelków działów po trzy w rzędzie (góra i dół o rząd, lewo i prawo o jeden), pozostałe menu od pierwszej zakładki. Otwarte menu jest nad czatem (`WebUI.SetZIndex`). Fokus strony nie blokuje pada, więc krzyżak przy otwartym menu działa też w grze. Nie wołać `SetPlayerControlForTextChat`: w 0.2 po zamknięciu menu gracz zostawał bez sterowania.
 
 Menu (`open.menu`) i zakładki: `login`; `main` (profil z poziomem i odblokowaniami, wyzwania dnia, praca, rozrywka (na górze co trwa, na dole redzone z odległościami i pierwszą trójką; dane tylko przy otwarciu zakładki, przez `cnr:events` i `cnr:redzone:info` z "menu"; przyciski wysyłają te same zdarzenia co komendy: `cnr:race`, `cnr:race:quit`, `cnr:waves`, `cnr:hill`, `cnr:manhunt`, `cnr:stash`, `cnr:club`, `cnr:case`, `cnr:blackmarket`), auta, ekipa, poszukiwani, ustawienia ze zmianą hasła i pomoc, dla administratora także Admin); `base` (rola, auta, moje auta, broń, stroje, ubrania (`look`), bank); `dealer` (auta, moje auta); `guns` (broń, zakupy); `clothes` (stroje, ubrania (`look`)); `bank`; `food`, `shop`, `bar`, `club`, `hospital`, `police`, `garage` (zakupy; `garage` także moje auta; `police` i `hospital` także auto służbowe, a `police` też rola, stroje i broń służbowa; `club` także taniec, `cnr:dance`); `market` (broń u handlarza z czarnego rynku). W bazie są też zakupy, w menu `bank` skok na sejf, a u policjanta w Poszukiwanych wezwanie wsparcia.
 Nazwy: auto = `item_<key>`, broń i zakupy = `item_<key>`, strój = `skin_<MODEL>`, rola = `role_<rola>`, wyzwanie = `daily_<key>`, bonus dnia = `day_<key>`, miejsce = `place_<typ>`.
@@ -531,6 +533,10 @@ CREATE TABLE IF NOT EXISTS weapons (        -- kupiona broń
   account_id INTEGER NOT NULL, weapon TEXT NOT NULL,
   PRIMARY KEY (account_id, weapon)
 );
+CREATE TABLE IF NOT EXISTS role_xp (        -- XP służby, osobno dla policjanta, medyka i mechanika
+  account_id INTEGER NOT NULL, role TEXT NOT NULL, xp INTEGER NOT NULL,
+  PRIMARY KEY (account_id, role)
+)
 CREATE TABLE IF NOT EXISTS skins (          -- ostatni strój dla każdej roli
   account_id INTEGER NOT NULL, role TEXT NOT NULL, skin INTEGER NOT NULL,
   PRIMARY KEY (account_id, role)
@@ -602,7 +608,7 @@ Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się 
 | Czy czat i napis na ekranie pokazują polskie znaki? | teksty |
 | Co robi etykieta "STRING" i flaga 1 w `PrintStringWithLiteralStringNow`? | HUD |
 | Czy strona GUI się wczytuje, a klawisze E i M działają przez `IsGameKeyboardKeyJustPressed`? | całe GUI; zapas: komendy |
-| Czy `IsButtonPressed(0, ...)` widzi pada przy otwartym menu, a `SetPlayerControlForTextChat` zatrzymuje postać i telefon bez ochrony przed obrażeniami? | menu na padzie; zapas: klawiatura |
+| Czy `IsButtonPressed(0, ...)` widzi pada przy otwartym menu i czy krzyżak nie otwiera wtedy telefonu? | menu na padzie; zapas: klawiatura |
 | Czy ped z `CreateChar(1, ..., false)` stoi na ziemi i we właściwym miejscu? | ludzie za ladą |
 | Czy `IsPlayerFreeAimingAtChar` i `IsPlayerTargettingChar` widzą celowanie w peda? | napad przez celowanie; zapas: /rob |
 | Czy kamera ze skryptu pokazuje auto w salonie i wraca do gracza? | podgląd; wyłącznik: `Config.preview` |
