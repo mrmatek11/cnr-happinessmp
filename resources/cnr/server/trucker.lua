@@ -6,7 +6,7 @@ local slot = 0
 
 local function spawn(p)
   slot = slot % #cfg.lane + 1
-  CnR.send(p, "cnr:trucker:spawn", slot)
+  CnR.send(p, "cnr:trucker:spawn", slot, p.job.cargo.model)
 end
 
 local function route(p, j, kind, from, to)
@@ -29,10 +29,32 @@ function CnR.resumeTruck(p, j, pausedAt)
     j.limit = math.max(left, math.ceil(CnR.distance(base, j.target) / j.cargo.speed) * 1000 + cfg.unload)
   end
   local minimum = j.minTime or 0
-  route(p, j, j.kind == "truck" and "truck" or "truckcheck", base, j.target)
+  route(p, j, (j.kind == "truck" or j.kind == "trucklost") and "truck" or "truckcheck", base, j.target)
   j.minTime = math.max(minimum, j.minTime)
   CnR.say(p, "job_resumed")
 end
+
+-- Auto rozbite albo kierowca zginął: ładunek czeka w bazie na nowe auto, a jego stan spada o połowę.
+-- true = kurs trwa dalej.
+function CnR.truckLost(p)
+  local j = p.job
+  if not j or not j.cargo then return false end
+  if j.kind == "trucklost" then return true end
+  if j.kind ~= "truck" then return false end
+  j.health, j.kind, j.lostAt = j.health / 2, "trucklost", System.GetTime()
+  j.x, j.y, j.z = base.x, base.y, base.z
+  CnR.send(p, "cnr:job", "", 0, 0, 0) -- klient sprząta stare auto
+  CnR.send(p, "cnr:job", j.kind, j.x, j.y, j.z)
+  CnR.say(p, "truck_lost")
+  return true
+end
+
+CnR.on("cnr:trucker:lost", {}, civ, function(p)
+  if p.job and p.job.cargo and not CnR.truckLost(p) then
+    CnR.endJob(p)
+    CnR.say(p, "truck_lost_end")
+  end
+end)
 
 function CnR.truckStopped(p, point)
   return p.onFoot == false and p.speed <= cfg.stop and CnR.near(p, point, cfg.radius)
@@ -83,21 +105,26 @@ local function origin(p)
   end
 end
 
+-- W serii auto zostaje to samo, więc pasują tylko ładunki na nie.
+local function fits(j, row) return row.cargo.model == j.cargo.model end
+
 local function panel(p, open)
   local j, now = p.job, System.GetTime()
   local from, ready = origin(p)
   local data = { open = open, orders = {}, stats = CnR.truckStats(p), ready = ready and p.stars == 0 or false, back = cfg.back }
   if j and j.cargo then
-    data.run = { kind = j.kind, cargo = j.cargo.key, count = j.count, extra = (j.count - 1) * cfg.chain,
+    data.run = { kind = j.kind, cargo = j.cargo.key, van = j.cargo.van, count = j.count, extra = (j.count - 1) * cfg.chain,
       health = math.floor(j.health * 100 / cfg.full), metres = CnR.position(p) and math.ceil(CnR.distance(p.pos, j)),
       left = j.limit and math.ceil((j.startedAt + j.limit - now) / 1000), pay = j.pay }
   end
   if from then
     for _, row in ipairs(board(from)) do
+      if not j or fits(j, row) then
       local pay, _, limit = quote(p, row, j and j.count + 1 or 1)
       data.orders[#data.orders + 1] = { id = row.id, from = j and j.index or 0, to = row.index,
         cargo = row.cargo.key, level = row.cargo.level, metres = math.ceil(row.distance), pay = pay,
-        left = math.ceil((row.expires - now) / 1000), limit = limit and limit / 1000 }
+        left = math.ceil((row.expires - now) / 1000), limit = limit and limit / 1000, van = row.cargo.van }
+      end
     end
   end
   CnR.sendUi(p, "trucker", data)
@@ -112,12 +139,17 @@ end
 CnR.on("cnr:trucker", {}, civ, CnR.openTrucker)
 CnR.on("cnr:trucker:poll", {}, civ, function(p) panel(p, false) end)
 CnR.on("cnr:trucker:start", { CnR.int(1, #cfg.spots) }, civ, function(p)
-  if CnR.near(p, base, cfg.talk) then panel(p, true) end
+  if not CnR.near(p, base, cfg.talk) then return end
+  local j = p.job
+  if not j or j.kind ~= "trucklost" then return panel(p, true) end
+  if p.stars > 0 then return CnR.say(p, "job_wanted") end
+  if p.onFoot then CnR.resumeTruck(p, j, j.lostAt) end
 end)
 
 local function take(p, rows, i)
   local old, row = p.job, rows[i]
   local cargo, target = row.cargo, row.target
+  if old and not fits(old, row) then return CnR.say(p, "truck_other") end
   if p.level < cargo.level then return CnR.say(p, "ui_need_level", cargo.level) end
   if not old and not CnR.ready(p, "job", Config.job.cooldown) then return CnR.say(p, "wait") end
   local count = old and old.count + 1 or 1
@@ -163,7 +195,7 @@ end
 
 CnR.on("cnr:trucker:state", { CnR.oneOf({ true, false }), CnR.num() }, civ, function(p, driver, health)
   local j, now = p.job, System.GetTime()
-  if not j or not j.cargo then return end
+  if not j or not j.cargo or j.kind == "trucklost" then return end
   if now - j.startedAt >= (j.limit or Config.job.timeout) then return CnR.endJob(p) end
   j.health = math.max(0, math.min(j.health, health))
   j.driver = driver and now or nil

@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.3.6",
+    version = "0.4",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -559,17 +559,17 @@ Config = {
     },
     -- NIESPRAWDZONE w grze: pas, dojazdy, stan MULE i stawki.
     trucker = {
-        sprite = 75, talk = 3, model = "MULE", heading = 270, full = 1000,
+        sprite = 75, talk = 3, heading = 270, full = 1000,
         lane = { -294, -308, -322 }, y = -610, z = 5.1, halfLength = 6.5, halfWidth = 2.8,
         stops = { 18, 19, 20, 21, 23, 25, 28, 29, 37, 40 },
         orders = 8, ttl = 180000, stagger = 15000, startRadius = 32, poll = 2000,
         distance = 1200, radius = 16, stop = 1, unload = 5000, speed = 32,
         base = 70, perKm = 350, chain = 4, limit = 3, back = 90,
-        cargo = {
-            { key = "produce", level = 1, premium = 0, loss = 0.3 },
-            { key = "tech", level = 3, premium = 5, loss = 0.8 },
-            { key = "express", level = 4, premium = 8, loss = 0.4, speed = 10 },
-            { key = "fuel", level = 6, premium = 10, loss = 1.5 },
+        cargo = {                   -- model: tym i tylko tym autem wozi się ładunek
+            { key = "produce", van = true, model = "BURRITO", level = 1, premium = 0, loss = 0.3 },
+            { key = "tech", model = "MULE", level = 3, premium = 5, loss = 0.8 },
+            { key = "express", van = true, model = "BURRITO", level = 4, premium = 8, loss = 0.4, speed = 10 },
+            { key = "fuel", model = "MULE", level = 6, premium = 10, loss = 1.5 },
         },
     },
 

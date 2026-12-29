@@ -38,6 +38,8 @@ Każdą część czytamy w całości. Wynik to lista błędów z plikiem, linią
 
 ## Później
 
+Firmy transportowe graczy ([#18](https://github.com/mrmatek11/cnr-happinessmp/issues/18)) i więcej urządzonych miejsc na mapie ([#19](https://github.com/mrmatek11/cnr-happinessmp/issues/19)).
+
 Wyścig w gubieniu gwiazdek.
 
 Spadochron czeka na próbę w grze, więc nie ma go w sklepie. Wiadomo, że to broń 41 (`EPISODIC_21`, miejsce 11) i że broń daje `GiveWeaponToChar`. Nie wiadomo, co go otwiera: `WeaponInfo.xml` epizodu ma dla niego tylko typ „pięści”, bez modelu i zachowania, a definicje mają tylko `AttachParachuteModelToPlayer(ped, obj)` i `SetNetworkPedUsingParachute(networkId)` bez opisu. Nie ma funkcji otwarcia, sterowania ani lądowania, nazwy modelu czaszy ani nazwy skryptu gry dla `StartNewScript`. Próba: dać sobie `Game.GiveWeaponToChar(char, 41, 1, true)`, skoczyć z dachu i sprawdzić klawisz ataku, a potem widok u drugiego gracza. Jeśli się otworzy, wystarczy towar w `Config.goods` i gałąź w `cnr:goods:give`.

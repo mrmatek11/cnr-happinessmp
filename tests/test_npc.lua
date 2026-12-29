@@ -157,7 +157,9 @@ do
   local said = {}
   for _, c in ipairs(Client.calls) do if c.name == "Text.AddEntry" then said[c.args[2]] = true end end
   assert(said["base"] and said["E: talk"], "nazwa i klawisz nad bazą")
-  look({ x = workshop.x, y = workshop.y + Config.markers.text + 2, z = workshop.z })
+  -- od warsztatu w stronę przeciwną do bazy, żeby oba napisy były za daleko
+  local away = (Config.markers.text + 2) / CnR.distance(base, workshop)
+  look({ x = workshop.x + (workshop.x - base.x) * away, y = workshop.y + (workshop.y - base.y) * away, z = workshop.z })
   local seen = texts()
   Mock.run(300)
   assert(circle(workshop) and texts() == seen, "napis tylko z bliska")

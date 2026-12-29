@@ -286,12 +286,13 @@ const VIEWS = {
     const back = r?.kind === "truckback";
     return [
       s && note(t("truck_stats", s.runs, distance(s.metres), money(s.earned), money(s.best)), "stats"),
-      r && [head(t("cargo_" + r.cargo), back ? money(d.back) : money(r.pay)),
+      r && [head(t(r.van ? "truck_van" : "truck_big") + " · " + t("cargo_" + r.cargo), back ? money(d.back) : money(r.pay)),
         note(t("truck_active", r.health, distance(r.metres), r.count, r.extra), "state"),
         h("p.lead", null, t("job_short_" + r.kind), r.left && " · " + clock(r.left * 1000))],
+      !r && note(t("truck_tip"), "tip"),
       rows.length > 0 && [head(t(d.ready ? "truck_choose" : back ? "job_short_truck" : "truck_here"), t("truck_pay")),
         h("ul.items.dispatch", { "data-k": "orders" }, rows.map(o => item("order" + o.id, "loadTruck", o.id,
-          [h("b", null, t("cargo_" + o.cargo), " · ", distance(o.metres)),
+          [h("b", null, t(o.van ? "truck_van" : "truck_big"), " · ", t("cargo_" + o.cargo), " · ", distance(o.metres)),
             h("small", null, t("depot_" + o.from), " → ", t("depot_" + o.to)),
             h("small", null, t("truck_row", o.level, t("risk_" + o.cargo, o.limit && clock(o.limit * 1000)), clock(o.left * 1000)))],
           h("b", null, money(o.pay)), { reason: st().level < o.level ? t("ui_need_level", o.level) : null, off: !d.ready })))],

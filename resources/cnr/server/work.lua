@@ -26,6 +26,7 @@ local paused = {}
 local function endJob(player)
   if not player.job then return end
   if player.job.heist then return CnR.quitHeist(player) end
+  if player.dead and not player.leaving and CnR.truckLost and CnR.truckLost(player) then return end
   if player.leaving and player.account then
     paused[player.account] = { job = player.job, role = player.role, at = System.GetTime() }
   end

@@ -50,7 +50,7 @@ local function create(model, slot)
   end
 end
 
-CnR.hear("cnr:trucker:spawn", function(slot)
+CnR.hear("cnr:trucker:spawn", function(slot, name)
   CnR.clearTruck()
   CnR.unmark("trucker")
   local request = {}
@@ -58,7 +58,7 @@ CnR.hear("cnr:trucker:spawn", function(slot)
   Thread.Create(function()
     while loading == request and not CnR.spawned do Thread.Pause(Config.tick) end
     if loading ~= request then return end
-    local model = CnR.loadModel(cfg.model)
+    local model = CnR.loadModel(name)
     if loading ~= request then
       if model then Game.MarkModelAsNoLongerNeeded(model) end
       return
@@ -87,7 +87,9 @@ Events.Subscribe("scriptInit", function()
       end
       if truck and now >= report then
         report = now + Config.pos.interval
-        if not Game.DoesVehicleExist(truck) or Game.IsCarDead(truck) then cancel()
+        if not Game.DoesVehicleExist(truck) or Game.IsCarDead(truck) then
+          CnR.clearTruck()
+          Events.CallRemote("cnr:trucker:lost", {})
         else
           local _, char = CnR.me()
           Events.CallRemote("cnr:trucker:state", { Game.GetDriverOfCar(truck) == char, Game.GetCarHealth(truck) })

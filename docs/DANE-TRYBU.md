@@ -230,6 +230,7 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
 | `Config.scenery.people[8]` | -301, -604, 5.1 | 90 |
 | `Config.scenery.people[9]` | -302.4, -599, 5.1 | 270 |
 | `Config.spawn` | -275.5, -602.7, 5.2 | 122.8 |
+| `Config.trucker.spots[1]` | -299, -605, 5.1 | 180 |
 
 ## Ludzie w miejscach i zadaniach
 
@@ -364,6 +365,11 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 | `Config.scenery.people[8]` | `M_M_SELLER_01` | `0x1916A97C` |
 | `Config.scenery.people[9]` | `M_Y_VENDOR` | `0xF4E8205B` |
 | `Config.spawn` | `M_Y_MULTIPLAYER` | `0x879495E2` |
+| `Config.trucker.cargo[1]` | `BURRITO` | `0xAFBB2CA4` |
+| `Config.trucker.cargo[2]` | `MULE` | `0x35ED670B` |
+| `Config.trucker.cargo[3]` | `BURRITO` | `0xAFBB2CA4` |
+| `Config.trucker.cargo[4]` | `MULE` | `0x35ED670B` |
+| `Config.trucker.spots[1]` | `M_M_BUSINESS_03` | `0x976C0D95` |
 | `Config.waves.levels[1]` | `M_Y_GALB_LO_01` | `0xE1F6A366` |
 | `Config.waves.levels[2]` | `M_Y_GJAM_LO_01` | `0xA691BED3` |
 | `Config.waves.levels[3]` | `M_Y_GTRI_LO_01` | `0xBF635A9F` |
@@ -490,17 +496,10 @@ Numer stroju to pozycja na liście roli.
 | `bullet` | Bullet GT | `BULLET` | `0x9AE6DDA1` | sport | 28 | $200000 |
 | `stretch` | Stretch | `STRETCH` | `0x8B13F083` | cars | 30 | $250000 |
 
-## Transport (NIESPRAWDZONE w grze)
-
-Dyspozytor to `Config.scenery.people[1]`. Osobny sieciowy MULE bez przyczepy rusza na wschód pasem 6 m, Y −610, X −294, −308 lub −322. Cele `Config.places` 18–21, 23, 25, 28, 29, 37 i 40. Minimum 1200 m w linii prostej. Tablica każdego punktu ma 8 ofert. Serwer przyjmuje postój do 16 m od celu przy prędkości do 1 m/s.
-
-`truck_stats` liczy ukończone kursy od wprowadzenia transportu, metry w linii prostej, sumę i rekord wypłat po szkodach, bez premii za zwrot. Poprzednie osiągnięcia i wyzwania zachowują klucz `courier`. Dawne kursy czekały wyłącznie w pamięci, więc przed restartem trzeba pozwolić graczom je dokończyć.
-
 ## Auta służbowe
 
 | Rola | Model | Numer | Od poziomu |
 |---|---|---|---|
-| transport | `MULE` | `0x35ED670B` | 1 |
 | cop | `POLICE` | `0x79FBB0C5` | 1 |
 | cop | `POLICE2` | `0x9F05F101` | 5 |
 | cop | `POLPATRIOT` | `0xEB221FC2` | 10 |
