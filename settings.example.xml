@@ -11,7 +11,8 @@
     <port>9999</port>
     <relayport>9998</relayport>
     <maxplayers>32</maxplayers>
-    <episode>0</episode>
+    <!-- 2 = The Ballad of Gay Tony; 17 aut z salonu istnieje tylko w dodatkach, wiec przy 0 sie nie wczytaja -->
+    <episode>2</episode>
 
     <!-- wpisz dowolny losowy tekst -->
     <secret>ZMIEN-MNIE</secret>

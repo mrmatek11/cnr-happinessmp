@@ -103,10 +103,10 @@ Uruchom grę ponownie, w Chrome otwórz `chrome://inspect`, Configure, dodaj `lo
 | Nikt spoza domu nie wejdzie | `hostaddress` zostało na `127.0.0.1`; ustaw `0.0.0.0` |
 | Gracz nie widzi powodu wyrzucenia na czacie | między wiadomością a `Player.Kick` musi minąć około sekundy (wątek i pauza) |
 | `Player.GetServerID` zwraca bzdury | działa tylko dla graczy z tej samej sesji |
-| Model się nie wczytuje | zła nazwa albo model z innego epizodu niż ustawiony na serwerze, patrz niżej |
+| Model się nie wczytuje | zła nazwa albo model z innego epizodu niż ustawiony na serwerze |
 | „This server requires new additional content” | zmieniły się addony; trzeba wejść ponownie przez launcher |
 
-**Do sprawdzenia w pierwszej kolejności:** 17 aut z naszego salonu dokumentacja HappinessMP wymienia tylko przy dodatkach. Lista aut GTA IV na wiki GTA Connected też ich nie ma. Spis jest na końcu [DANE-TRYBU.md](DANE-TRYBU.md).
+Serwer musi mieć `episode` = 2. Na epizodzie 0 gra najpewniej nie wczyta 17 aut z salonu, a kupno i tak pobierze pieniądze.
 
 ## 4. Ustawienia serwera
 
