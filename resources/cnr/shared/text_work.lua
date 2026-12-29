@@ -70,6 +70,7 @@ CnR.addTexts({
   depot_28 = { pl = "Bohan", en = "Bohan" },
   depot_29 = { pl = "Dukes · zachód", en = "Dukes · west" },
   depot_37 = { pl = "Dukes · wschód", en = "Dukes · east" },
+  depot_45 = { pl = "Alderney · plac ciężarówek", en = "Alderney · truck yard" },
   depot_40 = { pl = "Alderney · bankomat", en = "Alderney · ATM" },
   help_work = {
     pl = "{33CCFF}/cars GRUPA /buy AUTO /sell AUTO /car AUTO /garage /park /service /weapons /weapon BROŃ /shop /get RZECZ /job /trucker /load ID /blood /witness /quit /export /smuggle /hot /case /blackmarket /events /hill /manhunt",

@@ -117,6 +117,32 @@ for _, p in ipairs(spots) do
   end
 end
 
+---------------------------------------------------------------- plac ciężarówek
+local yard, yardPlace = scenery.yard, nil
+for _, index in ipairs(Config.trucker.stops) do
+  if Config.places[index].kind == "yard" then yardPlace = Config.places[index] end
+end
+assert(yardPlace, "kursy jadą też na plac")
+local yardBoxes = {}
+for i = 1, #yard.objects + #yard.cars + #yard.people do
+  local car = i > #yard.objects
+  local o = yard.objects[i] or yard.cars[i - #yard.objects] or yard.people[i - #yard.objects - #yard.cars]
+  local bay, r = o.bay or scenery.bay, scenery.radius
+  local x, y, u, v = table.unpack(o.idle and { -r, -r, r, r } or car and { -bay.x, -bay.y, bay.x, bay.y } or assert(models[o.model], o.model))
+  local a = math.rad(o.heading)
+  local c, s = math.cos(a), math.sin(a)
+  local b = box(o.x + (c * (x + u) - s * (y + v)) / 2, o.y + (s * (x + u) + c * (y + v)) / 2, a, (u - x) / 2, (v - y) / 2)
+  local rx, ry, area = radius(b, { 1, 0 }), radius(b, { 0, 1 }), yard.area
+  assert(b.x - rx > area.x1 and b.x + rx < area.x2 and b.y - ry > area.y1 and b.y + ry < area.y2, o.model .. " poza placem " .. i)
+  assert(distance(b, yardPlace) >= 3, o.model .. " na punkcie " .. i)
+  for j = 2, #yard.lane do
+    local p, q = yard.lane[j - 1], yard.lane[j]
+    assert(gap(b, segment(p[1], p[2], q[1], q[2])) >= 4, o.model .. " na przejeździe " .. i)
+  end
+  for j, other in ipairs(yardBoxes) do assert(gap(b, other) > 0, o.model .. " kolizja " .. i .. " " .. j) end
+  yardBoxes[i] = b
+end
+
 ---------------------------------------------------------------- klient
 local objects, me, ground, nextHandle, hasModel = {}, nil, nil, 100, true
 local function count() local n = 0 for _ in pairs(objects) do n = n + 1 end return n end
@@ -257,6 +283,9 @@ assert(count() == #scenery.objects, "auto wystaje poza stanowisko")
 fresh(false)
 go(base.x, base.y)
 assert(count() == 0 and next(crew) and not next(crew, next(crew)), "wyłącznik zostawia samego dyspozytora")
+ground = 3.5
+go(yardPlace.x, yardPlace.y)
+assert(count() == #yard.objects + #yard.cars, "plac stoi mimo wyłącznika")
 
 fresh(true)
 blocked = true

@@ -53,5 +53,6 @@ CnR.addTexts({
   ui_test_no_marks = { pl = "Brak znaczników.", en = "No markers." },
   ui_test_delete = { pl = "Usuń", en = "Delete" },
   place_point = { pl = "Punkt", en = "Point" },
+  place_yard = { pl = "Plac ciężarówek", en = "Truck yard" },
   place_docks = { pl = "Doki", en = "Docks" },
 })

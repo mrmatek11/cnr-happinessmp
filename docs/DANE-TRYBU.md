@@ -54,6 +54,7 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
 | 42 | Handlarz bronią (`guns`) | 71.0, -343.1, 11.2 |  |  | $1000-1800, 45 s | sklep z bronią, Chinatown |
 | 43 | Baza (`base`) | -278.9, -604.8, 5.2 |  |  |  | 4 m przed startem |
 | 44 | Warsztat (`garage`) | -269.0, -627.0, 5.2 |  |  | $500-900, 40 s | warsztat przy bazie, wyspa między jezdniami pętli przed ratuszem |
+| 45 | Plac ciężarówek (`yard`) | -2010.5, -444.0, 4.5 |  |  |  | plac ciężarówek w Acter, Alderney |
 
 ## Inne punkty w configu
 
@@ -229,6 +230,45 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
 | `Config.scenery.people[7]` | -303, -604, 5.1 | 270 |
 | `Config.scenery.people[8]` | -301, -604, 5.1 | 90 |
 | `Config.scenery.people[9]` | -302.4, -599, 5.1 | 270 |
+| `Config.scenery.yard.cars[1]` | -2031, -462, 3.5 | 90 |
+| `Config.scenery.yard.cars[2]` | -2017, -462, 3.5 | 270 |
+| `Config.scenery.yard.cars[3]` | -2027, -443.8, 3.5 | 90 |
+| `Config.scenery.yard.lights[1]` | -2007.5, -438, 7 |  |
+| `Config.scenery.yard.lights[2]` | -2034, -440, 7 |  |
+| `Config.scenery.yard.lights[3]` | -2024, -464, 7 |  |
+| `Config.scenery.yard.lights[4]` | -2028.5, -437.5, 7 |  |
+| `Config.scenery.yard.lights[5]` | -1999, -460, 7 |  |
+| `Config.scenery.yard.objects[1]` | -2016, -438, 3.5 | 180 |
+| `Config.scenery.yard.objects[2]` | -2019.5, -437.5, 3.5 |  |
+| `Config.scenery.yard.objects[3]` | -2021.4, -437.5, 3.5 |  |
+| `Config.scenery.yard.objects[4]` | -2012.5, -438, 3.5 |  |
+| `Config.scenery.yard.objects[5]` | -2011.3, -438, 3.5 |  |
+| `Config.scenery.yard.objects[6]` | -2007.5, -438, 3.5 |  |
+| `Config.scenery.yard.objects[7]` | -2034, -440, 3.5 |  |
+| `Config.scenery.yard.objects[8]` | -2024, -464, 3.5 |  |
+| `Config.scenery.yard.objects[9]` | -2028.5, -437.5, 3.5 |  |
+| `Config.scenery.yard.objects[10]` | -1999, -460, 3.5 |  |
+| `Config.scenery.yard.objects[11]` | -2005, -438.5, 3.5 |  |
+| `Config.scenery.yard.objects[12]` | -2009.2, -439.5, 3.5 |  |
+| `Config.scenery.yard.objects[13]` | -2025, -439.8, 3.5 |  |
+| `Config.scenery.yard.objects[14]` | -2026.4, -439.8, 3.5 |  |
+| `Config.scenery.yard.objects[15]` | -2025, -441.2, 3.5 |  |
+| `Config.scenery.yard.objects[16]` | -2028.4, -440.5, 3.5 |  |
+| `Config.scenery.yard.objects[17]` | -2030.3, -440.5, 3.5 |  |
+| `Config.scenery.yard.objects[18]` | -2022.6, -441.5, 3.5 |  |
+| `Config.scenery.yard.objects[19]` | -2031.8, -438.4, 3.5 |  |
+| `Config.scenery.yard.objects[20]` | -2031, -438.4, 3.5 |  |
+| `Config.scenery.yard.objects[21]` | -2031.8, -437.6, 3.5 |  |
+| `Config.scenery.yard.objects[22]` | -2004, -463, 3.5 | 90 |
+| `Config.scenery.yard.objects[23]` | -2004, -460, 3.5 | 90 |
+| `Config.scenery.yard.objects[24]` | -2011, -458.5, 3.5 |  |
+| `Config.scenery.yard.objects[25]` | -2014, -458.5, 3.5 |  |
+| `Config.scenery.yard.objects[26]` | -2024, -458.5, 3.5 |  |
+| `Config.scenery.yard.objects[27]` | -2038, -458.5, 3.5 |  |
+| `Config.scenery.yard.objects[28]` | -2008.7, -458.5, 3.5 |  |
+| `Config.scenery.yard.people[1]` | -2018, -441, 4.5 | 200 |
+| `Config.scenery.yard.people[2]` | -2020.5, -440, 4.5 | 90 |
+| `Config.scenery.yard.people[3]` | -2032, -442, 4.5 | 270 |
 | `Config.spawn` | -275.5, -602.7, 5.2 | 122.8 |
 | `Config.trucker.spots[1]` | -299, -605, 5.1 | 180 |
 
@@ -265,6 +305,7 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 | Świadek (`witness`) | `F_O_MAID_01` | `0xD33B8FE9` |
 | Kierowca zepsutego auta (`wreck`) | `M_Y_BUSINESS_02` | `0x2924DBD8` |
 | Kierowca zepsutego auta (`wreck`) | `F_Y_BUSINESS_01` | `0x1B0DCC86` |
+| Plac ciężarówek (`yard`) | `M_M_TRUCKER_01` | `0xFD3979FD` |
 
 ## Pozostałe modele
 
@@ -364,6 +405,40 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 | `Config.scenery.people[7]` | `M_Y_BUSINESS_01` | `0x5B404032` |
 | `Config.scenery.people[8]` | `M_M_SELLER_01` | `0x1916A97C` |
 | `Config.scenery.people[9]` | `M_Y_VENDOR` | `0xF4E8205B` |
+| `Config.scenery.yard.cars[1]` | `PHANTOM` | `0x809AA4CB` |
+| `Config.scenery.yard.cars[2]` | `MULE` | `0x35ED670B` |
+| `Config.scenery.yard.cars[3]` | `FORKLIFT` | `0x58E49664` |
+| `Config.scenery.yard.objects[1]` | `cj_SECURITY_hut_1` ⚠ | `0x31EE5E2B` |
+| `Config.scenery.yard.objects[2]` | `EC_hbr_bench_1` ⚠ | `0x383A7589` |
+| `Config.scenery.yard.objects[3]` | `CJ_BIN_1` ⚠ | `0x94A8F60F` |
+| `Config.scenery.yard.objects[4]` | `BM_vend_soda1` ⚠ | `0x86CEB6CC` |
+| `Config.scenery.yard.objects[5]` | `BM_vend_snak` ⚠ | `0xAA9FA0ED` |
+| `Config.scenery.yard.objects[6]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
+| `Config.scenery.yard.objects[7]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
+| `Config.scenery.yard.objects[8]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
+| `Config.scenery.yard.objects[9]` | `CJ_IND_LIGHT_4` ⚠ | `0x388E3D03` |
+| `Config.scenery.yard.objects[10]` | `CJ_IND_LIGHT_4` ⚠ | `0x388E3D03` |
+| `Config.scenery.yard.objects[11]` | `cj_parking_sign_1` ⚠ | `0xD3B52D51` |
+| `Config.scenery.yard.objects[12]` | `EC_hbr_trucktyre` ⚠ | `0xF40BE44B` |
+| `Config.scenery.yard.objects[13]` | `BM_cratepallate` ⚠ | `0xDA87E2AA` |
+| `Config.scenery.yard.objects[14]` | `BM_cratepallate` ⚠ | `0xDA87E2AA` |
+| `Config.scenery.yard.objects[15]` | `BM_cratepallate` ⚠ | `0xDA87E2AA` |
+| `Config.scenery.yard.objects[16]` | `CJ_IND_CRATE_2` ⚠ | `0xC94E6B80` |
+| `Config.scenery.yard.objects[17]` | `CJ_IND_CRATE_2` ⚠ | `0xC94E6B80` |
+| `Config.scenery.yard.objects[18]` | `CJ_Pallet_trolly_2` ⚠ | `0x27229EAF` |
+| `Config.scenery.yard.objects[19]` | `BM_drum_1` ⚠ | `0x5985A1D2` |
+| `Config.scenery.yard.objects[20]` | `BM_drum_10` ⚠ | `0xF1D1EE6A` |
+| `Config.scenery.yard.objects[21]` | `BM_drum_10` ⚠ | `0xF1D1EE6A` |
+| `Config.scenery.yard.objects[22]` | `BM_cont_blue` ⚠ | `0x6005BC67` |
+| `Config.scenery.yard.objects[23]` | `BM_cont_Red` ⚠ | `0x54DF5524` |
+| `Config.scenery.yard.objects[24]` | `CJ_BARRIER_8` ⚠ | `0xF0BC89EB` |
+| `Config.scenery.yard.objects[25]` | `CJ_BARRIER_8` ⚠ | `0xF0BC89EB` |
+| `Config.scenery.yard.objects[26]` | `BM_CONE_1` ⚠ | `0x1F925137` |
+| `Config.scenery.yard.objects[27]` | `BM_CONE_1` ⚠ | `0x1F925137` |
+| `Config.scenery.yard.objects[28]` | `BM_CONE_1` ⚠ | `0x1F925137` |
+| `Config.scenery.yard.people[1]` | `M_M_TRUCKER_01` | `0xFD3979FD` |
+| `Config.scenery.yard.people[2]` | `M_Y_CONSTRUCT_01` | `0xD4F6DA2A` |
+| `Config.scenery.yard.people[3]` | `M_Y_CONSTRUCT_02` | `0xC371B720` |
 | `Config.spawn` | `M_Y_MULTIPLAYER` | `0x879495E2` |
 | `Config.trucker.cargo[1]` | `BURRITO` | `0xAFBB2CA4` |
 | `Config.trucker.cargo[2]` | `MULE` | `0x35ED670B` |

@@ -3,7 +3,7 @@
 
 -- sprite'y: https://happinessmp.net/docs/game/blips; 68 i 94 to w grze blade kropki, 129 tylko w TBoGT
 local sprites = { food = 57, shop = 129, clothes = 50, bar = 47, club = 51, garage = 75, dealer = 79, guns = 59,
-  bank = 72, hospital = 62, police = 60, base = 29, docks = 48 }
+  bank = 72, hospital = 62, police = 60, base = 29, docks = 48, yard = 33 }
 local menus = { base = true, dealer = true, guns = true, clothes = true, bank = true, food = true, shop = true,
   bar = true, club = true, hospital = true, police = true, garage = true }
 local cleanOnly = { base = true, dealer = true, guns = true, clothes = true, bank = true, police = true } -- nie dla poszukiwanych

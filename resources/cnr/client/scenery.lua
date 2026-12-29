@@ -110,9 +110,11 @@ CnR.hear("cnr:ui", function(name)
   end)
 end)
 
--- Bez wystroju zostaje sam dyspozytor, bo to stanowisko pracy.
+-- Bez wystroju bazy zostaje jej dyspozytor, bo to stanowisko pracy, i plac ciężarówek.
 if not scenery.on then
-  scenery = setmetatable({ objects = {}, cars = {}, lights = {}, people = { scenery.people[1] } }, { __index = scenery })
+  local yard = scenery.yard
+  scenery = setmetatable({ objects = yard.objects, cars = yard.cars, lights = yard.lights,
+    people = { scenery.people[1], table.unpack(yard.people) } }, { __index = scenery })
 end
 
 local admin, report
