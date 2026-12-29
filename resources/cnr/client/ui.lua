@@ -4,7 +4,7 @@ CnR.menu = nil          -- nazwa otwartego menu albo nil
 
 local page, ready, account, greeted
 local kept = {}         -- ostatnie dane dla strony: po jej przeładowaniu idą jeszcze raz
-local once = { toast = true, levelup = true, pad = true }
+local once = { toast = true, levelup = true, pad = true, tasks = true }
 local actions, handlers, timers = {}, {}, {}
 local keys, pad = Config.keys, Config.pad
 
@@ -92,6 +92,7 @@ local function catalog()
     passwordMin = Config.account.minPassword, passwordMax = Config.account.maxPassword,
     market = { stars = Config.market.stars, price = Config.market.price },
     version = Config.version, menuKey = keys.menu.name, useKey = keys.use.name,
+    padMenuKey = pad.menuName, tasksKey = keys.tasks.name,
   }
 end
 
@@ -205,10 +206,11 @@ Events.Subscribe("scriptInit", function()
             end
           end
           local text = action and action.text
-          local key = Game.IsUsingController() and pad.use.name or keys.use.name
-          if (text and key .. text) ~= shown then
-            shown = text and key .. text
-            CnR.ui("prompt", { text = text, key = key })
+          local usesPad = Game.IsUsingController()
+          local key = usesPad and pad.use.name or keys.use.name
+          if key .. (text or "") ~= shown then
+            shown = key .. (text or "")
+            CnR.ui("prompt", { text = text, key = key, pad = usesPad })
           end
         end
         if account and not greeted then
@@ -219,7 +221,8 @@ Events.Subscribe("scriptInit", function()
         local wantsMenu = padMenu(now)
         if not CnR.menu and not Chat.IsInputActive() and not Game.IsPauseMenuActive() then
           if action and (pressed(keys.use) or Game.IsButtonJustPressed(0, pad.use.id)) then action.run()
-          elseif wantsMenu or pressed(keys.menu) then CnR.openMenu("main") end
+          elseif wantsMenu or pressed(keys.menu) then CnR.openMenu("main")
+          elseif pressed(keys.tasks) then CnR.ui("tasks", {}) end
         end
       end
 
@@ -246,5 +249,6 @@ Events.Subscribe("scriptInit", function()
 end)
 
 CnR.command("/menu", function() CnR.openMenu("main") end)
+CnR.command("/tasks", function() CnR.ui("tasks", {}) end)
 CnR.sends("/achievements", "cnr:achievements", "achievements")
 CnR.sends("/top", "cnr:achievements", "top")

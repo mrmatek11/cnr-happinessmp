@@ -88,6 +88,18 @@ function firstStep() {
   return {};
 }
 
+// Zadania na HUD: pierwsze kroki, a po nich wyzwania dnia. null = nie ma czego pokazać.
+function hudTasks() {
+  const d = obj(S.daily), open = task => num(task.progress) < num(task.goal);
+  if (hudPrefs.detail === "minimal" || S.race || S.dead || filled(S.rob) || Object.keys(S.timers).length) return null;
+  const first = list(obj(d.first).tasks).some(open), tasks = list(first ? d.first.tasks : d.tasks), now = tasks.find(open);
+  if (!now) return null;
+  const role = st().role, step = first ? firstStep() : {};
+  const work = !first && !filled(S.job) && [JOBS[role], SERVICE_JOBS[role], role === "civ" && "export"].includes(now.key);
+  return { tasks, now, reward: obj(first ? d.first : d.all), title: t(first ? "ui_first" : "ui_tab_daily"),
+    note: t(first ? "ui_first_all" : "ui_set_bonus"), hint: step.text, tab: step.action ? "daily" : work && "work" };
+}
+
 function hudSettings(key) {
   return [head(t("ui_hud_" + key)), h("div.seg", { "data-k": "hud-" + key },
     HUD_OPTIONS[key].map(v => button(key === "size" ? v + "%" : t("ui_hud_" + v), "hud", key + ":" + v,
@@ -466,7 +478,8 @@ const VIEWS = {
       langSwitch(),
       Object.keys(HUD_OPTIONS).map(hudSettings),
       head(t("ui_keys")),
-      h("dl.keys", null, [[S.catalog.menuKey, "ui_key_menu"], [S.catalog.useKey, "ui_key_use"], ["Select", "ui_key_pad"], ["Esc", "ui_key_close"]]
+      h("dl.keys", null, [[S.catalog.menuKey, "ui_key_menu"], [S.catalog.useKey, "ui_key_use"],
+        [S.catalog.tasksKey, "ui_hud_tasks"], [S.catalog.padMenuKey, "ui_key_pad"], ["Esc", "ui_key_close"]]
         .map(([key, label]) => [h("dt", null, h("kbd", null, key)), h("dd", null, t(label))])),
       head(t("ui_password_change")),
       h("form", { "data-form": "auth", "data-mode": "password", "data-k": "password", novalidate: true },

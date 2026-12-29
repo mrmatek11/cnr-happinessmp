@@ -43,10 +43,10 @@ Config = {
     },
 
     -- Klawisze GUI; numery: https://happinessmp.net/docs/game/keys
-    keys = { use = { id = 18, name = "E" }, menu = { id = 50, name = "M" } },
+    keys = { use = { id = 18, name = "E" }, menu = { id = 50, name = "M" }, tasks = { id = 65, name = "F7" } },
     -- Pad; numery przycisków w docs/NUMERY.md. Menu po przytrzymaniu, bo krótkie Select zmienia kamerę.
     pad = {
-        use = { id = 4, name = "LB" }, menu = 13, hold = 500,
+        use = { id = 4, name = "LB" }, menu = 13, menuName = "Select", hold = 500,
         delay = 400, step = 120,    -- przytrzymany krzyżak: pierwsza i kolejne powtórki (ms)
         keys = {                    -- przycisk -> klawisz, który dostaje strona
             [8] = "ArrowUp", [9] = "ArrowDown", [10] = "ArrowLeft", [11] = "ArrowRight",

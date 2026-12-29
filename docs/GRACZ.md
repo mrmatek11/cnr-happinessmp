@@ -12,11 +12,13 @@ Za komplet dostajesz dodatkowe $1000 i 100 XP raz na konto. Stan banku jest bezp
 
 ## Menu i HUD
 
-M otwiera listę działów z lewej strony ekranu. Strzałki w górę i w dół wybierają, Enter otwiera dział lub zatwierdza, Backspace cofa o krok, Esc zamyka całe menu. Na padzie to samo robią krzyżak, A i B. Tekst, na przykład hasło, wpiszesz tylko z klawiatury.
+M otwiera kafelki działów z lewej strony ekranu. Strzałki wybierają, Enter otwiera dział lub zatwierdza, Backspace cofa o krok, Esc zamyka całe menu. Na padzie to samo robią krzyżak, A i B. Tekst, na przykład hasło, wpiszesz tylko z klawiatury.
+
+Z prawej strony ekranu są pierwsze kroki, a po nich wyzwania dnia. Bieżące zadanie jest wyróżnione. F7 albo `/tasks` chowa i pokazuje ten panel. W wyścigu, podczas napadu i odliczania panel znika sam.
 
 Profil podpowiada kolejny krok. Wybierz **Wszystkie odblokowania**, żeby zobaczyć pełną listę. W bazie i sklepach strzałki w lewo i prawo przełączają zakładki, a w grupie przycisków przechodzą między nimi. Enter na aucie lub stroju przechodzi do przycisku kupna, dopiero drugi Enter kupuje.
 
-W **M → Ustawienia** dopasuj rozmiar HUD (85, 100 lub 115%), tło oraz widoczność XP i ekipy. Bank jest zielony, gotówka do stracenia pomarańczowa. Jeśli WebUI blokuje zapis lokalny, ustawienia działają do przeładowania strony.
+W **M → Ustawienia** dopasuj rozmiar HUD (85, 100 lub 115%), tło, panel zadań oraz ilość informacji. Minimalny HUD ukrywa XP, ekipę, zadania i podpowiedzi klawiszy. Bank jest zielony, gotówka do stracenia pomarańczowa. Jeśli WebUI blokuje zapis lokalny, ustawienia działają do przeładowania strony.
 
 Policjant w **M → Poszukiwani** może wybrać **Prowadź** przy widocznym celu. Odległość w linii prostej może się różnić od długości trasy. Przycisk **Wyłącz GPS** kończy prowadzenie. Kwota za areszt jest podstawą przed premiami i limitami.
 

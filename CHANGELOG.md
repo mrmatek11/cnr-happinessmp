@@ -6,6 +6,9 @@
 
 ## 0.1 (wersja testowa)
 
+- Panel zadań na ekranie: pierwsze kroki, potem wyzwania dnia, z postępem, wskazówką i nagrodą. F7 albo `/tasks` chowa go i pokazuje.
+- Podpowiedzi ważnych klawiszy na dole ekranu, także dla pada.
+- Menu główne jako kafelki, po trzy w rzędzie. Strzałki i krzyżak chodzą w cztery strony.
 - Seria napadów: kolejny napad w ciągu 10 minut daje większy łup i XP. Wpłata w banku, śmierć i areszt kończą serię.
 - Taksówka: kurs za kursem, rosnąca stawka i napiwek za tempo. Komenda `/taxi` i zakładka Praca.
 - Okradanie przechodniów: wyceluj z bliska, poczekaj i uciekaj z gotówką.
