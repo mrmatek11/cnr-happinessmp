@@ -25,7 +25,7 @@ local function endTicket(player)
 end
 
 function CnR.addCrime(player, crime, verified)
-  if player.role ~= "civ" then return end
+  if player.role ~= "civ" or player.noWanted then return end -- noWanted: przełącznik z panelu testowego
   local before = player.stars
   if before < crime.stars[2] then player.stars = math.max(crime.stars[1], before + 1) end
   if verified then player.bounty = player.bounty + player.stars - before end

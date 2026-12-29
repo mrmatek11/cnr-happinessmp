@@ -57,6 +57,14 @@ assert(test(a, "stars", a, 2) == DONE and a.stars == 2 and test(a, "stars", a, 9
 assert(test(a, "role", a, "cop") == DONE and a.role == "cop" and a.stars == 0 and test(a, "stars", a, 1) == FAILED)
 assert(test(a, "role", a, "boss") == FAILED and test(a, "role", a, "civ") == DONE)
 
+-- bez gwiazdek: czyści, blokuje nowe, drugi raz włącza z powrotem
+test(a, "stars", a, 3)
+a.loot = 70
+assert(test(a, "nowanted", a) == DONE and a.stars == 0 and a.bounty == 0 and a.loot == 70)
+CnR.addCrime(a, Config.crimes.murder, true)
+assert(a.stars == 0 and test(a, "stars", a, 2) == FAILED)
+assert(test(a, "nowanted", a) == DONE and test(a, "stars", a, 2) == DONE and a.stars == 2)
+
 -- więzienie i przerwy; wyciszenie zostaje
 CnR.jail(b, 30000)
 b.cooldowns.mute = Mock.now + 90000

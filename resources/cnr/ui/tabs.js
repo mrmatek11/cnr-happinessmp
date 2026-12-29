@@ -529,7 +529,8 @@ const VIEWS = {
         group(t("ui_test_stars"), Array.from({ length: num(c.maxStars) + 1 }, (_, n) => act(String(n), "stars:" + n, { pressed: who.stars === n }))),
         group(t("ui_tab_role"), ["civ", "cop", "med", "mech"].map(r => act(roleName(r), "role:" + r, { pressed: who.role === r }))),
         group(t("ui_test_state"), act(t("ui_test_heal"), "heal"), act(t("ui_test_kill"), "kill"),
-          act(t("ui_test_god"), "god", { pressed: !!who.god }), act(t("ui_test_reset"), "reset")),
+          act(t("ui_test_god"), "god", { pressed: !!who.god }),
+          act(t("ui_test_nowanted"), "nowanted", { pressed: !!who.noWanted }), act(t("ui_test_reset"), "reset")),
       ],
       travel: () => [
         h("div.actions.tight", { "data-k": "go" }, act(t("ui_test_waypoint"), "waypoint"),

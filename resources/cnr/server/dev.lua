@@ -18,7 +18,8 @@ function CnR.pushTest()
   for _, p in pairs(CnR.players) do
     if p.account then
       players[#players + 1] = { id = p.id, name = p.name, role = p.role or "", level = p.level, stars = p.stars,
-        dead = p.dead, god = p.god == true }
+        dead = p.dead, god = p.god == true,
+        noWanted = p.noWanted == true }
       if CnR.isAdmin(p) then viewers[#viewers + 1] = p end
     end
   end
@@ -88,7 +89,7 @@ end
 
 function actions.stars(_, p, value)
   local n = whole(value, 0, #Config.wanted.levels)
-  if not n or p.role ~= "civ" then return false end
+  if not n or p.role ~= "civ" or p.noWanted then return false end
   CnR.clearStars(p, true)
   if n > 0 then CnR.addCrime(p, { stars = { n, n } }, true) end
   return true
@@ -109,6 +110,13 @@ end
 function actions.kill(_, p)
   if p.dead or CnR.jailed(p) then return false end -- serwer nie przyjmuje śmierci w więzieniu
   CnR.send(p, "cnr:test:do", "kill", true)
+  return true
+end
+
+-- do wyjścia z serwera: gwiazdki znikają i nie przybywają, gotówka z ręki zostaje
+function actions.nowanted(_, p)
+  p.noWanted = not p.noWanted
+  if p.noWanted and p.stars > 0 then CnR.clearStars(p, true) end
   return true
 end
 
