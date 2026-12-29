@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.6.3",
+    version = "0.6.4",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -43,7 +43,8 @@ Config = {
     },
 
     -- Klawisze GUI; numery: https://happinessmp.net/docs/game/keys
-    keys = { use = { id = 18, name = "E" }, menu = { id = 50, name = "M" }, tasks = { id = 65, name = "F7" } },
+    keys = { use = { id = 18, name = "E" }, menu = { id = 50, name = "M" }, tasks = { id = 65, name = "F7" },
+        board = { id = 44, name = "Z" } }, -- trzymany pokazuje tabelę graczy; TAB zostaje dla broni,
     -- Pad; numery przycisków w docs/NUMERY.md. Menu po przytrzymaniu, bo krótkie Select zmienia kamerę.
     pad = {
         use = { id = 4, name = "LB" }, menu = 13, menuName = "Select", hold = 500,

@@ -102,7 +102,7 @@ local function catalog()
       pay = Config.gang.turf.pay, payMinutes = Config.gang.turf.payEvery // Config.minute },
     workshop = Config.workshop,
     version = Config.version, menuKey = keys.menu.name, useKey = keys.use.name,
-    padMenuKey = pad.menuName, tasksKey = keys.tasks.name, robKinds = robKinds,
+    padMenuKey = pad.menuName, tasksKey = keys.tasks.name, boardKey = keys.board.name, robKinds = robKinds,
   }
 end
 
@@ -207,7 +207,7 @@ Events.Subscribe("scriptInit", function()
   WebUI.SetZIndex(page, -1) -- pod czatem
 
   Thread.Create(function()
-    local nextScan, nextSlow, action, shown = 0, 0, nil, nil
+    local nextScan, nextSlow, action, shown, board = 0, 0, nil, nil, false
     while true do
       local now = System.GetTime()
       if CnR.spawned and ready then
@@ -237,6 +237,12 @@ Events.Subscribe("scriptInit", function()
           if action and (pressed(keys.use) or Game.IsButtonJustPressed(0, pad.use.id)) then action.run()
           elseif wantsMenu or pressed(keys.menu) then CnR.openMenu("main")
           elseif pressed(keys.tasks) then CnR.ui("tasks", {}) end
+        end
+        local wantsBoard = CnR.logged and not CnR.menu and not Chat.IsInputActive() and not Game.IsPauseMenuActive()
+          and Game.IsGameKeyboardKeyPressed(keys.board.id) or false
+        if wantsBoard ~= board then
+          board = wantsBoard
+          CnR.ui("board", { on = board })
         end
       end
 

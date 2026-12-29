@@ -34,6 +34,22 @@ function hud() {
   ];
 }
 
+// Tabela graczy, dopóki trzymany jest klawisz. Najwyższy poziom na górze.
+function board() {
+  const me = S.account?.name;
+  const players = [...list(S.players)].sort((a, b) => num(b.level) - num(a.level) || a.id - b.id);
+  const cols = ["player", "role", "level", "kills", "deaths", "runs", "ping"];
+  return h("div.board", { "data-k": "board" },
+    h("h2", null, t("ui_players"), h("b", null, String(players.length))),
+    h("table", null,
+      h("thead", null, h("tr", null, cols.map(c => h("th", { "data-k": c }, t("ui_board_" + c))))),
+      h("tbody", null, players.map(p => h("tr", { "data-k": "b" + p.id, class: p.name === me ? "me" : "" },
+        h("td", null, p.tag && h("small", null, `[${p.tag}] `), h("bdi", null, p.name),
+          p.stars > 0 && h("em.hot", null, ` ${t("ui_wanted_short")} ${num(p.stars)}`)),
+        h("td", null, h("i.dot", { class: p.role || "civ" }), " ", p.role ? roleName(p.role) : ""),
+        ["level", "kills", "deaths", "runs", "ping"].map(c => h("td", { "data-k": c }, String(num(p[c])))))))));
+}
+
 // Jeden odcinek paska na zadanie. Wskazówka: gdzie to zacząć albo co zrobić.
 function goals(g) {
   return h("div.goals", { "data-k": "goals" },
@@ -54,6 +70,7 @@ function hotkeys(g) {
   const key = (name, label) => h("span", null, h("kbd", null, name), t(label));
   return h("div.hotkeys", { "data-k": "hotkeys" },
     key(menuKey(), obj(S.prompt).pad ? "ui_key_menu_pad" : "ui_key_menu"),
+    key(S.catalog.boardKey, "ui_key_board"),
     g && key(S.catalog.tasksKey, hudPrefs.tasks === "show" ? "ui_key_tasks_hide" : "ui_key_tasks"));
 }
 
@@ -152,6 +169,7 @@ function view() {
       h("b", null, t("ui_invite", inv.name)),
       h("span", null, t("ui_invite_how", S.catalog.menuKey)),
       bar((S.inviteEnds - now) / inv.ms, "drain")),
+    S.board && S.state && !S.menu && board(),
     menu(),
     // w grze pod stanem konta, w menu i przed logowaniem na dole ekranu
     S.notes.length > 0 && h("div.notes", { "data-k": "notes", class: S.menu || !S.state ? "low" : "", role: "status" },
@@ -522,6 +540,7 @@ const RECEIVE = {
   },
   testplaces: d => { S.testPlaces = list(d.list); },
   players: d => { S.players = d; },
+  board: d => { S.board = !!d.on; },
   wanted: d => { S.wanted = d; },
   race: d => { S.race = d.of ? { ...d, started: Date.now() - num(d.ms) } : null; },
   drift: d => { S.drift = d.mult ? d : null; },
