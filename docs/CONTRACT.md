@@ -92,6 +92,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | movedAt | ms | ostatni ruch; stojący policjant nie zajmuje miejsca w limicie |
 | inJail | bool/nil | czeka na komunikat o wyjściu; sam koniec kary jest w cooldowns.jail |
 | rob | table/nil | trwający napad: placeId, kind, startedAt, paidAt, shownAt, total, cash, given, clerk (wspólna reakcja miejsca do odejścia ostatniego rabusia) |
+| firstCourier | bool/nil | Czeka na pierwszy kurs. Przy logowaniu sprawdzamy postęp kuriera w pierwszych krokach (daily, dzień 0). Start lub wznowienie kursu kasuje flagę do końca połączenia. |
 | job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp. Skok (server/heist.lua): heist = true, kind = vault albo delivery, startedAt, share (łup przy dostawie). Zadanie z etapami (server/service.lua): service = true, task = blood albo witness, kind = blood, blooddrop albo witness, stop, km, legAt, minTime, deadline |
 | doubleRob | table/nil | ostatni napad doprowadzony co najmniej do połowy: placeId, from, to, given. Zapisuje police.lua, zużywa albo przy resecie kasuje doublehit.lua |
 | inZone, zoneCash, zoneStreak | strefa/nil, int/nil, int/nil | w redzone; kasa za zabójstwa od wejścia (przepada przy śmierci tam); seria. Tylko redzone.lua |
@@ -275,6 +276,8 @@ Gang jest w bazie i trwa po wyjściu z gry; ekipa (niżej) żyje tylko w pamięc
 Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z gry = wyjście z ekipy). Członkowie: widzą się na mapie z każdej odległości, nie zadają sobie obrażeń, mają swój czat, dzielą XP w pobliżu i mogą razem rabować. Nie ma nagród za aresztowanie lub zabicie kogoś z własnej ekipy. Gdy lider wychodzi, liderem zostaje następny; ekipa jednoosobowa znika.
 
 ## 5. Zdarzenia klient -> serwer
+
+Serwer co `Config.tick` sprawdza, czy może uruchomić pierwszy kurs przez obsługę `/job`. Kurs rusza, gdy cywil spełnia `CnR.free`, ma świeżą pozycję, nie ma gwiazdek i minęła przerwa. Czat podaje zapłatę, XP i `/quit`. Po rezygnacji lub porażce kolejny kurs w tej sesji tylko na żądanie.
 
 Przemyt: `/smuggle`, odbiór w miejscu typu point (do `smuggle.pickup`), potem dostawa do innego punktu co najmniej `smuggle.minDistance` dalej. Etapy sprawdza serwer sam, w `player.job` z `smuggle = true` (kind pickup albo smuggle, deadline, minTime, km, rushed). Odbiór daje gwiazdki potwierdzone (`crimes.smuggling`). Płaci łup do ręki: baza i droga plus premia za szybkość; kto dotrze przed `minTime`, czeka i premii nie dostaje. Po terminie, przy areszcie, śmierci, /quit i wyjściu przemyt przepada.
 
@@ -499,6 +502,8 @@ Lokalnie: `["camera", akcja, wartość?]` na kartach outfits i look w base, clot
 WebUI wysyła lokalne `["track", id]` do klienta policji. GPS przełącza się na istniejącym znaczniku. Działa tylko dla policjanta z widocznym celem. Znika przy utracie widoczności, przedawnieniu celu lub zmianie roli. Odległość jest w metrach, a `bounty` to podstawowa kwota za areszt przed premiami i limitami. Serwer przesyła 0 dla osób bez uprawnień, pozycji lub podstaw do aresztu. Rozliczenie pozostaje na serwerze.
 
 WebUI trzyma rozmiar, kontrast tła, szczegółowość HUD i widoczność panelu zadań w `localStorage` pod kluczem `cnr.hud`, jeśli klient pozwala na zapis. Przy braku dostępu działają w pamięci strony.
+
+Przy zablokowanej broni i autach menu pokazuje brakujące XP z progów `state` i źródła XP. Odmowa zakupu na czacie podaje różnicę między `CnR.xpFor(level)` a XP konta.
 
 Panel zadań na HUD bierze dane z `daily`: `first`, dopóki nieskończone, potem `tasks` z nagrodą `all`. Nie ma go, gdy wszystko zrobione, menu jest otwarte, trwa wyścig, napad lub odliczanie, gracz jest ranny albo HUD jest minimalny. Gdy brakuje miejsca pod portfelem, ekipą i powiadomieniami, zostaje samo bieżące zadanie, a potem panel i klawisze znikają na ten czas.
 

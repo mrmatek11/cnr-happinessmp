@@ -158,7 +158,10 @@ function CnR.enterProgress(player)
   sendDaily(player)
   if greeted[player] then return end
   greeted[player] = true
-  if firstLeft(player) then return CnR.say(player, "first_hello") end
+  if firstLeft(player) then
+    player.firstCourier = progressOf(player, 0, "courier") == 0
+    return CnR.say(player, "first_hello")
+  end
   local day = Config.days[os.date("*t").wday]
   CnR.say(player, "daily_hello", CnR.t(player.lang, "day_" .. day.key), math.floor((day.bonus - 1) * 100 + 0.5))
 end

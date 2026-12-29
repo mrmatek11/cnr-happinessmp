@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 0.3.3
+
+- Pierwszy kurs kuriera rusza automatycznie raz na sesję, dopóki cywil nie ukończy dostawy. Czat podaje zapłatę, XP i sposób rezygnacji.
+- Przy zablokowanej broni i autach widać brakujące XP i podpowiedź, jak je zdobyć. Brakujące XP podaje też czat przy odmowie zakupu.
+
 ## 0.3.2
 
 - Gwiazdki rosną wolniej: strzał, pobicie i kradzież auta mają wspólną przerwę 60 s, a napady i atak na gracza niższe progi.

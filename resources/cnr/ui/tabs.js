@@ -68,11 +68,23 @@ function unlockList(entries, level, k) {
     h("span", null, entries.filter(e => e.level === l).map(e => e.name).join(", ")))));
 }
 
+function purchaseLock(level) {
+  const s = st();
+  if (!s.level || s.level >= level) return null;
+  // Jak w CnR.xpFor, krok wynika z progów bieżącego poziomu.
+  const step = (s.nextXp - s.levelXp) / (2 * s.level);
+  return [lock(level), h("small", null, t("ui_missing_xp", step * level * (level - 1) - s.xp))];
+}
+
+function xpHint(items) {
+  return items.some(item => item.level > st().level) && note(t("ui_xp_hint"), "xp");
+}
+
 function shelf(things, kind, blocked) {
   return h("ul.items", { "data-k": kind }, things.map(thing => {
     const reason = blocked || buyReason(thing);
     return item(thing.key, kind, thing.key, t("item_" + thing.key),
-      [num(st().level) < thing.level && lock(thing.level), h("b", null, money(thing.price))],
+      [kind === "weapon" ? purchaseLock(thing.level) : num(st().level) < thing.level && lock(thing.level), h("b", null, money(thing.price))],
       { reason, desc: t("ui_hint_" + kind) });
   }));
 }
@@ -335,9 +347,10 @@ const VIEWS = {
       : owned.length >= slots ? t("ui_need_slot") : buyReason(car);
     return [
       h("div.seg", { "data-k": "seg" }, list(S.catalog.carGroups).map(f => button(t("ui_" + f), "filter", f, { pressed: S.filter === f }))),
+      xpHint(cars.filter(c => !has(c.key))),
       h("ul.items.pick", { "data-k": "pick-" + S.filter }, cars.map(c => item(c.key, "car", c.key, t("item_" + c.key),
         has(c.key) ? h("em.own", null, t("ui_owned"))
-          : [num(s.level) < c.level && lock(c.level), h("b", null, money(c.price))],
+          : [purchaseLock(c.level), h("b", null, money(c.price))],
         { pressed: c.key === S.car, desc: t("ui_hint_car") }))),
       car && h("div.buy", { "data-k": "buy" },
         h("div.line", null, h("small", null, t("ui_colour")), h("small", null, t("ui_slots", free, slots))),
@@ -352,6 +365,7 @@ const VIEWS = {
 
   weapons() {
     return [head(t("ui_tab_weapons"), money(st().money)),
+      xpHint(list(S.catalog.weapons)),
       S.menu === "market"
         ? shelf(list(S.catalog.weapons).map(w => ({ ...w, price: Math.floor(w.price * S.catalog.market.price) })), "weapon",
           st().stars > S.catalog.market.stars ? t("ui_need_market", S.catalog.market.stars) : null)
