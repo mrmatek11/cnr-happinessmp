@@ -102,6 +102,12 @@ Pełne listy tego, co jest w grze: [MODELE.md](MODELE.md), [NUMERY.md](NUMERY.md
 ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/place ID`. **Poprawek zapisanych w grze przez `/place set` tu nie widać**, są w bazie serwera (`place_fixes`). Pokaże je `/place list`. Pozycje pochodzą z plików mapy i nie były jeszcze sprawdzone w grze.
 """, table(["ID", "Typ", "x, y, z", "Obrót", "W środku", "Napad", "Opis"],
            [place_row(i, p) for i, p in enumerate(places, 1)]),
+       "\n## Stanowiska transportu\n",
+       f"Obrys {2*C.trucker.halfLength:g} × {2*C.trucker.halfWidth:g} m, zapas {C.trucker.margin:g} m. "
+       "Baza według skanu. Acter i osadzenie modeli NIESPRAWDZONE w grze.\n",
+       table(["Dyspozytornia", "Nr", "x, y", "Grunt z", "Obrót"],
+             [(name, i, f"{p[1]}, {p[2]}", site.z, p[3] or C.trucker.heading)
+              for name, site in (("Baza", C.trucker), ("Acter", C.trucker.yard)) for i, p in site.lane.items()]),
        "\n## Inne punkty w configu\n",
        table(["Gdzie w configu", "x, y, z", "Obrót"],
              [(f"`{path}`", f"{p['x']}, {p['y']}, {p['z']}", p["heading"] or "") for path, p in points(C, "Config")]),
@@ -137,5 +143,5 @@ if addon:
 
 Serwer ma epizod 2 (TBoGT), a dokumentacja HappinessMP nie wymienia ich ani przy GTA IV, ani przy TBoGT. **Mogą się nie wczytać.** W grze wystarczy podejść do sprzedawcy w salonie i wybrać takie auto: jeśli obok menu nic się nie pojawi, a w logu gry jest `Nie wczytano modelu`, trzeba je usunąć albo podmienić. Kupno auta, którego gra nie ma, i tak pobierze pieniądze.
 """)
-(root / "docs/DANE-TRYBU.md").write_text(re.sub(r"\n{3,}", "\n\n", "\n".join(out)), encoding="utf-8", newline="\n")
+(root / "docs/DANE-TRYBU.md").write_text(re.sub(r"\n{3,}", "\n\n", "\n".join(out)), encoding="utf-8", newline="\r\n")
 print(f"docs/DANE-TRYBU.md: {len(places)} miejsc, {len(addon)} modeli spoza list GTA IV i TBoGT")

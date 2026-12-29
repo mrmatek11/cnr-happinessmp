@@ -79,6 +79,9 @@ local function defaults()
   n.IsModelInCdimage = function() return true end
   n.GetPlayerId = function() return 0 end
   n.GetPlayerChar = function() return 1 end
+  n.GetClosestCarNodeWithHeading = function(x, y, z) return true, x, y, z, 0.0 end
+  n.SetCarOnGroundProperly = function() return true end
+  n.GetModelDimensions = function() return -1.0, -2.0, -0.5, 1.0, 2.0, 1.5 end
   n.GetDriverOfCar = function() return 0 end
   n.GetNumberOfPassengers = function() return 0 end
   n.GetHashKey = function(s)

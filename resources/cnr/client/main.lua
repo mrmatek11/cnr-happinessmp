@@ -295,11 +295,28 @@ function CnR.starts(kind, cfg)
   return draw, action
 end
 
+-- NIESPRAWDZONE w grze: obrys po obrocie. Flaga budynków blokowała cały plac.
+function CnR.carBlocked(spot, ground, x1, y1, x2, y2, height)
+  local scenery = Config.scenery
+  local angle = math.rad(spot.heading)
+  local c, s = math.cos(angle), math.sin(angle)
+  local x = spot.x + (c * (x1 + x2) - s * (y1 + y2)) / 2
+  local y = spot.y + (s * (x1 + x2) + c * (y1 + y2)) / 2
+  local w = (math.abs(c) * (x2 - x1) + math.abs(s) * (y2 - y1)) / 2
+  local h = (math.abs(s) * (x2 - x1) + math.abs(c) * (y2 - y1)) / 2
+  return Game.IsAreaOccupied(x - w, y - h, ground + scenery.floor, x + w, y + h,
+    ground + math.max(height, scenery.height) + 0.0, false, true, true, false, false)
+end
+
+function CnR.rideBusy(car)
+  local _, char = CnR.me()
+  return Game.IsCharInCar(char, car) or Game.GetDriverOfCar(car) ~= 0 or Game.GetNumberOfPassengers(car) > 0
+end
+
 -- Po wysadzeniu gra może jeszcze przez chwilę zgłaszać kierowcę.
 function CnR.removeRide(car, pending, stopped)
   if not Game.DoesVehicleExist(car) then pending[car] = nil; return end
-  local _, char = CnR.me()
-  if Game.IsCharInCar(char, car) or Game.GetDriverOfCar(car) ~= 0 or Game.GetNumberOfPassengers(car) > 0 then
+  if CnR.rideBusy(car) then
     if stopped then Game.MarkCarAsNoLongerNeeded(car) else pending[car] = true end
   else
     pending[car] = nil

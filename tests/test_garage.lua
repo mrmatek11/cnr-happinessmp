@@ -46,6 +46,17 @@ local function hear(event, ...) Mock.fire(0, "cnr:car:" .. event, ...) end
 local function command(text) Mock.builtin("chatCommand", text) end
 Mock.builtin("scriptInit")
 CnR.spawned = true
+n.IsAreaOccupied = function() return true end
+hear("spawn", "BLISTA", 27, "blista")
+Mock.run(500)
+assert(count("CreateCar") == 0 and count("GetClosestCarNodeWithHeading") == 0)
+n.IsAreaOccupied = function() return false end
+n.SetCarOnGroundProperly = function() return false end
+hear("spawn", "BLISTA", 27, "blista")
+Mock.run(500)
+assert(count("DeleteCar") == 1)
+Client.calls = {}
+n.SetCarOnGroundProperly = function() return true end
 hear("spawn", "BLISTA", 27, "blista")
 Mock.run(500)
 command("/park")
@@ -77,6 +88,13 @@ assert(count("SetRoute") == 1)
 me = Config.base
 Mock.run(Config.pos.interval + 600)
 assert(count("RemoveBlip") == 1)
+n.GetNumberOfPassengers = function() return 1 end
+hear("spawn", "BLISTA", 27, "blista")
+Mock.run(500)
+assert(count("DeleteCar") == 1)
+n.GetNumberOfPassengers = function() return 0 end
+Mock.run(Config.pos.interval + 500)
+assert(count("DeleteCar") == 2, "stare auto znika po wyjściu pasażera")
 Mock.fire(0, "cnr:role", "cop")
 hear("spawn", "POLICE", -1, "")
 Mock.run(500)

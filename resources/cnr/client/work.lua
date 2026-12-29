@@ -196,15 +196,10 @@ function CnR.driftCar()
   if privateKey and Config.cars[privateKey].group == "drift" and exists() then return car end
 end
 
-local function occupied()
-  local _, char = CnR.me()
-  return Game.IsCharInCar(char, car) or Game.GetDriverOfCar(car) ~= 0 or Game.GetNumberOfPassengers(car) > 0
-end
+local pendingCars = {}
 
 local function dropCar()
-  if exists() then
-    if occupied() then Game.MarkCarAsNoLongerNeeded(car) else Game.DeleteCar(car) end
-  end
+  if exists() then CnR.removeRide(car, pendingCars) end
   setCar(nil)
 end
 -- NIESPRAWDZONE w grze: po służbie oddaj radiowóz, także w trakcie ładowania.
@@ -216,7 +211,11 @@ CnR.hear("cnr:role", function(role)
   end
   onDuty = role == "cop"
 end)
-CnR.onStop(function() loadingCar = nil; dropCar() end)
+CnR.onStop(function()
+  loadingCar = nil
+  dropCar()
+  for handle in pairs(pendingCars) do CnR.removeRide(handle, pendingCars, true) end
+end)
 
 local function setGarageRoute(place)
   garageRoute = place
@@ -252,7 +251,7 @@ CnR.hear("cnr:car:park", function(key)
   if not CnR.byGarage(me) or CnR.distance(me, { x = x, y = y, z = z }) > Config.garage.carDistance then
     return CnR.show("garage_near", Config.garage.carDistance)
   end
-  if occupied() then return CnR.show("garage_busy") end
+  if CnR.rideBusy(car) then return CnR.show("garage_busy") end
   Game.DeleteCar(car)
   setCar(nil)
   setGarageRoute(nil)
@@ -265,22 +264,29 @@ CnR.hear("cnr:car:sold", function(key)
 end)
 
 -- na parkingu bazy pierwsze wolne miejsce, gdzie indziej najbliższa droga
-local function carSpot(me, test)
+-- NIESPRAWDZONE w grze: także dla długich aut sprawdzamy pełny obrys.
+local function carSpot(me, test, model)
+  local a, b, low, c, d, high = Game.GetModelDimensions(model)
+  local margin = Config.trucker.margin
+  local function free(p, ground)
+    if not CnR.carBlocked(p, ground or p.z, a-margin, b-margin, c+margin, d+margin, high-low) then
+      return p.x+0.0, p.y+0.0, p.z+0.0, p.heading+0.0
+    end
+  end
   if test then -- auto z panelu testowego staje przed graczem
     local _, char = CnR.me()
     local x, y, z = Game.GetOffsetFromCharInWorldCoords(char, 0.0, 5.0, 0.0)
-    return x, y, z, Game.GetCharHeading(char)
+    return free({ x = x, y = y, z = z, heading = Game.GetCharHeading(char) })
   end
   if CnR.distance(me, Config.spawn) <= Config.baseRadius then
     for _, p in ipairs(Config.parking) do
-      if not Game.IsAreaOccupied(p.x - 2.0, p.y - 2.0, p.z - 1.0, p.x + 2.0, p.y + 2.0, p.z + 2.0,
-        false, true, true, false, false) then return p.x, p.y, p.z, p.heading end
+      local x, y, z, heading = free(p, Config.trucker.z)
+      if x then return x, y, z, heading end
     end
+    return
   end
   local found, x, y, z, heading = Game.GetClosestCarNodeWithHeading(me.x, me.y, me.z)
-  if found then return x, y, z, heading end
-  local _, char = CnR.me()
-  return me.x, me.y, me.z, Game.GetCharHeading(char)
+  if found then return free({ x = x, y = y, z = z, heading = heading }) end
 end
 
 -- wygląd auta; nil albo -1 = ta rzecz bez zmian
@@ -312,17 +318,21 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
     end
     loadingCar = nil
     if not model then return CnR.show("garage_failed") end
-    local x, y, z, heading = carSpot(CnR.here(), colour == -2)
+    local x, y, z, heading = carSpot(CnR.here(), colour == -2, model)
     -- nie oznaczamy auta jako niepotrzebnego, żeby gra go nie usunęła
-    local handle = Game.CreateCar(model, x, y, z, true)
+    local handle = x and Game.CreateCar(model, x, y, z, true)
     if not handle or handle == 0 then
+      Game.MarkModelAsNoLongerNeeded(model)
+      return CnR.show("garage_failed")
+    end
+    Game.SetCarHeading(handle, heading)
+    if Game.SetCarOnGroundProperly(handle) == false then
+      CnR.removeRide(handle, pendingCars)
       Game.MarkModelAsNoLongerNeeded(model)
       return CnR.show("garage_failed")
     end
     dropCar()
     setCar(handle, request.key)
-    Game.SetCarHeading(car, heading)
-    Game.SetCarOnGroundProperly(car)
     if colour >= 0 then CnR.paint(car, colour, (colour2 or -1) >= 0 and colour2 or colour, gloss, livery, extras) end
     Game.MarkModelAsNoLongerNeeded(model)
   end)
@@ -349,6 +359,7 @@ Events.Subscribe("scriptInit", function()
       local drawing = markCar()
       if System.GetTime() >= garageCheck then
         garageCheck = System.GetTime() + Config.pos.interval
+        for handle in pairs(pendingCars) do CnR.removeRide(handle, pendingCars) end
         if car and not exists() then setCar(nil) end
         if garageRoute and CnR.spawned then
           if garageRoute.disabled then setGarageRoute(nil)

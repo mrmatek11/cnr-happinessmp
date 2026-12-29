@@ -357,6 +357,7 @@ CnR.every(Config.tick, function()
     end
     local job = player.job
     -- NIESPRAWDZONE w grze: ruch między raportami auta przerywa rozładunek.
+    if job and job.cargo then CnR.tickTruck(player, job, now) job = player.job end
     if job and job.cargo and job.since and not CnR.truckStopped(player, job) then job.since = nil end
     if job and now - job.startedAt >= (job.limit or Config.job.timeout) then
       endJob(player)

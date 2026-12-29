@@ -13,6 +13,11 @@ local function at(a, point, foot)
 end
 local function fire(a, name, ...)
   Mock.now = Mock.now + 1000
+  if name == "state" or name == "lost" then
+    local args = { ... }
+    args[#args + 1] = Mock.last(a.id, "cnr:trucker:spawn")[4]
+    return Mock.fire(a.id, "cnr:trucker:" .. name, table.unpack(args))
+  end
   Mock.fire(a.id, "cnr:trucker:" .. name, ...)
 end
 local function list(a)
@@ -75,7 +80,9 @@ for count = 1, cfg.limit do
   saved = j
   Mock.now = Mock.now + math.ceil(j.minTime)
   report(99999)
-  assert(j.health == 500)
+  assert(j.health == 500, "zawyżony stan nie naprawia ładunku")
+  report()
+  assert(j.since)
   p.speed = cfg.stop + 1
   Mock.run(Config.tick)
   assert(not j.since)
@@ -123,12 +130,19 @@ fire(q, "start", 1)
 assert(q.job == lost and lost.kind == "truck" and lost.x == lost.target.x)
 -- auto utknęło, ale jest całe: pieszo u dyspozytora też jest nowe
 lost.health = cfg.full
+fire(q, "state", false, cfg.full)
+Mock.now = Mock.now + cfg.replace
 at(q, base)
 fire(q, "start", 1)
 assert(lost.health == cfg.full, "z auta nie ma wymiany")
 at(q, base, true)
 fire(q, "start", 1)
 assert(q.job == lost and lost.kind == "truck" and lost.health == cfg.full / 2)
+local current = lost.issue
+fire(q, "state", false, cfg.full)
+at(q, base, true)
+fire(q, "start", 1)
+assert(lost.issue == current and lost.health == cfg.full / 2, "limit wymiany")
 -- śmierć zostawia kurs, areszt i zmiana roli go kończą
 q.dead = true
 CnR.reset(q)
@@ -201,7 +215,7 @@ fire(q, "load", list(q)[3].id)
 loadUp(q)
 Mock.now = Mock.now + q.job.limit
 at(q, q.job)
-fire(q, "state", true, -1)
+fire(q, "state", true, 0)
 assert(not q.job and q.money == 0)
 
 -- plac w Acter: własne zlecenia, auto z podjazdu placu i zwrot tamże; rozładunek na placu zwraca auto do bazy
@@ -221,35 +235,113 @@ for _, lane in ipairs(cfg.yard.lane) do
   assert(CnR.distance(yard, { x = lane[1], y = lane[2], z = yard.z }) < 20)
 end
 
+-- Jednoczesne wydania w Acter, trzeci kierowca czeka. Obcy numer nie zmienia kursu.
+Mock.now = Mock.now + Config.job.cooldown
+local r = Mock.join(4, "civ")
+at(p, yard, true)
+local offers = list(p)
+for i, a in ipairs({ p, q, r }) do
+  a.level = 10
+  at(a, yard, true)
+  Mock.fire(a.id, "cnr:trucker:load", offers[i].id)
+end
+local first, second = Mock.last(1, "cnr:trucker:spawn"), Mock.last(2, "cnr:trucker:spawn")
+assert(first[1] ~= second[1] and first[3] == 2 and second[3] == 2 and r.job.retry)
+Mock.fire(1, "cnr:trucker:state", true, 1, second[4])
+assert(not p.job.driver and p.job.health == cfg.full)
+Mock.fire(1, "cnr:trucker:blocked", first[4])
+assert(p.job.retry and not p.job.issue)
+Mock.now = Mock.now + cfg.lease
+at(r, yard, true)
+CnR.tickTruck(r, r.job, Mock.now)
+assert(r.job.issue and not r.job.retry)
+Mock.now = Mock.now + cfg.wait
+CnR.tickTruck(p, p.job, Mock.now)
+assert(p.job.kind == "trucklost" and p.job.health == cfg.full)
+at(r, yard, true)
+fire(r, "state", false, cfg.full)
+Mock.now = Mock.now + cfg.abandon
+CnR.tickTruck(r, r.job, Mock.now)
+assert(r.job.kind == "trucklost" and r.money == 0)
+
+if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")
 Client.reset()
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work",
-  "client/main", "client/ui", "client/work", "client/trucker")
+  "client/main", "client/ui", "client/work")
+local action
+function CnR.addAction(fn) action = fn end
+Mock.load("client/trucker")
 function CnR.npcAt() end
 local n, driver = Client.natives, 0
 n.IsAreaOccupied = function(x) return x == cfg.lane[1][1] - cfg.halfLength end
+local deleted, passengers = {}, 0
+n.GetModelDimensions = function() return -1.5, -5.5, -1.0, 1.5, 5.0, 3.0 end
+n.GetGroundZFor3dCoord = function(_, _, z) return true, z - Config.scenery.probe end
+n.SetCarOnGroundProperly = function() return true end
+n.GetNumberOfPassengers = function() return passengers end
+n.DoesVehicleExist = function(h) return not deleted[h] end
+n.DeleteCar = function(h) assert(passengers == 0 and driver == 0) deleted[h] = true end
 n.WarpCharIntoCar = function(char) driver = char end
 n.IsCharInCar = function(char) return char == driver end
 n.GetDriverOfCar = function() return driver end
 n.WarpCharFromCarToCoord = function() driver = 0 end
 Mock.builtin("scriptInit")
 CnR.spawned = true
-Mock.fire(0, "cnr:trucker:spawn", 1, "BURRITO")
+Mock.fire(0, "cnr:trucker:spawn", 1, "BURRITO", 1, 1)
+Mock.run(500)
+assert(Client.count(Client.sent, "cnr:trucker:blocked") == 1 and Client.count(Client.calls, "Game.CreateCar") == 0)
+Mock.fire(0, "cnr:trucker:spawn", 2, "BURRITO", 1, 2)
 Mock.run(1500)
+assert(Client.count(Client.calls, "Game.LockCarDoors") == 1)
 local created, call = Client.count(Client.calls, "Game.CreateCar")
 assert(created == 1 and call.args[2] == cfg.lane[2][1] and call.args[5] == true and driver ~= 0)
 assert(Client.count(Client.sent, "cnr:trucker:state") > 0)
+driver = 0
+action().run()
+assert(driver == 1, "właściciel wraca przez E")
+driver = 9
+Mock.run(Config.pos.interval + 500)
+assert(not select(2, Client.count(Client.sent, "cnr:trucker:state")).args[1])
+assert(select(2, Client.count(Client.calls, "Game.FreezeCarPosition")).args[2])
+driver = 1
 Mock.fire(0, "cnr:job", "", 0, 0, 0)
 assert(driver == 0 and Client.count(Client.calls, "Game.DeleteCar") == 1)
-Mock.fire(0, "cnr:trucker:spawn", 1, "MULE")
+Mock.fire(0, "cnr:trucker:spawn", 2, "MULE", 1, 3)
 Mock.run(500)
 n.IsCarDead = function() return true end
 Mock.run(Config.pos.interval + 500)
 assert(Client.count(Client.sent, "cnr:trucker:lost") == 1 and Client.count(Client.sent, "cnr:job:quit") == 0)
 n.IsCarDead = function() return false end
-Mock.fire(0, "cnr:trucker:spawn", 1, "MULE", 2, Config.company.colours[1])
+Mock.fire(0, "cnr:trucker:spawn", 1, "MULE", 2, 4, Config.company.colours[1])
 Mock.run(500)
 assert(select(2, Client.count(Client.calls, "Game.ChangeCarColour")).args[2] == Config.company.colours[1])
 assert(select(2, Client.count(Client.calls, "Game.CreateCar")).args[2] == cfg.yard.lane[1][1])
+passengers = 1
+Mock.fire(0, "cnr:trucker:spawn", 2, "MULE", 2, 5)
+Mock.run(500)
+assert(Client.count(Client.calls, "Game.CreateCar") == 3)
+passengers = 0
+Mock.run(Config.pos.interval + 500)
+n.IsCarInWater = function() return true end
+Mock.fire(0, "cnr:trucker:spawn", 2, "MULE", 2, 6)
+Mock.run(1500)
+assert(Client.count(Client.sent, "cnr:trucker:lost") == 2)
+n.IsCarInWater = function() return false end
+n.GetCarRoll = function() return 180.0 end
+Mock.fire(0, "cnr:trucker:spawn", 2, "MULE", 2, 7)
+Mock.run(cfg.overturned + 2000)
+assert(Client.count(Client.sent, "cnr:trucker:lost") == 3)
+n.GetModelDimensions = function() return -1, -cfg.halfLength, -1, 1, 5, 3 end
+Mock.fire(0, "cnr:trucker:spawn", 2, "MULE", 2, 8)
+Mock.run(500)
+assert(Client.count(Client.calls, "Game.CreateCar") == 6, "długie auto też wyjeżdża")
+n.GetModelDimensions = function() return -1, -3, -1, 1, 3, 3 end
+Mock.fire(0, "cnr:trucker:spawn", 2, "MULE", 2, 9)
+Mock.run(500)
+Mock.fire(0, "cnr:trucker:spawn", 2, "MULE", 2, 9)
+Mock.run(500)
+assert(Client.count(Client.calls, "Game.CreateCar") == 7)
 Mock.builtin("resourceStop", "cnr")
-assert(Client.count(Client.calls, "Game.DeleteCar") == 3)
+Mock.run(500)
+assert(Client.count(Client.calls, "Game.DeleteCar") == 7)

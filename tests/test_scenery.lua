@@ -1,6 +1,8 @@
 -- Sceneria: układ z configu i client/scenery.lua na udawanym świecie.
-dofile(ROOT .. "/tests/mock_client.lua")
-Client.reset()
+if DEFS then
+  dofile(ROOT .. "/tests/mock_client.lua")
+  Client.reset()
+end
 Mock.load("shared/config", "shared/util")
 local scenery = Config.scenery
 
@@ -127,6 +129,7 @@ end
 -- Ciężarówki stają na jezdni, nie w ścianie ani na wystroju.
 do
   local cfg = Config.trucker
+  local bays = {}
   for _, p in ipairs(cfg.lane) do
     for px = math.ceil(p[1] - cfg.halfLength), math.floor(p[1] + cfg.halfLength) do
       for py = math.ceil(p[2] - cfg.halfWidth), math.floor(p[2] + cfg.halfWidth) do
@@ -134,6 +137,8 @@ do
       end
     end
     local truck = box(p[1], p[2], 0, cfg.halfLength, cfg.halfWidth)
+    for _, b in ipairs(bays) do assert(gap(b, truck) > 0) end
+    bays[#bays + 1] = truck
     for i, b in ipairs(boxes) do assert(gap(b, truck) > 1, "ciężarówka na wystroju " .. i) end
     for _, spot in ipairs(Config.parking) do assert(distance(truck, spot) >= 3, "ciężarówka na parkingu") end
   end
@@ -165,7 +170,19 @@ for i = 1, #yard.objects + #yard.cars + #yard.people do
   yardBoxes[i] = b
 end
 
+local cfg = Config.trucker
+for i, p in ipairs(cfg.yard.lane) do
+  local b = box(p[1], p[2], 0, cfg.halfLength, cfg.halfWidth)
+  assert(b.x - cfg.halfLength > yard.area.x1 and b.x + cfg.halfLength < yard.area.x2)
+  assert(b.y - cfg.halfWidth > yard.area.y1 and b.y + cfg.halfWidth < yard.area.y2)
+  assert(distance(b, { x = p[1], y = yard.lane[4][2] }) == 0)
+  assert((p[3] or cfg.heading) == (i == 1 and 270 or 90))
+  for j, other in ipairs(yardBoxes) do assert(gap(b, other) > 0, "pas Acter " .. i .. " kolizja " .. j) end
+  yardBoxes[#yardBoxes + 1] = b
+end
+
 ---------------------------------------------------------------- klient
+if not DEFS then return end
 local objects, me, ground, nextHandle, hasModel = {}, nil, nil, 100, true
 local function count() local n = 0 for _ in pairs(objects) do n = n + 1 end return n end
 local crew, hour, lights, blocked, last, action, order, seenCars
@@ -181,7 +198,7 @@ local function fresh(on)
     lights = lights + 1
   end
   n.IsAreaOccupied = function(x, y, z, u, v, w, buildings, cars, people, props, dummy)
-    assert(x < u and y < v and z < w and cars and not (buildings or people or props or dummy),
+    assert(x < u and y < v and z < w and cars and people and not (buildings or props or dummy),
       "flaga budynków zgłasza zajęte wszędzie")
     seenCars = true
     return blocked
@@ -222,6 +239,8 @@ local function fresh(on)
     objects[car].car = true
     return car
   end
+  n.GetCarCoordinates = function(h) local o = objects[h] return o.x, o.y, o.z end
+  n.IsCarDead = function(h) return objects[h].dead or false end
   n.DoesVehicleExist = function(o) return objects[o] and objects[o].car or false end
   n.SetCarOnGroundProperly = function(o) objects[o].z = ground return true end
   n.FreezeCarPosition = n.FreezeObjectPosition
@@ -314,6 +333,17 @@ blocked = true
 go(yardPlace.x, yardPlace.y)
 assert(next(crew) and count() == #yard.objects, "zajęte miejsce zatrzymuje tylko ciężarówki")
 for _, o in pairs(objects) do assert(not o.car) end
+blocked = false
+go(yardPlace.x, yardPlace.y)
+assert(count() == #yard.objects + #yard.cars)
+local old = {}
+for h, o in pairs(objects) do
+  if o.car then old[#old + 1] = h end
+end
+objects[old[1]].dead = true
+objects[old[2]].x = 0
+go(yardPlace.x, yardPlace.y)
+assert(not objects[old[1]] and not objects[old[2]] and count() == #yard.objects + #yard.cars)
 go(900, 0)
 blocked, order = false, {}
 go(-302, -604)

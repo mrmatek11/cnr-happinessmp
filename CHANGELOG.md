@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 0.5.2
+
+- Baza i Acter rezerwują stanowiska osobno. Przy zajętym pasie kierowca czeka na ponowienie. Gra sprawdza grunt i wymiary auta.
+- Kierowca wraca do zamkniętego auta przez E. Porzucone, zatopione i przewrócone auto można odebrać ponownie u dyspozytora. Zajęte auto czeka na opuszczenie.
+- Poprawiono powrót dekoracji i wybór wolnego miejsca dla odebranych aut. NIESPRAWDZONE w grze.
+
 ## 0.5.1
 
 - Patrol przez /job prowadzi do napadu przy bankomacie. Za zatrzymanie jest dwa razy więcej niż za zabicie. Poszukiwany gracz przerywa zgłoszenie.

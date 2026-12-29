@@ -3,19 +3,6 @@ local scenery = Config.scenery
 local placed, failed, stopped = {}, {}, false
 
 -- NIESPRAWDZONE w grze: obrys, osadzenie i blokada ciężarówki.
--- Tylko auta i tylko przed ciężarówką. Z flagą budynków natyw zgłasza zajęte wszędzie:
--- 29.12.2026 gra pominęła przez to całą scenerię. Ściany trzeba obejrzeć w grze.
-local function occupied(spot, ground, x1, y1, x2, y2, height)
-  local angle = math.rad(spot.heading)
-  local c, s = math.cos(angle), math.sin(angle)
-  local x = spot.x + (c * (x1 + x2) - s * (y1 + y2)) / 2
-  local y = spot.y + (s * (x1 + x2) + c * (y1 + y2)) / 2
-  local w = (math.abs(c) * (x2 - x1) + math.abs(s) * (y2 - y1)) / 2
-  local h = (math.abs(s) * (x2 - x1) + math.abs(c) * (y2 - y1)) / 2
-  return Game.IsAreaOccupied(x - w, y - h, ground + scenery.floor, x + w, y + h,
-    ground + math.max(height, scenery.height) + 0.0, false, true, false, false, false)
-end
-
 local function park(model, spot, ground, z1)
   local car = Game.CreateCar(model, spot.x + 0.0, spot.y + 0.0, ground - z1 + 0.0, false)
   if not Game.DoesVehicleExist(car) then return end
@@ -45,7 +32,7 @@ function CnR.putObject(spot, vehicle, slot)
     why = "stopped"
   elseif vehicle and (x1 < -bay.x or x2 > bay.x or y1 < -bay.y or y2 > bay.y) then
     why = "model"
-  elseif vehicle and occupied(spot, ground, x1, y1, x2, y2, z2 - z1) then
+  elseif vehicle and CnR.carBlocked(spot, ground, x1, y1, x2, y2, z2 - z1) then
     why = "blocked"
   elseif slot then
     CnR.updateCrew(slot, spot, CnR.here(), model, ground + scenery.lift)
@@ -71,7 +58,12 @@ local function remove(i)
   if i <= #scenery.objects then
     CnR.dropObject(handle)
   elseif Game.DoesVehicleExist(handle) then
+    if CnR.rideBusy(handle) then
+      if stopped then Game.MarkCarAsNoLongerNeeded(handle) end
+      return
+    end
     Game.DeleteCar(handle)
+    if Game.DoesVehicleExist(handle) then return end
   end
   placed[i] = nil
 end
@@ -130,6 +122,13 @@ CnR.hear("cnr:ui", function(name)
   if name == "admin" then admin = true logSkipped() end
 end)
 
+-- NIESPRAWDZONE w grze: po zepchnięciu wraca na swoje miejsce dopiero po usunięciu starego auta.
+local function displaced(car, spot)
+  if Game.IsCarDead(car) then return true end
+  local x, y = Game.GetCarCoordinates(car)
+  return (x - spot.x)^2 + (y - spot.y)^2 > scenery.moved^2
+end
+
 local function stream()
   local me, queue, skipped = CnR.here(), {}, {}
   local function enqueue(i, spot, d, vehicle, slot)
@@ -142,7 +141,8 @@ local function stream()
     local spot = scenery.objects[i] or scenery.cars[i - #scenery.objects]
     local exists = vehicle and Game.DoesVehicleExist or Game.DoesObjectExist
     local d = CnR.distance(me, spot)
-    if placed[i] and (d > scenery.distance + scenery.hysteresis or not exists(placed[i])) then remove(i) end
+    if placed[i] and (d > scenery.distance + scenery.hysteresis or not exists(placed[i])
+      or vehicle and displaced(placed[i], spot)) then remove(i) end
     if d > scenery.distance + scenery.hysteresis then failed[i] = nil end
     if not placed[i] and d <= scenery.distance and d > (vehicle and scenery.bay.x + scenery.bay.y or scenery.clear) then
       enqueue(i, spot, d, vehicle)
@@ -162,7 +162,7 @@ local function stream()
       object, why = CnR.putObject(item.spot, item.vehicle, item.slot)
     end
     if object then placed[item.i] = object end
-    if why == "blocked" or why == "model" then
+    if why == "model" then
       failed[item.i] = true
       skipped[#skipped + 1] = item.i
     end

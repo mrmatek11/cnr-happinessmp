@@ -92,7 +92,9 @@ send(q, "kick", r.name)
 assert(not CnR.company(r))
 local function fire(a, action, ...)
   Mock.now = Mock.now + 1000
-  Mock.fire(a.id, "cnr:trucker:" .. action, ...)
+  local args = { ... }
+  if action == "state" or action == "lost" then args[#args + 1] = Mock.last(a.id, "cnr:trucker:spawn")[4] end
+  Mock.fire(a.id, "cnr:trucker:" .. action, table.unpack(args))
 end
 local function at(a, spot, foot)
   CnR.allowTeleport(a, spot.x, spot.y, spot.z)
@@ -117,7 +119,7 @@ for i, spot in ipairs(truck.spots) do
   fire(q, "load", row.id)
   local j = q.job
   local spawn = Mock.last(q.id, "cnr:trucker:spawn")
-  assert(spawn[2] == row.model and spawn[3] == i and spawn[4] == cfg.colours[1])
+  assert(spawn[2] == row.model and spawn[3] == i and spawn[5] == cfg.colours[1])
   local distance = CnR.distance(spot, j.load) + CnR.distance(j.load, j.target)
   local gross = math.floor((truck.base + truck.perKm * (distance / 1000)) * (100 + j.cargo.premium) / 100 * 115 / 100)
   assert(j.pay == gross)

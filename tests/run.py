@@ -46,6 +46,9 @@ def packed():
 def definitions():
     path = root / "tests" / "hmp-definitions.lua"
     if not path.exists():
+        if "--offline" in sys.argv:
+            print("SKIP API i atrapy klienta bez lokalnych definicji HappinessMP")
+            return None
         try:
             url = "https://happinessmp.net/definitions/hmp-definitions.lua"
             request = urllib.request.Request(url, headers={"User-Agent": "lua-tests"})  # domyślny UA dostaje 403

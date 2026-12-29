@@ -114,7 +114,9 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 ## Transport ciężarowy — NIESPRAWDZONE
 
 - Dwóch cywilów otwiera tablicę przez E, Pracę lub `/trucker`. Porównaj ID przez `/load` z listy przy niedostępnej stronie. Sprawdź równoczesny wybór, próg poziomu, wygaśnięcie oferty, strzałki, mysz i pad.
-- Zajmij kolejno stanowiska na pasie. Drugi gracz powinien widzieć przydzielony MULE. Sprawdź wyjazd i dojazd do wszystkich 10 miejsc, GPS, ikonę oraz przerwanie rozładunku ruchem.
+- NIESPRAWDZONE w grze. W bazie i w Acter podstaw BURRITO i MULE na każdym stanowisku. Sprawdź koła, kierunek wyjazdu, zapas do ludzi, naczep, aut i ścian. Zajmij wszystkie pasy, zwolnij jeden w trakcie oczekiwania, potem powtórz bez zwalniania. Sprawdź komunikat, limit prób i ponowny odbiór. Sprawdź GPS i przerwanie rozładunku ruchem.
+- Wysiądź, spróbuj ukraść lub przepchnąć auto drugim graczem, wróć przez E. Sprawdź brak zaliczenia pasażerowi. Zostaw na dwie minuty, zatop, dachuj, zablokuj, zniszcz i zgiń w osobnych próbach. Odbierz pieszo u obu dyspozytorów. Powtarzaj E oraz /quit. Sprawdź tylko jedno auto, brak dodatkowej wypłaty i zwolnienie stanowiska.
+- Zajmij parking, przywołaj auto i sprawdź brak pojazdu na graczu lub drodze. Po przesunięciu lub zniszczeniu dekoracji sprawdź powrót jednej kopii po zwolnieniu miejsca. Po restarcie zasobu i serwera sprawdź brak starych aut i możliwość rozpoczęcia nowego kursu.
 - Porównaj wypłaty po kolizjach, limit ekspresu, trzy kursy i zwrot. Zmierz czas od przyjęcia do wypłaty. Sprawdź statystyki po logowaniu.
 - Sprawdź znikanie auta po /quit, śmierci, rozłączeniu i zatrzymaniu zasobu, także z pasażerem. Wróć przed upływem 5 minut przed rozładunkiem i po wypłacie. Sprawdź zachowanie szkód i brak ponownej wypłaty.
 
