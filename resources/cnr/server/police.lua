@@ -202,6 +202,7 @@ end
 CnR.on("cnr:crime:report", { CnR.oneOf(reported) }, { role = "civ", alive = true, cooldown = 0 }, function(player, kind)
   local crime = Config.crimes[kind]
   if CnR.wavesSafe and CnR.wavesSafe(player, kind) then return end
+  if CnR.missionSafe and CnR.missionSafe(player, kind) then return end
   -- w redzone, w kole bitwy i na spornym terenie gangów strzały i bicie nie są przestępstwem; kradzież auta nadal jest
   if kind ~= "theft" and (CnR.inRedzone and CnR.inRedzone(player) or CnR.inHill and CnR.inHill(player)
     or CnR.turfFight and CnR.turfFight(player)) then return end

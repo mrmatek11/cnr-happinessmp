@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.4.8
+
+- Pięć strzelanin dla jednej lub dwóch osób: klub motocyklowy, ruiny szpitala, restauracja Triady, magazyn i plac budowy. Miejsca z modyfikacji Cowboy69. NIESPRAWDZONE w grze.
+
 ## 0.4.7
 
 - Po śmierci i po podniesieniu przez medyka gracz odzyskuje sterowanie. NIESPRAWDZONE w grze.

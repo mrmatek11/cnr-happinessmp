@@ -75,6 +75,7 @@ end
 
 function CnR.free(player)
   return CnR.able(player) and not player.bike and not player.job and not player.rob and not player.race
+    and not player.mission
 end
 
 -- ruszał się niedawno; stojący nie liczą się do składu
