@@ -94,6 +94,11 @@ def api(path):
 
 
 def test(path):
+    if path.name == "test_company.lua":
+        with tempfile.TemporaryDirectory(dir=root) as folder:
+            for _ in range(2):  # drugi start nad zapisaną bazą
+                run_lua(path, Path(folder) / "cnr.db")
+        return
     if path.name != "test_backup.lua":
         return run_lua(path, ":memory:")
 

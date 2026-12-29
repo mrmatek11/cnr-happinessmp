@@ -273,6 +273,15 @@ const ACTIONS = {
   job: arg => send("cnr:job:start", arg),
   quit: () => send("cnr:job:quit"),
   trucker: () => send("cnr:trucker"),
+  company: arg => {
+    const i = arg.indexOf(":"), action = i < 0 ? arg : arg.slice(0, i);
+    const input = document.querySelector('[name="co_' + action + '"]');
+    const value = input ? input.value.trim() : i < 0 ? "-" : arg.slice(i + 1);
+    if (value && send("cnr:company", action, value)) {
+      if (input) input.value = "";
+      S.confirm = null;
+    }
+  },
   loadTruck: arg => send("cnr:trucker:load", Number(arg)),
   truckBack: () => close(),
   smuggle: () => send("cnr:smuggle"),
