@@ -5,6 +5,7 @@
 - Serwer na hasło: plik `haslo-serwera.txt` obok `cnr.db`. Bez hasła nie da się założyć konta, a niezalogowany gracz wylatuje po 5 minutach.
 - Warsztat z podglądem na żywo: lakier główny i drugi, połysk, malowania i dodatki, naprawa z myciem. Prywatne auto zapamiętuje wygląd. Za dopłatą nowy lakier gubi policję (do 3 gwiazdek). Drugi warsztat stoi przy bazie. Komendy `/workshop`, `/paint`, `/respray`, `/livery`, `/extra`.
 - Obiekty z gry przy bazie: stanowisko warsztatu z budką i pachołkami, bariery przy wyjeździe, znak parkingu i latarnia. Układ i wyłącznik są w `Config.scenery`, a `/obj MODEL` przy `Config.dev` stawia obiekt próbny i drukuje linię do configu.
+- Koła na ziemi przy wszystkich miejscach w zasięgu 40 m od razu po wejściu, każdy typ w swoim kolorze. Dotąd było jedno koło, dopiero gdy pojawiła się postać. Nad warsztatem stoi napis.
 
 ## 0.1 (wersja testowa)
 

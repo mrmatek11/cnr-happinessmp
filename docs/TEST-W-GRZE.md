@@ -86,6 +86,7 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 38c | Zdobądź 2 gwiazdki, zgub policję, podjedź i wybierz „Zamów i zgub policję”. Powtórz z policjantem w pobliżu, przy 4 gwiazdkach i od razu drugi raz. | Gwiazdki znikają, łup zostaje, koszt to lakier i $500 za gwiazdkę. W pozostałych przypadkach odmowa bez opłaty. |
 | 39 | Obejdź bazę: wyspa z budką i pachołkami na północ od mechanika, bariery po obu stronach wyjazdu na wschód, znak parkingu na północy, latarnia na zachodzie. Przejedź pętlę i oba wyjazdy autem, przywołaj auto na każde miejsce. | 17 obiektów stoi na ziemi, żaden nie wisi, nie tkwi w murku, drzewie ani na jezdni. Nic nie blokuje startu, ludzi, aut i wyjazdu. Czego brakuje, temu gra nie znalazła gruntu na dobrej wysokości. Poprawki: `/obj MODEL`, a potem linia do `Config.scenery`. Wyłącznik: `on = false`. |
 | 39a | Odjedź na 150 m i wróć. We dwóch uderzcie autem w budkę i pachołki. | Obiekty znikają i wracają bez podwójnych. U obu graczy stoją w tych samych miejscach i się nie przesuwają. |
+| 40 | Wejdź do gry i od razu rozejrzyj się przy starcie, otwórz mapę. Potem podjedź do salonu, banku, sklepu z bronią i sklepu z ubraniami. | Od startu widać pomarańczowe koło bazy i niebieskie koło warsztatu z napisem „Warsztat”. Na mapie są ikony wszystkich miejsc. Salon ma koło fioletowe, bank zielone, broń czerwone, ubrania różowe. Koła leżą na ziemi, a napis nie skacze i nie zasłania widoku. |
 
 ## Kontrola menu i HUD
 

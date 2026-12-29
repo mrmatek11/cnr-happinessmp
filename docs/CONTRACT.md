@@ -141,6 +141,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.sendState(player)` | data | wysyła `cnr:state` |
 | `CnR.inBase(player)`, `CnR.atPlace(player, kind)` | data | w bazie; w bazie albo przy miejscu danego typu |
 | `CnR.occupied(player)` -> klucz tekstu albo nil | work | trwa zadanie, napad albo brak świeżej pozycji; gracz dostaje powód na czat |
+| `CnR.worldText(key, x, y, z, colour, alpha, scale, offset, log?)` | client main | napis nad punktem na jedną klatkę; `key` z `Text.AddEntry`. Używają go gwiazdki nad graczem i napis nad warsztatem |
 | `CnR.atWorkshop(pos)` -> bool | util | punkt przy czynnym miejscu typu `garage`; baza go nie zastępuje, inaczej niż w `CnR.atPlace` |
 | `CnR.copNear(player)` -> bool | police | policjant bliżej niż `police.chaseDistance` |
 | `CnR.paintCar(player, car, colour, colour2, gloss, livery, extras)` -> bool | data | zapis wyglądu auta z `CnR.carsOf`; -1 = bez zmian |
@@ -551,6 +552,7 @@ Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się 
 | Czy inni gracze widzą lakier, połysk (`SetExtraCarColours`), malowanie, dodatki i mycie zmienione w warsztacie? Czy podgląd bez zakupu też widzą? | warsztat |
 | Co zwraca `GetNumCarLiveries` i od ilu liczy `SetCarLivery`? Zakładamy 0 dla modelu bez malowań i numery od 0 | warsztat, `/livery` |
 | Czy obiekty z `CreateObject` stoją na gruncie, mają kolizję i nie blokują parkingu ani wyjazdu? Czy `GetGroundZFor3dCoord` trafia w grunt, a nie w koronę drzewa? | sceneria; wyłącznik: `Config.scenery.on` |
+| Czy koła przy miejscach widać z 40 m i czy stoją na ziemi, a napis nad warsztatem trafia nad mechanika? | `Config.markers` |
 | Czy `IsPedJacking` łapie kradzież auta? | gwiazdka za kradzież |
 | Czy czat i napis na ekranie pokazują polskie znaki? | teksty |
 | Co robi etykieta "STRING" i flaga 1 w `PrintStringWithLiteralStringNow`? | HUD |

@@ -35,7 +35,7 @@ Gdy auto jest uszkodzone, wybierz **M → Moje auta → Wezwij mechanika** albo 
 
 ## Warsztat
 
-Jeden warsztat stoi przy bazie, drugi w Broker. Podjedź autem jako kierowca i naciśnij **E**, w aucie albo pieszo przy mechaniku. Auto od razu pokazuje wybrany wygląd, a zamknięcie menu bez zakupu wszystko cofa.
+Jeden warsztat stoi przy bazie, drugi w Broker. Poznasz je po niebieskim kole i napisie. Podjedź autem jako kierowca i naciśnij **E**, w aucie albo pieszo przy mechaniku. Auto od razu pokazuje wybrany wygląd, a zamknięcie menu bez zakupu wszystko cofa.
 
 - Naprawa z myciem kosztuje $250, nowy lakier (oba kolory) $400, połysk $150, malowanie $500, dodatki $200. Malowanie i dodatki widać tylko przy modelach, które je mają.
 - Prywatne auto zapamiętuje wygląd i wraca w nim z garażu. Obce i służbowe też pomalujesz, ale bez zapisu.

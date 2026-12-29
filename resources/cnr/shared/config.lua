@@ -608,6 +608,16 @@ Config = {
     },
 
     -- Ludzie za ladą i na mieście. Stoją tylko u klienta, serwer o nich nie wie.
+    markers = {                     -- koła na ziemi przy miejscach; ikony na mapie są niezależne
+        distance = 40, text = 30,   -- z tylu metrów widać koło i napis; warsztat jest 25 m od startu
+        label = { garage = true },  -- nad tymi typami miejsc stoi napis z nazwą
+        height = 1.4, scale = 0.35, -- napis: metry nad miejscem i wielkość
+        colours = {                 -- typ miejsca -> kolor koła; bez wpisu nie ma koła
+            base = { 255, 170, 0 }, garage = { 0, 190, 255 }, dealer = { 170, 90, 255 }, guns = { 230, 50, 50 },
+            bank = { 40, 170, 70 }, clothes = { 255, 110, 190 }, hospital = { 120, 235, 215 }, police = { 60, 110, 255 },
+            shop = { 240, 240, 240 }, food = { 240, 240, 240 }, bar = { 240, 240, 240 }, club = { 240, 240, 240 },
+        },
+    },
     npc = {
         distance = 60,              -- dalej znikają
         inside = 25,                -- za ladą dopiero z tylu metrów, gdy wnętrze jest już wczytane

@@ -308,7 +308,7 @@ Wynik porównania kodu (`40df396`) z dokumentacją. Kolejność według ważnoś
 |---|---|---|---|
 | 1 | ~~17 aut, których może nie być~~ | `Config.cars` | Sprawdzone: serwer ma epizod 2, a wszystkie 17 jest w `TBoGT/common/data/vehicles.ide` w plikach gry. Nic nie podmieniać. |
 | 2 | **Start klienta po `resrestart`** | `client/main.lua`, `client/ui.lua`, `client/npc.lua` i inne | Wszystko rusza z `scriptInit` i `sessionInit`, a dokumentacja opisuje je jako wejście gracza na serwer. Sprawdź, czy przychodzą po przeładowaniu. Jeśli nie, użyj `resourceStart`. |
-| 3 | **Znacznik za ladą** | `client/npc.lua`, `DrawCheckpoint` | Koło jest rysowane pod sprzedawcą, więc w lokalach z `inside = true` wypada za ladą. Potrzebny osobny punkt dla klienta przed ladą albo przesunięcie zgodnie z `heading`. **Czeka:** pozycje najpierw sprawdza właściciel w grze. |
+| 3 | **Znacznik za ladą** | `client/npc.lua`, `drawNearby` | Koło jest rysowane pod sprzedawcą, więc w lokalach z `inside = true` wypada za ladą. Potrzebny osobny punkt dla klienta przed ladą albo przesunięcie zgodnie z `heading`. **Czeka:** pozycje najpierw sprawdza właściciel w grze. |
 | 4 | **Drzwi lokali** | nowe | Tryb w ogóle nie rusza drzwi. Jeśli lokal jest zamknięty, odblokuj go przez `SetStateOfClosestDoorOfType(model, x, y, z, false, 0.0)`, gdy gracz jest blisko. |
 | 5 | **Sprzedawca niewidoczny w środku** | `client/npc.lua`, `add` | Człowiek we wnętrzu nie dostaje pokoju. Jeśli go nie widać, przypisz pokój, patrz [WNETRZA.md](WNETRZA.md). |
 | 6 | ~~Szpital i więzienie w miejscu startu~~ | `Config.hospital`, `Config.jail` | Tak ma być: start, baza, szpital i więzienie są na jednym parkingu na południu Algonquin. |
