@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.5.2",
+    version = "0.6.0",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -507,8 +507,12 @@ Config = {
     rewardCooldown = 30000,         -- a jeden gracz: nagroda tego samego rodzaju najwyżej tak często
 
     -- Prywatne auta cywila, kupowane w salonie. group = zakładka w salonie.
-    carGroups = { "cars", "sport", "drift", "suv", "bikes" }, -- zakładki salonu i /cars GRUPA
+    carGroups = { "cars", "sport", "drift", "suv", "bikes", "trucks" }, -- zakładki salonu i /cars GRUPA
     cars = {
+        burrito = { group = "trucks", model = "BURRITO", price = 6000, level = 1, recovery = 600 },
+        mule    = { group = "trucks", model = "MULE", price = 12000, level = 3, recovery = 1200 },
+        flatbed = { group = "trucks", model = "FLATBED", price = 24000, level = 5, recovery = 2400 },
+        packer  = { group = "trucks", model = "PACKER", price = 36000, level = 7, recovery = 3600 },
         manana      = { group = "cars",  model = "MANANA",      price = 1800, level = 1 },
         blista      = { group = "cars",  model = "BLISTA",      price = 2500, level = 1 },
         caddy       = { group = "cars",  model = "CADDY",       price = 3000, level = 2 },
@@ -626,7 +630,7 @@ Config = {
     },
 
     trucker = {
-        sprite = 33, talk = 3, heading = 270, full = 1000,
+        sprite = 33, talk = 3, heading = 270, full = 1000, rental = 30,
         lane = { { -291, -609 }, { -288.5, -617 }, { -285, -625 } }, z = 3.9, halfLength = 6.5, halfWidth = 2.8,
         yard = { lane = { { -2008, -451.4 }, { -2024, -451.4, 90 } }, z = 3.5 }, -- podjazd placu w Acter, przodem do wyjazdu
         margin = 0.5, lease = 12000, retry = 1000, wait = 25000, replace = 10000,

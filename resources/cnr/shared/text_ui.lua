@@ -149,6 +149,7 @@ local texts = {
   ui_sport = { pl = "Sportowe", en = "Sports" },
   ui_drift = { pl = "Drift", en = "Drift" },
   ui_suv = { pl = "SUV-y", en = "SUVs" },
+  ui_trucks = { pl = "Ciężarowe", en = "Trucks" },
   ui_bikes = { pl = "Motory", en = "Bikes" },
   ui_slots = { pl = "Wolne miejsca: %d z %d", en = "Free slots: %d of %d" },
   ui_owned = { pl = "Masz", en = "Owned" },
@@ -279,6 +280,7 @@ local places = {
 
 -- nazwy rzeczy; auta jak w grze, więc takie same w obu językach
 local items = {
+  burrito = "Burrito", mule = "Mule", flatbed = "Flatbed", packer = "Packer",
   manana = "Manana", blista = "Blista", caddy = "Caddy", peyote = "Peyote", voodoo = "Voodoo",
   ruiner = "Ruiner", buccaneer = "Buccaneer", vigero = "Vigero", stallion = "Stallion", sabre = "Sabre",
   dukes = "Dukes", slamvan = "Slamvan", sabregt = "Sabre GT", tampa = "Tampa", cognoscenti = "Cognoscenti",

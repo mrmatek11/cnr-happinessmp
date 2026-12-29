@@ -14,6 +14,10 @@ Za komplet dostajesz dodatkowe $1000 i 100 XP raz na konto. Stan banku jest bezp
 
 **M → Praca → Zlecenia transportowe** lub `/trucker` otwiera tablicę i prowadzi do bazy. Działają też `/kurier`, `/courier` i cywilne `/job`. Podejdź do dyspozytora, naciśnij E i wybierz wiersz myszą, Enterem lub A. Bez menu użyj `/load ID` z listy na czacie. Ofertę dostaje pierwsza osoba, która ją przyjmie.
 
+**Wynajem lub własne auto.** Tablica pokazuje obie stawki brutto. Wybierz wynajem (/load ID) lub własny model wskazany przy ładunku (/load ID own). Pierwsza ukończona dostawa ma pełną stawkę. Później najem kosztuje 30% przed premią firmy. XP jest takie samo. W serii zostaje to samo auto.
+
+**Zakup i odzyskanie.** W salonie albo na dole listy zleceń w bazie i w Acter kupisz po jednym aucie każdego modelu (/cars trucks, /buy burrito). Zajmują zwykłe miejsca w garażu. Działają /car, /park i warsztat. Na kurs auto wydaje dyspozytor. Uszkodzenia zostają po oddaniu. Po zniszczeniu podejdź pieszo do dowolnego dyspozytora, wybierz odzyskanie lub wpisz /recover burrito z właściwym kluczem. Zamknij panel i naciśnij E, żeby wznowić przerwany kurs. Opłata nie przywraca stanu ładunku. Ceny i opłaty znajdziesz w [tabeli aut](DANE-TRYBU.md#auta-w-salonie).
+
 Na poziomie 1 wozisz żywność, od 3 delikatną elektronikę, od 4 legalny ekspres z limitem obejmującym rozładunek, a od 6 paliwo. Uszkodzenia najmocniej obniżają stawkę za paliwo. Czas wygaśnięcia oferty dotyczy tylko jej przyjęcia. W trasie otwórz panel, żeby sprawdzić stan auta, odległość i swoje wyniki.
 
 Po rozładunku możesz od razu załadować kolejny towar. Drugi kurs daje +4%, trzeci +8%. Możesz też zakończyć przez `/quit` albo zamknąć tablicę i wrócić do bazy po $90. Masz 5 minut na ponowne połączenie. Po wypłacie wznowienie wymaga odwiedzenia ostatniego punktu przed zwrotem.

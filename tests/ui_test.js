@@ -52,7 +52,7 @@ const ARGS = {
   "cnr:achievements": 1,
   "cnr:auth": 2, "cnr:access": 1, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
   "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 0, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
-  "cnr:company": 2, "cnr:trucker": 0, "cnr:trucker:load": 1, "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:club": 0, "cnr:jump": 0, "cnr:mission": 0, "cnr:bike": 0, "cnr:dance": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:mech:request": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
+  "cnr:company": 2, "cnr:trucker": 0, "cnr:trucker:load": 1, "cnr:trucker:own": 1, "cnr:trucker:recover": 1, "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:club": 0, "cnr:jump": 0, "cnr:mission": 0, "cnr:bike": 0, "cnr:dance": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:mech:request": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
   "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4,
   "cnr:gang": 1, "cnr:gang:create": 3, "cnr:gang:invite": 1, "cnr:gang:accept": 0, "cnr:gang:leave": 0, "cnr:gang:member": 2,
   "cnr:gang:disband": 1, "cnr:gang:bank": 2, "cnr:gang:chat": 1,
@@ -746,13 +746,20 @@ const tests = {
     await page.click("[data-act=confirm][data-arg='boss:Ola']");
     await page.click("[data-act=company][data-arg='boss:Ola']");
     eq(await sends(page), [["cnr:company", "boss", "Ola"]], "przekazanie z potwierdzeniem");
-    await emit(page, "trucker", { ready: true, orders: Array.from({ length: 8 }, (_, i) =>
-      ({ id: i + 12, from: 0, load: 25, to: 18, level: 1 + i % 4, van: i % 2 === 0, cargo: ["produce", "tech", "express", "fuel"][i % 4], limit: i % 4 === 2 ? 140 : undefined, pay: 720, metres: 1800, left: 60 })) });
+    await emit(page, "trucker", { ready: true, desk: true,
+      fleet: { burrito: { owned: true }, mule: { level: 3, price: 12000 }, packer: { wreck: true, owned: true, recovery: 3600, level: 7 } },
+      orders: Array.from({ length: 8 }, (_, i) =>
+      ({ id: i + 12, key: i % 2 ? "mule" : "burrito", ownPay: 1029, from: 0, load: 25, to: 18, level: 1 + i % 4, van: i % 2 === 0, cargo: ["produce", "tech", "express", "fuel"][i % 4], limit: i % 4 === 2 ? 140 : undefined, pay: 720, metres: 1800, left: 60 })) });
     await menu(page, "trucker");
-    eq(await page.locator(".dispatch .item").count(), 8, "tablica");
+    eq(await page.locator(".dispatch .item").count(), 16, "tablica");
     ok((await text(page, ".dispatch")).includes(lua.pl.depot_25), "punkt załadunku");
     await noOverflow(page, "transport");
     if (shots) await page.screenshot({ path: path.join(shots, "trucker.png"), animations: "disabled" });
+    ok((await text(page, ".dispatch")).includes(lua.pl.truck_missing), "brak auta");
+    await page.click("[data-act=ownTruck][data-arg='12']");
+    await page.click("[data-act=buyTruck]");
+    await page.click("[data-act=recoverTruck]");
+    eq(await sends(page), [["cnr:trucker:own", 12], ["cnr:car:buy", "mule", catalog.colours[0][0]], ["cnr:trucker:recover", "packer"]], "własne auto");
     await page.click("[data-act=loadTruck][data-arg='12']");
     eq(await sends(page), [["cnr:trucker:load", 12]], "tylko ID kursu");
     await emit(page, "trucker", { run: { kind: "truck", cargo: "express", pay: 720, count: 2, extra: 4, metres: 560, health: 83, left: 79 },

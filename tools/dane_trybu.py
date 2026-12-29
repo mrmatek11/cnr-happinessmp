@@ -126,6 +126,9 @@ out.append("\n## Auta w salonie\n")
 out.append(table(["Klucz", "Nazwa", "Model", "Numer", "Grupa", "Poziom", "Cena"],
                  [(f"`{key}`", pl("item_" + key), model(c.model), c.group, c.level, f"${c.price}")
                   for key, c in sorted(C.cars.items(), key=lambda kv: (kv[1].level, kv[1].price, kv[0]))]))
+out.append(f"\nNajem od drugiej dostawy kosztuje {C.trucker.rental}% stawki przed premią firmy. "
+           "Odzyskanie wraku u dyspozytora: " + ", ".join(
+               f"{c.model} ${c.recovery}" for c in sorted(C.cars.values(), key=lambda c: c.price) if c.group == "trucks") + ".\n")
 out.append("\n## Auta służbowe\n")
 out.append(table(["Rola", "Model", "Numer", "Od poziomu"],
                  [(role, model(c.model), c.level) for role, cars in sorted(C.serviceCars.items()) for c in cars.values()]))

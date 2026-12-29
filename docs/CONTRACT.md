@@ -167,7 +167,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.atWorkshop(pos)` -> bool | util | punkt przy czynnym miejscu typu `garage`; baza go nie zastępuje, inaczej niż w `CnR.atPlace` |
 | `CnR.copNear(player)` -> bool | police | policjant bliżej niż `police.chaseDistance` |
 | `CnR.paintCar(player, car, colour, colour2, gloss, livery, extras)` -> bool | data | zapis wyglądu auta z `CnR.carsOf`; -1 = bez zmian |
-| `CnR.carsOf(player)` -> lista {car_key, colour, colour2, gloss, livery, extras}, `CnR.addCar(player, key, colour)` -> bool, `CnR.removeCar(player, key)` -> bool | data | auta w bazie |
+| `CnR.carsOf(player)` -> lista {car_key, colour, colour2, gloss, livery, extras, health}, `CnR.addCar(player, key, colour)` -> bool, `CnR.removeCar(player, key)` -> bool | data | auta w bazie |
 | `CnR.bonus(player, kind)` -> liczba | progress | mnożnik kasy i XP: bonus dnia razy bonus poziomu; kind jak w `CnR.did` |
 | `CnR.did(player, kind)` | progress | gracz zrobił rzecz, za którą serwer właśnie dał nagrodę; liczy wyzwania dnia. kind: truck, patrol, patient, export, rob, escape, arrest, revive, convoy, wreck, repair, car (tylko pierwsze kroki) |
 | `CnR.dayNumber(t)` | progress | numer dnia z lokalnej daty serwera |
@@ -293,6 +293,11 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 ## 5. Zdarzenia klient -> serwer
 
 Serwer co `Config.tick` sprawdza, czy może uruchomić pierwszy kurs przez `CnR.firstTruck`. Kurs rusza, gdy cywil spełnia `CnR.free`, ma świeżą pozycję, nie ma gwiazdek i minęła przerwa. Czat podaje zapłatę, XP i `/quit`. Po rezygnacji lub porażce kolejny kurs w tej sesji tylko na żądanie.
+
+CnR.ownedCar(p, key) zwraca wiersz lub nil. CnR.damageTruck(p, car, value) obniża stan, CnR.restoreTruck(p, key) przywraca tylko wrak. CnR.truckDesk(p) zwraca pobliski punkt.
+
+Własne ciężarówki (0.6.0, NIESPRAWDZONE w grze). Grupa trucks, klucz = model małymi literami. cnr:car:buy także u obu dyspozytorów. cnr:trucker:own (ID oferty) jak cnr:trucker:load, ale wymaga sprawnego auta z cars. W serii zostaje ten sam najem lub job.own. orders.pay to najem (pierwsza dostawa bez potrącenia według truck_stats), ownPay przed potrąceniem, key wskazuje auto. Potrącenie przed premią firmy.
+cnr:trucker:recover (klucz) przy dyspozytorze przywraca wrak w transakcji z opłatą. cnr:car:health (numer wydania garażowego, stan) i raporty kursu mogą tylko obniżać stan wydanego auta. Serwer nie widzi uszkodzeń bez raportu klienta. Spawn garażowy dodaje stan i numer, spawn kursu własnym autem dodaje klucz, stan i wygląd z warsztatu. /load ID own i /recover KLUCZ.
 
 Transport ciężarowy. Klucz courier pozostaje w daily i achievements. Ranking weekly dodaje truck. Klient dostaje wyłącznie klucz truck. CnR.firstTruck uruchamia najłatwiejszy kurs pieszo przy spawnie. CnR.resumeTruck przyjmuje też dawny wpis z pamięci (bez zapisu zadań w SQLite). server/data.lua obsługuje truck_stats przez CnR.truckStats i CnR.recordTruck. Tablica trucker z cnr:ui ma orders (id, cargo, from, to, metres, pay, level, left, limit), stats, run, ready, back i open. Klient odświeża przez cnr:trucker:poll. ID oferty wspólne dla punktu, jednorazowe.
 Transport (NIESPRAWDZONE w grze). server/trucker.lua i client/trucker.lua używają Config.trucker, CnR.starts, text_work i player.job. Od klienta przez CnR.on dla żywego cywila
@@ -462,7 +467,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:med:hospital` | x, y, z, heading | odródź się w szpitalu |
 | `cnr:mech:calls` | lista {id, x, y, z, called} | do mechanika, co 2 s i po zmianie, zawsze cała: wezwania (called, znacznik na mapie) i uszkodzone auta do `mech.nearDistance` |
 | `cnr:mech:fix` | - | do właściciela: napraw swoje auto i odpowiedz `cnr:mech:fixed` |
-| `cnr:car:spawn` | model, colour, key, colour2?, gloss?, livery?, extras? | klucz prywatnego auta albo pusty tekst dla służbowego. Postaw auto na najbliższej drodze, a w bazie na wolnym miejscu z `Config.parking`; poprzednie usuń, chyba że ktoś w nim siedzi. Przy colour = -1 zostaw fabryczny, przy colour2 = -1 daj drugi kolor taki jak pierwszy, pozostałe -1 = bez zmian. extras: bit i-1 = dodatek i |
+| `cnr:car:spawn` | model, colour, key, colour2?, gloss?, livery?, extras?, health?, issue? | klucz prywatnego auta albo pusty tekst dla służbowego. Postaw auto na najbliższej drodze, a w bazie na wolnym miejscu z `Config.parking`; poprzednie usuń, chyba że ktoś w nim siedzi. Przy colour = -1 zostaw fabryczny, przy colour2 = -1 daj drugi kolor taki jak pierwszy, pozostałe -1 = bez zmian. extras: bit i-1 = dodatek i |
 | `cnr:car:paint` | colour, colour2, gloss, livery, extras | opłacony wygląd auta z ostatniego zamówienia; -1 = bez zmian |
 | `cnr:car:park` | key | schowaj zgodne prywatne auto, jeśli jest puste i do 12 m od gracza przy garażu |
 | `cnr:car:sold` | key | anuluj ładowanie albo usuń puste sprzedane auto. Zajęte oddaj grze |
@@ -604,7 +609,7 @@ CREATE TABLE IF NOT EXISTS cars (
   colour INTEGER NOT NULL DEFAULT 0,
   -- z warsztatu; -1 = fabryczne, a colour2 wtedy = colour
   colour2 INTEGER NOT NULL DEFAULT -1, gloss INTEGER NOT NULL DEFAULT -1,
-  livery INTEGER NOT NULL DEFAULT -1, extras INTEGER NOT NULL DEFAULT -1,
+  livery INTEGER NOT NULL DEFAULT -1, extras INTEGER NOT NULL DEFAULT -1, health INTEGER NOT NULL DEFAULT -1, -- -1 fabryczny, 0 wrak
   UNIQUE (account_id, car_key)
 );
 CREATE TABLE IF NOT EXISTS looks (

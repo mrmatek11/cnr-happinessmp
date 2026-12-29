@@ -1,7 +1,7 @@
 -- NIESPRAWDZONE w grze: sieć, wolny pas, wysiadanie i stan auta.
 local cfg = Config.trucker
 local draw, action = CnR.starts("trucker", cfg)
-local truck, loading, stopped
+local truck, loading, stopped, private
 local pending, issue, tipped, latest = {}, nil, nil, 0
 
 -- Usunięcie sieciowe może nie dojść od razu. Nie wydawaj drugiego auta w tym czasie.
@@ -17,8 +17,13 @@ end)
 
 CnR.sends("/kurier", "cnr:trucker")
 CnR.sends("/courier", "cnr:trucker")
-CnR.command("/load", function(id)
-  if tonumber(id) then Events.CallRemote("cnr:trucker:load", { tonumber(id) }) end
+CnR.command("/recover", function(key)
+  if key then Events.CallRemote("cnr:trucker:recover", { key:lower() }) end
+end)
+CnR.command("/load", function(id, mode)
+  if not tonumber(id) then return end
+  if mode == "own" then Events.CallRemote("cnr:trucker:own", { tonumber(id) })
+  elseif not mode then Events.CallRemote("cnr:trucker:load", { tonumber(id) }) end
 end)
 CnR.addAction(function()
   local id, char = CnR.me()
@@ -40,11 +45,16 @@ CnR.addAction(function()
   return offer
 end)
 
+function CnR.truckBusy()
+  return truck or loading or next(pending)
+end
+
 function CnR.clearTruck()
   loading, tipped = nil, nil
   if CnR.menu == "trucker" then CnR.closeMenu() end
   local car = truck
-  truck = nil
+  if private then CnR.dispatchCar(nil) end
+  truck, private = nil, nil
   if not car or not Game.DoesVehicleExist(car) then return end
   local _, char = CnR.me()
   if Game.IsCharInCar(char, car) then
@@ -80,7 +90,7 @@ local function create(model, slot, from)
   return car
 end
 
-CnR.hear("cnr:trucker:spawn", function(slot, name, base, id, colour)
+CnR.hear("cnr:trucker:spawn", function(slot, name, base, id, colour, key, health, second, gloss, livery, extras)
   if stopped or id <= latest then return end
   latest, issue = id, id
   local expires = System.GetTime() + cfg.lease - cfg.retry
@@ -98,11 +108,18 @@ CnR.hear("cnr:trucker:spawn", function(slot, name, base, id, colour)
     end
     loading = nil
     if model then
-      if System.GetTime() < expires then truck = create(model, slot, base == 2 and cfg.yard or cfg) end
+      if System.GetTime() < expires and (not CnR.clearGarageTruck or CnR.clearGarageTruck(key)) then
+        truck = create(model, slot, base == 2 and cfg.yard or cfg)
+      end
       Game.MarkModelAsNoLongerNeeded(model)
     end
     if not truck then return Events.CallRemote("cnr:trucker:blocked", { id }) end
-    if colour then Game.ChangeCarColour(truck, colour, colour) end -- NIESPRAWDZONE w grze
+    if key then
+      private = key
+      CnR.dispatchCar(truck, key)
+      CnR.paint(truck, colour, second >= 0 and second or colour, gloss, livery, extras)
+      if health > 0 then Game.SetCarHealth(truck, health) end -- NIESPRAWDZONE w grze
+    elseif colour then Game.ChangeCarColour(truck, colour, colour) end -- NIESPRAWDZONE w grze
     local _, char = CnR.me()
     Game.WarpCharIntoCar(char, truck)
   end)

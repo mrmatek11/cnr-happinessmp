@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 0.6.0
+
+- Salon i obie dyspozytornie sprzedają Burrito, Mule, Flatbed i Packer. Własne auta korzystają z garażu i warsztatu. Stan auta zapisuje się w nowej kolumnie cars.health.
+- Tablica pokazuje obie stawki. Najem kosztuje 30% przed premią firmy, bez potrącenia przy pierwszej dostawie. XP bez zmian.
+- Wrak można odzyskać za opłatą u dyspozytora. Wydanie, stan auta i sprzątanie są NIESPRAWDZONE w grze.
+
 ## 0.5.2
 
 - Baza i Acter rezerwują stanowiska osobno. Przy zajętym pasie kierowca czeka na ponowienie. Gra sprawdza grunt i wymiary auta.

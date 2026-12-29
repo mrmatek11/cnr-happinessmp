@@ -282,6 +282,9 @@ const ACTIONS = {
       S.confirm = null;
     }
   },
+  ownTruck: arg => send("cnr:trucker:own", Number(arg)),
+  recoverTruck: arg => send("cnr:trucker:recover", arg),
+  buyTruck: arg => send("cnr:car:buy", arg, list(S.catalog.colours)[0][0]),
   loadTruck: arg => send("cnr:trucker:load", Number(arg)),
   truckBack: () => close(),
   smuggle: () => send("cnr:smuggle"),

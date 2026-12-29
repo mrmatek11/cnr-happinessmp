@@ -299,6 +299,7 @@ h2 { font-size: 1.05rem; font-weight: 700; text-transform: uppercase; letter-spa
 
 .seg { display: flex; flex: none; gap: .15rem; margin-bottom: .5rem; }
 .seg .btn { flex: 1; border-color: #363a42; color: var(--dim); }
+main[data-k="body-cars"] .seg .btn { padding-inline: .25rem; }
 .seg .btn:hover { color: #000; }
 .seg .btn[aria-pressed=true] { background: var(--text); border-color: var(--text); color: #000; }
 .seg .btn:focus { outline: .14rem solid var(--accent); outline-offset: -.14rem; }
