@@ -336,14 +336,15 @@ for _, o in pairs(objects) do assert(not o.car) end
 blocked = false
 go(yardPlace.x, yardPlace.y)
 assert(count() == #yard.objects + #yard.cars)
-local old = {}
-for h, o in pairs(objects) do
-  if o.car then old[#old + 1] = h end
+for _, change in ipairs({ { "dead", true }, { "x", 0 } }) do -- rozbite i przesunięte auto wraca na miejsce
+  local old
+  for h, o in pairs(objects) do
+    if o.car then old = h end
+  end
+  objects[old][change[1]] = change[2]
+  go(yardPlace.x, yardPlace.y)
+  assert(not objects[old] and count() == #yard.objects + #yard.cars, change[1])
 end
-objects[old[1]].dead = true
-objects[old[2]].x = 0
-go(yardPlace.x, yardPlace.y)
-assert(not objects[old[1]] and not objects[old[2]] and count() == #yard.objects + #yard.cars)
 go(900, 0)
 blocked, order = false, {}
 go(-302, -604)
