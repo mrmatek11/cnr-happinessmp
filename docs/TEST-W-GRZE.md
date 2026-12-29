@@ -72,6 +72,10 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 29 | Obrabuj trzy różne sklepy w 10 min, potem wpłać łup w banku. | Licznik serii na ekranie, rosnąca premia, po wpłacie licznik znika. |
 | 30 | `/stash`, idź według odległości do najbliższej skrytki. Wejdź ponownie na serwer. | Poniżej 60 m zielony znacznik, nagroda tylko pieszo. Po ponownym wejściu znaleziona skrytka się nie wraca. |
 | 31 | Wyścig dwóch graczy. | Po prawej miejsce, punkty i czas. Miejsce zmienia się po wyprzedzeniu, po mecie panel znika. |
+| 32 | M → Gang: załóż gang za $5000, zaproś drugiego gracza, wpłać i wypłać z banku gangu, napisz `/g test`. | Drugi gracz widzi zaproszenie i czat. Salda konta i banku gangu się zgadzają. Po ponownym wejściu do gry gang nadal jest. |
+| 33 | Otwórz mapę. Stań pieszo przy banku w Algonquin (miejsce 22) i poczekaj minutę. | Tereny widać jako półprzezroczyste koła. Odliczanie rusza, a po przejęciu koło ma kolor gangu. Sprawdź, czy kolor i przezroczystość pasują do tych z menu (`Config.gang.colours`, `ALPHA` w `client/gang.lua`). |
+| 34 | Dwaj gracze z różnych gangów wchodzą na ten sam teren i strzelają do siebie. Potem to samo z kolegą z gangu. | Odliczanie stoi, jest napis o spornym terenie i nie ma gwiazdek. Kolega z gangu nie traci zdrowia. |
+| 35 | Wyrzuć albo awansuj członka, który jest poza grą. | Po wejściu do gry ma nową rangę albo nie ma gangu. |
 
 ## Kontrola menu i HUD
 

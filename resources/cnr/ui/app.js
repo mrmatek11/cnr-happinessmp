@@ -60,7 +60,7 @@ function bottom() {
 
 // Lista działów menu głównego. Po prawej liczba, jeśli dział ma co pokazać.
 function rootView(tabs) {
-  const counts = { mycars: list(S.cars?.list).length, party: list(S.party?.members).length, wanted: list(S.wanted).length };
+  const counts = { mycars: list(S.cars?.list).length, party: list(S.party?.members).length, gang: list(S.gang?.members).length, wanted: list(S.wanted).length };
   return h("nav.root", { "data-k": "root" }, tabs.map(tab => h("button.item", {
     type: "button", "data-act": "tab", "data-arg": tab, "data-k": tab,
   }, glyph(tab), h("span.name", null, t("ui_tab_" + tab)), h("span.right", null, counts[tab] > 0 && counts[tab], glyph("next")))));
@@ -166,6 +166,7 @@ function setTab(tab) {
   S.outfit = null;
   S.tab = tab; S.confirm = null; S.error = "";
   if (tab === "achievements") send("cnr:achievements", "menu");
+  if (tab === "gang") send("cnr:gang", "menu");
   if (tab === "test") call("testplaces");
   if (tab === "fun") { send("cnr:events", "menu"); send("cnr:redzone:info", "menu"); }
   render();
@@ -228,6 +229,18 @@ const ACTIONS = {
   accept: () => send("cnr:party:accept"),
   kick: arg => send("cnr:party:kick", Number(arg)),
   leave: () => { if (send("cnr:party:leave")) S.confirm = null; },
+  gangcolour: arg => { S.gangColour = arg; },
+  gangaccept: () => send("cnr:gang:accept"),
+  ganginvite: arg => send("cnr:gang:invite", Number(arg)),
+  // "akcja:nick"; nick może mieć własny dwukropek
+  gang: arg => { const i = arg.indexOf(":"); if (send("cnr:gang:member", arg.slice(i + 1), arg.slice(0, i))) S.confirm = null; },
+  gangbank: arg => {
+    const input = document.querySelector("#app [name=amount]"), amount = Number(input.value);
+    if (Number.isInteger(amount) && amount > 0 && send("cnr:gang:bank", arg, amount)) input.value = "";
+    else input.focus();
+  },
+  gangleave: () => { if (send("cnr:gang:leave")) S.confirm = null; },
+  gangdisband: arg => { if (send("cnr:gang:disband", arg)) S.confirm = null; },
   lang: arg => call("lang", arg),
   select: arg => {
     const who = document.querySelector("#app [name=who]");
@@ -270,13 +283,20 @@ document.addEventListener("click", e => {
 document.addEventListener("submit", e => {
   e.preventDefault();
   const form = e.target, c = S.catalog;
-  if (form.dataset.form === "chat") {
+  if (form.dataset.form === "chat" || form.dataset.form === "gangchat") {
     const input = form.elements.chat, text = clean(input.value);
-    if (text && send("cnr:party:chat", text)) input.value = "";
+    if (text && send(form.dataset.form === "chat" ? "cnr:party:chat" : "cnr:gang:chat", text)) input.value = "";
+    return;
+  }
+  if (form.dataset.form === "gang") {
+    const name = clean(form.elements.name.value), tag = clean(form.elements.tag.value);
+    if (e.submitter?.getAttribute("aria-disabled") === "true") return;
+    if (name && tag) send("cnr:gang:create", name, tag, S.gangColour || list(obj(c.gang).colours)[0]?.key);
+    else form.elements[name ? "tag" : "name"].focus();
     return;
   }
   if (form.dataset.form === "mark") return ACTIONS.mark();
-  if (form.dataset.form === "admin") return; // Enter w polu nic nie robi, decyduje przycisk
+  if (form.dataset.form === "admin" || form.dataset.form === "none") return; // Enter w polu nic nie robi, decyduje przycisk
   const p0 = form.elements.p0, p1 = form.elements.p1, p2 = form.elements.p2, password = p1.value;
   const length = new TextEncoder().encode(password).length; // serwer liczy bajty
   S.error = length < c.passwordMin || length > c.passwordMax ? t("ui_pass_length", c.passwordMin, c.passwordMax)
@@ -414,6 +434,12 @@ const RECEIVE = {
   events: d => { S.events = d; S.eventsEnds = Date.now() + num(d.ms); },
   redzones: d => { S.redzones = d; S.zoneEnds = Date.now() + num(d.ms); },
   party: d => { S.party = d; },
+  gang: d => { S.gang = d; if (filled(d)) S.gangInvite = null; },
+  gangs: d => { S.gangs = d; },
+  ganginvite: d => {
+    S.gangInvite = d;
+    later("ganginvite", num(d.ms), () => { S.gangInvite = null; });
+  },
   invite: d => {
     S.invite = d; S.inviteEnds = Date.now() + num(d.ms);
     later("invite", num(d.ms), () => { S.invite = null; });

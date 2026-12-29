@@ -91,6 +91,9 @@ local function catalog()
     maxLevel = Config.maxLevel, maxStars = #Config.wanted.levels, partySize = Config.party.size,
     passwordMin = Config.account.minPassword, passwordMax = Config.account.maxPassword,
     market = { stars = Config.market.stars, price = Config.market.price },
+    gang = { cost = Config.gang.cost, size = Config.gang.size, nameMax = Config.gang.nameMax, colours = Config.gang.colours,
+      bonus = math.floor(Config.gang.levelBonus * 100 + 0.5), hold = Config.gang.turf.time // 1000,
+      pay = Config.gang.turf.pay, payMinutes = Config.gang.turf.payEvery // Config.minute },
     version = Config.version, menuKey = keys.menu.name, useKey = keys.use.name,
   }
 end

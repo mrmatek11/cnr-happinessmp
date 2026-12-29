@@ -2,6 +2,7 @@
 
 ## 0.1 (wersja testowa)
 
+- Stałe gangi: nazwa, tag i kolor, rangi, wspólny bank, czat `/g`, poziom z małą premią do nagród, tereny na mapie z wypłatą i ranking. Zakładka Gang i komenda `/gang`. Członkowie jednego gangu nie ranią się nawzajem.
 - Seria napadów: kolejny napad w ciągu 10 minut daje większy łup i XP. Wpłata w banku, śmierć i areszt kończą serię.
 - Taksówka: kurs za kursem, rosnąca stawka i napiwek za tempo. Komenda `/taxi` i zakładka Praca.
 - Okradanie przechodniów: wyceluj z bliska, poczekaj i uciekaj z gotówką.

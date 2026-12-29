@@ -22,6 +22,7 @@ Wartości bazowe pochodzą z [config.lua](../resources/cnr/shared/config.lua). [
 | Wyścig serwera | pula $1000 przed mnożnikami | dwóch na mecie z różnych IP, inaczej limit solo |
 | Fale | $40, $60, $80, $100, $140 | po przetrwaniu kolejnych fal i ruchu w kole |
 | Bitwa o sklep | $1500 i 80 XP oraz 10% cudzego łupu | co najmniej 60 punktów, przez 10 min do $1000 udziału |
+| Teren gangu | $75 co 10 min do banku gangu | za każdy teren, gdy ktoś z gangu gra; założenie gangu kosztuje $5000 |
 | Redzone | $150 i 15 XP | różne IP, limit pary i premie za serię |
 | Obława | $2000 za ucieczkę, $800 za zatrzymanie | co najmniej trzech aktywnych graczy |
 
@@ -29,6 +30,6 @@ Mandat kosztuje $150, szpital pobiera do $100, a naprawa $250. Za sprzedaż auta
 
 ## Jak mierzyć tempo
 
-Poziom n wymaga łącznie `50 × n × (n − 1)` XP. Awans daje `$100 × nowy poziom`. Aktywności korzystające z `CnR.bonus` mnożą nagrodę przez premię dnia i doliczają 1% za każdy poziom powyżej pierwszego. Zdarzenia korzystające z `CnR.crowd` mają +3% za każdą aktywną osobę powyżej czterech, maksymalnie +30%, a od 20.00 do 21.00 mnożnik ×1,5.
+Poziom n wymaga łącznie `50 × n × (n − 1)` XP. Awans daje `$100 × nowy poziom`. Aktywności korzystające z `CnR.bonus` mnożą nagrodę przez premię dnia i doliczają 1% za każdy poziom powyżej pierwszego. Gang dodaje 1% za każdy swój poziom powyżej pierwszego, najwyżej 9%. Zdarzenia korzystające z `CnR.crowd` mają +3% za każdą aktywną osobę powyżej czterech, maksymalnie +30%, a od 20.00 do 21.00 mnożnik ×1,5.
 
 Przykład bez premii, awansów i wyzwań. Kurs na 1 km daje $270. Do Faggio za $800 brakuje na starcie $300, więc wystarczą dwa takie kursy. Przy aktywnych Pierwszych krokach już samo przywołanie auta służbowego może dać brakujące $300. Zapisz czas do pierwszego zakupu, sumę wpłat i straty po 30 minutach osobno na nowym i rozwiniętym koncie. Czas przejazdów wymaga pomiaru w grze.

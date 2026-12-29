@@ -5,7 +5,7 @@
 
 const TABS = {
   login: [],
-  main: ["profile", "daily", "achievements", "work", "fun", "mycars", "party", "wanted", "settings", "admin", "test"],
+  main: ["profile", "daily", "achievements", "work", "fun", "mycars", "party", "gang", "wanted", "settings", "admin", "test"],
   base: ["role", "cars", "mycars", "weapons", "goods", "outfits", "look", "bank"],
   market: ["weapons"], dealer: ["cars", "mycars"], guns: ["weapons", "goods"], clothes: ["outfits", "look"], bank: ["bank"],
   food: ["goods"], shop: ["goods"], bar: ["goods"], club: ["goods"],
@@ -172,6 +172,7 @@ const GLYPHS = {
   fun: "M6 17 4 20q-3 2-2-4l2-8q.4-2 3-2h10q2.6 0 3 2l2 8q1 6-2 4l-3-3ZM6 11h4m-2-2v4m7-1h.2m2-2h.2",
   mycars: "M3 12l3-7h12l3 7v7H3zM3 12h18M6 15h2m8 0h2M5 19v2m14-2v2",
   party: "M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM2 20v-1q0-5 7-5t7 5v1M16 5q6 3 0 6m2 3q4 1 4 6",
+  gang: "M5 21V3M5 4h14l-3 4.500 3 4.500H5M2 21h6",
   wanted: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 1v6m0 10v6M1 12h6m10 0h6M11 12h2",
   settings: "M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M7 4h4v4H7zm6 6h4v4h-4zm-6 6h4v4H7z",
   admin: "M12 2l9 4-1 8q-1 5-8 8-7-3-8-8L3 6zM8 12l3 3 5-6",

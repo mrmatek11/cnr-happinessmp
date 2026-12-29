@@ -505,6 +505,30 @@ Config = {
         chatLength = 120, chatBytes = 480, -- także radio (UTF-8)
     },
 
+    gang = {
+        cost = 5000,                -- założenie, z banku
+        size = 12,                  -- członków
+        nameMin = 3, nameMax = 20,  -- znaków
+        inviteTime = 60000,
+        top = 10,                   -- tyle gangów w rankingu
+        -- poziom n wymaga levelXp * n * (n - 1) / 2; XP gangu to suma XP zdobytego przez członków w gangu
+        levelXp = 1000, maxLevel = 10,
+        levelBonus = 0.01,          -- tyle do nagród za każdy poziom ponad pierwszy
+        colours = {                 -- blip = numer koloru gry (docs/NUMERY.md), hex = ten sam kolor w menu
+            { key = "red", hex = "B41D00", blip = 29 }, { key = "orange", hex = "E66E00", blip = 26 },
+            { key = "yellow", hex = "FFFF4B", blip = 46 }, { key = "green", hex = "09AF00", blip = 28 },
+            { key = "teal", hex = "29978B", blip = 32 }, { key = "blue", hex = "3DA6EB", blip = 47 },
+            { key = "purple", hex = "8000D2", blip = 27 }, { key = "pink", hex = "FF6FF6", blip = 53 },
+        },
+        turf = {
+            places = { 1, 2, 19, 20, 21, 22, 36, 41, 42 }, -- ID miejsc na dworze; nazwy to teksty turf_ID
+            radius = 40, freeColour = 1, -- kolor niczyjego terenu
+            tick = 1000, time = 60000, -- tyle trzeba stać bez innego gangu
+            hot = 10000,            -- tyle po walce teren jest jeszcze sporny, więc strzały nie dają gwiazdek
+            payEvery = 600000, pay = 75, -- do banku gangu za każdy teren
+        },
+    },
+
     achievements = {
         kinds = { "rob", "arrest", "revive", "courier", "export", "escape", "patrol", "patient", "convoy",
             "taxi", "mug", "stash" },

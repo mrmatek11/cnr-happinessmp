@@ -140,15 +140,11 @@ CnR.on("cnr:party:kick", { CnR.int(0) }, {}, function(player, id)
   remove(target, "party_kicked")
 end)
 
--- zapas bajtów na polskie litery; przycinamy do chatLength znaków
+-- zapas bajtów na polskie litery; CnR.chatText przycina do chatLength znaków
 CnR.on("cnr:party:chat", { CnR.str(cfg.chatBytes) }, { cooldown = 1000 }, function(player, text)
   if not player.party then return CnR.say(player, "party_none") end
-  if not CnR.canChat(player) then return end
-  text = CnR.cleanChat(text)
-  if text == "" then return CnR.say(player, "party_usage_chat") end
-  local cut = utf8.offset(text, cfg.chatLength + 1)
-  if cut then text = text:sub(1, cut - 1) end
-  tell(player.party, "party_chat", player.name, text)
+  text = CnR.chatText(player, text, "party_usage_chat")
+  if text then tell(player.party, "party_chat", player.name, text) end
 end)
 
 CnR.onLeave(function(player)
@@ -185,7 +181,8 @@ CnR.every(PLAYERS_EVERY, function()
   end
   table.sort(logged, function(a, b) return a.id < b.id end)
   for i, p in ipairs(logged) do
-    list[i] = { id = p.id, name = p.name, role = p.role or "", level = p.level, party = p.party ~= nil }
+    list[i] = { id = p.id, name = p.name, role = p.role or "", level = p.level, party = p.party ~= nil,
+      gang = p.gang ~= nil }
   end
   for _, p in ipairs(logged) do CnR.sendUi(p, "players", list) end
 end)

@@ -45,4 +45,6 @@ Cywil zarobi też tak:
 
 W każdej roli możesz szukać ośmiu skrytek dnia. `/stash` podaje odległość do najbliższej. Za każde 15 minut w ruchu dostajesz wypłatę.
 
+Gang na stałe założysz w **M → Gang** za $5000 albo przyjmiesz tam zaproszenie. Członkowie mają wspólny bank i czat (`/g`), nie ranią się nawzajem i przejmują tereny: stańcie pieszo w kole na mapie przez minutę, gdy nie ma tam innego gangu. Wypłaca tylko szef, więc wpłacaj do gangu, któremu ufasz.
+
 Listę zdarzeń znajdziesz w **M → Rozrywka**. O 20.00 czasu serwera przez godzinę zdarzenia ruszają częściej i mają większe nagrody.
