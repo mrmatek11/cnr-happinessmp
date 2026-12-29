@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.4.7
+
+- Po śmierci i po podniesieniu przez medyka gracz odzyskuje sterowanie. NIESPRAWDZONE w grze.
+
 ## 0.4.6
 
 - Baza ma znowu wystrój: ogródek kawiarni, stoiska, ławki, zieleń, punkt dyspozytora i warsztat. Układ policzony z pomiaru terenu w grze. NIESPRAWDZONE w grze: wygląd.
