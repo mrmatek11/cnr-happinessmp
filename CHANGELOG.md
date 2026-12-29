@@ -5,6 +5,18 @@
 - Salon i obie dyspozytornie sprzedają Burrito, Mule, Flatbed i Packer. Własne auta korzystają z garażu i warsztatu. Stan auta zapisuje się w nowej kolumnie cars.health.
 - Tablica pokazuje obie stawki. Najem kosztuje 30% przed premią firmy, bez potrącenia przy pierwszej dostawie. XP bez zmian.
 - Wrak można odzyskać za opłatą u dyspozytora. Wydanie, stan auta i sprzątanie są NIESPRAWDZONE w grze.
+- Naprawa w warsztacie i u mechanika cofa zapisane szkody. Wraka nie podnosi.
+
+## 0.5.4
+
+- Parking bazy od nowa: auta stoją równo w liniach, między nimi są wolne miejsca. Przywołane auto też staje w liniach.
+- Warsztat przeniesiony z krzaków na wyspie na dwa stanowiska przy wschodnim krawężniku. Marker warsztatu jest tuż przed nimi.
+- Przy dyspozytorze strefa załadunku z kontenerami, skrzyniami i wózkiem widłowym. NIESPRAWDZONE w grze.
+
+## 0.5.3
+
+- Plac w Acter: E działa przy truckerze, przy którym staje teleport. Wcześniej stało tam dwóch takich samych, a kursy wydawał tylko drugi, 5 m dalej.
+- Z południowego brzegu placu zniknęły naczepy, ciężarówka i kontenery, które stały w krzakach.
 
 ## 0.5.2
 

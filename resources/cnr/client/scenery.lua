@@ -2,13 +2,14 @@
 local scenery = Config.scenery
 local placed, failed, stopped = {}, {}, false
 
--- NIESPRAWDZONE w grze: obrys, osadzenie i blokada ciężarówki.
+-- NIESPRAWDZONE w grze: obrys, osadzenie i blokada pojazdu i otwarcie maski.
 local function park(model, spot, ground, z1)
   local car = Game.CreateCar(model, spot.x + 0.0, spot.y + 0.0, ground - z1 + 0.0, false)
   if not Game.DoesVehicleExist(car) then return end
   Game.SetCarHeading(car, spot.heading + 0.0)
   if not Game.SetCarOnGroundProperly(car) then Game.DeleteCar(car) return end
   CnR.paint(car, spot.colour, spot.colour2)
+  if spot.bonnet then Game.OpenCarDoor(car, spot.bonnet) end
   Game.LockCarDoors(car, scenery.lock)
   Game.SetVehicleIsConsideredByPlayer(car, false)
   Game.SetCarEngineOn(car, false, true)

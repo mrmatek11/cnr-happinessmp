@@ -220,6 +220,8 @@ assert(not q.job and q.money == 0)
 
 -- plac w Acter: własne zlecenia, auto z podjazdu placu i zwrot tamże; rozładunek na placu zwraca auto do bazy
 local yard = cfg.spots[2]
+assert(yard.kind == "yard" and Config.npc.models.yard, "E działa u postaci, przy której staje teleport")
+for _, one in ipairs(Config.scenery.yard.people) do assert(one.model ~= Config.npc.models.yard[1], "jeden dyspozytor na placu") end
 Mock.now = Mock.now + Config.job.cooldown + 1000
 at(q, yard, true)
 fire(q, "load", list(q)[1].id)

@@ -56,6 +56,7 @@ CnR.on("cnr:goods:buy", { CnR.str(16) }, { alive = true }, function(player, key)
   if not enoughLevel(player, goods.level) then return end
   if player.money < goods.price then return CnR.say(player, "no_money") end
   if not CnR.addMoney(player, -goods.price) then return CnR.say(player, "payment_failed") end
+  if goods.repair then CnR.fixTruck(player) end
   CnR.send(player, "cnr:goods:give", key)
   CnR.say(player, "goods_bought", CnR.t(player.lang, "item_" .. key), goods.price)
   if CnR.clubAction then CnR.clubAction(player) end

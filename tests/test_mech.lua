@@ -3,6 +3,8 @@ Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_mech", "
 function CnR.addMoney(p, delta) p.money = p.money + delta return true end
 function CnR.addXp(p, n) p.xp = p.xp + n end
 function CnR.sendState() end
+local fixed = 0
+function CnR.fixTruck() fixed = fixed + 1 end
 function CnR.bonus() return 1 end
 local did = {}
 function CnR.did(p, kind) did[p.id .. kind] = (did[p.id .. kind] or 0) + 1 end
@@ -69,6 +71,7 @@ fire(1, "cnr:mech:repair", 2)
 assert(Mock.last(2, "cnr:mech:fix") and m.money == 0)
 fire(2, "cnr:mech:fixed")
 assert(m.money == cfg.reward and m.xp == cfg.xp and did["1repair"] == 1 and t.money == 0, "właściciel nie płaci")
+assert(fixed == 1, "naprawa cofa zapisane szkody")
 assert(#calls(1) == 0 and said(2, "mech_fixed", "nick1") == 1)
 fire(2, "cnr:mech:fixed")
 fire(1, "cnr:mech:repair", 2)

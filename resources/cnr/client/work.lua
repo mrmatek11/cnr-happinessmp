@@ -386,13 +386,13 @@ Events.Subscribe("scriptInit", function()
       if System.GetTime() >= garageCheck then
         garageCheck = System.GetTime() + Config.pos.interval
         for handle in pairs(pendingCars) do CnR.removeRide(handle, pendingCars) end
-        if garageIssue then
+        if garageIssue and exists() then -- auto, które samo zniknęło, to nie wrak
           -- NIESPRAWDZONE w grze: stan prywatnej ciężarówki poza kursem.
-          local health = exists() and not Game.IsCarDead(car) and Game.GetCarHealth(car) or 0
+          local health = not Game.IsCarDead(car) and Game.GetCarHealth(car) or 0
           if health < (lastHealth < 0 and Config.trucker.full or lastHealth) then
             Events.CallRemote("cnr:car:health", { garageIssue, health })
-            lastHealth = health
           end
+          lastHealth = health -- rośnie po naprawie
         end
         if car and not exists() then setCar(nil) end
         if garageRoute and CnR.spawned then
