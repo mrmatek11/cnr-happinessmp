@@ -173,7 +173,7 @@ CnR.hear("cnr:role", function(name, model, value)
   if name ~= lastRole then bought = {} end
   lastRole = name
   for _, weapon in ipairs(role.weapons) do
-    bought[weapon.id] = CnR.state.level >= weapon.level and weapon.ammo or nil
+    bought[weapon.id] = weapon.ammo
   end
   parts, saved = {}, ""
   showLook()
@@ -192,13 +192,6 @@ CnR.hear("cnr:role", function(name, model, value)
     if ready and lastRole == "civ" then readLook(request.look) end
     rearm()
   end)
-end)
-
-CnR.hear("cnr:levelup", function(level)
-  local role = Config.roles[CnR.state.role]
-  for _, weapon in ipairs(role and role.weapons or {}) do
-    if weapon.level == level then CnR.giveWeapon(weapon.id, weapon.ammo) end
-  end
 end)
 
 CnR.hear("cnr:med:hospital", function()

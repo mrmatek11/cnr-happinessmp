@@ -145,7 +145,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.addCrime(player, crime, verified)` | police | `crime.stars = {od, do}`: podnosi co najmniej do "od", powyżej "do" nic nie dodaje; verified = potwierdził serwer, wtedy rośnie też bounty |
 | `CnR.clearStars(player, keepLoot)` | police | zeruje gwiazdki; bez keepLoot przepada też gotówka z ręki |
 | `CnR.arrested(player)` -> bool | police | ktoś właśnie go aresztuje |
-| `CnR.addWeapon(player, key)` | data | zapis kupionej broni; cywil dostaje ją przy wejściu i zmianie stroju |
+| `CnR.addWeapon(player, key)` | data | zapis kupionej broni; cywil i policjant dostają ją przy wejściu, zmianie roli i stroju |
 | `CnR.carSlots(player)`, `CnR.sendCars(player)` | data | miejsca na auta; lista aut dla strony |
 | `CnR.killed(player)` | police | woła medic przy śmierci: nagroda za głowę albo morderstwo |
 | `CnR.jail(player, ms)` | police | przenosi do więzienia; kara trwa także po ponownym wejściu |
@@ -247,7 +247,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:role:pick` | role | alive | baza, a dla cywila i policji też "police", brak pościgu i gwiazdek, brak zadania, limit policji |
 | `cnr:radio` | tekst:string | cop, cooldown | bez wyciszenia, do party.chatLength znaków, po oczyszczeniu niepusty; czat tylko zalogowanych policjantów |
 | `cnr:backup` | - | cop, alive, cooldown | bez wyciszenia, świeża pozycja serwera; wiadomość i znacznik dla pozostałych zalogowanych policjantów |
-| `cnr:gear` | - | cop, alive | baza albo "police", cooldown; oddaje broń służbową z amunicją |
+| `cnr:gear` | - | cop, alive | baza albo "police", cooldown; oddaje nóż, pistolet i kupioną broń z amunicją |
 | `cnr:look` | jeden tekst: części C:D:T rozdzielone przecinkiem | civ, alive | Config.look: limit długości, różne części 0–10, wariant 0–15, tekstura 0–25, liczby dziesiętne bez zer wiodących. Bez gwiazdek, sklep z ubraniami lub baza, stała cena |
 | `cnr:bank` | - | alive | bank albo baza, brak gwiazdek, ma gotówkę |
 | `cnr:heist` | - | civ, alive | przy wolnym banku z innym wolnym cywilem z ekipy, przerwy obu kont i serwera |
@@ -311,7 +311,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:ui` | name, data:table | dane dla strony, bez zmian (punkt 7) |
 | `cnr:mute` | ms | tyle nie wolno pisać na czacie; 0 = już wolno |
 | `cnr:state` | role, money, xp, level, stars, loot | cały HUD; role = "" przed wyborem |
-| `cnr:role` | role, model, look | po zmianie modelu załóż ubrania ("" = brak), potem daj broń do swojego poziomu |
+| `cnr:role` | role, model, look | po zmianie modelu załóż ubrania ("" = brak), potem daj darmową broń roli |
 | `cnr:look:saved` | look | potwierdzenie zakupu. Klient cofa podgląd przy wysłaniu, zakłada dopiero potwierdzone ubrania |
 | `cnr:levelup` | level, reward | awans: klient sam wylicza z configu, co się odblokowało |
 | `cnr:party` | id, name, x, y, z, active | pozycja członka ekipy na mapę; active = false usuwa |
