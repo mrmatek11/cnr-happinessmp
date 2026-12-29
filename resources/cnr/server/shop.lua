@@ -90,7 +90,7 @@ CnR.on("cnr:car:service", {}, { alive = true }, function(player)
   end
   local best
   for _, car in ipairs(list) do
-    if player.level >= car.level and (not best or car.level > best.level) then best = car end
+    if CnR.rankOf(player) >= car.level and (not best or car.level > best.level) then best = car end
   end
   if not best then return CnR.say(player, "low_level", list[1].level) end
   if not CnR.ready(player, "car", Config.carCooldown) then return CnR.say(player, "wait") end

@@ -31,10 +31,9 @@ function CnR.openMenu(name)
   CnR.menu = name
   WebUI.SetFocus(page)
   WebUI.SetZIndex(page, 1) -- menu nad czatem
-  -- Fokus strony zabiera grze tylko klawiaturę i mysz. Zwykłe odebranie sterowania chroniłoby gracza przed obrażeniami.
-  local usesPad = Game.IsUsingController()
-  if usesPad then Game.SetPlayerControlForTextChat(Game.GetPlayerId(), false) end
-  CnR.ui("open", { menu = name, pad = usesPad })
+  -- Fokus strony zabiera grze klawiaturę i mysz, pad steruje postacią dalej.
+  -- Nie wołać tu SetPlayerControlForTextChat: po nim gracz w 0.2 zostawał bez sterowania.
+  CnR.ui("open", { menu = name, pad = Game.IsUsingController() })
 end
 
 function CnR.closeMenu()
@@ -44,7 +43,6 @@ function CnR.closeMenu()
   CnR.menu = nil
   CnR.ui("open", {})
   WebUI.SetZIndex(page, -1)
-  Game.SetPlayerControlForTextChat(Game.GetPlayerId(), true)
   if WebUI.GetFocus() == page then WebUI.SetFocus(-1) end
 end
 
@@ -87,7 +85,7 @@ local function catalog()
   end
   return {
     cars = sorted(Config.cars, "car"), weapons = sorted(Config.weapons, "weapon"), goods = sorted(Config.goods, "goods"),
-    carGroups = Config.carGroups, skins = skins, colours = Config.carColours, sell = Config.carSell, slots = Config.carSlots,
+    carGroups = Config.carGroups, skins = skins, serviceCars = Config.serviceCars, colours = Config.carColours, sell = Config.carSell, slots = Config.carSlots,
     maxLevel = Config.maxLevel, maxStars = #Config.wanted.levels, partySize = Config.party.size,
     passwordMin = Config.account.minPassword, passwordMax = Config.account.maxPassword,
     market = { stars = Config.market.stars, price = Config.market.price },
@@ -103,14 +101,14 @@ local function sendTexts()
   CnR.ui("texts", { lang = CnR.lang, list = CnR.allTexts(CnR.lang) })
 end
 
-CnR.hear("cnr:state", function(role, money, xp, level, stars, loot)
+CnR.hear("cnr:state", function(role, money, xp, level, stars, loot, rank, rankXp)
   CnR.logged = true
+  local service = rank > 0 or nil -- poziom służby ma policjant, medyk i mechanik
   CnR.ui("state", { role = role, money = money, cash = loot, xp = xp, level = level, stars = stars,
-    levelXp = CnR.xpFor(level), nextXp = CnR.xpFor(level + 1) })
-  if CnR.menu == "login" then
-    CnR.closeMenu()
-    if role == "" then CnR.openMenu("base") end
-  end
+    levelXp = CnR.xpFor(level), nextXp = CnR.xpFor(level + 1),
+    rank = service and rank, rankXp = service and rankXp, rankLevelXp = service and CnR.xpFor(rank, Config.rankXp),
+    rankNextXp = service and CnR.xpFor(rank + 1, Config.rankXp) })
+  if CnR.menu == "login" then CnR.closeMenu() end
 end)
 
 -- serwer pisze prosto do strony (wyzwania, ekipa, lista aut)
@@ -131,10 +129,8 @@ CnR.hear("cnr:levelup", function(level, reward)
       if item.level == level then new[#new + 1] = { key = item.key, kind = item.kind } end
     end
   end
-  for role, list in pairs(Config.skins) do
-    for _, skin in ipairs(list) do
-      if skin.level == level and role == CnR.state.role then new[#new + 1] = { key = skin.model, kind = "skin" } end
-    end
+  for _, skin in ipairs(Config.skins.civ) do -- mundury zależą od poziomu służby
+    if skin.level == level and CnR.state.role == "civ" then new[#new + 1] = { key = skin.model, kind = "skin" } end
   end
   CnR.ui("levelup", { level = level, reward = reward, new = new })
 end)

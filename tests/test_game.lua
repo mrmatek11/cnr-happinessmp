@@ -50,7 +50,7 @@ local cop, medic = enter(2, "register", "tajne222"), enter(3, "register", "tajne
 assert(thief.account and cop.account and medic.account and thief.money == Config.account.startMoney)
 go(2, base) go(3, base)
 act(1, "cnr:role:pick", "civ") act(2, "cnr:role:pick", "cop") act(3, "cnr:role:pick", "cop")
-assert(thief.role == "civ" and cop.role == "cop" and medic.role == nil, "przy 3 graczach jeden policjant")
+assert(thief.role == "civ" and cop.role == "cop" and medic.role == "civ", "przy 3 graczach jeden policjant")
 act(3, "cnr:role:pick", "med")
 assert(medic.role == "med")
 

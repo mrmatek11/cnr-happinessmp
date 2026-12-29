@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.2",
+    version = "0.2.1",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -67,6 +67,7 @@ Config = {
     -- poziomy
     levelXp = 50,                   -- poziom n wymaga levelXp * n * (n - 1) XP: 2 = 100, 5 = 1000, 10 = 4500, 25 = 30000
     maxLevel = 50,
+    rankXp = 25,                    -- to samo dla poziomu służby (policjant, medyk, mechanik): 2 = 50, 5 = 500, 10 = 2250, 20 = 9500
     levelReward = 100,              -- awans płaci levelReward * nowy poziom
     levelBonus = 0.01,              -- każdy poziom powyżej 1 podnosi wypłaty i XP o tyle
     carSlots = { base = 1, every = 3 }, -- miejsca na auta: base + poziom // every

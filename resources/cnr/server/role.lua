@@ -49,7 +49,7 @@ CnR.on("cnr:skin", { CnR.int(1) }, { alive = true }, function(player, id)
   if player.role == "civ" and not CnR.atPlace(player, "clothes") then return CnR.say(player, "skin_where") end
   if player.role ~= "civ" and not atStation(player, player.role) then return CnR.say(player, "not_in_base") end
   if player.stars > 0 then return CnR.say(player, "skin_wanted") end
-  if player.level < skin.level then return CnR.say(player, "low_level", skin.level) end
+  if CnR.rankOf(player) < skin.level then return CnR.say(player, player.role == "civ" and "low_level" or "low_rank", skin.level) end
   if player.money < skin.price then return CnR.say(player, "no_money") end
   if not CnR.addMoney(player, -skin.price, function()
     return Database.Execute("INSERT OR REPLACE INTO skins (account_id, role, skin) VALUES (?, ?, ?)",
@@ -62,6 +62,7 @@ end)
 function CnR.setRole(player, role)
   CnR.reset(player)
   player.role = role
+  CnR.loadRank(player)
   CnR.dress(player)
   CnR.sendState(player)
   CnR.say(player, "role_now", CnR.t(player.lang, "role_" .. role))

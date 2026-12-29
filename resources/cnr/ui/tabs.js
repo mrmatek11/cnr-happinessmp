@@ -4,10 +4,12 @@
 const st = () => S.state || {};
 const roleName = role => t("role_" + (role || "none"));
 const needClean = () => st().stars > 0 ? t("ui_need_clean") : null;
-function xpInfo() {
-  const s = st(), max = s.level >= num(S.catalog.maxLevel);
-  return { max, ratio: max ? 1 : (s.xp - s.levelXp) / (s.nextXp - s.levelXp), left: Math.max(0, s.nextXp - s.xp) };
+function xpInfo(level = st().level, xp = st().xp, from = st().levelXp, to = st().nextXp) {
+  const max = level >= num(S.catalog.maxLevel);
+  return { max, ratio: max ? 1 : (xp - from) / (to - from), left: Math.max(0, to - xp) };
 }
+// poziom od mundurów: u cywila poziom konta, w służbie poziom służby
+const skinLevel = () => num(st().rank || st().level);
 
 function carInfo() {
   const owned = list(obj(S.cars).list);
@@ -17,9 +19,9 @@ function carInfo() {
 }
 
 // czemu nie można czegoś kupić (null = można)
-function buyReason(thing) {
+function buyReason(thing, level = num(st().level), need = "ui_need_level") {
   const s = st();
-  if (num(s.level) < thing.level) return t("ui_need_level", thing.level);
+  if (level < thing.level) return t(need, thing.level);
   if (num(s.money) < thing.price) return t("ui_need_money", money(thing.price - num(s.money)));
   return null;
 }
@@ -30,13 +32,30 @@ function testWho() {
   return players.find(p => p.id === S.who) || players.find(p => p.id === d.me) || { id: d.me };
 }
 
+const skinUnlocks = role => list(obj(S.catalog.skins)[role]).map(skin => ({ level: skin.level, name: t("skin_" + skin.model) }));
+
+function rankBlock(s) {
+  const x = xpInfo(s.rank, s.rankXp, s.rankLevelXp, s.rankNextXp);
+  const all = [...skinUnlocks(s.role), ...list(obj(S.catalog.serviceCars)[s.role]).map(car => ({ level: car.level, name: t("service_" + car.model) }))];
+  const next = Math.min(...all.filter(e => e.level > s.rank).map(e => e.level));
+  return [levelBlock(t("ui_rank"), s.rank, s.rankXp, x, "service"),
+    Number.isFinite(next) && [head(t("ui_rank_next")), unlockList(all.filter(e => e.level === next), s.rank, "rank")]];
+}
+
+function levelBlock(title, level, xp, x, k) {
+  return h("div.rank", { "data-k": k },
+    h("div", null, h("h2", null, title), h("strong.big", null, t("ui_level", level))),
+    h("div.progress", null,
+      h("div.line", null, h("b", null, xp + " XP"), h("small", null, x.max ? t("ui_max_level") : t("ui_next_xp", x.left))), bar(x.ratio)));
+}
+
 // wszystko, co odblokowuje poziom: [{level, name}]
 function unlocks() {
   const c = S.catalog, role = st().role || "civ", out = [];
   for (const items of [c.cars, c.weapons, c.goods]) {
     for (const thing of list(items)) out.push({ level: thing.level, name: t("item_" + thing.key) });
   }
-  for (const skin of list(obj(c.skins)[role])) out.push({ level: skin.level, name: t("skin_" + skin.model) });
+  if (role === "civ") out.push(...skinUnlocks(role));
   const every = obj(c.slots).every;
   for (let l = every; every && l <= num(c.maxLevel); l += every) out.push({ level: l, name: t("ui_slot_unlock") });
   return out;
@@ -113,10 +132,8 @@ const VIEWS = {
     const action = job ? "work" : step.text ? "daily" : s.role === "cop" ? "wanted" : "work";
     const hint = step.text || job?.text || (JOBS[s.role] ? t("ui_job_" + JOBS[s.role]) : t("ui_need_role"));
     return [
-      h("div.rank", null,
-        h("div", null, h("h2", null, roleName(s.role)), h("strong.big", null, t("ui_level", s.level))),
-        h("div.progress", null,
-          h("div.line", null, h("b", null, s.xp + " XP"), h("small", null, x.max ? t("ui_max_level") : t("ui_next_xp", x.left))), bar(x.ratio))),
+      levelBlock(roleName(s.role), s.level, s.xp, x, "level"),
+      s.rank && rankBlock(s),
       h("div.mission", { "data-k": "mission" },
         glyph(job ? "pin" : "daily"),
         h("div", null, h("h2", null, t(job ? "ui_job_now" : "ui_next_action")), h("p", null, rich(hint))),
@@ -316,7 +333,7 @@ const VIEWS = {
     const onlyBase = role !== "civ" && S.menu !== "base" && S.menu !== "police" ? t("ui_need_base") : null;
     const skins = list(obj(S.catalog.skins)[role]);
     const chosen = skins.find(s => s.id === S.outfit) || skins[0];
-    const reason = skin => skin.id === current ? t("ui_wearing") : onlyBase || buyReason(skin);
+    const reason = skin => skin.id === current ? t("ui_wearing") : onlyBase || buyReason(skin, skinLevel(), st().rank ? "ui_need_rank" : "ui_need_level");
     const hint = t(role === "civ" ? "ui_hint_outfit" : "ui_hint_uniform");
     const price = skin => skin.price ? money(skin.price) : t("ui_free");
     return [
@@ -325,7 +342,7 @@ const VIEWS = {
         const worn = skin.id === current;
         return item("s" + skin.id, "outfit", skin.id, t("skin_" + skin.model),
           worn ? h("em.own", null, t("ui_wearing"))
-            : [num(st().level) < skin.level && lock(skin.level), h("b", null, price(skin))],
+            : [skinLevel() < skin.level && lock(skin.level), h("b", null, price(skin))],
           { pressed: skin === chosen, tabindex: skin === chosen ? 0 : -1, off: worn, reason: worn ? null : reason(skin), desc: hint });
       })),
       chosen && h("div.buy", null, button(

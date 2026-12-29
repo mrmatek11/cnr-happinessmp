@@ -66,10 +66,10 @@ assert(not a.account and said(1, "auth_length", 6, 32))
 auth(1, "register", ("x"):rep(33))
 assert(not a.account)
 auth(1, "register", "secret1")
-assert(a.account and a.money == 500 and a.xp == 0 and a.level == 1 and a.stars == 0 and a.role == nil)
+assert(a.account and a.money == 500 and a.xp == 0 and a.level == 1 and a.stars == 0 and a.role == "civ")
 assert(heard(1, "auth_created", "Ala") and said(1, "role_hint"))
 local state = Mock.last(1, "cnr:state")
-assert(state[1] == "" and state[2] == 500)
+assert(state[1] == "civ" and state[2] == 500 and state[7] == 0)
 local r = row("ala")
 assert(r.name == "Ala" and r.hash ~= "secret1" and #r.hash == 64 and #r.salt == 32)
 auth(1, "login", "secret1")
@@ -126,16 +126,16 @@ assert(Mock.ui(1, "cars").list[1].key == "futo" and Mock.ui(1, "cars").slots == 
 
 -- rola
 local function pick(id, role) wait(); Mock.fire(id, "cnr:role:pick", role) end
-pick(1, "civ")
-assert(a.role == nil and said(1, "not_in_base"))
+pick(1, "cop")
+assert(a.role == "civ" and said(1, "not_in_base"))
 local s = Config.spawn
 wait(); Mock.fire(1, "cnr:pos", s.x, s.y, s.z, true)
-a.stars = 1; pick(1, "civ")
-assert(a.role == nil and said(1, "role_wanted"))
-a.stars, chase = 0, true; pick(1, "civ")
-assert(a.role == nil and said(1, "role_chase"))
-chase, a.job = false, {}; pick(1, "civ")
-assert(a.role == nil and said(1, "role_job"))
+a.stars = 1; pick(1, "cop")
+assert(a.role == "civ" and said(1, "role_wanted"))
+a.stars, chase = 0, true; pick(1, "cop")
+assert(a.role == "civ" and said(1, "role_chase"))
+chase, a.job = false, {}; pick(1, "cop")
+assert(a.role == "civ" and said(1, "role_job"))
 a.job = nil
 wait(); Mock.fire(1, "cnr:pos", s.x, s.y, s.z, true)
 pick(1, "cop")
@@ -145,10 +145,30 @@ assert(Mock.last(1, "cnr:role")[2] == Config.skins.cop[1].model)
 pick(1, "cop")
 assert(said(1, "role_same", "Policjant") and resets == 1)
 
+-- poziom służby rośnie tylko z pracy, osobno dla każdej roli, i zostaje po zmianie roli
+local xp, level = a.xp, a.level
+CnR.addXp(a, 50, true)
+assert(a.rankXp == 0 and CnR.rankOf(a) == 1, "premia nie podnosi poziomu służby")
+CnR.addXp(a, 50)
+assert(a.rankXp == 50 and CnR.rankOf(a) == 2 and said(1, "rank_up", 2) and a.xp == xp + 100)
+local sent = Mock.last(1, "cnr:state")
+assert(sent[7] == 2 and sent[8] == 50)
+CnR.setRole(a, "med")
+assert(CnR.rankOf(a) == 1 and a.rankXp == 0 and a.xp == xp + 100, "każda służba ma swój poziom, XP konta zostaje")
+CnR.setRole(a, "civ")
+assert(CnR.rankOf(a) == a.level and Mock.last(1, "cnr:state")[7] == 0)
+CnR.setRole(a, "cop")
+assert(CnR.rankOf(a) == 2, "powrót do policji oddaje poziom")
+Database.Execute("DELETE FROM role_xp", {})
+a.xp, a.level, a.rankXp, resets = xp, level, 0, 1
+Database.Execute("UPDATE accounts SET xp = ? WHERE id = ?", { xp, a.account })
+
 -- stroje: poziom, kasa, zapis osobno dla roli
 local function skin(id) wait(); Mock.fire(1, "cnr:pos", s.x, s.y, s.z, true); Mock.fire(1, "cnr:skin", id) end
 skin(#Config.skins.cop + 1); skin(4)
-assert(a.skin == 1 and said(1, "low_level", 8))
+assert(a.skin == 1 and said(1, "low_rank", 8))
+CnR.setXp(a, a.xp) -- zapisuje też poziom służby
+Database.Execute("UPDATE role_xp SET xp = ?", { CnR.xpFor(2, Config.rankXp) }) CnR.loadRank(a)
 skin(2)
 assert(a.skin == 2 and Mock.last(1, "cnr:role")[2] == Config.skins.cop[2].model and Mock.ui(1, "skin").id == 2)
 pick(1, "civ")
@@ -248,7 +268,7 @@ local c = join(3, "Ola")
 auth(3, "register", "secret3")
 wait(); Mock.fire(3, "cnr:pos", s.x, s.y, s.z, true)
 pick(3, "cop")
-assert(c.role == nil and said(3, "role_cop_full"), "limit policji")
+assert(c.role == "civ" and said(3, "role_cop_full"), "limit policji")
 
 -- cooldowny i gwiazdki przetrwają ponowne wejście
 a.cooldowns.robbery = Mock.now + 100000
@@ -335,7 +355,7 @@ CnR.players[24], chase = nil, false
 wait(10000); Mock.fire(21, "cnr:pos", s.x, s.y, s.z, true); Mock.fire(22, "cnr:pos", s.x, s.y, s.z, true)
 pick(21, "cop"); cop.movedAt = Mock.now
 pick(22, "cop")
-assert(cop.role == "cop" and not next.role)
+assert(cop.role == "cop" and next.role == "civ")
 wait(Config.police.afk); Mock.fire(22, "cnr:pos", s.x, s.y, s.z, true)
 pick(22, "cop")
 assert(next.role == "cop")

@@ -23,9 +23,9 @@ function CnR.byGarage(pos)
   return place and distance <= (place.kind == "base" and Config.baseRadius or Config.robbery.radius)
 end
 
--- ile XP trzeba na ten poziom
-function CnR.xpFor(level)
-  return Config.levelXp * level * (level - 1)
+-- ile XP trzeba na ten poziom; step = Config.rankXp dla poziomu służby
+function CnR.xpFor(level, step)
+  return (step or Config.levelXp) * level * (level - 1)
 end
 
 function CnR.distance(a, b)

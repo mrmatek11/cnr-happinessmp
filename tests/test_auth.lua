@@ -12,7 +12,7 @@ HTTP = { RequestAsync = function(host, method, data, mime, headers, callback)
 end }
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "shared/text_admin",
   "server/core", "server/sha256", "server/data", "server/account")
-CnR.enterProgress = function() end
+CnR.enterProgress, CnR.dress = function() end, function() end
 local function join()
   if CnR.players[1] then Mock.builtin("playerDisconnect", 1) end
   Mock.fire(1, "cnr:join", "rs", "pl")

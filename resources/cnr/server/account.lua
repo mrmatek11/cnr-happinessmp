@@ -142,12 +142,11 @@ local function enter(player, row, message)
   player.level, player.bounty, player.loot = CnR.levelFor(row.xp), row.bounty, row.cash
   accountCooldowns[row.id] = accountCooldowns[row.id] or player.cooldowns
   player.cooldowns = accountCooldowns[row.id]
-  if player.stars > 0 then -- poszukiwany po powrocie nadal jest poszukiwany
-    player.lastCrimeAt, player.role = System.GetTime(), "civ"
-  end
+  player.role = "civ" -- od razu do gry, bez wyboru; inną rolę bierze się w bazie
+  if player.stars > 0 then player.lastCrimeAt = System.GetTime() end -- poszukiwany po powrocie nadal jest poszukiwany
   CnR.sendState(player) -- przed strojem: broń służbowa zależy od poziomu
   if CnR.collectRace then CnR.collectRace(player) end -- wpisowe albo nagroda z wyścigu
-  if player.role then CnR.dress(player) end
+  CnR.dress(player)
   CnR.sendCars(player)
   CnR.enterProgress(player)
   if CnR.jailed(player) then CnR.jail(player, player.cooldowns.jail - System.GetTime()) end

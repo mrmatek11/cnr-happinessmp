@@ -87,6 +87,8 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 42 | Otwórz mapę. Stań pieszo przy banku w Algonquin (miejsce 22) i poczekaj minutę. | Tereny widać jako półprzezroczyste koła. Odliczanie rusza, a po przejęciu koło ma kolor gangu. Sprawdź, czy kolor i przezroczystość pasują do tych z menu (`Config.gang.colours`, `ALPHA` w `client/gang.lua`). |
 | 43 | Dwaj gracze z różnych gangów wchodzą na ten sam teren i strzelają do siebie. Potem to samo z kolegą z gangu. | Odliczanie stoi, jest napis o spornym terenie i nie ma gwiazdek. Kolega z gangu nie traci zdrowia. |
 | 44 | Wyrzuć albo awansuj członka, który jest poza grą. | Po wejściu do gry ma nową rangę albo nie ma gangu. |
+| 45 | Załóż nowe konto, a potem wyjdź i zaloguj się ponownie. | Od razu jesteś cywilem, możesz chodzić i nie otwiera się menu bazy. |
+| 46 | Jako policjant zrób `/job`, otwórz M → Profil, przejdź na cywila i wróć do policji. | Rośnie XP konta i osobno XP służby. Po powrocie poziom służby jest ten sam, a poziom konta wspólny. |
 
 ## Kontrola menu i HUD
 

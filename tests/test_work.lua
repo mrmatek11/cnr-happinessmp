@@ -18,6 +18,7 @@ function CnR.removeCar(p, key)
 end
 function CnR.carSlots(p) return p.slots or 9 end
 function CnR.sendCars() end
+function CnR.rankOf(p) return p.rank or p.level end
 local guns = {}
 function CnR.addWeapon(_, key) guns[key] = true return true end
 function CnR.bonus() return 1 end
@@ -92,7 +93,7 @@ fire(1, "cnr:car:service")
 assert(spawned(1) == "FAGGIO", "cywil bez kursu nie ma auta służbowego")
 
 local cop = Mock.join(2, "cop", 0.0)
-cop.base, cop.level = true, 12
+cop.base, cop.level, cop.rank = true, 1, 12
 fire(2, "cnr:car:service")
 assert(spawned(2) == "POLPATRIOT", "najlepsze auto na poziom")
 Mock.sent = {}
