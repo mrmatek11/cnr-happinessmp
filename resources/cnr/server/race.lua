@@ -63,7 +63,7 @@ local function clear(player)
   CnR.send(player, "cnr:race", "", 0, 0, 0, 0)
 end
 
--- wypada z wyścigu; przed startem wpisowe wraca od razu, po starcie zostaje w puli
+-- Na mecie bez komunikatu. Zwrot wpisowego tylko przed startem.
 local function out(player, key)
   player.race = nil -- najpierw: onReset może zawołać drugi raz
   for i, other in ipairs(race.racers) do
@@ -74,7 +74,7 @@ local function out(player, key)
     CnR.collect(player)
   end
   clear(player)
-  CnR.say(player, key)
+  if key then CnR.say(player, key) end
 end
 
 -- kwoty dla zwycięzców; wpisowe: suma puli co do dolara, reszta z zaokrągleń i wolnych miejsc dla pierwszego
@@ -277,10 +277,7 @@ local function reached(player, now)
     return CnR.say(player, "race_checkpoint", i - 1, #route - 2, race.passed[i], race.starters)
   end
   race.finished[#race.finished + 1] = player
-  for k, other in ipairs(race.racers) do
-    if other == player then table.remove(race.racers, k) break end
-  end
-  clear(player)
+  out(player)
   if #race.finished == 1 then -- kto stoi, nie blokuje wypłaty ani następnego wyścigu
     race.closeAt = math.min(race.endsAt, now + cfg.overtime)
     for _, p in ipairs(race.racers) do
@@ -366,7 +363,7 @@ if CnR.addActivity then
       end
     end
     if #starts == 0 then return false end
-    local route, length, track = makeRoute(starts[math.random(#starts)])
+    local route, length, track = makeRoute(CnR.pick(starts))
     if not route then return false end
     open(route, length, track, 0, true)
     return true
