@@ -36,8 +36,40 @@ function hud() {
   ];
 }
 
+// Jeden odcinek paska na zadanie. Wskazówka: gdzie to zacząć albo co zrobić.
+function goals(g) {
+  return h("div.goals", { "data-k": "goals" },
+    h("h2", null, g.title),
+    h("div.segs", null, g.tasks.map(task => bar(task.progress / task.goal))),
+    h("ul", null, g.tasks.map(task => h("li", { "data-k": task.key, class: task === g.now ? "now" : task.progress >= task.goal ? "done" : "" },
+      h("i.check", null, task.progress >= task.goal && glyph("ok")),
+      h("div", null, t("daily_" + task.key, task.goal).replace(/: \d+$/, ""), // liczbę pokazuje postęp obok
+        task === g.now && g.hint && h("small", null, g.hint),
+        task === g.now && g.tab && h("small.key", null, h("kbd", null, menuKey()), t("ui_tab_" + g.tab))),
+      h("b", null, `${num(task.progress)}/${num(task.goal)}`)))),
+    h("div.line", null, h("small", null, g.note), h("b", null, `${money(g.reward.money)} · ${num(g.reward.xp)} XP`)));
+}
+
+const menuKey = () => obj(S.prompt).pad ? S.catalog.padMenuKey : S.catalog.menuKey;
+
+function hotkeys(g) {
+  const key = (name, label) => h("span", null, h("kbd", null, name), t(label));
+  return h("div.hotkeys", { "data-k": "hotkeys" },
+    key(menuKey(), obj(S.prompt).pad ? "ui_key_menu_pad" : "ui_key_menu"),
+    g && key(S.catalog.tasksKey, hudPrefs.tasks === "show" ? "ui_key_tasks_hide" : "ui_key_tasks"));
+}
+
+// Panel zadań i klawisze ustępują portfelowi, ekipie i powiadomieniom. W panelu najpierw zostaje samo bieżące zadanie.
+function fitGoals() {
+  const limit = Math.max(...[...document.querySelectorAll("#app :is(.corner, .notes)")].map(e => e.getBoundingClientRect().bottom));
+  for (const el of document.querySelectorAll("#app :is(.goals, .hotkeys)")) {
+    for (const cls of ["tight", "away"]) if (el.getBoundingClientRect().top < limit + 8) el.classList.add(cls);
+  }
+}
+
 function bottom() {
   if (!S.state) return null;
+  const tasks = !S.menu && hudTasks();
   const now = Date.now(), job = filled(S.job), rob = filled(S.rob), race = S.race, prompt = obj(S.prompt);
   const strip = (k, label, value, ratio) => h("div.strip", { "data-k": k },
     h("span", null, label), h("b", null, value), ratio !== undefined && bar(ratio, "drain"));
@@ -49,7 +81,9 @@ function bottom() {
         h("div", null, h("span", null, t("ui_race_time")), h("b", null, clock(now - race.started)))),
       rob && strip("rob", t("ui_loot"), money(rob.cash)),
       Object.entries(S.timers).map(([key, timer]) =>
-        strip("t" + key, t("timer_" + key), clock(timer.ends - now), (timer.ends - now) / timer.ms))),
+        strip("t" + key, t("timer_" + key), clock(timer.ends - now), (timer.ends - now) / timer.ms)),
+      tasks && hudPrefs.tasks === "show" && goals(tasks),
+      !S.menu && hudPrefs.detail === "full" && hotkeys(tasks)),
     !S.menu && h("div.bottom", { "data-k": "bottom" },
       job && h("p.objective", { "data-k": "job" }, glyph("pin"), h("span", null, rich(job.text))),
       prompt.text && h("div.prompt", { "data-k": "prompt" }, h("kbd", null, prompt.key), h("span", null, rich(prompt.text)))),
@@ -58,16 +92,17 @@ function bottom() {
 
 // ---------- menu ----------
 
-// Lista działów menu głównego. Po prawej liczba, jeśli dział ma co pokazać.
+// Kafelki działów menu głównego, po trzy w rzędzie. W rogu liczba, jeśli dział ma co pokazać.
+const COLUMNS = 3; // tak samo w .root w style.css
 function rootView(tabs) {
   const counts = { mycars: list(S.cars?.list).length, party: list(S.party?.members).length, wanted: list(S.wanted).length };
   return h("nav.root", { "data-k": "root" }, tabs.map(tab => h("button.item", {
     type: "button", "data-act": "tab", "data-arg": tab, "data-k": tab,
-  }, glyph(tab), h("span.name", null, t("ui_tab_" + tab)), h("span.right", null, counts[tab] > 0 && counts[tab], glyph("next")))));
+  }, glyph(tab), h("span.name", null, t("ui_tab_" + tab)), counts[tab] > 0 && h("b.count", null, counts[tab]))));
 }
 
 function controls() {
-  const keys = { move: "↑ ↓", tab: S.menu !== "main" && tabsOf(S.menu).length > 1 && "← →", ok: S.pad ? "A" : "Enter", back: S.pad ? "B" : "Backspace" };
+  const keys = { move: S.menu === "main" && !S.tab ? "← ↑ ↓ →" : "↑ ↓", tab: S.menu !== "main" && tabsOf(S.menu).length > 1 && "← →", ok: S.pad ? "A" : "Enter", back: S.pad ? "B" : "Backspace" };
   return h("div.controls", null,
     h("div.hints", null, Object.entries(keys).map(([k, key]) => key && h("span", null, h("kbd", null, key), t("ui_hint_" + k)))),
     characterTab() && h("div", null, t(S.pad ? "ui_camera_pad" : "ui_camera_keys")));
@@ -131,6 +166,7 @@ function describe() {
 function render() {
   const before = document.activeElement;
   morph(document.getElementById("app"), view());
+  fitGoals();
   syncPreview();
   if (S.menu && (S.unfocused || before !== document.body && !before.isConnected)) focusFirst(); // fokus nie może zginąć
   describe();
@@ -296,7 +332,7 @@ document.addEventListener("mousedown", e => {
 });
 document.addEventListener("mouseup", () => { dragX = null; });
 
-// strzałki: góra/dół po rzeczach w menu, lewo/prawo po zakładkach (w kolorach i przełącznikach: po nich)
+// strzałki: po kafelkach menu głównego; poza nim góra/dół po rzeczach w menu, lewo/prawo po zakładkach (w kolorach i przełącznikach: po nich)
 // Pad przysyła te same klawisze jako zdarzenia bez isTrusted (RECEIVE.pad).
 document.addEventListener("keydown", e => {
   if (!S.menu) return;
@@ -324,6 +360,12 @@ document.addEventListener("keydown", e => {
   if (horizontal && at.tagName === "INPUT") return;
   e.preventDefault();
   const step = (all, from) => all[(from + dir + all.length) % all.length];
+  const tiles = [...document.querySelectorAll("#app .root button")];
+  if (tiles.length) {
+    const i = Math.max(0, tiles.indexOf(at)), rows = Math.ceil(tiles.length / COLUMNS);
+    const row = (Math.floor(i / COLUMNS) + dir + rows) % rows;
+    return (horizontal ? step(tiles, i) : tiles[Math.min(row * COLUMNS + i % COLUMNS, tiles.length - 1)]).focus();
+  }
   if (horizontal) {
     const group = at.closest(".swatches, .seg, .acts, .actions");
     if (group) return step([...group.querySelectorAll("button")], [...group.querySelectorAll("button")].indexOf(at)).focus();
@@ -431,6 +473,7 @@ const RECEIVE = {
   job: d => { S.job = d.kind || d.text ? d : null; },
   export: d => { S.export = d.model ? d : null; },
   prompt: d => { S.prompt = d; },
+  tasks: () => { if (!S.menu && hudTasks()) setHud("tasks:" + (hudPrefs.tasks === "show" ? "hide" : "show")); },
   timer: d => {
     if (d.ms > 0) S.timers[d.key] = { ms: d.ms, ends: Date.now() + d.ms };
     else delete S.timers[d.key];
@@ -458,6 +501,8 @@ window.Events.Subscribe("cnr", (name, data) => {
   RECEIVE[name](LISTS.has(name) ? list(data) : obj(data));
   render();
 });
+
+window.addEventListener("resize", render); // miejsce na panel zadań zależy od wysokości ekranu
 
 // odliczania
 setInterval(() => {

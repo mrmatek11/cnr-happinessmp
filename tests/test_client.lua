@@ -42,12 +42,12 @@ assert(CnR.spawned and called("ChangePlayerModel") == 0 and called("MarkModelAsN
 
 -- Strona dostaje aktualne nazwy klawiszy.
 fresh(false)
-Config.keys.menu.name, Config.keys.use.name = "F6", "F7"
+Config.keys.menu.name, Config.keys.use.name, Config.keys.tasks.name = "F6", "F7", "F8"
 Mock.load("client/ui")
 Mock.builtin("scriptInit")
 Client.ready()
 local catalog = Client.shown("catalog")
-assert(catalog.menuKey == "F6" and catalog.useKey == "F7")
+assert(catalog.menuKey == "F6" and catalog.useKey == "F7" and catalog.tasksKey == "F8" and catalog.padMenuKey == Config.pad.menuName)
 -- pad: przytrzymany Select otwiera menu raz, krzyżak powtarza, A nie
 CnR.logged, CnR.spawned = true, true
 local down, seen = {}, 0
@@ -69,6 +69,25 @@ assert(keysFor(9, 100) == 1 and keysFor(16, 2000) == 1, "jedno naciśnięcie, je
 assert(keysFor(9, Config.pad.delay + Config.pad.step * 3 + 50) >= 3, "krzyżak powtarza")
 CnR.closeMenu()
 assert(control() == true, "sterowanie wraca")
+-- podpowiedź menu na HUD zna pada, także gdy nie ma akcji; zmiana na klawiaturę wysyła ją jeszcze raz
+assert(Client.shown("prompt").pad == true and not Client.shown("prompt").text)
+Client.natives.IsUsingController = function() return false end
+Mock.run(300)
+assert(Client.shown("prompt").pad == false and Client.shown("prompt").key == "F7")
+-- panel zadań: klawisz działa tylko przy zamkniętym menu i czacie, po przeładowaniu strony się nie powtarza
+local function toggles() Client.key = Config.keys.tasks.id; Mock.run(50); Client.key = nil; return Client.count(Client.page, "tasks") end
+assert(toggles() == 1)
+Client.natives.IsButtonPressed = nil
+Chat.IsInputActive = function() return true end
+assert(toggles() == 1, "pisanie na czacie")
+Chat.IsInputActive = nil
+CnR.openMenu("main")
+assert(toggles() == 1, "otwarte menu")
+CnR.closeMenu()
+command("/tasks")
+assert(Client.count(Client.page, "tasks") == 2)
+Client.ready()
+assert(Client.count(Client.page, "tasks") == 2)
 CnR.logged = nil
 
 for _, mode in ipairs({ "achievements", "top" }) do

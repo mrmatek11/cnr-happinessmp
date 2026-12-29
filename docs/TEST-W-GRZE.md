@@ -77,5 +77,7 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 
 - Przy 1280×720 sprawdź profil cywila, pierwszy kurs, przywołanie auta i powrót do profilu po ukończeniu zadania. Porównaj z postępem w Wyzwaniach. Sprawdź również strzałki, Enter i Backspace.
 - Pad: przytrzymaj Select pół sekundy, przejdź krzyżakiem do Moich aut, wejdź A, wróć B, zamknij B. Postać nie rusza się i nie wyjmuje telefonu, gdy menu jest otwarte, a po zamknięciu sterowanie wraca. Niech drugi gracz strzeli do Ciebie przy otwartym menu: obrażenia muszą wejść. Przy sprzedawcy sprawdź podpowiedź LB i samą akcję, w bazie zmianę zakładek i kupno auta.
-- W Ustawieniach zmień rozmiar na 115%, włącz ciemne tło i ukryj XP oraz ekipę. Zamknij M. Sprawdź bank, łup, cel pracy, podpowiedź E i gwiazdki. Po ponownym wejściu sprawdź, czy klient utrzymuje ustawienia.
+- Kafelki menu: strzałki i krzyżak w cztery strony, przytrzymany krzyżak, mysz, Enter i powrót Backspace na ten sam kafelek.
+- Panel zadań: na nowym koncie widać pierwsze kroki, po ich ukończeniu wyzwania dnia. F7 chowa i pokazuje panel, ale nie podczas pisania na czacie i nie przy otwartym menu. Sprawdź, czy sama gra nie robi nic pod F7. Zacznij wyścig i napad: panel znika, a po końcu wraca. Weź pada: na dole zamiast M pojawia się Select. Wyjdź i wejdź: wybór F7 zostaje.
+- W Ustawieniach zmień rozmiar na 115%, włącz ciemne tło i minimalny HUD. Zamknij M. Sprawdź bank, łup, cel pracy, podpowiedź E i gwiazdki. Po ponownym wejściu sprawdź, czy klient utrzymuje ustawienia.
 - Na koncie policjanta wybierz Prowadź, przełącz cel, wyłącz GPS. Powtórz po zniknięciu gwiazdek celu, jego rozłączeniu i zmianie roli policjanta. Sprawdź, czy trasa znika. Cywil nie powinien widzieć przycisku GPS ani kwot policyjnych.
