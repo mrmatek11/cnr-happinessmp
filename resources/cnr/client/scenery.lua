@@ -1,16 +1,57 @@
 -- Sceneria: obiekty z Config.scenery, tylko u tego klienta. Bez obiektów sieciowych.
 local scenery = Config.scenery
-local hysteresis, clear = 20, 3 -- clear: nie stawiamy obiektu na graczu
 local placed, failed, stopped = {}, {}, false
 
--- Tylko z wątku. Zwraca obiekt albo nil, "ground" (brak gruntu lub zła wysokość) lub "model".
-function CnR.putObject(spot)
-  local found, ground = Game.GetGroundZFor3dCoord(spot.x + 0.0, spot.y + 0.0, spot.z + 3.0)
-  if not found or math.abs(ground - spot.z) > scenery.drop then return nil, "ground" end
+-- NIESPRAWDZONE w grze: obrys, osadzenie i blokada ciężarówki.
+-- Liczą się budynki i stałe elementy mapy, a przy ciężarówce także auta. Nasze rekwizyty stoją
+-- obok siebie, a przechodzień zaraz odejdzie, więc tych nie liczymy.
+local function occupied(spot, ground, x1, y1, x2, y2, height, vehicle)
+  local angle = math.rad(spot.heading)
+  local c, s = math.cos(angle), math.sin(angle)
+  local x = spot.x + (c * (x1 + x2) - s * (y1 + y2)) / 2
+  local y = spot.y + (s * (x1 + x2) + c * (y1 + y2)) / 2
+  local w = (math.abs(c) * (x2 - x1) + math.abs(s) * (y2 - y1)) / 2
+  local h = (math.abs(s) * (x2 - x1) + math.abs(c) * (y2 - y1)) / 2
+  return Game.IsAreaOccupied(x - w, y - h, ground + scenery.floor, x + w, y + h,
+    ground + math.max(height, scenery.height) + 0.0, true, vehicle or false, false, false, true)
+end
+
+local function park(model, spot, ground, z1)
+  local car = Game.CreateCar(model, spot.x + 0.0, spot.y + 0.0, ground - z1 + 0.0, false)
+  if not Game.DoesVehicleExist(car) then return end
+  Game.SetCarHeading(car, spot.heading + 0.0)
+  if not Game.SetCarOnGroundProperly(car) then Game.DeleteCar(car) return end
+  CnR.paint(car, spot.colour, spot.colour2)
+  Game.LockCarDoors(car, scenery.lock)
+  Game.SetVehicleIsConsideredByPlayer(car, false)
+  Game.SetCarEngineOn(car, false, true)
+  Game.SetCarCanBeDamaged(car, false)
+  Game.FreezeCarPosition(car, true)
+  return car
+end
+
+-- Sprawdzamy całą bryłę po załadowaniu modelu, tuż przed utworzeniem.
+function CnR.putObject(spot, vehicle, slot)
+  local z = spot.z - (slot and scenery.lift or 0)
+  local found, ground = Game.GetGroundZFor3dCoord(spot.x + 0.0, spot.y + 0.0, z + 3.0)
+  if not found or math.abs(ground - z) > scenery.drop then return nil, "ground" end
   local model = CnR.loadModel(spot.model)
   if not model then return nil, "model" end
-  local object
-  if not stopped then -- zasób mógł się wyłączyć w czasie ładowania
+  local object, why
+  local x1, y1, z1, x2, y2, z2 = Game.GetModelDimensions(model)
+  local bay, r = spot.bay or scenery.bay, scenery.radius
+  if slot then x1, y1, x2, y2 = -r, -r, r, r end
+  if stopped or CnR.distance(CnR.here(), spot) > scenery.distance then
+    why = "far"
+  elseif vehicle and (x1 < -bay.x or x2 > bay.x or y1 < -bay.y or y2 > bay.y) then
+    why = "model"
+  elseif occupied(spot, ground, x1, y1, x2, y2, z2 - z1, vehicle) then
+    why = "blocked"
+  elseif slot then
+    CnR.updateCrew(slot, spot, CnR.here(), model, ground + scenery.lift)
+  elseif vehicle then
+    object = park(model, spot, ground, z1)
+  else
     -- CreateObject stawia spód modelu na podanej wysokości
     object = Game.CreateObject(model, spot.x + 0.0, spot.y + 0.0, ground + 0.0, false)
     Game.SetObjectHeading(object, spot.heading + 0.0)
@@ -18,39 +59,109 @@ function CnR.putObject(spot)
     Game.FreezeObjectPosition(object, true)
   end
   Game.MarkModelAsNoLongerNeeded(model)
-  return object
+  return object, why
 end
 
 function CnR.dropObject(object)
   if object and Game.DoesObjectExist(object) then Game.DeleteObject(object) end
 end
 
+local function remove(i)
+  local handle = placed[i]
+  if i <= #scenery.objects then
+    CnR.dropObject(handle)
+  elseif Game.DoesVehicleExist(handle) then
+    Game.DeleteCar(handle)
+  end
+  placed[i] = nil
+end
+
 CnR.onStop(function()
   stopped = true
-  for _, object in pairs(placed) do CnR.dropObject(object) end
-  placed = {}
+  for i in pairs(placed) do remove(i) end
 end)
 
 if not scenery.on then return end
 
+local admin, report
+local function logSkipped()
+  if report and (Config.dev or admin) then
+    Console.Log("[cnr] " .. CnR.t(CnR.lang, "scenery_skipped", #report, table.concat(report, ", ")))
+    report = nil
+  end
+end
+
+CnR.hear("cnr:ui", function(name)
+  if name == "admin" then admin = true logSkipped() end
+end)
+
+local function stream()
+  local me, queue, skipped = CnR.here(), {}, {}
+  local function enqueue(i, spot, d, vehicle, slot)
+    if not failed[i] then
+      queue[#queue + 1] = { i = i, spot = spot, d = d, vehicle = vehicle, slot = slot }
+    end
+  end
+  for i = 1, math.min(#scenery.objects + #scenery.cars, scenery.limit) do
+    local vehicle = i > #scenery.objects
+    local spot = scenery.objects[i] or scenery.cars[i - #scenery.objects]
+    local exists = vehicle and Game.DoesVehicleExist or Game.DoesObjectExist
+    local d = CnR.distance(me, spot)
+    if placed[i] and (d > scenery.distance + scenery.hysteresis or not exists(placed[i])) then remove(i) end
+    if d > scenery.distance + scenery.hysteresis then failed[i] = nil end
+    if not placed[i] and d <= scenery.distance and d > (vehicle and scenery.bay.x + scenery.bay.y or scenery.clear) then
+      enqueue(i, spot, d, vehicle)
+    end
+  end
+  for i = 1, math.min(#scenery.people, scenery.crewLimit) do
+    local slot, spot = "crew" .. i, scenery.people[i]
+    local d = CnR.distance(me, spot)
+    if d > Config.npc.distance then failed[slot] = nil end
+    if CnR.updateCrew and CnR.updateCrew(slot, spot, me) then enqueue(slot, spot, d, false, slot) end
+  end
+  table.sort(queue, function(a, b) return a.d < b.d end)
+  for _, item in ipairs(queue) do
+    if stopped then return end
+    local object, why
+    if CnR.distance(CnR.here(), item.spot) <= (item.slot and Config.npc.distance or scenery.distance) then
+      object, why = CnR.putObject(item.spot, item.vehicle, item.slot)
+    end
+    if object then placed[item.i] = object end
+    if why == "blocked" or why == "model" then
+      failed[item.i] = true
+      skipped[#skipped + 1] = item.i
+    end
+    Thread.Pause(0)
+  end
+  if #skipped > 0 then report = skipped logSkipped() end
+end
+
+-- NIESPRAWDZONE w grze: barwa, zasięg i czas świecenia.
+local function lights()
+  local night, hour = scenery.night, Game.GetTimeOfDay()
+  if hour >= night.finish and hour < night.start then return false end
+  local me, count = CnR.here(), 0
+  for _, p in ipairs(scenery.lights) do
+    if CnR.distance(me, p) <= night.distance then
+      Game.DrawLightWithRange(p.x + 0.0, p.y + 0.0, p.z + 0.0, p.rgb[1], p.rgb[2], p.rgb[3],
+        p.range + 0.0, night.intensity + 0.0)
+      count = count + 1
+      if count >= night.limit then break end
+    end
+  end
+  return count > 0
+end
+
 Events.Subscribe("scriptInit", function()
   Thread.Create(function()
-    while not CnR.spawned do Thread.Pause(500) end
     while not stopped do
-      for i = 1, math.min(#scenery.objects, scenery.limit) do
-        local spot = scenery.objects[i]
-        local d = CnR.distance(CnR.here(), spot)
-        if placed[i] and (d > scenery.distance + hysteresis or not Game.DoesObjectExist(placed[i])) then
-          CnR.dropObject(placed[i])
-          placed[i] = nil
-        elseif not placed[i] and not failed[i] and d <= scenery.distance and d > clear then
-          local object, why = CnR.putObject(spot)
-          placed[i] = object
-          failed[i] = why == "model" or nil -- brak gruntu bywa chwilowy, więc próbujemy dalej
-        end
-        if stopped then return end
-      end
-      Thread.Pause(1000)
+      if CnR.spawned then stream() end
+      Thread.Pause(scenery.poll)
+    end
+  end)
+  Thread.Create(function()
+    while not stopped do
+      Thread.Pause(CnR.spawned and lights() and 0 or scenery.poll)
     end
   end)
 end)

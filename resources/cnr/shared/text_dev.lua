@@ -1,5 +1,10 @@
 -- Panel testowy (tylko nicki z admins.txt).
 CnR.addTexts({
+  scenery_skipped = { pl = "Pominięte miejsca scenerii (%d): %s", en = "Skipped scenery spots (%d): %s" },
+  obj_blocked = { pl = "Brak miejsca na obiekt %s.", en = "No room for object %s." },
+  obj_far = { pl = "Obiekt %s jest za daleko.", en = "Object %s is too far away." },
+  obj_model = { pl = "Nie znaleziono modelu %s.", en = "Model %s was not found." },
+  obj_ground = { pl = "Brak gruntu pod obiektem %s.", en = "No ground under object %s." },
   test_done = { pl = "{55FF55}Zrobione.", en = "{55FF55}Done." },
   test_failed = { pl = "{FF5555}Teraz się nie da.", en = "{FF5555}Not possible right now." },
   test_no_player = { pl = "{FF5555}Tego gracza nie ma albo nie jest zalogowany.", en = "{FF5555}That player is offline or not logged in." },

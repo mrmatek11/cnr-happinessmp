@@ -32,6 +32,18 @@ local function stand(entry)
   if entry.place.kind == "patient" then Game.TaskCower(entry.ped) else Game.TaskStandStill(entry.ped, -1) end
 end
 
+local function create(slot, entry, model, z)
+  local place = entry.place
+  local ped = Game.CreateChar(1, model, place.x + 0.0, place.y + 0.0, z + 0.0, false)
+  entry.ped, entry.at = ped, System.GetTime()
+  Game.SetCharDefaultComponentVariation(ped)
+  Game.SetBlockingOfNonTemporaryEvents(ped, true)
+  Game.SetCharInvincible(ped, true)
+  if place.heading then Game.SetCharHeading(ped, place.heading + 0.0) end
+  local left = (handsUp[slot] or 0) - System.GetTime()
+  if left > 0 then Game.TaskHandsUp(ped, math.floor(left)) else stand(entry) end
+end
+
 local function add(slot, place, number)
   local models = Config.npc.models[place.kind]
   local entry = { place = place, model = models[(number - 1) % #models + 1] }
@@ -41,14 +53,7 @@ local function add(slot, place, number)
     if not model then return end -- ponowna próba po wyjściu z zasięgu
     -- w czasie ładowania miejsce mogło wyjść z zasięgu
     if peds[slot] == entry then
-      local ped = Game.CreateChar(1, model, place.x + 0.0, place.y + 0.0, place.z + 0.0, false)
-      entry.ped, entry.at = ped, System.GetTime()
-      Game.SetCharDefaultComponentVariation(ped)
-      Game.SetBlockingOfNonTemporaryEvents(ped, true)
-      Game.SetCharInvincible(ped, true)
-      if place.heading then Game.SetCharHeading(ped, place.heading + 0.0) end
-      local left = (handsUp[slot] or 0) - System.GetTime()
-      if left > 0 then Game.TaskHandsUp(ped, math.floor(left)) else stand(entry) end
+      create(slot, entry, model, place.z)
     end
     Game.MarkModelAsNoLongerNeeded(model)
   end)
@@ -68,10 +73,23 @@ local function update(slot, place, number, me)
     if fell or pushed then remove(slot) end
   end
   if not peds[slot] then
-    if d <= shown then add(slot, place, number) end
+    if d <= shown then
+      if place.idle then return true end -- model ładuje kolejka scenerii
+      add(slot, place, number)
+    end
   elseif d > shown + hysteresis then
     remove(slot)
   end
+end
+
+-- NIESPRAWDZONE w grze. Slot tekstowy bez miejsca, znacznika i rozmowy.
+function CnR.updateCrew(slot, place, me, model, z)
+  if stopped or not update(slot, place, nil, me) then return false end
+  if not model then return true end
+  local entry = { place = place }
+  peds[slot] = entry
+  create(slot, entry, model, z)
+  return true
 end
 
 -- bez heading w configu obraca się do gracza, który podszedł
@@ -90,7 +108,7 @@ end
 local function idle(slot, entry, now)
   if entry.place.kind == "patient" or entry.fighting or entry.drawing or (handsUp[slot] or 0) > now or now < (entry.idleAt or 0) then return end
   local cfg = Config.npc
-  local list = cfg.idles[entry.place.kind] or Game.IsCharMale(entry.ped) and cfg.idles.male or cfg.idles.female
+  local list = cfg.idles[entry.place.idle or entry.place.kind] or Game.IsCharMale(entry.ped) and cfg.idles.male or cfg.idles.female
   entry.anim = entry.anim or list[math.random(#list)]
   local anim = entry.anim
   if anim == "phone" then

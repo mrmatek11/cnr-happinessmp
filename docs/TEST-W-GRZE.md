@@ -104,6 +104,8 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 55 | Otwórz mapę w menu gry i najedź na ikony. | Salon to auto, baza to dom, bankomaty to znak dolara, każda ikona ma nazwę. |
 | 52 | Zgiń z łupem od patrolu, wyjdź ze szpitala, wróć na miejsce w 5 minut. | Trasa prowadzi do zielonego koła, gotówka wraca do ręki. |
 | 56 | Postój po minucie przy barze, klubie, sklepie, salonie i w dokach. Naciśnij E, potem zacznij napad. | Postać co kilkanaście sekund coś robi, przy E patrzy na Ciebie i się wita. Przy napadzie od razu podnosi ręce. |
+| 57 | NIESPRAWDZONE. Obejdź informację, warsztat i załadunek za parkingiem. Wyjedź z każdego stanowiska obiema drogami. Spróbuj wsiąść do PHANTOM i MULE, przepchnąć je i ruszyć. Oddal się o ponad 110 m od placu, wróć, zatrzymaj zasób. | Sprawdź grunt, murki, widoczność lamp nocą, brak kolizji z otoczeniem i dostęp do ludzi. Obie ciężarówki mają stać na kołach i pozostać niedostępne. Po powrocie po jednej kopii, po zatrzymaniu brak dekoracji. |
+| 58 | NIESPRAWDZONE. Przejedź ciężarówką przez bramę i zachodnią pętlę. Sprawdź cztery ciężarówki, wózek i dziewięć osób, spróbuj E i celowania. Wróć przed 20, o 20, przed 6 i o 6. W dev zajmij punkt autem przy wejściu w zasięg. | Bez zacięcia, kolizji ze ścianą, kradzieży, interakcji ze statystami i podwójnych modeli. Sprawdź gesty, telefon, lampy do 60 m i indeks pominiętego punktu w konsoli. |
 
 ## Kontrola menu i HUD
 

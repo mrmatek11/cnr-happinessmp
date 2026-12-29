@@ -194,9 +194,10 @@ CnR.command("/obj", function(model)
   local x, y, z = Game.GetOffsetFromCharInWorldCoords(char, 0.0, 3.0, -1.0)
   local spot = { model = model, x = x, y = y, z = z, heading = Game.GetCharHeading(char) }
   Thread.Create(function()
+    CnR.dropObject(sample) -- poprzednia próbka zajmuje obrys
+    sample = nil
     local object, why = CnR.putObject(spot)
-    if not object then return log("obiekt %s: %s", model, why == "model" and "nie ma takiego modelu" or "brak gruntu") end
-    CnR.dropObject(sample)
+    if not object then return log("%s", CnR.t(CnR.lang, "obj_" .. why, model)) end
     sample = object
     log('{ model = "%s", x = %.1f, y = %.1f, z = %.1f, heading = %.0f },', model, x, y, z, spot.heading)
   end)

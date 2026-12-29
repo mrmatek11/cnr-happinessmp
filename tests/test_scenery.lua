@@ -7,52 +7,152 @@ local scenery = Config.scenery
 ---------------------------------------------------------------- układ
 -- osie pasów pętli przy bazie i dwóch wyjazdów, odczytane z plików dróg gry
 local roads = {
-  { { -260.7, -595.8 }, { -266.8, -598.1 }, { -275.5, -602.7 }, { -284.8, -608.7 }, { -282.3, -615.7 }, { -277.2, -624.6 }, { -272.8, -632.0 }, { -267.8, -633.5 }, { -262.6, -630.6 }, { -260.3, -623.9 }, { -260.6, -610.9 }, { -260.7, -595.8 } },
-  { { -260.7, -595.8 }, { -253.9, -591.9 }, { -248.0, -589.9 }, { -241.8, -588.2 }, { -236.4, -586.8 } },
-  { { -272.8, -632.0 }, { -282.3, -636.5 }, { -298.5, -645.5 }, { -311.9, -653.3 } },
+  { { -260.735, -595.804 }, { -266.752, -598.057 }, { -275.518, -602.657 }, { -284.804, -608.651 }, { -282.254, -615.685 }, { -277.155, -624.565 }, { -272.759, -632.038 }, { -267.835, -633.533 }, { -262.648, -630.631 }, { -260.274, -623.949 }, { -260.625, -610.937 }, { -260.735, -595.804 } },
+  { { -260.735, -595.804 }, { -253.943, -591.85 }, { -248.006, -589.882 }, { -241.824, -588.225 }, { -236.415, -586.776 } },
+  { { -272.759, -632.038 }, { -282.269, -636.487 }, { -298.535, -645.518 }, { -311.936, -653.32 } },
+  { { -243.557, -598.754 }, { -248.566, -579.854 } },
+  { { -293.853, -632.754 }, { -283.65, -649.178 } },
+  { { -242.922, -605.686 } }, -- samotny węzeł paths4
 }
-local function fromSegment(p, a, b)
-  local dx, dy = b[1] - a[1], b[2] - a[2]
-  local t = math.max(0, math.min(1, ((p.x - a[1]) * dx + (p.y - a[2]) * dy) / (dx * dx + dy * dy)))
-  return math.sqrt((p.x - a[1] - t * dx) ^ 2 + (p.y - a[2] - t * dy) ^ 2)
-end
 
-local models = {} -- z tabeli w dokumencie: nazwa -> połowa przekątnej podstawy
+local models = {}
 local doc = assert(io.open(ROOT .. "/docs/SCENERIA.md", "rb"))
-for name, file, w, l, draw in doc:read("a"):gmatch("| `([%w_]+)` | `([%w_/]+%.%a+)` | ([%d.]+) × ([%d.]+) × [%d.]+ | [%d.]+ | (%d+) |") do
-  assert(file:lower():match("%.ide$") and tonumber(draw) > 0)
-  models[name] = math.sqrt(tonumber(w) ^ 2 + tonumber(l) ^ 2) / 2
+for name, x, y, u, v in doc:read("a"):gmatch("| `([%w_]+)` | `[%w_]+%.ide` | ([-.%d]+) | ([-.%d]+) | ([-.%d]+) | ([-.%d]+) |") do
+  models[name] = { tonumber(x), tonumber(y), tonumber(u), tonumber(v) }
 end
 doc:close()
+
+-- Prostokąt także dla odcinka drogi (zerowa szerokość).
+local function box(x, y, angle, w, h)
+  local c, s = math.cos(angle), math.sin(angle)
+  return { x = x, y = y, axes = { { c, s, w }, { -s, c, h } } }
+end
+
+local function radius(b, axis)
+  local r = 0
+  for _, a in ipairs(b.axes) do r = r + math.abs(a[1] * axis[1] + a[2] * axis[2]) * a[3] end
+  return r
+end
+
+-- Wystarczy odstęp na jednej osi rozdzielającej.
+local function gap(a, b)
+  local best = -math.huge
+  for _, axis in ipairs({ a.axes[1], a.axes[2], b.axes[1], b.axes[2] }) do
+    local d = math.abs((a.x - b.x) * axis[1] + (a.y - b.y) * axis[2])
+    best = math.max(best, d - radius(a, axis) - radius(b, axis))
+  end
+  return best
+end
+
+local function distance(b, p)
+  local sum = 0
+  for _, a in ipairs(b.axes) do
+    local d = math.abs((p.x - b.x) * a[1] + (p.y - b.y) * a[2])
+    sum = sum + math.max(0, d - a[3]) ^ 2
+  end
+  return math.sqrt(sum)
+end
 
 local spots = { Config.spawn }
 for _, place in ipairs(Config.places) do spots[#spots + 1] = place end
 for _, spot in ipairs(Config.parking) do spots[#spots + 1] = spot end
-assert(#spots > 1 + #Config.places, "miejsca na auta")
-assert(#scenery.objects > 0 and #scenery.objects <= scenery.limit, "limit obiektów")
-for i, o in ipairs(scenery.objects) do
-  local half = assert(models[o.model], o.model .. " nie ma w docs/SCENERIA.md")
-  assert(o.heading >= 0 and o.heading < 360 and math.abs(o.z - (Config.spawn.z - 1)) <= scenery.drop, o.model)
-  for _, spot in ipairs(spots) do
-    local d = math.sqrt((o.x - spot.x) ^ 2 + (o.y - spot.y) ^ 2) - half
-    assert(d >= 5, ("obiekt %d (%s) %.1f m od miejsca %s, %s"):format(i, o.model, d, spot.x, spot.y))
+local all = #scenery.objects + #scenery.cars
+assert(#Config.parking > 0 and #scenery.cars >= 5 and all <= scenery.limit and scenery.limit <= 90)
+assert(#scenery.people >= 8 and #scenery.people <= scenery.crewLimit and scenery.crewLimit <= 10)
+local function segment(x, y, u, v)
+  local dx, dy = u - x, v - y
+  return box(x + dx / 2, y + dy / 2, math.atan(dy, dx), math.sqrt(dx * dx + dy * dy) / 2, 0)
+end
+
+local boxes = {}
+for i = 1, all + #scenery.people do
+  local o = scenery.objects[i] or scenery.cars[i - #scenery.objects] or scenery.people[i - all]
+  local bay = o.bay or scenery.bay
+  local bounds = i <= #scenery.objects and assert(models[o.model], o.model) or { -bay.x, -bay.y, bay.x, bay.y }
+  if i > all then
+    assert(Config.npc.idles[o.idle])
+    local r = scenery.radius
+    bounds = { -r, -r, r, r }
   end
+  local x, y, u, v = table.unpack(bounds)
+  local angle = math.rad(o.heading)
+  local c, s = math.cos(angle), math.sin(angle)
+  local b = box(o.x + (c * (x + u) - s * (y + v)) / 2, o.y + (s * (x + u) + c * (y + v)) / 2,
+    angle, (u - x) / 2, (v - y) / 2)
+  assert(o.heading >= 0 and o.heading < 360 and math.abs(o.z - (Config.spawn.z - 1)) <= scenery.drop, o.model)
+  -- Tylko obszar sprawdzony z zapasem 4 m w paths*.ipl.
+  local rx, ry = radius(b, { 1, 0 }), radius(b, { 0, 1 })
+  assert(b.x - rx > -348 and b.x + rx < -246 and b.y - ry > -640 and b.y + ry < -579, o.model)
+  for _, p in ipairs(spots) do assert(distance(b, p) >= 5, o.model .. " miejsce " .. p.x) end
+  for j, other in ipairs(boxes) do assert(gap(b, other) > 0, o.model .. " kolizja " .. j) end
+  -- Pas 6 m i dwa łuki o promieniu 10 m.
+  assert(gap(b, segment(-285, -610, -330, -610)) >= 3, o.model .. " pas " .. i)
+  for degree = 0, 360 do
+    local angle = math.rad(degree)
+    local x = degree <= 270 and -330 or -310
+    local dx = 10 * math.cos(angle)
+    local p = { x = x + (degree <= 270 and dx or -dx), y = -600 + 10 * math.sin(angle) }
+    assert(distance(b, p) >= 3.01, o.model .. " łuk " .. i)
+  end
+  boxes[i] = b
   for _, line in ipairs(roads) do
-    for n = 1, #line - 1 do
-      local d = fromSegment(o, line[n], line[n + 1]) - half
-      assert(d >= 4, ("obiekt %d (%s) %.1f m od osi drogi"):format(i, o.model, d))
+    for j, p in ipairs(line) do
+      local q = line[j + 1] or p
+      local road = segment(p[1], p[2], q[1], q[2])
+      assert(gap(b, road) >= 4, o.model .. " droga " .. p[1])
     end
+  end
+end
+
+-- Dojazd o szerokości 4 m do najbliższego węzła pętli.
+for _, p in ipairs(spots) do
+  if CnR.distance(Config.spawn, p) < scenery.distance then
+    local nearest, best = nil, math.huge
+    for _, node in ipairs(roads[1]) do
+      local d = (p.x - node[1]) ^ 2 + (p.y - node[2]) ^ 2
+      if d < best then nearest, best = node, d end
+    end
+    local access = segment(p.x, p.y, nearest[1], nearest[2])
+    for i, b in ipairs(boxes) do assert(gap(b, access) >= 2, "dojazd " .. i) end
   end
 end
 
 ---------------------------------------------------------------- klient
 local objects, me, ground, nextHandle, hasModel = {}, nil, nil, 100, true
 local function count() local n = 0 for _ in pairs(objects) do n = n + 1 end return n end
+local crew, hour, lights, blocked, last, action, order, seenCars
 local function fresh(on)
   Client.reset()
   objects, me, ground, hasModel = {}, { x = 900.0, y = 0.0, z = 5.0 }, 4.0, true
+  crew, hour, lights, blocked, last = {}, 12, 0, false, nil
+  order = {}
   local n = Client.natives
-  n.GetCharCoordinates = function() return me.x, me.y, me.z end
+  n.GetTimeOfDay = function() return hour, 0 end
+  n.DrawLightWithRange = function(x, y, z)
+    assert((hour >= 20 or hour < 6) and CnR.distance(me, { x = x, y = y, z = z }) <= 60)
+    lights = lights + 1
+  end
+  n.IsAreaOccupied = function(x, y, z, u, v, w, buildings, cars, people, props, dummy)
+    assert(x < u and y < v and z < w and buildings and dummy and not people and not props,
+      "własne rekwizyty i przechodnie nie blokują sceny")
+    seenCars = seenCars or cars
+    return blocked
+  end
+  n.RequestModel = function()
+    assert(last ~= Mock.now, "dwa modele w klatce")
+    last = Mock.now
+  end
+  n.CreateChar = function(_, _, x, y, z, net)
+    assert(not net)
+    nextHandle = nextHandle + 1
+    order[#order + 1] = { x = x, y = y, z = 5.1 }
+    crew[nextHandle] = { x = x, y = y, z = z }
+    return nextHandle
+  end
+  n.DoesCharExist = function(h) return crew[h] ~= nil end
+  n.DeleteChar = function(h) crew[h] = nil return 0 end
+  n.ChangeCarColour = function(h, c) objects[h].colour = c end
+  n.GetCharCoordinates = function(h) local p = crew[h] or me return p.x, p.y, p.z end
   n.GetCharHeading = function() return 90.0 end
   n.GetOffsetFromCharInWorldCoords = function(_, _, y, z) return me.x, me.y + y, me.z + z end
   n.HasModelLoaded = function() return true end
@@ -61,27 +161,50 @@ local function fresh(on)
   n.CreateObject = function(model, x, y, z, networked)
     assert(networked == false, "obiekt tylko lokalny")
     nextHandle = nextHandle + 1
+    order[#order + 1] = { x = x, y = y, z = 4.1 }
     objects[nextHandle] = { x = x, y = y, z = z }
     return nextHandle
   end
   n.DoesObjectExist = function(o) return objects[o] ~= nil end
   n.DeleteObject = function(o) assert(objects[o], "drugi raz kasowany obiekt") objects[o] = nil return 0 end
   n.FreezeObjectPosition = function(o, frozen) objects[o].frozen = frozen end
-  Mock.load("shared/config", "shared/util", "shared/locale")
+  n.GetModelDimensions = function() return -1.5, -3, -1, 1.5, 3, 3 end
+  n.CreateCar = function(...)
+    local car = n.CreateObject(...)
+    objects[car].car = true
+    return car
+  end
+  n.DoesVehicleExist = function(o) return objects[o] and objects[o].car or false end
+  n.SetCarOnGroundProperly = function(o) objects[o].z = ground return true end
+  n.FreezeCarPosition = n.FreezeObjectPosition
+  n.LockCarDoors = function(o, mode) objects[o].lock = mode end
+  n.SetVehicleIsConsideredByPlayer = function(o, value) objects[o].usable = value end
+  n.SetCarEngineOn = function(o, value) objects[o].engine = value end
+  n.DeleteCar = function(o) assert(objects[o].car) objects[o] = nil end
+  Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_dev")
   Config.scenery.on, Config.dev = on, true
-  Mock.load("client/main", "client/scenery", "client/dev")
+  Config.places = {}
+  Mock.load("client/main")
+  CnR.addAction = function(fn) action = fn end
+  CnR.checkPreview = function() end
+  CnR.characterView = function() return false end
+  Mock.load("client/npc", "client/scenery", "client/dev")
+  CnR.paint = function(h, c, c2) Game.ChangeCarColour(h, c, c2) end
   Mock.builtin("scriptInit")
   CnR.spawned = true
   Mock.run(1500)
 end
-local function go(x, y) me.x, me.y = x + 0.0, y + 0.0 Mock.run(2500) end
-local base, all = Config.spawn, #scenery.objects
+local function go(x, y) me.x, me.y = x + 0.0, y + 0.0 Mock.run(6000) end
+local base = Config.spawn
 
 fresh(true)
 assert(count() == 0, "z daleka nic")
 go(base.x, base.y)
 assert(count() == all)
-for _, o in pairs(objects) do assert(o.frozen and o.z == ground) end
+for _, o in pairs(objects) do
+  assert(o.frozen and o.z == ground)
+  if o.car then assert(o.colour and o.lock == 2 and o.usable == false and o.engine == false) end
+end
 go(base.x, base.y)
 assert(count() == all, "bez drugich kopii")
 objects[next(objects)] = nil -- gra usunęła obiekt
@@ -112,6 +235,7 @@ assert(count() == all)
 Mock.builtin("chatCommand", "/obj BM_CONE_1")
 Mock.run(100)
 Mock.builtin("resourceStop", "cnr")
+assert(not next(crew))
 assert(count() == 0, "onStop sprząta")
 
 -- limit, zły model pytany raz, wyłącznik
@@ -125,6 +249,35 @@ go(base.x, base.y)
 local logs = #Client.log
 go(base.x, base.y)
 assert(count() == 0 and #Client.log == logs, "zły model nie jest ładowany w kółko")
+fresh(true)
+Client.natives.GetModelDimensions = function() return -1, -7, -1, 1, 5, 3 end
+go(base.x, base.y)
+assert(count() == #scenery.objects, "auto wystaje poza stanowisko")
 fresh(false)
 go(base.x, base.y)
 assert(count() == 0, "wyłącznik")
+
+fresh(true)
+blocked = true
+go(-302, -604)
+assert(not next(crew) and count() == 0 and Client.log[#Client.log]:find("crew1"))
+go(900, 0)
+blocked = false
+go(-302, -604)
+for i = 2, #order do
+  assert(CnR.distance(me, order[i - 1]) <= CnR.distance(me, order[i]), "kolejność ładowania")
+end
+local n = 0
+for _ in pairs(crew) do n = n + 1 end
+assert(n == #scenery.people and not action() and lights == 0)
+assert(seenCars, "ciężarówka nie może stanąć w aucie gracza")
+hour = 20
+Mock.run(500)
+lights = 0
+Mock.run(50)
+assert(lights == 6)
+hour = 6
+Mock.run(500)
+assert(lights == 6)
+go(900, 0)
+assert(not next(crew))

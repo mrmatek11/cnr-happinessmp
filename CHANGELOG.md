@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 0.3.4
+
+- NIESPRAWDZONE w grze. Brama, kioski, zieleń, dziewięć postaci i nocne światła. Przy czterech ciężarówkach i wózku widłowym wyznaczono pas do zawracania. Klient sprawdza zajętość miejsc i ładuje scenerię pojedynczo.
+
+- NIESPRAWDZONE w grze. Przy starcie dodano punkt informacji z ławkami i automatami, wyposażenie warsztatu i parkingu oraz bazę ciężarówek z placem załadunkowym. Bez nowej pracy.
+
 ## 0.3.3
 
 - Sprzedawcy i zleceniodawcy nie stoją już jak słupy: wycierają bar, rozglądają się, patrzą na zegarek, rozmawiają przez telefon i witają gracza.

@@ -1,0 +1,317 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1620 930" font-family="Segoe UI, sans-serif" fill="#162e40">
+<title>City Hall • Plan placu startowego</title>
+<rect width="1620" height="930" fill="#f3f6f7"/>
+<rect width="1620" height="90" fill="#162e40"/>
+<text x="36" y="54" font-size="32" fill="white" font-weight="700">City Hall  /  Plac startowy</text>
+<text x="1575" y="52" text-anchor="end" fill="#b5dce1" font-size="17">ALGONQUIN    •    NIESPRAWDZONE W GRZE</text>
+<svg x="20" y="110" width="1280" height="792" viewBox="-348 579 108 66" overflow="hidden">
+<defs><pattern id="grid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" fill="none" stroke="#d7e1e6" stroke-width=".08"/></pattern></defs>
+<rect x="-348" y="579" width="108" height="66" fill="white"/>
+<rect x="-348" y="579" width="108" height="66" fill="url(#grid)"/>
+
+<polygon points="-307,606 -306,587 -295,586 -287,596 -290,606" fill="#007967" opacity=".13"/>
+<polygon points="-274,621 -271,610 -264,611 -263,628 -273,631" fill="#b34a18" opacity=".13"/>
+<polygon points="-293,603 -286,586 -270,580 -262,587 -267,594 -287,605" fill="#215da3" opacity=".13"/>
+<polygon points="-346,586 -313,586 -309,605 -290,605 -290,631 -346,631" fill="#7050a6" opacity=".13"/>
+<polygon points="-264,589 -260,583 -248,592 -251,601 -257,599" fill="#566977" opacity=".13"/>
+<radialGradient id="l1"><stop stop-color="rgb(255,202,143)" stop-opacity=".85"/><stop offset="1" stop-color="rgb(255,202,143)" stop-opacity="0"/></radialGradient><circle cx="-298" cy="603" r="10" fill="url(#l1)"/>
+<radialGradient id="l2"><stop stop-color="rgb(255,202,143)" stop-opacity=".85"/><stop offset="1" stop-color="rgb(255,202,143)" stop-opacity="0"/></radialGradient><circle cx="-304" cy="598" r="9" fill="url(#l2)"/>
+<radialGradient id="l3"><stop stop-color="rgb(210,235,255)" stop-opacity=".85"/><stop offset="1" stop-color="rgb(210,235,255)" stop-opacity="0"/></radialGradient><circle cx="-267.9" cy="613.2" r="12" fill="url(#l3)"/>
+<radialGradient id="l4"><stop stop-color="rgb(255,161,52)" stop-opacity=".85"/><stop offset="1" stop-color="rgb(255,161,52)" stop-opacity="0"/></radialGradient><circle cx="-298" cy="615" r="12" fill="url(#l4)"/>
+<radialGradient id="l5"><stop stop-color="rgb(255,161,52)" stop-opacity=".85"/><stop offset="1" stop-color="rgb(255,161,52)" stop-opacity="0"/></radialGradient><circle cx="-322" cy="615" r="15" fill="url(#l5)"/>
+<radialGradient id="l6"><stop stop-color="rgb(255,161,52)" stop-opacity=".85"/><stop offset="1" stop-color="rgb(255,161,52)" stop-opacity="0"/></radialGradient><circle cx="-341" cy="620" r="13" fill="url(#l6)"/>
+<path d="M-285 610H-330A10 10 0 1 1 -320 600A10 10 0 0 0 -310 610" stroke="#98d4cb" stroke-width="6" fill="none"/><path d="M-285 610H-330A10 10 0 1 1 -320 600A10 10 0 0 0 -310 610" stroke="#16776e" stroke-width=".18" stroke-dasharray=".8 .65" fill="none"/>
+<path d="M-311 608.4l1.5 -.6v1.2z M-308 611.6l-1.5 .6V611z M-329 590l-1.5 .6v-1.2z" fill="#14685f"/>
+<polyline points="-260.735,595.804 -266.752,598.057 -275.518,602.657 -284.804,608.651 -282.254,615.685 -277.155,624.565 -272.759,632.038 -267.835,633.533 -262.648,630.631 -260.274,623.949 -260.625,610.937 -260.735,595.804" stroke="#91a2ae" stroke-width=".36" fill="none"/>
+<polyline points="-260.735,595.804 -253.943,591.85 -248.006,589.882 -241.824,588.225 -236.415,586.776" stroke="#91a2ae" stroke-width=".36" fill="none"/>
+<polyline points="-272.759,632.038 -282.269,636.487 -298.535,645.518 -311.936,653.32" stroke="#91a2ae" stroke-width=".36" fill="none"/>
+<polyline points="-243.557,598.754 -248.566,579.854" stroke="#91a2ae" stroke-width=".36" fill="none"/>
+<polyline points="-293.853,632.754 -283.65,649.178" stroke="#91a2ae" stroke-width=".36" fill="none"/>
+<circle cx="-236.415" cy="586.776" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-241.824" cy="588.225" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-248.006" cy="589.882" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-253.943" cy="591.85" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-260.735" cy="595.804" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-266.752" cy="598.057" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-275.518" cy="602.657" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-284.804" cy="608.651" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-282.254" cy="615.685" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-277.155" cy="624.565" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-272.759" cy="632.038" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-267.835" cy="633.533" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-262.648" cy="630.631" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-260.274" cy="623.949" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-260.625" cy="610.937" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-243.557" cy="598.754" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-248.566" cy="579.854" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-293.853" cy="632.754" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-283.65" cy="649.178" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-311.936" cy="653.32" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-298.535" cy="645.518" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-282.269" cy="636.487" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<circle cx="-242.922" cy="605.686" r=".36" fill="white" stroke="#61798c" stroke-width=".17"/>
+<rect transform="translate(-282.05 596.25) rotate(-30.0)" x="-1.35" y="-2.6" width="2.7" height="5.2" rx=".4" fill="#215da3"/>
+<text x="-282.05" y="596.57" text-anchor="middle" font-weight="600" font-size="1" fill="white">P1</text>
+<rect transform="translate(-274.74 592.4) rotate(-40.0)" x="-1.35" y="-2.6" width="2.7" height="5.2" rx=".4" fill="#215da3"/>
+<text x="-274.74" y="592.72" text-anchor="middle" font-weight="600" font-size="1" fill="white">P2</text>
+<rect transform="translate(-289.12 600.44) rotate(-215.0)" x="-1.35" y="-2.6" width="2.7" height="5.2" rx=".4" fill="#215da3"/>
+<text x="-289.12" y="600.7600000000001" text-anchor="middle" font-weight="600" font-size="1" fill="white">P3</text>
+<rect transform="translate(-269.05 606.15) rotate(-304.2)" x="-1.35" y="-2.6" width="2.7" height="5.2" rx=".4" fill="#215da3"/>
+<text x="-269.05" y="606.47" text-anchor="middle" font-weight="600" font-size="1" fill="white">P4</text>
+<rect transform="translate(-275.85 615.24) rotate(-305.0)" x="-1.35" y="-2.6" width="2.7" height="5.2" rx=".4" fill="#215da3"/>
+<text x="-275.85" y="615.5600000000001" text-anchor="middle" font-weight="600" font-size="1" fill="white">P5</text>
+<rect transform="translate(-267.71 588.33) rotate(-210.0)" x="-1.35" y="-2.6" width="2.7" height="5.2" rx=".4" fill="#215da3"/>
+<text x="-267.71" y="588.6500000000001" text-anchor="middle" font-weight="600" font-size="1" fill="white">P6</text>
+<circle cx="-275.5" cy="602.7" r=".64" fill="#e04337" stroke="white" stroke-width=".15"/>
+<text x="-275.5" y="604.5500000000001" text-anchor="middle" font-weight="600" font-size="1.15" fill="#162e40">Start</text>
+<circle cx="-278.9" cy="604.8" r=".64" fill="#e04337" stroke="white" stroke-width=".15"/>
+<text x="-278.9" y="606.65" text-anchor="middle" font-weight="600" font-size="1.15" fill="#162e40">Baza</text>
+<circle cx="-269.0" cy="627.0" r=".64" fill="#e04337" stroke="white" stroke-width=".15"/>
+<text x="-269.0" y="628.85" text-anchor="middle" font-weight="600" font-size="1.15" fill="#162e40">Mechanik</text>
+
+<g transform="translate(-268.8 619.2) rotate(0)"><title>1. Budka • cj_SECURITY_hut_1 • 0°</title><rect x="-1.63581" y="-1.15242" width="3.271630" height="2.304840" fill="#b34a18" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-266.1 619.2) rotate(-90)"><title>2. Agregat • BM_generator_2 • 90°</title><rect x="-1.56465" y="-0.717394" width="2.356521" height="1.402943" fill="#b34a18" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-270.3 617.4) rotate(0)"><title>3. Beczka • BM_drum_1 • 0°</title><rect x="-0.298018" y="-0.298018" width="0.596036" height="0.596036" fill="#b34a18" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-269.6 616.9) rotate(0)"><title>4. Beczka • BM_drum_10 • 0°</title><rect x="-0.298018" y="-0.298018" width="0.596036" height="0.596036" fill="#b34a18" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-266.2 617.3) rotate(0)"><title>5. Opona • EC_hbr_trucktyre • 0°</title><rect x="-0.583405" y="-0.583405" width="1.166810" height="1.166810" fill="#b34a18" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-269.6 613.2) rotate(0)"><title>6. Wózek • CJ_Pallet_trolly_2 • 0°</title><rect x="-0.721017" y="-0.826538" width="1.427932" height="2.052698" fill="#b34a18" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-267.9 613.2) rotate(0)"><title>7. Reflektor • CJ_IND_LIGHT_4 • 0°</title><rect x="-0.59756" y="-0.647036" width="1.195112" height="1.301979" fill="#b34a18" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-271.3 618.7) rotate(0)"><title>8. Pachołek • BM_CONE_1 • 0°</title><rect x="-0.187169" y="-0.177318" width="0.374339" height="0.354636" fill="#b34a18" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-271.6 621.6) rotate(0)"><title>9. Pachołek • BM_CONE_1 • 0°</title><rect x="-0.187169" y="-0.177318" width="0.374339" height="0.354636" fill="#b34a18" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-264.9 618.0) rotate(0)"><title>10. Pachołek • BM_CONE_1 • 0°</title><rect x="-0.187169" y="-0.177318" width="0.374339" height="0.354636" fill="#b34a18" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-265.1 621.8) rotate(0)"><title>11. Pachołek • BM_CONE_1 • 0°</title><rect x="-0.187169" y="-0.177318" width="0.374339" height="0.354636" fill="#b34a18" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-280.6 588.9) rotate(-30)"><title>12. Znak parkingu • cj_parking_sign_1 • 30°</title><rect x="-0.938473" y="-0.395084" width="1.876946" height="0.790167" fill="#215da3" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-292.0 606) rotate(0)"><title>13. Latarnia • NY_MAN_FD_LAMP1 • 0°</title><rect x="-0.727582" y="-0.731556" width="1.458000" height="1.458000" fill="#215da3" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-296 601) rotate(-120)"><title>14. Budka • cj_SECURITY_hut_1 • 120°</title><rect x="-1.63581" y="-1.15242" width="3.271630" height="2.304840" fill="#007967" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-293 596) rotate(-30)"><title>15. Ławka • EC_hbr_bench_1 • 30°</title><rect x="-1.27147" y="-0.506576" width="2.542940" height="1.013151" fill="#007967" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-291.2 595) rotate(0)"><title>16. Kosz • CJ_BIN_1 • 0°</title><rect x="-0.336085" y="-0.340478" width="0.671256" height="0.678716" fill="#007967" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-296 597.7) rotate(-120)"><title>17. Napoje • BM_vend_soda1 • 120°</title><rect x="-0.503177" y="-0.460195" width="1.004826" height="0.946017" fill="#007967" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-296.6 596.6) rotate(-120)"><title>18. Przekąski • BM_vend_snak • 120°</title><rect x="-0.505141" y="-0.509722" width="1.010282" height="1.019444" fill="#007967" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-298 603) rotate(0)"><title>19. Latarnia • NY_MAN_FD_LAMP1 • 0°</title><rect x="-0.727582" y="-0.731556" width="1.458000" height="1.458000" fill="#007967" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-285 590) rotate(-30)"><title>20. Ławka • EC_hbr_bench_1 • 30°</title><rect x="-1.27147" y="-0.506576" width="2.542940" height="1.013151" fill="#215da3" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-283.3 589) rotate(0)"><title>21. Kosz • CJ_BIN_1 • 0°</title><rect x="-0.336085" y="-0.340478" width="0.671256" height="0.678716" fill="#215da3" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-273 585) rotate(0)"><title>22. Latarnia • NY_MAN_FD_LAMP1 • 0°</title><rect x="-0.727582" y="-0.731556" width="1.458000" height="1.458000" fill="#215da3" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-271 583.2) rotate(-30)"><title>23. Bariera • CJ_BARRIER_8 • 30°</title><rect x="-0.094543" y="-0.094543" width="1.775513" height="0.189086" fill="#215da3" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-269 582.1) rotate(-30)"><title>24. Bariera • CJ_BARRIER_8 • 30°</title><rect x="-0.094543" y="-0.094543" width="1.775513" height="0.189086" fill="#215da3" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-266.2 615.8) rotate(0)"><title>25. Opona • EC_hbr_trucktyre • 0°</title><rect x="-0.583405" y="-0.583405" width="1.166810" height="1.166810" fill="#b34a18" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-269.4 615.3) rotate(0)"><title>26. Skrzynia • CJ_IND_CRATE_2 • 0°</title><rect x="-0.778635" y="-0.721978" width="1.550664" height="1.456152" fill="#b34a18" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-254.732 599.196) rotate(-30)"><title>27. Latarnia • NY_MAN_FD_LAMP1 • 30°</title><rect x="-0.727582" y="-0.731556" width="1.458000" height="1.458000" fill="#566977" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-253.606 598.546) rotate(-30)"><title>28. Bariera • CJ_BARRIER_8 • 30°</title><rect x="-0.094543" y="-0.094543" width="1.775513" height="0.189086" fill="#566977" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-251.268 597.196) rotate(-30)"><title>29. Pachołek • BM_CONE_1 • 30°</title><rect x="-0.187169" y="-0.177318" width="0.374339" height="0.354636" fill="#566977" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-260.732 588.804) rotate(-30)"><title>30. Latarnia • NY_MAN_FD_LAMP1 • 30°</title><rect x="-0.727582" y="-0.731556" width="1.458000" height="1.458000" fill="#566977" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-259.606 588.154) rotate(-30)"><title>31. Bariera • CJ_BARRIER_8 • 30°</title><rect x="-0.094543" y="-0.094543" width="1.775513" height="0.189086" fill="#566977" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-257.268 586.804) rotate(-30)"><title>32. Pachołek • BM_CONE_1 • 30°</title><rect x="-0.187169" y="-0.177318" width="0.374339" height="0.354636" fill="#566977" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-301 599) rotate(-90)"><title>33. Stoisko z hot dogami • GB_hotdogstand01 • 90°</title><rect x="-1.45226" y="-0.513502" width="2.342584" height="0.626119" fill="#007967" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-302 593) rotate(-30)"><title>34. Kiosk z prasą • BM_newskiosk • 30°</title><rect x="-2.11272" y="-0.653257" width="4.276530" height="1.960597" fill="#007967" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-299 595) rotate(0)"><title>35. Donica • GB_plantpotext01 • 0°</title><rect x="-0.467649" y="-0.425317" width="1.018916" height="1.030169" fill="#007967" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-305 594) rotate(0)"><title>36. Donica • GB_plantpotext01 • 0°</title><rect x="-0.467649" y="-0.425317" width="1.018916" height="1.030169" fill="#007967" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-299 600) rotate(0)"><title>37. Donica • GB_plantpotext03 • 0°</title><rect x="-0.765041" y="-0.569122" width="1.483973" height="1.328853" fill="#007967" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-294 594) rotate(0)"><title>38. Donica • GB_plantpotext01 • 0°</title><rect x="-0.467649" y="-0.425317" width="1.018916" height="1.030169" fill="#007967" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-300 589) rotate(-30)"><title>39. Ławka • EC_hbr_bench_1 • 30°</title><rect x="-1.27147" y="-0.506576" width="2.542940" height="1.013151" fill="#007967" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-295 590) rotate(-210)"><title>40. Ławka • EC_hbr_bench_1 • 210°</title><rect x="-1.27147" y="-0.506576" width="2.542940" height="1.013151" fill="#007967" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-298 588) rotate(0)"><title>41. Kosz • CJ_BIN_1 • 0°</title><rect x="-0.336085" y="-0.340478" width="0.671256" height="0.678716" fill="#007967" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-301 602) rotate(0)"><title>42. Kosz • CJ_BIN_1 • 0°</title><rect x="-0.336085" y="-0.340478" width="0.671256" height="0.678716" fill="#007967" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-304 598) rotate(0)"><title>43. Latarnia • NY_MAN_FD_LAMP1 • 0°</title><rect x="-0.727582" y="-0.731556" width="1.458000" height="1.458000" fill="#007967" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-296 605) rotate(-90)"><title>44. Znak parkingu • cj_parking_sign_1 • 90°</title><rect x="-0.938473" y="-0.395084" width="1.876946" height="0.790167" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-296 615) rotate(-90)"><title>45. Znak parkingu • cj_parking_sign_1 • 90°</title><rect x="-0.938473" y="-0.395084" width="1.876946" height="0.790167" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-295 605) rotate(0)"><title>46. Bariera • CJ_BARRIER_8 • 0°</title><rect x="-0.094543" y="-0.094543" width="1.775513" height="0.189086" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-295 615) rotate(0)"><title>47. Bariera • CJ_BARRIER_8 • 0°</title><rect x="-0.094543" y="-0.094543" width="1.775513" height="0.189086" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-293 606) rotate(0)"><title>48. Pachołek • BM_CONE_1 • 0°</title><rect x="-0.187169" y="-0.177318" width="0.374339" height="0.354636" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-293 614) rotate(0)"><title>49. Pachołek • BM_CONE_1 • 0°</title><rect x="-0.187169" y="-0.177318" width="0.374339" height="0.354636" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-298 615) rotate(-20)"><title>50. Reflektor • CJ_IND_LIGHT_4 • 20°</title><rect x="-0.59756" y="-0.647036" width="1.195112" height="1.301979" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-322 615) rotate(-330)"><title>51. Reflektor • CJ_IND_LIGHT_4 • 330°</title><rect x="-0.59756" y="-0.647036" width="1.195112" height="1.301979" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-338 624) rotate(0)"><title>52. Kontener niebieski • BM_cont_blue • 0°</title><rect x="-1.33603" y="-3.02732" width="2.684720" height="6.416720" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-334.6 624) rotate(0)"><title>53. Kontener czerwony • BM_cont_Red • 0°</title><rect x="-1.33603" y="-3.02732" width="2.684720" height="6.416720" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-331.5 619) rotate(0)"><title>54. Paleta • BM_cratepallate • 0°</title><rect x="-0.561194" y="-0.526971" width="1.113954" height="1.053942" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-330 619) rotate(0)"><title>55. Paleta • BM_cratepallate • 0°</title><rect x="-0.561194" y="-0.526971" width="1.113954" height="1.053942" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-331.5 617.5) rotate(0)"><title>56. Paleta • BM_cratepallate • 0°</title><rect x="-0.561194" y="-0.526971" width="1.113954" height="1.053942" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-339 616) rotate(-330)"><title>57. Wózek • CJ_Pallet_trolly_2 • 330°</title><rect x="-0.721017" y="-0.826538" width="1.427932" height="2.052698" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-341 620) rotate(-310)"><title>58. Reflektor • CJ_IND_LIGHT_4 • 310°</title><rect x="-0.59756" y="-0.647036" width="1.195112" height="1.301979" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-344 595) rotate(0)"><title>59. Latarnia • NY_MAN_FD_LAMP1 • 0°</title><rect x="-0.727582" y="-0.731556" width="1.458000" height="1.458000" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-332 623) rotate(0)"><title>60. Beczka • BM_drum_1 • 0°</title><rect x="-0.298018" y="-0.298018" width="0.596036" height="0.596036" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-331.2 623) rotate(0)"><title>61. Beczka • BM_drum_10 • 0°</title><rect x="-0.298018" y="-0.298018" width="0.596036" height="0.596036" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-332 622.2) rotate(0)"><title>62. Beczka • BM_drum_10 • 0°</title><rect x="-0.298018" y="-0.298018" width="0.596036" height="0.596036" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-331.2 622.2) rotate(0)"><title>63. Beczka • BM_drum_1 • 0°</title><rect x="-0.298018" y="-0.298018" width="0.596036" height="0.596036" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-337 616) rotate(0)"><title>64. Skrzynia • CJ_IND_CRATE_2 • 0°</title><rect x="-0.778635" y="-0.721978" width="1.550664" height="1.456152" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-337 618) rotate(0)"><title>65. Skrzynia • CJ_IND_CRATE_2 • 0°</title><rect x="-0.778635" y="-0.721978" width="1.550664" height="1.456152" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-335 616) rotate(0)"><title>66. Skrzynia • CJ_IND_CRATE_2 • 0°</title><rect x="-0.778635" y="-0.721978" width="1.550664" height="1.456152" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-335 618) rotate(0)"><title>67. Skrzynia • CJ_IND_CRATE_2 • 0°</title><rect x="-0.778635" y="-0.721978" width="1.550664" height="1.456152" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-333 616) rotate(0)"><title>68. Skrzynia • CJ_IND_CRATE_2 • 0°</title><rect x="-0.778635" y="-0.721978" width="1.550664" height="1.456152" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-333 618) rotate(0)"><title>69. Skrzynia • CJ_IND_CRATE_2 • 0°</title><rect x="-0.778635" y="-0.721978" width="1.550664" height="1.456152" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-302 629) rotate(0)"><title>70. Bariera • CJ_BARRIER_8 • 0°</title><rect x="-0.094543" y="-0.094543" width="1.775513" height="0.189086" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-303 613.8) rotate(0)"><title>71. Pachołek • BM_CONE_1 • 0°</title><rect x="-0.187169" y="-0.177318" width="0.374339" height="0.354636" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-308 629) rotate(0)"><title>72. Bariera • CJ_BARRIER_8 • 0°</title><rect x="-0.094543" y="-0.094543" width="1.775513" height="0.189086" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-309 613.8) rotate(0)"><title>73. Pachołek • BM_CONE_1 • 0°</title><rect x="-0.187169" y="-0.177318" width="0.374339" height="0.354636" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-314 629) rotate(0)"><title>74. Bariera • CJ_BARRIER_8 • 0°</title><rect x="-0.094543" y="-0.094543" width="1.775513" height="0.189086" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-315 613.8) rotate(0)"><title>75. Pachołek • BM_CONE_1 • 0°</title><rect x="-0.187169" y="-0.177318" width="0.374339" height="0.354636" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-320 629) rotate(0)"><title>76. Bariera • CJ_BARRIER_8 • 0°</title><rect x="-0.094543" y="-0.094543" width="1.775513" height="0.189086" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-321 613.8) rotate(0)"><title>77. Pachołek • BM_CONE_1 • 0°</title><rect x="-0.187169" y="-0.177318" width="0.374339" height="0.354636" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-297 613.8) rotate(0)"><title>78. Pachołek • BM_CONE_1 • 0°</title><rect x="-0.187169" y="-0.177318" width="0.374339" height="0.354636" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+</g>
+<g transform="translate(-301 621.5) rotate(-5)"><title>79. PHANTOM • PHANTOM • 5°</title><rect x="-2" y="-6" width="4.000000" height="12.000000" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+<rect x="-1.78" y="-5.7" width="3.56" height="1.6" fill="#de5954"/>
+<g transform="rotate(90)">
+<text x="0" y="0.35" text-anchor="middle" font-weight="600" font-size="1" fill="white">PHANTOM</text>
+</g>
+</g>
+<g transform="translate(-307 621.5) rotate(-180)"><title>80. MULE • MULE • 180°</title><rect x="-2" y="-6" width="4.000000" height="12.000000" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+<rect x="-1.78" y="-5.7" width="3.56" height="1.6" fill="#fafafa"/>
+<g transform="rotate(90)">
+<text x="0" y="0.35" text-anchor="middle" font-weight="600" font-size="1" fill="white">MULE</text>
+</g>
+</g>
+<g transform="translate(-313 621.5) rotate(-355)"><title>81. BIFF • BIFF • 355°</title><rect x="-2" y="-6" width="4.000000" height="12.000000" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+<rect x="-1.78" y="-5.7" width="3.56" height="1.6" fill="#e5b341"/>
+<g transform="rotate(90)">
+<text x="0" y="0.35" text-anchor="middle" font-weight="600" font-size="1" fill="white">BIFF</text>
+</g>
+</g>
+<g transform="translate(-319 621.5) rotate(0)"><title>82. FLATBED • FLATBED • 0°</title><rect x="-2" y="-6" width="4.000000" height="12.000000" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+<rect x="-1.78" y="-5.7" width="3.56" height="1.6" fill="#6faff7"/>
+<g transform="rotate(90)">
+<text x="0" y="0.35" text-anchor="middle" font-weight="600" font-size="1" fill="white">FLATBED</text>
+</g>
+</g>
+<g transform="translate(-325.5 619) rotate(-90)"><title>83. Wózek widłowy • FORKLIFT • 90°</title><rect x="-1.6" y="-3.5" width="3.200000" height="7.000000" fill="#7050a6" stroke="#162e40" stroke-width=".065"/>
+<rect x="-1.3800000000000001" y="-3.2" width="2.7600000000000002" height="1.6" fill="#f1ae28"/>
+<g transform="rotate(90)">
+<text x="0" y="0.35" text-anchor="middle" font-weight="600" font-size="1" fill="white">FORKLIFT</text>
+</g>
+</g>
+<circle cx="-299" cy="605" r=".71" fill="#98234a" stroke="white" stroke-width=".11"><title>Dyspozytor • M_M_BUSINESS_03</title></circle>
+<text x="-299" y="605.32" text-anchor="middle" font-weight="600" font-size="0.92" fill="white">1</text>
+<circle cx="-335" cy="614" r=".71" fill="#98234a" stroke="white" stroke-width=".11"><title>Ładowacz • M_Y_CONSTRUCT_01</title></circle>
+<text x="-335" y="614.32" text-anchor="middle" font-weight="600" font-size="0.92" fill="white">2</text>
+<circle cx="-330" cy="616" r=".71" fill="#98234a" stroke="white" stroke-width=".11"><title>Ładowacz • M_Y_CONSTRUCT_02</title></circle>
+<text x="-330" y="616.32" text-anchor="middle" font-weight="600" font-size="0.92" fill="white">3</text>
+<circle cx="-310" cy="615" r=".71" fill="#98234a" stroke="white" stroke-width=".11"><title>Kierowca • M_M_TRUCKER_01</title></circle>
+<text x="-310" y="615.32" text-anchor="middle" font-weight="600" font-size="0.92" fill="white">4</text>
+<circle cx="-265.5" cy="613" r=".71" fill="#98234a" stroke="white" stroke-width=".11"><title>Pomocnik mechanika • M_Y_MECHANIC_02</title></circle>
+<text x="-265.5" y="613.32" text-anchor="middle" font-weight="600" font-size="0.92" fill="white">5</text>
+<circle cx="-294.7" cy="597" r=".71" fill="#98234a" stroke="white" stroke-width=".11"><title>Klientka automatu • F_Y_BUSINESS_01</title></circle>
+<text x="-294.7" y="597.32" text-anchor="middle" font-weight="600" font-size="0.92" fill="white">6</text>
+<circle cx="-303" cy="604" r=".71" fill="#98234a" stroke="white" stroke-width=".11"><title>Rozmówca • M_Y_BUSINESS_01</title></circle>
+<text x="-303" y="604.32" text-anchor="middle" font-weight="600" font-size="0.92" fill="white">7</text>
+<circle cx="-301" cy="604" r=".71" fill="#98234a" stroke="white" stroke-width=".11"><title>Rozmówca • M_M_SELLER_01</title></circle>
+<text x="-301" y="604.32" text-anchor="middle" font-weight="600" font-size="0.92" fill="white">8</text>
+<circle cx="-302.4" cy="599" r=".71" fill="#98234a" stroke="white" stroke-width=".11"><title>Sprzedawca hot dogów • M_Y_VENDOR</title></circle>
+<text x="-302.4" y="599.32" text-anchor="middle" font-weight="600" font-size="0.92" fill="white">9</text>
+<text x="-295" y="592" text-anchor="middle" font-weight="600" font-size="1.3" fill="#162e40">Informacja</text>
+<text x="-281" y="584" text-anchor="middle" font-weight="600" font-size="1.3" fill="#162e40">Parking</text>
+<text x="-330" y="599" text-anchor="middle" font-weight="600" font-size="1.3" fill="#162e40">Zawracanie</text>
+<text x="-330" y="601" text-anchor="middle" font-weight="600" font-size="1.3" fill="#162e40">R 10 m</text>
+<text x="-254" y="618" text-anchor="middle" font-weight="600" font-size="1.3" fill="#162e40">Warsztat</text>
+<text x="-255" y="584.5" text-anchor="middle" font-weight="600" font-size="1.3" fill="#162e40">Brama</text>
+<text x="-334" y="633" text-anchor="middle" font-weight="600" font-size="1.3" fill="#162e40">Załadunek</text>
+<text x="-310" y="633" text-anchor="middle" font-weight="600" font-size="1.3" fill="#162e40">Baza ciężarówek</text>
+<text x="-300" y="611.8" text-anchor="middle" font-weight="600" font-size="1.3" fill="#162e40">Pas 6 m</text>
+<text x="-312" y="584" text-anchor="middle" font-weight="600" font-size="1.3" fill="#162e40">↑ N</text>
+<text x="-311" y="593" text-anchor="middle" font-weight="600" font-size="1.3" fill="#162e40">Prasa</text>
+<text x="-310" y="599" text-anchor="middle" font-weight="600" font-size="1.3" fill="#162e40">Hot dogi</text>
+<path d="M-306 593h1.7 M-305 599h1.6 M-257.5 618H-263.3L-265 619 M-343 640v1h10v-1" fill="none" stroke="#647987" stroke-width=".18"/>
+<text x="-338" y="639.6" text-anchor="middle" font-weight="600" font-size="1.2" fill="#162e40">10 m</text>
+</svg>
+<rect x="1310" y="110" width="290" height="792" fill="white"/>
+<text x="1332" y="145" font-size="17" font-weight="700">STREFY</text>
+<rect x="1332" y="171" width="16" height="16" fill="#007967"/><text x="1360" y="186" font-size="16">Informacja i automaty</text>
+<rect x="1332" y="210" width="16" height="16" fill="#b34a18"/><text x="1360" y="225" font-size="16">Warsztat</text>
+<rect x="1332" y="249" width="16" height="16" fill="#215da3"/><text x="1360" y="264" font-size="16">Parking graczy</text>
+<rect x="1332" y="288" width="16" height="16" fill="#7050a6"/><text x="1360" y="303" font-size="16">Transport i załadunek</text>
+<rect x="1332" y="327" width="16" height="16" fill="#566977"/><text x="1360" y="342" font-size="16">Krawędzie i wyjazd</text>
+
+<text x="1332" y="382" font-size="17" font-weight="700">OBSADA</text>
+<circle cx="1342" cy="408" r="10" fill="#98234a"/><text x="1342" y="413" text-anchor="middle" fill="white" font-size="14">1</text><text x="1363" y="413" font-size="16">Dyspozytor</text>
+<circle cx="1342" cy="434" r="10" fill="#98234a"/><text x="1342" y="439" text-anchor="middle" fill="white" font-size="14">2</text><text x="1363" y="439" font-size="16">Ładowacz</text>
+<circle cx="1342" cy="460" r="10" fill="#98234a"/><text x="1342" y="465" text-anchor="middle" fill="white" font-size="14">3</text><text x="1363" y="465" font-size="16">Ładowacz</text>
+<circle cx="1342" cy="486" r="10" fill="#98234a"/><text x="1342" y="491" text-anchor="middle" fill="white" font-size="14">4</text><text x="1363" y="491" font-size="16">Kierowca</text>
+<circle cx="1342" cy="512" r="10" fill="#98234a"/><text x="1342" y="517" text-anchor="middle" fill="white" font-size="14">5</text><text x="1363" y="517" font-size="16">Pomocnik mechanika</text>
+<circle cx="1342" cy="538" r="10" fill="#98234a"/><text x="1342" y="543" text-anchor="middle" fill="white" font-size="14">6</text><text x="1363" y="543" font-size="16">Klientka automatu</text>
+<circle cx="1342" cy="564" r="10" fill="#98234a"/><text x="1342" y="569" text-anchor="middle" fill="white" font-size="14">7</text><text x="1363" y="569" font-size="16">Rozmówca</text>
+<circle cx="1342" cy="590" r="10" fill="#98234a"/><text x="1342" y="595" text-anchor="middle" fill="white" font-size="14">8</text><text x="1363" y="595" font-size="16">Rozmówca</text>
+<circle cx="1342" cy="616" r="10" fill="#98234a"/><text x="1342" y="621" text-anchor="middle" fill="white" font-size="14">9</text><text x="1363" y="621" font-size="16">Sprzedawca hot dogów</text>
+<text x="1332" y="666" font-size="17" font-weight="700">PLAN  /  SIATKA 5 M</text>
+<text x="1332" y="697" font-size="16" font-weight="400">○─○   Węzły i połączenia</text>
+<text x="1332" y="725" font-size="16" font-weight="400">P1–P6   Postój graczy</text>
+<text x="1332" y="753" font-size="16" font-weight="400">Turkus   Pas manewrowy</text>
+<text x="1332" y="781" font-size="16" font-weight="400">Poświaty   Światła nocne</text>
+<text x="1332" y="809" font-size="16" font-weight="400">Auta   Obrys stanowiska</text>
+<text x="1332" y="837" font-size="16" font-weight="400">Najedź na obiekt po nazwę</text>
+<text x="1332" y="865" font-size="16" font-weight="400">modelu i kąt obrotu.</text>
+</svg>

@@ -49,7 +49,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/mech.lua, client/mech.lua, shared/text_mech.lua | uszkodzone auta graczy, wezwanie mechanika, naprawa, auto przy zadaniu `wreck` | 3. Medyk |
 | server/work.lua, client/work.lua | zadania, eksport, zdarzenia; po stronie klienta też auta, broń, zakupy | 4. Auta i prace |
 | server/shop.lua | zakup, sprzedaż i podstawienie auta, towary, broń | 4. Auta i prace |
-| client/scenery.lua | obiekty z `Config.scenery`, stawiane i usuwane lokalnie; układ i modele w [SCENERIA.md](SCENERIA.md) | wspólne |
+| client/scenery.lua | lokalne dekoracje `Config.scenery.objects` i ciężarówki `Config.scenery.cars` (model, x, y, z gruntu, heading). Auta mają colour, colour2 i opcjonalne bay. Wspólny limit, półwymiary stanowiska `bay.x/y`, blokada `lock`. `people` (model, x, y, z postaci, heading, idle) to sloty crew w npc.lua bez interakcji. `lights` i `night` sterują światłem; układ i modele w [SCENERIA.md](SCENERIA.md) | wspólne |
 | client/workshop.lua, shared/text_workshop.lua (serwer: `cnr:car:paint` w server/shop.lua) | warsztat: podgląd i zakup wyglądu auta, komendy `/workshop /paint /respray /livery /extra`; `Config.workshop` | 4. Auta i prace |
 | server/service.lua, shared/text_service.lua | zadania z etapami: transport krwi, poszukiwanie świadka i taksówka | 4. Auta i prace |
 | server/director.lua, shared/text_director.lua | reżyser zdarzeń: kto aktywny, co i kiedy rusza, /events; teksty także hill i manhunt | 4. Auta i prace |
