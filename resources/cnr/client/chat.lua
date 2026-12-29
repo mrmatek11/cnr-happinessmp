@@ -7,10 +7,12 @@ local waiting = {} -- wiersze sprzed wczytania strony
 
 local function push(name, data) WebUI.CallEvent(page, "chat", { name, data }) end
 
-function CnR.chat(text)
-  if ready then return push("line", { text = text }) end
-  waiting[#waiting + 1] = text
+local function line(data)
+  if ready then return push("line", data) end
+  waiting[#waiting + 1] = data
 end
+
+function CnR.chat(text) line({ text = text }) end
 
 function CnR.chatOpen() return open end
 
@@ -28,7 +30,11 @@ local function show(text)
   WebUI.SetFocus(page) -- zabiera grze klawiaturę, tak jak menu
 end
 
-CnR.hear("cnr:chat", function(text) CnR.chat(text) end)
+-- cywil bez plakietki, bo to większość graczy
+CnR.hear("cnr:chat", function(text, badge)
+  local shown = badge and badge ~= "civ"
+  line({ text = text, kind = shown and badge or nil, badge = shown and CnR.t(CnR.lang, "role_" .. badge) or nil })
+end)
 
 local handlers = { cancel = close, error = CnR.report }
 function handlers.send(text)
@@ -46,7 +52,7 @@ end)
 Events.Subscribe("webUIReady", function(id)
   if id ~= page then return end
   ready = true
-  for _, text in ipairs(waiting) do CnR.chat(text) end
+  for _, data in ipairs(waiting) do line(data) end
   waiting = {}
 end)
 

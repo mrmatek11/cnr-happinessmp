@@ -10,8 +10,14 @@ const isOpen = () => document.body.classList.contains("open");
 const bottom = () => { log.scrollTop = log.scrollHeight; };
 
 // "{33CCFF}tekst" -> kolorowe kawałki; zawsze textContent, bo piszą to gracze
-function line({ text }) {
+function line({ text, kind, badge }) {
   const row = document.createElement("p"), parts = String(text).split(/\{([0-9A-Fa-f]{6})\}/);
+  if (badge) {
+    const tag = document.createElement("i");
+    tag.textContent = badge;
+    row.className = kind;
+    row.append(tag);
+  }
   parts.forEach((part, i) => {
     if (i % 2 || !part) return;
     const span = document.createElement("span");

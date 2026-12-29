@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.6.5",
+    version = "0.6.6",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -585,10 +585,12 @@ Config = {
         hakuchou    = { group = "bikes", model = "HAKUCHOU",    price = 70000, level = 17 },
         hellfury    = { group = "bikes", model = "HELLFURY",    price = 90000, level = 19 },
     },
+    -- Zaproszenie na Discorda: /discord i koło obok startu, 5 m od dyspozytora i od wjazdu aut.
+    discord = { link = "discord.gg/H5VD23DQWa", kind = "discord", x = -281.5, y = -600.5, z = 5.2, colour = { 88, 101, 242 }, command = 8 }, -- command: z tylu metrów widać /rob na HUD-zie
     -- Własny czat. true wymaga <chat>false</chat> w settings.xml, false: <chat>true</chat>.
     chat = {
         own = true, cooldown = 500,
-        colours = { civ = "E8EAEE", cop = "6FB2FF", med = "7FD99B", mech = "F2A03D" }, -- nick, jak kropki ról w menu
+        colours = { civ = "E8EAEE", cop = "6FB2FF", med = "7FD99B", mech = "F2A03D", admin = "FFCA80" }, -- nick, jak kropki ról w menu
     },
     errors = { max = 20, length = 240, pause = 1000 }, -- zgłoszenia błędów skryptu od jednego gracza; pauza przed wznowieniem pętli
     carSell = 0.5,                  -- tyle ceny wraca przy sprzedaży

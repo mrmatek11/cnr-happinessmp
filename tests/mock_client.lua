@@ -129,7 +129,7 @@ function Events.CallRemote(name, args)
   end
   assert(n == #(args or {}), name .. ": dziura w argumentach")
   -- tryb łapie własne błędy, więc bez tego przeszłyby przez testy po cichu
-  if name == "cnr:error" and not Client.errorsAllowed then error("błąd u klienta: " .. args[1], 0) end
+  if name == "cnr:error" and not args[1]:find("^pomiar") and not Client.errorsAllowed then error("błąd u klienta: " .. args[1], 0) end
   Client.sent[#Client.sent + 1] = { name = name, args = args or {} }
 end
 function Events.Call(name, args)

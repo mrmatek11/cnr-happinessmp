@@ -63,6 +63,7 @@ local function fresh()
   CnR.addAction = function(fn) actions[#actions + 1] = fn end
   CnR.onPage = function(name, fn) pages[name] = fn end
   CnR.openMenu = function(name) menus[#menus + 1] = name; CnR.menu = name end
+  CnR.ui = CnR.ui or function() end
   Mock.load("client/preview", "client/npc")
   Mock.builtin("scriptInit")
   CnR.spawned = true
@@ -153,7 +154,7 @@ do
   look(Config.spawn)
   assert(circle(base) == table.concat(Config.markers.colours.base, " "), "koło bazy od razu")
   assert(circle(workshop) == table.concat(Config.markers.colours.garage, " ") and circle(workshop) ~= circle(base))
-  assert(count(drawn) == 2 and texts() > 0)
+  assert(circle(Config.discord) and count(drawn) == 3 and texts() > 0, "baza, warsztat i Discord")
   local said = {}
   for _, c in ipairs(Client.calls) do if c.name == "Text.AddEntry" then said[c.args[2]] = true end end
   assert(said["base"] and said["E: talk"], "nazwa i klawisz nad bazą")

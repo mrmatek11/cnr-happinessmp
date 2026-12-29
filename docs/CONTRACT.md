@@ -398,7 +398,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:party:leave` | - | - | ma ekipę |
 | `cnr:driving` | bool | guest | zmiana: prowadzi albo nie. Tylko zawęża, kto mógł być kierowcą, sama niczego nie daje |
 | `cnr:party:kick` | target:int | - | lider, cel w jego ekipie |
-| `cnr:chat` | tekst:string | cooldown `chat.cooldown` | zwykły czat do wszystkich zalogowanych; bez wyciszenia, przycięty jak czat ekipy. Wraca do graczy jako `cnr:chat` (gotowy wiersz z kolorem roli) |
+| `cnr:chat` | tekst:string | cooldown `chat.cooldown` | zwykły czat do wszystkich zalogowanych; bez wyciszenia, przycięty jak czat ekipy. Wraca do graczy jako `cnr:chat` (gotowy wiersz z kolorem roli, plakietka: rola albo `admin`) |
 | `cnr:party:chat` | tekst:string | cooldown 1000 | ma ekipę; bez `{` i `}` |
 | `cnr:gang` | "menu"/"chat"/"top"/"turfs" | - | tylko odczyt: zakładka Gang albo czat (`/gang`, `/gang top`, `/gang turfs`) |
 | `cnr:company` | akcja:string, argument:string | - | info, top, create, invite, accept, leave, kick, boss, close, share, deposit, withdraw. Zamknięcie wymaga nazwy, zaproszenie ID, zarządzanie członkiem nicku. |
@@ -550,6 +550,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
 | `drop` | {cash, ms, total, distance} = gotówka po śmierci: ile, ile zostało, z ilu i jak daleko; {} = koniec | freeroam.lua |
 | `dead` | {text, ms} = nakładka rannego z odliczaniem (ms może nie być); {} = koniec | medic.lua |
+| `command` | {text} komenda do użycia w tym miejscu, na dole ekranu; bez tekstu znika | npc.lua |
 | `toast` | {text, key} ikonę wybiera początek klucza (`TOPICS` w ui/base.js), kolor kafelka pierwszy kod w tekście; powiadomienie na ekranie i w menu, z kodami `{RRGGBB}`; kilka naraz układa się w stos, a powtórka i kolejna liczba odliczania (`3...`) zastępują starą | main.lua |
 | `levelup` | {level, reward, new: [{key, kind}]}; kind: car, weapon, goods, skin | ui.lua |
 

@@ -53,15 +53,15 @@ svg.glyph { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; str
 .me .self.mech { --signal: #f2a03d; }
 .me .self > div { padding: .3rem .7rem; align-self: center; text-shadow: none; }
 .me .self .tile { width: 1.25rem !important; min-height: 1.25rem; padding: .35rem .4rem; }
-.me .keys { display: flex; flex-wrap: wrap; gap: .1rem .9rem; }
 .me small { display: block; color: #d8dbe0; }
 .me b { font-weight: 600; }
+.me .cash { color: #fff; }
 .me .cash b, .me .flee { color: #ffca80; }
 /* klawisz jak w podpowiedziach gry: kolorowa litera, nie przycisk */
 #app :is(.me, .bottom) kbd { min-width: 0; padding: 0; background: none; box-shadow: none; border: 0; color: var(--accent); font-size: inherit; font-weight: 600; text-shadow: inherit; }
 #app .goals kbd, #app .hotkeys kbd { text-shadow: none; }
 .strips .strip .bar { display: none; }
-#app.minimal .me .todo, #app.minimal .mates { display: none; }
+#app.minimal .me .todo, #app.minimal .keyline, #app.minimal .mates { display: none; }
 #app.in-menu :is(.mates, .me) { visibility: hidden; }
 .strips { transform-origin: right bottom; }
 .bottom { transform-origin: left bottom; }
@@ -158,6 +158,8 @@ em.hot { color: var(--accent); }
 .objective { display: flex; align-items: center; gap: .55rem; font-size: 1.35rem; font-weight: 500; }
 .objective .glyph { color: var(--accent); }
 .prompt { display: flex; align-items: center; gap: .65rem; max-width: 100%; font-weight: 500; font-size: 1.1rem; line-height: 1.25; }
+.command { font-size: 1.1rem; font-weight: 600; color: var(--accent); }
+.keyline { display: flex; flex-wrap: wrap; justify-content: center; gap: .1rem 1rem; font-size: .95rem; font-weight: 500; color: #d8dbe0; }
 kbd { display: inline-block; min-width: 1.7rem; padding: 0 .4rem; text-align: center; font-size: .95rem; font-weight: 700;
   background: #f1f2f4; color: #000; border-radius: .2rem; }
 

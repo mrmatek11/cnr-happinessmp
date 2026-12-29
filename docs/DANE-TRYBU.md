@@ -153,6 +153,7 @@ Obrys 13 × 5.6 m, zapas 0.5 m. Baza według skanu. Acter i osadzenie modeli NIE
 | `Config.bike.tracks[3].gates[44]` | 2493.2, 723.8, 6.0 |  |
 | `Config.bike.tracks[3].gates[45]` | 2455.2, 753.4, 6.0 |  |
 | `Config.bike.tracks[3].gates[46]` | 2419.2, 794.7, 6.0 |  |
+| `Config.discord` | -281.5, -600.5, 5.2 |  |
 | `Config.hospital` | -275.5, -602.7, 5.2 | 122.8 |
 | `Config.jail` | -275.5, -602.7, 5.2 | 122.8 |
 | `Config.jump.spots[1]` | -349.0, -660.4, 5.0 |  |
