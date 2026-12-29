@@ -56,6 +56,18 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
 | 44 | Warsztat (`garage`) | -269.0, -627.0, 5.2 |  |  | $500-900, 40 s | warsztat przy bazie, wyspa między jezdniami pętli przed ratuszem |
 | 45 | Plac ciężarówek (`yard`) | -2010.5, -444.0, 4.5 |  |  |  | plac ciężarówek w Acter, Alderney |
 
+## Stanowiska transportu
+
+Obrys 13 × 5.6 m, zapas 0.5 m. Baza według skanu. Acter i osadzenie modeli NIESPRAWDZONE w grze.
+
+| Dyspozytornia | Nr | x, y | Grunt z | Obrót |
+|---|---|---|---|---|
+| Baza | 1 | -291, -609 | 3.9 | 270 |
+| Baza | 2 | -288.5, -617 | 3.9 | 270 |
+| Baza | 3 | -285, -625 | 3.9 | 270 |
+| Acter | 1 | -2008, -451.4 | 3.5 | 270 |
+| Acter | 2 | -2024, -451.4 | 3.5 | 90 |
+
 ## Inne punkty w configu
 
 | Gdzie w configu | x, y, z | Obrót |

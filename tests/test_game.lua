@@ -114,13 +114,14 @@ act(1, "cnr:job:reach")
 assert(thief.job and thief.money == cash)
 for _, stage in ipairs({ "truckload", "truck" }) do -- załadunek, potem rozładunek
   assert(job.kind == stage and thief.money == cash)
+  act(1, "cnr:trucker:state", true, 1000, job.issue)
   go(1, job)
   spots[1].foot = false
   play(math.ceil(job.minTime) + 2000)
   for _ = 1, 7 do
     if job.kind ~= stage then break end
     play(1000)
-    act(1, "cnr:trucker:state", true, 1000)
+    act(1, "cnr:trucker:state", true, 1000, job.issue)
   end
 end
 assert(thief.job.kind == "truckback")

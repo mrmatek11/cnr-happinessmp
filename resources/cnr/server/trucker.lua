@@ -2,17 +2,41 @@
 local cfg = Config.trucker
 local base, yard = cfg.spots[1], cfg.spots[2]
 local civ = { role = "civ", alive = true }
-local slot = 0
+local issue, leases = 0, {}
 
 -- dyspozytornia, przy której stoi gracz, albo nil
 local function desk(p)
   return CnR.near(p, base, cfg.talk) and base or CnR.near(p, yard, cfg.talk) and yard or nil
 end
 
-local function spawn(p)
-  slot = slot % #cfg.lane + 1
-  CnR.send(p, "cnr:trucker:spawn", slot, p.job.cargo.model, p.job.base == yard and 2 or 1)
+-- Rezerwacja dotyczy konkretnego stanowiska, także podczas ładowania modelu.
+local function reserve(p, j, now)
+  local lane = j.base == yard and cfg.yard.lane or cfg.lane
+  for i = 1, #lane do
+    local bay = lane[i]
+    if now >= (leases[bay] or 0) then
+      issue = issue + 1
+      leases[bay] = now + cfg.lease
+      j.issue, j.retry = issue, nil
+      return CnR.send(p, "cnr:trucker:spawn", i, j.cargo.model, j.base == yard and 2 or 1, issue)
+    end
+  end
+  j.retry = now + cfg.retry
+  if not j.warned then CnR.say(p, "truck_queue") j.warned = true end
 end
+
+local function spawn(p)
+  local j, now = p.job, System.GetTime()
+  j.waitUntil, j.warned, j.issue, j.driver, j.absent = now + cfg.wait, nil, nil, nil, nil
+  reserve(p, j, now)
+end
+
+CnR.on("cnr:trucker:blocked", { CnR.int(1) }, civ, function(p, id)
+  local j = p.job
+  if not j or j.issue ~= id or not j.waitUntil then return end
+  j.issue, j.retry = nil, System.GetTime() + cfg.retry
+  if not j.warned then CnR.say(p, "truck_queue") j.warned = true end
+end)
 
 local function route(p, j, kind, from, to)
   j.kind, j.x, j.y, j.z = kind, to.x, to.y, to.z
@@ -43,26 +67,43 @@ end
 
 -- Auto rozbite albo kierowca zginął: ładunek czeka w bazie na nowe auto, a jego stan spada o połowę.
 -- true = kurs trwa dalej.
-function CnR.truckLost(p)
+function CnR.truckLost(p, unissued)
   local j = p.job
   if not j or not j.cargo then return false end
   if j.kind == "trucklost" then return true end
   if j.kind ~= "truck" and j.kind ~= "truckload" then return false end
-  if not j.load then j.health = j.health / 2 end -- puste auto nie psuje ładunku
+  if not unissued and not j.load then j.health = j.health / 2 end -- puste auto nie psuje ładunku
+  j.issue, j.waitUntil, j.driver, j.absent = nil, nil, nil, nil
   j.kind, j.lostAt = "trucklost", System.GetTime()
   j.x, j.y, j.z = j.base.x, j.base.y, j.base.z
   CnR.send(p, "cnr:job", "", 0, 0, 0) -- klient sprząta stare auto
   CnR.send(p, "cnr:job", j.kind, j.x, j.y, j.z)
-  CnR.say(p, "truck_lost")
+  CnR.say(p, unissued and "truck_failed" or "truck_lost")
   return true
 end
 
-CnR.on("cnr:trucker:lost", {}, civ, function(p)
-  if p.job and p.job.cargo and not CnR.truckLost(p) then
+local function lost(p, unissued)
+  if not CnR.truckLost(p, unissued) then
     CnR.endJob(p)
     CnR.say(p, "truck_lost_end")
   end
+end
+
+CnR.on("cnr:trucker:lost", { CnR.int(1) }, civ, function(p, id)
+  if p.job and p.job.issue == id then lost(p) end
 end)
+
+function CnR.tickTruck(p, j, now)
+  if j.waitUntil then
+    if now >= j.waitUntil then
+      lost(p, true)
+    elseif j.retry and now >= j.retry and CnR.near(p, j.base, cfg.startRadius) then
+      reserve(p, j, now)
+    end
+  elseif j.absent and now >= j.absent then
+    lost(p)
+  end
+end
 
 function CnR.truckStopped(p, point)
   return p.onFoot == false and p.speed <= cfg.stop and CnR.near(p, point, cfg.radius)
@@ -171,7 +212,9 @@ CnR.on("cnr:trucker:start", { CnR.int(1, #cfg.spots) }, civ, function(p)
   local j = p.job
   if not j or j.kind ~= "trucklost" and j.kind ~= "truck" and j.kind ~= "truckload" then return panel(p, true) end
   if p.stars > 0 then return CnR.say(p, "job_wanted") end
-  if p.onFoot and CnR.truckLost(p) then CnR.resumeTruck(p, j, j.lostAt) end
+  if not p.onFoot then return end
+  if j.waitUntil or not CnR.ready(p, "truckReplace", cfg.replace) then return CnR.say(p, "wait") end
+  if CnR.truckLost(p) then CnR.resumeTruck(p, j, j.lostAt) end
 end)
 
 local function take(p, rows, i)
@@ -187,7 +230,7 @@ local function take(p, rows, i)
   local j = { base = from, target = target, index = row.index, cargo = cargo, count = count, health = old and old.health or cfg.full,
     pay = pay, xp = xp, load = row.load, due = limit, limit = not row.load and limit or nil, metres = math.floor(row.distance) }
   p.job, p.firstTruck = j, nil
-  if not old then spawn(p) end
+  if not old then spawn(p) else j.issue, j.absent = old.issue, old.absent end
   if j.load then route(p, j, "truckload", from, j.load) else route(p, j, "truck", old.target, target) end
   if j.limit then CnR.say(p, "truck_time", limit / 1000) end
   CnR.say(p, "truck_load", CnR.t(p.lang, "cargo_" .. cargo.key), count, (count - 1) * cfg.chain, j.pay)
@@ -254,10 +297,14 @@ local function offer(p, j)
   CnR.say(p, more and "truck_more_chat" or "truck_end_chat", cfg.back)
 end
 
-CnR.on("cnr:trucker:state", { CnR.oneOf({ true, false }), CnR.num() }, civ, function(p, driver, health)
+CnR.on("cnr:trucker:state", { CnR.oneOf({ true, false }), CnR.num(0, cfg.full), CnR.int(1) }, civ, function(p, driver, health, id)
   local j, now = p.job, System.GetTime()
-  if not j or not j.cargo or j.kind == "trucklost" then return end
+  if not j or j.issue ~= id then return end
   if now - j.startedAt >= (j.limit or Config.job.timeout) then return CnR.endJob(p) end
+  if health <= 0 then return lost(p) end
+  j.waitUntil = nil
+  driver = driver and p.onFoot == false and CnR.position(p) ~= nil
+  if driver or not j.absent then j.absent = now + cfg.abandon end
   j.health = math.max(0, math.min(j.health, health))
   j.driver = driver and now or nil
   if not driver or not CnR.truckStopped(p, j) or now < j.startedAt + j.minTime then

@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.4.11",
+    version = "0.4.12",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -611,8 +611,10 @@ Config = {
     -- NIESPRAWDZONE w grze: pas, dojazdy, stan MULE i stawki.
     trucker = {
         sprite = 33, talk = 3, heading = 270, full = 1000,
-        lane = { { -291, -609 }, { -288.5, -617 }, { -285, -625 } }, z = 5.1, halfLength = 6.5, halfWidth = 2.8,
-        yard = { lane = { { -2008, -451.4 }, { -2024, -451.4 } }, z = 4.6 }, -- podjazd placu w Acter, przodem do wyjazdu
+        lane = { { -291, -609 }, { -288.5, -617 }, { -285, -625 } }, z = 3.9, halfLength = 6.5, halfWidth = 2.8,
+        yard = { lane = { { -2008, -451.4 }, { -2024, -451.4, 90 } }, z = 3.5 }, -- podjazd placu w Acter, przodem do wyjazdu
+        margin = 0.5, lease = 12000, retry = 1000, wait = 25000, replace = 10000,
+        abandon = 120000, roll = 110, overturned = 8000, enter = 4, -- czasy w ms, wejście w metrach
         stops = { 18, 19, 20, 21, 23, 25, 28, 29, 37, 40, 45 },
         orders = 8, ttl = 180000, stagger = 15000, startRadius = 32, poll = 2000,
         distance = 1200, radius = 16, stop = 1, unload = 5000, speed = 32,
@@ -914,7 +916,7 @@ Config.scenery = {
     hysteresis = 20, clear = 3, -- zapas przy usuwaniu i odstęp od gracza
     floor = 0.3, height = 2, radius = 0.45, lift = 1, poll = 500,
     bay = { x = 2, y = 6 }, -- półwymiary stanowiska; floor: pochyły grunt też liczy się jako przeszkoda
-    lock = 2,
+    lock = 2, moved = 1.5, probe = 3,
     -- Plac ciężarówek w Acter, działa także przy on = false. Miejsce policzone z plików mapy (WPL i IDE):
     -- pusty prostokąt area bez budynków, lane to przejazd. Drobnych przedmiotów mapy te pliki nie wymieniają.
     yard = {

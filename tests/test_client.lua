@@ -430,7 +430,10 @@ fresh(true)
 CnR.addAction = CnR.addAction or function() end
 Mock.load("client/work")
 local first, second = Config.parking[1], Config.parking[2]
-Client.natives.IsAreaOccupied = function(x) return x == first.x - 2.0 end
+Client.natives.IsAreaOccupied = function(x, y, _, u, v)
+  assert(u - x > 4 and v - y > 4, "pełny obrys po obrocie")
+  return math.abs((x + u) / 2 - first.x) < 0.01
+end
 me.x, me.y, me.z = Config.spawn.x, Config.spawn.y, Config.spawn.z
 local put
 Client.natives.CreateCar = function(_, x, y) put = { x = x, y = y } return 77 end

@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 0.4.12
+
+- Baza i Acter rezerwują stanowiska osobno. Przy zajętym pasie kierowca czeka na ponowienie. Gra sprawdza grunt i wymiary auta.
+- Kierowca wraca do zamkniętego auta przez E. Porzucone, zatopione i przewrócone auto można odebrać ponownie u dyspozytora. Zajęte auto czeka na opuszczenie.
+- Poprawiono powrót dekoracji i wybór wolnego miejsca dla odebranych aut. NIESPRAWDZONE w grze.
+
 ## 0.4.11
 
 - Dyspozytor na placu ciężarówek w Acter wydaje kursy (E), a auto czeka na podjeździe placu. Wcześniej był tylko ozdobą.

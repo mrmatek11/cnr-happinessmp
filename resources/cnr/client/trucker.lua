@@ -2,7 +2,13 @@
 local cfg = Config.trucker
 local draw, action = CnR.starts("trucker", cfg)
 local truck, loading, stopped
-local pending = {}
+local pending, issue, tipped, latest = {}, nil, nil, 0
+
+-- Usunięcie sieciowe może nie dojść od razu. Nie wydawaj drugiego auta w tym czasie.
+local function remove(car)
+  CnR.removeRide(car, pending, stopped)
+  if not stopped and Game.DoesVehicleExist(car) then pending[car] = true end
+end
 
 CnR.sends("/kurier", "cnr:trucker")
 CnR.sends("/courier", "cnr:trucker")
@@ -12,13 +18,25 @@ end)
 CnR.addAction(function()
   local id, char = CnR.me()
   if Game.IsPlayerDead(id) then return end
+  -- Drzwi pozostają zablokowane dla wszystkich. Tylko właściciel ma akcję wejścia.
+  if truck and Game.DoesVehicleExist(truck) and not Game.IsCharInAnyCar(char) and Game.GetDriverOfCar(truck) == 0 then
+    local x, y, z = Game.GetCarCoordinates(truck)
+    if CnR.distance(CnR.here(), { x = x, y = y, z = z }) <= cfg.enter then
+      local car = truck
+      return { text = CnR.t(CnR.lang, "truck_enter"), run = function()
+        if car == truck and Game.DoesVehicleExist(car) and Game.GetDriverOfCar(car) == 0 then
+          Game.WarpCharIntoCar(char, car)
+        end
+      end }
+    end
+  end
   local offer = action(char)
   if offer and truck then offer.text = CnR.t(CnR.lang, "truck_new") end -- utknęło albo zostało daleko
   return offer
 end)
 
 function CnR.clearTruck()
-  loading = nil
+  loading, tipped = nil, nil
   if CnR.menu == "trucker" then CnR.closeMenu() end
   local car = truck
   truck = nil
@@ -28,7 +46,7 @@ function CnR.clearTruck()
     local p = CnR.here()
     Game.WarpCharFromCarToCoord(char, p.x + 0.0, p.y + 0.0, p.z + 0.0)
   end
-  CnR.removeRide(car, pending, stopped)
+  remove(car)
 end
 
 CnR.onStop(function()
@@ -37,24 +55,29 @@ CnR.onStop(function()
   for car in pairs(pending) do CnR.removeRide(car, pending, true) end
 end)
 
-local function cancel()
-  CnR.clearTruck()
-  CnR.show("truck_failed")
-  Events.CallRemote("cnr:job:quit", {})
-end
-
+-- NIESPRAWDZONE w grze: na obu pasach oś długa leży na X (90 lub 270 stopni).
 local function create(model, slot, from)
-  local z, l, w = from.z + 0.0, cfg.halfLength, cfg.halfWidth
-  for i = 0, #from.lane - 1 do
-    local spot = from.lane[(slot + i - 1) % #from.lane + 1]
-    local x, y = spot[1] + 0.0, spot[2] + 0.0
-    if not Game.IsAreaOccupied(x-l, y-w, z-w, x+l, y+w, z+w, false, true, true, false, false) then -- te same flagi co przy parkingu bazy
-      return Game.CreateCar(model, x, y, z, true)
-    end
-  end
+  local spot, l, w = from.lane[slot], cfg.halfLength, cfg.halfWidth
+  if not spot or next(pending) then return end
+  local x, y = spot[1] + 0.0, spot[2] + 0.0
+  local ok, z = Game.GetGroundZFor3dCoord(x, y, from.z + Config.scenery.probe)
+  if not ok or math.abs(z - from.z) > Config.scenery.drop then return end
+  local a, b, low, c, d, high = Game.GetModelDimensions(model)
+  if a >= c or b >= d or math.max(-a, c) + cfg.margin > w or math.max(-b, d) + cfg.margin > l then return end
+  if Game.IsAreaOccupied(x-l, y-w, z+Config.scenery.floor, x+l, y+w, z+high-low+cfg.margin,
+    false, true, true, true, false) then return end
+  local car = Game.CreateCar(model, x, y, z-low+0.0, true)
+  if not car or car == 0 or not Game.DoesVehicleExist(car) then return end
+  Game.SetCarHeading(car, (spot[3] or cfg.heading) + 0.0)
+  if not Game.SetCarOnGroundProperly(car) then remove(car) return end
+  Game.LockCarDoors(car, Config.scenery.lock)
+  return car
 end
 
-CnR.hear("cnr:trucker:spawn", function(slot, name, base)
+CnR.hear("cnr:trucker:spawn", function(slot, name, base, id)
+  if stopped or id <= latest then return end
+  latest, issue = id, id
+  local expires = System.GetTime() + cfg.lease - cfg.retry
   CnR.clearTruck()
   CnR.unmark("trucker")
   local request = {}
@@ -68,12 +91,11 @@ CnR.hear("cnr:trucker:spawn", function(slot, name, base)
       return
     end
     loading = nil
-    if not model then return cancel() end
-    truck = create(model, slot, base == 2 and cfg.yard or cfg)
-    Game.MarkModelAsNoLongerNeeded(model)
-    if not truck or truck == 0 then return cancel() end
-    Game.SetCarHeading(truck, cfg.heading + 0.0)
-    Game.SetCarOnGroundProperly(truck)
+    if model then
+      if System.GetTime() < expires then truck = create(model, slot, base == 2 and cfg.yard or cfg) end
+      Game.MarkModelAsNoLongerNeeded(model)
+    end
+    if not truck then return Events.CallRemote("cnr:trucker:blocked", { id }) end
     local _, char = CnR.me()
     Game.WarpCharIntoCar(char, truck)
   end)
@@ -83,20 +105,31 @@ Events.Subscribe("scriptInit", function()
   Thread.Create(function()
     local poll, report = 0, 0
     while not stopped do
-      for car in pairs(pending) do CnR.removeRide(car, pending, stopped) end
       local now = System.GetTime()
       if CnR.menu == "trucker" and now >= poll then
         poll = now + cfg.poll
         Events.CallRemote("cnr:trucker:poll", {})
       end
-      if truck and now >= report then
+      local due = now >= report
+      if due then
+        for car in pairs(pending) do remove(car) end
         report = now + Config.pos.interval
-        if not Game.DoesVehicleExist(truck) or Game.IsCarDead(truck) then
+      end
+      if truck and due then
+        local dead = not Game.DoesVehicleExist(truck) or Game.IsCarDead(truck)
+        -- NIESPRAWDZONE w grze: po dachowaniu dajemy czas na powrót na koła.
+        if not dead then
+          tipped = math.abs(Game.GetCarRoll(truck)) > cfg.roll and (tipped or now) or nil
+          dead = Game.IsCarInWater(truck) or tipped and now - tipped >= cfg.overturned
+        end
+        if dead then
           CnR.clearTruck()
-          Events.CallRemote("cnr:trucker:lost", {})
+          Events.CallRemote("cnr:trucker:lost", { issue })
         else
           local _, char = CnR.me()
-          Events.CallRemote("cnr:trucker:state", { Game.GetDriverOfCar(truck) == char, Game.GetCarHealth(truck) })
+          local driver = Game.GetDriverOfCar(truck) == char
+          Game.FreezeCarPosition(truck, not driver)
+          Events.CallRemote("cnr:trucker:state", { driver, Game.GetCarHealth(truck), issue })
         end
       end
       Thread.Pause(CnR.spawned and draw() and 0 or Config.tick)

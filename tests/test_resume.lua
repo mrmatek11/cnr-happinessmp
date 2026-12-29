@@ -43,7 +43,7 @@ local function unload(p)
     for _ = 1, 7 do
       if p.job.kind == "truckback" then break end
       at(p, p.job)
-      fire(p.id, "cnr:trucker:state", true, 1000)
+      fire(p.id, "cnr:trucker:state", true, 1000, p.job.issue)
     end
     Mock.now = Mock.now + math.ceil(p.job.minTime)
   end
