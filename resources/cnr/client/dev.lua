@@ -32,7 +32,7 @@ local function watchDeath()
 end
 
 Events.Subscribe("scriptInit", function()
-  log("panel: M > Test (nick w admins.txt). Komendy: /id /kill /self /spawn /mark OPIS /test AKCJA WARTOSC ID /colour N /tag N")
+  log("panel: M > Test (nick w admins.txt). Komendy: /id /kill /self /spawn /mark OPIS /test AKCJA WARTOSC ID /colour N /tag N /traction N")
   Thread.Create(function()
     while true do
       if CnR.spawned then watchDeath() end
@@ -69,6 +69,15 @@ CnR.command("/colour", function(word)
   CnR.marker("colour", pos.x + 20, pos.y, pos.z, 6, false, n)
   Game.SetPlayerColour(Game.GetPlayerId(), n)
   log("kolor %d: znacznik na mapie i nick (nick widzi drugi klient tylko po swojej komendzie)", n)
+end)
+
+-- Strojenie Config.drift.traction: działa od razu na auto, w którym siedzisz, i na własny driftowóz do wyjścia z gry.
+CnR.command("/traction", function(word)
+  local n, _, char = tonumber(word), CnR.me()
+  if not n or not Game.IsCharInAnyCar(char) then return end
+  Config.drift.traction = n
+  Game.SetCarTraction(Game.GetCarCharIsUsing(char), n + 0.0)
+  log("przyczepnosc %.2f", n)
 end)
 
 -- Akcja panelu testowego; serwer sprawdza, czy nadawca jest administratorem.

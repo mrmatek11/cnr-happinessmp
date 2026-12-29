@@ -8,7 +8,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 2. Każde zdarzenie klient -> serwer idzie przez `CnR.on` (server/core.lua). Zakaz gołego `Events.Subscribe(..., true)` na serwerze.
 3. Zdarzenia wbudowane (`playerDisconnect`, `playerDamage`) subskrybujemy **bez** `true`, żeby klient nie mógł ich udać.
 4. Klient nigdy nie wysyła kwot, XP, nagród ani liczby gwiazdek. Wysyła tylko zamiar i ID.
-5. SQL tylko z `?` i tylko w server/data.lua (także `owed` i `race_records` wyścigów), server/account.lua i server/role.lua, a dla tabeli `daily` w server/progress.lua, `achievements` i `weekly` w server/achievements.lua, `bans` w server/admin.lua `place_fixes` w server/places.lua i `test_marks` w server/dev.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
+5. SQL tylko z `?` i tylko w server/data.lua (także `owed` i `race_records` wyścigów), server/account.lua i server/role.lua, a dla tabeli `daily` w server/progress.lua, `achievements` i `weekly` w server/achievements.lua, `bans` w server/admin.lua `place_fixes` w server/places.lua, `drift_records` w server/drift.lua i `test_marks` w server/dev.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
 6. Czas: `System.GetTime()` w ms. Każda pętla ma `Thread.Pause`.
 7. Kasa, XP, gwiazdki i stan rannego zmieniają się tylko przez funkcje z punktu 4.
 8. Liczby są tylko w shared/config.lua, teksty dla gracza tylko w shared/locale.lua i shared/text_*.lua (pl i en).
@@ -27,6 +27,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/core.lua, client/main.lua, client/ui.lua | strażnik zdarzeń, pozycje, spawn, komendy, znaczniki, most do GUI | wspólne |
 | server/backup.lua | dzienna kopia bazy | 1. Dane |
 | server/freeroam.lua, client/freeroam.lua, shared/text_freeroam.lua | okradanie przechodniów i skrytki dnia; teksty także serii napadów, taksówki, wypłaty za grę i HUD wyścigu | 4. Auta i prace |
+| server/drift.lua, client/drift.lua, shared/text_drift.lua | drift: punkty, nagrody, rekordy, konkurs i przyczepność driftowozów; `Config.drift` | 4. Auta i prace |
 | server/smuggle.lua | przemyt na czas; teksty w text_work | 4. Auta i prace |
 | server/waves.lua, client/waves.lua, shared/text_waves.lua | fale bandytów: serwer liczy czas i płaci, bandyci tylko u klienta | 4. Auta i prace |
 | server/redzone.lua, client/redzone.lua, shared/text_redzone.lua | redzone: walki cywilów bez policji, /redzone | 2. Policja |
@@ -84,6 +85,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | inZone, zoneCash, zoneStreak | strefa/nil, int/nil, int/nil | w redzone; kasa za zabójstwa od wejścia (przepada przy śmierci tam); seria. Tylko redzone.lua |
 | zoneDeath, zoneKilled, protectUntil | miejsce/nil, bool/nil, ms | śmierć na zasadach strefy (środek koła), strefa już policzyła zabójstwo, ochrona po wstaniu; czyści je medic.lua |
 | race | {next, at}/nil | udział w wyścigu: numer następnego punktu trasy i czas poprzedniego; tylko server/race.lua |
+| drift | {at, pos, metres}/nil | trwające combo driftu: start i droga według serwera; tylko server/drift.lua |
 | hot | bool/nil | miał co najmniej 2 gwiazdki od ostatniego wyczyszczenia; tylko police.lua |
 | leaving | bool/nil | właśnie wychodzi z serwera; ustawia core, czyta police |
 | skin | int | numer stroju z `Config.skins[role]` dla obecnej roli |
@@ -108,6 +110,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.setOwed(account, kwota)`, `CnR.collect(player)` | data | pieniądze z wyścigu należne kontu (tabela `owed`); collect zmienia saldo i usuwa należność w jednej transakcji, zwraca false po odmowie |
 | `CnR.settleRace(owed, stakes)` | data | zatwierdza podział całej puli. Po błędzie race ponawia zapis co `race.retry` i blokuje kolejne zapisy do wyścigu |
 | `CnR.nearRecord(player)` | race | rekord trasy z najbliższego startu dla menu |
+| `CnR.driftBoard(player)` | drift | {best, top: [{name, score}]} dla menu i `/drift` |
 | `CnR.raceRecord(track)`, `CnR.setRaceRecord(track, player, ms)` | data | rekord trasy |
 | `CnR.collectRace(player)`, `CnR.stopPlaceRace(place)` | race | po logowaniu (chyba że trwa wyścig z wpisowym tego konta); poprawka miejsca z trasy odwołuje wyścig i zwraca wpisowe |
 | `CnR.send(player, name, ...)` | core | zdarzenie do gracza |
@@ -195,11 +198,15 @@ Oddanie napastnikowi przez `hitMemory` to obrona, nie przestępstwo. Medyk nie z
 
 ### Reżyser, wzgórze, obława
 
-Rodzaje z `event.kinds`: walizka (ktokolwiek aktywny), gorąca dzielnica i bank (co najmniej 1 cywil), konwój (co najmniej 2 aktywnych). Do tego `hill`, `battle`, `manhunt`, `waves` i `race`.
+Rodzaje z `event.kinds`: walizka (ktokolwiek aktywny), gorąca dzielnica i bank (co najmniej 1 cywil), konwój (co najmniej 2 aktywnych). Do tego `hill`, `battle`, `manhunt`, `waves`, `race` i `drift`.
 
 Wzgórze: co najmniej 2 aktywnych cywilów i 0 policji na starcie, włączone miejsce poza bazą, `hill.radius`, `hill.duration`. Punkt za sekundę dostaje żywy cywil, który jest w kole sam albo tylko z ekipą; obcy w kole = nikt. Medyk i policjant ani nie zbierają, ani nie blokują. Na końcu pierwsza trójka z co najmniej `minScore` punktów dostaje łup do ręki i XP, tylko jeśli w kole był też ktoś spoza jej ekipy.
 
 W kole wzgórza i bitwy o sklep (`CnR.inHill`) trafienie cywila w cywila, gdy obaj są w środku, nie daje gwiazdek ani za obrażenia, ani za śmierć, i nie daje obrony na zewnątrz; zgłoszone strzały i bicie też nie (kradzież auta nadal). Nie ma tam nagród ani zasad redzone: śmierć idzie zwykłą drogą (medyk, szpital), gwiazdki zostają. Nagrody za poszukiwanego i ściganego działają jak wszędzie. Policjant na służbie w trakcie niczego nie zmienia.
+
+Drift (server/drift.lua): kąt poślizgu i prędkość zna tylko klient, więc zgłasza początek combo i punkty na końcu. Serwer mierzy czas między zgłoszeniami i drogę z przyjętych pozycji, wymaga `drift.minTime` i `drift.minPath`, a punkty tnie do `rate × sekundy × mnożnik możliwy w tym czasie`, najwyżej za `drift.maxTime`. Wypłata ma limit na combo, przerwę i limit konta na godzinę (w pamięci serwera). Wynik bez wypłaty nadal liczy się do rekordu i konkursu. Konkurs `drift` potrzebuje 2 aktywnych w dowolnych rolach; wygrywa najlepsze combo, ale tylko, gdy wynik ma też ktoś spoza ekipy zwycięzcy i z innego IP. Zdarzenie nie używa `cnr:event`, tylko odliczania `timer_drift`.
+
+Driftowozy to osobne pozycje w `Config.cars` (grupa `drift`, klucze `drift_*`) z modelem zwykłego auta. Wszystko po stronie serwera idzie po kluczu, więc zwykłe i driftowe Futo to dwa auta w garażu. Przyczepność ustawia klient właściciela, gdy sam prowadzi; inny kierowca ma zwykłą. Modeli z `export.models` nie wolno tu użyć, bo eksport rozpoznaje auto po modelu.
 
 Bitwa o sklep (`battle`, server/hill.lua): co najmniej `battle.civs` aktywnych cywilów i 0 policji na starcie. Miejsce to włączone miejsce na zewnątrz z typu z `robbery.kinds` poza bankiem; `battle.radius`, `battle.duration`. Punkty i warunek obcego w kole jak na wzgórzu (`/hill` pokazuje też bitwę). Wygrywa jeden z co najmniej `battle.minScore` punktów: `battle.cash` do ręki i XP, z mnożnikami jak wzgórze (dzień "hill"). Potem przez `battle.own` jest właścicielem sklepu: po udanym napadzie kogoś innego w tym miejscu dostaje do ręki dodatkowo `battle.cut` z łupu rabusia (rabuś nic nie traci), razem najwyżej `battle.cap` za jedno przejęcie. Tylko gdy właściciel jest w grze jako cywil; nigdy z jego ekipy (także byłej z bitwy), nigdy z tego samego IP i tylko w limicie `CnR.pairReady("battle")`. Własność jest w pamięci serwera. Komunikaty: start i czas od klienta (`event_battle`, bez `event_end`), na końcu zwycięzca albo brak zwycięzcy, zwycięzcy wypłata, właścicielowi udział.
 
@@ -296,6 +303,9 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:race` | - | civ, alive | `/race`: bez zadania i napadu, świeża pozycja; otwarcie: kasa, `race.cooldown`; dołączenie: trwają zapisy, kasa |
 | `cnr:mug` | - | civ, alive | pieszo, bez zadania, napadu, wyścigu i fal, `mug.cooldown`, `mug.move` od poprzedniego miejsca |
 | `cnr:stash` | - | - | `/stash`: ile znalezionych i odległość do najbliższej skrytki |
+| `cnr:drift:start` | - | alive | początek combo: w aucie, świeża pozycja |
+| `cnr:drift:stop` | points:int od `drift.minScore` | alive | koniec combo: trwa od `cnr:drift:start`, minimalny czas i droga według serwera; punkty są cięte |
+| `cnr:drift:info` | - | - | `/drift`: własny rekord i najlepsi |
 | `cnr:race:quit` | - | - | `/race quit`: bierze udział |
 | `cnr:export:start` | - | civ, alive | wolny, daleko od doków, przerwa po poprzedniej dostawie |
 | `cnr:party:invite` | target:int | - | zalogowany, wolne miejsce, cel bez ekipy; zapraszać może tylko lider; bez ekipy powstaje nowa |
@@ -371,7 +381,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `account` | {name, exists} | serwer data |
 | `state` | {role, money, cash, xp, level, stars, levelXp, nextXp}; pierwszy `state` = zalogowany; role "" = brak | ui.lua |
 | `achievements` | {tasks: [{key, tier, progress, goal, money, xp}], top: [{key, rows: [{name, score}]}]} najbliższy lub ostatni próg i pierwsza piątka tygodnia przy otwarciu zakładki | serwer achievements |
-| `events` | {kind, ms, hour, bonus, record?: {name, time}} = trwa i tyle zostało; bez kind: za ms następne; hour i bonus (%) = godzina zdarzeń; record = rekord najbliższej trasy wyścigu, puste name = brak; przy otwarciu Rozrywki | serwer director |
+| `events` | {kind, ms, hour, bonus, record?: {name, time}, drift?: {best, top: [{name, score}]}} = trwa i tyle zostało; bez kind: za ms następne; hour i bonus (%) = godzina zdarzeń; record = rekord najbliższej trasy wyścigu, puste name = brak; przy otwarciu Rozrywki | serwer director |
 | `redzones` | {ms?, closing?, metres?, always: [{key, metres}], top: [{name, kills}]}; bez ms ruchoma zamknięta, metres "?" bez pozycji; przy otwarciu Rozrywki | serwer redzone |
 | `garage` | {active?: klucz auta} po zmianie aktywnego prywatnego pojazdu. Przycisk `garage` przełącza GPS, `park` prosi o schowanie | klient work |
 | `cars` | {list: [{key, colour}], slots} | serwer data |
@@ -385,12 +395,16 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `wanted` | [{id, name, stars, colour: "RRGGBB", text, distance?, bounty?, tracked}] | police.lua |
 | `job` | {kind, text} albo {} | work.lua |
 | `race` | {place, of, cp, cps, ms} = miejsce, liczba na starcie, zaliczone punkty z metą i czas od startu; tylko przy zmianie; {} = koniec | serwer race |
+| `drift` | {points, mult, left, link} = trwające combo; left z link ms do jego końca; {} = koniec | drift.lua |
+| `driftEnd` | {score, money, xp, note?, best} = wynik po cięciu, na 5 s; note = "wait" albo "limit", gdy bez nagrody; best = własny rekord | serwer drift |
 | `export` | {model, reward} | work.lua |
 | `open` | {menu, pad}; {} = zamknij; pad = gracz używa pada, więc podpowiedzi pokazują jego przyciski | ui.lua |
 | `pad` | {key} = naciśnięty przycisk pada jako nazwa klawisza (`Config.pad.keys`); strona obsługuje go tak jak klawiaturę | ui.lua |
 | `prompt` | {text, key, pad}; bez text = schowaj; pad = gracz używa pada, więc klawisze na HUD pokazują jego przyciski | ui.lua |
 | `tasks` | {} = schowaj albo pokaż panel zadań (klawisz `Config.keys.tasks`, `/tasks`); strona pomija to, gdy panelu i tak nie byłoby widać | ui.lua |
 | `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug | ui.lua |
+| `prompt` | {text, key}; bez text = schowaj | ui.lua |
+| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug, drift | ui.lua |
 | `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
 | `dead` | {text, ms} = nakładka rannego z odliczaniem (ms może nie być); {} = koniec | medic.lua |
 | `toast` | {text} powiadomienie na ekranie i w menu, z kodami `{RRGGBB}`; kilka naraz układa się w stos, a powtórka i kolejna liczba odliczania (`3...`) zastępują starą | main.lua |
@@ -469,6 +483,9 @@ CREATE TABLE IF NOT EXISTS weekly (
 CREATE TABLE IF NOT EXISTS race_records (   -- track = numery miejsc trasy i jej długość
   track TEXT PRIMARY KEY, account_id INTEGER NOT NULL, ms INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS drift_records (  -- najlepsze combo konta
+  account_id INTEGER PRIMARY KEY, score INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS daily (          -- key = wyzwanie, a "all" = komplet; day 0 = pierwsze kroki
   account_id INTEGER NOT NULL, day INTEGER NOT NULL, key TEXT NOT NULL,
   progress INTEGER NOT NULL DEFAULT 0,
@@ -491,6 +508,7 @@ Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się 
 - Najwyżej `newPerIp` nowych kont z jednego IP na `newWindow`, żeby nie opłacało się farmić na świeżych kontach.
 - Przyjęte ograniczenia: kto raz trafi gracza, a ten zaraz zgłosi śmierć, dostaje gwiazdki za zabójstwo, nawet gdy ofiara kłamie. Ktoś z wieloma wcześniej założonymi kontami może farmić areszty co `rewardCooldown`. Stojące konta podnoszą limit policji.
 - Model auta na eksport zna tylko klient. Chroni minimalny czas dojazdu i przerwa po dostawie.
+- Drift: serwer nie widzi kąta, kierowcy ani zderzeń. Oszust jadący prosto dostanie najwyżej `drift.hourMoney` na godzinę, ale może wpisać się do rekordów i wygrać konkurs wynikiem do granicy.
 - Pierwsza pozycja po wejściu jest przyjmowana bez sprawdzania, więc oszust może się przenieść przez ponowne wejście.
 - Ograniczenie: oszust może "jechać" do limitu prędkości bez auta i może kłamać, że nie jest ranny. Nagrody mają dlatego minimalny czas i cooldown.
 
@@ -507,6 +525,8 @@ Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się 
 | Jakie numery kolorów daje `SetPlayerColour` i `ChangeBlipColour`? (`/colour N`) | kolor nicku i znacznika; kolor w `/wanted` działa niezależnie |
 | Czy po ulicach jeżdżą auta z `Config.export.models` i czy `IsCharInModel` je rozpoznaje? | eksport |
 | Czy do doków z `Config.export.docks` da się dojechać? | eksport |
+| Jaką skalę ma `SetCarTraction` i czy ustawienie trzyma się do końca jazdy? (`/traction N`) | `drift.traction`, driftowozy |
+| Czy `GetCarSpeedVector(auto, false)` daje wektor w układzie świata? | kąt driftu; jeśli w układzie auta, jazda na wprost dawałaby punkty zależnie od kierunku świata |
 | Czy `IsPedJacking` łapie kradzież auta? | gwiazdka za kradzież |
 | Czy czat i napis na ekranie pokazują polskie znaki? | teksty |
 | Co robi etykieta "STRING" i flaga 1 w `PrintStringWithLiteralStringNow`? | HUD |

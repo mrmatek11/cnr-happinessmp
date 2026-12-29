@@ -70,7 +70,7 @@ function fitGoals() {
 function bottom() {
   if (!S.state) return null;
   const tasks = !S.menu && hudTasks();
-  const now = Date.now(), job = filled(S.job), rob = filled(S.rob), race = S.race, prompt = obj(S.prompt);
+  const now = Date.now(), job = filled(S.job), rob = filled(S.rob), race = S.race, prompt = obj(S.prompt), drift = S.drift, slid = S.driftEnd;
   const strip = (k, label, value, ratio) => h("div.strip", { "data-k": k },
     h("span", null, label), h("b", null, value), ratio !== undefined && bar(ratio, "drain"));
   return [
@@ -79,6 +79,12 @@ function bottom() {
         h("b.place", { class: race.place === 1 && "first" }, String(num(race.place)), h("small", null, "/" + num(race.of))),
         h("div", null, h("span", null, t("ui_race_points")), h("b", null, `${num(race.cp)}/${num(race.cps)}`)),
         h("div", null, h("span", null, t("ui_race_time")), h("b", null, clock(now - race.started)))),
+      drift ? h("div.drift", { "data-k": "drift" },
+        h("b.score", null, points(drift.points)), h("b.mult", null, "×" + num(drift.mult)), bar(drift.left / drift.link))
+        : slid && h("div.drift.done", { "data-k": "drifted" },
+          h("span", null, t("ui_drift_done")), slid.best && h("em", null, t("ui_drift_best")),
+          h("b.score", null, points(slid.score)),
+          h("small", { class: slid.note && "none" }, slid.note ? t("ui_drift_" + slid.note) : `+${money(slid.money)} · ${num(slid.xp)} XP`)),
       rob && strip("rob", t("ui_loot"), money(rob.cash)),
       Object.entries(S.timers).map(([key, timer]) =>
         strip("t" + key, t("timer_" + key), clock(timer.ends - now), (timer.ends - now) / timer.ms)),
@@ -473,6 +479,8 @@ const RECEIVE = {
   players: d => { S.players = d; },
   wanted: d => { S.wanted = d; },
   race: d => { S.race = d.of ? { ...d, started: Date.now() - num(d.ms) } : null; },
+  drift: d => { S.drift = d.mult ? d : null; },
+  driftEnd: d => { S.driftEnd = d; later("drift", 5000, () => { S.driftEnd = null; }); },
   job: d => { S.job = d.kind || d.text ? d : null; },
   export: d => { S.export = d.model ? d : null; },
   prompt: d => { S.prompt = d; },

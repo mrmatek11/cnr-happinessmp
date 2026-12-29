@@ -1,7 +1,7 @@
 -- 0.1: seria napadów, okradanie, taksówka, skrytki dnia i wypłata za aktywną grę.
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "shared/text_police",
   "shared/text_medic", "shared/text_work", "shared/text_service", "shared/text_party", "shared/text_progress",
-  "shared/text_achievements", "shared/text_freeroam", "server/core", "server/sha256", "server/data", "server/role",
+  "shared/text_achievements", "shared/text_freeroam", "shared/text_drift", "server/core", "server/sha256", "server/data", "server/role",
   "server/account", "server/progress", "server/achievements", "server/party", "server/police", "server/robbery",
   "server/medic", "server/case", "server/director", "server/work", "server/shop", "server/service", "server/freeroam")
 

@@ -229,6 +229,27 @@ Config = {
     -- Wypłata za każde `minutes` minut aktywnej gry; stojący się nie liczy, służby dostają więcej.
     playPay = { minutes = 15, money = 300, xp = 40, service = 1.5 },
 
+    -- Drift: punkty liczy klient (client/drift.lua), serwer tnie je do granicy z tych samych liczb i płaci (server/drift.lua).
+    drift = {
+        minAngle = 15, fullAngle = 50, maxAngle = 90, -- stopnie między autem a kierunkiem jazdy; powyżej 90 auto jedzie tyłem
+        minSpeed = 8, fullSpeed = 25, -- m/s; poniżej minSpeed (obracanie się w miejscu) nie ma punktów
+        rate = 100,                 -- punkty na sekundę przy pełnym kącie i prędkości, razy mnożnik
+        step = 3000, maxMult = 5,   -- mnożnik rośnie o 1 co tyle ms samego poślizgu
+        link = 1500,                -- tyle ms na połączenie następnego driftu
+        crash = 10,                 -- większy nagły spadek zdrowia auta kasuje combo
+        maxTime = 60000,            -- dłuższe combo kończy się samo
+        minScore = 250,             -- słabsze combo się nie liczy
+        minTime = 2500, minPath = 3, -- według serwera: czas combo i średnio tyle m/s drogi
+        money = 0.05, maxMoney = 250, xp = 0.1, -- $ za punkt, limit na combo, XP za każdego $
+        cooldown = 10000, hourMoney = 1500, -- przerwa między wypłatami i limit konta na godzinę
+        goalScore = 1000,           -- od tylu punktów combo liczy się do wyzwania i osiągnięcia (liczba jest też w tekstach)
+        top = 5,
+        contest = { time = 240000, players = 2, money = 1200, xp = 120 }, -- konkurs reżysera: najlepsze combo
+        -- Przyczepność aut z grupy drift. Skala SetCarTraction jest niesprawdzona (zakładamy 1 = zwykła, mniej = ślizga się):
+        -- dostroić w grze komendą /traction N (Config.dev) i wpisać tutaj.
+        traction = 0.7,
+    },
+
     waves = {                       -- fale bandytów (server/waves.lua)
         radius = 80,                -- wyjście z koła kończy walkę
         prep = 5000, pause = 10000, -- przed pierwszą falą i między falami
@@ -330,7 +351,7 @@ Config = {
     rewardCooldown = 30000,         -- a jeden gracz: nagroda tego samego rodzaju najwyżej tak często
 
     -- Prywatne auta cywila, kupowane w salonie. group = zakładka w salonie.
-    carGroups = { "cars", "sport", "suv", "bikes" }, -- zakładki salonu i /cars GRUPA
+    carGroups = { "cars", "sport", "drift", "suv", "bikes" }, -- zakładki salonu i /cars GRUPA
     cars = {
         manana      = { group = "cars",  model = "MANANA",      price = 1800, level = 1 },
         blista      = { group = "cars",  model = "BLISTA",      price = 2500, level = 1 },
@@ -364,6 +385,13 @@ Config = {
         turismo     = { group = "sport", model = "TURISMO",     price = 125000, level = 22 },
         infernus    = { group = "sport", model = "INFERNUS",    price = 150000, level = 25 },
         bullet      = { group = "sport", model = "BULLET",      price = 200000, level = 28 },
+        -- driftowozy: te same modele co wyżej, osobny klucz i zakup; mniejszą przyczepność ustawia im client/drift.lua
+        drift_futo     = { group = "drift", model = "FUTO",     price = 8000, level = 4 },
+        drift_sentinel = { group = "drift", model = "SENTINEL", price = 24000, level = 8 },
+        drift_sabregt  = { group = "drift", model = "SABREGT",  price = 30000, level = 10 },
+        drift_buffalo  = { group = "drift", model = "BUFFALO",  price = 50000, level = 13 },
+        drift_banshee  = { group = "drift", model = "BANSHEE",  price = 74000, level = 17 },
+        drift_comet    = { group = "drift", model = "COMET",    price = 100000, level = 20 },
         landstalker = { group = "suv",   model = "LANDSTALKER", price = 14000, level = 6 },
         rebla       = { group = "suv",   model = "REBLA",       price = 19000, level = 7 },
         cavalcade   = { group = "suv",   model = "CAVALCADE",   price = 27000, level = 9 },
@@ -508,7 +536,7 @@ Config = {
 
     achievements = {
         kinds = { "rob", "arrest", "revive", "courier", "export", "escape", "patrol", "patient", "convoy",
-            "taxi", "mug", "stash" },
+            "taxi", "mug", "stash", "drift" },
         groups = {
             { key = "jobs", kinds = { courier = true, taxi = true, patrol = true, patient = true } },
             { key = "aid", kinds = { patient = true, revive = true } },
@@ -526,7 +554,7 @@ Config = {
     daily = {
         groups = {
             { { key = "courier", goal = 3, money = 600, xp = 80 }, { key = "courier", goal = 5, money = 1100, xp = 130 },
-              { key = "taxi", goal = 4, money = 800, xp = 100 } },
+              { key = "taxi", goal = 4, money = 800, xp = 100 }, { key = "drift", goal = 2, money = 600, xp = 80 } },
             { { key = "rob", goal = 2, money = 700, xp = 100 }, { key = "escape", goal = 1, money = 500, xp = 80 },
               { key = "export", goal = 1, money = 800, xp = 100 }, { key = "mug", goal = 5, money = 500, xp = 80 } },
             { { key = "patrol", goal = 3, money = 600, xp = 80 }, { key = "patient", goal = 3, money = 600, xp = 80 } },

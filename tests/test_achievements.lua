@@ -2,7 +2,7 @@
 local now = { year = 2026, month = 12, day = 31, wday = 5 }
 os.date = function(format) assert(format == "*t"); return now end
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "shared/text_progress",
-  "shared/text_achievements", "shared/text_freeroam", "server/core", "server/progress")
+  "shared/text_achievements", "shared/text_freeroam", "shared/text_drift", "server/core", "server/progress")
 -- Istniejące konta bez tabel postępu.
 Database.Execute("CREATE TABLE accounts (id INTEGER PRIMARY KEY, name TEXT)", {})
 for i = 1, 7 do Database.Execute("INSERT INTO accounts VALUES (?, ?)", { i, "nick" .. i }) end
@@ -31,7 +31,7 @@ CnR.did(p, "fake")
 assert(#Database.Select("SELECT * FROM achievements", {}) == 0)
 assert(#Database.Select("SELECT * FROM weekly", {}) == 0)
 local data = read(1, "menu")
-assert(#data.tasks == 15 and #data.top == 3 and #data.top[1].rows == 0)
+assert(#data.tasks == 16 and #data.top == 3 and #data.top[1].rows == 0)
 for _, a in ipairs(data.tasks) do
   for _, lang in ipairs({ "pl", "en" }) do assert(CnR.allTexts(lang)["ach_" .. a.key]) end
 end

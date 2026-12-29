@@ -15,6 +15,8 @@
 - Osiem skrytek dnia na mapie, co dzień w innych miejscach. Komenda `/stash`.
 - Wypłata za każde 15 minut aktywnej gry.
 - Miejsce, punkty i czas w trakcie wyścigu.
+- Drift: punkty za kąt i prędkość, mnożnik za połączone poślizgi, nagroda i rekordy serwera. Komenda `/drift` i zakładka Rozrywka. Reżyser zdarzeń ogłasza konkurs na najlepsze combo.
+- Driftowozy w salonie: sześć aut z mniejszą przyczepnością, od Futo do Cometa.
 - Nowe wyzwania dnia i osiągnięcia: kursy taksówką, przechodnie, skrytki.
 - Menu przy lewej krawędzi ekranu: lista działów, strzałki, Enter i Backspace. Radar i postać zostają widoczne.
 - Obsługa pada: przytrzymany Select otwiera menu, krzyżak wybiera, A zatwierdza, B cofa, LB uruchamia akcję.

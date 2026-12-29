@@ -132,6 +132,7 @@ local texts = {
 
   ui_cars = { pl = "Auta", en = "Cars" },
   ui_sport = { pl = "Sportowe", en = "Sports" },
+  ui_drift = { pl = "Drift", en = "Drift" },
   ui_suv = { pl = "SUV-y", en = "SUVs" },
   ui_bikes = { pl = "Motory", en = "Bikes" },
   ui_slots = { pl = "Wolne miejsca: %d z %d", en = "Free slots: %d of %d" },
@@ -261,6 +262,8 @@ local items = {
   huntley = "Huntley Sport", patriot = "Patriot", serrano = "Serrano", cavalcade2 = "Cavalcade FXT", faggio = "Faggio",
   faggio2 = "Faggio Classic", sanchez = "Sanchez", pcj = "PCJ-600", vader = "Vader", zombie = "Zombie",
   nrg = "NRG 900", bobber = "Bobber", bati = "Bati 800", akuma = "Akuma", hexer = "Hexer",
+  drift_futo = "Futo Drift", drift_sentinel = "Sentinel Drift", drift_sabregt = "Sabre GT Drift",
+  drift_buffalo = "Buffalo Drift", drift_banshee = "Banshee Drift", drift_comet = "Comet Drift",
   double = "Double T", hakuchou = "Hakuchou", hellfury = "Hellfury",
   bat = { "Kij bejsbolowy", "Baseball bat" }, knife = { "Nóż", "Knife" }, pistol = { "Pistolet", "Pistol" },
   shotgun = { "Strzelba pompowa", "Pump shotgun" }, uzi = { "Mikro pistolet maszynowy", "Micro SMG" },

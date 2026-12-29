@@ -651,12 +651,13 @@ const tests = {
 
     await tab(page, "fun");
     eq(await sends(page), [["cnr:events", "menu"], ["cnr:redzone:info", "menu"]], "dane dopiero przy otwarciu zakładki");
-    await emit(page, "events", { kind: "hill", ms: 240000, hour: 20, bonus: 50, record: { name: XSS, time: "81.4" } });
+    await emit(page, "events", { kind: "hill", ms: 240000, hour: 20, bonus: 50, record: { name: XSS, time: "81.4" },
+      drift: { best: 12840, top: { 1: { name: XSS, score: 28500 }, 2: { name: "Niko", score: 12840 } } } });
     await emit(page, "redzones", { ms: 90000, closing: false, metres: 320,
       always: { 1: { key: "casino", metres: 1500 }, 2: { key: "airport", metres: "?" }, 3: { key: "sprunk", metres: 800 }, 4: { key: "swings", metres: 2100 }, 5: { key: "funfair", metres: 2500 } },
       top: { 1: { name: XSS, kills: 7 }, 2: { name: "Vlad", kills: 4 }, 3: { name: "Niko", kills: 1 } } });
     const fun = await text(page, "main");
-    for (const part of [lua.pl.activity_hill, "4 min", "20:00", "+50%", "81.4 s", "90 s", "320 m", "1500 m", XSS, "7", "3. Niko"]) ok(fun.includes(part), part);
+    for (const part of [lua.pl.activity_hill, "4 min", "20:00", "+50%", "81.4 s", "90 s", "320 m", "1500 m", XSS, "7", "3. Niko", "28\u00a0500", "2. Niko", lua.pl.ui_fun_drift_mine]) ok(fun.includes(part), part);
     eq(await page.locator("main img").count(), 0, "nick jako tekst");
     await noOverflow(page, "rozrywka");
     if (shots) for (const [bg, css] of Object.entries(BG)) {
@@ -693,6 +694,20 @@ const tests = {
     if (shots) await page.screenshot({ path: path.join(shots, "hud-race.png"), animations: "disabled" });
     await emit(page, "race", {});
     eq(await page.locator(".race").count(), 0, "HUD wyścigu znika");
+    const shot = async name => { if (shots) await page.screenshot({ path: path.join(shots, name), animations: "disabled" }); };
+    await emit(page, "drift", { points: 12840, mult: 4, left: 600, link: 1500 });
+    for (const part of ["12\u00a0840", "×4"]) ok((await text(page, ".drift")).includes(part), part);
+    await noOverflow(page, "HUD driftu");
+    await shot("hud-drift.png");
+    await emit(page, "drift", {});
+    eq(await page.locator(".drift").count(), 0, "HUD driftu znika");
+    await emit(page, "driftEnd", { score: 12840, money: 250, xp: 25, best: true });
+    for (const part of [lua.pl.ui_drift_best, "+$250", "25 XP"]) ok((await text(page, ".drift")).toLowerCase().includes(part.toLowerCase()), part);
+    await shot("hud-drift-done.png");
+    await emit(page, "driftEnd", { score: 900, money: 0, xp: 0, note: "wait", best: false });
+    ok((await text(page, ".drift")).includes(lua.pl.ui_drift_wait), "powód braku nagrody");
+    await noOverflow(page, "wynik driftu");
+    await shot("hud-drift-wait.png");
     await menu(page, "main");
     await tab(page, "fun");
     await calls(page);
@@ -785,6 +800,10 @@ const tests = {
     }), ["chat", "jedziemy na", 2, 5, before], "pole, zaznaczenie i przewinięcie");
 
     await menu(page, "dealer");
+    await page.click(".seg [data-arg=drift]");
+    ok((await text(page, ".pick")).includes("Futo Drift"), "driftowozy w salonie");
+    await noOverflow(page, "salon drift");
+    if (shots) await page.screenshot({ path: path.join(shots, "dealer-drift.png"), animations: "disabled" });
     await page.click(".seg [data-arg=sport]");
     await page.click(".pick [data-arg=sultanrs]");
     const top = await page.locator(".pick").evaluate(e => e.scrollTop);
