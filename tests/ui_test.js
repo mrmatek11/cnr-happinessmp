@@ -249,7 +249,7 @@ const tests = {
     for (const arg of ["size:115", "shade:solid", "detail:minimal"]) await page.click('[data-act=hud][data-arg="' + arg + '"]');
     await menu(page);
     eq(await page.locator(".mates").isVisible(), false, "ekipa ukryta");
-    eq(await page.locator(".me .self").isVisible(), true, "rola i poziom zostają");
+    eq(await page.locator(".me").isVisible(), true, "gotówka zostaje");
     eq(await page.locator(".me").evaluate(el => getComputedStyle(el).scale), "1.15", "skala HUD");
     await noOverflow(page, "HUD 115%");
     await menu(page, "main");
@@ -1223,7 +1223,7 @@ const tests = {
     eq(await page.locator(".flee").count(), 0, "rada tylko z gwiazdkami");
     await emit(page, "state", state({ stars: 3, money: 24550, xp: 3250 }));
     eq(await text(page, ".delta"), "+$200", "zmiana kasy");
-    eq(await page.locator(".me .bar i").evaluate(el => el.style.width.slice(0, 2)), "56", "pasek XP");
+    ok((await text(page, ".me .self")).includes("3250 / 3600 XP"), "XP po zmianie");
     eq(await page.locator(".flee").count(), 1, "rada pod gwiazdkami");
     await page.waitForTimeout(2700);
     eq(await page.locator(".delta").count(), 0, "zmiana znika");
@@ -1232,6 +1232,10 @@ const tests = {
     eq(await page.locator(".delta").count(), 0, "samo przesunięcie z ręki do banku nie jest zyskiem");
     await emit(page, "timer", { key: "rob", ms: 1500 });
     ok((await text(page, ".strips")).includes("0:02"), "odliczanie");
+    await page.waitForTimeout(8200);
+    eq(await page.locator(".self, .todo, .flee").count(), 0, "poziom, zadanie i rada znikają same");
+    ok((await text(page, ".me")).includes("$1\u00a0280"), "gotówka zostaje");
+    await emit(page, "timer", { key: "rob", ms: 1500 });
     await page.waitForTimeout(1900);
     eq(await page.locator(".strip").count(), 0, "koniec odliczania");
     await emit(page, "prompt", { text: "Porozmawiaj: Bar", key: "E" });
@@ -1286,7 +1290,7 @@ for (const [w, h, suffix] of [[1280, 720, ""], [3440, 1440, "-wide"], [3840, 216
       for (const bg of Object.values(BG)) {
         await page.evaluate(css => { document.documentElement.style.background = css; }, bg);
         ok(await page.evaluate(() => [".mates", ".objective", ".me"].every(sel =>
-          getComputedStyle(document.querySelector(sel)).textShadow.split("rgb").length > 5)), "obrys napisów " + w);
+          getComputedStyle(document.querySelector(sel)).textShadow.split("rgb").length > 3)), "obrys napisów " + w);
         await noOverflow(page, "HUD " + w);
       }
       await pic("hud");

@@ -8,28 +8,30 @@ function liveInvite() {
   return i && Date.now() < S.inviteEnds ? i : null;
 }
 
-// Radar, kasę, gwiazdki, broń i ulicę rysuje gra. Strona dokłada tylko to, czego gra nie zna: obok radaru rola,
-// poziom, gotówka do stracenia i bieżące zadanie, a po prawej ekipa.
+// Radar, kasę, gwiazdki, broń i ulicę rysuje gra. Obok radaru na stałe jest tylko gotówka do stracenia. Poziom,
+// zadanie i rada o gwiazdkach pokazują się na chwilę po zmianie, tak jak nazwa ulicy w grze.
+const SHOW_MS = 8000;
+function show(part) {
+  S.show[part] = true;
+  later("show-" + part, SHOW_MS, () => { S.show[part] = false; });
+}
+
 function hud() {
   const s = S.state;
   if (!s) return null;
-  const x = xpInfo(), p = obj(S.party), tasks = !S.menu && hudPrefs.tasks !== "show" && hudTasks();
+  const p = obj(S.party), tasks = S.show.todo && !S.menu && hudPrefs.tasks !== "show" && hudTasks();
   const mates = list(p.members).filter(m => m.id !== p.me);
   return [
     h("div.me", { "data-k": "me" },
       S.delta.map(d => h("b.delta", { "data-k": "d" + d.id, class: d.value < 0 ? "down" : "up" }, (d.value > 0 ? "+" : "") + money(d.value))),
-      s.stars > 0 && s.role === "civ" && h("p.flee", { "data-k": "flee" }, t("ui_flee")),
-      tasks && h("p.todo", { "data-k": "todo" }, h("kbd", null, S.catalog.tasksKey), " ", taskName(tasks.now), " ",
-        h("b", null, `${num(tasks.now.progress)}/${num(tasks.now.goal)}`)),
-      s.cash > 0 && h("p.cash", { "data-k": "cash" }, h("b", null, money(s.cash)), " " + t("ui_at_risk")),
-      h("p.self", null, h("i.dot", { class: s.role || "civ" }), h("b", null, roleName(s.role)), " " + t("ui_level_short", s.level)),
-      bar(x.ratio)),
+      S.show.flee && s.stars > 0 && s.role === "civ" && h("p.flee", { "data-k": "flee" }, t("ui_flee")),
+      tasks && h("p.todo", { "data-k": "todo" }, h("kbd", null, S.catalog.tasksKey), " ", taskName(tasks.now), ` ${num(tasks.now.progress)}/${num(tasks.now.goal)}`),
+      S.show.self && h("p.self", { "data-k": "self" }, `${roleName(s.role)}, ${t("ui_level_short", s.level)}`,
+        !xpInfo().max && h("small", null, `${num(s.xp)} / ${num(s.nextXp)} XP`)),
+      s.cash > 0 && h("p.cash", { "data-k": "cash" }, h("b", null, money(s.cash)), " " + t("ui_at_risk"))),
     mates.length ? h("ul.mates", { "data-k": "mates" }, mates.map(m => h("li", { "data-k": "m" + m.id, class: m.dead ? "hurt" : "" },
-      h("div", null, h("bdi", null, m.name), h("i.dot", { class: m.dead ? "dead" : m.role || "civ" })),
-      h("small", null,
-        m.dead && h("em.hurt", null, t("ui_dead_short") + " · "),
-        m.stars > 0 && h("em.hot", null, `${t("ui_wanted_short")} ${m.stars} · `),
-        `${t("ui_level_short", m.level)} · ${distance(m.distance)}`)))) : null,
+      h("bdi", null, m.name),
+      h("small", null, m.dead ? t("ui_dead_short") + " " : m.stars > 0 ? `${t("ui_wanted_short")} ${m.stars} ` : "", distance(m.distance))))) : null,
   ];
 }
 
@@ -484,6 +486,8 @@ function later(name, ms, fn) {
 
 let deltaId = 0, noteId = 0;
 function changed(old, fresh) {
+  if (["role", "level", "xp"].some(k => old[k] !== fresh[k])) show("self");
+  if (!num(old.stars) && fresh.stars > 0) show("flee");
   for (const kind of ["money", "cash"]) {
     const value = num(fresh[kind]) - num(old[kind]);
     if (!value) continue;
@@ -513,12 +517,13 @@ const RECEIVE = {
     if (old?.role !== d.role) S.outfit = null;
     S.state = d;
     if (old) changed(old, d);
+    else { show("self"); show("todo"); }
   },
   cars: d => { S.cars = d; },
   garage: d => { S.activeCar = d.active; },
   skin: d => { S.skin = d; },
   look: d => { S.look = d; },
-  daily: d => { S.daily = d.day ? d : null; S.dailyEnds = Date.now() + num(d.left) * 1000; },
+  daily: d => { show("todo"); S.daily = d.day ? d : null; S.dailyEnds = Date.now() + num(d.left) * 1000; },
   achievements: d => { S.achievements = d; },
   events: d => { S.events = d; S.eventsEnds = Date.now() + num(d.ms); },
   redzones: d => { S.redzones = d; S.zoneEnds = Date.now() + num(d.ms); },

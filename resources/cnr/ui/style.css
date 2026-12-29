@@ -38,24 +38,22 @@ svg.glyph { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; str
 #app.light { --strip: rgba(10,13,18,.64); }
 #app.solid { --strip: #0a0d12; }
 #app.minimal .mates { display: none; }
-/* Wygląd napisów z gry: bez ramek, biel z czarnym obrysem. Odsunięte od krawędzi tak jak radar i broń gry. */
-#app { --hud: "Helvetica Neue", Arial, sans-serif; --side: 9.6vh; --o: .05rem;
-  --outline: calc(-1 * var(--o)) calc(-1 * var(--o)) 0 #000, var(--o) calc(-1 * var(--o)) 0 #000,
-    calc(-1 * var(--o)) var(--o) 0 #000, var(--o) var(--o) 0 #000, 0 .09rem .22rem #000; }
-#app > :is(.me, .mates, .strips, .bottom, .notes, .invite) *, #app > :is(.me, .mates, .strips, .bottom, .notes, .invite) {
-  font-family: var(--hud); font-stretch: normal; letter-spacing: 0; }
+/* Napisy jak w grze: krój DIN (gra ma swój, ale bez polskich liter), cień zamiast ramek, bez pasków i ikon.
+   Odsunięte od krawędzi tak jak radar i broń gry. */
+#app { --side: 9.6vh; --outline: .06rem .06rem .06rem #000, 0 0 .18rem #000, 0 0 .4rem rgba(0, 0, 0, .75); }
+#app > :is(.me, .mates, .strips, .bottom, .notes) *, #app > :is(.me, .mates, .strips, .bottom, .notes) {
+  font-family: var(--body); font-stretch: 87.5%; letter-spacing: 0; }
 .me, .mates, .strips, .bottom { scale: var(--hud-scale); text-shadow: var(--outline); }
-.me { position: absolute; left: 32.5vh; bottom: 5.4vh; width: 21vh; transform-origin: left bottom; font-weight: 700; line-height: 1.25; color: #fff; }
-.me p { margin-top: .3rem; font-size: 1rem; }
-#app > :is(.me, .bottom, .strips) :is(b, kbd) { font-weight: 700; }
-#app kbd, .toast, .invite { text-shadow: none; }
-.me .self { font-size: 1.1rem; }
-.me .dot { margin-right: .4rem; }
+.me { position: absolute; left: 32.5vh; bottom: 5.4vh; width: 21vh; transform-origin: left bottom; font-weight: 500; line-height: 1.25; color: #fff; }
+.me p { margin-top: .45rem; font-size: 1.1rem; animation: fade .3s; }
+.me small { display: block; color: #d8dbe0; }
+.me b { font-weight: 600; }
 .me .cash b, .me .flee { color: #ffca80; }
-.me .todo b { color: var(--accent); }
-.me :is(.todo, .flee) { font-size: .9rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; padding: .1rem; margin-left: -.1rem; }
-.me .bar { height: .4rem; margin-top: .3rem; background: rgba(0, 0, 0, .55); box-shadow: 0 0 0 .1rem #000; }
-#app.minimal .me > :is(.bar, .todo), #app.minimal .mates { display: none; }
+/* klawisz jak w podpowiedziach gry: kolorowa litera, nie przycisk */
+#app :is(.me, .bottom) kbd { min-width: 0; padding: 0; background: none; box-shadow: none; border: 0; color: var(--accent); font-size: inherit; font-weight: 600; text-shadow: inherit; }
+#app .goals kbd, #app .hotkeys kbd { text-shadow: none; }
+.notes .glyph, .strips .strip .bar { display: none; }
+#app.minimal .me .todo, #app.minimal .mates { display: none; }
 #app.in-menu :is(.mates, .me) { visibility: hidden; }
 .strips { transform-origin: right bottom; }
 .bottom { transform-origin: left bottom; }
@@ -73,10 +71,10 @@ svg.glyph { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; str
 .delta.down { color: var(--bad); }
 @keyframes delta { from { opacity: 0; transform: translateX(.8rem) scaleX(.82); } 8%, 80% { opacity: 1; transform: scaleX(.82); } to { opacity: 0; } }
 
-.mates { position: absolute; top: 26vh; right: var(--side); transform-origin: right top; line-height: 1.35; text-align: right; font-size: 1.05rem; font-weight: 700; max-width: 17rem; }
-.mates li { margin-bottom: .35rem; }
-.mates li > div { display: flex; justify-content: flex-end; align-items: center; gap: .45rem; }
-.mates small { color: #d8dbe0; font-size: .86rem; font-weight: 600; }
+.mates { position: absolute; top: 26vh; right: var(--side); transform-origin: right top; line-height: 1.35; text-align: right; font-size: 1.1rem; font-weight: 500; max-width: 17rem; }
+.mates li { display: flex; justify-content: flex-end; align-items: baseline; gap: .5rem; }
+.mates li.hurt { color: #ff9f94; }
+.mates small { color: inherit; opacity: .85; font-size: .95rem; white-space: nowrap; }
 .dot { display: inline-block; flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: #e8eaee; box-shadow: 0 0 0 .1rem #000; }
 .dot.cop { background: #6fb2ff; }
 .dot.med { background: #7fd99b; }
@@ -109,7 +107,7 @@ em.hot { color: var(--accent); }
 .drift small { grid-column: 1 / -1; font-size: 1.05rem; color: var(--money); }
 .drift small.none { color: var(--dim); }
 .strip { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 1rem; padding: .2rem 0; }
-.strip span { text-transform: uppercase; letter-spacing: .06em; font-size: .86rem; }
+.strip span { font-size: 1.05rem; }
 .strip b { font-size: 1.45rem; line-height: 1.2; }
 .strip i { font-style: normal; text-transform: none; } /* "350 m", nie "350 M" */
 .strip .bar { grid-column: 1 / -1; height: .18rem; margin: .1rem 0 0; }
@@ -147,9 +145,9 @@ em.hot { color: var(--accent); }
 .goals.away, .hotkeys.away { display: none; }
 
 .bottom { position: absolute; left: 50%; bottom: 1.6rem; transform: translateX(-50%); width: min(44rem, 62vh / var(--hud-scale)); /* nie dalej niż do napisów przy radarze */ display: flex; flex-direction: column; align-items: center; gap: .5rem; text-align: center; }
-.objective { display: flex; align-items: center; gap: .55rem; font-size: 1.25rem; font-weight: 700; }
+.objective { display: flex; align-items: center; gap: .55rem; font-size: 1.35rem; font-weight: 500; }
 .objective .glyph { color: var(--accent); }
-.prompt { display: flex; align-items: center; gap: .65rem; max-width: 100%; font-weight: 700; font-size: .95rem; line-height: 1.25; }
+.prompt { display: flex; align-items: center; gap: .65rem; max-width: 100%; font-weight: 500; font-size: 1.1rem; line-height: 1.25; }
 kbd { display: inline-block; min-width: 1.7rem; padding: 0 .4rem; text-align: center; font-size: .95rem; font-weight: 700;
   background: #f1f2f4; color: #000; border-radius: .2rem; }
 
@@ -170,7 +168,7 @@ kbd { display: inline-block; min-width: 1.7rem; padding: 0 .4rem; text-align: ce
 .toast .glyph { color: var(--signal); }
 .toast.ok { --signal: var(--money); }
 .toast.alert { --signal: var(--bad); }
-.toast { --signal: var(--accent); display: flex; align-items: center; gap: .6rem; font-size: 1.12rem; font-weight: 600; max-width: 100%; padding: .5rem .8rem; background: rgba(0, 0, 0, .62); border-radius: .35rem; animation: fade .15s, fade .3s ease calc(var(--life) - .3s) reverse forwards; overflow-wrap: anywhere; }
+.toast { --signal: var(--accent); display: flex; align-items: center; gap: .6rem; font-size: 1.12rem; font-weight: 500; max-width: 100%; padding: .5rem .8rem; background: rgba(0, 0, 0, .7); animation: fade .15s, fade .3s ease calc(var(--life) - .3s) reverse forwards; overflow-wrap: anywhere; }
 .notes.low { top: auto; bottom: 1.6rem; right: auto; left: 50%; margin: 0; transform: translateX(-50%); width: 34rem; align-items: center; gap: 0; }
 .low .toast { background: rgba(0, 0, 0, .9); border-radius: 0; text-align: center; }
 .low .toast:last-child { border-bottom: .18rem solid var(--accent); }
