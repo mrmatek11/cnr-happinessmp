@@ -187,6 +187,7 @@ const GLYPHS = {
   arrow: "M4 12h16m-7-7 7 7-7 7", next: "M9 5l7 7-7 7", back: "M15 5l-7 7 7 7", ok: "M4 12l5 5L20 6", alert: "M12 3 2 21h20ZM12 10v4m0 3v.2",
   truck: "M2 6h12v11H2zM14 10h4l4 4v3h-8M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM20 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z",
   medic: "M9 3h6v6h6v6h-6v6H9v-6H3V9h6z",
+  clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2",
   info: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v6m0-10v.3",
 };
 // Ikona powiadomienia: początek klucza tekstu mówi, czego dotyczy. Reszta dostaje ikonę wyniku (ok, alert, info).
@@ -196,7 +197,10 @@ const TOPICS = Object.fromEntries(Object.entries({
   workshop: "mech workshop", party: "party invite", gang: "gang turf hill", achievements: "ach level rank daily first race bike",
   wanted: "manhunt heist rob getaway wanted battle waves bounty rz hot mission weapon", fun: "club drift jump",
 }).flatMap(([name, words]) => words.split(" ").map(word => [word, name])));
+const topic = (key, other) => { const word = String(key).split("_")[0]; return Object.hasOwn(TOPICS, word) ? TOPICS[word] : other; };
+const ROLE_GLYPHS = { civ: "profile", cop: "admin", med: "medic", mech: "workshop" };
 const glyph = name => icon(GLYPHS[name], "glyph");
+const tile = name => icon(GLYPHS[name], "glyph tile"); // ikona na kolorowym kafelku, kolor z --signal
 
 // Panorama portu w nagłówku. Jeden statyczny wzór, bez plików pobieranych z sieci.
 function skyline() {

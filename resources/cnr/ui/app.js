@@ -8,7 +8,7 @@ function liveInvite() {
   return i && Date.now() < S.inviteEnds ? i : null;
 }
 
-// Radar, kasę, gwiazdki, broń i ulicę rysuje gra. Obok radaru na stałe jest tylko gotówka do stracenia. Poziom,
+// Radar, kasę, gwiazdki, broń i ulicę rysuje gra. Obok radaru na stałe są rola z poziomem i gotówka do stracenia. XP,
 // zadanie i rada o gwiazdkach pokazują się na chwilę po zmianie, tak jak nazwa ulicy w grze.
 const SHOW_MS = 8000, KEYS_MS = 20000;
 function show(part, ms = SHOW_MS) {
@@ -29,8 +29,8 @@ function hud() {
       S.show.keys && !S.menu && hudPrefs.tasks !== "show" && h("p.keys", { "data-k": "keys" },
         [[menuKey(), "ui_key_menu"], [S.catalog.useKey, "ui_key_act"], [S.catalog.chatKey, "ui_key_chat"], [S.catalog.boardKey, "ui_players"], [S.catalog.tasksKey, "ui_key_tasks"]]
           .map(([key, label]) => h("span", { "data-k": label }, h("kbd", null, key), " " + t(label)))),
-      S.show.self && h("p.self", { "data-k": "self" }, `${roleName(s.role)}, ${t("ui_level_short", s.level)}`,
-        !xpInfo().max && h("small", null, `${num(s.xp)} / ${num(s.nextXp)} XP`)),
+      h("div.self", { "data-k": "self", class: s.role }, tile(ROLE_GLYPHS[s.role] || "profile"), h("div", null, `${roleName(s.role)}, ${t("ui_level_short", s.level)}`,
+        S.show.self && !xpInfo().max && h("small", null, `${num(s.xp)} / ${num(s.nextXp)} XP`))),
       s.cash > 0 && h("p.cash", { "data-k": "cash" }, h("b", null, money(s.cash)), " " + t("ui_at_risk"))),
     mates.length ? h("ul.mates", { "data-k": "mates" }, mates.map(m => h("li", { "data-k": "m" + m.id, class: m.dead ? "hurt" : "" },
       h("bdi", null, m.name),
@@ -46,10 +46,10 @@ function board() {
   const players = [...list(S.players)].sort((a, b) => num(b.level) - num(a.level) || a.id - b.id);
   const cols = ["player", "role", "level", "kills", "deaths", "runs", "ping"];
   return h("div.board", { "data-k": "board" },
-    h("h2", null, t("ui_players"), h("b", null, String(players.length))),
+    h("h2", null, tile("party"), h("span", null, t("ui_players")), h("b", null, String(players.length))),
     h("table", null,
       h("thead", null, h("tr", null, cols.map(c => h("th", { "data-k": c }, t("ui_board_" + c))))),
-      h("tbody", null, players.map(p => h("tr", { "data-k": "b" + p.id, class: p.name === me ? "me" : "" },
+      h("tbody", null, players.map(p => h("tr", { "data-k": "b" + p.id, class: p.name === me ? "mine" : "" },
         h("td", null, p.tag && h("small", null, `[${p.tag}] `), h("bdi", null, p.name),
           p.stars > 0 && h("em.hot", null, ` ${t("ui_wanted_short")} ${num(p.stars)}`)),
         h("td", null, h("i.dot", { class: p.role || "civ" }), " ", p.role ? roleName(p.role) : ""),
@@ -59,7 +59,7 @@ function board() {
 // Jeden odcinek paska na zadanie. Wskazówka: gdzie to zacząć albo co zrobić.
 function goals(g) {
   return h("div.goals", { "data-k": "goals" },
-    h("h2", null, g.title),
+    h("h2", null, tile("daily"), h("span", null, g.title)),
     h("div.segs", null, g.tasks.map(task => bar(task.progress / task.goal))),
     h("ul", null, g.tasks.map(task => h("li", { "data-k": task.key, class: task === g.now ? "now" : task.progress >= task.goal ? "done" : "" },
       h("i.check", null, task.progress >= task.goal && glyph("ok")),
@@ -92,11 +92,11 @@ function bottom() {
   if (!S.state) return null;
   const tasks = !S.menu && hudTasks();
   const now = Date.now(), job = filled(S.job), rob = filled(S.rob), race = S.race, prompt = obj(S.prompt), drift = S.drift, slid = S.driftEnd;
-  const strip = (k, label, value, ratio) => h("div.strip", { "data-k": k },
-    h("span", null, label), h("b", null, value), ratio !== undefined && bar(ratio, "drain"));
+  const strip = (k, name, label, value, ratio) => h("div.strip", { "data-k": k },
+    tile(name), h("span", null, label), h("b", null, value), ratio !== undefined && bar(ratio, "drain"));
   return [
     h("div.strips", { "data-k": "strips" },
-      race && h("div.race", { "data-k": "race" },
+      race && h("div.race", { "data-k": "race" }, tile("gang"),
         h("b.place", { class: race.place === 1 && "first" }, String(num(race.place)), h("small", null, "/" + num(race.of))),
         h("div", null, h("span", null, t("ui_race_points")), h("b", null, `${num(race.cp)}/${num(race.cps)}`)),
         h("div", null, h("span", null, t("ui_race_time")), h("b", null, clock(now - race.started)))),
@@ -106,10 +106,10 @@ function bottom() {
           h("span", null, t("ui_drift_done")), slid.best && h("em", null, t("ui_drift_best")),
           h("b.score", null, points(slid.score)),
           h("small", { class: slid.note && "none" }, slid.note ? t("ui_drift_" + slid.note) : `+${money(slid.money)} · ${num(slid.xp)} XP`)),
-      rob && strip("rob", t("ui_loot"), money(rob.cash)),
-      S.drop && strip("drop", [t("ui_drop") + " · ", h("i", null, distance(S.drop.distance))], `${money(S.drop.cash)} · ${clock(S.drop.ms)}`, S.drop.ms / S.drop.total),
+      rob && strip("rob", "cash", t("ui_loot"), money(rob.cash)),
+      S.drop && strip("drop", "pin", [t("ui_drop") + " · ", h("i", null, distance(S.drop.distance))], `${money(S.drop.cash)} · ${clock(S.drop.ms)}`, S.drop.ms / S.drop.total),
       Object.entries(S.timers).map(([key, timer]) =>
-        strip("t" + key, t("timer_" + key), clock(timer.ends - now), (timer.ends - now) / timer.ms)),
+        strip("t" + key, topic(key, "clock"), t("timer_" + key), clock(timer.ends - now), (timer.ends - now) / timer.ms)),
       tasks && hudPrefs.tasks === "show" && goals(tasks),
       tasks && hudPrefs.tasks === "show" && hotkeys(tasks)),
     !S.menu && h("div.bottom", { "data-k": "bottom" },
@@ -166,21 +166,21 @@ function view() {
       h("h2", null, t("ui_injured")),
       S.deadEnds > now && h("strong", null, clock(S.deadEnds - now)),
       dead.text !== t("ui_injured") && h("p", null, rich(dead.text))),
-    up && !S.menu && h("div.band.levelup", { "data-k": "up" + up.level },
-      h("h2", null, t("ui_level", up.level)),
-      h("p", null, t("ui_reward", money(up.reward))),
+    up && !S.menu && h("div.card.levelup", { "data-k": "up" + up.level }, tile("achievements"), h("div", null,
+      h("b", null, t("ui_level", up.level)),
+      h("span", null, t("ui_reward", money(up.reward))),
       list(up.new).length ? h("p.new", null, h("small", null, t("ui_unlocked") + ": "),
-        list(up.new).map(n => t((n.kind === "skin" ? "skin_" : "item_") + n.key)).join(" · ")) : null),
-    inv && S.state && !S.menu && h("div.invite", { "data-k": "invite" },
+        list(up.new).map(n => t((n.kind === "skin" ? "skin_" : "item_") + n.key)).join(" · ")) : null)),
+    inv && S.state && !S.menu && h("div.card.invite", { "data-k": "invite" }, tile("party"), h("div", null,
       h("b", null, t("ui_invite", inv.name)),
       h("span", null, t("ui_invite_how", S.catalog.menuKey)),
-      bar((S.inviteEnds - now) / inv.ms, "drain")),
+      bar((S.inviteEnds - now) / inv.ms, "drain"))),
     S.board && S.state && !S.menu && board(),
     menu(),
     // w grze pod stanem konta, w menu i przed logowaniem na dole ekranu
     S.notes.length > 0 && h("div.notes", { "data-k": "notes", class: S.menu || !S.state ? "low" : "", role: "status" },
       S.notes.map(n => h("div.toast", { "data-k": "n" + n.id, class: n.icon, style: "--life:" + n.ms + "ms" },
-        glyph(n.topic), h("div", null, rich(n.text))))));
+        tile(n.topic), h("div", null, rich(n.text))))));
 }
 
 // opis zaznaczonego wiersza na dole menu
@@ -570,7 +570,7 @@ const RECEIVE = {
     const text = String(d.text ?? "");
     const icon = /^\{FF5555\}/i.test(text) ? "alert" : /^\{55FF55\}/i.test(text) ? "ok" : "info";
     // kolor całego tekstu przejmuje kafelek z ikoną
-    const note = { id: ++noteId, text: text.replace(/^\{[0-9a-f]{6}\}/i, ""), icon, topic: (topic => Object.hasOwn(TOPICS, topic) ? TOPICS[topic] : icon)(String(d.key).split("_")[0]), ms: 3500 + 50 * text.length };
+    const note = { id: ++noteId, text: text.replace(/^\{[0-9a-f]{6}\}/i, ""), icon, topic: topic(d.key, icon), ms: 3500 + 50 * text.length };
     const same = text => text.replace(/\d+\.\.\.$/, ""); // odliczanie 3... 2... 1... to jedno powiadomienie
     S.notes = [...S.notes.filter(n => same(n.text) !== same(note.text)), note].slice(S.menu ? -9 : -5); // powtórka zastępuje starą
     later("note" + note.id, note.ms, () => {

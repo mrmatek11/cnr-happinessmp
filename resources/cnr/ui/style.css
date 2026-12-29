@@ -38,14 +38,21 @@ svg.glyph { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; str
 #app.light { --strip: rgba(10,13,18,.64); }
 #app.solid { --strip: #0a0d12; }
 #app.minimal .mates { display: none; }
-/* Napisy jak w grze: krój DIN (gra ma swój, ale bez polskich liter), cień zamiast ramek, bez pasków i ikon.
+/* Napisy jak w grze: krój DIN (gra ma swój, ale bez polskich liter), cień zamiast ramek. Ikona zawsze na kolorowym kafelku (.tile).
    Odsunięte od krawędzi tak jak radar i broń gry. */
 #app { --side: 9.6vh; --outline: .06rem .06rem .06rem #000, 0 0 .18rem #000, 0 0 .4rem rgba(0, 0, 0, .75); }
-#app > :is(.me, .mates, .strips, .bottom, .notes) *, #app > :is(.me, .mates, .strips, .bottom, .notes) {
+#app > :is(.me, .mates, .strips, .bottom, .notes, .card, .board) *, #app > :is(.me, .mates, .strips, .bottom, .notes, .card, .board) {
   font-family: var(--body); font-stretch: 87.5%; letter-spacing: 0; }
 .me, .mates, .strips, .bottom { scale: var(--hud-scale); text-shadow: var(--outline); }
 .me { position: absolute; left: 32.5vh; bottom: 5.4vh; width: 21vh; transform-origin: left bottom; font-weight: 500; line-height: 1.25; color: #fff; }
 .me p { margin-top: .45rem; font-size: 1.1rem; animation: fade .3s; }
+.tile { box-sizing: content-box !important; align-self: stretch; height: auto !important; min-height: 1.5rem; width: 1.5rem !important; padding: .45rem .5rem; color: #0c0e12; background: var(--signal, var(--accent)); stroke-width: 2 !important; }
+.me .self { --signal: #e8eaee; display: flex; width: max-content; max-width: 100%; margin-top: .45rem; font-size: 1.1rem; background: var(--strip); }
+.me .self.cop { --signal: #6fb2ff; }
+.me .self.med { --signal: #7fd99b; }
+.me .self.mech { --signal: #f2a03d; }
+.me .self > div { padding: .3rem .7rem; align-self: center; text-shadow: none; }
+.me .self .tile { width: 1.25rem !important; min-height: 1.25rem; padding: .35rem .4rem; }
 .me .keys { display: flex; flex-wrap: wrap; gap: .1rem .9rem; }
 .me small { display: block; color: #d8dbe0; }
 .me b { font-weight: 600; }
@@ -91,14 +98,14 @@ em.hot { color: var(--accent); }
 .bar.drain i { transition: width .25s linear; }
 
 .strips { position: absolute; right: var(--side); bottom: 18vh; /* niżej gra pisze ulicę i nazwę auta */ width: 18rem; display: flex; flex-direction: column; gap: .3rem; }
-.race { display: grid; grid-template-columns: auto 1fr 1fr; align-items: center; gap: 0 1rem; padding: .3rem .8rem; }
+.race { display: grid; grid-template-columns: auto auto 1fr 1fr; align-items: center; gap: 0 1rem; padding-right: .8rem; background: var(--strip); text-shadow: none; }
 .race .place { font-size: 2.8rem; line-height: 1; color: #fff; }
 .race .place.first { color: var(--money); }
 .race .place small { font-size: 1.2rem; }
 .race div { display: grid; text-align: right; }
 .race span { text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; }
 .race div b { font-size: 1.3rem; line-height: 1.2; }
-.drift { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 1rem; padding: .3rem .8rem .45rem; }
+.drift { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 1rem; padding: .3rem .8rem .45rem; background: var(--strip); text-shadow: none; }
 .drift .score { font-size: 2.8rem; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
 .drift .mult { font-size: 2rem; line-height: 1; color: var(--accent); }
 .drift .bar { grid-column: 1 / -1; height: .3rem; margin: .3rem 0 0; }
@@ -107,23 +114,25 @@ em.hot { color: var(--accent); }
 .drift.done .score { grid-column: 1 / -1; }
 .drift small { grid-column: 1 / -1; font-size: 1.05rem; color: var(--money); }
 .drift small.none { color: var(--dim); }
-.strip { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 1rem; padding: .2rem 0; }
-.strip span { font-size: 1.05rem; }
+.strip { display: flex; align-items: center; gap: .7rem; padding-right: .8rem; background: var(--strip); text-shadow: none; }
+.strip span { flex: 1; font-size: 1.05rem; line-height: 1.15; }
+.strip b { white-space: nowrap; }
 .strip b { font-size: 1.45rem; line-height: 1.2; }
 .strip i { font-style: normal; text-transform: none; } /* "350 m", nie "350 M" */
-.strip .bar { grid-column: 1 / -1; height: .18rem; margin: .1rem 0 0; }
 
 /* zadania i ważne klawisze */
 .board { position: absolute; top: 12%; left: 50%; transform: translateX(-50%); width: min(52rem, 92%); max-height: 74%; overflow: hidden; padding: 1rem 1.3rem 1.2rem; background: var(--panel); z-index: 6; }
-.board h2 { display: flex; justify-content: space-between; margin: 0 0 .6rem; }
+.board h2 { display: flex; align-items: center; gap: .8rem; margin: -1rem -1.3rem .6rem; padding-right: 1.3rem; }
+.board h2 span { flex: 1; }
 .board table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .board th { padding: .3rem .5rem; text-align: left; font-size: .85rem; font-weight: 400; opacity: .7; }
 .board td { padding: .4rem .5rem; border-top: 1px solid #ffffff1a; white-space: nowrap; }
 .board td:first-child { max-width: 24rem; overflow: hidden; text-overflow: ellipsis; }
 .board :is(th, td):nth-child(n+3) { text-align: right; }
-.board .me td { background: #ffffff14; }
-.goals { background: var(--strip); padding: .5rem 0 .4rem; line-height: 1.25; }
-.goals :is(h2, .segs, .line) { margin: 0 .8rem; }
+.board .mine td { background: #ffffff14; }
+.goals { background: var(--strip); padding: 0 0 .4rem; line-height: 1.25; text-shadow: none; }
+.goals h2 { display: flex; align-items: center; gap: .7rem; }
+.goals :is(.segs, .line) { margin: 0 .8rem; }
 .goals .segs { display: flex; gap: .2rem; }
 .goals .segs .bar { flex: 1; margin: .35rem 0 .4rem; }
 .goals li { display: flex; align-items: flex-start; gap: .55rem; padding: .28rem .8rem; border-left: .2rem solid transparent; font-size: .95rem; }
@@ -158,19 +167,23 @@ kbd { display: inline-block; min-width: 1.7rem; padding: 0 .4rem; text-align: ce
 .dead { top: 36%; }
 .dead h2 { color: var(--bad); }
 .band strong { display: block; font-size: 2.2rem; line-height: 1.2; }
+/* awans i zaproszenie: jak powiadomienie, tylko większe i na środku */
+.card { position: absolute; left: 50%; transform: translateX(-50%); display: flex; max-width: 36rem; background: var(--strip); font-weight: 500; line-height: 1.3; animation: fade .2s; }
+.card .tile { width: 2.2rem !important; padding: .7rem .8rem; }
+.card > div { padding: .6rem 1.1rem; align-self: center; }
+.card b, .card span { display: block; }
+.card b { font-size: 1.2rem; font-weight: 600; }
+.card span, .card .new { color: #d8dbe0; font-size: 1rem; }
 .levelup { top: 17%; }
-.levelup h2 { color: var(--accent); }
-.levelup .new { max-width: 52rem; margin: .25rem auto 0; font-size: .95rem; }
-
-.invite { position: absolute; top: 62%; left: 50%; transform: translateX(-50%); width: 28rem; padding: .7rem 1rem .5rem; display: flex; flex-direction: column; text-align: center; background: var(--strip); }
-.invite span { color: #d8dbe0; font-size: .9rem; }
+.levelup b { font-size: 1.9rem; line-height: 1.15; }
+.invite { top: 62%; width: max-content; }
+.invite .bar { height: .2rem; margin: .4rem 0 0; }
 
 .notes { position: absolute; top: 42%; right: var(--side); width: 22rem; display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; z-index: 5; }
 .toast.ok { --signal: var(--money); }
 .toast.alert { --signal: var(--bad); }
-.toast { --signal: var(--accent); display: flex; align-items: stretch; max-width: 100%; font-size: 1.12rem; font-weight: 500; line-height: 1.3; background: rgba(12, 14, 18, .88);
+.toast { --signal: var(--accent); display: flex; align-items: stretch; max-width: 100%; font-size: 1.12rem; font-weight: 500; line-height: 1.3; background: var(--strip);
   animation: slide .22s cubic-bezier(.2, .8, .3, 1), fade .3s ease calc(var(--life) - .3s) reverse forwards; overflow-wrap: anywhere; }
-.toast .glyph { box-sizing: content-box; align-self: stretch; height: auto; min-height: 1.5rem; width: 1.5rem; padding: .5rem .55rem; color: #0c0e12; background: var(--signal); stroke-width: 2; }
 .toast > :last-child { padding: .55rem .85rem; align-self: center; }
 @keyframes slide { from { opacity: 0; transform: translateX(2rem); } }
 .notes.low { top: auto; bottom: 1.6rem; right: auto; left: 50%; margin: 0; transform: translateX(-50%); width: 34rem; align-items: center; gap: .2rem; }

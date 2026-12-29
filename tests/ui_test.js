@@ -1111,6 +1111,7 @@ const tests = {
     eq(await page.locator(".board tbody tr").count(), 3, "wszyscy");
     ok((await text(page, ".board tbody tr:first-child")).includes("Brucie"), "najwyższy poziom na górze");
     eq((await page.locator(".board tbody tr:nth-child(2) td").allInnerTexts()).slice(2), ["8", "12", "5", "31", "40"], "statystyki");
+    eq(await page.locator(".board tr.mine").evaluate(e => getComputedStyle(e).position), "static", "własny wiersz stoi w tabeli");
     if (shots) await page.screenshot({ path: path.join(shots, "tabela.png") });
     await menu(page, "main");
     eq(await page.locator(".board").count(), 0, "w menu nie ma tabeli");
@@ -1278,6 +1279,7 @@ const tests = {
     await emit(page, "state", state({ stars: 3, money: 24550, xp: 3250 }));
     eq(await text(page, ".delta"), "+$200", "zmiana kasy");
     ok((await text(page, ".me .self")).includes("3250 / 3600 XP"), "XP po zmianie");
+    eq(await page.locator(".me .self .tile").count(), 1, "rola z ikoną");
     eq(await page.locator(".flee").count(), 1, "rada pod gwiazdkami");
     await page.waitForTimeout(2700);
     eq(await page.locator(".delta").count(), 0, "zmiana znika");
@@ -1287,7 +1289,8 @@ const tests = {
     await emit(page, "timer", { key: "rob", ms: 1500 });
     ok((await text(page, ".strips")).includes("0:02"), "odliczanie");
     await page.waitForTimeout(8200);
-    eq(await page.locator(".self, .todo, .flee").count(), 0, "poziom, zadanie i rada znikają same");
+    eq(await page.locator(".self small, .todo, .flee").count(), 0, "XP, zadanie i rada znikają same");
+    ok((await text(page, ".me .self")).includes("poz. "), "rola i poziom zostają");
     ok((await text(page, ".me")).includes("$1\u00a0280"), "gotówka zostaje");
     await emit(page, "timer", { key: "rob", ms: 1500 });
     await page.waitForTimeout(1900);
