@@ -83,7 +83,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | hitBy | {by, at}/nil | kto ostatnio trafił; do obrony i do ustalenia zabójcy |
 | botLevel, botDown | int/nil, bool/nil | poziom przydzielonego patrolu i ranny bez pewnego sprawcy |
 | ticket | {cop, endsAt}/nil | niezapłacony mandat |
-| loot | int | gotówka w ręku (łup, eksport); przepada przy areszcie, zabiciu za gwiazdki i w szpitalu; `/bank` zamienia ją na money |
+| loot | int | gotówka w ręku (łup, eksport); przepada przy areszcie i zabiciu za gwiazdki przez gracza; po szpitalu leży `medic.dropTime` w miejscu śmierci (server/medic.lua); `/bank` zamienia ją na money |
 | pos, speed, onFoot | {x,y,z,at}, m/s, bool | ostatnia przyjęta pozycja; onFoot zgłasza klient |
 | dead, deadAt | bool, ms | ranny |
 | orderedAt, reviver, billed, waiting | ms, table, bool, bool | tylko medic.lua: rozkaz wstania, kto podnosi, czy szpital już policzył, czy czeka na medyka |
@@ -424,6 +424,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:goods:give` | goodsKey | dodaj zdrowie, pancerz albo napraw i umyj auto (używane, a pieszo to, którym gracz przyjechał do warsztatu) |
 | `cnr:weapon:give` | weaponId, ammo | daj broń |
 | `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery, blooddrop, pickup i smuggle także czas etapu, kind = "" usuwa |
+| `cnr:drop` | x, y, z, active | własna gotówka w miejscu śmierci; active = false usuwa znacznik |
 | `cnr:stash` | x, y, z, near | skrytka w pobliżu; near = false usuwa znacznik |
 | `cnr:club` | x, y, z, active | znacznik i trasa do dzisiejszego klubu; active = false usuwa |
 | `cnr:dance` | - | zatańcz przez `club.dance` ms |

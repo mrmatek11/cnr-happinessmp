@@ -103,6 +103,7 @@ assert(a.cooldowns.waves - Mock.now > cfg.retry)
 stop(a)
 r = first(a)
 a.loot = 500
+Config.medic.dropTime = 0 -- kupkę w miejscu śmierci sprawdza test_drop
 play(a, cfg.levels[1].time, true)
 paid = r.earned
 assert(paid > 0)

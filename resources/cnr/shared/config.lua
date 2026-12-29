@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.3.1",
+    version = "0.3.2",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -180,7 +180,7 @@ Config = {
     },
     hunt = { stars = 6, bounty = 100, xp = 30 }, -- od tylu gwiazdek każdy widzi i może upolować; nagroda za gwiazdkę
     bots = {
-        delay = 15000, retry = 30000, wave = 20000, maxPeds = 18, maxCars = 9,
+        delay = 15000, retry = 30000, wave = 30000, maxPeds = 18, maxCars = 9,
         renew = 2000, expiry = 6000, loadTimeout = 5000,
         minSpawn = 80, maxSpawn = 150, remove = 200, exit = 20, spacing = 8,
         driving = 5,                -- m/s; szybszego celu w aucie nie gonią pieszo, a radiowozy stają przed nim
@@ -360,6 +360,7 @@ Config = {
         respawnDelay = 3000,        -- "od razu": tyle leży, żeby serwer zdążył policzyć strzał zabójcy
         respawnAfter = 30000,       -- mimo medyka obok ranny może wtedy wybrać szpital
         hospitalFee = 100,
+        dropTime = 300000, dropRadius = 4, -- gotówka z ręki leży tyle ms tam, gdzie ranny padł; podniesie ją tylko on
         reward = 200, xp = 40,
     },
     -- Mechanik. Stan auta zna tylko klient kierowcy; progi do sprawdzenia w grze.

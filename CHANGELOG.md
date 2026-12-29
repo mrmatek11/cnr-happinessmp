@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.3.2
+
+- Po śmierci gotówka z ręki nie przepada od razu. Leży 5 minut tam, gdzie padłeś, z trasą na mapie, i podniesiesz ją tylko Ty. Przepada dalej przy areszcie i gdy za gwiazdki zabije Cię inny gracz.
+
 ## 0.3.1
 
 - Po rozłączeniu zadanie czeka 5 minut: po zalogowaniu wraca ten sam cel, zapłata i rola. Napad, skok i wyścig dalej przepadają.
