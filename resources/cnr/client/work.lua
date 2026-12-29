@@ -165,10 +165,13 @@ CnR.hear("cnr:goods:give", function(key)
     Game.SetCharHealth(char, math.min(Config.medic.health, Game.GetCharHealth(char) + goods.health))
   elseif goods.armour then
     Game.AddArmourToChar(char, math.max(0, goods.armour - Game.GetCharArmour(char)))
-  elseif Game.IsCharInAnyCar(char) then
-    Game.FixCar(Game.GetCarCharIsUsing(char))
-  elseif car and Game.DoesVehicleExist(car) then
-    Game.FixCar(car)
+  else
+    local used = Game.IsCharInAnyCar(char) and Game.GetCarCharIsUsing(char)
+      or CnR.workshopCar and CnR.workshopCar() or car
+    if not used or not Game.DoesVehicleExist(used) then return end
+    Game.FixCar(used)
+    Game.WashVehicleTextures(used, 255)
+    Game.SetVehicleDirtLevel(used, 0.0)
   end
 end)
 
@@ -180,6 +183,11 @@ end
 local function exists()
   return car and Game.DoesVehicleExist(car)
     and (not privateKey or Game.IsCarModel(car, Game.GetHashKey(Config.cars[privateKey].model)))
+end
+
+-- klucz prywatnego auta, jeśli to ono
+function CnR.privateKey(handle)
+  if handle == car and exists() then return privateKey end
 end
 
 -- własny driftowóz, jeśli stoi w grze (client/drift.lua)
@@ -260,7 +268,25 @@ local function carSpot(me)
   return me.x, me.y, me.z, Game.GetCharHeading(char)
 end
 
-CnR.hear("cnr:car:spawn", function(name, colour, key)
+-- wygląd auta; nil albo -1 = ta rzecz bez zmian
+function CnR.paint(handle, colour, colour2, gloss, livery, extras)
+  local function pick(new, old) return new and new >= 0 and new or old end
+  local c1, c2 = Game.GetCarColours(handle)
+  Game.ChangeCarColour(handle, pick(colour, c1), pick(colour2, c2))
+  if gloss and gloss >= 0 then
+    local _, c4 = Game.GetExtraCarColours(handle)
+    Game.SetExtraCarColours(handle, gloss, c4)
+  end
+  if livery and livery >= 0 and livery < Game.GetNumCarLiveries(handle) then Game.SetCarLivery(handle, livery) end
+  for i = 1, extras and extras >= 0 and 9 or 0 do
+    if Game.DoesExtraExist(handle, i) then
+      -- zwykłe włączenie dodatku naprawia całe auto
+      if extras >> i - 1 & 1 == 1 then Game.TurnOnVehicleExtraNoRepair(handle, i) else Game.TurnOffVehicleExtra(handle, i, true) end
+    end
+  end
+end
+
+CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, extras)
   local request = { key = key ~= "" and key or nil }
   loadingCar = request
   Thread.Create(function()
@@ -282,7 +308,7 @@ CnR.hear("cnr:car:spawn", function(name, colour, key)
     setCar(handle, request.key)
     Game.SetCarHeading(car, heading)
     Game.SetCarOnGroundProperly(car)
-    if colour >= 0 then Game.ChangeCarColour(car, colour, colour) end
+    if colour >= 0 then CnR.paint(car, colour, (colour2 or -1) >= 0 and colour2 or colour, gloss, livery, extras) end
     Game.MarkModelAsNoLongerNeeded(model)
   end)
 end)

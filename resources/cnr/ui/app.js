@@ -199,12 +199,15 @@ function openMenu(name) {
   S.expanded = false;
   S.tab = next && next !== "main" ? TABS[next][0] || null : null; // main zaczyna od listy działów
   S.confirm = null; S.mode = null; S.error = "";
+  if (S.tab === "workshop") call("workshop", "open");
   render();
   if (next) focusFirst();
 }
 
 function setTab(tab) {
   if (S.tab === "look" && tab !== S.tab) call("look", "cancel");
+  if (S.tab === "workshop" && tab !== S.tab) call("workshop", "off");
+  if (tab === "workshop") call("workshop", "open");
   S.outfit = null;
   S.tab = tab; S.confirm = null; S.error = "";
   if (tab === "achievements") send("cnr:achievements", "menu");
@@ -242,6 +245,11 @@ const ACTIONS = {
   filter: arg => { S.filter = arg; S.car = null; },
   car: arg => { S.car = arg; },
   colour: arg => { S.colour = Number(arg); },
+  part: arg => { S.part = Number(arg); },
+  paint: arg => setPaint(S.part, Number(arg)),
+  livery: arg => setPaint(3, Number(arg)),
+  extra: arg => setPaint(4, paintNow(4) ^ 1 << Number(arg) - 1),
+  workshop: arg => call("workshop", "buy", Number(arg)),
   mode: arg => { S.mode = arg; S.error = ""; },
   confirm: arg => { S.confirm = arg; },
   unconfirm: () => { S.confirm = null; },
@@ -458,6 +466,7 @@ function showInfo() {
 }
 
 const RECEIVE = {
+  workshop: d => { S.workshop = d; S.paint = [-1, -1, -1, -1, -1]; },
   pad: d => {
     S.pad = true;
     if (!S.menu) return;

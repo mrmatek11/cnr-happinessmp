@@ -44,6 +44,12 @@ Database.Execute("CREATE TABLE IF NOT EXISTS race_records (track TEXT PRIMARY KE
 if #Database.Select("SELECT name FROM pragma_table_info('cars') WHERE name = ?", { "colour" }) == 0 then
   Database.Execute("ALTER TABLE cars ADD COLUMN colour INTEGER NOT NULL DEFAULT 0", {})
 end
+-- wygląd z warsztatu; -1 = jak z fabryki, a drugi kolor wtedy taki jak pierwszy
+for _, name in ipairs({ "colour2", "gloss", "livery", "extras" }) do
+  if #Database.Select("SELECT name FROM pragma_table_info('cars') WHERE name = ?", { name }) == 0 then
+    Database.Execute("ALTER TABLE cars ADD COLUMN " .. name .. " INTEGER NOT NULL DEFAULT -1", {})
+  end
+end
 
 function CnR.levelFor(xp, step)
   local level = 1
@@ -215,12 +221,22 @@ function CnR.addXp(player, amount, own)
 end
 
 function CnR.carsOf(player)
-  return Database.Select("SELECT car_key, colour FROM cars WHERE account_id = ? ORDER BY id", { player.account })
+  return Database.Select("SELECT car_key, colour, colour2, gloss, livery, extras FROM cars WHERE account_id = ? ORDER BY id", { player.account })
 end
 
 function CnR.addCar(player, key, colour)
   return Database.Execute("INSERT OR IGNORE INTO cars (account_id, car_key, colour) VALUES (?, ?, ?)",
     { player.account, key, colour }) == 1
+end
+
+-- -1 w argumencie = ta rzecz bez zmian; car = wiersz z CnR.carsOf
+function CnR.paintCar(player, car, colour, colour2, gloss, livery, extras)
+  local function pick(new, old) return new >= 0 and new or old end
+  -- zmiana samego głównego koloru nie rusza drugiego, który dotąd szedł za nim
+  local second = car.colour2 >= 0 and car.colour2 or car.colour
+  return Database.Execute([[UPDATE cars SET colour = ?, colour2 = ?, gloss = ?, livery = ?, extras = ?
+    WHERE account_id = ? AND car_key = ?]], { pick(colour, car.colour), pick(colour2, second), pick(gloss, car.gloss),
+    pick(livery, car.livery), pick(extras, car.extras), player.account, car.car_key }) == 1
 end
 
 function CnR.removeCar(player, key)

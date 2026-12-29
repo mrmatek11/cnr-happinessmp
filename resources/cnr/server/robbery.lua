@@ -88,7 +88,7 @@ end
 
 local function startRob(player, placeId, force)
   local place, now = Config.places[placeId], System.GetTime()
-  local kind = robbery.kinds[place.kind]
+  local kind = not place.atBase and robbery.kinds[place.kind]
   if place.disabled or not kind then return CnR.say(player, "police_rob_nothing") end
   if kind.eventOnly and not CnR.bankOpen then return CnR.say(player, "police_rob_closed") end
   if not CnR.near(player, place, robbery.radius) then return CnR.say(player, "too_far") end

@@ -8,7 +8,7 @@ local reported = {}
 local function nearestPlace(radius)
   local me, best, bestDist = CnR.here(), nil, radius
   for id, place in ipairs(Config.places) do
-    if not place.disabled and Config.robbery.kinds[place.kind] then
+    if not place.disabled and not place.atBase and Config.robbery.kinds[place.kind] then
       local d = CnR.distance(me, place)
       if d <= bestDist then best, bestDist = id, d end
     end
@@ -51,18 +51,6 @@ local function tagPosition(target, self, me)
 end
 
 local function drawTag(stars, x, y, z, log)
-  local viewport = Game.GetGameViewportId()
-  local ok, sx, sy = Game.GetViewportPositionOfCoord(x, y, z + tag.height, viewport)
-  -- Jednostki projekcji do potwierdzenia w grze.
-  local pixels = ok and (sx > 1 or sy > 1)
-  if pixels or log then
-    local width, height = Game.GetScreenResolution()
-    if log then log("tag x=%s y=%s viewport=%d ekran=%dx%d", sx, sy, viewport, width, height) end
-    if pixels then sx, sy = sx / width, sy / height end
-  end
-  if not ok then return end
-  sy = sy - tag.offset
-  if sx < 0 or sx > 1 or sy < 0 or sy > 1 then return end
   local key = "CNRW" .. CnR.lang .. stars
   local label = labels[key]
   if not label then
@@ -72,11 +60,7 @@ local function drawTag(stars, x, y, z, log)
     label = { tonumber("0x" .. r), tonumber("0x" .. g), tonumber("0x" .. b) }
     labels[key] = label
   end
-  Game.SetTextCentre(true)
-  Game.SetTextScale(tag.scale, tag.scale)
-  Game.SetTextColour(label[1], label[2], label[3], tag.alpha)
-  Game.DisplayText(sx, sy, key)
-  Game.SetTextCentre(false)
+  CnR.worldText(key, x, y, z + tag.height, label, tag.alpha, tag.scale, tag.offset, log)
 end
 
 Thread.Create(function()

@@ -6,7 +6,7 @@ Tryb gry Cops and Robbers (policjanci i złodzieje) dla serwera HappinessMP (mul
 
 **Na początek** · [Jak grać](docs/GRACZ.md) · [Wdrożenie i odzyskiwanie danych](docs/WDROZENIE.md) · [Wyniki i próby na PC](docs/WYNIKI-TESTOW.md) · [Ekonomia](docs/EKONOMIA.md) · [Architektura](docs/ARCHITEKTURA.md) · [Zmiany](CHANGELOG.md)
 
-Dokumentacja: [przewodnik po HappinessMP](docs/HAPPINESSMP.md) (od czego zacząć, gdzie szukać błędu), [miejsca, skiny i auta trybu z ID](docs/DANE-TRYBU.md), [wszystkie modele](docs/MODELE.md), [bronie, klawisze, ikony, kolory](docs/NUMERY.md), [wnętrza](docs/WNETRZA.md), [animacje](docs/ANIMACJE.md), [kontrakt kodu](docs/CONTRACT.md), [plan i pomysły](docs/PLAN.md).
+Dokumentacja: [przewodnik po HappinessMP](docs/HAPPINESSMP.md) (od czego zacząć, gdzie szukać błędu), [miejsca, skiny i auta trybu z ID](docs/DANE-TRYBU.md), [wszystkie modele](docs/MODELE.md), [bronie, klawisze, ikony, kolory](docs/NUMERY.md), [wnętrza](docs/WNETRZA.md), [sceneria przy bazie](docs/SCENERIA.md), [animacje](docs/ANIMACJE.md), [kontrakt kodu](docs/CONTRACT.md), [plan i pomysły](docs/PLAN.md).
 
 Wersja do testów. Sprawdzono logikę w Lua, GUI w Chromium i wybrane operacje na serwerze HappinessMP 2.6.1 z symulowanym graczem. **Testy w GTA IV na Windows wciąż są potrzebne.**
 
@@ -91,7 +91,7 @@ Po zmianach w konfiguracji uruchom `& $env:PYTHON tools/dane_trybu.py` i sprawd�
 ## Sterowanie
 
 **E** rozmowa, zakupy, mandat, areszt, podniesienie rannego. **M** menu. **F7** panel zadań. **Esc** zamyka. Wszystko działa też komendami (`/help`), na wypadek gdyby strona GUI się nie wczytała.
-Garaże obsługują baza, trzy salony i warsztat. W M → Moje auta wybierz GPS lub użyj `/garage`. Wysiądź i schowaj puste auto przez `/park`.
+Garaże obsługują baza, trzy salony i dwa warsztaty. W M → Moje auta wybierz GPS lub użyj `/garage`. Wysiądź i schowaj puste auto przez `/park`.
 
 Napad: wyceluj bronią w sprzedawcę albo wpisz `/rob`.
 

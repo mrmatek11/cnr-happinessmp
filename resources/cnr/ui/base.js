@@ -9,7 +9,7 @@ const TABS = {
   base: ["role", "cars", "mycars", "weapons", "goods", "outfits", "look", "bank"],
   market: ["weapons"], dealer: ["cars", "mycars"], guns: ["weapons", "goods"], clothes: ["outfits", "look"], bank: ["bank"],
   food: ["goods"], shop: ["goods"], bar: ["goods"], club: ["goods"],
-  hospital: ["goods", "service"], police: ["role", "outfits", "goods", "service"], garage: ["goods", "mycars", "service"],
+  hospital: ["goods", "service"], police: ["role", "outfits", "goods", "service"], garage: ["workshop", "mycars", "service"],
 };
 // zakładkę admina widzi tylko ktoś, komu serwer przysłał jej dane
 const tabsOf = menu => TABS[menu].filter(tab => tab !== "admin" && tab !== "test" || S[tab]);
@@ -20,7 +20,7 @@ const INFO_MS = 6000; // tyle widać poziom i XP po zmianie
 
 const S = {
   texts: {}, lang: "en", catalog: EMPTY_CATALOG, timers: {}, delta: [], infoUntil: 0,
-  menu: null, tab: null, filter: "cars", car: null, colour: null, confirm: null, mode: null, error: "", notes: [],
+  menu: null, tab: null, filter: "cars", car: null, colour: null, part: 0, paint: [-1, -1, -1, -1, -1], confirm: null, mode: null, error: "", notes: [],
 };
 
 // ---------- pomocnicze ----------
@@ -178,6 +178,7 @@ const GLYPHS = {
   settings: "M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M7 4h4v4H7zm6 6h4v4h-4zm-6 6h4v4H7z",
   admin: "M12 2l9 4-1 8q-1 5-8 8-7-3-8-8L3 6zM8 12l3 3 5-6",
   test: "M9 3h6M10 3v6L4 19q-1 2 1 2h14q2 0 1-2L14 9V3M7 15h10",
+  workshop: "M14 6a5 5 0 0 0-6 6l-6 6 4 4 6-6a5 5 0 0 0 6-6l-3 3-3-1-1-3Z",
   bank: "M2 9l10-6 10 6H2Zm4 3v6m6-6v6m6-6v6M3 21h18",
   cash: "M21 9V7H5a2 2 0 0 1 0-4h13v4M3 5v13q0 2 2 2h16v-4h-6v-5h6v5",
   pin: "M20 10q0 5-8 12Q4 15 4 10a8 8 0 0 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",

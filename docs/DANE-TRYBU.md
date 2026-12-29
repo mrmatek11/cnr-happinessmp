@@ -53,6 +53,7 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
 | 41 | Handlarz bronią (`guns`) | 1055.4, 86.1, 34.2 |  |  | $1000-1800, 45 s | sklep z bronią, Broker |
 | 42 | Handlarz bronią (`guns`) | 71.0, -343.1, 11.2 |  |  | $1000-1800, 45 s | sklep z bronią, Chinatown |
 | 43 | Baza (`base`) | -278.9, -604.8, 5.2 |  |  |  | 4 m przed startem |
+| 44 | Warsztat (`garage`) | -269.0, -627.0, 5.2 |  |  | $500-900, 40 s | warsztat przy bazie, wyspa między jezdniami pętli przed ratuszem |
 
 ## Inne punkty w configu
 
@@ -86,6 +87,23 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
 | `Config.redzone.always[5].up[1]` | 1087.8, -616.5, 13.5 |  |
 | `Config.redzone.always[5].up[2]` | 954.4, -622.3, 14.3 |  |
 | `Config.redzone.always[5].up[3]` | 1083.2, -642.9, 13.4 |  |
+| `Config.scenery.objects[1]` | -268.8, -619.2, 4.1 |  |
+| `Config.scenery.objects[2]` | -266.1, -619.2, 4.1 | 90 |
+| `Config.scenery.objects[3]` | -270.3, -617.4, 4.1 |  |
+| `Config.scenery.objects[4]` | -269.6, -616.9, 4.1 |  |
+| `Config.scenery.objects[5]` | -266.2, -617.3, 4.1 |  |
+| `Config.scenery.objects[6]` | -269.6, -613.2, 4.1 |  |
+| `Config.scenery.objects[7]` | -267.9, -613.2, 4.1 |  |
+| `Config.scenery.objects[8]` | -271.3, -618.7, 4.1 |  |
+| `Config.scenery.objects[9]` | -271.6, -621.6, 4.1 |  |
+| `Config.scenery.objects[10]` | -264.9, -618.0, 4.1 |  |
+| `Config.scenery.objects[11]` | -265.1, -621.8, 4.1 |  |
+| `Config.scenery.objects[12]` | -259.8, -588.2, 4.1 | 30 |
+| `Config.scenery.objects[13]` | -257.6, -588.4, 4.1 |  |
+| `Config.scenery.objects[14]` | -253.0, -597.8, 4.1 | 30 |
+| `Config.scenery.objects[15]` | -250.8, -596.0, 4.1 |  |
+| `Config.scenery.objects[16]` | -280.6, -588.9, 4.1 | 30 |
+| `Config.scenery.objects[17]` | -292.0, -606.8, 4.1 |  |
 | `Config.spawn` | -275.5, -602.7, 5.2 | 122.8 |
 
 ## Ludzie w miejscach i zadaniach
@@ -128,6 +146,23 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 
 | Gdzie w configu | Model | Numer |
 |---|---|---|
+| `Config.scenery.objects[1]` | `cj_SECURITY_hut_1` ⚠ | `0x31EE5E2B` |
+| `Config.scenery.objects[2]` | `BM_generator_2` ⚠ | `0xC4F70037` |
+| `Config.scenery.objects[3]` | `BM_drum_1` ⚠ | `0x5985A1D2` |
+| `Config.scenery.objects[4]` | `BM_drum_10` ⚠ | `0xF1D1EE6A` |
+| `Config.scenery.objects[5]` | `EC_hbr_trucktyre` ⚠ | `0xF40BE44B` |
+| `Config.scenery.objects[6]` | `CJ_Pallet_trolly_2` ⚠ | `0x27229EAF` |
+| `Config.scenery.objects[7]` | `CJ_IND_LIGHT_4` ⚠ | `0x388E3D03` |
+| `Config.scenery.objects[8]` | `BM_CONE_1` ⚠ | `0x1F925137` |
+| `Config.scenery.objects[9]` | `BM_CONE_1` ⚠ | `0x1F925137` |
+| `Config.scenery.objects[10]` | `BM_CONE_1` ⚠ | `0x1F925137` |
+| `Config.scenery.objects[11]` | `BM_CONE_1` ⚠ | `0x1F925137` |
+| `Config.scenery.objects[12]` | `CJ_BARRIER_8` ⚠ | `0xF0BC89EB` |
+| `Config.scenery.objects[13]` | `BM_CONE_1` ⚠ | `0x1F925137` |
+| `Config.scenery.objects[14]` | `CJ_BARRIER_8` ⚠ | `0xF0BC89EB` |
+| `Config.scenery.objects[15]` | `BM_CONE_1` ⚠ | `0x1F925137` |
+| `Config.scenery.objects[16]` | `cj_parking_sign_1` ⚠ | `0xD3B52D51` |
+| `Config.scenery.objects[17]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
 | `Config.spawn` | `M_Y_MULTIPLAYER` | `0x879495E2` |
 | `Config.waves.levels[1]` | `M_Y_GALB_LO_01` | `0xE1F6A366` |
 | `Config.waves.levels[2]` | `M_Y_GJAM_LO_01` | `0xA691BED3` |
@@ -299,3 +334,9 @@ Numer stroju to pozycja na liście roli.
 | `ak47` | Karabin szturmowy | 14 | 240 | 14 | $8000 |
 | `m4` | Karabinek | 15 | 240 | 16 | $10000 |
 | `sniper` | Karabin snajperski | 17 | 30 | 20 | $15000 |
+
+## ⚠ Modele spoza list GTA IV i TBoGT (11)
+
+`BM_CONE_1`, `BM_drum_1`, `BM_drum_10`, `BM_generator_2`, `CJ_BARRIER_8`, `CJ_IND_LIGHT_4`, `CJ_Pallet_trolly_2`, `EC_hbr_trucktyre`, `NY_MAN_FD_LAMP1`, `cj_SECURITY_hut_1`, `cj_parking_sign_1`
+
+Serwer ma epizod 2 (TBoGT), a dokumentacja HappinessMP nie wymienia ich ani przy GTA IV, ani przy TBoGT. **Mogą się nie wczytać.** W grze wystarczy podejść do sprzedawcy w salonie i wybrać takie auto: jeśli obok menu nic się nie pojawi, a w logu gry jest `Nie wczytano modelu`, trzeba je usunąć albo podmienić. Kupno auta, którego gra nie ma, i tak pobierze pieniądze.

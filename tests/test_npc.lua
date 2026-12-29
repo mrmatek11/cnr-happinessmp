@@ -114,6 +114,43 @@ go(shop, 2.0)
 ped = assert(pedAt(shop))
 assert(ped.model == model and math.abs(ped.heading - 270.0) < 1, "twarzą do gracza na wschodzie")
 assert(Client.count(Client.calls, "Game.DrawCheckpoint") > 0)
+-- koła: każde miejsce w zasięgu, także bez postaci, w kolorze swojego typu; napis tylko nad warsztatem
+do
+  fresh()
+  loaded = false
+  local drawn = {}
+  Client.natives.DrawCheckpoint = function(x, y, _, _, r, g, b) drawn[x .. " " .. y] = r .. " " .. g .. " " .. b end
+  Client.natives.GetViewportPositionOfCoord = function() return true, 0.5, 0.5 end
+  local function texts() return Client.count(Client.calls, "Game.DisplayText") end
+  local function circle(p) return drawn[(p.x + 0.0) .. " " .. (p.y + 0.0)] end
+  local function look(p, dx) drawn = {} go(p, dx) drawn = {} Mock.run(300) end
+  local baseId, base = placeOf("base")
+  local workshop
+  for _, p in ipairs(Config.places) do if p.atBase then workshop = p end end
+  look(Config.spawn)
+  assert(circle(base) == table.concat(Config.markers.colours.base, " "), "koło bazy od razu")
+  assert(circle(workshop) == table.concat(Config.markers.colours.garage, " ") and circle(workshop) ~= circle(base))
+  assert(count(drawn) == 2 and texts() > 0 and Client.count(Client.calls, "Text.AddEntry") == 1)
+  look({ x = workshop.x, y = workshop.y + Config.markers.text + 2, z = workshop.z })
+  local seen = texts()
+  Mock.run(300)
+  assert(circle(workshop) and texts() == seen, "napis tylko z bliska")
+  base.disabled = true
+  CnR.refreshPlace(baseId)
+  look(Config.spawn)
+  assert(not circle(base) and circle(workshop), "wyłączone miejsce bez koła")
+  base.disabled = nil
+  look({ x = 5000.0, y = 0.0, z = 0.0 })
+  assert(not next(drawn))
+  for _, p in ipairs(Config.places) do
+    assert(p.kind == "point" or p.kind == "docks" or Config.markers.colours[p.kind], "koło dla " .. p.kind)
+  end
+  loaded = true
+end
+fresh()
+id, shop = placeOf("shop")
+shop.heading, shop.inside = nil, nil
+go(shop, 2.0)
 -- zniknął w grze: wraca
 local _, gone = pedAt(shop)
 peds[gone] = nil

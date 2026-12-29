@@ -64,7 +64,7 @@ CnR.on("cnr:car:call", { CnR.str(16) }, { role = "civ", alive = true }, function
   if not owned then return CnR.say(player, "car_not_owned") end
   if CnR.inChase(player) then return CnR.say(player, "car_chase") end
   if not CnR.ready(player, "car", Config.carCooldown) then return CnR.say(player, "wait") end
-  CnR.send(player, "cnr:car:spawn", car.model, owned.colour, key)
+  CnR.send(player, "cnr:car:spawn", car.model, owned.colour, key, owned.colour2, owned.gloss, owned.livery, owned.extras)
   CnR.did(player, "car")
 end)
 
@@ -75,6 +75,52 @@ CnR.on("cnr:car:park", { CnR.str(16) }, { role = "civ", alive = true }, function
   local pos = CnR.position(player)
   if not pos or not CnR.byGarage(pos) then return CnR.say(player, "garage_where") end
   CnR.send(player, "cnr:car:park", key)
+end)
+
+-- Warsztat. Klient mówi, co zmienić (-1 = bez zmian), i czy to jego prywatne auto (klucz, a "-" = obce lub służbowe).
+-- Auta serwer nie widzi, więc fałszywy klucz zmienia najwyżej zapis własnego auta, i to za pełną opłatą.
+local shop = Config.workshop
+
+-- czemu lakier nie zdejmie gwiazdek (klucz tekstu i argument) albo nil
+local function cantHide(player)
+  if player.stars == 0 then return "workshop_no_stars" end
+  if player.stars > shop.stars.max then return "workshop_too_hot", shop.stars.max end
+  if player.onFoot then return "workshop_in_car" end
+  if player.rob or player.race or player.job and player.job.heist or CnR.runner == player
+    or CnR.arrested(player) then return "not_now" end
+  if CnR.copNear(player) then return "workshop_cop" end
+  local left = (player.cooldowns.respray or 0) - System.GetTime()
+  if left > 0 then return "workshop_wait", math.ceil(left / Config.minute) end
+end
+
+local paint = CnR.oneOf({ -1, table.unpack(colours) })
+CnR.on("cnr:car:paint", { CnR.str(16), paint, paint, paint, CnR.int(-1, 31), CnR.int(-1, 511), CnR.int(0, 1) },
+  { alive = true, cooldown = 1000 }, function(player, key, colour, colour2, gloss, livery, extras, hide)
+  local pos = CnR.position(player)
+  if not pos or not CnR.atWorkshop(pos) then return CnR.say(player, "workshop_where") end
+  local owned = key ~= "-" and ownedCar(player, key)
+  if key ~= "-" and not owned then return CnR.say(player, "car_not_owned") end
+  local painted = colour >= 0 or colour2 >= 0
+  local price = (painted and shop.paint or 0) + (gloss >= 0 and shop.gloss or 0)
+    + (livery >= 0 and shop.livery or 0) + (extras >= 0 and shop.extras or 0)
+  if price == 0 or hide == 1 and not painted then return CnR.say(player, "workshop_nothing") end
+  if hide == 1 then
+    local why, arg = cantHide(player)
+    if why then return CnR.say(player, why, arg) end
+    price = price + player.stars * shop.stars.price
+  end
+  if player.money < price then return CnR.say(player, "no_money") end
+  if not CnR.addMoney(player, -price, owned and function()
+    return CnR.paintCar(player, owned, colour, colour2, gloss, livery, extras)
+  end) then return CnR.say(player, "payment_failed") end
+  CnR.send(player, "cnr:car:paint", colour, colour2, gloss, livery, extras)
+  if owned then CnR.sendCars(player) end
+  CnR.say(player, owned and "workshop_saved" or "workshop_done", price)
+  if hide == 1 then
+    player.cooldowns.respray = System.GetTime() + shop.stars.cooldown
+    CnR.clearStars(player, true)
+    CnR.say(player, "workshop_hidden")
+  end
 end)
 
 local garages = { cop = "police", med = "hospital", mech = "garage" }

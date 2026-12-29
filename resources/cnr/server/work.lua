@@ -9,7 +9,7 @@ local function pickTarget(from)
   local fitting, nearest, nearestAt = {}, nil, math.huge
   for _, place in ipairs(Config.places) do
     local d = CnR.distance(from, place)
-    if not place.disabled and not place.inside and d >= Config.job.minDistance then
+    if not place.disabled and not place.inside and not place.atBase and d >= Config.job.minDistance then
       if d <= Config.job.maxDistance then fitting[#fitting + 1] = place end
       if d < nearestAt then nearest, nearestAt = place, d end
     end

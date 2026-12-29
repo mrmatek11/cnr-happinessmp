@@ -32,7 +32,7 @@ local function watchDeath()
 end
 
 Events.Subscribe("scriptInit", function()
-  log("panel: M > Test (nick w admins.txt). Komendy: /id /kill /self /spawn /mark OPIS /test AKCJA WARTOSC ID /colour N /tag N /traction N")
+  log("panel: M > Test (nick w admins.txt). Komendy: /id /kill /self /spawn /mark OPIS /test AKCJA WARTOSC ID /colour N /tag N /traction N /obj MODEL")
   Thread.Create(function()
     while true do
       if CnR.spawned then watchDeath() end
@@ -72,6 +72,25 @@ CnR.command("/colour", function(word)
 end)
 
 -- Strojenie Config.drift.traction: działa od razu na auto, w którym siedzisz, i na własny driftowóz do wyjścia z gry.
+-- Jeden obiekt przed graczem i gotowa linia do Config.scenery.objects. Samo /obj go usuwa.
+local sample
+CnR.command("/obj", function(model)
+  if sample then CnR.dropObject(sample) end
+  sample = nil
+  if not model then return end
+  local _, char = CnR.me()
+  local x, y, z = Game.GetOffsetFromCharInWorldCoords(char, 0.0, 3.0, -1.0)
+  local spot = { model = model, x = x, y = y, z = z, heading = Game.GetCharHeading(char) }
+  Thread.Create(function()
+    local object, why = CnR.putObject(spot)
+    if not object then return log("obiekt %s: %s", model, why == "model" and "nie ma takiego modelu" or "brak gruntu") end
+    CnR.dropObject(sample)
+    sample = object
+    log('{ model = "%s", x = %.1f, y = %.1f, z = %.1f, heading = %.0f },', model, x, y, z, spot.heading)
+  end)
+end)
+CnR.onStop(function() if sample then CnR.dropObject(sample) end end)
+
 CnR.command("/traction", function(word)
   local n, _, char = tonumber(word), CnR.me()
   if not n or not Game.IsCharInAnyCar(char) then return end
