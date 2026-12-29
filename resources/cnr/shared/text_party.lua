@@ -1,5 +1,8 @@
 CnR.addTexts({
   help_party = { pl = "{33CCFF}Ekipa: /invite ID, /accept, /leave, /kick ID, /p TEKST", en = "{33CCFF}Party: /invite ID, /accept, /leave, /kick ID, /p TEXT" },
+  getaway_paid = { pl = "{55FF55}%s wpłaca łup. Za ucieczkę dostajesz $%d i %d XP.", en = "{55FF55}%s deposited the loot. You get $%d and %d XP for the getaway." },
+  getaway_thanks = { pl = "{55CCFF}Premia dla kierowcy: %s. Twój łup jest cały.", en = "{55CCFF}Driver bonus for %s. Your loot is untouched." },
+  ui_party_driver = { pl = "Kierowca na ucieczkę: gdy wieziesz kogoś z ekipy z łupem albo gwiazdkami, a on wpłaci łup, dostajesz premię.", en = "Getaway driver: when you drive a party member with loot or stars and they deposit the loot, you get a bonus." },
   party_usage_invite = { pl = "Użycie: /invite ID", en = "Usage: /invite ID" },
   party_usage_kick = { pl = "Użycie: /kick ID", en = "Usage: /kick ID" },
   party_usage_chat = { pl = "Użycie: /p TEKST", en = "Usage: /p TEXT" },

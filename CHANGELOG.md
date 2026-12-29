@@ -11,6 +11,9 @@
 - Menu główne jako kafelki, po trzy w rzędzie. Strzałki i krzyżak chodzą w cztery strony.
 - Nowa rola: mechanik (`/role mech`). Naprawia auta innych graczy (E albo `/repair`), jeździ do awarii na mieście i ma własny strój, auto, wyzwanie dnia oraz osiągnięcia. Każdy wezwie go w Moich autach albo przez `/mechanic`.
 - Seria napadów: kolejny napad w ciągu 10 minut daje większy łup i XP. Wpłata w banku, śmierć i areszt kończą serię.
+- Ucieczka na czas: gdy policja Cię nie widzi, na ekranie leci licznik do spadku gwiazdki. Zobaczenie albo trafienie przez policjanta zaczyna go od nowa.
+- Kierowca na ucieczkę: wieziesz kogoś z ekipy z łupem albo gwiazdkami, a gdy wpłaci łup, dostajesz premię od serwera.
+- Noc w klubie: codziennie od 21:00 do 23:00 czasu serwera w jednym z klubów. Taniec (`/dance`) i zakupy przy barze dają XP. Trasa: `/club` albo zakładka Rozrywka.
 - Taksówka: kurs za kursem, rosnąca stawka i napiwek za tempo. Komenda `/taxi` i zakładka Praca.
 - Okradanie przechodniów: wyceluj z bliska, poczekaj i uciekaj z gotówką.
 - Osiem skrytek dnia na mapie, co dzień w innych miejscach. Komenda `/stash`.

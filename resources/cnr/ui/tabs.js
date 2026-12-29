@@ -186,6 +186,7 @@ const VIEWS = {
         !S.timers.waves && item("waves", "fun", "cnr:waves", t("ui_fun_waves"), null, { reason: start, desc: t("ui_fun_waves_note") }),
         item("hill", "fun", "cnr:hill", t("ui_fun_hill"), null),
         item("stash", "fun", "cnr:stash", t("ui_fun_stash"), null, { desc: t("ui_fun_stash_note") }),
+        item("club", "fun", "cnr:club", t("ui_fun_club"), null, { desc: t("ui_fun_club_note") }),
         item("case", "fun", "cnr:case", t("ui_fun_case"), null),
         item("market", "fun", "cnr:blackmarket", t("ui_fun_market"), null),
         item("manhunt", "fun", "cnr:manhunt", t("ui_fun_manhunt"), null, { desc: t("ui_fun_manhunt_note") })),
@@ -303,7 +304,8 @@ const VIEWS = {
 
   goods() {
     const here = list(S.catalog.goods).filter(g => S.menu === "base" || obj(g.places)[S.menu]);
-    return [head(t("ui_tab_goods"), money(st().money)), shelf(here, "goods")];
+    return [head(t("ui_tab_goods"), money(st().money)), shelf(here, "goods"),
+      S.menu === "club" && h("ul.items", { "data-k": "dance" }, item("dance", "fun", "cnr:dance", t("ui_dance"), null))];
   },
 
   outfits() {
@@ -393,6 +395,7 @@ const VIEWS = {
         [h("bdi", null, m.name), m.id === p.leader && h("span.tag", null, t("ui_leader")), m.id === me && h("span.tag", null, t("ui_you"))],
         `${roleName(m.role)} · ${t("ui_level_short", m.level)}${m.id === me ? "" : " · " + distance(m.distance)}`,
         leader && m.id !== me && button(t("ui_kick"), "kick", m.id)))),
+      inParty && note(t("ui_party_driver"), "driver"),
       inParty && h("form.chat", { "data-form": "chat", "data-k": "chat", autocomplete: "off" },
         h("input", { name: "chat", maxlength: 120, placeholder: t("ui_chat"), "aria-label": t("ui_chat") }),
         button(t("ui_send"), "none", "", { submit: true })),

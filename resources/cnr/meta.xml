@@ -20,6 +20,7 @@
     <script type="shared" src="shared/text_dev.lua"/>
     <script type="shared" src="shared/text_freeroam.lua"/>
     <script type="shared" src="shared/text_drift.lua"/>
+    <script type="shared" src="shared/text_club.lua"/>
     <script type="shared" src="shared/text_ui.lua"/>
 
     <script type="server" src="server/core.lua"/>
@@ -30,6 +31,7 @@
     <script type="server" src="server/progress.lua"/>
     <script type="server" src="server/achievements.lua"/>
     <script type="server" src="server/party.lua"/>
+    <script type="server" src="server/getaway.lua"/>
     <script type="server" src="server/radio.lua"/>
     <script type="server" src="server/police.lua"/>
     <script type="server" src="server/robbery.lua"/>
@@ -46,6 +48,7 @@
     <script type="server" src="server/smuggle.lua"/>
     <script type="server" src="server/waves.lua"/>
     <script type="server" src="server/freeroam.lua"/>
+    <script type="server" src="server/club.lua"/>
     <script type="server" src="server/race.lua"/>
     <script type="server" src="server/doublehit.lua"/>
     <script type="server" src="server/redzone.lua"/>
@@ -75,6 +78,7 @@
     <script type="client" src="client/race.lua"/>
     <script type="client" src="client/freeroam.lua"/>
     <script type="client" src="client/drift.lua"/>
+    <script type="client" src="client/club.lua"/>
     <script type="client" src="client/admin.lua"/>
     <script type="client" src="client/dev.lua"/>
 

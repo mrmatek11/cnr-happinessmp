@@ -35,7 +35,15 @@ function CnR.addCrime(player, crime, verified)
   if before < hunt.stars and player.stars >= hunt.stars then CnR.sayAll("police_hunted", player.name) end
 end
 
+-- Odliczanie do spadku gwiazdki. nil = widzi go policja, jest przy miejscu przestępstwa albo zajęty.
+local function hide(player, since)
+  if player.hideSince == since then return end
+  player.hideSince = since
+  CnR.send(player, "cnr:escape", since and wanted.decayTime or 0)
+end
+
 function CnR.clearStars(player, keepLoot)
+  hide(player, nil)
   player.stars, player.bounty, player.hot = 0, 0, nil
   if not keepLoot then player.loot = 0 end
   endTicket(player)
@@ -61,15 +69,17 @@ function CnR.inChase(player)
 end
 
 local function decay(player, now)
-  if now - player.lastCrimeAt < wanted.decayTime or player.rob or player.dead then return end
-  if not CnR.near(player, player, 0) or copNear(player) then return end -- "blisko siebie" = świeża pozycja
-  if player.crimeAt and CnR.near(player, player.crimeAt, wanted.decayDistance) then return end
-  player.lastCrimeAt = now
+  if player.rob or player.dead or not CnR.near(player, player, 0) or copNear(player) -- "blisko siebie" = świeża pozycja
+    or player.crimeAt and CnR.near(player, player.crimeAt, wanted.decayDistance) then return hide(player, nil) end
+  -- nowe przestępstwo zaczyna liczenie od początku
+  if not player.hideSince or player.lastCrimeAt > player.hideSince then return hide(player, now) end
+  if now - player.hideSince < wanted.decayTime then return end
   if player.stars == 1 then
     if player.hot then CnR.did(player, "escape") end -- ucieczka z jedną gwiazdką się nie liczy
     CnR.clearStars(player, true)
     return CnR.say(player, "police_got_away", player.loot)
   end
+  hide(player, now)
   player.stars = player.stars - 1
   player.bounty = math.min(player.bounty, player.stars)
   CnR.sendState(player)
@@ -206,6 +216,7 @@ Events.Subscribe("playerDamage", function(targetID)
 
   if CnR.redzoneShield and CnR.redzoneShield(attacker, target) then return Events.Cancel() end
 
+  if attacker.role == "cop" then hide(target, nil) end -- trafiony z daleka też nie uciekł
   local now, hit = System.GetTime(), attacker.hitBy
   local crime = civ and not hunted
   -- oboje cywile w redzone albo w kole bitwy w chwili trafienia: bez gwiazdek, także przy oddawaniu

@@ -222,6 +222,7 @@ CnR.on("cnr:bank", {}, { alive = true }, function(player)
   if cash == 0 then return CnR.say(player, "bank_empty") end
   if not changeMoney(player, cash, nil, true) then return CnR.say(player, "payment_failed") end
   if CnR.endChain then CnR.endChain(player) end -- seria napadów to ryzyko: kasa w banku ją kończy
+  if CnR.payDriver then CnR.payDriver(player, cash) end
   CnR.say(player, "bank_done", cash)
 end)
 

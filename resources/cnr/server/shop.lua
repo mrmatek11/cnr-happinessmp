@@ -54,6 +54,7 @@ CnR.on("cnr:goods:buy", { CnR.str(16) }, { alive = true }, function(player, key)
   if not CnR.addMoney(player, -goods.price) then return CnR.say(player, "payment_failed") end
   CnR.send(player, "cnr:goods:give", key)
   CnR.say(player, "goods_bought", CnR.t(player.lang, "item_" .. key), goods.price)
+  if CnR.clubAction then CnR.clubAction(player) end
 end)
 
 CnR.on("cnr:car:call", { CnR.str(16) }, { role = "civ", alive = true }, function(player, key)
