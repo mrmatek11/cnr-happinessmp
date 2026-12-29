@@ -15,7 +15,7 @@ function CnR.dress(player)
     { player.account, player.skin })[1]
   CnR.send(player, "cnr:role", player.role, skins[player.skin].model, look and look.parts or "")
   CnR.sendUi(player, "skin", { role = player.role, id = player.skin })
-  if player.role ~= "civ" then return end
+  if player.role == "med" then return end -- medyk nie nosi broni
   for _, owned in ipairs(Database.Select("SELECT weapon FROM weapons WHERE account_id = ?", { player.account })) do
     local weapon = Config.weapons[owned.weapon] -- nil, gdy broń zniknęła z configu
     if weapon then CnR.send(player, "cnr:weapon:give", weapon.id, weapon.ammo) end

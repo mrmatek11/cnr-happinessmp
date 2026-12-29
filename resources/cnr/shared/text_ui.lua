@@ -192,7 +192,7 @@ local texts = {
   ui_smuggle = { pl = "Przemyt na czas", en = "Timed smuggling" },
   ui_job_quit = { pl = "Porzuć zadanie", en = "Quit job" },
   ui_gear = { pl = "Pobierz broń służbową", en = "Collect service weapons" },
-  ui_gear_note = { pl = "Broń i amunicja na Twój poziom, za darmo.", en = "Weapons and ammo for your level, free." },
+  ui_gear_note = { pl = "Nóż, pistolet i kupiona broń z amunicją. Lepszą kup w bazie albo u handlarza.", en = "Knife, pistol and weapons you bought, with ammo. Buy better ones at the base or a gun dealer." },
   ui_need_cop = { pl = "Najpierw zostań policjantem (zakładka Rola)", en = "Join the police first (Role tab)" },
   ui_service = { pl = "Przywołaj auto służbowe", en = "Call a service car" },
   ui_service_note = { pl = "Służby w swojej bazie, cywil tylko w czasie kursu.", en = "Services at their base, civilians only during a delivery." },

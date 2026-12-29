@@ -59,11 +59,6 @@ assert(test(a, "stars", a, 2) == DONE and a.stars == 2 and test(a, "stars", a, 9
 assert(test(a, "role", a, "cop") == DONE and a.role == "cop" and a.stars == 0 and test(a, "stars", a, 1) == FAILED)
 assert(test(a, "role", a, "boss") == FAILED and test(a, "role", a, "civ") == DONE)
 
--- poziom od razu zmienia broń służbową, więc klient dostaje strój od nowa
-Mock.sent = {}
-assert(test(a, "level", a, 5) == DONE and Mock.last(1, "cnr:role"))
-test(a, "level", a, 1)
-
 -- więzienie i przerwy; wyciszenie zostaje
 CnR.jail(b, 30000)
 b.cooldowns.mute = Mock.now + 90000

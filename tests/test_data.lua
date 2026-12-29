@@ -190,16 +190,21 @@ Mock.fire(1, "cnr:gear")
 assert(said(1, "not_in_base"))
 go(s)
 
--- broń zostaje na koncie, ale tylko dla cywila
+-- kupiona broń zostaje na koncie i działa u policjanta i cywila
 CnR.addWeapon(a, "uzi"); CnR.addWeapon(a, "uzi"); CnR.addWeapon(a, "nie-ma")
 Mock.sent = {}
 skin(1)
-assert(a.skin == 1 and not Mock.last(1, "cnr:weapon:give"))
+assert(a.skin == 1 and Mock.last(1, "cnr:weapon:give")[1] == Config.weapons.uzi.id)
+Mock.sent = {}
 skin(2)
 pick(1, "civ")
 assert(Mock.last(1, "cnr:weapon:give")[1] == Config.weapons.uzi.id)
 Mock.fire(1, "cnr:pos", s.x, s.y, s.z, true)
+Mock.sent = {}
+pick(1, "med")
+assert(a.role == "med" and not Mock.last(1, "cnr:weapon:give"), "medyk bez broni")
 pick(1, "cop")
+assert(#Config.roles.cop.weapons == 2, "za darmo tylko nóż i pistolet")
 
 -- Ubrania cywila: cena z serwera, osobno dla każdego stroju.
 local parts = "0:1:0,10:15:25"

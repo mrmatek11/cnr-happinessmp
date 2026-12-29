@@ -83,9 +83,7 @@ end
 
 function actions.level(_, p, value)
   local n = whole(value, 1, Config.maxLevel)
-  if not n or not CnR.setXp(p, CnR.xpFor(n)) then return false end
-  if CnR.able(p) then CnR.dress(p) end -- broń służbowa zależy od poziomu
-  return true
+  return n and CnR.setXp(p, CnR.xpFor(n))
 end
 
 function actions.stars(_, p, value)

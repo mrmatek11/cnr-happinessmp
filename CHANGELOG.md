@@ -2,6 +2,7 @@
 
 ## W przygotowaniu
 
+- Policjant dostaje za darmo tylko nóż i pistolet. Lepszą broń kupuje w bazie albo u handlarza. Kupiona broń zostaje na koncie i działa u cywila i policjanta.
 - Zakładka Test dla administratora przy `Config.dev`: kasa, poziom, gwiazdki, rola, teleporty, auta, broń, start i koniec zdarzeń oraz znaczniki zapisywane w bazie.
 - Menu główne z boczną nawigacją, skrótami, bieżącym zadaniem i pierwszym kursem w profilu. Garaż pokazuje karty pojazdów w kolorach z zakupu. Sylwetki oznaczają klasy pojazdów.
 - Osobne kwoty banku i łupu, rozmiar i tło HUD, opcja ukrycia ekipy oraz XP, ikony powiadomień. Policjanci mogą wyznaczyć trasę do widocznego celu i sprawdzić odległość oraz podstawę nagrody za areszt.

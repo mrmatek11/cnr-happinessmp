@@ -60,12 +60,9 @@ Config = {
     levelBonus = 0.01,              -- każdy poziom powyżej 1 podnosi wypłaty i XP o tyle
     carSlots = { base = 1, every = 3 }, -- miejsca na auta: base + poziom // every
 
-    roles = {                       -- broń służbowa z level przychodzi dopiero na tym poziomie
+    roles = {                       -- weapons = broń za darmo; lepszą kupuje się z Config.weapons
         civ = { weapons = {} },
-        cop = { weapons = {
-            { id = 3, ammo = 1, level = 1 }, { id = 7, ammo = 120, level = 1 }, { id = 11, ammo = 40, level = 4 },
-            { id = 13, ammo = 240, level = 8 }, { id = 15, ammo = 240, level = 14 },
-        } },
+        cop = { weapons = { { id = 3, ammo = 1 }, { id = 7, ammo = 120 } } },
         med = { weapons = {} },
     },
     -- Stroje: numer = pozycja na liście, nowe dopisywać na końcu. Pierwszy jest domyślny.
