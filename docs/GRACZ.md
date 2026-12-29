@@ -31,12 +31,15 @@ W salonie lub bazie kup auto i wybierz kolor. W **M → Moje auta** przywołaj j
 - Auto służbowe i pojazdy z ulicy nie trafiają do prywatnego garażu. Parkowanie jest darmowe. Przywołania dzieli minuta, także po schowaniu.
 - Po zalogowaniu możesz ponownie przywołać swoje auta z zapisanym kolorem. Sprzedaż w salonie lub bazie zwraca połowę ceny. Stan uszkodzeń i dokładne miejsce postoju nie są zapisywane.
 
+Gdy auto jest uszkodzone, wybierz **M → Moje auta → Wezwij mechanika** albo wpisz `/mechanic` i zostań przy aucie. Naprawa nic Cię nie kosztuje. Bez mechanika w grze kupisz ją w warsztacie za $250.
+
 ## Pozostałe role
 
 | Rola | Co zrobić |
 |---|---|
 | Policjant | W bazie lub na komisariacie wybierz `/role cop`. Sprawdź `/wanted`, wystaw mandat przez `/ticket` albo zatrzymaj poszukiwanego przez `/arrest`. Wezwij wsparcie komendą `/backup`. |
 | Medyk | W bazie wybierz `/role med`. Podejdź na 3 m do rannego i użyj E lub `/revive`. Gdy nie ma wezwań, spróbuj `/blood` albo `/job`. |
+| Mechanik | W bazie wybierz `/role mech`. Podejdź pieszo na 6 m do uszkodzonego auta innego gracza i użyj E lub `/repair`. Wezwania widać na mapie. Gdy ich nie ma, `/job` prowadzi do awarii na mieście. Auto służbowe dostaniesz w bazie i w warsztacie. |
 | Cywil | Wybierz `/role civ`. Zagraj w `/waves`, weź udział w `/race` albo z ekipą spróbuj `/heist`. |
 
 Cywil zarobi też tak:

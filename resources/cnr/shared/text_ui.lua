@@ -289,6 +289,9 @@ local skins = {
   M_Y_PMEDIC = { "Ratownik", "Paramedic" }, F_Y_NURSE = { "Pielęgniarka", "Nurse" },
   M_M_DOC_SCRUBS_01 = { "Chirurg", "Surgeon" }, F_Y_DOCTOR_01 = { "Lekarka", "Doctor (woman)" },
   M_M_DOCTOR_01 = { "Ordynator", "Head physician" },
+  M_Y_MECHANIC_02 = { "Mechanik", "Mechanic" }, M_M_TRUCKER_01 = { "Pomoc drogowa", "Roadside help" },
+  M_Y_CONSTRUCT_01 = { "Majster", "Handyman" }, M_Y_AIRWORKER = { "Mechanik lotniczy", "Aircraft mechanic" },
+  M_M_FACTORY_01 = { "Kierownik warsztatu", "Workshop foreman" },
 }
 
 for kind, name in pairs(places) do texts["place_" .. kind] = { pl = name[1], en = name[2] } end

@@ -10,7 +10,7 @@ local wasHour = eventHour()
 
 -- aktywni gracze według ról; kto stoi dłużej niż police.afk, ten się nie liczy
 function CnR.online()
-  local n = { civ = 0, cop = 0, med = 0, total = 0 }
+  local n = { civ = 0, cop = 0, med = 0, mech = 0, total = 0 }
   for _, player in pairs(CnR.players) do
     if player.account and player.role and CnR.active(player) then
       n[player.role], n.total = n[player.role] + 1, n.total + 1

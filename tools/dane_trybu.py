@@ -80,7 +80,7 @@ lines = [line for line in source[source.index("Config.places = {"):].splitlines(
 assert len(lines) == len(places), "każde miejsce musi być w osobnym wierszu configu"
 notes = [line.partition("--")[2].strip() for line in lines]
 other = {"point": "Punkt zadań", "docks": "Doki", "courier": "Odbiorca kuriera", "patient": "Pacjent",
-         "patrol": "Cel patrolu", "witness": "Świadek",
+         "wreck": "Kierowca zepsutego auta", "patrol": "Cel patrolu", "witness": "Świadek",
          "taxi": "Taksówka"}
 
 
@@ -111,7 +111,7 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
        "\n## Pozostałe modele\n",
        table(["Gdzie w configu", "Model", "Numer"], [(f"`{path}`", model(name)) for path, name in models(C, "Config")]),
        "\n## Skiny graczy\n\nNumer stroju to pozycja na liście roli.\n"]
-for role, title in (("civ", "Cywil"), ("cop", "Policjant"), ("med", "Medyk")):
+for role, title in (("civ", "Cywil"), ("cop", "Policjant"), ("med", "Medyk"), ("mech", "Mechanik")):
     out.append(f"\n### {title}\n")
     out.append(table(["Nr", "Nazwa", "Model", "Numer", "Poziom", "Cena"],
                      [(i, pl("skin_" + s.model), model(s.model), s.level, f"${s.price}")

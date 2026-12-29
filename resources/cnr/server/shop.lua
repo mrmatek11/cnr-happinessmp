@@ -76,7 +76,7 @@ CnR.on("cnr:car:park", { CnR.str(16) }, { role = "civ", alive = true }, function
   CnR.send(player, "cnr:car:park", key)
 end)
 
-local garages = { cop = "police", med = "hospital" }
+local garages = { cop = "police", med = "hospital", mech = "garage" }
 
 CnR.on("cnr:car:service", {}, { alive = true }, function(player)
   local task = player.job and player.job.task
