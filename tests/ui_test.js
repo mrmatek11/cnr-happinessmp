@@ -43,7 +43,7 @@ const { catalog } = lua;
 // liczba argumentów zdarzeń z punktu 5 kontraktu
 const ARGS = {
   "cnr:achievements": 1,
-  "cnr:auth": 2, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
+  "cnr:auth": 2, "cnr:access": 1, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
   "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 0, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
   "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
   "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4,
@@ -251,7 +251,18 @@ const tests = {
     ok(!(await page.content()).includes("sekret12"), "hasła nie ma w DOM");
     eq(await page.evaluate(() => localStorage.length + sessionStorage.length), 0, "nic nie zapisane");
 
+    await emit(page, "account", { name: "Niko", exists: false, access: true });
+    await tryPassword("sekret12", "sekret12", lua.pl.ui_access_needed);
+    await page.waitForTimeout(650); // powyżej rejestracja już wyszła, a powtórka w 600 ms przepada
+    await page.fill("input[name=access]", "wejscie");
+    await page.press("input[name=access]", "Enter");
+    eq(await sends(page), [["cnr:access", "wejscie"], ["cnr:auth", "register", "sekret12"]], "hasło serwera przed rejestracją");
+    ok(!(await page.content()).includes("wejscie"), "hasła serwera nie ma w DOM");
+    await noOverflow(page, "rejestracja z hasłem serwera");
+    if (shots) await page.screenshot({ path: path.join(shots, "login-haslo-serwera.png"), animations: "disabled" });
+
     await page.click("[data-arg=login]");
+    eq(await page.locator("input[name=access]").count(), 0, "logowanie bez hasła serwera");
     await page.fill("input[name=p1]", "sekret12");
     await page.press("input[name=p1]", "Enter");
     eq(await sends(page), [["cnr:auth", "login", "sekret12"]], "logowanie");

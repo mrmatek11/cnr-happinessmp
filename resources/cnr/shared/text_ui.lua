@@ -118,6 +118,8 @@ local texts = {
   ui_register = { pl = "Nowe konto", en = "New account" },
   ui_login_go = { pl = "Zaloguj się", en = "Log in" },
   ui_register_go = { pl = "Załóż konto", en = "Create account" },
+  ui_access = { pl = "Hasło serwera", en = "Server password" },
+  ui_access_needed = { pl = "Wpisz hasło serwera.", en = "Enter the server password." },
   ui_password = { pl = "Hasło", en = "Password" },
   ui_password2 = { pl = "Powtórz hasło", en = "Repeat password" },
   ui_pass_length = { pl = "Hasło musi mieć od %d do %d znaków.", en = "The password must be %d to %d characters long." },

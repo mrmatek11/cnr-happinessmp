@@ -1,5 +1,9 @@
 # Historia zmian
 
+## Po 0.1
+
+- Serwer na hasło: plik `haslo-serwera.txt` obok `cnr.db`. Bez hasła nie da się założyć konta, a niezalogowany gracz wylatuje po 5 minutach.
+
 ## 0.1 (wersja testowa)
 
 - Seria napadów: kolejny napad w ciągu 10 minut daje większy łup i XP. Wpłata w banku, śmierć i areszt kończą serię.

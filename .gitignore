@@ -5,6 +5,7 @@ settings.xml
 *.db-shm
 tests/hmp-definitions.lua
 admins.txt
+haslo-serwera.txt
 cnr-auth.key
 .venv/
 node_modules/
