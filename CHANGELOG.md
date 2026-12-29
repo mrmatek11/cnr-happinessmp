@@ -4,6 +4,7 @@
 
 - Seria napadów: kolejny napad w ciągu 10 minut daje większy łup i XP. Wpłata w banku, śmierć i areszt kończą serię.
 - Ucieczka na czas: gdy policja Cię nie widzi, na ekranie leci licznik do spadku gwiazdki. Zobaczenie albo trafienie przez policjanta zaczyna go od nowa.
+- Kierowca na ucieczkę: wieziesz kogoś z ekipy z łupem albo gwiazdkami, a gdy wpłaci łup, dostajesz premię od serwera.
 - Taksówka: kurs za kursem, rosnąca stawka i napiwek za tempo. Komenda `/taxi` i zakładka Praca.
 - Okradanie przechodniów: wyceluj z bliska, poczekaj i uciekaj z gotówką.
 - Osiem skrytek dnia na mapie, co dzień w innych miejscach. Komenda `/stash`.

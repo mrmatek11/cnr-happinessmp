@@ -372,6 +372,7 @@ const VIEWS = {
         [h("bdi", null, m.name), m.id === p.leader && h("span.tag", null, t("ui_leader")), m.id === me && h("span.tag", null, t("ui_you"))],
         `${roleName(m.role)} · ${t("ui_level_short", m.level)}${m.id === me ? "" : " · " + distance(m.distance)}`,
         leader && m.id !== me && button(t("ui_kick"), "kick", m.id)))),
+      inParty && note(t("ui_party_driver"), "driver"),
       inParty && h("form.chat", { "data-form": "chat", "data-k": "chat", autocomplete: "off" },
         h("input", { name: "chat", maxlength: 120, placeholder: t("ui_chat"), "aria-label": t("ui_chat") }),
         button(t("ui_send"), "none", "", { submit: true })),

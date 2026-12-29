@@ -32,6 +32,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/redzone.lua, client/redzone.lua, shared/text_redzone.lua | redzone: walki cywilów bez policji, /redzone | 2. Policja |
 | server/race.lua, client/race.lua, shared/text_race.lua | uliczne wyścigi: zapisy, punkty, pula, nagrody | 4. Auta i prace |
 | server/doublehit.lua | premia za dwa napady ekipy naraz | 2. Policja |
+| server/getaway.lua | premia kierowcy na ucieczkę; teksty w text_party, zgłoszenie w client/party.lua | 6. Ekipa |
 | server/radio.lua, client/radio.lua | czat policji i wezwanie wsparcia | 2. Policja |
 | server/places.lua, client/places.lua, shared/text_places.lua | /place, poprawki po ID także przy wyłączonym dev | wspólne |
 | server/bots.lua, client/bots.lua | przydział patroli i lokalny pościg | 2. Policja |
@@ -69,6 +70,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | stars | 0-6 | gwiazdki; tyle, ile linii ma `Config.wanted.levels` |
 | bounty | int | gwiazdki potwierdzone przez serwer (napad, atak na gracza); podstawa nagrody za areszt i za głowę |
 | lastCrimeAt, crimeAt | ms, {x,y,z} | czas i miejsce ostatniego przestępstwa, do wygasania gwiazdek |
+| driving, ride | bool/nil, {driver, metres, at}/nil | zgłoszenie klienta, że prowadzi; wspólna droga z kierowcą z ekipy. Tylko getaway.lua |
 | hideSince | ms/nil | od kiedy bez przerwy ukryty przed policją i z dala od miejsca przestępstwa; tylko police.lua |
 | hitBy | {by, at}/nil | kto ostatnio trafił; do obrony i do ustalenia zabójcy |
 | botLevel, botDown | int/nil, bool/nil | poziom przydzielonego patrolu i ranny bez pewnego sprawcy |
@@ -142,6 +144,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.recordAction(player, kind)` | achievements | tylko z `CnR.did`, przed limitem dziennym. Nagroda raz za próg na konto. Areszty i podniesienia po limicie pary, napady jak w wyzwaniach (co najmniej połowa). Tydzień od poniedziałku, przy remisie niższe ID konta wyżej |
 | `CnR.levelUp(player, level)` | progress | woła data przy każdym nowym poziomie: nagroda, `cnr:levelup` |
 | `CnR.enterProgress(player)` | progress | woła data po zalogowaniu: wysyła wyzwania dnia |
+| `CnR.payDriver(player, cash)` | getaway | po udanej wpłacie łupu: premia dla kierowcy z ekipy, z którym gracz uciekał |
 | `CnR.sameParty(a, b)` -> bool | party | dwaj różni gracze z jednej ekipy |
 | `CnR.mates(player)` -> lista | party | inni członkowie ekipy, bez niego |
 | `CnR.addCrime(player, crime, verified)` | police | `crime.stars = {od, do}`: podnosi co najmniej do "od", powyżej "do" nic nie dodaje; verified = potwierdził serwer, wtedy rośnie też bounty |
@@ -201,6 +204,8 @@ Rodzaje z `event.kinds`: walizka (ktokolwiek aktywny), gorąca dzielnica i bank 
 Wzgórze: co najmniej 2 aktywnych cywilów i 0 policji na starcie, włączone miejsce poza bazą, `hill.radius`, `hill.duration`. Punkt za sekundę dostaje żywy cywil, który jest w kole sam albo tylko z ekipą; obcy w kole = nikt. Medyk i policjant ani nie zbierają, ani nie blokują. Na końcu pierwsza trójka z co najmniej `minScore` punktów dostaje łup do ręki i XP, tylko jeśli w kole był też ktoś spoza jej ekipy.
 
 W kole wzgórza i bitwy o sklep (`CnR.inHill`) trafienie cywila w cywila, gdy obaj są w środku, nie daje gwiazdek ani za obrażenia, ani za śmierć, i nie daje obrony na zewnątrz; zgłoszone strzały i bicie też nie (kradzież auta nadal). Nie ma tam nagród ani zasad redzone: śmierć idzie zwykłą drogą (medyk, szpital), gwiazdki zostają. Nagrody za poszukiwanego i ściganego działają jak wszędzie. Policjant na służbie w trakcie niczego nie zmienia.
+
+Kierowca na ucieczkę (server/getaway.lua, `getaway`): cywil z łupem albo gwiazdkami jedzie jako pasażer z członkiem ekipy, który zgłosił, że prowadzi. Serwer dodaje wspólne metry, gdy obaj nie są pieszo, a ich pozycje dzieli najwyżej `getaway.distance`. Wpłata co najmniej `minLoot` w ciągu `window` od wspólnej jazdy (`minDistance` metrów) daje kierowcy stałe `money` i `xp`. Bez premii: to samo IP, limit `CnR.pairReady("getaway")`, śmierć albo areszt pasażera. Zmowa może udać wspólne auto (dwa auta obok siebie, fałszywe `cnr:driving`), dlatego kwota jest mała i ma limit pary.
 
 Bitwa o sklep (`battle`, server/hill.lua): co najmniej `battle.civs` aktywnych cywilów i 0 policji na starcie. Miejsce to włączone miejsce na zewnątrz z typu z `robbery.kinds` poza bankiem; `battle.radius`, `battle.duration`. Punkty i warunek obcego w kole jak na wzgórzu (`/hill` pokazuje też bitwę). Wygrywa jeden z co najmniej `battle.minScore` punktów: `battle.cash` do ręki i XP, z mnożnikami jak wzgórze (dzień "hill"). Potem przez `battle.own` jest właścicielem sklepu: po udanym napadzie kogoś innego w tym miejscu dostaje do ręki dodatkowo `battle.cut` z łupu rabusia (rabuś nic nie traci), razem najwyżej `battle.cap` za jedno przejęcie. Tylko gdy właściciel jest w grze jako cywil; nigdy z jego ekipy (także byłej z bitwy), nigdy z tego samego IP i tylko w limicie `CnR.pairReady("battle")`. Własność jest w pamięci serwera. Komunikaty: start i czas od klienta (`event_battle`, bez `event_end`), na końcu zwycięzca albo brak zwycięzcy, zwycięzcy wypłata, właścicielowi udział.
 
@@ -301,6 +306,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:party:invite` | target:int | - | zalogowany, wolne miejsce, cel bez ekipy; zapraszać może tylko lider; bez ekipy powstaje nowa |
 | `cnr:party:accept` | - | - | ważne zaproszenie, wolne miejsce |
 | `cnr:party:leave` | - | - | ma ekipę |
+| `cnr:driving` | bool | guest | zmiana: prowadzi albo nie. Tylko zawęża, kto mógł być kierowcą, sama niczego nie daje |
 | `cnr:party:kick` | target:int | - | lider, cel w jego ekipie |
 | `cnr:party:chat` | tekst:string | cooldown 1000 | ma ekipę; bez `{` i `}` |
 | `cnr:place` | akcja (go/next/prev/set/off/list), id:int, heading:num | alive, dev i administrator, wybór na serwerze, set włącza miejsce ze świeżą przyjętą pozycją |

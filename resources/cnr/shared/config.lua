@@ -505,6 +505,15 @@ Config = {
         chatLength = 120, chatBytes = 480, -- także radio (UTF-8)
     },
 
+    -- Kierowca na ucieczkę: premia od serwera, gdy pasażer z ekipy wpłaci łup.
+    getaway = {
+        distance = 60,              -- pozycje przychodzą co sekundę, więc w pędzie dzieli ich droga z tej sekundy
+        minDistance = 800,          -- tyle metrów razem, gdy pasażer ma łup albo gwiazdki
+        minLoot = 300,              -- tyle pasażer musi wpłacić
+        window = 600000,            -- najpóźniej tyle po wspólnej jeździe
+        money = 150, xp = 30,
+    },
+
     achievements = {
         kinds = { "rob", "arrest", "revive", "courier", "export", "escape", "patrol", "patient", "convoy",
             "taxi", "mug", "stash" },
