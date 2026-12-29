@@ -939,21 +939,6 @@ Config.scenery = {
         area = { x1 = -2043, x2 = -1984, y1 = -466, y2 = -435 },
         lane = { { -1999.1, -435 }, { -1998.9, -440.9 }, { -1999.6, -451.3 }, { -2020.3, -451.4 }, { -2032.1, -449.3 }, { -2042.4, -443.3 }, { -2050.1, -434.2 } },
         objects = {
-            -- Naczepy na skos przy południowym ogrodzeniu, jak na placu gry w Acter
-            { model = "EC_trailer_side_LSD", x = -2039.3, y = -459.2, z = 3.5, heading = 240 },
-            { model = "EC_trailer_Pipe", x = -2032.6, y = -459.1, z = 3.5, heading = 238 },
-            { model = "EC_trailer_side2", x = -2018.2, y = -459.2, z = 3.5, heading = 242 },
-            -- Kontenery, bariera i opony
-            { model = "BM_cont_blue_Low", x = -2003.5, y = -463.9, z = 3.5, heading = 90 },
-            { model = "BM_cont_Red_low", x = -2003.2, y = -460.9, z = 3.5, heading = 87 },
-            { model = "BM_cont_yellow_low", x = -1995.3, y = -462.3, z = 3.5, heading = 108 },
-            { model = "BM_bigskip_Y", x = -1987.5, y = -462, z = 3.5, heading = 357 },
-            { model = "CJ_BARRIER_7b", x = -2007.6, y = -457.4, z = 3.5, heading = 0 },
-            { model = "EC_hbr_trucktyre", x = -1999, y = -457.2, z = 3.5, heading = 0 },
-            { model = "EC_hbr_trucktyre", x = -1997.1, y = -457.9, z = 3.5, heading = 40 },
-            { model = "BM_CONE_1", x = -2009.3, y = -457.3, z = 3.5, heading = 0 },
-            { model = "BM_CONE_1", x = -2010.4, y = -458.6, z = 3.5, heading = 0 },
-            { model = "BM_CONE_1", x = -2041.5, y = -457, z = 3.5, heading = 0 },
             -- Cysterna i drewno przy wschodnim brzegu
             { model = "EC_trailer_Ptank1", x = -1986.6, y = -441, z = 3.5, heading = 182 },
             { model = "CJ_IND_WOODPILE_5", x = -1991.4, y = -444.2, z = 3.5, heading = 0 },
@@ -980,21 +965,17 @@ Config.scenery = {
             -- Maszty oświetlenia w narożnikach
             { model = "CJ_IND_LIGHT_1", x = -2038.2, y = -436.6, z = 3.5, heading = 45 },
             { model = "CJ_IND_LIGHT_1", x = -1992.8, y = -437, z = 3.5, heading = 330 },
-            { model = "CJ_IND_LIGHT_2", x = -1990.8, y = -465, z = 3.5, heading = 180 },
         },
         cars = {
-            { model = "PHANTOM", x = -2022, y = -461.2, z = 3.5, heading = 60, colour = 27, colour2 = 111 },
             { model = "FORKLIFT", x = -2027, y = -441.8, z = 3.5, heading = 90, colour = 88, colour2 = 1, bay = { x = 1.6, y = 3.5 } },
         },
         people = {
-            { model = "M_M_TRUCKER_01", x = -2012.2, y = -439.2, z = 4.5, heading = 0, idle = "truck" },
             { model = "M_Y_CONSTRUCT_01", x = -2034.4, y = -441, z = 4.5, heading = 270, idle = "male" },
             { model = "M_Y_CONSTRUCT_02", x = -2032, y = -441.1, z = 4.5, heading = 90, idle = "garage" },
         },
         lights = {
             { x = -2036, y = -439, z = 9, rgb = { 255, 236, 200 }, range = 18 },
             { x = -1996, y = -439, z = 9, rgb = { 255, 236, 200 }, range = 18 },
-            { x = -1991, y = -462, z = 9, rgb = { 255, 236, 200 }, range = 18 },
             { x = -2016, y = -442, z = 7, rgb = { 255, 202, 143 }, range = 10 },
             { x = -2033.2, y = -441.2, z = 5, rgb = { 255, 120, 40 }, range = 5 },
         },
@@ -1015,8 +996,8 @@ Config.scenery = {
         { model = "BM_generator_2", x = -252.6, y = -623.7, z = 3.9, heading = 90 },
         { model = "BM_drum_1", x = -252, y = -626, z = 3.9, heading = 0 },
         { model = "BM_drum_10", x = -252, y = -626.7, z = 3.9, heading = 0 },
-        { model = "EC_hbr_trucktyre", x = -254.1, y = -624.6, z = 3.9, heading = 0 },
-        { model = "CJ_Pallet_trolly_2", x = -254.2, y = -626.2, z = 3.9, heading = 0 },
+        { model = "EC_hbr_trucktyre", x = -254.1, y = -624.85, z = 3.9, heading = 0 },
+        { model = "CJ_Pallet_trolly_2", x = -254.2, y = -626.5, z = 3.9, heading = 0 },
         { model = "CJ_IND_LIGHT_4", x = -255.3, y = -623.5, z = 3.9, heading = 0 },
         { model = "BM_CONE_1", x = -255.7, y = -624.8, z = 3.9, heading = 0 },
         { model = "BM_CONE_1", x = -256.2, y = -631, z = 3.9, heading = 0 },
@@ -1068,4 +1049,8 @@ for i, track in ipairs(Config.bike.tracks) do
     track.gates[1].name = track.name -- własna nazwa na mapie
 end
 
-Config.trucker.spots = { Config.scenery.people[1], Config.scenery.yard.people[1] }
+Config.trucker.spots = { Config.scenery.people[1] }
+-- Drugi dyspozytor to postać z miejsca „plac ciężarówek”: tam prowadzą teleport i dostawy.
+for _, place in ipairs(Config.places) do
+  if place.kind == "yard" then Config.trucker.spots[2] = place end
+end

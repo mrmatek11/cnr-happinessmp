@@ -1,5 +1,16 @@
 # Historia zmian
 
+## 0.5.4
+
+- Parking bazy od nowa: auta stoją równo w liniach, między nimi są wolne miejsca. Przywołane auto też staje w liniach.
+- Warsztat przeniesiony z krzaków na wyspie na dwa stanowiska przy wschodnim krawężniku. Marker warsztatu jest tuż przed nimi.
+- Przy dyspozytorze strefa załadunku z kontenerami, skrzyniami i wózkiem widłowym. NIESPRAWDZONE w grze.
+
+## 0.5.3
+
+- Plac w Acter: E działa przy truckerze, przy którym staje teleport. Wcześniej stało tam dwóch takich samych, a kursy wydawał tylko drugi, 5 m dalej.
+- Z południowego brzegu placu zniknęły naczepy, ciężarówka i kontenery, które stały w krzakach.
+
 ## 0.5.2
 
 - Baza i Acter rezerwują stanowiska osobno. Przy zajętym pasie kierowca czeka na ponowienie. Gra sprawdza grunt i wymiary auta.
