@@ -16,11 +16,12 @@ CnR.addTexts({
   daily_export = { pl = "Auta oddane na eksport (cywil): %d", en = "Cars delivered for export (civilian): %d" },
   daily_patrol = { pl = "Zgłoszenia na mieście (policja): %d", en = "City calls (police): %d" },
   daily_patient = { pl = "Pacjenci w terenie (medyk): %d", en = "Patients in the field (medic): %d" },
+  daily_wreck = { pl = "Awarie na mieście (mechanik): %d", en = "City breakdowns (mechanic): %d" },
 
   day_all = { pl = "więcej za wszystko", en = "more for everything" },
   day_courier = { pl = "dzień kuriera", en = "courier day" },
   day_export = { pl = "dzień eksportu", en = "export day" },
-  day_medic = { pl = "dzień medyka", en = "medic day" },
+  day_medic = { pl = "dzień medyka i mechanika", en = "medic and mechanic day" },
   day_police = { pl = "dzień policji", en = "police day" },
   day_rob = { pl = "dzień napadów", en = "robbery day" },
   day_convoy = { pl = "dzień konwojów", en = "convoy day" },

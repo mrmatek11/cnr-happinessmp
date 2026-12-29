@@ -5,6 +5,7 @@
     <script type="shared" src="shared/text_data.lua"/>
     <script type="shared" src="shared/text_police.lua"/>
     <script type="shared" src="shared/text_medic.lua"/>
+    <script type="shared" src="shared/text_mech.lua"/>
     <script type="shared" src="shared/text_work.lua"/>
     <script type="shared" src="shared/text_service.lua"/>
     <script type="shared" src="shared/text_party.lua"/>
@@ -18,7 +19,10 @@
     <script type="shared" src="shared/text_director.lua"/>
     <script type="shared" src="shared/text_dev.lua"/>
     <script type="shared" src="shared/text_freeroam.lua"/>
+    <script type="shared" src="shared/text_drift.lua"/>
+    <script type="shared" src="shared/text_club.lua"/>
     <script type="shared" src="shared/text_ui.lua"/>
+    <script type="shared" src="shared/text_gang.lua"/>
 
     <script type="server" src="server/core.lua"/>
     <script type="server" src="server/sha256.lua"/>
@@ -28,11 +32,14 @@
     <script type="server" src="server/progress.lua"/>
     <script type="server" src="server/achievements.lua"/>
     <script type="server" src="server/party.lua"/>
+    <script type="server" src="server/getaway.lua"/>
+    <script type="server" src="server/gang.lua"/>
     <script type="server" src="server/radio.lua"/>
     <script type="server" src="server/police.lua"/>
     <script type="server" src="server/robbery.lua"/>
     <script type="server" src="server/bots.lua"/>
     <script type="server" src="server/medic.lua"/>
+    <script type="server" src="server/mech.lua"/>
     <script type="server" src="server/market.lua"/>
     <script type="server" src="server/director.lua"/>
     <script type="server" src="server/case.lua"/>
@@ -43,11 +50,13 @@
     <script type="server" src="server/smuggle.lua"/>
     <script type="server" src="server/waves.lua"/>
     <script type="server" src="server/freeroam.lua"/>
+    <script type="server" src="server/club.lua"/>
     <script type="server" src="server/race.lua"/>
     <script type="server" src="server/doublehit.lua"/>
     <script type="server" src="server/redzone.lua"/>
     <script type="server" src="server/hill.lua"/>
     <script type="server" src="server/manhunt.lua"/>
+    <script type="server" src="server/drift.lua"/>
     <script type="server" src="server/admin.lua"/>
     <script type="server" src="server/places.lua"/>
     <script type="server" src="server/backup.lua"/>
@@ -57,10 +66,12 @@
     <script type="client" src="client/ui.lua"/>
     <script type="client" src="client/data.lua"/>
     <script type="client" src="client/medic.lua"/>
+    <script type="client" src="client/mech.lua"/>
     <script type="client" src="client/police.lua"/>
     <script type="client" src="client/bots.lua"/>
     <script type="client" src="client/waves.lua"/>
     <script type="client" src="client/party.lua"/>
+    <script type="client" src="client/gang.lua"/>
     <script type="client" src="client/radio.lua"/>
     <script type="client" src="client/preview.lua"/>
     <script type="client" src="client/npc.lua"/>
@@ -69,6 +80,8 @@
     <script type="client" src="client/redzone.lua"/>
     <script type="client" src="client/race.lua"/>
     <script type="client" src="client/freeroam.lua"/>
+    <script type="client" src="client/drift.lua"/>
+    <script type="client" src="client/club.lua"/>
     <script type="client" src="client/admin.lua"/>
     <script type="client" src="client/dev.lua"/>
 

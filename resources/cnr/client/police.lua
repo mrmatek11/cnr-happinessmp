@@ -200,6 +200,7 @@ end)
 
 CnR.hear("cnr:rob", function(_, msLeft) CnR.timer("rob", msLeft) end)
 CnR.hear("cnr:arrest", function(_, msLeft) CnR.timer("arrest", msLeft) end)
+CnR.hear("cnr:escape", function(msLeft) CnR.timer("escape", msLeft) end)
 CnR.hear("cnr:ticket", function(msLeft)
   ticket = msLeft > 0
   CnR.timer("ticket", msLeft)

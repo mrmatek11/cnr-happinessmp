@@ -46,7 +46,7 @@ CnR.addTexts({
     en = "{AAAAAA}The server stores: nick, Rockstar ID, password hash, progress, cars, login dates and bans. Your IP address is kept in memory only, to protect accounts and limit rewards. Use a password you use nowhere else. 18+ only.",
   },
   ui_missing = { pl = "{FF5555}Menu jeszcze się nie wczytało. Komendy: /help", en = "{FF5555}The menu has not loaded yet. Commands: /help" },
-  help = { pl = "{33CCFF}/menu /help /lang pl|en", en = "{33CCFF}/menu /help /lang pl|en" },
+  help = { pl = "{33CCFF}/menu /tasks /help /lang pl|en", en = "{33CCFF}/menu /tasks /help /lang pl|en" },
   unknown_command = { pl = "{FF5555}Nie ma takiej komendy. Lista: /help", en = "{FF5555}Unknown command. List: /help" },
   lang_usage = { pl = "Użycie: /lang pl albo /lang en", en = "Usage: /lang pl or /lang en" },
   lang_set = { pl = "Język: polski", en = "Language: English" },

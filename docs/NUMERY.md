@@ -80,7 +80,7 @@ Miejsca na broń: 0 UNARMED, 1 MELEE, 2 HANDGUN, 3 SHOTGUN, 4 SMG, 5 RIFLE, 6 SN
 
 https://happinessmp.net/docs/game/keys
 
-Numer idzie do `IsGameKeyboardKeyPressed` / `IsGameKeyboardKeyJustPressed` i do `Config.keys`. Zajęte w trybie: E = 18, M = 50.
+Numer idzie do `IsGameKeyboardKeyPressed` / `IsGameKeyboardKeyJustPressed` i do `Config.keys`. Zajęte w trybie: E = 18, M = 50, F7 = 65.
 
 | Numer | Klawisz | Numer | Klawisz | Numer | Klawisz | Numer | Klawisz |
 |---|---|---|---|---|---|---|---|

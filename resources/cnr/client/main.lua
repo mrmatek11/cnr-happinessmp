@@ -183,7 +183,7 @@ Events.Subscribe("chatCommand", function(text)
 end)
 
 CnR.command("/help", function()
-  for _, key in ipairs({ "help", "help_data", "help_police", "help_medic", "help_work", "help_freeroam", "help_party", "help_race", "help_progress", "help_waves", "help_redzone" }) do CnR.show(key) end
+  for _, key in ipairs({ "help", "help_data", "help_police", "help_medic", "help_mech", "help_work", "help_freeroam", "help_drift", "help_party", "help_gang", "help_race", "help_progress", "help_waves", "help_redzone", "help_club" }) do CnR.show(key) end
 end)
 
 function CnR.setLang(lang)

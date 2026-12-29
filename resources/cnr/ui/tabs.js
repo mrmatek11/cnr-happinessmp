@@ -88,6 +88,18 @@ function firstStep() {
   return {};
 }
 
+// Zadania na HUD: pierwsze kroki, a po nich wyzwania dnia. null = nie ma czego pokazać.
+function hudTasks() {
+  const d = obj(S.daily), open = task => num(task.progress) < num(task.goal);
+  if (hudPrefs.detail === "minimal" || S.race || S.drift || S.driftEnd || S.dead || filled(S.rob) || Object.keys(S.timers).length) return null;
+  const first = list(obj(d.first).tasks).some(open), tasks = list(first ? d.first.tasks : d.tasks), now = tasks.find(open);
+  if (!now) return null;
+  const role = st().role, step = first ? firstStep() : {};
+  const work = !first && !filled(S.job) && [JOBS[role], SERVICE_JOBS[role], role === "civ" && "export"].includes(now.key);
+  return { tasks, now, reward: obj(first ? d.first : d.all), title: t(first ? "ui_first" : "ui_tab_daily"),
+    note: t(first ? "ui_first_all" : "ui_set_bonus"), hint: step.text, tab: step.action ? "daily" : work && "work" };
+}
+
 function hudSettings(key) {
   return [head(t("ui_hud_" + key)), h("div.seg", { "data-k": "hud-" + key },
     HUD_OPTIONS[key].map(v => button(key === "size" ? v + "%" : t("ui_hud_" + v), "hud", key + ":" + v,
@@ -174,10 +186,18 @@ const VIEWS = {
         !S.timers.waves && item("waves", "fun", "cnr:waves", t("ui_fun_waves"), null, { reason: start, desc: t("ui_fun_waves_note") }),
         item("hill", "fun", "cnr:hill", t("ui_fun_hill"), null),
         item("stash", "fun", "cnr:stash", t("ui_fun_stash"), null, { desc: t("ui_fun_stash_note") }),
+        item("club", "fun", "cnr:club", t("ui_fun_club"), null, { desc: t("ui_fun_club_note") }),
         item("case", "fun", "cnr:case", t("ui_fun_case"), null),
         item("market", "fun", "cnr:blackmarket", t("ui_fun_market"), null),
         item("manhunt", "fun", "cnr:manhunt", t("ui_fun_manhunt"), null, { desc: t("ui_fun_manhunt_note") })),
       rec && note(rec.name ? t("ui_fun_record", rec.name, rec.time) : t("ui_fun_record_none"), "record"),
+      ev?.drift && [
+        head(t("ui_fun_drift")),
+        note(t("ui_fun_drift_note"), "drift"),
+        h("div.line", { "data-k": "drift-me" }, h("span", null, t("ui_fun_drift_mine")), h("b", null, points(ev.drift.best))),
+        list(ev.drift.top).length ? list(ev.drift.top).map((r, i) => h("div.line", { "data-k": "drift" + i },
+          h("bdi", null, `${i + 1}. ${r.name}`), h("b", null, points(r.score)))) : note(t("ui_fun_drift_empty"), "drift-none"),
+      ],
       head(t("ui_fun_redzone")),
       !rz ? note(t("ui_loading"), "rz") : [
         h("p.lead", { "data-k": "rz" }, rich(rz.ms
@@ -225,6 +245,8 @@ const VIEWS = {
         button([glyph("pin"), t("ui_garage")], "garage", "", { cls: "primary" }),
         note(t("ui_garage_note"), "parking")),
       !canSell && civ && free > 0 && !s.stars && S.catalog.useKey && note(t("ui_base_cars", S.catalog.useKey), "base"),
+      h("ul.items", { "data-k": "mechanic" },
+        item("mechanic", "fun", "cnr:mech:request", t("ui_mechanic"), null, { desc: t("ui_mechanic_note") })),
       h("ul.fleet", null, owned.map(car => {
         const model = list(S.catalog.cars).find(c => c.key === car.key);
         const price = Math.floor(num(model?.price) * num(S.catalog.sell));
@@ -282,7 +304,8 @@ const VIEWS = {
 
   goods() {
     const here = list(S.catalog.goods).filter(g => S.menu === "base" || obj(g.places)[S.menu]);
-    return [head(t("ui_tab_goods"), money(st().money)), shelf(here, "goods")];
+    return [head(t("ui_tab_goods"), money(st().money)), shelf(here, "goods"),
+      S.menu === "club" && h("ul.items", { "data-k": "dance" }, item("dance", "fun", "cnr:dance", t("ui_dance"), null))];
   },
 
   outfits() {
@@ -349,7 +372,7 @@ const VIEWS = {
     const s = st();
     const blocked = needClean() || (filled(S.job) ? t("ui_need_job") : null);
     return [
-      h("ul.items.roles", null, (S.menu === "police" ? ["civ", "cop"] : ["civ", "cop", "med"]).map(role => item(role, "role", role,
+      h("ul.items.roles", null, (S.menu === "police" ? ["civ", "cop"] : ["civ", "cop", "med", "mech"]).map(role => item(role, "role", role,
         [t("role_" + role), h("small", null, t(`ui_role_${role}_desc`))],
         s.role === role ? h("em.own", null, t("ui_current_role")) : null,
         { off: s.role === role, reason: s.role === role ? null : blocked }))),
@@ -372,6 +395,7 @@ const VIEWS = {
         [h("bdi", null, m.name), m.id === p.leader && h("span.tag", null, t("ui_leader")), m.id === me && h("span.tag", null, t("ui_you"))],
         `${roleName(m.role)} · ${t("ui_level_short", m.level)}${m.id === me ? "" : " · " + distance(m.distance)}`,
         leader && m.id !== me && button(t("ui_kick"), "kick", m.id)))),
+      inParty && note(t("ui_party_driver"), "driver"),
       inParty && h("form.chat", { "data-form": "chat", "data-k": "chat", autocomplete: "off" },
         h("input", { name: "chat", maxlength: 120, placeholder: t("ui_chat"), "aria-label": t("ui_chat") }),
         button(t("ui_send"), "none", "", { submit: true })),
@@ -401,7 +425,7 @@ const VIEWS = {
         group(t("ui_test_level"), [1, 5, 10, 20, 30, num(c.maxLevel)].map(n => act(String(n), "level:" + n, { pressed: who.level === n })),
           act(t("ui_test_xp", 500), "xp:500")),
         group(t("ui_test_stars"), Array.from({ length: num(c.maxStars) + 1 }, (_, n) => act(String(n), "stars:" + n, { pressed: who.stars === n }))),
-        group(t("ui_tab_role"), ["civ", "cop", "med"].map(r => act(roleName(r), "role:" + r, { pressed: who.role === r }))),
+        group(t("ui_tab_role"), ["civ", "cop", "med", "mech"].map(r => act(roleName(r), "role:" + r, { pressed: who.role === r }))),
         group(t("ui_test_state"), act(t("ui_test_heal"), "heal"), act(t("ui_test_kill"), "kill"),
           act(t("ui_test_god"), "god", { pressed: !!who.god }), act(t("ui_test_reset"), "reset")),
       ],
@@ -444,6 +468,63 @@ const VIEWS = {
     ];
   },
 
+  // Nazwy, tagi i nicki to tekst od graczy: tylko jako węzły tekstu. Uprawnienia i tak sprawdza serwer.
+  gang() {
+    const g = filled(S.gang), c = obj(S.catalog.gang), board = obj(S.gangs);
+    const inv = filled(S.gangInvite), hue = v => "--c:#" + (/^[0-9A-Fa-f]{6}$/.test(v) ? v : "FFFFFF");
+    const dot = v => h("i.dot.turf", { style: hue(v) });
+    const turfs = [head(t("ui_gang_turfs")), note(t("ui_gang_turfs_note", num(c.hold), money(c.pay), num(c.payMinutes)), "turfnote"),
+      h("ul.rows", { "data-k": "turfs" }, list(board.turfs).map(f => row("t" + f.id, [dot(f.colour), t("turf_" + f.id)],
+        f.tag ? h("bdi", null, `${f.name} [${f.tag}]`) : t("turf_free"))))];
+    const top = [head(t("ui_gang_top")), !list(board.top).length && note(t("ui_gang_no_gangs"), "nogangs"),
+      h("ul.rows", { "data-k": "gangtop" }, list(board.top).map((q, i) => row("g" + q.tag, [dot(q.colour), h("bdi", null, `${i + 1}. ${q.name} [${q.tag}]`)],
+        t("ui_gang_top_meta", num(q.level), num(q.members), num(q.turfs)))))];
+    if (!g) {
+      const colours = list(c.colours), colour = S.gangColour || colours[0]?.key;
+      return [
+        inv && h("div.invited", { "data-k": "inv" }, h("p", null, t("ui_gang_invite", inv.from, inv.name, inv.tag)), button(t("ui_accept"), "gangaccept", "")),
+        head(t("ui_gang_create")),
+        h("form", { "data-form": "gang", "data-k": "create", autocomplete: "off" },
+          h("label", null, h("span", null, t("ui_gang_name")), h("input", { name: "name", maxlength: num(c.nameMax) })),
+          h("label", null, h("span", null, t("ui_gang_tag")), h("input", { name: "tag", maxlength: 4 })),
+          h("div.swatches", null, colours.map(q => h("button.swatch", { type: "button", "data-act": "gangcolour", "data-arg": q.key, "data-k": q.key,
+            style: hue(q.hex), "aria-label": t("gang_colour_" + q.key), "aria-pressed": String(q.key === colour) }))),
+          button(t("ui_gang_create_for", money(c.cost)), "none", "", { submit: true, reason: num(S.state.money) < num(c.cost) && t("ui_need_money", money(num(c.cost) - num(S.state.money))) })),
+        turfs, top,
+      ];
+    }
+    const members = list(g.members), me = obj(S.account).name, boss = g.rank === 3, officer = g.rank >= 2;
+    const others = list(S.players).filter(q => q.name !== me && !members.some(m => m.name === q.name));
+    const sure = (key, label, act, arg) => S.confirm === key ? button(t("ui_gang_sure"), act, arg, { cls: "danger" }) : button(label, "confirm", key);
+    return [
+      h("div.hero", { "data-k": "gang" }, dot(g.colour), h("div", null, h("b", null, h("bdi", null, `${g.name} [${g.tag}]`)),
+        h("small", null, `${t("ui_gang_level", num(g.level))} · ${num(g.xp)}${g.nextXp ? " / " + g.nextXp : ""} XP`))),
+      bar(g.nextXp ? (g.xp - g.levelXp) / (g.nextXp - g.levelXp) : 1),
+      note(t("ui_gang_perk", num(c.bonus)), "perk"),
+      head(t("ui_gang_bank"), money(g.bank)),
+      h("form.chat", { "data-form": "none", "data-k": "gangbank", autocomplete: "off" },
+        h("input", { name: "amount", inputmode: "numeric", maxlength: 9, placeholder: t("ui_gang_amount"), "aria-label": t("ui_gang_amount") }),
+        button(t("ui_gang_deposit"), "gangbank", "deposit"), boss && button(t("ui_gang_withdraw"), "gangbank", "withdraw")),
+      note(t("ui_gang_bank_note"), "banknote"),
+      head(t("ui_members"), `${members.length} / ${num(c.size)}`),
+      h("ul.rows", { "data-k": "members" }, members.map(m => row("m" + m.name, [h("bdi", null, m.name), m.name === me && h("span.tag", null, t("ui_you"))],
+        `${t("gang_rank_" + m.rank)} · ${t(m.online ? "ui_gang_online" : "ui_gang_offline")}`,
+        boss && m.rank === 1 && button(t("ui_gang_promote"), "gang", "promote:" + m.name),
+        boss && m.rank === 2 && button(t("ui_gang_demote"), "gang", "demote:" + m.name),
+        boss && m.rank === 2 && sure("boss:" + m.name, t("ui_gang_boss"), "gang", "boss:" + m.name),
+        officer && m.rank < g.rank && sure("kick:" + m.name, t("ui_kick"), "gang", "kick:" + m.name)))),
+      h("form.chat", { "data-form": "gangchat", "data-k": "gangchat", autocomplete: "off" },
+        h("input", { name: "chat", maxlength: 120, placeholder: t("ui_gang_chat"), "aria-label": t("ui_gang_chat") }),
+        button(t("ui_send"), "none", "", { submit: true })),
+      officer && members.length < num(c.size) && [head(t("ui_players")), !others.length && note(t("ui_no_players"), "nobody"),
+        h("ul.rows", { "data-k": "players" }, others.map(q => row("p" + q.id, h("bdi", null, q.name), t("ui_level_short", q.level),
+          q.gang ? h("span.tag", null, t("ui_gang_has")) : button(t("ui_invite_btn"), "ganginvite", q.id))))],
+      turfs, top,
+      boss && note(t("ui_gang_disband_note"), "disbandnote"),
+      h("div.actions", { "data-k": "gangleave" }, boss ? sure("disband", t("ui_gang_disband"), "gangdisband", g.tag)
+        : sure("gangleave", t("ui_gang_leave"), "gangleave", ""), (S.confirm === "disband" || S.confirm === "gangleave") && button(t("ui_cancel"), "unconfirm", "")),
+    ];
+  },
   wanted() {
     const wanted = list(S.wanted), cop = st().role === "cop";
     return [
@@ -466,7 +547,8 @@ const VIEWS = {
       langSwitch(),
       Object.keys(HUD_OPTIONS).map(hudSettings),
       head(t("ui_keys")),
-      h("dl.keys", null, [[S.catalog.menuKey, "ui_key_menu"], [S.catalog.useKey, "ui_key_use"], ["Select", "ui_key_pad"], ["Esc", "ui_key_close"]]
+      h("dl.keys", null, [[S.catalog.menuKey, "ui_key_menu"], [S.catalog.useKey, "ui_key_use"],
+        [S.catalog.tasksKey, "ui_hud_tasks"], [S.catalog.padMenuKey, "ui_key_pad"], ["Esc", "ui_key_close"]]
         .map(([key, label]) => [h("dt", null, h("kbd", null, key)), h("dd", null, t(label))])),
       head(t("ui_password_change")),
       h("form", { "data-form": "auth", "data-mode": "password", "data-k": "password", novalidate: true },
@@ -544,7 +626,7 @@ function vehicleArt(group) {
     path(`M${x-8} 48a8 8 0 1 1 16 0 8 8 0 1 1-16 0`, "#333944", "#bcc5cc", 2),
     path(`M${x-5} 43l10 10m0-10-10 10m5-12v14m-7-7h14`, "none", "#87919d", 1.5),
   ];
-  const bike = group === "bikes", suv = group === "suv", sport = group === "sport";
+  const bike = group === "bikes", suv = group === "suv", sport = group === "sport" || group === "drift";
   return h("svg.motor", { viewBox: "0 0 200 68", "aria-hidden": "true" },
     path("M4 60q92-6 192 0-92 7-192 0", "#07090c"),
     group === "scooter" ? [wheel(66), wheel(136),

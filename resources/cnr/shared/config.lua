@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.1",
+    version = "0.2",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -43,10 +43,10 @@ Config = {
     },
 
     -- Klawisze GUI; numery: https://happinessmp.net/docs/game/keys
-    keys = { use = { id = 18, name = "E" }, menu = { id = 50, name = "M" } },
+    keys = { use = { id = 18, name = "E" }, menu = { id = 50, name = "M" }, tasks = { id = 65, name = "F7" } },
     -- Pad; numery przycisków w docs/NUMERY.md. Menu po przytrzymaniu, bo krótkie Select zmienia kamerę.
     pad = {
-        use = { id = 4, name = "LB" }, menu = 13, hold = 500,
+        use = { id = 4, name = "LB" }, menu = 13, menuName = "Select", hold = 500,
         delay = 400, step = 120,    -- przytrzymany krzyżak: pierwsza i kolejne powtórki (ms)
         keys = {                    -- przycisk -> klawisz, który dostaje strona
             [8] = "ArrowUp", [9] = "ArrowDown", [10] = "ArrowLeft", [11] = "ArrowRight",
@@ -75,6 +75,7 @@ Config = {
         civ = { weapons = {} },
         cop = { weapons = { { id = 3, ammo = 1 }, { id = 7, ammo = 120 } } },
         med = { weapons = {} },
+        mech = { weapons = {} },
     },
     -- Stroje: numer = pozycja na liście, nowe dopisywać na końcu. Pierwszy jest domyślny.
     -- Cywil kupuje je w sklepie z ubraniami, służby dostają swoje za darmo w bazie.
@@ -113,6 +114,13 @@ Config = {
             { model = "F_Y_DOCTOR_01",     level = 7,  price = 0 },
             { model = "M_M_DOCTOR_01",     level = 10, price = 0 },
         },
+        mech = {
+            { model = "M_Y_MECHANIC_02", level = 1,  price = 0 },
+            { model = "M_M_TRUCKER_01",  level = 2,  price = 0 },
+            { model = "M_Y_CONSTRUCT_01", level = 4, price = 0 },
+            { model = "M_Y_AIRWORKER",   level = 7,  price = 0 },
+            { model = "M_M_FACTORY_01",  level = 10, price = 0 },
+        },
     },
     weapons = {                     -- id z dokumentacji HappinessMP; kupno w bazie albo w miejscu typu "guns"
         bat     = { id = 1,  ammo = 1,   price = 100,   level = 1 },
@@ -146,7 +154,7 @@ Config = {
             { chat = "FF5533", colour = 4 },
             { chat = "CC3333", colour = 6 },
         },
-        decayTime = 60000,          -- tyle bez przestępstwa i z dala od policji = jedna gwiazdka mniej
+        decayTime = 60000,          -- tyle bez przerwy bez przestępstwa i z dala od policji = jedna gwiazdka mniej
         decayDistance = 200,        -- i tak daleko od miejsca ostatniego przestępstwa
         broadcast = 2000,           -- co ile policja dostaje pozycje poszukiwanych
         silentKick = 60000,         -- poszukiwany, który tyle nie wysyła pozycji, wylatuje z serwera
@@ -228,6 +236,27 @@ Config = {
     stash = { count = 8, radius = 6, show = 60, money = 150, xp = 15, allMoney = 1000, allXp = 150 },
     -- Wypłata za każde `minutes` minut aktywnej gry; stojący się nie liczy, służby dostają więcej.
     playPay = { minutes = 15, money = 300, xp = 40, service = 1.5 },
+
+    -- Drift: punkty liczy klient (client/drift.lua), serwer tnie je do granicy z tych samych liczb i płaci (server/drift.lua).
+    drift = {
+        minAngle = 15, fullAngle = 50, maxAngle = 90, -- stopnie między autem a kierunkiem jazdy; powyżej 90 auto jedzie tyłem
+        minSpeed = 8, fullSpeed = 25, -- m/s; poniżej minSpeed (obracanie się w miejscu) nie ma punktów
+        rate = 100,                 -- punkty na sekundę przy pełnym kącie i prędkości, razy mnożnik
+        step = 3000, maxMult = 5,   -- mnożnik rośnie o 1 co tyle ms samego poślizgu
+        link = 1500,                -- tyle ms na połączenie następnego driftu
+        crash = 10,                 -- większy nagły spadek zdrowia auta kasuje combo
+        maxTime = 60000,            -- dłuższe combo kończy się samo
+        minScore = 250,             -- słabsze combo się nie liczy
+        minTime = 2500, minPath = 3, -- według serwera: czas combo i średnio tyle m/s drogi
+        money = 0.05, maxMoney = 250, xp = 0.1, -- $ za punkt, limit na combo, XP za każdego $
+        cooldown = 10000, hourMoney = 1500, -- przerwa między wypłatami i limit konta na godzinę
+        goalScore = 1000,           -- od tylu punktów combo liczy się do wyzwania i osiągnięcia (liczba jest też w tekstach)
+        top = 5,
+        contest = { time = 240000, players = 2, money = 1200, xp = 120 }, -- konkurs reżysera: najlepsze combo
+        -- Przyczepność aut z grupy drift. Skala SetCarTraction jest niesprawdzona (zakładamy 1 = zwykła, mniej = ślizga się):
+        -- dostroić w grze komendą /traction N (Config.dev) i wpisać tutaj.
+        traction = 0.7,
+    },
 
     waves = {                       -- fale bandytów (server/waves.lua)
         radius = 80,                -- wyjście z koła kończy walkę
@@ -326,11 +355,23 @@ Config = {
         hospitalFee = 100,
         reward = 200, xp = 40,
     },
-    pairCooldown = 600000,          -- ta sama para graczy: nagroda za areszt, zabicie lub podniesienie najwyżej tak często
+    -- Mechanik. Stan auta zna tylko klient kierowcy; progi do sprawdzenia w grze.
+    mech = {
+        damaged = 700,              -- niższe zdrowie karoserii albo silnika (pełne = 1000) = auto do naprawy
+        carDistance = 40,           -- dalej od swojego auta zgłoszenie znika
+        repairDistance = 6,         -- mechanik od auta
+        nearDistance = 50,          -- uszkodzone auto w tym promieniu mechanik naprawi także bez wezwania
+        minBroken = 5000,           -- szybsza naprawa nie daje nagrody
+        callCooldown = 30000,
+        sprite = 75,
+        reward = 150, xp = 30,
+        wreck = { models = { "EMPEROR2", "ESPERANTO", "WILLARD" }, health = 300.0 }, -- auto przy zadaniu "wreck"
+    },
+    pairCooldown = 600000,          -- ta sama para graczy: nagroda za areszt, zabicie, podniesienie lub naprawę najwyżej tak często
     rewardCooldown = 30000,         -- a jeden gracz: nagroda tego samego rodzaju najwyżej tak często
 
     -- Prywatne auta cywila, kupowane w salonie. group = zakładka w salonie.
-    carGroups = { "cars", "sport", "suv", "bikes" }, -- zakładki salonu i /cars GRUPA
+    carGroups = { "cars", "sport", "drift", "suv", "bikes" }, -- zakładki salonu i /cars GRUPA
     cars = {
         manana      = { group = "cars",  model = "MANANA",      price = 1800, level = 1 },
         blista      = { group = "cars",  model = "BLISTA",      price = 2500, level = 1 },
@@ -364,6 +405,13 @@ Config = {
         turismo     = { group = "sport", model = "TURISMO",     price = 125000, level = 22 },
         infernus    = { group = "sport", model = "INFERNUS",    price = 150000, level = 25 },
         bullet      = { group = "sport", model = "BULLET",      price = 200000, level = 28 },
+        -- driftowozy: te same modele co wyżej, osobny klucz i zakup; mniejszą przyczepność ustawia im client/drift.lua
+        drift_futo     = { group = "drift", model = "FUTO",     price = 8000, level = 4 },
+        drift_sentinel = { group = "drift", model = "SENTINEL", price = 24000, level = 8 },
+        drift_sabregt  = { group = "drift", model = "SABREGT",  price = 30000, level = 10 },
+        drift_buffalo  = { group = "drift", model = "BUFFALO",  price = 50000, level = 13 },
+        drift_banshee  = { group = "drift", model = "BANSHEE",  price = 74000, level = 17 },
+        drift_comet    = { group = "drift", model = "COMET",    price = 100000, level = 20 },
         landstalker = { group = "suv",   model = "LANDSTALKER", price = 14000, level = 6 },
         rebla       = { group = "suv",   model = "REBLA",       price = 19000, level = 7 },
         cavalcade   = { group = "suv",   model = "CAVALCADE",   price = 27000, level = 9 },
@@ -397,6 +445,7 @@ Config = {
     serviceCars = {                 -- darmowe auta służbowe; najwyższe dostępne na danym poziomie
         cop = { { model = "POLICE", level = 1 }, { model = "POLICE2", level = 5 }, { model = "POLPATRIOT", level = 10 }, { model = "FBI", level = 15 }, { model = "NOOSE", level = 20 } },
         med = { { model = "AMBULANCE", level = 1 } },
+        mech = { { model = "BOBCAT", level = 1 } }, -- TOWTRUCK jest tylko w epizodzie 1, a serwer ma 2
         civ = { { model = "BURRITO", level = 1 } }, -- tylko w czasie kursu kuriera
         taxi = { { model = "TAXI", level = 1 } },   -- cywil w czasie zmiany na taksówce
     },
@@ -407,6 +456,7 @@ Config = {
         courier = { role = "civ" }, -- dowieź paczkę
         patrol  = { role = "cop" }, -- zgłoszenie na mieście
         patient = { role = "med" }, -- pacjent w terenie
+        wreck = { role = "mech", onFoot = true }, -- zepsute auto w terenie; liczy się dopiero po wyjściu ze swojego
     },
     -- zadania z etapami (server/service.lua), płatne jak job; counts = jako co liczą się w wyzwaniach i premiach
     service = {
@@ -506,11 +556,57 @@ Config = {
         chatLength = 120, chatBytes = 480, -- także radio (UTF-8)
     },
 
+    -- Noc w klubie: codziennie, każdej nocy inny klub z places.
+    club = {
+        hour = 21, hours = 2,       -- czas serwera; musi skończyć się przed północą, bo limit jest na dobę
+        radius = 25,                -- od lady, obejmuje parkiet
+        every = 120000,             -- tyle zabawy na rundę; każda wymaga tańca albo zakupu i ruchu
+        rounds = 10, xp = 15,       -- rund na noc i XP za rundę
+        dance = 10000,              -- długość tańca
+        dances = {                  -- zestaw i animacja z docs/ANIMACJE.md
+            male = { { "amb@dance_maleidl_a", "loop_a" }, { "amb@dance_maleidl_b", "loop_b" } },
+            female = { { "amb@dance_femidl_a", "loop_a" }, { "amb@dance_femidl_b", "loop_b" } },
+        },
+    },
+
+    -- Kierowca na ucieczkę: premia od serwera, gdy pasażer z ekipy wpłaci łup.
+    getaway = {
+        distance = 60,              -- pozycje przychodzą co sekundę, więc w pędzie dzieli ich droga z tej sekundy
+        minDistance = 800,          -- tyle metrów razem, gdy pasażer ma łup albo gwiazdki
+        minLoot = 300,              -- tyle pasażer musi wpłacić
+        window = 600000,            -- najpóźniej tyle po wspólnej jeździe
+        money = 150, xp = 30,
+    },
+
+    gang = {
+        cost = 5000,                -- założenie, z banku
+        size = 12,                  -- członków
+        nameMin = 3, nameMax = 20,  -- znaków
+        inviteTime = 60000,
+        top = 10,                   -- tyle gangów w rankingu
+        -- poziom n wymaga levelXp * n * (n - 1) / 2; XP gangu to suma XP zdobytego przez członków w gangu
+        levelXp = 1000, maxLevel = 10,
+        levelBonus = 0.01,          -- tyle do nagród za każdy poziom ponad pierwszy
+        colours = {                 -- blip = numer koloru gry (docs/NUMERY.md), hex = ten sam kolor w menu
+            { key = "red", hex = "B41D00", blip = 29 }, { key = "orange", hex = "E66E00", blip = 26 },
+            { key = "yellow", hex = "FFFF4B", blip = 46 }, { key = "green", hex = "09AF00", blip = 28 },
+            { key = "teal", hex = "29978B", blip = 32 }, { key = "blue", hex = "3DA6EB", blip = 47 },
+            { key = "purple", hex = "8000D2", blip = 27 }, { key = "pink", hex = "FF6FF6", blip = 53 },
+        },
+        turf = {
+            places = { 1, 2, 19, 20, 21, 22, 36, 41, 42 }, -- ID miejsc na dworze; nazwy to teksty turf_ID
+            radius = 40, freeColour = 1, -- kolor niczyjego terenu
+            tick = 1000, time = 60000, -- tyle trzeba stać bez innego gangu
+            hot = 10000,            -- tyle po walce teren jest jeszcze sporny, więc strzały nie dają gwiazdek
+            payEvery = 600000, pay = 75, -- do banku gangu za każdy teren
+        },
+    },
+
     achievements = {
         kinds = { "rob", "arrest", "revive", "courier", "export", "escape", "patrol", "patient", "convoy",
-            "taxi", "mug", "stash" },
+            "taxi", "mug", "stash", "drift", "wreck", "repair" },
         groups = {
-            { key = "jobs", kinds = { courier = true, taxi = true, patrol = true, patient = true } },
+            { key = "jobs", kinds = { courier = true, taxi = true, patrol = true, patient = true, wreck = true } },
             { key = "aid", kinds = { patient = true, revive = true } },
             { key = "crime", kinds = { rob = true, escape = true, export = true } },
         },
@@ -526,10 +622,11 @@ Config = {
     daily = {
         groups = {
             { { key = "courier", goal = 3, money = 600, xp = 80 }, { key = "courier", goal = 5, money = 1100, xp = 130 },
-              { key = "taxi", goal = 4, money = 800, xp = 100 } },
+              { key = "taxi", goal = 4, money = 800, xp = 100 }, { key = "drift", goal = 2, money = 600, xp = 80 } },
             { { key = "rob", goal = 2, money = 700, xp = 100 }, { key = "escape", goal = 1, money = 500, xp = 80 },
               { key = "export", goal = 1, money = 800, xp = 100 }, { key = "mug", goal = 5, money = 500, xp = 80 } },
-            { { key = "patrol", goal = 3, money = 600, xp = 80 }, { key = "patient", goal = 3, money = 600, xp = 80 } },
+            { { key = "patrol", goal = 3, money = 600, xp = 80 }, { key = "patient", goal = 3, money = 600, xp = 80 },
+              { key = "wreck", goal = 3, money = 600, xp = 80 } },
         },
         allMoney = 1500, allXp = 150, -- za komplet
         -- pierwsze kroki: raz na konto, w kolejności pokazywanej w menu
@@ -543,7 +640,7 @@ Config = {
         { key = "all",     bonus = 1.25 }, -- bez kinds = wszystko
         { key = "courier", bonus = 1.5, kinds = { courier = true, taxi = true } },
         { key = "export",  bonus = 1.5, kinds = { export = true } },
-        { key = "medic",   bonus = 1.5, kinds = { patient = true, revive = true } },
+        { key = "medic",   bonus = 1.5, kinds = { patient = true, revive = true, wreck = true, repair = true } },
         { key = "police",  bonus = 1.5, kinds = { patrol = true, arrest = true } },
         { key = "rob",     bonus = 1.5, kinds = { rob = true } },
         { key = "convoy",  bonus = 2,   kinds = { convoy = true } },
@@ -562,6 +659,7 @@ Config = {
             bank = { "F_Y_BANK_01" }, hospital = { "F_Y_NURSE" }, police = { "M_M_FATCOP_01" }, base = { "M_M_LAWYER_01" },
             docks = { "M_Y_DODGY_01" }, courier = { "M_M_SELLER_01", "F_M_BUSINESS_01" }, patient = { "M_M_GENBUM_01", "F_O_MAID_01" },
             patrol = { "M_Y_STREETPUNK_04" }, taxi = { "F_Y_BUSINESS_01", "M_Y_BUSINESS_02" }, witness = { "M_M_GENBUM_01", "F_O_MAID_01" },
+            wreck = { "M_Y_BUSINESS_02", "F_Y_BUSINESS_01" },
         },
     },
 }

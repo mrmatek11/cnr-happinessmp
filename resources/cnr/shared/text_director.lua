@@ -6,6 +6,7 @@ CnR.addTexts({
   activity_hill = { pl = "król wzgórza", en = "king of the hill" },
   activity_manhunt = { pl = "obława", en = "manhunt" },
   activity_waves = { pl = "fale bandytów", en = "bandit waves" },
+  activity_drift = { pl = "konkurs driftu", en = "drift contest" },
   activity_race = { pl = "wyścig uliczny", en = "street race" },
   events_now = { pl = "{FFAA00}Teraz: %s, zostało %d min.", en = "{FFAA00}Now: %s, %d min left." },
   events_hour = { pl = "{FFCC00}Godzina zdarzeń! Częstsze zdarzenia i nagrody większe o %d%%.", en = "{FFCC00}Event hour! More events and rewards up by %d%%." },

@@ -35,7 +35,15 @@ function CnR.addCrime(player, crime, verified)
   if before < hunt.stars and player.stars >= hunt.stars then CnR.sayAll("police_hunted", player.name) end
 end
 
+-- Odliczanie do spadku gwiazdki. nil = widzi go policja, jest przy miejscu przestępstwa albo zajęty.
+local function hide(player, since)
+  if player.hideSince == since then return end
+  player.hideSince = since
+  CnR.send(player, "cnr:escape", since and wanted.decayTime or 0)
+end
+
 function CnR.clearStars(player, keepLoot)
+  hide(player, nil)
   player.stars, player.bounty, player.hot = 0, 0, nil
   if not keepLoot then player.loot = 0 end
   endTicket(player)
@@ -61,15 +69,17 @@ function CnR.inChase(player)
 end
 
 local function decay(player, now)
-  if now - player.lastCrimeAt < wanted.decayTime or player.rob or player.dead then return end
-  if not CnR.near(player, player, 0) or copNear(player) then return end -- "blisko siebie" = świeża pozycja
-  if player.crimeAt and CnR.near(player, player.crimeAt, wanted.decayDistance) then return end
-  player.lastCrimeAt = now
+  if player.rob or player.dead or not CnR.near(player, player, 0) or copNear(player) -- "blisko siebie" = świeża pozycja
+    or player.crimeAt and CnR.near(player, player.crimeAt, wanted.decayDistance) then return hide(player, nil) end
+  -- nowe przestępstwo zaczyna liczenie od początku
+  if not player.hideSince or player.lastCrimeAt > player.hideSince then return hide(player, now) end
+  if now - player.hideSince < wanted.decayTime then return end
   if player.stars == 1 then
     if player.hot then CnR.did(player, "escape") end -- ucieczka z jedną gwiazdką się nie liczy
     CnR.clearStars(player, true)
     return CnR.say(player, "police_got_away", player.loot)
   end
+  hide(player, now)
   player.stars = player.stars - 1
   player.bounty = math.min(player.bounty, player.stars)
   CnR.sendState(player)
@@ -188,8 +198,9 @@ end
 CnR.on("cnr:crime:report", { CnR.oneOf(reported) }, { role = "civ", alive = true, cooldown = 0 }, function(player, kind)
   local crime = Config.crimes[kind]
   if CnR.wavesSafe and CnR.wavesSafe(player, kind) then return end
-  -- w redzone i w kole bitwy strzały i bicie nie są przestępstwem; kradzież auta nadal jest
-  if kind ~= "theft" and (CnR.inRedzone and CnR.inRedzone(player) or CnR.inHill and CnR.inHill(player)) then return end
+  -- w redzone, w kole bitwy i na spornym terenie gangów strzały i bicie nie są przestępstwem; kradzież auta nadal jest
+  if kind ~= "theft" and (CnR.inRedzone and CnR.inRedzone(player) or CnR.inHill and CnR.inHill(player)
+    or CnR.turfFight and CnR.turfFight(player)) then return end
   if CnR.ready(player, "crime:" .. kind, crime.cooldown) then CnR.addCrime(player, crime, false) end
 end)
 
@@ -200,17 +211,19 @@ Events.Subscribe("playerDamage", function(targetID)
   if attacker == target then return end
   local hunted, civ = target.stars >= hunt.stars or target == CnR.runner, attacker.role == "civ"
   local allowed = civ or hunted or attacker.role == "cop" and target.stars >= police.lethalStars
-  if not (attacker.account and target.account) or CnR.sameParty(attacker, target) or CnR.jailed(attacker) or CnR.jailed(target) or not allowed then
+  if not (attacker.account and target.account) or CnR.allies(attacker, target) or CnR.jailed(attacker) or CnR.jailed(target) or not allowed then
     return Events.Cancel()
   end
 
   if CnR.redzoneShield and CnR.redzoneShield(attacker, target) then return Events.Cancel() end
 
+  if attacker.role == "cop" then hide(target, nil) end -- trafiony z daleka też nie uciekł
   local now, hit = System.GetTime(), attacker.hitBy
   local crime = civ and not hunted
-  -- oboje cywile w redzone albo w kole bitwy w chwili trafienia: bez gwiazdek, także przy oddawaniu
+  -- oboje cywile w redzone, w kole bitwy albo na terenie gangów w chwili trafienia: bez gwiazdek, także przy oddawaniu
   local zone = CnR.inRedzone and CnR.inRedzone(attacker) and CnR.inRedzone(target) and "redzone"
     or CnR.inHill and CnR.inHill(attacker) and CnR.inHill(target) and "hill"
+    or CnR.turfFight and CnR.turfFight(attacker, target) and "hill" -- różne gangi na jednym terenie: te same zasady
   if zone then
     target.hitBy = { by = attacker, at = now, zone = zone }
     if target.dead then CnR.killed(target) end

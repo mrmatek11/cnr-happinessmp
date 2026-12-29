@@ -182,6 +182,11 @@ local function exists()
     and (not privateKey or Game.IsCarModel(car, Game.GetHashKey(Config.cars[privateKey].model)))
 end
 
+-- własny driftowóz, jeśli stoi w grze (client/drift.lua)
+function CnR.driftCar()
+  if privateKey and Config.cars[privateKey].group == "drift" and exists() then return car end
+end
+
 local function occupied()
   local _, char = CnR.me()
   return Game.IsCharInCar(char, car) or Game.GetDriverOfCar(car) ~= 0 or Game.GetNumberOfPassengers(car) > 0

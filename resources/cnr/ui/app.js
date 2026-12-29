@@ -36,9 +36,41 @@ function hud() {
   ];
 }
 
+// Jeden odcinek paska na zadanie. Wskazówka: gdzie to zacząć albo co zrobić.
+function goals(g) {
+  return h("div.goals", { "data-k": "goals" },
+    h("h2", null, g.title),
+    h("div.segs", null, g.tasks.map(task => bar(task.progress / task.goal))),
+    h("ul", null, g.tasks.map(task => h("li", { "data-k": task.key, class: task === g.now ? "now" : task.progress >= task.goal ? "done" : "" },
+      h("i.check", null, task.progress >= task.goal && glyph("ok")),
+      h("div", null, t("daily_" + task.key, task.goal).replace(/: \d+$/, ""), // liczbę pokazuje postęp obok
+        task === g.now && g.hint && h("small", null, g.hint),
+        task === g.now && g.tab && h("small.key", null, h("kbd", null, menuKey()), t("ui_tab_" + g.tab))),
+      h("b", null, `${num(task.progress)}/${num(task.goal)}`)))),
+    h("div.line", null, h("small", null, g.note), h("b", null, `${money(g.reward.money)} · ${num(g.reward.xp)} XP`)));
+}
+
+const menuKey = () => obj(S.prompt).pad ? S.catalog.padMenuKey : S.catalog.menuKey;
+
+function hotkeys(g) {
+  const key = (name, label) => h("span", null, h("kbd", null, name), t(label));
+  return h("div.hotkeys", { "data-k": "hotkeys" },
+    key(menuKey(), obj(S.prompt).pad ? "ui_key_menu_pad" : "ui_key_menu"),
+    g && key(S.catalog.tasksKey, hudPrefs.tasks === "show" ? "ui_key_tasks_hide" : "ui_key_tasks"));
+}
+
+// Panel zadań i klawisze ustępują portfelowi, ekipie i powiadomieniom. W panelu najpierw zostaje samo bieżące zadanie.
+function fitGoals() {
+  const limit = Math.max(...[...document.querySelectorAll("#app :is(.corner, .notes)")].map(e => e.getBoundingClientRect().bottom));
+  for (const el of document.querySelectorAll("#app :is(.goals, .hotkeys)")) {
+    for (const cls of ["tight", "away"]) if (el.getBoundingClientRect().top < limit + 8) el.classList.add(cls);
+  }
+}
+
 function bottom() {
   if (!S.state) return null;
-  const now = Date.now(), job = filled(S.job), rob = filled(S.rob), race = S.race, prompt = obj(S.prompt);
+  const tasks = !S.menu && hudTasks();
+  const now = Date.now(), job = filled(S.job), rob = filled(S.rob), race = S.race, prompt = obj(S.prompt), drift = S.drift, slid = S.driftEnd;
   const strip = (k, label, value, ratio) => h("div.strip", { "data-k": k },
     h("span", null, label), h("b", null, value), ratio !== undefined && bar(ratio, "drain"));
   return [
@@ -47,9 +79,17 @@ function bottom() {
         h("b.place", { class: race.place === 1 && "first" }, String(num(race.place)), h("small", null, "/" + num(race.of))),
         h("div", null, h("span", null, t("ui_race_points")), h("b", null, `${num(race.cp)}/${num(race.cps)}`)),
         h("div", null, h("span", null, t("ui_race_time")), h("b", null, clock(now - race.started)))),
+      drift ? h("div.drift", { "data-k": "drift" },
+        h("b.score", null, points(drift.points)), h("b.mult", null, "×" + num(drift.mult)), bar(drift.left / drift.link))
+        : slid && h("div.drift.done", { "data-k": "drifted" },
+          h("span", null, t("ui_drift_done")), slid.best && h("em", null, t("ui_drift_best")),
+          h("b.score", null, points(slid.score)),
+          h("small", { class: slid.note && "none" }, slid.note ? t("ui_drift_" + slid.note) : `+${money(slid.money)} · ${num(slid.xp)} XP`)),
       rob && strip("rob", t("ui_loot"), money(rob.cash)),
       Object.entries(S.timers).map(([key, timer]) =>
-        strip("t" + key, t("timer_" + key), clock(timer.ends - now), (timer.ends - now) / timer.ms))),
+        strip("t" + key, t("timer_" + key), clock(timer.ends - now), (timer.ends - now) / timer.ms)),
+      tasks && hudPrefs.tasks === "show" && goals(tasks),
+      !S.menu && hudPrefs.detail === "full" && hotkeys(tasks)),
     !S.menu && h("div.bottom", { "data-k": "bottom" },
       job && h("p.objective", { "data-k": "job" }, glyph("pin"), h("span", null, rich(job.text))),
       prompt.text && h("div.prompt", { "data-k": "prompt" }, h("kbd", null, prompt.key), h("span", null, rich(prompt.text)))),
@@ -58,16 +98,17 @@ function bottom() {
 
 // ---------- menu ----------
 
-// Lista działów menu głównego. Po prawej liczba, jeśli dział ma co pokazać.
+// Kafelki działów menu głównego, po trzy w rzędzie. W rogu liczba, jeśli dział ma co pokazać.
+const COLUMNS = 3; // tak samo w .root w style.css
 function rootView(tabs) {
-  const counts = { mycars: list(S.cars?.list).length, party: list(S.party?.members).length, wanted: list(S.wanted).length };
+  const counts = { mycars: list(S.cars?.list).length, party: list(S.party?.members).length, gang: list(S.gang?.members).length, wanted: list(S.wanted).length };
   return h("nav.root", { "data-k": "root" }, tabs.map(tab => h("button.item", {
     type: "button", "data-act": "tab", "data-arg": tab, "data-k": tab,
-  }, glyph(tab), h("span.name", null, t("ui_tab_" + tab)), h("span.right", null, counts[tab] > 0 && counts[tab], glyph("next")))));
+  }, glyph(tab), h("span.name", null, t("ui_tab_" + tab)), counts[tab] > 0 && h("b.count", null, counts[tab]))));
 }
 
 function controls() {
-  const keys = { move: "↑ ↓", tab: S.menu !== "main" && tabsOf(S.menu).length > 1 && "← →", ok: S.pad ? "A" : "Enter", back: S.pad ? "B" : "Backspace" };
+  const keys = { move: S.menu === "main" && !S.tab ? "← ↑ ↓ →" : "↑ ↓", tab: S.menu !== "main" && tabsOf(S.menu).length > 1 && "← →", ok: S.pad ? "A" : "Enter", back: S.pad ? "B" : "Backspace" };
   return h("div.controls", null,
     h("div.hints", null, Object.entries(keys).map(([k, key]) => key && h("span", null, h("kbd", null, key), t("ui_hint_" + k)))),
     characterTab() && h("div", null, t(S.pad ? "ui_camera_pad" : "ui_camera_keys")));
@@ -131,6 +172,7 @@ function describe() {
 function render() {
   const before = document.activeElement;
   morph(document.getElementById("app"), view());
+  fitGoals();
   syncPreview();
   if (S.menu && (S.unfocused || before !== document.body && !before.isConnected)) focusFirst(); // fokus nie może zginąć
   describe();
@@ -166,6 +208,7 @@ function setTab(tab) {
   S.outfit = null;
   S.tab = tab; S.confirm = null; S.error = "";
   if (tab === "achievements") send("cnr:achievements", "menu");
+  if (tab === "gang") send("cnr:gang", "menu");
   if (tab === "test") call("testplaces");
   if (tab === "fun") { send("cnr:events", "menu"); send("cnr:redzone:info", "menu"); }
   render();
@@ -228,6 +271,18 @@ const ACTIONS = {
   accept: () => send("cnr:party:accept"),
   kick: arg => send("cnr:party:kick", Number(arg)),
   leave: () => { if (send("cnr:party:leave")) S.confirm = null; },
+  gangcolour: arg => { S.gangColour = arg; },
+  gangaccept: () => send("cnr:gang:accept"),
+  ganginvite: arg => send("cnr:gang:invite", Number(arg)),
+  // "akcja:nick"; nick może mieć własny dwukropek
+  gang: arg => { const i = arg.indexOf(":"); if (send("cnr:gang:member", arg.slice(i + 1), arg.slice(0, i))) S.confirm = null; },
+  gangbank: arg => {
+    const input = document.querySelector("#app [name=amount]"), amount = Number(input.value);
+    if (Number.isInteger(amount) && amount > 0 && send("cnr:gang:bank", arg, amount)) input.value = "";
+    else input.focus();
+  },
+  gangleave: () => { if (send("cnr:gang:leave")) S.confirm = null; },
+  gangdisband: arg => { if (send("cnr:gang:disband", arg)) S.confirm = null; },
   lang: arg => call("lang", arg),
   select: arg => {
     const who = document.querySelector("#app [name=who]");
@@ -270,13 +325,20 @@ document.addEventListener("click", e => {
 document.addEventListener("submit", e => {
   e.preventDefault();
   const form = e.target, c = S.catalog;
-  if (form.dataset.form === "chat") {
+  if (form.dataset.form === "chat" || form.dataset.form === "gangchat") {
     const input = form.elements.chat, text = clean(input.value);
-    if (text && send("cnr:party:chat", text)) input.value = "";
+    if (text && send(form.dataset.form === "chat" ? "cnr:party:chat" : "cnr:gang:chat", text)) input.value = "";
+    return;
+  }
+  if (form.dataset.form === "gang") {
+    const name = clean(form.elements.name.value), tag = clean(form.elements.tag.value);
+    if (e.submitter?.getAttribute("aria-disabled") === "true") return;
+    if (name && tag) send("cnr:gang:create", name, tag, S.gangColour || list(obj(c.gang).colours)[0]?.key);
+    else form.elements[name ? "tag" : "name"].focus();
     return;
   }
   if (form.dataset.form === "mark") return ACTIONS.mark();
-  if (form.dataset.form === "admin") return; // Enter w polu nic nie robi, decyduje przycisk
+  if (form.dataset.form === "admin" || form.dataset.form === "none") return; // Enter w polu nic nie robi, decyduje przycisk
   const p0 = form.elements.p0, p1 = form.elements.p1, p2 = form.elements.p2, password = p1.value;
   const access = form.elements.access;
   const length = new TextEncoder().encode(password).length; // serwer liczy bajty
@@ -299,7 +361,7 @@ document.addEventListener("mousedown", e => {
 });
 document.addEventListener("mouseup", () => { dragX = null; });
 
-// strzałki: góra/dół po rzeczach w menu, lewo/prawo po zakładkach (w kolorach i przełącznikach: po nich)
+// strzałki: po kafelkach menu głównego; poza nim góra/dół po rzeczach w menu, lewo/prawo po zakładkach (w kolorach i przełącznikach: po nich)
 // Pad przysyła te same klawisze jako zdarzenia bez isTrusted (RECEIVE.pad).
 document.addEventListener("keydown", e => {
   if (!S.menu) return;
@@ -327,6 +389,12 @@ document.addEventListener("keydown", e => {
   if (horizontal && at.tagName === "INPUT") return;
   e.preventDefault();
   const step = (all, from) => all[(from + dir + all.length) % all.length];
+  const tiles = [...document.querySelectorAll("#app .root button")];
+  if (tiles.length) {
+    const i = Math.max(0, tiles.indexOf(at)), rows = Math.ceil(tiles.length / COLUMNS);
+    const row = (Math.floor(i / COLUMNS) + dir + rows) % rows;
+    return (horizontal ? step(tiles, i) : tiles[Math.min(row * COLUMNS + i % COLUMNS, tiles.length - 1)]).focus();
+  }
   if (horizontal) {
     const group = at.closest(".swatches, .seg, .acts, .actions");
     if (group) return step([...group.querySelectorAll("button")], [...group.querySelectorAll("button")].indexOf(at)).focus();
@@ -417,6 +485,12 @@ const RECEIVE = {
   events: d => { S.events = d; S.eventsEnds = Date.now() + num(d.ms); },
   redzones: d => { S.redzones = d; S.zoneEnds = Date.now() + num(d.ms); },
   party: d => { S.party = d; },
+  gang: d => { S.gang = d; if (filled(d)) S.gangInvite = null; },
+  gangs: d => { S.gangs = d; },
+  ganginvite: d => {
+    S.gangInvite = d;
+    later("ganginvite", num(d.ms), () => { S.gangInvite = null; });
+  },
   invite: d => {
     S.invite = d; S.inviteEnds = Date.now() + num(d.ms);
     later("invite", num(d.ms), () => { S.invite = null; });
@@ -431,9 +505,12 @@ const RECEIVE = {
   players: d => { S.players = d; },
   wanted: d => { S.wanted = d; },
   race: d => { S.race = d.of ? { ...d, started: Date.now() - num(d.ms) } : null; },
+  drift: d => { S.drift = d.mult ? d : null; },
+  driftEnd: d => { S.driftEnd = d; later("drift", 5000, () => { S.driftEnd = null; }); },
   job: d => { S.job = d.kind || d.text ? d : null; },
   export: d => { S.export = d.model ? d : null; },
   prompt: d => { S.prompt = d; },
+  tasks: () => { if (!S.menu && hudTasks()) setHud("tasks:" + (hudPrefs.tasks === "show" ? "hide" : "show")); },
   timer: d => {
     if (d.ms > 0) S.timers[d.key] = { ms: d.ms, ends: Date.now() + d.ms };
     else delete S.timers[d.key];
@@ -461,6 +538,8 @@ window.Events.Subscribe("cnr", (name, data) => {
   RECEIVE[name](LISTS.has(name) ? list(data) : obj(data));
   render();
 });
+
+window.addEventListener("resize", render); // miejsce na panel zadań zależy od wysokości ekranu
 
 // odliczania
 setInterval(() => {

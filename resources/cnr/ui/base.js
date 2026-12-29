@@ -5,15 +5,15 @@
 
 const TABS = {
   login: [],
-  main: ["profile", "daily", "achievements", "work", "fun", "mycars", "party", "wanted", "settings", "admin", "test"],
+  main: ["profile", "daily", "achievements", "work", "fun", "mycars", "party", "gang", "wanted", "settings", "admin", "test"],
   base: ["role", "cars", "mycars", "weapons", "goods", "outfits", "look", "bank"],
   market: ["weapons"], dealer: ["cars", "mycars"], guns: ["weapons", "goods"], clothes: ["outfits", "look"], bank: ["bank"],
   food: ["goods"], shop: ["goods"], bar: ["goods"], club: ["goods"],
-  hospital: ["goods", "service"], police: ["role", "outfits", "goods", "service"], garage: ["goods", "mycars"],
+  hospital: ["goods", "service"], police: ["role", "outfits", "goods", "service"], garage: ["goods", "mycars", "service"],
 };
 // zakładkę admina widzi tylko ktoś, komu serwer przysłał jej dane
 const tabsOf = menu => TABS[menu].filter(tab => tab !== "admin" && tab !== "test" || S[tab]);
-const JOBS = { civ: "courier", cop: "patrol", med: "patient" };
+const JOBS = { civ: "courier", cop: "patrol", med: "patient", mech: "wreck" };
 const SERVICE_JOBS = { civ: "taxi", cop: "witness", med: "blood" };
 const EMPTY_CATALOG = { cars: [], weapons: [], goods: [], skins: {}, colours: [] };
 const INFO_MS = 6000; // tyle widać poziom i XP po zmianie
@@ -134,6 +134,7 @@ function stars(n, max) {
 }
 const lock = level => h("span.lock", null, icon(LOCK), t("ui_level_short", level));
 
+const points = n => money(n).replace("$", ""); // odstęp tysięcy jak w kwotach
 const bar = (ratio, cls) => h("div.bar", { class: cls }, h("i", { style: `width:${Math.max(0, Math.min(1, ratio || 0)) * 100}%` }));
 
 // przycisk; reason = czemu nie wolno. aria-disabled zamiast disabled, żeby dało się go zaznaczyć i przeczytać powód
@@ -172,6 +173,7 @@ const GLYPHS = {
   fun: "M6 17 4 20q-3 2-2-4l2-8q.4-2 3-2h10q2.6 0 3 2l2 8q1 6-2 4l-3-3ZM6 11h4m-2-2v4m7-1h.2m2-2h.2",
   mycars: "M3 12l3-7h12l3 7v7H3zM3 12h18M6 15h2m8 0h2M5 19v2m14-2v2",
   party: "M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM2 20v-1q0-5 7-5t7 5v1M16 5q6 3 0 6m2 3q4 1 4 6",
+  gang: "M5 21V3M5 4h14l-3 4.500 3 4.500H5M2 21h6",
   wanted: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 1v6m0 10v6M1 12h6m10 0h6M11 12h2",
   settings: "M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M7 4h4v4H7zm6 6h4v4h-4zm-6 6h4v4H7z",
   admin: "M12 2l9 4-1 8q-1 5-8 8-7-3-8-8L3 6zM8 12l3 3 5-6",
@@ -197,8 +199,8 @@ function skyline() {
 }
 
 // Tylko ustawienia obrazu. Niektóre wersje WebUI blokują dostęp do localStorage.
-const HUD_OPTIONS = { size: ["85", "100", "115"], shade: ["light", "normal", "solid"], detail: ["full", "minimal"] };
-const hudPrefs = { size: "100", shade: "normal", detail: "full" };
+const HUD_OPTIONS = { size: ["85", "100", "115"], shade: ["light", "normal", "solid"], detail: ["full", "minimal"], tasks: ["show", "hide"] };
+const hudPrefs = { size: "100", shade: "normal", detail: "full", tasks: "show" };
 try {
   const saved = JSON.parse(localStorage.getItem("cnr.hud"));
   for (const [k, values] of Object.entries(HUD_OPTIONS)) if (values.includes(saved?.[k])) hudPrefs[k] = saved[k];

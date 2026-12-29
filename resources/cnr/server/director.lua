@@ -10,7 +10,7 @@ local wasHour = eventHour()
 
 -- aktywni gracze według ról; kto stoi dłużej niż police.afk, ten się nie liczy
 function CnR.online()
-  local n = { civ = 0, cop = 0, med = 0, total = 0 }
+  local n = { civ = 0, cop = 0, med = 0, mech = 0, total = 0 }
   for _, player in pairs(CnR.players) do
     if player.account and player.role and CnR.active(player) then
       n[player.role], n.total = n[player.role] + 1, n.total + 1
@@ -117,6 +117,7 @@ CnR.on("cnr:events", { CnR.oneOf({ "menu", "chat" }) }, {}, function(player, mod
   if mode == "menu" then
     return CnR.sendUi(player, "events", { kind = activity and activity.kind,
       ms = activity and (msLeft or 0) or math.max(0, nextAt - System.GetTime()),
+      drift = CnR.driftBoard and CnR.driftBoard(player),
       record = CnR.nearRecord and CnR.nearRecord(player), hour = cfg.hour, bonus = math.floor((cfg.hourBonus - 1) * 100 + 0.5) })
   end
   if activity then

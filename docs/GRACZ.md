@@ -12,11 +12,13 @@ Za komplet dostajesz dodatkowe $1000 i 100 XP raz na konto. Stan banku jest bezp
 
 ## Menu i HUD
 
-M otwiera listę działów z lewej strony ekranu. Strzałki w górę i w dół wybierają, Enter otwiera dział lub zatwierdza, Backspace cofa o krok, Esc zamyka całe menu. Na padzie to samo robią krzyżak, A i B. Tekst, na przykład hasło, wpiszesz tylko z klawiatury.
+M otwiera kafelki działów z lewej strony ekranu. Strzałki wybierają, Enter otwiera dział lub zatwierdza, Backspace cofa o krok, Esc zamyka całe menu. Na padzie to samo robią krzyżak, A i B. Tekst, na przykład hasło, wpiszesz tylko z klawiatury.
+
+Z prawej strony ekranu są pierwsze kroki, a po nich wyzwania dnia. Bieżące zadanie jest wyróżnione. F7 albo `/tasks` chowa i pokazuje ten panel. W wyścigu, podczas napadu i odliczania panel znika sam.
 
 Profil podpowiada kolejny krok. Wybierz **Wszystkie odblokowania**, żeby zobaczyć pełną listę. W bazie i sklepach strzałki w lewo i prawo przełączają zakładki, a w grupie przycisków przechodzą między nimi. Enter na aucie lub stroju przechodzi do przycisku kupna, dopiero drugi Enter kupuje.
 
-W **M → Ustawienia** dopasuj rozmiar HUD (85, 100 lub 115%), tło oraz widoczność XP i ekipy. Bank jest zielony, gotówka do stracenia pomarańczowa. Jeśli WebUI blokuje zapis lokalny, ustawienia działają do przeładowania strony.
+W **M → Ustawienia** dopasuj rozmiar HUD (85, 100 lub 115%), tło, panel zadań oraz ilość informacji. Minimalny HUD ukrywa XP, ekipę, zadania i podpowiedzi klawiszy. Bank jest zielony, gotówka do stracenia pomarańczowa. Jeśli WebUI blokuje zapis lokalny, ustawienia działają do przeładowania strony.
 
 Policjant w **M → Poszukiwani** może wybrać **Prowadź** przy widocznym celu. Odległość w linii prostej może się różnić od długości trasy. Przycisk **Wyłącz GPS** kończy prowadzenie. Kwota za areszt jest podstawą przed premiami i limitami.
 
@@ -29,12 +31,15 @@ W salonie lub bazie kup auto i wybierz kolor. W **M → Moje auta** przywołaj j
 - Auto służbowe i pojazdy z ulicy nie trafiają do prywatnego garażu. Parkowanie jest darmowe. Przywołania dzieli minuta, także po schowaniu.
 - Po zalogowaniu możesz ponownie przywołać swoje auta z zapisanym kolorem. Sprzedaż w salonie lub bazie zwraca połowę ceny. Stan uszkodzeń i dokładne miejsce postoju nie są zapisywane.
 
+Gdy auto jest uszkodzone, wybierz **M → Moje auta → Wezwij mechanika** albo wpisz `/mechanic` i zostań przy aucie. Naprawa nic Cię nie kosztuje. Bez mechanika w grze kupisz ją w warsztacie za $250.
+
 ## Pozostałe role
 
 | Rola | Co zrobić |
 |---|---|
 | Policjant | W bazie lub na komisariacie wybierz `/role cop`. Sprawdź `/wanted`, wystaw mandat przez `/ticket` albo zatrzymaj poszukiwanego przez `/arrest`. Wezwij wsparcie komendą `/backup`. |
 | Medyk | W bazie wybierz `/role med`. Podejdź na 3 m do rannego i użyj E lub `/revive`. Gdy nie ma wezwań, spróbuj `/blood` albo `/job`. |
+| Mechanik | W bazie wybierz `/role mech`. Podejdź pieszo na 6 m do uszkodzonego auta innego gracza i użyj E lub `/repair`. Wezwania widać na mapie. Gdy ich nie ma, `/job` prowadzi do awarii na mieście. Auto służbowe dostaniesz w bazie i w warsztacie. |
 | Cywil | Wybierz `/role civ`. Zagraj w `/waves`, weź udział w `/race` albo z ekipą spróbuj `/heist`. |
 
 Cywil zarobi też tak:
@@ -43,6 +48,10 @@ Cywil zarobi też tak:
 - **Przechodnie:** wyceluj z bliska w pieszego i poczekaj, aż odda gotówkę. Następnego znajdź co najmniej 60 m dalej.
 - **Seria napadów:** kolejny napad w ciągu 10 min daje większy łup. Wpłata w banku kończy serię, więc wybierasz między ryzykiem a pewną kasą.
 
+W każdej roli możesz też driftować: jedź autem bokiem, łącz poślizgi i nie uderzaj w nic, bo combo przepadnie. `/drift` pokazuje rekordy. W salonie jest grupa **Drift** z autami, które łatwiej się ślizgają.
+
 W każdej roli możesz szukać ośmiu skrytek dnia. `/stash` podaje odległość do najbliższej. Za każde 15 minut w ruchu dostajesz wypłatę.
+
+Gang na stałe założysz w **M → Gang** za $5000 albo przyjmiesz tam zaproszenie. Członkowie mają wspólny bank i czat (`/g`), nie ranią się nawzajem i przejmują tereny: stańcie pieszo w kole na mapie przez minutę, gdy nie ma tam innego gangu. Wypłaca tylko szef, więc wpłacaj do gangu, któremu ufasz.
 
 Listę zdarzeń znajdziesz w **M → Rozrywka**. O 20.00 czasu serwera przez godzinę zdarzenia ruszają częściej i mają większe nagrody.

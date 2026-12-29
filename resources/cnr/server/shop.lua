@@ -54,6 +54,7 @@ CnR.on("cnr:goods:buy", { CnR.str(16) }, { alive = true }, function(player, key)
   if not CnR.addMoney(player, -goods.price) then return CnR.say(player, "payment_failed") end
   CnR.send(player, "cnr:goods:give", key)
   CnR.say(player, "goods_bought", CnR.t(player.lang, "item_" .. key), goods.price)
+  if CnR.clubAction then CnR.clubAction(player) end
 end)
 
 CnR.on("cnr:car:call", { CnR.str(16) }, { role = "civ", alive = true }, function(player, key)
@@ -76,7 +77,7 @@ CnR.on("cnr:car:park", { CnR.str(16) }, { role = "civ", alive = true }, function
   CnR.send(player, "cnr:car:park", key)
 end)
 
-local garages = { cop = "police", med = "hospital" }
+local garages = { cop = "police", med = "hospital", mech = "garage" }
 
 CnR.on("cnr:car:service", {}, { alive = true }, function(player)
   local task = player.job and player.job.task

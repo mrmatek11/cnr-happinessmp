@@ -15,9 +15,21 @@ CnR.hear("cnr:party", function(id, _, x, y, z, active)
   CnR.marker("party" .. id, x, y, z, SPRITE, false, COLOUR)
 end)
 
+-- Serwer nie zna miejsc w aucie, więc zgłaszamy zmianę: prowadzę albo nie (server/getaway.lua).
+local driving = false
+local function reportDriving()
+  local _, char = CnR.me()
+  local now = Game.IsCharInAnyCar(char) and Game.GetDriverOfCar(Game.GetCarCharIsUsing(char)) == char
+  if now ~= driving then
+    driving = now
+    Events.CallRemote("cnr:driving", { now })
+  end
+end
+
 Events.Subscribe("scriptInit", function()
   Thread.Create(function()
     while true do
+      if CnR.spawned then reportDriving() end
       -- serwer milczy o kimś (stara pozycja, zgubione zdarzenie): znacznik nie może kłamać
       for id, at in pairs(seen) do
         if System.GetTime() - at > 3 * Config.party.broadcast then drop(id) end

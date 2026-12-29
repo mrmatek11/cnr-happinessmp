@@ -38,7 +38,9 @@ Każdą część czytamy w całości. Wynik to lista błędów z plikiem, linią
 
 ## Później
 
-Noc klubowa, wyścig w gubieniu gwiazdek, kierowca do ucieczki, spadochron.
+Wyścig w gubieniu gwiazdek.
+
+Spadochron czeka na próbę w grze, więc nie ma go w sklepie. Wiadomo, że to broń 41 (`EPISODIC_21`, miejsce 11) i że broń daje `GiveWeaponToChar`. Nie wiadomo, co go otwiera: `WeaponInfo.xml` epizodu ma dla niego tylko typ „pięści”, bez modelu i zachowania, a definicje mają tylko `AttachParachuteModelToPlayer(ped, obj)` i `SetNetworkPedUsingParachute(networkId)` bez opisu. Nie ma funkcji otwarcia, sterowania ani lądowania, nazwy modelu czaszy ani nazwy skryptu gry dla `StartNewScript`. Próba: dać sobie `Game.GiveWeaponToChar(char, 41, 1, true)`, skoczyć z dachu i sprawdzić klawisz ataku, a potem widok u drugiego gracza. Jeśli się otworzy, wystarczy towar w `Config.goods` i gałąź w `cnr:goods:give`.
 
 Z dawnej listy pomysłów: mechanik jako czwarta rola i gangi przy stałych graczach. Garaże przy bazie, salonach i warsztacie czekają na próbę w grze. Tuning odkładamy. Gdy serwer zwolni: zapisy do bazy w wersjach Async i czyszczenie starych wierszy `daily`.
 

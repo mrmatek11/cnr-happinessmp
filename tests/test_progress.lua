@@ -12,7 +12,7 @@ end
 at(3, 1)
 
 Mock.load("shared/config", "shared/util", "shared/locale", "server/core", "shared/text_data",
-  "shared/text_progress", "shared/text_freeroam", "server/progress")
+  "shared/text_progress", "shared/text_freeroam", "shared/text_drift", "server/progress")
 
 function CnR.recordAction() end -- osobno w test_achievements
 local first = Config.daily.first
