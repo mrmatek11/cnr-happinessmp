@@ -162,3 +162,49 @@ function colourHex(n) {
   const pair = list(S.catalog.colours).find(c => c[0] === n);
   return pair && /^[0-9A-Fa-f]{6}$/.test(pair[1]) ? "#" + pair[1] : "#555555";
 }
+
+// Własne ikony liniowe, wspólne dla nawigacji i HUD-u.
+const GLYPHS = {
+  profile: "M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2Z",
+  daily: "M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6",
+  achievements: "M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v2q0 5 5 5m9-7h4v2q0 5-5 5m-4 2v6m-4 1h8",
+  work: "M3 7h18v13H3zM9 7V4h6v3M3 11l9 3 9-3M12 13v3",
+  fun: "M6 17 4 20q-3 2-2-4l2-8q.4-2 3-2h10q2.6 0 3 2l2 8q1 6-2 4l-3-3ZM6 11h4m-2-2v4m7-1h.2m2-2h.2",
+  mycars: "M3 12l3-7h12l3 7v7H3zM3 12h18M6 15h2m8 0h2M5 19v2m14-2v2",
+  party: "M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM2 20v-1q0-5 7-5t7 5v1M16 5q6 3 0 6m2 3q4 1 4 6",
+  wanted: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 1v6m0 10v6M1 12h6m10 0h6M11 12h2",
+  settings: "M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M7 4h4v4H7zm6 6h4v4h-4zm-6 6h4v4H7z",
+  admin: "M12 2l9 4-1 8q-1 5-8 8-7-3-8-8L3 6zM8 12l3 3 5-6",
+  bank: "M2 9l10-6 10 6H2Zm4 3v6m6-6v6m6-6v6M3 21h18",
+  cash: "M21 9V7H5a2 2 0 0 1 0-4h13v4M3 5v13q0 2 2 2h16v-4h-6v-5h6v5",
+  pin: "M20 10q0 5-8 12Q4 15 4 10a8 8 0 0 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
+  arrow: "M4 12h16m-7-7 7 7-7 7", ok: "M4 12l5 5L20 6", alert: "M12 3 2 21h20ZM12 10v4m0 3v.2",
+  info: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v6m0-10v.3",
+};
+const glyph = name => icon(GLYPHS[name], "glyph");
+
+// Panorama portu w nagłówku. Jeden statyczny wzór, bez plików pobieranych z sieci.
+function skyline() {
+  const shape = (d, fill, attrs) => h("path", { d, fill, ...attrs });
+  return h("svg.skyline", { viewBox: "0 0 520 80", "aria-hidden": "true" },
+    shape("M0 80V66h17V51h10v8h16V45h26v12h31V40h24v7h20V21h15v28h34V34h20v12h18V30h20v31h53V46h29V26h13v19h20V28h40v19h50V33h27v19h37v28Z", "#ac5625"),
+    shape("M310 80a62 62 0 1 1 124 0Z", "#ffd77d"),
+    shape("M0 80V70h128v-9h24V50h14v10h21V46h10V28h8v-6h5V11h2v11h5v6h7v30h10V41h15v9h12V35h21v29h37v-8h14V38h15v-6h5v-6h2v6h6v6h6v25h14V45h12V18h6v-6h3V2h2v10h4v6h5v29h9V33h13v24h9V26h20v28h9V38h9V23h18v38h13V28h17v52Z", "#31232a"),
+    shape("M206 34v19m6-19v19m56-13v19m5-19v19m117-35v27m6-27v27m44-20v17m7-17v17m31-19v19m7-19v19", "none", { stroke: "#ffc562", "stroke-width": 2, "stroke-dasharray": "2 4" }),
+    shape("M0 70Q61 63 102 20Q195 96 288 20Q344 73 420 72M20 66v7m20-14v13m20-21v20m20-33v32m44-34v32m20-23v22m20-11v10m20-8v8m20-9v8m20-14v13m20-22v21m20-30v29m36-24v23m20-12v11m20-3v6", "none", { stroke:"#11141a", "stroke-width":2 }),
+    shape("M0 72 520 55v25H0ZM94 80V14h5v5h7v-5h5v66h-5V25h-7v55ZM280 80V14h5v5h7v-5h5v66h-5V25h-7v55Z", "#11141a"));
+}
+
+// Tylko ustawienia obrazu. Niektóre wersje WebUI blokują dostęp do localStorage.
+const HUD_OPTIONS = { size: ["85", "100", "115"], shade: ["light", "normal", "solid"], detail: ["full", "minimal"] };
+const hudPrefs = { size: "100", shade: "normal", detail: "full" };
+try {
+  const saved = JSON.parse(localStorage.getItem("cnr.hud"));
+  for (const [k, values] of Object.entries(HUD_OPTIONS)) if (values.includes(saved?.[k])) hudPrefs[k] = saved[k];
+} catch { /* Zostają wartości domyślne. */ }
+function setHud(arg) {
+  const [k, value] = arg.split(":");
+  if (!Object.hasOwn(HUD_OPTIONS, k) || !HUD_OPTIONS[k].includes(value)) return;
+  hudPrefs[k] = value;
+  try { localStorage.setItem("cnr.hud", JSON.stringify(hudPrefs)); } catch { /* Do zamknięcia WebUI. */ }
+}

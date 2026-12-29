@@ -1,4 +1,4 @@
-local wantedPlayers = {} -- serverID -> { name, stars, visible, x, y, z, at }
+local wantedPlayers = {} -- serverID -> { name, stars, visible, x, y, z, at, bounty }
 local painted = {}       -- serverID -> { stars, original = kolor nicku sprzed gwiazdek }
 local alarms = {}        -- placeId -> true
 local ticket            -- mam mandat do zapłaty
@@ -110,7 +110,22 @@ Thread.Create(function()
   end
 end)
 
+-- Trasa używa tego samego znacznika co mapa i wygasa wraz z widocznością.
+local tracked
+local function track(target)
+  if tracked then CnR.routeTo("wanted:" .. tracked, false) end
+  tracked = target
+  if target then CnR.routeTo("wanted:" .. target, true) end
+end
+
+CnR.onPage("track", function(id)
+  local w = wantedPlayers[id]
+  if CnR.state.role ~= "cop" or not w or not w.visible then return end
+  if tracked == id then track(nil) else track(id) end
+end)
+
 local function forget(target)
+  if tracked == target then track(nil) end
   wantedPlayers[target] = nil
   CnR.unmark("wanted:" .. target)
   paint(target, 0)
@@ -161,13 +176,14 @@ CnR.command("/wanted", function()
   end
 end)
 
-CnR.hear("cnr:wanted", function(target, name, stars, visible, x, y, z)
+CnR.hear("cnr:wanted", function(target, name, stars, visible, x, y, z, bounty)
   if stars == 0 then return forget(target) end
-  wantedPlayers[target] = { name = name, stars = stars, visible = visible, x = x, y = y, z = z, at = System.GetTime() }
+  wantedPlayers[target] = { name = name, stars = stars, visible = visible, x = x, y = y, z = z, bounty = bounty or 0, at = System.GetTime() }
   paint(target, stars)
   if visible then
     CnR.marker("wanted:" .. target, x, y, z, 6, false, Config.wanted.levels[stars].colour)
   else
+    if tracked == target then track(nil) end
     CnR.unmark("wanted:" .. target)
   end
 end)
@@ -240,13 +256,16 @@ Thread.Create(function()
     if now >= nextSlow then
       nextSlow = now + 500
       Game.SetMaxWantedLevel(0) -- liczą się tylko nasze gwiazdki, bez policji z gry
-      if CnR.state.role ~= "cop" then forgetAlarms() end
+      if CnR.state.role ~= "cop" then forgetAlarms(); track(nil) end
       for target, w in pairs(wantedPlayers) do -- serwer powtarza co wanted.broadcast; cisza = już go nie ma
         if now - w.at > 3 * Config.wanted.broadcast then forget(target) end
       end
       local list = {}
+      local pos = CnR.state.role == "cop" and next(wantedPlayers) and CnR.here()
       for id, w in pairs(wantedPlayers) do
         list[#list + 1] = { id = id, name = w.name, stars = w.stars, colour = Config.wanted.levels[w.stars].chat,
+          distance = pos and w.visible and math.floor(CnR.distance(pos, w)) or nil,
+          bounty = pos and w.visible and w.bounty or nil, tracked = id == tracked,
           text = CnR.t(CnR.lang, reaction(w.stars)) }
       end
       table.sort(list, function(a, b) return a.stars > b.stars or a.stars == b.stars and a.id < b.id end)

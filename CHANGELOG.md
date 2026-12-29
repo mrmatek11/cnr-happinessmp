@@ -2,6 +2,9 @@
 
 ## W przygotowaniu
 
+- Menu główne z boczną nawigacją, skrótami, bieżącym zadaniem i pierwszym kursem w profilu. Garaż pokazuje karty pojazdów w kolorach z zakupu. Sylwetki oznaczają klasy pojazdów.
+- Osobne kwoty banku i łupu, rozmiar i tło HUD, opcja ukrycia ekipy oraz XP, ikony powiadomień. Policjanci mogą wyznaczyć trasę do widocznego celu i sprawdzić odległość oraz podstawę nagrody za areszt.
+
 - Garaże w bazie, trzech salonach i warsztacie. GPS, chowanie prywatnego pojazdu i informacja o aktywnym aucie w Moich autach.
 - Pierwszy kurs i auto służbowe dostępne z Wyzwań.
 - Wpłata potwierdzana po zapisie. Transakcje dla handlu autami, wpisowego i wypłat wyścigowych.

@@ -310,7 +310,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:look:saved` | look | potwierdzenie zakupu. Klient cofa podgląd przy wysłaniu, zakłada dopiero potwierdzone ubrania |
 | `cnr:levelup` | level, reward | awans: klient sam wylicza z configu, co się odblokowało |
 | `cnr:party` | id, name, x, y, z, active | pozycja członka ekipy na mapę; active = false usuwa |
-| `cnr:wanted` | target, name, stars, visible, x, y, z | do wszystkich (kolor nicku i poziom nad nim dla widocznych, żywych graczy w zasięgu `Config.wanted.tag.distance`, bez siebie; od `hunt.stars` czerwony napis z nagrodą); visible i pozycja tylko dla policji, a od `hunt.stars` dla każdego; stars = 0 usuwa |
+| `cnr:wanted` | target, name, stars, visible, x, y, z, bounty | do wszystkich (kolor nicku i poziom nad nim dla widocznych, żywych graczy w zasięgu `Config.wanted.tag.distance`, bez siebie; od `hunt.stars` czerwony napis z nagrodą); visible i pozycja tylko dla policji, a od `hunt.stars` dla każdego; stars = 0 usuwa |
 | `cnr:ticket` | msLeft | mandat do zapłaty; 0 = koniec |
 | `cnr:bots` | poziom, uzupełnij:bool | tylko do ściganego, 0 usuwa patrol. Serwer odnawia przydział, pozwala uzupełnić straty co 45 s. Brak odnowienia po zerwaniu połączenia usuwa patrol |
 | `cnr:waves` | fala, ilu, x, y, z, msLeft | do uczestnika co `waves.renew`: środek koła i fala; ilu = 0 to przerwa, fala = 0 koniec. Cisza przez `waves.expiry` usuwa bandytów. Zapłata tylko za przeżyty czas w kole i przejście `waves.move` m pieszo |
@@ -360,7 +360,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `invite` | {id, name, ms}; {} = koniec | serwer party |
 | `players` | [{id, name, role, level, party: bool}] wszyscy zalogowani, co 5 s | serwer party |
 | `admin` | {players: [{id, name, guest, muted}], bans: [{name, reason, left: sekundy, 0 = na zawsze}]} tylko do administratorów, co 5 s; odsłania zakładkę Admin | serwer admin |
-| `wanted` | [{id, name, stars, colour: "RRGGBB", text}] | police.lua |
+| `wanted` | [{id, name, stars, colour: "RRGGBB", text, distance?, bounty?, tracked}] | police.lua |
 | `job` | {kind, text} albo {} | work.lua |
 | `export` | {model, reward} | work.lua |
 | `open` | {menu}; {} = zamknij | ui.lua |
@@ -376,6 +376,10 @@ Ze strony: `["send", zdarzenie, argumenty...]` = zdarzenie do serwera z punktu 5
 Ze strony: `["look", "drawable"|"texture", część, krok]` (krok ±1), `["look", "save"|"cancel"]`. Komendy: `/look C D T`, `/look save`. Przy zamknięciu menu klient woła `CnR.cancelLook()`.
 
 Lokalnie: `["camera", akcja, wartość?]` na kartach outfits i look w base, clothes i police. Akcje: outfits (cała postać), look (numer części opcjonalny), left/right, in/out, drag (przesunięcie w pikselach), off. Z czatu `/camera outfits|look [część]|left|right|in|out|off`. Jedna kamera z salonem, bez zmiany modelu. Koniec po utracie fokusu, obrażeniach, śmierci, areszcie, wejściu do auta lub zdobyciu gwiazdek.
+
+WebUI wysyła lokalne `["track", id]` do klienta policji. GPS przełącza się na istniejącym znaczniku. Działa tylko dla policjanta z widocznym celem. Znika przy utracie widoczności, przedawnieniu celu lub zmianie roli. Odległość jest w metrach, a `bounty` to podstawowa kwota za areszt przed premiami i limitami. Serwer przesyła 0 dla osób bez uprawnień, pozycji lub podstaw do aresztu. Rozliczenie pozostaje na serwerze.
+
+WebUI trzyma rozmiar, kontrast tła i szczegółowość HUD w `localStorage` pod kluczem `cnr.hud`, jeśli klient pozwala na zapis. Przy braku dostępu działają w pamięci strony.
 
 Menu (`open.menu`) i zakładki: `login`; `main` (profil z poziomem i odblokowaniami, wyzwania dnia, praca, rozrywka (na górze co trwa, na dole redzone z odległościami i pierwszą trójką; dane tylko przy otwarciu zakładki, przez `cnr:events` i `cnr:redzone:info` z "menu"; przyciski wysyłają te same zdarzenia co komendy: `cnr:race`, `cnr:race:quit`, `cnr:waves`, `cnr:hill`, `cnr:manhunt`, `cnr:case`, `cnr:blackmarket`), auta, ekipa, poszukiwani, ustawienia ze zmianą hasła i pomoc, dla administratora także Admin); `base` (rola, auta, moje auta, broń, stroje, ubrania (`look`), bank); `dealer` (auta, moje auta); `guns` (broń, zakupy); `clothes` (stroje, ubrania (`look`)); `bank`; `food`, `shop`, `bar`, `club`, `hospital`, `police`, `garage` (zakupy; `garage` także moje auta; `police` i `hospital` także auto służbowe, a `police` też rola, stroje i broń służbowa); `market` (broń u handlarza z czarnego rynku). W bazie są też zakupy, w menu `bank` skok na sejf, a u policjanta w Poszukiwanych wezwanie wsparcia.
 Nazwy: auto = `item_<key>`, broń i zakupy = `item_<key>`, strój = `skin_<MODEL>`, rola = `role_<rola>`, wyzwanie = `daily_<key>`, bonus dnia = `day_<key>`, miejsce = `place_<typ>`.

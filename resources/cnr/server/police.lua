@@ -10,7 +10,9 @@ local function showWanted(player)
       and (other.role == "cop" or player.stars >= hunt.stars)
     local x, y, z = 0, 0, 0
     if visible then x, y, z = player.pos.x, player.pos.y, player.pos.z end
-    CnR.send(other, "cnr:wanted", player.id, player.name, player.stars, visible, x, y, z)
+    local base = visible and other.role == "cop" and player.stars >= police.arrestStars
+      and player.bounty * police.bounty or 0
+    CnR.send(other, "cnr:wanted", player.id, player.name, player.stars, visible, x, y, z, base)
   end
 end
 
@@ -278,7 +280,7 @@ end)
 CnR.onLeave(function(player)
   if player.stars == 0 then return end
   for _, other in pairs(CnR.players) do
-    CnR.send(other, "cnr:wanted", player.id, player.name, 0, false, 0, 0, 0)
+    CnR.send(other, "cnr:wanted", player.id, player.name, 0, false, 0, 0, 0, 0)
   end
 end)
 

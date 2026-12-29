@@ -66,19 +66,50 @@ function serviceBlock() {
     item("service", "service", "", t("ui_service"), null, { reason, desc: t("ui_service_note") }));
 }
 
+// Podpowiedź wynika z tego samego postępu, który serwer wysyła do Wyzwań.
+function firstStep() {
+  const tasks = list(S.daily?.first?.tasks);
+  const needs = key => tasks.some(task => task.key === key && num(task.progress) < num(task.goal));
+  const job = filled(S.job);
+  if (st().role !== "civ") return {};
+  if (!job && (needs("courier") || needs("car"))) return {
+    text: t("ui_job_courier"), action: button(t("ui_first_start"), "job", "courier", { reason: needClean(), cls: "primary" }),
+  };
+  if (job?.kind === "courier" && needs("car")) return {
+    text: t("ui_first_drive"), action: button(t("ui_service"), "service", "", { cls: "primary" }),
+  };
+  if (!job && needs("rob")) return { text: t("ui_first_rob") };
+  return {};
+}
+
+function hudSettings(key) {
+  return [head(t("ui_hud_" + key)), h("div.seg", { "data-k": "hud-" + key },
+    HUD_OPTIONS[key].map(v => button(key === "size" ? v + "%" : t("ui_hud_" + v), "hud", key + ":" + v,
+      { pressed: hudPrefs[key] === v })))];
+}
+
 const VIEWS = {
   profile() {
-    const s = st(), x = xpInfo(), all = unlocks();
-    const next = [...new Set(all.map(e => e.level).filter(l => l > s.level))].sort((a, b) => a - b).slice(0, 3);
+    const s = st(), x = xpInfo(), all = unlocks(), step = firstStep(), job = filled(S.job);
+    const next = Math.min(...all.filter(e => e.level > s.level).map(e => e.level));
+    const action = job ? "work" : step.text ? "daily" : s.role === "cop" ? "wanted" : "work";
+    const hint = step.text || job?.text || (JOBS[s.role] ? t("ui_job_" + JOBS[s.role]) : t("ui_need_role"));
+    const shortcuts = ["daily", "mycars", s.role === "cop" ? "wanted" : "work"];
     return [
-      h("div.hero", null, h("strong.big", null, t("ui_level", s.level)), h("span", null, roleName(s.role))),
-      bar(x.ratio),
-      note(x.max ? t("ui_max_level") : t("ui_next_xp", x.left), "xp"),
-      !s.stars && S.catalog.useKey && h("p.lead", { "data-k": "base" },
-        h("strong", null, t("ui_base")), h("br"), t("ui_base_use", S.catalog.useKey)),
-      !x.max && next.length ? [head(t("ui_next_unlocks")), unlockList(all.filter(e => next.includes(e.level)), s.level, "next")] : null,
-      head(t("ui_all_unlocks")),
-      unlockList(all, s.level, "all"),
+      h("div.rank", null,
+        h("div", null, h("h2", null, roleName(s.role)), h("strong.big", null, t("ui_level", s.level))),
+        h("div.progress", null,
+          h("div.line", null, h("b", null, s.xp + " XP"), h("small", null, x.max ? t("ui_max_level") : t("ui_next_xp", x.left))), bar(x.ratio))),
+      h("div.mission", { "data-k": "mission" },
+        glyph(job ? "pin" : "daily"),
+        h("div", null, h("h2", null, t(job ? "ui_job_now" : "ui_next_action")), h("p", null, rich(hint))),
+        step.action || button([t("ui_tab_" + action), glyph("arrow")], "tab", action, { cls: "primary" })),
+      head(t("ui_shortcuts")),
+      h("div.shortcuts", null, shortcuts.map(tab => button([glyph(tab), t("ui_tab_" + tab), glyph("arrow")], "tab", tab))),
+      h("div.line.disclosure", null, h("h2", null, t(S.expanded ? "ui_all_unlocks" : "ui_next_unlocks")),
+        button(t(S.expanded ? "ui_next_unlocks" : "ui_all_unlocks"), "unlocks", "", { pressed: !!S.expanded })),
+      S.expanded || !Number.isFinite(next) ? unlockList(all, s.level, "all") : unlockList(all.filter(e => e.level === next), s.level, "next"),
+      !s.stars && S.catalog.useKey && h("p.location", { "data-k": "base" }, glyph("pin"), t("ui_base_use", S.catalog.useKey)),
     ];
   },
 
@@ -86,14 +117,11 @@ const VIEWS = {
     const d = S.daily;
     if (!d) return [note(t("ui_loading"))];
     const day = obj(d.day), all = obj(d.all), first = filled(d.first);
-    const needs = key => list(first?.tasks).some(task => task.key === key && num(task.progress) < num(task.goal));
-    const courier = obj(S.job).kind === "courier";
+    const step = firstStep();
     return [
       first && [
-        head(t("ui_first")), note(t("ui_first_note"), "first"),
-        st().role === "civ" && !S.job && (needs("courier") || needs("car")) &&
-          button(t("ui_first_start"), "job", "courier", { reason: needClean() }),
-        st().role === "civ" && courier && needs("car") && button(t("ui_service"), "service", ""),
+        head(t("ui_first")), note(step.text || S.job?.text || t("ui_first_note"), "first"),
+        step.action,
         h("ul.tasks", { "data-k": "firsttasks" }, list(first.tasks).map(task => taskRow(task, t("daily_" + task.key, task.goal)))),
         h("div.line", { "data-k": "firstall" }, h("span", null, t("ui_first_all")), h("b", null, `${money(first.money)} · ${num(first.xp)} XP`)),
         head(t("ui_today")),
@@ -189,21 +217,26 @@ const VIEWS = {
       head(t("ui_tab_mycars"), t("ui_slots", free, slots)),
       !civ && note(reason, "civ"),
       !owned.length && note(t("ui_no_cars"), "none"),
-      civ && owned.length > 0 && h("div.line", { "data-k": "garage" },
-        button(t("ui_garage"), "garage", ""),
-        S.activeCar && button(t("ui_park"), "park", "", { reason: needClean() })),
-      civ && owned.length > 0 && note(t("ui_garage_note"), "parking"),
+      civ && owned.length > 0 && h("div.parking", { "data-k": "garage" },
+        button([glyph("pin"), t("ui_garage")], "garage", "", { cls: "primary" }),
+        note(t("ui_garage_note"), "parking")),
       !canSell && civ && free > 0 && !s.stars && S.catalog.useKey && note(t("ui_base_cars", S.catalog.useKey), "base"),
-      h("ul.rows", null, owned.map(car => {
-        const price = Math.floor(num(list(S.catalog.cars).find(c => c.key === car.key)?.price) * num(S.catalog.sell));
-        const name = [h("i.dot", { style: `background:${colourHex(car.colour)}` }), t("item_" + car.key)];
-        if (S.confirm === "sell:" + car.key) {
-          return row(car.key, name, t("ui_sell_confirm", money(price)),
-            button(t("ui_sell"), "sell", car.key, { cls: "danger" }), button(t("ui_cancel"), "unconfirm", ""));
-        }
-        return row(car.key, name, t(S.activeCar === car.key ? "ui_out" : "ui_parked"),
-          button(t("ui_call"), "callcar", car.key, { reason: reason || needClean() }),
-          canSell && button(t("ui_sell"), "confirm", "sell:" + car.key, { reason }));
+      h("ul.fleet", null, owned.map(car => {
+        const model = list(S.catalog.cars).find(c => c.key === car.key);
+        const price = Math.floor(num(model?.price) * num(S.catalog.sell));
+        const active = S.activeCar === car.key, selling = S.confirm === "sell:" + car.key;
+        const colour = colourHex(car.colour);
+        return h("li.vehicle", { "data-k": car.key, class: active ? "outside" : "", style: "--paint:" + colour },
+          h("div.line", null, h("strong", null, t("item_" + car.key)), h("span.status", null, t(active ? "ui_out" : "ui_parked"))),
+          vehicleArt(model?.group),
+          h("div.line.spec", null, h("small", null, h("i.dot", { style: "background:" + colour }), t("ui_colour") + " " + car.colour),
+            h("small", null, model && t("ui_" + model.group))),
+          selling && h("p", null, t("ui_sell_confirm", money(price))),
+          h("div.acts", null, selling
+            ? [button(t("ui_sell"), "sell", car.key, { cls: "danger" }), button(t("ui_cancel"), "unconfirm", "")]
+            : [active && civ && button(t("ui_park"), "park", "", { reason: needClean(), cls: "primary" }),
+              button(t(active ? "ui_recall" : "ui_call"), "callcar", car.key, { reason: reason || needClean() }),
+              canSell && button(t("ui_sell"), "confirm", "sell:" + car.key, { reason })]));
       })),
       !canSell && owned.length ? note(t("ui_sell_where"), "where") : null,
     ];
@@ -351,14 +384,18 @@ const VIEWS = {
   },
 
   wanted() {
-    const wanted = list(S.wanted);
+    const wanted = list(S.wanted), cop = st().role === "cop";
     return [
       head(t("ui_tab_wanted")),
       st().role === "cop" && h("ul.items", { "data-k": "backup" }, item("backup", "fun", "cnr:backup", t("ui_backup"), null)),
+      cop && wanted.length > 0 && note(t("ui_bounty_note"), "bounty"),
       !wanted.length && note(t("ui_no_wanted"), "none"),
       h("ul.rows", null, wanted.map(w => row("w" + w.id,
         [h("i.dot", { style: /^[0-9A-Fa-f]{6}$/.test(w.colour) ? `background:#${w.colour}` : null }), h("bdi", null, w.name), h("small.id", null, "ID " + w.id)],
-        rich(w.text), stars(w.stars, num(S.catalog.maxStars))))),
+        [rich(w.text), cop && w.bounty > 0 && h("span.reward", null, t("ui_bounty_base") + " " + money(w.bounty))],
+        stars(w.stars, num(S.catalog.maxStars)),
+        cop && w.distance != null && [h("b", null, distance(w.distance)),
+          button(t(w.tracked ? "ui_untrack" : "ui_track"), "track", w.id, { pressed: !!w.tracked })]))),
     ];
   },
 
@@ -366,6 +403,7 @@ const VIEWS = {
     return [
       head(t("ui_language")),
       langSwitch(),
+      Object.keys(HUD_OPTIONS).map(hudSettings),
       head(t("ui_keys")),
       h("dl.keys", null, [[S.catalog.menuKey, "ui_key_menu"], [S.catalog.useKey, "ui_key_use"], ["Esc", "ui_key_close"]]
         .map(([key, label]) => [h("dt", null, h("kbd", null, key)), h("dd", null, t(label))])),
@@ -426,10 +464,39 @@ function loginView() {
     h("div.who", null, h("small", null, t("ui_account")), h("bdi", null, acc.name)),
     h("form", { "data-form": "auth", "data-mode": mode, novalidate: true },
       passwordField("p1", "ui_password", mode === "login" ? "current-password" : "new-password"),
+      mode === "register" && note(t("ui_pass_length", S.catalog.passwordMin, S.catalog.passwordMax) + " " + t("ui_pass_spaces"), "rules"),
       mode === "register" && passwordField("p2", "ui_password2", "new-password"),
       h("p.error", { "data-k": "err", role: "alert" }, S.error),
       button(t(`ui_${mode}_go`), "none", "", { submit: true, k: "go", cls: "wide" })),
     mode === "login" && h("p.legal", { "data-k": "forgot" }, t("ui_forgot")),
     h("p.legal", { "data-k": "notice" }, rich(t("data_notice"))),
   ];
+}
+
+// Sylwetki ilustrują klasy pojazdów. Kolor pochodzi z zapisanego zakupu.
+function vehicleArt(group) {
+  const path = (d, fill, stroke, width) => h("path", { d, fill, stroke, "stroke-width": width });
+  const wheel = x => [
+    path(`M${x-13} 48a13 13 0 1 1 26 0 13 13 0 1 1-26 0`, "#0b0c10", "#515966", 1.5),
+    path(`M${x-8} 48a8 8 0 1 1 16 0 8 8 0 1 1-16 0`, "#333944", "#bcc5cc", 2),
+    path(`M${x-5} 43l10 10m0-10-10 10m5-12v14m-7-7h14`, "none", "#87919d", 1.5),
+  ];
+  const bike = group === "bikes", suv = group === "suv", sport = group === "sport";
+  return h("svg.motor", { viewBox: "0 0 200 68", "aria-hidden": "true" },
+    path("M4 60q92-6 192 0-92 7-192 0", "#07090c"),
+    bike ? [wheel(60), wheel(141),
+      path("M60 48 78 28l26 22H60m81-2-22-35h-11", "none", "#bac3cb", 4),
+      path("M49 21l27 2 9 5 18-11 21 5 6 13-15-2-7 19H88L72 32l-20-4Z", "var(--paint)", "#a6acb6", 1),
+      path("M80 31h30l-7 15H91ZM112 16l7-9 10 14Z", "#111922"),
+      path("M97 46H62l-8-4", "none", "#878e96", 5)]
+    : [path(suv ? "M12 48V25l8-16 95 1 27 14 42 5 4 21H12Z"
+        : sport ? "M9 49V33l30-4 38-13h34l37 16 32 4 12 13Z"
+        : "M10 49V30l27-3 30-15h45l35 16 36 4 7 17Z", "var(--paint)", "#a6acb6", 1),
+      path(suv ? "M21 25l4-13h27v13ZM56 12h30v13H56Zm34 0h24l21 13H90Z"
+        : sport ? "M52 29l26-10h8l-1 10Zm39-10h19l28 12-48-2Z"
+        : "M46 27l22-12h14v12Zm41-12h24l28 13-52-1Z", "#17202a", "#929aaa", .8),
+      path("M11 31l169 3M67 45h63", "none", "#ffffff60", 2),
+      path("M11 40h176l2 9H11Z", "#080b1150"),
+      path("M12 33h12v5H12Z", "#f7634e"), path("M171 35h13l2 5h-9Z", "#ffe4a8"),
+      wheel(43), wheel(155)]);
 }

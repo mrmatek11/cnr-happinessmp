@@ -64,6 +64,10 @@ function CnR.marker(key, x, y, z, sprite, route, colour)
   markers[key] = blip
 end
 
+function CnR.routeTo(key, enabled)
+  if markers[key] then Game.SetRoute(markers[key], enabled) end
+end
+
 function CnR.unmark(key)
   if markers[key] then Game.RemoveBlip(markers[key]) end
   markers[key] = nil

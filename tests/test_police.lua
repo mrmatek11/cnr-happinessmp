@@ -260,6 +260,7 @@ assert(civ.stars == 4 and civ.bounty == 1)
 -- pozycję zna policja; przy maksimum gwiazdek każdy
 run(2500)
 assert(Mock.last(6, "cnr:wanted")[4] == true and Mock.last(7, "cnr:wanted")[4] == false)
+assert(Mock.last(7, "cnr:wanted")[8] == 0)
 assert(Mock.last(7, "cnr:wanted")[3] == 4 and Mock.last(5, "cnr:wanted")[4] == false)
 CnR.addCrime(civ, Config.crimes.convoy, true)
 assert(civ.stars == 5 and not Mock.last(7, "cnr:wanted")[4] and not said(pal, "police_hunted", "nick5"))
@@ -504,7 +505,7 @@ CnR.state.role = "cop"
 command("/arrest")
 assert(Client.count(Client.sent, "cnr:arrest:start") == 0)
 local levels = Config.wanted.levels
-local function show5() remote("cnr:wanted", 5, "a", 2, true, math.floor(me.x) + 100, 0, 0) end -- liczby z sieci bywają integer
+local function show5() remote("cnr:wanted", 5, "a", 2, true, math.floor(me.x) + 100, 0, 0, 420) end -- liczby z sieci bywają integer
 show5()
 remote("cnr:wanted", 6, "b", 1, true, math.floor(me.x) + 1, math.floor(me.y), math.floor(me.z))
 remote("cnr:alarm", 4, true)
@@ -513,9 +514,20 @@ assert(lastSent("cnr:arrest:start").args[1] == 5 and lastSent("cnr:ticket:give")
 assert(colours[5] == levels[2].colour and colours[6] == levels[1].colour)
 Mock.run(600)
 assert(#Client.shown("wanted") == 2 and Client.shown("wanted")[1].id == 5)
+assert(Client.shown("wanted")[1].distance > 0 and Client.shown("wanted")[1].bounty == 420)
+local function routes() return Client.count(Client.calls, "Game.SetRoute") end
+local routeCount = routes()
+Client.fromPage("track", 5)
+Mock.run(600)
+assert(routes() == routeCount + 1 and Client.shown("wanted")[1].tracked)
+Client.fromPage("track", 6)
+assert(routes() == routeCount + 3, "przełączenie wyłącza poprzedni GPS")
 command("/wanted")
 assert(Client.said("{" .. levels[2].chat .. "}a (ID 5), stars: 2. " .. CnR.t(CnR.lang, "police_react_arrest")))
 remote("cnr:wanted", 6, "b", 0, false, 0, 0, 0)
+assert(routes() == routeCount + 4, "koniec pościgu wyłącza trasę")
+Client.fromPage("track", 6)
+assert(routes() == routeCount + 4)
 remote("cnr:alarm", 4, false)
 assert(colours[6] == 78, "dawny kolor nicku")
 for _ = 1, 5 do show5(); Mock.run(2000) end

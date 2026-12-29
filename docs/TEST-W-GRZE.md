@@ -66,3 +66,9 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 | 25 | Cywil bez gwiazdek przywołuje prywatne auto. Użyj `/garage` poza bazą, dojedź, wyjdź i wybierz M → Moje auta → Schowaj. Po minucie przywołaj je ponownie. | GPS znika na miejscu, auto znika u obu graczy, status zmienia się na „W garażu”. Model i kolor wracają również po zalogowaniu. Parkowanie nie zeruje przerwy. |
 | 25a | Powtórz `/park` z pasażerem, z kierowcą, ponad 12 m od auta, poza garażem, z gwiazdką i z autem służbowym. W salonie sprzedaj puste prywatne auto. | W każdym przypadku odmowy auto pozostaje. Po sprzedaży znika ze świata i z listy, gracz dostaje połowę ceny raz. Sprawdź też ID 18–21 i 43 przez `/place`. |
 | 26 | Dwóch aktywnych cywilów bez policji. Poczekaj na bitwę o sklep. Jeden zdobędzie co najmniej 60 punktów i wygra. Drugi obrabuje sklep w ciągu 10 min. | Z innego IP i spoza ekipy właściciel otrzymuje 10% łupu, maksymalnie $1000 w czasie przejęcia. Przy wspólnym IP brak udziału. |
+
+## Kontrola menu i HUD
+
+- Przy 1280×720 sprawdź profil cywila, pierwszy kurs, przywołanie auta i powrót do profilu po ukończeniu zadania. Porównaj z postępem w Wyzwaniach. Sprawdź również strzałki i Enter.
+- W Ustawieniach zmień rozmiar na 115%, włącz ciemne tło i ukryj XP oraz ekipę. Zamknij M. Sprawdź bank, łup, cel pracy, podpowiedź E i gwiazdki. Po ponownym wejściu sprawdź, czy klient utrzymuje ustawienia.
+- Na koncie policjanta wybierz Prowadź, przełącz cel, wyłącz GPS. Powtórz po zniknięciu gwiazdek celu, jego rozłączeniu i zmianie roli policjanta. Sprawdź, czy trasa znika. Cywil nie powinien widzieć przycisku GPS ani kwot policyjnych.

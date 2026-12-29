@@ -169,6 +169,43 @@ async function shoot(page, name) {
 }
 
 const tests = {
+  async "profil, garaż, HUD i policyjny GPS"() {
+    const page = await open(1280, 720, "pl");
+    await fill(page, { job: {} });
+    await menu(page, "main");
+    eq(await page.locator("main .unlocks li").count(), 1, "tylko kolejny poziom");
+    await page.click("[data-act=unlocks]");
+    ok(await page.locator("main .unlocks li").count() > 1, "pełna lista");
+    await page.click(".mission [data-act=job]");
+    eq(await sends(page), [["cnr:job:start", "courier"]], "pierwszy kurs z profilu");
+    await emit(page, "job", sample.job);
+    await page.click(".mission [data-act=service]");
+    eq(await sends(page), [["cnr:car:service"]], "drugi krok z profilu");
+    await page.click(".shortcuts [data-arg=mycars]");
+    await emit(page, "garage", { active: "blista" });
+    eq(await page.locator(".vehicle.outside [data-act=park]").count(), 1, "parkowanie przy aktywnym aucie");
+    eq(await page.locator(".vehicle:not(.outside) [data-act=park]").count(), 0, "bez parkowania schowanego auta");
+    await tab(page, "settings");
+    for (const arg of ["size:115", "shade:solid", "detail:minimal"]) await page.click('[data-act=hud][data-arg="' + arg + '"]');
+    await menu(page);
+    eq(await page.locator(".mates").isVisible(), false, "ekipa ukryta");
+    eq(await page.locator(".money").isVisible(), true, "bank nadal widoczny");
+    eq(await page.locator(".corner").evaluate(el => getComputedStyle(el).scale), "1.15", "skala HUD");
+    await noOverflow(page, "HUD 115%");
+    await menu(page, "main");
+    await tab(page, "wanted");
+    await emit(page, "wanted", [{ ...sample.wanted[0], distance: 620, bounty: 1500 }, sample.wanted[1]]);
+    eq(await page.locator("[data-act=track]").count(), 0, "cywil nie uruchamia policyjnego GPS");
+    await emit(page, "state", state({ role: "cop" }));
+    eq(await page.locator("[data-act=track]").count(), 1, "GPS tylko dla znanej pozycji");
+    ok((await text(page, "main")).includes("620 m"), "odległość celu");
+    await calls(page);
+    await page.click("[data-act=track]");
+    eq(await calls(page), [["track", 3]], "GPS pozostaje lokalny");
+    eq(page.errors, [], "błędy strony");
+    await page.close();
+  },
+
   async "logowanie i zasady hasła"() {
     const page = await open();
     await menu(page, "login");
