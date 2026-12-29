@@ -148,7 +148,7 @@ local function finishArrest(cop, target)
   if bounty > 0 and not CnR.sameParty(cop, target) and CnR.pairReady("bounty", cop, target) then
     local bonus = CnR.bonus(cop, "arrest")
     local money = math.floor(bounty * police.bounty * bonus)
-    CnR.addMoney(cop, money)
+    CnR.pay(cop, money)
     CnR.addXp(cop, math.floor(bounty * police.bountyXp * bonus))
     CnR.say(cop, "police_reward", target.name, money)
     CnR.did(cop, "arrest")
@@ -244,7 +244,7 @@ function CnR.killed(target)
 
   local money = target.bounty * (hunted and hunt.bounty or police.killBounty)
   if money > 0 and not CnR.sameParty(killer, target) and CnR.pairReady("bounty", killer, target) then
-    CnR.addMoney(killer, money)
+    CnR.pay(killer, money)
     CnR.addXp(killer, target.bounty * (hunted and hunt.xp or police.killXp))
     CnR.say(killer, "police_kill_reward", target.name, money)
   end

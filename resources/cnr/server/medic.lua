@@ -81,7 +81,7 @@ CnR.on("cnr:med:up", {}, {}, function(player)
   if CnR.players[medic.id] ~= medic or not CnR.pairReady("revive", medic, player) then return end
   local bonus = CnR.bonus(medic, "revive")
   local money, xp = math.floor(Config.medic.reward * bonus), math.floor(Config.medic.xp * bonus)
-  CnR.addMoney(medic, money)
+  CnR.pay(medic, money)
   CnR.addXp(medic, xp)
   CnR.say(medic, "med_reward", money, xp)
   CnR.did(medic, "revive")
@@ -103,7 +103,7 @@ local function toHospital(player)
   if not player.billed and not player.zoneDeath then
     player.billed = true
     local fee = math.min(Config.medic.hospitalFee, player.money)
-    if fee > 0 then CnR.addMoney(player, -fee) end
+    if fee > 0 and not CnR.addMoney(player, -fee) then fee = 0 end -- błąd bazy: leczenie za darmo, bez fałszywej kwoty
     player.loot = math.min(player.loot, player.keptLoot or 0) -- zapłata za fale zostaje
     CnR.sendState(player)
     CnR.say(player, "med_hospital", fee)

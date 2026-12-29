@@ -107,7 +107,7 @@ CnR.on("cnr:job:reach", {}, { alive = true }, function(player)
     newExport()
     CnR.say(player, "export_done", job.pay, job.xp)
   else
-    CnR.addMoney(player, job.pay)
+    CnR.pay(player, job.pay)
     CnR.say(player, "job_done", job.pay, job.xp)
   end
   CnR.addXp(player, job.xp)
@@ -200,7 +200,7 @@ local function takeConvoy(player)
     CnR.sayAll("convoy_robbed", player.name)
     CnR.say(player, "convoy_loot", cash)
   else
-    CnR.addMoney(player, math.floor(e.secureReward * bonus))
+    CnR.pay(player, math.floor(e.secureReward * bonus))
     CnR.addXp(player, math.floor(e.secureXp * bonus))
     CnR.sayAll("convoy_secured", player.name)
   end

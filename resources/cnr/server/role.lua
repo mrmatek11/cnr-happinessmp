@@ -34,9 +34,11 @@ CnR.on("cnr:look", { CnR.str(look.maxLength) }, { role = "civ", alive = true }, 
   end
   if player.stars > 0 then return CnR.say(player, "skin_wanted") end
   if not CnR.atPlace(player, "clothes") then return CnR.say(player, "skin_where") end
-  if not CnR.addMoney(player, -look.price) then return CnR.say(player, "no_money") end
-  Database.Execute("INSERT OR REPLACE INTO looks (account_id, skin, parts) VALUES (?, ?, ?)",
-    { player.account, player.skin, parts })
+  if player.money < look.price then return CnR.say(player, "no_money") end
+  if not CnR.addMoney(player, -look.price, function()
+    return Database.Execute("INSERT OR REPLACE INTO looks (account_id, skin, parts) VALUES (?, ?, ?)",
+      { player.account, player.skin, parts }) == 1
+  end) then return CnR.say(player, "payment_failed") end
   CnR.send(player, "cnr:look:saved", parts)
   CnR.say(player, "skin_done", look.price)
 end)
@@ -48,9 +50,11 @@ CnR.on("cnr:skin", { CnR.int(1) }, { alive = true }, function(player, id)
   if player.role ~= "civ" and not atStation(player, player.role) then return CnR.say(player, "not_in_base") end
   if player.stars > 0 then return CnR.say(player, "skin_wanted") end
   if player.level < skin.level then return CnR.say(player, "low_level", skin.level) end
-  if skin.price > 0 and not CnR.addMoney(player, -skin.price) then return CnR.say(player, "no_money") end
-  Database.Execute("INSERT OR REPLACE INTO skins (account_id, role, skin) VALUES (?, ?, ?)",
-    { player.account, player.role, id })
+  if player.money < skin.price then return CnR.say(player, "no_money") end
+  if not CnR.addMoney(player, -skin.price, function()
+    return Database.Execute("INSERT OR REPLACE INTO skins (account_id, role, skin) VALUES (?, ?, ?)",
+      { player.account, player.role, id }) == 1
+  end) then return CnR.say(player, "payment_failed") end
   CnR.dress(player)
   CnR.say(player, "skin_done", skin.price)
 end)

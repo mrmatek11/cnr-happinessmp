@@ -69,3 +69,49 @@ check(1350, 0, 1, 0)
 assert(CnR.setOwed(p.account, 200))
 assert(CnR.settleRace({ [p.account] = 150 }, {}))
 check(1350, 0, 1, 350)
+
+-- Broń, strój i wygląd: bez zapisu nie ma opłaty.
+Mock.load("shared/text_service", "shared/text_police", "server/role")
+function CnR.atMarket() return false end
+local function rows(sql) return #Database.Select(sql, {}) end
+local function stock() return rows("SELECT * FROM weapons") + rows("SELECT * FROM skins") + rows("SELECT * FROM looks") end
+p.money, p.level, p.skin = 200000, 50, 1
+execute("UPDATE accounts SET money = 200000 WHERE id = ?", { p.account })
+local paidSkin
+for i, skin in ipairs(Config.skins.civ) do if skin.price > 0 then paidSkin = paidSkin or i end end
+local buys = {
+  { "INTO weapons", "cnr:weapon:buy", Config.weapons.shotgun.price, "shotgun" },
+  { "INTO skins", "cnr:skin", Config.skins.civ[paidSkin].price, paidSkin },
+  { "INTO looks", "cnr:look", Config.look.price, "1:0:0" },
+}
+for i, buy in ipairs(buys) do
+  local before = p.money
+  for _, throw in ipairs({ false, true }) do
+    fail(buy[1], throw)
+    fire(buy[2], buy[4]); failed()
+    assert(p.money == before and stock() == i - 1, buy[2])
+  end
+  Database.Execute = execute
+  fire(buy[2], buy[4])
+  assert(p.money == before - buy[3] and stock() == i, buy[2])
+end
+local before = p.money
+fire("cnr:weapon:buy", "shotgun")
+assert(p.money == before - Config.weapons.shotgun.price, "ponowny zakup to amunicja")
+
+-- Nagroda po błędzie zapisu dochodzi sama, dokładnie raz, także przy wyjściu.
+local function bank() return Database.Select("SELECT money FROM accounts WHERE id = ?", { p.account })[1].money end
+before = p.money
+fail("UPDATE accounts SET money", true)
+CnR.pay(p, 300); CnR.pay(p, 50.5)
+assert(Mock.chat[#Mock.chat].text == CnR.t("pl", "payment_late"))
+Mock.run(11000)
+assert(p.money == before and p.unpaid == 350)
+Database.Execute = execute
+Mock.run(11000)
+assert(p.money == before + 350 and bank() == before + 350 and not p.unpaid)
+fail("UPDATE accounts SET money", true)
+CnR.pay(p, 40)
+Database.Execute = execute
+Mock.builtin("playerDisconnect", 1, "nick1", 2)
+assert(bank() == before + 390, "zaległa wypłata przy wyjściu")

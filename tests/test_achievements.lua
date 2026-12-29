@@ -7,7 +7,7 @@ Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "
 Database.Execute("CREATE TABLE accounts (id INTEGER PRIMARY KEY, name TEXT)", {})
 for i = 1, 7 do Database.Execute("INSERT INTO accounts VALUES (?, ?)", { i, "nick" .. i }) end
 Mock.load("server/achievements")
-function CnR.addMoney(p, amount) p.money = p.money + amount end
+function CnR.addMoney(p, amount) p.money = p.money + amount return true end
 function CnR.addXp(p, amount, own) assert(own); p.xp = p.xp + amount end
 
 local event = "cnr:achievements"

@@ -19,7 +19,7 @@ end
 function CnR.carSlots(p) return p.slots or 9 end
 function CnR.sendCars() end
 local guns = {}
-function CnR.addWeapon(_, key) guns[key] = true end
+function CnR.addWeapon(_, key) guns[key] = true return true end
 function CnR.bonus() return 1 end
 local did = {}
 function CnR.did(p, kind) did[p.id .. kind] = (did[p.id .. kind] or 0) + 1 end

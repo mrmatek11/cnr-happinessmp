@@ -50,7 +50,8 @@ CnR.on("cnr:goods:buy", { CnR.str(16) }, { alive = true }, function(player, key)
   for kind in pairs(goods.places) do here = here or CnR.atPlace(player, kind) end
   if not here then return CnR.say(player, "goods_where") end
   if not enoughLevel(player, goods.level) then return end
-  if not CnR.addMoney(player, -goods.price) then return CnR.say(player, "no_money") end
+  if player.money < goods.price then return CnR.say(player, "no_money") end
+  if not CnR.addMoney(player, -goods.price) then return CnR.say(player, "payment_failed") end
   CnR.send(player, "cnr:goods:give", key)
   CnR.say(player, "goods_bought", CnR.t(player.lang, "item_" .. key), goods.price)
 end)
@@ -108,8 +109,10 @@ CnR.on("cnr:weapon:buy", { CnR.str(16) }, { alive = true }, function(player, key
     if player.stars > 0 then return CnR.say(player, "weapon_wanted") end
   end
   if not enoughLevel(player, weapon.level) then return end
-  if not CnR.addMoney(player, -price) then return CnR.say(player, "no_money") end
-  CnR.addWeapon(player, key)
+  if player.money < price then return CnR.say(player, "no_money") end
+  if not CnR.addMoney(player, -price, function() return CnR.addWeapon(player, key) end) then
+    return CnR.say(player, "payment_failed")
+  end
   CnR.send(player, "cnr:weapon:give", weapon.id, weapon.ammo)
   CnR.say(player, "weapon_bought", CnR.t(player.lang, "item_" .. key), price)
 end)

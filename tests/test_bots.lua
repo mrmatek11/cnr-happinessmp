@@ -1,7 +1,7 @@
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_police", "shared/text_medic", "server/core")
 function CnR.sendState() end
 function CnR.sameParty() return false end
-function CnR.addMoney(p, n) p.money = p.money + n end
+function CnR.addMoney(p, n) p.money = p.money + n return true end
 function CnR.addXp(p, n) p.xp = p.xp + n end
 Mock.load("server/police", "server/robbery", "server/bots", "server/medic")
 local cfg = Config.bots
