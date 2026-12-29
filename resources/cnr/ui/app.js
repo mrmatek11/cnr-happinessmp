@@ -168,6 +168,8 @@ const ACTIONS = {
   unconfirm: () => { S.confirm = null; },
   buycar: arg => send("cnr:car:buy", arg, S.colour),
   sell: arg => { if (send("cnr:car:sell", arg)) S.confirm = null; },
+  garage: () => call("garage"),
+  park: () => call("park"),
   callcar: arg => send("cnr:car:call", arg),
   weapon: arg => send("cnr:weapon:buy", arg),
   goods: arg => send("cnr:goods:buy", arg),
@@ -333,6 +335,7 @@ const RECEIVE = {
     if (!old || old.xp !== d.xp || old.level !== d.level || old.role !== d.role) showInfo();
   },
   cars: d => { S.cars = d; },
+  garage: d => { S.activeCar = d.active; },
   skin: d => { S.skin = d; },
   look: d => { S.look = d; },
   daily: d => { S.daily = d.day ? d : null; S.dailyEnds = Date.now() + num(d.left) * 1000; },

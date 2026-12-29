@@ -32,7 +32,8 @@ Config = {
 
     account = {
         minPassword = 6, maxPassword = 32,
-        hashRounds = 500,           -- powtórzenia SHA-256
+        hashRounds = 500,           -- starsze konta, nie zmieniaj przed migracją
+        timeout = 15000,            -- limit odpowiedzi lokalnego procesu Argon2id
         tries = 5,                  -- błędne hasła z jednego IP...
         lockTime = 600000,          -- ...i blokada tego IP
         newPerIp = 3, newWindow = 3600000, -- najwyżej tyle nowych kont z jednego IP w tym czasie
@@ -239,6 +240,7 @@ Config = {
         legMin = 300, legMax = 1200, radius = 30,
         time = 60000, speed = 8,    -- limit = time + trasa w linii prostej przy tylu m/s
         shares = { { 100 }, { 70, 30 }, { 60, 30, 10 } }, -- procenty puli przy 2, 3, 4+ na starcie
+        retry = 5000,               -- ponowienie zapisu podziału puli po błędzie bazy
         overtime = 90000,           -- tyle mają pozostali po pierwszym na mecie
         solo = 150, soloCooldown = 600000,
         cooldown = 300000,          -- między wyścigami otwartymi przez jednego gracza
@@ -379,6 +381,7 @@ Config = {
         civ = { { model = "BURRITO", level = 1 } }, -- tylko w czasie kursu kuriera
     },
     carCooldown = 60000,
+    garage = { places = { base = true, garage = true, dealer = true }, carDistance = 12, sprite = 75 },
 
     jobs = {                        -- zadania z NPC, działają na pustym serwerze
         courier = { role = "civ" }, -- dowieź paczkę

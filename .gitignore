@@ -5,3 +5,7 @@ settings.xml
 *.db-shm
 tests/hmp-definitions.lua
 admins.txt
+cnr-auth.key
+.venv/
+node_modules/
+__pycache__/

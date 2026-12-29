@@ -86,11 +86,16 @@ const VIEWS = {
     const d = S.daily;
     if (!d) return [note(t("ui_loading"))];
     const day = obj(d.day), all = obj(d.all), first = filled(d.first);
+    const needs = key => list(first?.tasks).some(task => task.key === key && num(task.progress) < num(task.goal));
+    const courier = obj(S.job).kind === "courier";
     return [
       first && [
         head(t("ui_first")), note(t("ui_first_note"), "first"),
         h("ul.tasks", { "data-k": "firsttasks" }, list(first.tasks).map(task => taskRow(task, t("daily_" + task.key, task.goal)))),
         h("div.line", { "data-k": "firstall" }, h("span", null, t("ui_first_all")), h("b", null, `${money(first.money)} · ${num(first.xp)} XP`)),
+        st().role === "civ" && !S.job && (needs("courier") || needs("car")) &&
+          button(t("ui_job_start"), "job", "courier", { reason: needClean() }),
+        st().role === "civ" && courier && needs("car") && button(t("ui_service"), "service", ""),
         head(t("ui_today")),
       ],
       h("div.hero", null,
@@ -184,6 +189,10 @@ const VIEWS = {
       head(t("ui_tab_mycars"), t("ui_slots", free, slots)),
       !civ && note(reason, "civ"),
       !owned.length && note(t("ui_no_cars"), "none"),
+      civ && owned.length > 0 && h("div.line", { "data-k": "garage" },
+        button(t("ui_garage"), "garage", ""),
+        S.activeCar && button(t("ui_park"), "park", "", { reason: needClean() })),
+      civ && owned.length > 0 && note(t("ui_garage_note"), "parking"),
       !canSell && civ && free > 0 && !s.stars && S.catalog.useKey && note(t("ui_base_cars", S.catalog.useKey), "base"),
       h("ul.rows", null, owned.map(car => {
         const price = Math.floor(num(list(S.catalog.cars).find(c => c.key === car.key)?.price) * num(S.catalog.sell));
@@ -192,7 +201,7 @@ const VIEWS = {
           return row(car.key, name, t("ui_sell_confirm", money(price)),
             button(t("ui_sell"), "sell", car.key, { cls: "danger" }), button(t("ui_cancel"), "unconfirm", ""));
         }
-        return row(car.key, name, null,
+        return row(car.key, name, t(S.activeCar === car.key ? "ui_out" : "ui_parked"),
           button(t("ui_call"), "callcar", car.key, { reason: reason || needClean() }),
           canSell && button(t("ui_sell"), "confirm", "sell:" + car.key, { reason }));
       })),

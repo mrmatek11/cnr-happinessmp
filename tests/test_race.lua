@@ -423,6 +423,37 @@ assert(activity.start(Mock.now))
 Mock.run(cfg.join + 1000)
 assert(not activity.running())
 
+-- Brak zapisu wpisowego nie obciąża konta ani nie zużywa przerwy.
+local realExecute = Database.Execute
+Database.Execute = function(sql, params)
+  if sql:find("INSERT OR REPLACE INTO owed", 1, true) then return 0 end
+  return realExecute(sql, params)
+end
+at(a, Config.spawn)
+a.cooldowns.race = nil
+money(a, 1000)
+fire(a, "cnr:race")
+assert(not a.race and not a.cooldowns.race and a.money == 1000 and not activity.running())
+Database.Execute = realExecute
+
+-- Błąd zatwierdzenia po mecie: żadne wpisowe nie wraca przy logowaniu przed ponowieniem.
+begin({ a, b })
+drive(a)
+local execute = Database.Execute
+Database.Execute = function(sql, params)
+  if sql == "COMMIT" then error("brak miejsca") end
+  return execute(sql, params)
+end
+drive(b)
+assert(a.money == 800 and b.money == 800)
+Database.Execute = execute
+CnR.collectRace(b)
+assert(b.money == 800 and not activity.start(Mock.now))
+Mock.run(cfg.retry + Config.tick)
+assert(a.money == 1200 and b.money == 800)
+CnR.collectRace(a)
+assert(a.money == 1200)
+
 -- klient: komendy, znacznik i rysowanie tylko zgodnie z definicjami natywów
 if DEFS then
   dofile(ROOT .. "/tests/mock_client.lua")

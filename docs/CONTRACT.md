@@ -101,10 +101,11 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.canChat(player)` | core | sprawdza wyciszenie i powiadamia wyciszonego |
 | `CnR.cleanChat(text)` | core | usuwa klamry i skrajne odstępy na czacie ekipy i w radiu |
 | `CnR.banned(player)` -> bool | admin | woła core przy wejściu: zbanowanego wyrzuca i zwraca true |
-| `CnR.findAccount(name)` -> wiersz/nil, `CnR.resetPassword(row)` -> hasło | account | konto po nicku; nowe losowe hasło, odblokowuje IP gracza czekającego na logowanie |
+| `CnR.findAccount(name)` -> wiersz/nil, `CnR.resetPassword(admin, row, done)` | account | konto po nicku; po zapisie wywołuje done(hasło) i odblokowuje IP czekającego gracza |
 | `CnR.near(a, b, dist)` | core | a, b = gracz albo {x,y,z}; false przy starej pozycji |
 | `CnR.allowTeleport(player, x, y, z)` | core | przed każdym przeniesieniem przez serwer |
-| `CnR.setOwed(account, kwota)`, `CnR.collect(player)` | data | pieniądze z wyścigu należne kontu (tabela `owed`); collect kasuje wiersz i płaci przez addMoney |
+| `CnR.setOwed(account, kwota)`, `CnR.collect(player)` | data | pieniądze z wyścigu należne kontu (tabela `owed`); collect zmienia saldo i usuwa należność w jednej transakcji, zwraca false po odmowie |
+| `CnR.settleRace(owed, stakes)` | data | zatwierdza podział całej puli. Po błędzie race ponawia zapis co `race.retry` i blokuje kolejne zapisy do wyścigu |
 | `CnR.nearRecord(player)` | race | rekord trasy z najbliższego startu dla menu |
 | `CnR.raceRecord(track)`, `CnR.setRaceRecord(track, player, ms)` | data | rekord trasy |
 | `CnR.collectRace(player)`, `CnR.stopPlaceRace(place)` | race | po logowaniu (chyba że trwa wyścig z wpisowym tego konta); poprawka miejsca z trasy odwołuje wyścig i zwraca wpisowe |
@@ -125,7 +126,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.every(ms, fn)` | core | pętla serwera; błąd jest logowany i pętla działa dalej |
 | `CnR.onLeave(fn)` | core | `fn(player)` przed usunięciem gracza |
 | `CnR.onReset(fn)`, `CnR.reset(player)` | core | przerwanie bieżących działań: śmierć, areszt, zmiana roli, wyjście |
-| `CnR.addMoney(player, delta)` -> bool | data | zapis od razu w bazie, od `Config.moneyLog` w obu kierunkach log konta, zmiany i salda; false, jeśli zabrakłoby kasy |
+| `CnR.addMoney(player, delta, write?)` -> bool | data | zapis od razu w bazie, od `Config.moneyLog` w obu kierunkach log konta, zmiany i salda; false przy braku kasy albo błędzie. Opcjonalne write() wykonuje tylko SQL i zwraca true, inaczej wycofujemy także zmianę salda |
 | `CnR.addXp(player, amount, own)` | data | XP i poziom; członkowie ekipy w pobliżu dostają część (`Config.party.share`), chyba że `own` = true |
 | `CnR.levelFor(xp)`, `CnR.canBeCop(copsNow, total)` | data | copsNow bez pytającego, total = zalogowani z pytającym |
 | `CnR.sendState(player)` | data | wysyła `cnr:state` |
@@ -192,7 +193,7 @@ Oddanie napastnikowi przez `hitMemory` to obrona, nie przestępstwo. Medyk nie z
 
 ### Reżyser, wzgórze, obława
 
-Rodzaje z `event.kinds`: walizka (ktokolwiek aktywny), gorąca dzielnica i bank (co najmniej 1 cywil), konwój (co najmniej 2 aktywnych). Do tego `hill`, `battle` i `manhunt`.
+Rodzaje z `event.kinds`: walizka (ktokolwiek aktywny), gorąca dzielnica i bank (co najmniej 1 cywil), konwój (co najmniej 2 aktywnych). Do tego `hill`, `battle`, `manhunt`, `waves` i `race`.
 
 Wzgórze: co najmniej 2 aktywnych cywilów i 0 policji na starcie, włączone miejsce poza bazą, `hill.radius`, `hill.duration`. Punkt za sekundę dostaje żywy cywil, który jest w kole sam albo tylko z ekipą; obcy w kole = nikt. Medyk i policjant ani nie zbierają, ani nie blokują. Na końcu pierwsza trójka z co najmniej `minScore` punktów dostaje łup do ręki i XP, tylko jeśli w kole był też ktoś spoza jej ekipy.
 
@@ -264,7 +265,8 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:car:buy` | carKey, colour:int | civ, alive | salon albo baza, poziom, wolne miejsce, kasa, jeszcze nie ma |
 | `cnr:car:sell` | carKey | civ, alive | salon albo baza, właściciel |
 | `cnr:goods:buy` | goodsKey | alive | typ miejsca z `places` albo baza, poziom, kasa |
-| `cnr:car:call` | carKey | civ, alive | właściciel w bazie, cooldown, bez pościgu |
+| `cnr:car:call` | carKey | civ, alive | właściciel, także poza bazą, cooldown, bez pościgu |
+| `cnr:car:park` | carKey | civ, alive | właściciel, świeża pozycja przy bazie, salonie lub warsztacie, bez gwiazdek, napadu i wyścigu |
 | `cnr:car:service` | - | alive | rola; baza, a dla policji też "police", dla medyka "hospital"; cywil tylko w czasie kursu; cooldown |
 | `cnr:weapon:buy` | weaponKey | alive | poziom i kasa; baza lub "guns" bez gwiazdek, albo dzisiejszy handlarz (tylko cywil do market.stars, zniżka) |
 | `cnr:redzone:info` | "menu" \| "chat" | - | stan ruchomej strefy, czas, odległości i pierwsza trójka; "chat" (/redzone) pisze wiersze, "menu" (otwarcie Rozrywki) odsyła `cnr:ui` `redzones` |
@@ -323,7 +325,9 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:med:revived` | - | wstań w miejscu |
 | `cnr:med:wait` | msLeft, name | medyk jest obok: czekaj, a po msLeft możesz wybrać szpital |
 | `cnr:med:hospital` | x, y, z, heading | odródź się w szpitalu |
-| `cnr:car:spawn` | model, colour | postaw auto na najbliższej drodze, a w bazie na wolnym miejscu z `Config.parking`; poprzednie usuń, chyba że gracz w nim siedzi; colour = -1: zostaw fabryczny |
+| `cnr:car:spawn` | model, colour, key | klucz prywatnego auta albo pusty tekst dla służbowego. Postaw auto na najbliższej drodze, a w bazie na wolnym miejscu z `Config.parking`; poprzednie usuń, chyba że ktoś w nim siedzi. Przy colour = -1 zostaw fabryczny |
+| `cnr:car:park` | key | schowaj zgodne prywatne auto, jeśli jest puste i do 12 m od gracza przy garażu |
+| `cnr:car:sold` | key | anuluj ładowanie albo usuń puste sprzedane auto. Zajęte oddaj grze |
 | `cnr:goods:give` | goodsKey | dodaj zdrowie, pancerz albo napraw auto |
 | `cnr:weapon:give` | weaponId, ammo | daj broń |
 | `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery, blooddrop, pickup i smuggle także czas etapu, kind = "" usuwa |
@@ -347,6 +351,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `achievements` | {tasks: [{key, tier, progress, goal, money, xp}], top: [{key, rows: [{name, score}]}]} najbliższy lub ostatni próg i pierwsza piątka tygodnia przy otwarciu zakładki | serwer achievements |
 | `events` | {kind, ms, hour, bonus, record?: {name, time}} = trwa i tyle zostało; bez kind: za ms następne; hour i bonus (%) = godzina zdarzeń; record = rekord najbliższej trasy wyścigu, puste name = brak; przy otwarciu Rozrywki | serwer director |
 | `redzones` | {ms?, closing?, metres?, always: [{key, metres}], top: [{name, kills}]}; bez ms ruchoma zamknięta, metres "?" bez pozycji; przy otwarciu Rozrywki | serwer redzone |
+| `garage` | {active?: klucz auta} po zmianie aktywnego prywatnego pojazdu. Przycisk `garage` przełącza GPS, `park` prosi o schowanie | klient work |
 | `cars` | {list: [{key, colour}], slots} | serwer data |
 | `skin` | {role, id} obecny strój | serwer data |
 | `look` | {price, parts: [{id, drawable, texture, options: [{id, count}]}]} tylko części z wyborem, count = liczba tekstur | klient data |
@@ -446,8 +451,8 @@ Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się 
 
 ## 9. Zaufanie i konto
 
-- **Konto = nick + hasło** (`/register`, `/login`). RockstarID zapisujemy tylko informacyjnie, bo klient może podać cudzy. Nick zna sam serwer (`Player.GetName`), a bez hasła nikt nie wejdzie na cudze konto.
-- W bazie jest sól i SHA-256 powtórzony `hashRounds` razy. 5 błędnych haseł blokuje adres IP, nie konto, więc nikt nie zablokuje cudzego konta.
+- **Konto = nick + hasło** (`/register`, `/login`). Rockstar ID służy też do banów. Klient może podać cudzy identyfikator, dlatego nie potwierdza on tożsamości. Nick zna sam serwer (`Player.GetName`), a bez hasła nikt nie wejdzie na cudze konto.
+- Publiczny serwer używa Argon2id z lokalnego procesu [cnr_auth.py](WDROZENIE.md). Starszy zapis SHA-256 × `hashRounds` migruje po poprawnym logowaniu. Pole `player.authPending` wiąże odpowiedź z sesją i limitem czasu. 5 błędnych haseł blokuje adres IP, nie konto, więc nikt nie zablokuje cudzego konta.
 - Hasło idzie przez sieć tak, jak wszystkie zdarzenia HappinessMP, a dokumentacja nie obiecuje szyfrowania. Gracz ma użyć hasła, którego nie używa nigdzie indziej.
 - Skok szybszy niż `pos.maxSpeed` jest odrzucany, stara pozycja starzeje się i wszystko, co wymaga odległości, odmawia.
 - Najwyżej `newPerIp` nowych kont z jednego IP na `newWindow`, żeby nie opłacało się farmić na świeżych kontach.

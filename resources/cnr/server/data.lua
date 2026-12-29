@@ -68,13 +68,41 @@ function CnR.atPlace(player, kind)
   return false
 end
 
-function CnR.addMoney(player, delta)
+-- Tylko synchroniczne zapisy SQLite. Żadnych zdarzeń ani zmian gracza przed COMMIT.
+local function transaction(write)
+  local started = false
+  local ok, err = pcall(function()
+    assert(Database.Execute("BEGIN IMMEDIATE", {}) >= 0)
+    started = true
+    assert(write(), "nie zapisano wszystkich zmian")
+    assert(Database.Execute("COMMIT", {}) >= 0)
+  end)
+  if not ok then
+    if started then
+      local rolled = pcall(Database.Execute, "ROLLBACK", {})
+      if not rolled then Console.Log("[cnr] Błąd ROLLBACK, sprawdź bazę") end
+    end
+    Console.Log("[cnr] Błąd transakcji: " .. tostring(err))
+  end
+  return ok
+end
+
+local function changeMoney(player, delta, write, deposit)
   delta = math.tointeger(delta)
-  if not delta or not player.account then return false end
-  local changed = Database.Execute("UPDATE accounts SET money = money + ? WHERE id = ? AND money + ? >= 0",
-    { delta, player.account, delta })
-  if changed ~= 1 then return false end
+  if not delta or not player.account or player.money + delta < 0 then return false end
+  local function update()
+    return Database.Execute("UPDATE accounts SET money = money + ? WHERE id = ? AND money + ? >= 0",
+      { delta, player.account, delta }) == 1
+  end
+  if write then
+    if not transaction(function() return update() and write() end) then return false end
+  else
+    local ok, changed = pcall(update)
+    if not ok then Console.Log("[cnr] Błąd zapisu salda: " .. tostring(changed)) end
+    if not ok or not changed then return false end
+  end
   player.money = player.money + delta
+  if deposit then player.loot = 0 end
   if math.abs(delta) >= Config.moneyLog then
     Console.Log(("[cnr] konto=%s zmiana=%+d saldo=%d"):format(player.name:gsub("%c", ""), delta, player.money))
   end
@@ -82,13 +110,33 @@ function CnR.addMoney(player, delta)
   return true
 end
 
--- tabela owed: kwota należna kontu z wyścigu; 0 kasuje
+function CnR.addMoney(player, delta, write)
+  return changeMoney(player, delta, write, false)
+end
+
+-- Wpisowe pozostaje do zwrotu aż do zatwierdzenia podziału całej puli.
 function CnR.setOwed(account, amount)
   if amount > 0 then
-    Database.Execute("INSERT OR REPLACE INTO owed (account_id, amount) VALUES (?, ?)", { account, amount })
-  else
-    Database.Execute("DELETE FROM owed WHERE account_id = ?", { account })
+    return Database.Execute("INSERT OR REPLACE INTO owed (account_id, amount) VALUES (?, ?)", { account, amount }) == 1
   end
+  return Database.Execute("DELETE FROM owed WHERE account_id = ?", { account }) == 1
+end
+
+function CnR.settleRace(owed, stakes)
+  return transaction(function()
+    for account, amount in pairs(owed) do
+      if stakes[account] then
+        if not CnR.setOwed(account, amount) then return false end
+      elseif amount > 0 then
+        -- Niewypłacony zwrot z próby solo pozostaje należny obok nagrody.
+        if Database.Execute("INSERT INTO owed (account_id, amount) VALUES (?, ?) "
+          .. "ON CONFLICT(account_id) DO UPDATE SET amount = amount + excluded.amount", { account, amount }) ~= 1 then
+          return false
+        end
+      end
+    end
+    return true
+  end)
 end
 
 function CnR.raceRecord(track)
@@ -99,12 +147,15 @@ function CnR.setRaceRecord(track, player, ms)
   Database.Execute("INSERT OR REPLACE INTO race_records (track, account_id, ms) VALUES (?, ?, ?)", { track, player.account, ms })
 end
 
--- wypłaca należne; najpierw kasuje wiersz, więc tylko raz
+-- Zmiana salda i usunięcie tej konkretnej należności są niepodzielne.
 function CnR.collect(player)
   local row = Database.Select("SELECT amount FROM owed WHERE account_id = ?", { player.account })[1]
-  if not row then return end
-  CnR.setOwed(player.account, 0)
-  CnR.addMoney(player, row.amount)
+  if not row then return true end
+  local paid = CnR.addMoney(player, row.amount, function()
+    return Database.Execute("DELETE FROM owed WHERE account_id = ? AND amount = ?", { player.account, row.amount }) == 1
+  end)
+  if not paid then CnR.say(player, "payment_failed") end
+  return paid
 end
 
 -- own = true: tylko dla niego, bez części dla ekipy
@@ -159,8 +210,7 @@ CnR.on("cnr:bank", {}, { alive = true }, function(player)
   if player.stars > 0 then return CnR.say(player, "bank_wanted") end
   local cash = player.loot
   if cash == 0 then return CnR.say(player, "bank_empty") end
-  player.loot = 0 -- najpierw zero: błąd bazy nie może podwoić kasy
-  CnR.addMoney(player, cash)
+  if not changeMoney(player, cash, nil, true) then return CnR.say(player, "payment_failed") end
   CnR.say(player, "bank_done", cash)
 end)
 

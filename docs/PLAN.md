@@ -8,7 +8,7 @@ Zasada: jedna rzecz na raz, potem sprawdzenie w grze. Nowe zabawy dopiero, gdy p
 2. **Interfejs zamiast komend.** Zrobione: powiadomienia, zakładka Rozrywka, czarny rynek, skok na sejf i wsparcie pod przyciskami, teksty wskazują klawisz albo zakładkę. Ranking, lista redzone i trwające zdarzenie też są w zakładce Rozrywka, a powtórzone powiadomienia usunięte.
 3. **Spokojniejszy start.** Zrobione, do sprawdzenia w grze: start, baza, szpital i więzienie są na parkingu na południu Algonquin, a auto przywołane w bazie staje na wolnym miejscu. Sprawdzić wysokość, ogrodzenia i wyjazd. Zapasowe miejsca: Colony Island (503.0, 30.4, 9.5) i Lancet (187.4, 163.7, 13.9).
 4. **Bitwy cywilów o sklepy.** Zrobione, do sprawdzenia w grze: czy koło 25 m przy drzwiach starcza na walkę, czy w środku nie ma gwiazdek i czy przychodzi udział z napadu. Biorą udział tylko miejsca na zewnątrz (ubrania, salony, lakiernia, sklepy z bronią).
-5. **Wyścigi.** Zrobione: szybkie auto nie omija punktów, nagroda reżysera wymaga dwóch na mecie z różnych IP, stojący zawodnik nie blokuje wypłaty. Potem stałe trasy z rekordami.
+5. **Wyścigi.** Zrobione: szybkie auto nie omija punktów, nagroda reżysera wymaga dwóch na mecie z różnych IP, stojący zawodnik nie blokuje wypłaty. Stałe trasy i rekordy są już w kodzie.
 
 ## Co przyciągnie graczy
 
@@ -40,11 +40,11 @@ Każdą część czytamy w całości. Wynik to lista błędów z plikiem, linią
 
 Jeszcze jeden skok (mnożnik za kolejne napady), noc klubowa, wyścig w gubieniu gwiazdek, kierowca do ucieczki, spadochron.
 
-Z dawnej listy pomysłów: taksówka jako nowe zadanie, wypłata co 15 minut dla policji i medyków (nie dla stojących), tuning aut, mechanik jako czwarta rola, meta z garażem, gangi. Trzy ostatnie dopiero przy stałych graczach. Gdy serwer zwolni: zapisy do bazy w wersjach Async i czyszczenie starych wierszy `daily`.
+Z dawnej listy pomysłów: taksówka jako nowe zadanie, wypłata co 15 minut dla policji i medyków (nie dla stojących), mechanik jako czwarta rola i gangi przy stałych graczach. Garaże przy bazie, salonach i warsztacie czekają na próbę w grze. Tuning odkładamy. Gdy serwer zwolni: zapisy do bazy w wersjach Async i czyszczenie starych wierszy `daily`.
 
 ## Zanim wejdą inni
 
-Wyłączyć `Config.dev`, otworzyć porty 9999 (TCP i UDP) i 9998 (UDP), wpisać klucz z portalu HappinessMP. Potem test na dwóch łączach. Admin mógłby też obserwować gracza (jeszcze nie ma).
+Przejść [listę wdrożenia](WDROZENIE.md), włączyć Argon2id, wyłączyć `Config.dev` i `developer`, ustawić adres nasłuchu, otworzyć porty 9999 (TCP i UDP) i 9998 (UDP), wpisać klucz z portalu HappinessMP. Potem test na dwóch łączach. Admin mógłby też obserwować gracza (jeszcze nie ma).
 
 ## Jak dodawać
 

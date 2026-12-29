@@ -6,6 +6,23 @@ for _, place in ipairs(Config.places or {}) do
   if place.kind == "base" then Config.base = place end
 end
 
+-- Parkowanie i trasa korzystają z tych samych czynnych punktów, także po /place set.
+function CnR.nearestGarage(pos)
+  local nearest, distance
+  for _, place in ipairs(Config.places) do
+    if not place.disabled and Config.garage.places[place.kind] then
+      local d = CnR.distance(pos, place)
+      if not distance or d < distance then nearest, distance = place, d end
+    end
+  end
+  return nearest, distance
+end
+
+function CnR.byGarage(pos)
+  local place, distance = CnR.nearestGarage(pos)
+  return place and distance <= (place.kind == "base" and Config.baseRadius or Config.robbery.radius)
+end
+
 -- ile XP trzeba na ten poziom
 function CnR.xpFor(level)
   return Config.levelXp * level * (level - 1)

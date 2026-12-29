@@ -4,11 +4,15 @@ Tryb gry Cops and Robbers (policjanci i złodzieje) dla serwera HappinessMP (mul
 
 ## Status
 
+**Na początek** · [Jak grać](docs/GRACZ.md) · [Wdrożenie i odzyskiwanie danych](docs/WDROZENIE.md) · [Wyniki i próby na PC](docs/WYNIKI-TESTOW.md) · [Ekonomia](docs/EKONOMIA.md) · [Architektura](docs/ARCHITEKTURA.md) · [Zmiany](CHANGELOG.md)
+
 Dokumentacja: [przewodnik po HappinessMP](docs/HAPPINESSMP.md) (od czego zacząć, gdzie szukać błędu), [miejsca, skiny i auta trybu z ID](docs/DANE-TRYBU.md), [wszystkie modele](docs/MODELE.md), [bronie, klawisze, ikony, kolory](docs/NUMERY.md), [wnętrza](docs/WNETRZA.md), [animacje](docs/ANIMACJE.md), [kontrakt kodu](docs/CONTRACT.md), [plan i pomysły](docs/PLAN.md).
 
-Kod etapów 1-6, GUI, ekipy, wyzwania dnia, poziomy z odblokowaniami, stroje i salon są napisane. Logika serwera przeszła testy, także na prawdziwym serwerze HappinessMP 2.6.1 z udawanymi graczami. **Nic nie zostało jeszcze sprawdzone w grze.**
+Wersja do testów. Sprawdzono logikę w Lua, GUI w Chromium i wybrane operacje na serwerze HappinessMP 2.6.1 z symulowanym graczem. **Testy w GTA IV na Windows wciąż są potrzebne.**
 
 ## Instalacja (Windows)
+
+Do gry potrzebujesz aktualnego GTA IV Complete Edition i [klienta HappinessMP](https://happinessmp.net/docs/getting-started). Przykład używa epizodu 2 (The Ballad of Gay Tony). Na pierwszą próbę użyj osobnego folderu i konta testowego. Połączenie lokalne działa bez instalacji Pythona.
 
 1. Pobierz i rozpakuj serwer: https://happinessmp.net/docs/server/getting-started
 2. Skopiuj `resources/cnr` do folderu `resources` serwera.
@@ -17,15 +21,18 @@ Kod etapów 1-6, GUI, ekipy, wyzwania dnia, poziomy z odblokowaniami, stroje i s
 5. Uruchom `HappinessMP.Server.exe`. W oknie powinno być `Started resource cnr.`
 6. W launcherze połącz się przez Quick Connect z `127.0.0.1`.
 
+Na serwerze dostępnym dla innych graczy wykonaj [procedurę wdrożenia](docs/WDROZENIE.md). Przed zmianą adresu nasłuchu uruchom lokalny proces Argon2id. Po wyłączeniu `Config.dev` obsługa kont wymaga tego procesu.
+
 Serwer publiczny dodatkowo:
 
+- zmień `hostaddress` z `127.0.0.1` na adres interfejsu serwera lub `::`,
 - otwórz porty 9999 TCP i UDP oraz 9998 UDP w zaporze i routerze,
 - ustaw `listed` na `true`, a `developer` na `false`,
 - ustaw `dev = false` w `resources/cnr/shared/config.lua`,
 - wpisz `listingkey` z https://happinessmp.net/portal (od 1.01.2027 bez niego serwera nie ma na liście),
 - poinformuj graczy, że HappinessMP jest od 18 lat (zasady operatora) i jakie dane zbiera serwer.
 
-Po zmianach w `addons/` zatrzymaj serwer całkowicie i uruchom go ponownie. Nigdy nie commituj `settings.xml`, `admins.txt` ani plików `*.db`.
+Po zmianach w `addons/` zatrzymaj serwer całkowicie i uruchom go ponownie. Do repo nie dodawaj plików `settings.xml`, `admins.txt`, `cnr-auth.key` ani baz `*.db`.
 
 Domyślny język zmienisz w `resources/cnr/shared/config.lua` (`lang`).
 
@@ -61,15 +68,28 @@ HappinessMP przyjmuje FusionFix **5.1.1**, a starsze odrzuca ([wpis z październ
 
 ## Testy
 
+PowerShell w katalogu repo. Sprawdzone wersje narzędzi to Python 3.12 i Node.js 24 z npm. Testy Lua wymagają co najmniej Pythona 3.11 i Lupy z Lua 5.5.
+
+```powershell
+py -3.12 -m venv .venv
+$env:PYTHON = (Resolve-Path .\.venv\Scripts\python.exe).Path
+& $env:PYTHON -m pip install lupa==2.9 -r tools/requirements-auth.txt
+& $env:PYTHON tests/run.py --strict
+& $env:PYTHON -m unittest discover -s tests -p test_auth_service.py
+npm install --no-save --package-lock=false playwright@1.62.1
+npx playwright install chromium
+node tests/ui_test.js
 ```
-pip install lupa
-python tests/run.py
-node tests/ui_test.js        # strona GUI, wymaga playwright
-```
+
+Pierwszy start pobiera [definicje HappinessMP](https://happinessmp.net/definitions/hmp-definitions.lua) do `tests/hmp-definitions.lua`. Korzysta z nich również GUI. Po aktualizacji serwera odśwież plik. Tryb `--strict` kończy się błędem przy braku definicji. Bez niego `SKIP` oznacza niepełną kontrolę. Do użycia lokalnego Chromium ustaw `CNR_CHROMIUM` na pełną ścieżkę programu.
+
+Po zmianach w konfiguracji uruchom `& $env:PYTHON tools/dane_trybu.py` i sprawdź różnice w `docs/DANE-TRYBU.md`.
 
 ## Sterowanie
 
 **E** rozmowa, zakupy, mandat, areszt, podniesienie rannego. **M** menu. **Esc** zamyka. Wszystko działa też komendami (`/help`), na wypadek gdyby strona GUI się nie wczytała.
+Garaże obsługują baza, trzy salony i warsztat. W M → Moje auta wybierz GPS lub użyj `/garage`. Wysiądź i schowaj puste auto przez `/park`.
+
 Napad: wyceluj bronią w sprzedawcę albo wpisz `/rob`.
 
 ## Test w grze
@@ -78,6 +98,6 @@ Pełna lista kroków z oczekiwanym wynikiem: [docs/TEST-W-GRZE.md](docs/TEST-W-G
 
 ## Opis na listę serwerów
 
-> **PL:** Cops and Robbers w Liberty City. Otwarty świat bez rund: rabuj sklepy, uciekaj, wpłacaj gotówkę albo łap złodziei. Prywatne auta, broń i poziomy zapisują się na stałe. Codziennie od 20:00 godzina zdarzeń z większymi nagrodami. Polski i angielski, 18+. Serwer zapisuje nick, Rockstar ID, skrót hasła, postęp, auta, daty wejść i bany.
+> **PL:** CnR Liberty City. Rabuj sklepy, ścigaj złodziei lub ratuj rannych. Codziennie o 20.00 czasu serwera wyższe nagrody za zdarzenia. PL/EN, 18+. Zapisujemy nick, Rockstar ID, skrót hasła, postęp, auta, daty wejść i bany.
 >
-> **EN:** Cops and Robbers in Liberty City. Open world, no rounds: rob stores, run, bank your cash, or catch the robbers. Your cars, weapon unlocks and levels are saved. Event hour with bigger rewards daily from 20:00 server time. Polish and English, 18+. The server stores your nick, Rockstar ID, password hash, progress, cars, login dates and bans.
+> **EN:** CnR Liberty City. Rob stores, chase thieves or save injured players. Bigger event rewards daily at 8 pm server time. PL/EN, 18+. We store your nickname, Rockstar ID, password hash, progress, cars, login dates and bans.

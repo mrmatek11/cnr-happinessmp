@@ -1,0 +1,29 @@
+# Ekonomia i balans
+
+Wartości bazowe pochodzą z [config.lua](../resources/cnr/shared/config.lua). [Pełny katalog](DANE-TRYBU.md) zawiera ceny modeli, strojów i broni oraz kwoty napadów dla każdego miejsca. Bank startowy wynosi $500.
+
+| Aktywność | Podstawa | Warunek |
+|---|---|---|
+| Pierwsze kroki | $300, $300, $400 i $1000 za komplet | raz na konto, łącznie 200 XP |
+| Kurs kurierski, patrol, pacjent | $50 + $220/km, 5 + 20 XP/km | odległość w linii prostej, między startami 60 s |
+| Napad na sklep | $300–500 do ręki za 30 s | łup narasta w czasie, wspólnicy dają +25% za wspólny czas |
+| Bank w zdarzeniu | $4000–7000 za 60 s | oddzielny skok ekipy przez `/heist` ma premię $750 za dostawę |
+| Eksport | $1500 i 60 XP | cel w dokach, łup do ręki |
+| Przemyt | $300 + $400/km i do $800 premii | odstęp 10 min, wymagany termin |
+| Reanimacja | $200 i 40 XP | od 5 s i po potwierdzeniu wstania |
+| Areszt | $150 i 40 XP za potwierdzoną gwiazdkę | przerwa 10 min dla pary, 30 s dla zarabiającego |
+| Wyścig graczy | wpisowe $200, pula 100%, 70/30 lub 60/30/10 | odpowiednio 2, 3 lub co najmniej 4 na starcie |
+| Wyścig solo | zwrot wpisowego i $150 za ukończenie | nagroda co 10 min, otwarcie wyścigu co 5 min |
+| Wyścig serwera | pula $1000 przed mnożnikami | dwóch na mecie z różnych IP, inaczej limit solo |
+| Fale | $40, $60, $80, $100, $140 | po przetrwaniu kolejnych fal i ruchu w kole |
+| Bitwa o sklep | $1500 i 80 XP oraz 10% cudzego łupu | co najmniej 60 punktów, przez 10 min do $1000 udziału |
+| Redzone | $150 i 15 XP | różne IP, limit pary i premie za serię |
+| Obława | $2000 za ucieczkę, $800 za zatrzymanie | co najmniej trzech aktywnych graczy |
+
+Mandat kosztuje $150, szpital pobiera do $100, a naprawa $250. Za sprzedaż auta wraca połowa ceny zaokrąglona w dół. Garaż ma jedno miejsce na starcie i kolejne co trzy poziomy. Parkowanie nic nie kosztuje.
+
+## Jak mierzyć tempo
+
+Poziom n wymaga łącznie `50 × n × (n − 1)` XP. Awans daje `$100 × nowy poziom`. Aktywności korzystające z `CnR.bonus` mnożą nagrodę przez premię dnia i doliczają 1% za każdy poziom powyżej pierwszego. Zdarzenia korzystające z `CnR.crowd` mają +3% za każdą aktywną osobę powyżej czterech, maksymalnie +30%, a od 20.00 do 21.00 mnożnik ×1,5.
+
+Przykład bez premii, awansów i wyzwań. Kurs na 1 km daje $270. Do Faggio za $800 brakuje na starcie $300, więc wystarczą dwa takie kursy. Przy aktywnych Pierwszych krokach już samo przywołanie auta służbowego może dać brakujące $300. Zapisz czas do pierwszego zakupu, sumę wpłat i straty po 30 minutach osobno na nowym i rozwiniętym koncie. Czas przejazdów wymaga pomiaru w grze.

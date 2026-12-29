@@ -114,7 +114,7 @@ for _ = 1, 6 do auth(3, "login", "zgaduje") end
 said(3, "auth_locked")
 admin(1, "reset", "3", 0, "")
 local temp = newPassword(1)
-assert(#temp == 10 and not Mock.log:find(temp, 1, true), "hasło w logu")
+assert(#temp == 20 and not Mock.log:find(temp, 1, true), "hasło w logu")
 auth(3, "login", "secret3") said(3, "auth_wrong")
 auth(3, "login", temp) assert(CnR.players[3].account)
 admin(1, "reset", "ann", 0, "") assert(gone(3) == CnR.t("en", "admin_reset_kick") and newPassword(1) ~= temp)

@@ -21,8 +21,10 @@ CnR.on("cnr:car:buy", { CnR.str(16), CnR.oneOf(colours) }, { role = "civ", alive
   if not enoughLevel(player, car.level) then return end
   if ownedCar(player, key) then return CnR.say(player, "car_owned") end
   if #CnR.carsOf(player) >= CnR.carSlots(player) then return CnR.say(player, "car_slots", CnR.carSlots(player)) end
-  if not CnR.addMoney(player, -car.price) then return CnR.say(player, "no_money") end
-  if not CnR.addCar(player, key, colour) then return CnR.addMoney(player, car.price) end
+  if player.money < car.price then return CnR.say(player, "no_money") end
+  if not CnR.addMoney(player, -car.price, function() return CnR.addCar(player, key, colour) end) then
+    return CnR.say(player, "payment_failed")
+  end
   CnR.sendCars(player)
   CnR.say(player, "car_bought", CnR.t(player.lang, "item_" .. key), car.price)
 end)
@@ -31,10 +33,12 @@ CnR.on("cnr:car:sell", { CnR.str(16) }, { role = "civ", alive = true }, function
   local car = Config.cars[key]
   if not car then return end
   if not CnR.atPlace(player, "dealer") then return CnR.say(player, "car_where") end
-  -- najpierw usunięcie: drugie zgłoszenie nic już nie sprzeda
-  if not CnR.removeCar(player, key) then return CnR.say(player, "car_not_owned") end
+  if not ownedCar(player, key) then return CnR.say(player, "car_not_owned") end
   local price = math.floor(car.price * Config.carSell)
-  CnR.addMoney(player, price)
+  if not CnR.addMoney(player, price, function() return CnR.removeCar(player, key) end) then
+    return CnR.say(player, "payment_failed")
+  end
+  CnR.send(player, "cnr:car:sold", key)
   CnR.sendCars(player)
   CnR.say(player, "car_sold", CnR.t(player.lang, "item_" .. key), price)
 end)
@@ -58,8 +62,17 @@ CnR.on("cnr:car:call", { CnR.str(16) }, { role = "civ", alive = true }, function
   if not owned then return CnR.say(player, "car_not_owned") end
   if CnR.inChase(player) then return CnR.say(player, "car_chase") end
   if not CnR.ready(player, "car", Config.carCooldown) then return CnR.say(player, "wait") end
-  CnR.send(player, "cnr:car:spawn", car.model, owned.colour)
+  CnR.send(player, "cnr:car:spawn", car.model, owned.colour, key)
   CnR.did(player, "car")
+end)
+
+-- Własność i kolor są już w cars. Schowanie usuwa tylko egzemplarz w świecie.
+CnR.on("cnr:car:park", { CnR.str(16) }, { role = "civ", alive = true }, function(player, key)
+  if not Config.cars[key] or not ownedCar(player, key) then return CnR.say(player, "car_not_owned") end
+  if player.stars > 0 or player.race or player.rob then return CnR.say(player, "not_now") end
+  local pos = CnR.position(player)
+  if not pos or not CnR.byGarage(pos) then return CnR.say(player, "garage_where") end
+  CnR.send(player, "cnr:car:park", key)
 end)
 
 local garages = { cop = "police", med = "hospital" }
@@ -78,7 +91,7 @@ CnR.on("cnr:car:service", {}, { alive = true }, function(player)
   end
   if not best then return CnR.say(player, "low_level", list[1].level) end
   if not CnR.ready(player, "car", Config.carCooldown) then return CnR.say(player, "wait") end
-  CnR.send(player, "cnr:car:spawn", best.model, -1)
+  CnR.send(player, "cnr:car:spawn", best.model, -1, "")
   CnR.did(player, "car")
 end)
 

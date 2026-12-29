@@ -1,3 +1,8 @@
+-- Testy działają bez połączenia z usługą zainstalowaną przez administratora.
+local fileOpen = io.open
+io.open = function(path, ...)
+  if path ~= "cnr-auth.key" then return fileOpen(path, ...) end
+end
 -- Udawane API serwera HappinessMP. Baza to prawdziwy SQLite w pamięci (funkcje SQL_* daje run.py).
 Mock = { now = 100000, source = nil, subs = {}, sent = {}, chat = {}, kicked = {}, threads = {}, canceled = false }
 

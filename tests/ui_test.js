@@ -3,6 +3,7 @@
 "use strict";
 const { chromium } = require("playwright");
 const { execFileSync } = require("child_process");
+const { pathToFileURL } = require("url");
 const { mkdirSync } = require("fs");
 const path = require("path");
 const assert = require("assert/strict");
@@ -61,7 +62,7 @@ const sample = {
     tasks: [{ key: "courier", progress: 3, goal: 3, money: 600, xp: 80 }, { key: "rob", progress: 1, goal: 2, money: 700, xp: 100 },
       { key: "patient", progress: 0, goal: 3, money: 600, xp: 80 }],
     all: { money: 1800, xp: 180, done: false },
-    first: { tasks: { 1: { key: "car", progress: 1, goal: 1, money: 300, xp: 30 }, 2: { key: "rob", progress: 0, goal: 1, money: 400, xp: 40 } }, money: 1000, xp: 100 },
+    first: { tasks: { 1: { key: "car", progress: 0, goal: 1, money: 300, xp: 30 }, 2: { key: "courier", progress: 0, goal: 1, money: 300, xp: 30 }, 3: { key: "rob", progress: 0, goal: 1, money: 400, xp: 40 } }, money: 1000, xp: 100 },
   },
   party: { me: 1, leader: 1, members: [
     { id: 1, name: "Niko", role: "civ", level: 8, stars: 0, dead: false, distance: 0 },
@@ -100,7 +101,19 @@ async function open(width = 1280, height = 720, lang = "pl") {
     window.Events = { Subscribe: (n, fn) => { subs[n] = fn; }, Call: (n, args) => window.__calls.push([n, ...args]) };
     window.__emit = (name, data) => subs.cnr(name, data);
   });
-  await page.goto("file://" + path.join(root, "resources/cnr/ui/index.html"));
+  const ui = path.join(root, "resources/cnr/ui");
+  if (process.env.CNR_CHROMIUM) {
+    // Systemowe Chromium może blokować file://. Udostępniamy tylko pliki strony w pamięci testu.
+    await page.route("https://cnr.test/**", route => {
+      const file = new URL(route.request().url()).pathname.slice(1);
+      if (file === "favicon.ico") return route.fulfill({ status: 204 });
+      if (!/^[a-zA-Z0-9_-]+[.](html|css|js)$/.test(file)) return route.abort();
+      return route.fulfill({ path: path.join(ui, file) });
+    });
+    await page.goto("https://cnr.test/index.html");
+  } else {
+    await page.goto(pathToFileURL(path.join(ui, "index.html")).href);
+  }
   // kolory w kształcie z gry: para dochodzi jako obiekt, nie tablica
   await emit(page, "catalog", { ...catalog, colours: catalog.colours.map(c => ({ 1: c[0], 2: c[1] })) });
   await emit(page, "texts", { lang, list: lua[lang] });
@@ -422,6 +435,31 @@ const tests = {
     eq(await page.locator(".panel").count(), 0, "menu zniknęło");
     await page.keyboard.press("Escape");
     eq(await calls(page), [], "bez menu Escape nic nie robi");
+    eq(page.errors, [], "błędy JS");
+    await page.close();
+  },
+
+  async "garaż i pierwszy kurs"() {
+    const page = await open();
+    await fill(page, { job: {} });
+    await menu(page, "main");
+    await tab(page, "daily");
+    await page.click("[data-act=job][data-arg=courier]");
+    eq(await sends(page), [["cnr:job:start", "courier"]], "kurs prosto z Wyzwań");
+    await emit(page, "job", { kind: "courier", text: "Dowieź paczkę" });
+    await page.click("[data-act=service]");
+    eq(await sends(page), [["cnr:car:service"]], "auto do pierwszego kursu");
+    await tab(page, "mycars");
+    await calls(page);
+    eq(await page.locator("[data-act=park]").count(), 0, "bez auta w świecie");
+    await page.click("[data-act=garage]");
+    eq(await calls(page), [["garage"]], "trasa do garażu");
+    await emit(page, "garage", { active: "blista" });
+    ok((await text(page, "[data-k=blista]")).includes(lua.pl.ui_out), "aktywne auto");
+    await page.click("[data-act=park]");
+    eq(await calls(page), [["park"]], "schowanie aktywnego auta");
+    await emit(page, "garage", {});
+    eq(await page.locator("[data-act=park]").count(), 0, "schowane");
     eq(page.errors, [], "błędy JS");
     await page.close();
   },
@@ -810,7 +848,7 @@ for (const [w, h, suffix] of [[1280, 720, ""], [3440, 1440, "-wide"], [3840, 216
 
 (async () => {
   if (shots) mkdirSync(shots, { recursive: true });
-  browser = await chromium.launch();
+  browser = await chromium.launch({ executablePath: process.env.CNR_CHROMIUM });
   let failed = 0;
   for (const [name, fn] of Object.entries(tests)) {
     const before = checks;

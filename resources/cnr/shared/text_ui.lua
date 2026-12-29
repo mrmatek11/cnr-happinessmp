@@ -128,6 +128,11 @@ local texts = {
   ui_hint_outfit = { pl = "Płacisz za każdą zmianę stroju.", en = "You pay every time you change outfit." },
   ui_hint_uniform = { pl = "Stroje służbowe są darmowe.", en = "Service uniforms are free." },
 
+  ui_garage = { pl = "GPS do garażu", en = "Garage GPS" },
+  ui_park = { pl = "Schowaj", en = "Park" },
+  ui_out = { pl = "Na mieście", en = "In use" },
+  ui_parked = { pl = "W garażu", en = "Parked" },
+  ui_garage_note = { pl = "Parkuj puste auto przy bazie, salonie lub warsztacie. Naciśnij GPS ponownie, żeby wyłączyć trasę.", en = "Park an empty vehicle at the base, dealer or workshop. Press GPS again to cancel the route." },
   ui_call = { pl = "Przywołaj", en = "Call" },
   ui_sell = { pl = "Sprzedaj", en = "Sell" },
   ui_sell_confirm = { pl = "Sprzedać za %s?", en = "Sell for %s?" },

@@ -1,6 +1,7 @@
 -- Tylko nick1 jest administratorem. SQLite w pamięci, bez plików serwera.
 local admin = "nick1"
 io.open = function(name)
+  if name == "cnr-auth.key" then return nil end
   assert(name == "admins.txt")
   return { lines = function() return string.gmatch(admin, "%S+") end, close = function() end }
 end

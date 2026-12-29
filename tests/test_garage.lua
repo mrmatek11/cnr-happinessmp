@@ -1,0 +1,79 @@
+Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "server/core", "server/data", "server/shop")
+local p = Mock.join(1, "civ", 0.0)
+assert(CnR.addCar(p, "blista", 27))
+function CnR.inChase(player) return player.stars > 0 end
+function CnR.did() end
+local function park(spot, key, age)
+  Mock.now = Mock.now + 1000
+  CnR.allowTeleport(p, spot.x, spot.y, spot.z)
+  p.pos.at = Mock.now - (age or 0)
+  Mock.sent = {}
+  Mock.fire(1, "cnr:car:park", key or "blista")
+  return Mock.last(1, "cnr:car:park")
+end
+local garage
+for _, place in ipairs(Config.places) do
+  if Config.garage.places[place.kind] then assert(park(place)[1] == "blista") end
+  if place.kind == "garage" then garage = place end
+end
+garage.disabled = true
+assert(not park(garage) and CnR.nearestGarage(garage) ~= garage)
+garage.disabled = false
+assert(not park(Config.base, "faggio") and not park(Config.base, nil, Config.pos.maxAge + 1))
+assert(not park({ x = 0, y = 0, z = 0 }))
+p.stars = 1; assert(not park(Config.base)); p.stars = 0
+p.role = "cop"; assert(not park(Config.base)); p.role = "civ"
+p.race = {}; assert(not park(Config.base)); p.race = nil
+p.dead = true; assert(not park(Config.base)); p.dead = false
+assert(park(Config.base) and #CnR.carsOf(p) == 1)
+Mock.fire(1, "cnr:car:call", "blista")
+local sent = assert(Mock.last(1, "cnr:car:spawn"))
+assert(sent[2] == 27 and sent[3] == "blista")
+assert(park(Config.base))
+Mock.fire(1, "cnr:car:call", "blista")
+assert(not Mock.last(1, "cnr:car:spawn"), "schowanie nie zeruje przerwy")
+
+if not DEFS then return end
+dofile(ROOT .. "/tests/mock_client.lua")
+Client.reset()
+Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "client/main", "client/ui", "client/work")
+local n, me, x = Client.natives, Config.base, Config.base.x
+n.GetCharCoordinates = function() return me.x, me.y, me.z end
+n.GetCarCoordinates = function() return x, Config.base.y, Config.base.z end
+n.IsCarModel = function(_, hash) return hash == Game.GetHashKey("BLISTA") end
+local function count(name) return Client.count(Client.calls, "Game." .. name) end
+local function hear(event, ...) Mock.fire(0, "cnr:car:" .. event, ...) end
+local function command(text) Mock.builtin("chatCommand", text) end
+Mock.builtin("scriptInit")
+CnR.spawned = true
+hear("spawn", "BLISTA", 27, "blista")
+Mock.run(500)
+command("/park")
+assert(select(2, Client.count(Client.sent, "cnr:car:park")).args[1] == "blista")
+n.GetDriverOfCar = function() return 7 end
+hear("park", "blista")
+n.GetDriverOfCar = function() return 0 end
+n.GetNumberOfPassengers = function() return 1 end
+hear("park", "blista")
+n.GetNumberOfPassengers = function() return 0 end
+x = x + 100
+hear("park", "blista")
+x = Config.base.x
+hear("park", "faggio")
+assert(count("DeleteCar") == 0)
+hear("park", "blista"); hear("park", "blista")
+assert(count("DeleteCar") == 1, "puste i blisko, tylko raz")
+hear("spawn", "BLISTA", 27, "blista")
+hear("sold", "blista")
+Mock.run(500)
+assert(count("CreateCar") == 1, "anulowany załadunek po sprzedaży")
+hear("spawn", "BLISTA", -1, "")
+Mock.run(500)
+command("/park")
+assert(Client.count(Client.sent, "cnr:car:park") == 1, "służbowe")
+me = { x = 0.0, y = 0.0, z = 0.0 }
+command("/garage")
+assert(count("SetRoute") == 1)
+me = Config.base
+Mock.run(Config.pos.interval + 600)
+assert(count("RemoveBlip") == 1)

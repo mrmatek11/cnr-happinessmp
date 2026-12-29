@@ -4,6 +4,8 @@ CnR.addTexts({
     pl = "{33CCFF}/register HASŁO /login HASŁO /role civ|cop|med /bank (wpłać gotówkę) /stats /password STARE NOWE /look",
     en = "{33CCFF}/register PASSWORD /login PASSWORD /role civ|cop|med /bank (deposit cash) /stats /password OLD NEW /look",
   },
+  auth_unavailable = { pl = "{FF5555}Logowanie chwilowo niedostępne. Powiadom administratora.", en = "{FF5555}Sign-in unavailable. Contact the administrator." },
+  auth_busy = { pl = "Trwa sprawdzanie hasła.", en = "Password verification in progress." },
   auth_usage = { pl = "Użycie: %s HASŁO (bez spacji)", en = "Usage: %s PASSWORD (no spaces)" },
   auth_length = { pl = "{FF5555}Hasło musi mieć od %d do %d znaków.", en = "{FF5555}The password must be %d to %d characters long." },
   auth_already = { pl = "{FF5555}Jesteś już zalogowany.", en = "{FF5555}You are already logged in." },

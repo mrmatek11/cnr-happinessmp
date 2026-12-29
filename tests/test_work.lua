@@ -23,8 +23,8 @@ function CnR.addWeapon(_, key) guns[key] = true end
 function CnR.bonus() return 1 end
 local did = {}
 function CnR.did(p, kind) did[p.id .. kind] = (did[p.id .. kind] or 0) + 1 end
-function CnR.addMoney(p, delta)
-  if p.money + delta < 0 then return false end
+function CnR.addMoney(p, delta, write)
+  if p.money + delta < 0 or (write and not write()) then return false end
   p.money = p.money + delta
   return true
 end

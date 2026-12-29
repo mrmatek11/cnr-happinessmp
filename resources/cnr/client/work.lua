@@ -2,7 +2,8 @@
 
 local targets = {} -- "job" i "event" -> {kind, x, y, z, size, model}
 local exportCar, offered -- model na eksport; offered = serwer już wie, że w nim siedzimy
-local car          -- przywołane auto; nowe usuwa poprzednie
+local car, privateKey, loadingCar
+local garageRoute
 
 -- sortowane po cenie
 local function list(items, header, factor, group)
@@ -171,13 +172,74 @@ CnR.hear("cnr:goods:give", function(key)
   end
 end)
 
-local function dropCar()
-  if not car or not Game.DoesVehicleExist(car) then return end
-  local _, char = CnR.me()
-  -- kto w nim siedzi, jedzie dalej; auto oddajemy wtedy grze
-  if Game.IsCharInCar(char, car) then Game.MarkCarAsNoLongerNeeded(car) else Game.DeleteCar(car) end
+local function setCar(handle, key)
+  car, privateKey = handle, key
+  if CnR.ui then CnR.ui("garage", { active = key }) end
 end
-CnR.onStop(dropCar)
+
+local function exists()
+  return car and Game.DoesVehicleExist(car)
+    and (not privateKey or Game.IsCarModel(car, Game.GetHashKey(Config.cars[privateKey].model)))
+end
+
+local function occupied()
+  local _, char = CnR.me()
+  return Game.IsCharInCar(char, car) or Game.GetDriverOfCar(car) ~= 0 or Game.GetNumberOfPassengers(car) > 0
+end
+
+local function dropCar()
+  if exists() then
+    if occupied() then Game.MarkCarAsNoLongerNeeded(car) else Game.DeleteCar(car) end
+  end
+  setCar(nil)
+end
+CnR.onStop(function() loadingCar = nil; dropCar() end)
+
+local function stopRoute()
+  garageRoute = nil
+  CnR.unmark("garage")
+end
+
+local function routeGarage()
+  if garageRoute then stopRoute(); return CnR.show("garage_cancel") end
+  local pos = CnR.here()
+  if CnR.byGarage(pos) then return CnR.show("garage_here") end
+  local place, distance = CnR.nearestGarage(pos)
+  if not place then return CnR.show("garage_closed") end
+  garageRoute = place
+  CnR.marker("garage", place.x, place.y, place.z, Config.garage.sprite, true)
+  CnR.show("garage_route", math.ceil(distance))
+end
+CnR.command("/garage", routeGarage)
+
+local function park()
+  if not privateKey or not exists() then return CnR.show("garage_none") end
+  Events.CallRemote("cnr:car:park", { privateKey })
+end
+CnR.command("/park", park)
+if CnR.onPage then
+  CnR.onPage("garage", routeGarage)
+  CnR.onPage("park", park)
+end
+
+CnR.hear("cnr:car:park", function(key)
+  if key ~= privateKey or not exists() then return end
+  local me = CnR.here()
+  local x, y, z = Game.GetCarCoordinates(car)
+  if not CnR.byGarage(me) or CnR.distance(me, { x = x, y = y, z = z }) > Config.garage.carDistance then
+    return CnR.show("garage_near", Config.garage.carDistance)
+  end
+  if occupied() then return CnR.show("garage_busy") end
+  Game.DeleteCar(car)
+  setCar(nil)
+  stopRoute()
+  CnR.show("garage_parked")
+end)
+
+CnR.hear("cnr:car:sold", function(key)
+  if loadingCar and loadingCar.key == key then loadingCar = nil end
+  if key == privateKey then dropCar() end
+end)
 
 -- na parkingu bazy pierwsze wolne miejsce, gdzie indziej najbliższa droga
 local function carSpot(me)
@@ -193,14 +255,26 @@ local function carSpot(me)
   return me.x, me.y, me.z, Game.GetCharHeading(char)
 end
 
-CnR.hear("cnr:car:spawn", function(name, colour)
+CnR.hear("cnr:car:spawn", function(name, colour, key)
+  local request = { key = key ~= "" and key or nil }
+  loadingCar = request
   Thread.Create(function()
     local model = CnR.loadModel(name)
-    if not model then return end
-    dropCar()
+    if loadingCar ~= request then
+      if model then Game.MarkModelAsNoLongerNeeded(model) end
+      return
+    end
+    loadingCar = nil
+    if not model then return CnR.show("garage_failed") end
     local x, y, z, heading = carSpot(CnR.here())
     -- nie oznaczamy auta jako niepotrzebnego, żeby gra go nie usunęła
-    car = Game.CreateCar(model, x, y, z, true)
+    local handle = Game.CreateCar(model, x, y, z, true)
+    if not handle or handle == 0 then
+      Game.MarkModelAsNoLongerNeeded(model)
+      return CnR.show("garage_failed")
+    end
+    dropCar()
+    setCar(handle, request.key)
     Game.SetCarHeading(car, heading)
     Game.SetCarOnGroundProperly(car)
     if colour >= 0 then Game.ChangeCarColour(car, colour, colour) end
@@ -210,9 +284,18 @@ end)
 
 Events.Subscribe("scriptInit", function()
   Thread.Create(function()
-    local reportedAt = 0
+    local reportedAt, garageCheck = 0, 0
     while true do
       local drawing = false
+      if System.GetTime() >= garageCheck then
+        garageCheck = System.GetTime() + Config.pos.interval
+        if car and not exists() then setCar(nil) end
+        if garageRoute and CnR.spawned then
+          if garageRoute.disabled then stopRoute()
+          elseif CnR.byGarage(CnR.here()) then stopRoute(); CnR.show("garage_here")
+          else CnR.marker("garage", garageRoute.x, garageRoute.y, garageRoute.z, Config.garage.sprite, true) end
+        end
+      end
       if CnR.spawned and CnR.state.role == "civ" and exportCar and not targets.job then
         local inside = inModel(exportCar)
         if inside and not offered then Events.CallRemote("cnr:export:start", {}) end
