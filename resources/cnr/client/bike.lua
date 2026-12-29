@@ -68,11 +68,12 @@ local function scenery(run)
             x = p.x - dy / len * offset, y = p.y + dx / len * offset })
           if ride ~= run or i < run.next then CnR.dropObject(object) else objects[#objects + 1] = object end
         end
-        put(cfg.cone, b, cfg.side)
-        put(cfg.cone, b, -cfg.side)
+        local side, shift = run.track.side or cfg.side, run.track.offset or cfg.offset
+        put(cfg.cone, b, side)
+        put(cfg.cone, b, -side)
         local mid = { x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, z = (a.z + b.z) / 2 }
         local barrier = (i - 1) % cfg.barrierEvery == 0
-        local offset = i % 2 == 0 and cfg.offset or -cfg.offset
+        local offset = i % 2 == 0 and shift or -shift
         -- Początek barierki jest na końcu modelu, lokalna oś X biegnie w prawo.
         put(barrier and cfg.barrier or cfg.drum, mid, offset + (barrier and cfg.width / 2 or 0))
       end
@@ -99,7 +100,7 @@ CnR.hear("cnr:bike:go", function(id)
   CnR.unmark("bike")
   Thread.Create(function() scenery(run) end)
   Thread.Create(function()
-    local model = CnR.loadModel(cfg.model)
+    local model = CnR.loadModel(run.track.model or cfg.model)
     if ride ~= run then
       if model then Game.MarkModelAsNoLongerNeeded(model) end
       return
@@ -139,9 +140,9 @@ local function frame(run)
     if elapsed < run.track[key] * 1000 then medal = key; break end
   end
   timer(medal, medal and run.track[medal] * 1000 - elapsed)
-  Game.DrawCheckpoint(p.x + 0.0, p.y + 0.0, p.z - 1.0, cfg.radius + 0.0, 230, 60, 160)
+  Game.DrawCheckpoint(p.x + 0.0, p.y + 0.0, p.z - 1.0, (run.track.radius or cfg.radius) + 0.0, 230, 60, 160)
   local _, char = CnR.me()
-  if Game.GetDriverOfCar(run.car) == char and CnR.distance(CnR.here(), p) <= cfg.radius then
+  if Game.GetDriverOfCar(run.car) == char and CnR.distance(CnR.here(), p) <= (run.track.radius or cfg.radius) then
     if run.objects[run.next] then
       clear(run.objects[run.next])
       run.objects[run.next] = nil

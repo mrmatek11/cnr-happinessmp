@@ -265,7 +265,7 @@ function CnR.starts(kind, cfg)
   end)
   local function draw()
     if not blips[1] then
-      for i, spot in ipairs(cfg.spots) do blips[i] = CnR.placeBlip(spot, cfg.sprite, kind) end
+      for i, spot in ipairs(cfg.spots) do blips[i] = CnR.placeBlip(spot, cfg.sprite, spot.name or kind) end
     end
     local now = System.GetTime()
     if now >= slow then
@@ -281,7 +281,7 @@ function CnR.starts(kind, cfg)
       Game.DrawCheckpoint(mark.x + 0.0, mark.y + 0.0, mark.z - 1.0, 1.5, 230, 60, 160)
       local _, char = CnR.me()
       if CnR.distance(CnR.here(), mark) <= Config.markers.text and not Game.IsCharInAnyCar(char) then
-        CnR.placeLabel(mark, kind, CnR.keyHint(kind .. "_action"), { 255, 120, 200 })
+        CnR.placeLabel(mark, mark.name or kind, CnR.keyHint(kind .. "_action"), { 255, 120, 200 })
       end
     end
     return nearest

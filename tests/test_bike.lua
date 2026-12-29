@@ -137,7 +137,7 @@ Mock.load("client/scenery", "client/bike")
 Mock.builtin("scriptInit")
 CnR.spawned = true
 Mock.run(1000)
-assert(Client.count(Client.calls, "Game.AddBlipForCoord") == 2)
+assert(Client.count(Client.calls, "Game.AddBlipForCoord") == #cfg.tracks)
 action().run()
 assert(Client.sent[#Client.sent].name == "cnr:bike:start")
 local ground = n.GetGroundZFor3dCoord
