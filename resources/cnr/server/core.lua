@@ -194,7 +194,7 @@ function CnR.sendUi(player, name, data)
 end
 
 function CnR.say(player, key, ...)
-  CnR.send(player, "cnr:say", CnR.t(player.lang, key, ...), CnR.onChat(key))
+  CnR.send(player, "cnr:say", CnR.t(player.lang, key, ...), CnR.onChat(key), key)
 end
 
 function CnR.sendRole(role, name, ...)

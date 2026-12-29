@@ -10,10 +10,10 @@ function liveInvite() {
 
 // Radar, kasę, gwiazdki, broń i ulicę rysuje gra. Obok radaru na stałe jest tylko gotówka do stracenia. Poziom,
 // zadanie i rada o gwiazdkach pokazują się na chwilę po zmianie, tak jak nazwa ulicy w grze.
-const SHOW_MS = 8000;
-function show(part) {
+const SHOW_MS = 8000, KEYS_MS = 20000;
+function show(part, ms = SHOW_MS) {
   S.show[part] = true;
-  later("show-" + part, SHOW_MS, () => { S.show[part] = false; });
+  later("show-" + part, ms, () => { S.show[part] = false; });
 }
 
 function hud() {
@@ -26,6 +26,9 @@ function hud() {
       S.delta.map(d => h("b.delta", { "data-k": "d" + d.id, class: d.value < 0 ? "down" : "up" }, (d.value > 0 ? "+" : "") + money(d.value))),
       S.show.flee && s.stars > 0 && s.role === "civ" && h("p.flee", { "data-k": "flee" }, t("ui_flee")),
       tasks && h("p.todo", { "data-k": "todo" }, h("kbd", null, S.catalog.tasksKey), " ", taskName(tasks.now), ` ${num(tasks.now.progress)}/${num(tasks.now.goal)}`),
+      S.show.keys && !S.menu && hudPrefs.tasks !== "show" && h("p.keys", { "data-k": "keys" },
+        [[menuKey(), "ui_key_menu"], [S.catalog.useKey, "ui_key_act"], [S.catalog.chatKey, "ui_key_chat"], [S.catalog.boardKey, "ui_players"], [S.catalog.tasksKey, "ui_key_tasks"]]
+          .map(([key, label]) => h("span", { "data-k": label }, h("kbd", null, key), " " + t(label)))),
       S.show.self && h("p.self", { "data-k": "self" }, `${roleName(s.role)}, ${t("ui_level_short", s.level)}`,
         !xpInfo().max && h("small", null, `${num(s.xp)} / ${num(s.nextXp)} XP`)),
       s.cash > 0 && h("p.cash", { "data-k": "cash" }, h("b", null, money(s.cash)), " " + t("ui_at_risk"))),
@@ -177,7 +180,7 @@ function view() {
     // w grze pod stanem konta, w menu i przed logowaniem na dole ekranu
     S.notes.length > 0 && h("div.notes", { "data-k": "notes", class: S.menu || !S.state ? "low" : "", role: "status" },
       S.notes.map(n => h("div.toast", { "data-k": "n" + n.id, class: n.icon, style: "--life:" + n.ms + "ms" },
-        glyph(n.icon), h("div", null, rich(n.text))))));
+        glyph(n.topic), h("div", null, rich(n.text))))));
 }
 
 // opis zaznaczonego wiersza na dole menu
@@ -517,7 +520,7 @@ const RECEIVE = {
     if (old?.role !== d.role) S.outfit = null;
     S.state = d;
     if (old) changed(old, d);
-    else { show("self"); show("todo"); }
+    else { show("self"); show("todo"); show("keys", KEYS_MS); }
   },
   cars: d => { S.cars = d; },
   garage: d => { S.activeCar = d.active; },
@@ -566,7 +569,8 @@ const RECEIVE = {
   toast: d => {
     const text = String(d.text ?? "");
     const icon = /^\{FF5555\}/i.test(text) ? "alert" : /^\{55FF55\}/i.test(text) ? "ok" : "info";
-    const note = { id: ++noteId, text, icon, ms: 3500 + 50 * text.length };
+    // kolor całego tekstu przejmuje kafelek z ikoną
+    const note = { id: ++noteId, text: text.replace(/^\{[0-9a-f]{6}\}/i, ""), icon, topic: (topic => Object.hasOwn(TOPICS, topic) ? TOPICS[topic] : icon)(String(d.key).split("_")[0]), ms: 3500 + 50 * text.length };
     const same = text => text.replace(/\d+\.\.\.$/, ""); // odliczanie 3... 2... 1... to jedno powiadomienie
     S.notes = [...S.notes.filter(n => same(n.text) !== same(note.text)), note].slice(S.menu ? -9 : -5); // powtórka zastępuje starą
     later("note" + note.id, note.ms, () => {

@@ -441,7 +441,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:place:line` | tekst | wiersz do logu i na czat administratora |
 | `cnr:test:load`, `cnr:test:go` | x, y, z[, heading (-1 = brak)] | jak `cnr:place:load` i `cnr:place:go`, dla dowolnego punktu |
 | `cnr:test:do` | co (heal/kill/god/free), włącz:bool | tylko z panelu testowego |
-| `cnr:say` | tekst, chat:bool | gotowy komunikat: powiadomienie na ekranie, a przy chat = true czat (rozmowy, pomoc, listy; `CnR.onChat(key)`) |
+| `cnr:say` | tekst, chat:bool, klucz | gotowy komunikat: powiadomienie na ekranie, a przy chat = true czat (rozmowy, pomoc, listy; `CnR.onChat(key)`) |
 | `cnr:ui` | name, data:table | dane dla strony, bez zmian (punkt 7) |
 | `cnr:mute` | ms | tyle nie wolno pisać na czacie; 0 = już wolno |
 | `cnr:state` | role, money, xp, level, stars, loot, rank, rankXp | cały HUD; role = "" przed logowaniem; rank = poziom służby, 0 u cywila |
@@ -550,7 +550,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
 | `drop` | {cash, ms, total, distance} = gotówka po śmierci: ile, ile zostało, z ilu i jak daleko; {} = koniec | freeroam.lua |
 | `dead` | {text, ms} = nakładka rannego z odliczaniem (ms może nie być); {} = koniec | medic.lua |
-| `toast` | {text} powiadomienie na ekranie i w menu, z kodami `{RRGGBB}`; kilka naraz układa się w stos, a powtórka i kolejna liczba odliczania (`3...`) zastępują starą | main.lua |
+| `toast` | {text, key} ikonę wybiera początek klucza (`TOPICS` w ui/base.js), kolor kafelka pierwszy kod w tekście; powiadomienie na ekranie i w menu, z kodami `{RRGGBB}`; kilka naraz układa się w stos, a powtórka i kolejna liczba odliczania (`3...`) zastępują starą | main.lua |
 | `levelup` | {level, reward, new: [{key, kind}]}; kind: car, weapon, goods, skin | ui.lua |
 
 Ze strony: `["send", zdarzenie, argumenty...]` = zdarzenie do serwera z punktu 5, `["close"]`, `["lang", "pl"|"en"]`, `["preview", carKey, colour]` i `["preview"]` = pokaż lub schowaj auto w salonie.

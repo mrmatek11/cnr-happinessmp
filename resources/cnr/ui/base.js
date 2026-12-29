@@ -185,8 +185,17 @@ const GLYPHS = {
   cash: "M21 9V7H5a2 2 0 0 1 0-4h13v4M3 5v13q0 2 2 2h16v-4h-6v-5h6v5",
   pin: "M20 10q0 5-8 12Q4 15 4 10a8 8 0 0 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
   arrow: "M4 12h16m-7-7 7 7-7 7", next: "M9 5l7 7-7 7", back: "M15 5l-7 7 7 7", ok: "M4 12l5 5L20 6", alert: "M12 3 2 21h20ZM12 10v4m0 3v.2",
+  truck: "M2 6h12v11H2zM14 10h4l4 4v3h-8M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM20 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z",
+  medic: "M9 3h6v6h6v6h-6v6H9v-6H3V9h6z",
   info: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v6m0-10v.3",
 };
+// Ikona powiadomienia: początek klucza tekstu mówi, czego dotyczy. Reszta dostaje ikonę wyniku (ok, alert, info).
+const TOPICS = Object.fromEntries(Object.entries({
+  admin: "police cop role inspect patrol radio warrant ticket muted unmuted admin", truck: "truck co job work convoy smuggle",
+  cash: "bank atm payment case stash purchase cash loot mug", mycars: "car cars garage export taxi service", medic: "med dead",
+  workshop: "mech workshop", party: "party invite", gang: "gang turf hill", achievements: "ach level rank daily first race bike",
+  wanted: "manhunt heist rob getaway wanted battle waves bounty rz hot mission weapon", fun: "club drift jump",
+}).flatMap(([name, words]) => words.split(" ").map(word => [word, name])));
 const glyph = name => icon(GLYPHS[name], "glyph");
 
 // Panorama portu w nagłówku. Jeden statyczny wzór, bez plików pobieranych z sieci.

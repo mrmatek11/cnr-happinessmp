@@ -796,6 +796,11 @@ const tests = {
     await emit(page, "toast", { text: "linia B" });
     ok(/linia A\s+linia B/.test(await text(page, ".notes")), "odpowiedź z kilku linii widoczna w całości");
     await menu(page, null);
+    for (const [key, icon] of [["police_fined", "admin"], ["truck_done", "truck"], ["nieznany", "ok"], ["constructor", "ok"]]) {
+      await emit(page, "toast", { text: "{55FF55}ikona " + key, key });
+      eq(await page.locator(".toast").last().evaluate((el, d) => el.querySelector("path").getAttribute("d") === d, await page.evaluate(n => GLYPHS[n], icon)), true, "ikona " + key);
+    }
+    eq(await page.locator(".toast").last().innerText(), "ikona constructor", "kolor tekstu idzie na kafelek");
     for (const n of [3, 2, 1]) await emit(page, "toast", { text: `{FFCC00}${n}...` });
     eq(await page.locator(".toast").filter({ hasText: "..." }).allInnerTexts(), ["1..."], "odliczanie to jedno powiadomienie");
     for (let i = 1; i <= 7; i++) await emit(page, "toast", { text: "{55FF55}Kupione: rzecz " + i });
@@ -1120,8 +1125,9 @@ const tests = {
     await fill(page, { job: {} });
     const goals = () => page.locator(".goals").count();
     ok(await goals() === 0 && (await text(page, ".me .todo")).includes("0/1") && (await text(page, ".me .todo kbd")) === catalog.tasksKey, "domyślnie jedna linijka obok radaru");
+    eq(await page.locator(".me .keys kbd").allInnerTexts(), [catalog.menuKey, catalog.useKey, catalog.chatKey, catalog.boardKey, catalog.tasksKey], "po wejściu lista klawiszy");
     await emit(page, "tasks", {});
-    eq(await page.locator(".todo").count(), 0, "panel zastępuje linijkę");
+    eq(await page.locator(".todo, .me .keys").count(), 0, "panel zastępuje linijkę");
     const now = () => text(page, ".goals .now");
     eq([await goals(), await page.locator(".goals li").count(), await page.locator(".goals .segs .bar").count()], [1, 3, 3], "pierwsze kroki");
     ok((await now()).includes(lua.pl.ui_job_truck) && (await text(page, ".goals .now .key")).includes(lua.pl.ui_tab_daily), "wskazówka i gdzie zacząć");

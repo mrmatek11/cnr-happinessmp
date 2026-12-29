@@ -102,7 +102,7 @@ local function catalog()
       pay = Config.gang.turf.pay, payMinutes = Config.gang.turf.payEvery // Config.minute },
     workshop = Config.workshop,
     version = Config.version, menuKey = keys.menu.name, useKey = keys.use.name,
-    padMenuKey = pad.menuName, tasksKey = keys.tasks.name, boardKey = keys.board.name, robKinds = robKinds,
+    padMenuKey = pad.menuName, tasksKey = keys.tasks.name, boardKey = keys.board.name, chatKey = keys.chat.name, robKinds = robKinds,
   }
 end
 

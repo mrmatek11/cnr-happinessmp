@@ -40,14 +40,14 @@ function CnR.chatOpen() return Chat.IsInputActive() end
 
 -- Powiadomienie na ekranie; chat = true: na czat, a przy otwartym menu także w nim.
 -- Bez działającej strony wszystko idzie na czat.
-local function tell(text, chat)
+local function tell(text, chat, key) -- key wybiera ikonę
   local page = CnR.uiReady and CnR.uiReady()
   if chat or not page then CnR.chat(text) end
-  if page and (CnR.menu or not chat) then CnR.ui("toast", { text = text }) end
+  if page and (CnR.menu or not chat) then CnR.ui("toast", { text = text, key = key }) end
 end
 
 function CnR.show(key, ...)
-  tell(CnR.t(CnR.lang, key, ...), CnR.onChat(key))
+  tell(CnR.t(CnR.lang, key, ...), CnR.onChat(key), key)
 end
 
 function CnR.me()

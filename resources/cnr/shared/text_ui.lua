@@ -257,6 +257,8 @@ local texts = {
   ui_keys = { pl = "Klawisze", en = "Keys" },
   ui_key_menu = { pl = "Menu", en = "Menu" },
   ui_key_menu_pad = { pl = "Menu (przytrzymaj)", en = "Menu (hold)" },
+  ui_key_act = { pl = "Akcja", en = "Action" },
+  ui_key_chat = { pl = "Czat", en = "Chat" },
   ui_key_board = { pl = "Gracze (przytrzymaj)", en = "Players (hold)" },
   ui_board_player = { pl = "Gracz", en = "Player" },
   ui_board_role = { pl = "Rola", en = "Role" },
