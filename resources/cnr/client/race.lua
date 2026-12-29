@@ -16,7 +16,7 @@ CnR.hear("cnr:race", function(kind, x, y, z, msLeft)
 end)
 
 Events.Subscribe("scriptInit", function()
-  Thread.Create(function()
+  CnR.loop(function()
     while true do
       -- lot prosto do mety psułby wyścig i rekordy; przed startem można jeszcze przesiąść się do auta
       local _, char = CnR.me()

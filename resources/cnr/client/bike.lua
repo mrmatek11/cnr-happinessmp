@@ -98,8 +98,8 @@ CnR.hear("cnr:bike:go", function(id)
   local run = { track = cfg.tracks[id], next = 2, objects = {} }
   ride = run
   CnR.unmark("bike")
-  Thread.Create(function() scenery(run) end)
-  Thread.Create(function()
+  CnR.thread(function() scenery(run) end)
+  CnR.thread(function()
     local model = CnR.loadModel(run.track.model or cfg.model)
     if ride ~= run then
       if model then Game.MarkModelAsNoLongerNeeded(model) end
@@ -153,7 +153,7 @@ local function frame(run)
 end
 
 Events.Subscribe("scriptInit", function()
-  Thread.Create(function()
+  CnR.loop(function()
     while not CnR.spawned and not stopped do Thread.Pause(500) end
     while not stopped do
       for car in pairs(pending) do CnR.removeRide(car, pending, stopped) end

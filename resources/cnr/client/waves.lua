@@ -103,7 +103,7 @@ CnR.onStop(function()
 end)
 
 Events.Subscribe("scriptInit", function()
-  Thread.Create(function()
+  CnR.loop(function()
     while not stopped do
       if run then tick() end
       Thread.Pause(Config.tick)

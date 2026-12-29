@@ -73,7 +73,7 @@ end
 CnR.sends("/drift", "cnr:drift:info")
 
 Events.Subscribe("scriptInit", function()
-  Thread.Create(function()
+  CnR.loop(function()
     local before = System.GetTime()
     while true do
       local now = System.GetTime()

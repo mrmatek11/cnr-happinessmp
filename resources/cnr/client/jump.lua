@@ -28,7 +28,7 @@ end
 local function open()
   if chute or opening then return end
   opening = true
-  Thread.Create(function()
+  CnR.thread(function()
     local model = CnR.loadModel(cfg.model)
     local id, char = CnR.me()
     opening = false
@@ -74,7 +74,7 @@ CnR.hear("cnr:jump:go", function(id)
   Game.SetCharCoordinates(char, spot.x + 0.0, spot.y + 0.0, spot.z + cfg.height + 0.0)
   CnR.marker("jump", spot.to.x, spot.to.y, spot.to.z, cfg.sprite, false)
   CnR.show("jump_go", Config.keys.use.name)
-  Thread.Create(function()
+  CnR.thread(function()
     local untilAt = System.GetTime() + cfg.time
     Thread.Pause(3000)
     while jumping == id and not stopped do
@@ -107,7 +107,7 @@ CnR.onStop(function()
 end)
 
 Events.Subscribe("scriptInit", function()
-  Thread.Create(function()
+  CnR.loop(function()
     while not CnR.spawned do Thread.Pause(500) end
     if stopped then return end
     local before = System.GetTime()

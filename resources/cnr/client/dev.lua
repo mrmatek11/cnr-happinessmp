@@ -20,7 +20,7 @@ local function toWaypoint()
   local blip = Game.GetFirstBlipInfoId(8)
   if not Game.DoesBlipExist(blip) then return CnR.show("test_no_waypoint") end
   local wx, wy = Game.GetBlipCoords(blip)
-  Thread.Create(function()
+  CnR.thread(function()
     Game.LoadAllPathNodes(true)
     local untilAt = System.GetTime() + Config.modelTimeout
     local found, x, y, z
@@ -89,7 +89,7 @@ CnR.hear("cnr:test:do", function(what, on)
 end)
 
 Events.Subscribe("scriptInit", function()
-  Thread.Create(function()
+  CnR.loop(function()
     while true do
       local near = false
       if CnR.spawned and next(shown) then
@@ -145,7 +145,7 @@ end
 
 Events.Subscribe("scriptInit", function()
   log("panel: M > Test (nick w admins.txt). Komendy: /id /kill /self /spawn /mark OPIS /test AKCJA WARTOSC ID /colour N /tag N /traction N /obj MODEL")
-  Thread.Create(function()
+  CnR.loop(function()
     while true do
       if CnR.spawned then watchDeath() end
       Thread.Pause(100)
@@ -165,7 +165,7 @@ end)
 CnR.sends("/self", "cnr:dev:self")
 
 CnR.command("/spawn", function()
-  Thread.Create(CnR.spawn)
+  CnR.thread(CnR.spawn)
 end)
 
 CnR.command("/tag", function(word)
@@ -193,7 +193,7 @@ CnR.command("/obj", function(model)
   local _, char = CnR.me()
   local x, y, z = Game.GetOffsetFromCharInWorldCoords(char, 0.0, 3.0, -1.0)
   local spot = { model = model, x = x, y = y, z = z, heading = Game.GetCharHeading(char) }
-  Thread.Create(function()
+  CnR.thread(function()
     CnR.dropObject(sample) -- poprzednia próbka zajmuje obrys
     sample = nil
     local object, why = CnR.putObject(spot)

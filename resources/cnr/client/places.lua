@@ -59,7 +59,7 @@ function CnR.moveTo(id, p)
   if p.heading then
     if car then Game.SetCarHeading(car, p.heading + 0.0) else Game.SetCharHeading(char, p.heading + 0.0) end
   end
-  Thread.Create(function()
+  CnR.thread(function()
     local untilAt, ground = System.GetTime() + Config.placeEdit.loadTime, false
     repeat
       Game.RequestCollisionAtPosn(p.x, p.y, p.z)

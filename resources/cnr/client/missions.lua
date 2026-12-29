@@ -151,7 +151,7 @@ CnR.hear("cnr:mission:go", function(id, seat, mate, msLeft)
     left = seat == 1 and table.move(spot.enemies, 1, #spot.enemies, 1, {}) or {}, wanted = {}, known = {} }
   run = r
   CnR.timer("mission", msLeft)
-  Thread.Create(function()
+  CnR.thread(function()
     if spot.inside then place(spot.inside[seat], spot.room) end
     if r.leads and mate ~= 0 then Game.ReserveNetworkMissionPeds(#spot.enemies) end
     while run == r do
@@ -180,7 +180,7 @@ CnR.onStop(function()
 end)
 
 Events.Subscribe("scriptInit", function()
-  Thread.Create(function()
+  CnR.loop(function()
     while not stopped do
       Thread.Pause(CnR.spawned and not run and draw() and 0 or Config.tick)
     end

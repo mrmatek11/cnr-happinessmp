@@ -27,7 +27,7 @@ local function reportDriving()
 end
 
 Events.Subscribe("scriptInit", function()
-  Thread.Create(function()
+  CnR.loop(function()
     while true do
       if CnR.spawned then reportDriving() end
       -- serwer milczy o kimś (stara pozycja, zgubione zdarzenie): znacznik nie może kłamać

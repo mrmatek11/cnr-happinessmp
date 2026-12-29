@@ -96,6 +96,9 @@ function morph(old, fresh) {
 
 const call = (...args) => window.Events.Call("cnr:ui:page", args);
 
+// błąd strony idzie tą samą drogą co błąd skryptu: do logu serwera
+window.addEventListener("error", e => call("error", `ui ${e.message} (${String(e.filename).split("/").pop()}:${e.lineno})`));
+
 const sentAt = {};
 function send(event, ...args) {
   const key = event + JSON.stringify(event === "cnr:auth" ? args.slice(0, 1) : ["cnr:password", "cnr:access"].includes(event) ? "" : args); // hasła nie zapamiętujemy

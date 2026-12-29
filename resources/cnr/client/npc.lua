@@ -57,7 +57,7 @@ local function add(slot, place, number)
   local models = Config.npc.models[place.kind]
   local entry = { place = place, model = models[(number - 1) % #models + 1] }
   peds[slot] = entry
-  Thread.Create(function()
+  CnR.thread(function()
     local model = CnR.loadModel(entry.model)
     if not model then
       if place.kind == "patrol" and peds[slot] == entry then CnR.show("patrol_failed") end
@@ -307,7 +307,7 @@ local function defend(me, now)
   end
   if entry.drawing then return end
   entry.drawing = true
-  Thread.Create(function()
+  CnR.thread(function()
     local spec = Config.clerk.kinds[entry.place.kind]
     local weapon = Config.weapons[spec.weapon]
     local model = CnR.loadModel(spec.weapon, Game.GetWeapontypeModel(weapon.id))
@@ -407,7 +407,7 @@ CnR.onStop(function()
 end)
 
 Events.Subscribe("scriptInit", function()
-  Thread.Create(function()
+  CnR.loop(function()
     while not CnR.spawned do Thread.Pause(500) end
     if stopped then return end
 

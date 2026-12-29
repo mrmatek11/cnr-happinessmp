@@ -80,7 +80,7 @@ local scanning
 CnR.hear("cnr:ui", function(name)
   if name ~= "admin" or scanning then return end
   scanning = true
-  Thread.Create(function()
+  CnR.thread(function()
     local s = scenery.scan
     while not CnR.spawned or CnR.distance(CnR.here(), Config.spawn) > s.near do
       if stopped then return end
@@ -189,13 +189,13 @@ local function lights()
 end
 
 Events.Subscribe("scriptInit", function()
-  Thread.Create(function()
+  CnR.loop(function()
     while not stopped do
       if CnR.spawned then stream() end
       Thread.Pause(scenery.poll)
     end
   end)
-  Thread.Create(function()
+  CnR.loop(function()
     while not stopped do
       Thread.Pause(CnR.spawned and lights() and 0 or scenery.poll)
     end

@@ -30,7 +30,7 @@ end)
 CnR.sends("/redzone", "cnr:redzone:info", "chat")
 
 Events.Subscribe("scriptInit", function()
-  Thread.Create(function()
+  CnR.thread(function()
     while not CnR.spawned do Thread.Pause(500) end
     for i, p in ipairs(Config.redzone.always) do
       fixed[2 * i - 1] = Game.AddBlipForRadius(p.x + 0.0, p.y + 0.0, p.z + 0.0, p.radius)

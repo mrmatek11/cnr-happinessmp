@@ -126,7 +126,7 @@ end)
 
 local function build(spot)
   spot.loading = true
-  Thread.Create(function()
+  CnR.thread(function()
     local models = cfg.wreck.models
     local model = CnR.loadModel(models[math.random(#models)])
     if not model then return end
@@ -157,7 +157,7 @@ local function updateScene()
 end
 
 Events.Subscribe("scriptInit", function()
-  Thread.Create(function()
+  CnR.loop(function()
     while true do
       if CnR.spawned then
         report(System.GetTime())

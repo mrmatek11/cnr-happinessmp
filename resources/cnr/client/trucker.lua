@@ -98,7 +98,7 @@ CnR.hear("cnr:trucker:spawn", function(slot, name, base, id, colour, key, health
   CnR.unmark("trucker")
   local request = {}
   loading = request
-  Thread.Create(function()
+  CnR.thread(function()
     while loading == request and not CnR.spawned do Thread.Pause(Config.tick) end
     if loading ~= request then return end
     local model = CnR.loadModel(name)
@@ -126,7 +126,7 @@ CnR.hear("cnr:trucker:spawn", function(slot, name, base, id, colour, key, health
 end)
 
 Events.Subscribe("scriptInit", function()
-  Thread.Create(function()
+  CnR.loop(function()
     local poll, report = 0, 0
     while not stopped do
       local now = System.GetTime()

@@ -152,7 +152,7 @@ end)
 
 Events.Subscribe("cnr:ui:page", function(name, ...)
   if WebUI.GetEventSource() ~= page then return end
-  if handlers[name] then handlers[name](...) end
+  if handlers[name] then CnR.try(handlers[name], ...) end
 end)
 
 -- zamiar dla serwera; serwer i tak sprawdza wszystko sam
@@ -160,6 +160,7 @@ CnR.onPage("send", function(event, ...)
   if type(event) == "string" and event:sub(1, 4) == "cnr:" then Events.CallRemote(event, { ... }) end
 end)
 CnR.onPage("close", CnR.closeMenu)
+CnR.onPage("error", CnR.report)
 CnR.onPage("lang", function(lang)
   CnR.setLang(lang)
   sendTexts()
@@ -206,7 +207,7 @@ Events.Subscribe("scriptInit", function()
   page = WebUI.Create("resource://cnr/ui/index.html", width, height, true)
   WebUI.SetZIndex(page, -1) -- pod czatem
 
-  Thread.Create(function()
+  CnR.loop(function()
     local nextScan, nextSlow, action, shown, board = 0, 0, nil, nil, false
     while true do
       local now = System.GetTime()
@@ -215,7 +216,8 @@ Events.Subscribe("scriptInit", function()
           nextScan, action = now + 200, nil
           if not CnR.menu then
             for _, fn in ipairs(actions) do
-              action = fn()
+              local ok, found = CnR.try(fn) -- błąd jednej podpowiedzi nie zabiera klawisza innym
+              action = ok and found or nil
               if action then break end
             end
           end
@@ -234,7 +236,7 @@ Events.Subscribe("scriptInit", function()
         padKeys(now)
         local wantsMenu = padMenu(now)
         if not CnR.menu and not Chat.IsInputActive() and not Game.IsPauseMenuActive() then
-          if action and (pressed(keys.use) or Game.IsButtonJustPressed(0, pad.use.id)) then action.run()
+          if action and (pressed(keys.use) or Game.IsButtonJustPressed(0, pad.use.id)) then CnR.try(action.run)
           elseif wantsMenu or pressed(keys.menu) then CnR.openMenu("main")
           elseif pressed(keys.tasks) then CnR.ui("tasks", {}) end
         end

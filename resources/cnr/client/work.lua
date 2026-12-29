@@ -331,7 +331,7 @@ end
 CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, extras, health, issue)
   local request = { key = key ~= "" and key or nil }
   loadingCar = request
-  Thread.Create(function()
+  CnR.thread(function()
     local model = CnR.loadModel(name)
     if loadingCar ~= request then
       if model then Game.MarkModelAsNoLongerNeeded(model) end
@@ -379,7 +379,7 @@ local function markCar()
 end
 
 Events.Subscribe("scriptInit", function()
-  Thread.Create(function()
+  CnR.loop(function()
     local reportedAt, garageCheck = 0, 0
     while true do
       local drawing = markCar()

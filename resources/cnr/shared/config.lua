@@ -586,6 +586,7 @@ Config = {
         hakuchou    = { group = "bikes", model = "HAKUCHOU",    price = 70000, level = 17 },
         hellfury    = { group = "bikes", model = "HELLFURY",    price = 90000, level = 19 },
     },
+    errors = { max = 20, length = 240, pause = 1000 }, -- zgłoszenia błędów skryptu od jednego gracza; pauza przed wznowieniem pętli
     carSell = 0.5,                  -- tyle ceny wraca przy sprzedaży
     -- numer koloru z gry -> RGB z https://happinessmp.net/docs/game/vehicle
     carColours = {

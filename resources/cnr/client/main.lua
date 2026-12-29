@@ -4,6 +4,36 @@ CnR.state = { role = "", money = 0, xp = 0, level = 1, stars = 0, loot = 0 }
 
 local commands, markers = {}, {}
 
+-- Błąd skryptu idzie do logu gry i raz na sesję do logu serwera; bez tego nikt by się o nim nie dowiedział.
+local reported, reports = {}, 0
+function CnR.report(err)
+  local text = tostring(err):gsub("[^\32-\126]", "?"):sub(1, Config.errors.length)
+  if text == "" or reported[text] then return end
+  reported[text] = true
+  Console.Log("[cnr] " .. text)
+  reports = reports + 1
+  if reports <= Config.errors.max then Events.CallRemote("cnr:error", { text }) end
+end
+
+-- jak pcall, tylko zgłasza błąd
+function CnR.try(fn, ...)
+  local out = table.pack(pcall(fn, ...))
+  if not out[1] then CnR.report(out[2]) end
+  return table.unpack(out, 1, out.n)
+end
+
+-- Jednorazowy wątek.
+function CnR.thread(fn)
+  Thread.Create(function() CnR.try(fn) end)
+end
+
+-- Pętla na całą grę: po błędzie rusza od nowa, zamiast zniknąć do końca sesji.
+function CnR.loop(fn)
+  Thread.Create(function()
+    while not CnR.try(fn) do Thread.Pause(Config.errors.pause) end
+  end)
+end
+
 -- Powiadomienie na ekranie; chat = true: na czat, a przy otwartym menu także w nim.
 -- Bez działającej strony wszystko idzie na czat.
 local function tell(text, chat)
@@ -39,7 +69,7 @@ function CnR.sends(command, event, ...)
 end
 
 function CnR.hear(name, fn)
-  Events.Subscribe(name, fn, true)
+  Events.Subscribe(name, function(...) CnR.try(fn, ...) end, true)
 end
 
 -- sprzątanie po zatrzymaniu trybu
@@ -206,7 +236,7 @@ end
 
 Events.Subscribe("sessionInit", function()
   if Config.dev then Console.Log("[TEST] cnr sessionInit") end
-  Thread.Create(CnR.spawn)
+  CnR.thread(CnR.spawn)
 end)
 
 Events.Subscribe("scriptInit", function()
@@ -215,7 +245,7 @@ Events.Subscribe("scriptInit", function()
   CnR.show("welcome")
   CnR.show("data_notice")
 
-  Thread.Create(function()
+  CnR.loop(function()
     while true do
       if CnR.spawned then
         local _, char = CnR.me()
@@ -237,7 +267,7 @@ Events.Subscribe("chatCommand", function(text)
   local words = {}
   for word in text:gmatch("%S+") do words[#words + 1] = word end
   local fn = commands[words[1]]
-  if fn then fn(table.unpack(words, 2)) else CnR.show("unknown_command") end
+  if fn then CnR.try(fn, table.unpack(words, 2)) else CnR.show("unknown_command") end
 end)
 
 CnR.command("/help", function()
