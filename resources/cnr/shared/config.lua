@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.6.1",
+    version = "0.6.2",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -638,7 +638,7 @@ Config = {
         stops = { 18, 19, 20, 21, 23, 25, 28, 29, 37, 40, 45 },
         orders = 8, ttl = 180000, stagger = 15000, startRadius = 32, poll = 2000,
         distance = 1200, radius = 16, stop = 1, unload = 5000, speed = 32,
-        base = 70, perKm = 350, chain = 4, limit = 3, back = 90,
+        base = 200, perKm = 600, chain = 4, limit = 3, back = 90,
         -- kontrola policji: metry, przerwa na kierowcę (ms), nagroda za kontrabandę; tip = szansa na donos przy załadunku
         inspect = { distance = 6, cooldown = 120000, reward = 300, xp = 40, tip = 0.3 },
         cargo = {                   -- model: tym i tylko tym autem wozi się ładunek

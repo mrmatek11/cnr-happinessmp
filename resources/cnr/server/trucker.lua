@@ -3,6 +3,13 @@ local cfg = Config.trucker
 local base, yard = cfg.spots[1], cfg.spots[2]
 local civ = { role = "civ", alive = true }
 local issue, leases = 0, {}
+-- Załadunek jest tam, gdzie auto się pojawia: środek stanowisk przy dyspozytorze. Bez dojazdu po towar.
+local depots = {}
+for spot, lane in pairs({ [base] = cfg.lane, [yard] = cfg.yard.lane }) do
+  local x, y = 0, 0
+  for _, bay in ipairs(lane) do x, y = x + bay[1] / #lane, y + bay[2] / #lane end
+  depots[spot] = { x = x, y = y, z = spot.z }
+end
 
 -- dyspozytornia, przy której stoi gracz, albo nil
 local function desk(p)
@@ -74,9 +81,14 @@ function CnR.resumeTruck(p, j, pausedAt)
   end
   spawn(p)
   -- Po wypłacie powrót przez ostatni punkt, bez premii za samą teleportację.
+  local function fastest() return math.ceil(CnR.distance(j.base, j.target) / j.cargo.speed) * 1000 + cfg.unload end
+  if j.load then -- towar czeka przy dyspozytorze, u którego auto wraca
+    j.load = depots[j.base]
+    if j.due then j.due = math.max(j.due, fastest()) end
+  end
   if j.limit then
     local left = j.limit - (pausedAt - j.startedAt)
-    j.limit = math.max(left, math.ceil(CnR.distance(j.base, j.target) / j.cargo.speed) * 1000 + cfg.unload)
+    j.limit = math.max(left, fastest())
   end
   local minimum = j.minTime or 0
   route(p, j, j.load and "truckload" or (j.kind == "truck" or j.kind == "trucklost") and "truck" or "truckcheck",
@@ -135,17 +147,6 @@ function CnR.truckStopped(p, point)
   return p.onFoot == false and p.speed <= cfg.stop and CnR.near(p, point, cfg.radius)
 end
 
--- Załadunek dla kursu z bazy: jeden z trzech punktów, które najmniej wydłużają drogę.
-local function loadingFor(from, target, choices)
-  local points = {}
-  for _, index in ipairs(choices) do
-    if Config.places[index] ~= target then points[#points + 1] = index end
-  end
-  local function trip(index) return CnR.distance(from, Config.places[index]) + CnR.distance(Config.places[index], target) end
-  table.sort(points, function(a, b) return trip(a) < trip(b) end)
-  return points[math.random(math.min(3, #points))]
-end
-
 -- Jedna pula na punkt załadunku. Wygasłe wpisy wymieniamy przed odczytem i przyjęciem.
 local boards, serial = {}, 0
 local function board(from)
@@ -161,19 +162,13 @@ local function board(from)
   local available = { table.unpack(choices) }
   for i = 1, cfg.orders + #Config.company.cargo do
     local row = rows[i]
-    if not row or row.expires <= now or row.target.disabled or row.target.inside or CnR.distance(from, row.target) ~= row.direct
-      or row.load and row.load.disabled then
+    if not row or row.expires <= now or row.target.disabled or row.target.inside or CnR.distance(from, row.target) ~= row.distance then
       local index = #available > 0 and table.remove(available, math.random(#available)) or CnR.pick(choices)
       rows[i] = nil
       if index then
         local target = Config.places[index]
-        local loading = (from == base or from == yard) and loadingFor(from, target, choices)
-        local load = loading and Config.places[loading] or nil
-        local direct = CnR.distance(from, target)
-        local leg = load and CnR.distance(load, target) or direct
         serial = serial + 1
-        rows[i] = { id = serial, index = index, target = target, direct = direct, load = load, loadIndex = loading or nil,
-          leg = leg, distance = load and CnR.distance(from, load) + leg or direct,
+        rows[i] = { id = serial, index = index, target = target, distance = CnR.distance(from, target),
           cargo = Config.company.cargo[i - cfg.orders] or cfg.cargo[(i - 1) % #cfg.cargo + 1], expires = now + cfg.ttl + i * cfg.stagger }
       end
     end
@@ -194,7 +189,7 @@ local function quote(p, row, count, c, first)
     return math.floor(amount * bonus)
   end
   return rate(first and pay or pay * (100 - cfg.rental) / 100), rate(pay), math.floor((Config.job.xpBase + Config.job.xpPerKm * km) * bonus),
-    cargo.speed and math.ceil(row.leg / cargo.speed) * 1000 + cfg.unload
+    cargo.speed and math.ceil(row.distance / cargo.speed) * 1000 + cfg.unload
 end
 
 local function origin(p)
@@ -235,7 +230,7 @@ local function panel(p, open)
     for _, row in ipairs(board(from)) do
       if eligible(c, row) and (not j or fits(j, row)) then
       local pay, ownPay, _, limit = quote(p, row, j and j.count + 1 or 1, c, data.stats.runs == 0)
-      data.orders[#data.orders + 1] = { id = row.id, key = row.cargo.model:lower(), ownPay = ownPay, from = j and j.index or 0, load = row.loadIndex, to = row.index,
+      data.orders[#data.orders + 1] = { id = row.id, key = row.cargo.model:lower(), ownPay = ownPay, from = j and j.index or 0, to = row.index,
         cargo = row.cargo.key, model = row.cargo.tier and row.cargo.model, level = row.cargo.level, metres = math.ceil(row.distance), pay = pay,
         left = math.ceil((row.expires - now) / 1000), limit = limit and limit / 1000, van = row.cargo.van }
       end
@@ -302,8 +297,9 @@ local function take(p, rows, i, own)
   local pay = key and full or rent
   rows[i] = nil
   local from = old and old.base or desk(p) or base
+  local load = not old and depots[from] or nil -- w serii towar czeka na miejscu
   local j = { own = key, vehicle = old and old.vehicle, base = from, target = target, index = row.index, cargo = cargo, count = count, health = old and old.health or cfg.full,
-    pay = pay, xp = xp, load = row.load, due = limit, limit = not row.load and limit or nil, metres = math.floor(row.distance) }
+    pay = pay, xp = xp, load = load, due = limit, limit = not load and limit or nil, metres = math.floor(row.distance) }
   if c then
     j.company, j.share = c.id, c.share
     if Config.company.levels[c.level].paint then
@@ -313,7 +309,7 @@ local function take(p, rows, i, own)
   end
   p.job, p.firstTruck = j, nil
   if not old then spawn(p) else j.issue, j.absent = old.issue, old.absent end
-  if j.load then route(p, j, "truckload", old and old.target or from, j.load) else route(p, j, "truck", old.target, target) end
+  if j.load then route(p, j, "truckload", from, j.load) else route(p, j, "truck", old.target, target) end
   if j.limit then CnR.say(p, "truck_time", limit / 1000) end
   CnR.say(p, "truck_load", CnR.t(p.lang, "cargo_" .. cargo.key), count, (count - 1) * cfg.chain, j.pay)
 end

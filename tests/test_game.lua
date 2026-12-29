@@ -169,6 +169,8 @@ act(1, "cnr:bank")
 assert(thief.loot == 0 and thief.money == cash - Config.police.fine + Config.export.reward)
 
 -- wyjście w trakcie napadu: alarm gaśnie, po powrocie zostają gwiazdki, kasa, auto i cooldown
+local hotBonus = Config.event.hotBonus
+Config.event.hotBonus = 0 -- sklep bywa akurat gorącym miejscem i premia zmieniałaby łup
 go(1, Config.places[3])
 Mock.run(60000) play(2000)
 act(1, "cnr:rob:start", 3)
@@ -187,6 +189,7 @@ assert(back.money == money and back.xp >= xp and #CnR.carsOf(back) == 1)
 go(1, Config.places[4])
 act(1, "cnr:rob:start", 4)
 assert(not back.rob, "ponowne wejście nie kasuje cooldownu")
+Config.event.hotBonus = hotBonus
 
 -- zdarzenia co 10 minut
 local seen = {}

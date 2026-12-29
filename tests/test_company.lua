@@ -122,7 +122,7 @@ for i, spot in ipairs(truck.spots) do
   local j = q.job
   local spawn = Mock.last(q.id, "cnr:trucker:spawn")
   assert(spawn[2] == row.model and spawn[3] == i and spawn[5] == cfg.colours[1])
-  local distance = CnR.distance(spot, j.load) + CnR.distance(j.load, j.target)
+  local distance = CnR.distance(spot, j.target)
   local gross = math.floor((truck.base + truck.perKm * (distance / 1000)) * (100 + j.cargo.premium) / 100
     * (i == 1 and 100 or 100 - truck.rental) / 100 * 115 / 100)
   assert(j.pay == gross)
