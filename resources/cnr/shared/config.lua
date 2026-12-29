@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.2.1",
+    version = "0.3",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -452,6 +452,13 @@ Config = {
     },
     carCooldown = 60000,
     garage = { places = { base = true, garage = true, dealer = true }, carDistance = 12, sprite = 75 },
+    -- Lakiernia w miejscach typu garage. Płaci się za każdą zmienioną rzecz, prywatne auto zapamiętuje wygląd.
+    workshop = {
+        paint = 400,                -- kolor główny i drugi razem
+        gloss = 150, livery = 500, extras = 200,
+        -- "Lakieruj i zgub policję": tylko w aucie, do max gwiazdek i bez policjanta w promieniu police.chaseDistance
+        stars = { max = 3, price = 500, cooldown = 600000 }, -- price za każdą gwiazdkę, oprócz lakieru
+    },
 
     jobs = {                        -- zadania z NPC, działają na pustym serwerze
         courier = { role = "civ" }, -- dowieź paczkę
@@ -648,6 +655,16 @@ Config = {
     },
 
     -- Ludzie za ladą i na mieście. Stoją tylko u klienta, serwer o nich nie wie.
+    markers = {                     -- koła na ziemi przy miejscach; ikony na mapie są niezależne
+        distance = 40, text = 30,   -- z tylu metrów widać koło i napis; warsztat jest 25 m od startu
+        label = { garage = true },  -- nad tymi typami miejsc stoi napis z nazwą
+        height = 1.4, scale = 0.35, -- napis: metry nad miejscem i wielkość
+        colours = {                 -- typ miejsca -> kolor koła; bez wpisu nie ma koła
+            base = { 255, 170, 0 }, garage = { 0, 190, 255 }, dealer = { 170, 90, 255 }, guns = { 230, 50, 50 },
+            bank = { 40, 170, 70 }, clothes = { 255, 110, 190 }, hospital = { 120, 235, 215 }, police = { 60, 110, 255 },
+            shop = { 240, 240, 240 }, food = { 240, 240, 240 }, bar = { 240, 240, 240 }, club = { 240, 240, 240 },
+        },
+    },
     npc = {
         distance = 60,              -- dalej znikają
         inside = 25,                -- za ladą dopiero z tylu metrów, gdy wnętrze jest już wczytane
@@ -669,6 +686,7 @@ Config = {
 -- Źródło: pliki mapy gry (wejścia do prawdziwych lokali, punkty ze skryptów ulicznych). Z inside: sprzedawca w
 -- środku za ladą (z = podłoga + 1, dane wnętrz mlo), bez inside: 2 m przed drzwiami.
 -- Drzwi mogą być zamknięte w multi, NIESPRAWDZONE w grze. Poprawki: /place, nowe miejsca: /mark TYP.
+-- atBase: punkt należy do bazy, więc nie ma tam napadów, zdarzeń, celów zadań ani skrytek.
 -- W miejscu stoi człowiek z Config.npc.models; heading (opcjonalny) = w którą stronę patrzy.
 Config.places = {
     { kind = "clothes",  x = 10.8, y = -657.2, z = 14.9 }, -- Perseus
@@ -714,4 +732,32 @@ Config.places = {
     { kind = "guns",     x = 1055.4, y = 86.1, z = 34.2 }, -- sklep z bronią, Broker
     { kind = "guns",     x = 71.0, y = -343.1, z = 11.2 }, -- sklep z bronią, Chinatown
     { kind = "base",     x = -278.9, y = -604.8, z = 5.2 }, -- 4 m przed startem
+    { kind = "garage",   x = -269.0, y = -627.0, z = 5.2, atBase = true }, -- warsztat przy bazie, wyspa między jezdniami pętli przed ratuszem
+}
+
+-- Obiekty z gry przy bazie. Każdy klient stawia je u siebie, serwer o nich nie wie. Modele i zasady: docs/SCENERIA.md
+Config.scenery = {
+    on = true,       -- false wyłącza całą scenerię
+    limit = 30,      -- więcej obiektów z listy nie stawiamy
+    distance = 90,   -- z tylu metrów się pojawiają
+    drop = 1.5,      -- gdy grunt różni się od z o więcej metrów, obiektu nie ma
+    objects = {      -- z = grunt, nie wysokość postaci; gotową linię drukuje /obj MODEL (Config.dev)
+        { model = "cj_SECURITY_hut_1", x = -268.8, y = -619.2, z = 4.1, heading = 0 }, -- budka warsztatu, na wyspie na północ od mechanika
+        { model = "BM_generator_2", x = -266.1, y = -619.2, z = 4.1, heading = 90 }, -- agregat przy budce
+        { model = "BM_drum_1", x = -270.3, y = -617.4, z = 4.1, heading = 0 }, -- beczka
+        { model = "BM_drum_10", x = -269.6, y = -616.9, z = 4.1, heading = 0 }, -- beczka
+        { model = "EC_hbr_trucktyre", x = -266.2, y = -617.3, z = 4.1, heading = 0 }, -- opona
+        { model = "CJ_Pallet_trolly_2", x = -269.6, y = -613.2, z = 4.1, heading = 0 }, -- wózek
+        { model = "CJ_IND_LIGHT_4", x = -267.9, y = -613.2, z = 4.1, heading = 0 }, -- lampa robocza
+        { model = "BM_CONE_1", x = -271.3, y = -618.7, z = 4.1, heading = 0 }, -- cztery pachołki wyznaczają stanowisko
+        { model = "BM_CONE_1", x = -271.6, y = -621.6, z = 4.1, heading = 0 },
+        { model = "BM_CONE_1", x = -264.9, y = -618.0, z = 4.1, heading = 0 },
+        { model = "BM_CONE_1", x = -265.1, y = -621.8, z = 4.1, heading = 0 },
+        { model = "CJ_BARRIER_8", x = -259.8, y = -588.2, z = 4.1, heading = 30 }, -- wyjazd z parkingu, strona północna
+        { model = "BM_CONE_1", x = -257.6, y = -588.4, z = 4.1, heading = 0 },
+        { model = "CJ_BARRIER_8", x = -253.0, y = -597.8, z = 4.1, heading = 30 }, -- wyjazd z parkingu, strona południowa
+        { model = "BM_CONE_1", x = -250.8, y = -596.0, z = 4.1, heading = 0 },
+        { model = "cj_parking_sign_1", x = -280.6, y = -588.9, z = 4.1, heading = 30 }, -- znak przy miejscach na auta
+        { model = "NY_MAN_FD_LAMP1", x = -292.0, y = -606.8, z = 4.1, heading = 0 }, -- latarnia za miejscami na auta
+    },
 }

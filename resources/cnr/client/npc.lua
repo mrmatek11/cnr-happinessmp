@@ -15,7 +15,8 @@ local handsUp = {}    -- placeId -> koniec; tylko na słowo serwera
 local defense         -- obrona na tym kliencie do końca naszego udziału
 local robUntil = 0    -- koniec naszego napadu
 local nextRob = 0
-local blips, stopped, started, near = {}, false, false, nil
+local blips, stopped, started = {}, false, false
+local nearby, labels = {}, {} -- miejsca z kołem w tej chwili: { place, colour, label }; gotowe napisy
 
 ---------------------------------------------------------------- ludzie
 
@@ -99,7 +100,7 @@ local function armed(char)
 end
 
 local function robbable(slot)
-  return math.type(slot) == "integer" and Config.robbery.kinds[Config.places[slot].kind] ~= nil
+  return math.type(slot) == "integer" and not Config.places[slot].atBase and Config.robbery.kinds[Config.places[slot].kind] ~= nil
 end
 
 CnR.addAction(function()
@@ -213,11 +214,43 @@ CnR.hear("cnr:rob", function(placeId, msLeft, id, delay, dead)
   end
 end)
 
+---------------------------------------------------------------- koła na ziemi
+
+-- Koło nie czeka na postać, więc widać je od razu po wejściu do gry.
+local function findNearby(me)
+  nearby = {}
+  local markers = Config.markers
+  for _, place in ipairs(Config.places) do
+    local colour, d = markers.colours[place.kind], CnR.distance(me, place)
+    if colour and not place.disabled and d <= (place.inside and Config.npc.inside or markers.distance) then
+      local key
+      if markers.label[place.kind] and d <= markers.text then
+        key = "CNRM" .. CnR.lang .. place.kind
+        if not labels[key] then
+          Text.AddEntry(key, CnR.t(CnR.lang, "place_" .. place.kind))
+          labels[key] = true
+        end
+      end
+      nearby[#nearby + 1] = { place = place, colour = colour, label = key }
+    end
+  end
+end
+
+local function drawNearby()
+  local markers = Config.markers
+  for _, mark in ipairs(nearby) do
+    local p, c = mark.place, mark.colour
+    -- z - 1: pozycja postaci jest ok. metr nad ziemią
+    Game.DrawCheckpoint(p.x + 0.0, p.y + 0.0, p.z - 1.0, 1.5, c[1], c[2], c[3])
+    if mark.label then CnR.worldText(mark.label, p.x + 0.0, p.y + 0.0, p.z + markers.height, c, 255, markers.scale, 0) end
+  end
+end
+
 ---------------------------------------------------------------- pętla i sprzątanie
 
 function CnR.refreshPlace(id)
   local spot = Config.places[id]
-  if near == spot then near = nil end
+  nearby = {}
   remove(id)
   if blips[id] then Game.RemoveBlip(blips[id]) blips[id] = nil end
   if started and not stopped and not spot.disabled and sprites[spot.kind] then
@@ -255,24 +288,18 @@ Events.Subscribe("scriptInit", function()
         if CnR.market then update("market", CnR.market, 1, me) end
         if job then update("job", job, math.floor(math.abs(job.x + job.y)) + 1, me) end
 
-        near = nil
-        local best = math.huge
         for slot, entry in pairs(peds) do
-          if exists(entry) then
-            turn(slot, entry, me)
-            local d = CnR.distance(me, entry.place)
-            if math.type(slot) == "integer" and d < best then near, best = entry.place, d end
-          end
+          if exists(entry) then turn(slot, entry, me) end
         end
+        findNearby(me)
         defend(me, now)
         aim(me)
         CnR.checkPreview()
       end
 
-      -- z - 1: pozycja postaci jest ok. metr nad ziemią
-      if near then Game.DrawCheckpoint(near.x + 0.0, near.y + 0.0, near.z - 1.0, 1.5, 255, 170, 0) end
+      drawNearby()
       if CnR.characterView() then CnR.updateCharacter() end
-      Thread.Pause((near or CnR.characterView()) and 0 or 250)
+      Thread.Pause((nearby[1] or CnR.characterView()) and 0 or 250)
     end
   end)
 end)

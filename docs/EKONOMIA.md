@@ -30,7 +30,7 @@ Wartości bazowe pochodzą z [config.lua](../resources/cnr/shared/config.lua). [
 | Redzone | $150 i 15 XP | różne IP, limit pary i premie za serię |
 | Obława | $2000 za ucieczkę, $800 za zatrzymanie | co najmniej trzech aktywnych graczy |
 
-Mandat kosztuje $150, szpital pobiera do $100, a naprawa $250. Za sprzedaż auta wraca połowa ceny zaokrąglona w dół. Garaż ma jedno miejsce na starcie i kolejne co trzy poziomy. Parkowanie nic nie kosztuje.
+Mandat kosztuje $150, szpital pobiera do $100, a naprawa $250. W warsztacie lakier kosztuje $400, połysk $150, malowanie $500, dodatki $200, a zgubienie policji dodatkowo $500 za gwiazdkę (do 3, raz na 10 min). Za sprzedaż auta wraca połowa ceny zaokrąglona w dół. Garaż ma jedno miejsce na starcie i kolejne co trzy poziomy. Parkowanie nic nie kosztuje.
 
 ## Jak mierzyć tempo
 

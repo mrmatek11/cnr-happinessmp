@@ -1,8 +1,23 @@
 # Historia zmian
 
+## 0.3
+
+- Warsztat z podglądem na żywo: lakier główny i drugi, połysk, malowania i dodatki, naprawa z myciem. Prywatne auto zapamiętuje wygląd. Za dopłatą nowy lakier gubi policję (do 3 gwiazdek). Drugi warsztat stoi przy bazie. Komendy `/workshop`, `/paint`, `/respray`, `/livery`, `/extra`.
+- Obiekty z gry przy bazie: stanowisko warsztatu z budką i pachołkami, bariery przy wyjeździe, znak parkingu i latarnia. Układ i wyłącznik są w `Config.scenery`, a `/obj MODEL` przy `Config.dev` stawia obiekt próbny i drukuje linię do configu.
+- Koła na ziemi przy wszystkich miejscach w zasięgu 40 m od razu po wejściu, każdy typ w swoim kolorze. Dotąd było jedno koło, dopiero gdy pojawiła się postać. Nad warsztatem stoi napis.
+
+## 0.2.1
+
+- Po zamknięciu menu gracz znowu może się ruszać.
+- Po zalogowaniu od razu grasz jako cywil. Rolę zmienia pracownik bazy.
+- Osobny poziom służby policjanta, medyka i mechanika, który odblokowuje mundury i auta służbowe.
+
 ## 0.2
 
 - Serwer na hasło: plik `haslo-serwera.txt` obok `cnr.db`. Bez hasła nie da się założyć konta, a niezalogowany gracz wylatuje po 5 minutach.
+
+## 0.1 (wersja testowa)
+
 - Panel zadań na ekranie: pierwsze kroki, potem wyzwania dnia, z postępem, wskazówką i nagrodą. F7 albo `/tasks` chowa go i pokazuje.
 - Podpowiedzi ważnych klawiszy na dole ekranu, także dla pada.
 - Menu główne jako kafelki, po trzy w rzędzie. Strzałki i krzyżak chodzą w cztery strony.

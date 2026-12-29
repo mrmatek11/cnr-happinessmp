@@ -98,11 +98,11 @@ function CnR.minutesLeft(endsAt)
   return math.ceil((endsAt - System.GetTime()) / Config.minute)
 end
 
--- włączone miejsca na zewnątrz (za ladą nic się nie dzieje), dla których fits(place) jest prawdą
+-- włączone miejsca na zewnątrz (za ladą i w punktach bazy nic się nie dzieje), dla których fits(place) jest prawdą
 function CnR.placesWhere(fits)
   local list = {}
   for _, place in ipairs(Config.places) do
-    if not place.disabled and not place.inside and fits(place) then list[#list + 1] = place end
+    if not place.disabled and not place.inside and not place.atBase and fits(place) then list[#list + 1] = place end
   end
   return list
 end

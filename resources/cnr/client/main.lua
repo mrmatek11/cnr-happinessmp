@@ -49,6 +49,27 @@ function CnR.onStop(fn)
   end)
 end
 
+-- Napis nad punktem na mapie, na jedną klatkę. key = wpis z Text.AddEntry, offset = ułamek ekranu w górę.
+function CnR.worldText(key, x, y, z, colour, alpha, scale, offset, log)
+  local viewport = Game.GetGameViewportId()
+  local ok, sx, sy = Game.GetViewportPositionOfCoord(x, y, z, viewport)
+  -- Jednostki projekcji do potwierdzenia w grze.
+  local pixels = ok and (sx > 1 or sy > 1)
+  if pixels or log then
+    local width, height = Game.GetScreenResolution()
+    if log then log("tag x=%s y=%s viewport=%d ekran=%dx%d", sx, sy, viewport, width, height) end
+    if pixels then sx, sy = sx / width, sy / height end
+  end
+  if not ok then return end
+  sy = sy - offset
+  if sx < 0 or sx > 1 or sy < 0 or sy > 1 then return end
+  Game.SetTextCentre(true)
+  Game.SetTextScale(scale, scale)
+  Game.SetTextColour(colour[1], colour[2], colour[3], alpha)
+  Game.DisplayText(sx, sy, key)
+  Game.SetTextCentre(false)
+end
+
 -- Znacznik na mapie; ten sam klucz przesuwa istniejący. sprite: https://happinessmp.net/docs/game/blips
 function CnR.marker(key, x, y, z, sprite, route, colour)
   local blip = markers[key]
@@ -183,7 +204,7 @@ Events.Subscribe("chatCommand", function(text)
 end)
 
 CnR.command("/help", function()
-  for _, key in ipairs({ "help", "help_data", "help_police", "help_medic", "help_mech", "help_work", "help_freeroam", "help_drift", "help_party", "help_gang", "help_race", "help_progress", "help_waves", "help_redzone", "help_club" }) do CnR.show(key) end
+  for _, key in ipairs({ "help", "help_data", "help_police", "help_medic", "help_mech", "help_work", "help_workshop", "help_freeroam", "help_drift", "help_party", "help_gang", "help_race", "help_progress", "help_waves", "help_redzone", "help_club" }) do CnR.show(key) end
 end)
 
 function CnR.setLang(lang)

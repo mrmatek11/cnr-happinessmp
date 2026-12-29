@@ -125,7 +125,46 @@ function hudSettings(key) {
       { pressed: hudPrefs[key] === v })))];
 }
 
+// warsztat: S.paint = wybór (-1 = bez zmian), look z gry = to, co auto ma teraz
+const paintNow = i => S.paint[i] >= 0 ? S.paint[i] : num(list(obj(S.workshop).look)[i]);
+function setPaint(i, value) {
+  S.paint[i] = value === num(list(obj(S.workshop).look)[i]) ? -1 : value;
+  call("workshop", "look", ...S.paint);
+}
+
 const VIEWS = {
+  workshop() {
+    const d = filled(S.workshop), cfg = obj(S.catalog.workshop), hiding = obj(cfg.stars), s = st();
+    const repair = shelf(list(S.catalog.goods).filter(g => obj(g.places)[S.menu]), "goods");
+    if (!d) return [note(t("ui_workshop_none"), "none"), repair];
+    const [c1, c2, gloss, livery, extras] = S.paint, painted = c1 >= 0 || c2 >= 0;
+    const price = (painted && cfg.paint) + (gloss >= 0 && cfg.gloss) + (livery >= 0 && cfg.livery) + (extras >= 0 && cfg.extras);
+    const full = price + num(s.stars) * hiding.price, own = d.car !== "-";
+    const poor = sum => num(s.money) < sum ? t("ui_need_money", money(sum - num(s.money))) : null;
+    const reason = price ? poor(price) : t("ui_workshop_pick");
+    const hide = s.stars > hiding.max ? t("ui_workshop_hot", hiding.max) : painted ? poor(full) : t("ui_workshop_pick");
+    return [
+      head(t(own ? "item_" + d.car : "ui_workshop_other"), money(s.money)),
+      repair,
+      !own && note(t("ui_workshop_unsaved"), "unsaved"),
+      h("div.seg", { "data-k": "part" }, [0, 1, 2].map(i => button(t("ui_paint_" + i), "part", i, { pressed: S.part === i }))),
+      h("div.swatches", { "data-k": "paints" }, list(S.catalog.colours).map(([n]) => h("button.swatch", {
+        type: "button", "data-act": "paint", "data-arg": n, "data-k": "p" + n, "aria-pressed": String(n === paintNow(S.part)),
+        "aria-label": `${t("ui_workshop_paint")} ${n}`, style: `--c:${colourHex(n)}`,
+      }))),
+      num(d.liveries) > 0 && [h("small", { "data-k": "livery" }, t("ui_livery")),
+        h("div.seg", { "data-k": "liveries" }, Array.from({ length: num(d.liveries) }, (_, i) =>
+          button(i + 1, "livery", i, { pressed: paintNow(3) === i })))],
+      list(d.extras).length > 0 && [h("small", { "data-k": "extra" }, t("ui_extras")),
+        h("div.seg", { "data-k": "extras" }, list(d.extras).map(i =>
+          button(i, "extra", i, { pressed: (paintNow(4) >> i - 1 & 1) === 1 })))],
+      button(`${t("ui_workshop_buy")} · ${money(price)}`, "workshop", 0, { reason, cls: "wide", k: "order" }),
+      num(s.stars) > 0 && s.role === "civ" && [
+        button(`${t("ui_workshop_hide")} · ${money(full)}`, "workshop", 1, { reason: hide, cls: "wide", k: "hide" }),
+        note(hide || t("ui_workshop_hide_note", Math.round(hiding.cooldown / 60000)), "hide-note")],
+    ];
+  },
+
   profile() {
     const s = st(), x = xpInfo(), all = unlocks(), step = firstStep(), job = filled(S.job);
     const next = Math.min(...all.filter(e => e.level > s.level).map(e => e.level));
