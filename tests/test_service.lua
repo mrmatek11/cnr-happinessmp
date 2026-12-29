@@ -91,9 +91,78 @@ start(cop, "witness")
 Mock.run(Config.job.timeout + 1000)
 assert(not cop.job and cop.money == paid, "limit całego zadania")
 
--- zwykły patrol i pacjent działają po staremu
-assert(start(cop, "patrol").kind == "patrol" and not cop.job.service)
-fire(2, "cnr:job:quit")
+-- Centrala: samo dotarcie ani zgłoszenie z miejsca bez przejazdu nie płaci.
+at(cop, Config.spawn)
+tick()
+local offer = assert(cop.offer)
+fire(2, "cnr:job:start", "patrol")
+job = assert(cop.job)
+assert(job.target == offer and offer.kind == "point")
+Mock.now = Mock.now + math.ceil(job.minTime)
+at(cop, job)
+cop.onFoot = true
+Mock.run(Config.police.arrestTime + Config.tick * 2)
+fire(2, "cnr:job:reach")
+fire(2, "cnr:patrol", "arrest")
+assert(cop.job and job.metres == 0 and cop.money == paid)
+civ.stars = 1
+tick()
+assert(not cop.job and not start(cop, "patrol"))
+civ.stars = 0
+
+for _, result in ipairs({ "arrest", "force" }) do
+  job = assert(start(cop, "patrol"))
+  local origin, before = cop.pos, cop.xp
+  local steps = math.ceil(CnR.distance(origin, job) / 40)
+  for i = 1, steps do
+    Mock.run(1000)
+    local function part(k) return origin[k] + (job[k] - origin[k]) * i / steps end
+    Mock.fire(2, "cnr:pos", part("x"), part("y"), part("z"), false)
+  end
+  tick()
+  fire(2, "cnr:patrol", result)
+  assert(cop.job and not job.since and job.metres >= job.required)
+  Mock.fire(2, "cnr:pos", job.x, job.y, job.z, true)
+  tick()
+  fire(2, "cnr:patrol", result)
+  assert(cop.job, "za krótko na miejscu")
+  Mock.now = math.max(Mock.now, job.startedAt + math.ceil(job.minTime))
+  at(cop, job)
+  Mock.run(Config.police.arrestTime)
+  fire(2, "cnr:patrol", "invalid")
+  assert(cop.job)
+  civ.stars = 1
+  fire(2, "cnr:patrol", result)
+  assert(cop.job and cop.money == paid, "poszukiwany przed następnym taktem")
+  civ.stars = 0
+  at(cop, Config.spawn)
+  fire(2, "cnr:patrol", result)
+  assert(cop.job and cop.money == paid, "wypłata poza miejscem")
+  at(cop, job)
+  local scale = result == "arrest" and 1 or Config.jobs.patrol.force
+  local earned = math.floor(job.xp * scale)
+  paid = paid + math.floor(job.pay * scale)
+  fire(2, "cnr:patrol", result)
+  fire(2, "cnr:patrol", result)
+  assert(not cop.job and cop.money == paid and cop.xp == before + earned)
+  CnR.reset(cop)
+  fire(2, "cnr:job:start", "patrol")
+  assert(not cop.job, "reset nie skraca przerwy")
+end
+assert(did["2patrol"] == 3)
+job = assert(start(cop, "patrol"))
+Mock.run(job.limit + Config.tick)
+assert(not cop.job and cop.money == paid)
+assert(start(cop, "patrol"))
+cop.dead = true
+CnR.reset(cop)
+cop.dead = false
+assert(not cop.job and cop.money == paid)
+assert(start(cop, "patrol"))
+cop.leaving = true
+CnR.reset(cop)
+cop.leaving = nil
+assert(not cop.job and not CnR.pausedRole(cop) and cop.money == paid)
 assert(start(med, "patient").kind == "patient")
 fire(1, "cnr:job:quit")
 

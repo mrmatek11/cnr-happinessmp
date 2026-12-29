@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 0.5.1
+
+- Patrol przez /job prowadzi do napadu przy bankomacie. Za zatrzymanie jest dwa razy więcej niż za zabicie. Poszukiwany gracz przerywa zgłoszenie.
+- Od pięciu gwiazdek widać nagrodę za głowę osobno od podstawy za areszt. Ranny policjant nie zatrzymuje spadku gwiazdek.
+- Po służbie znika pusty radiowóz, a spóźniona zapłata mandatu nie daje XP innej roli.
+
 ## 0.5.0
 
 - Firmy transportowe mają własny skład, bank z historią, poziomy i ranking. Szef ustala udział firmy w kursach.

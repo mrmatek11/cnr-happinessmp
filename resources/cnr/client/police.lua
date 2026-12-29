@@ -78,7 +78,7 @@ Thread.Create(function()
         if w then
           local id, x, y, z = tagPosition(target, self, me)
           near[target] = id
-          if id and Game.IsNetworkPlayerVisible(id) then drawTag(w.stars, x, y, z, nil, w.bounty) end
+          if id and Game.IsNetworkPlayerVisible(id) then drawTag(w.stars, x, y, z, nil, w.huntPrize) end
         else
           near[target] = nil
         end
@@ -183,9 +183,9 @@ CnR.command("/wanted", function()
   end
 end)
 
-CnR.hear("cnr:wanted", function(target, name, stars, visible, x, y, z, bounty)
+CnR.hear("cnr:wanted", function(target, name, stars, visible, x, y, z, bounty, huntPrize)
   if stars == 0 then return forget(target) end
-  wantedPlayers[target] = { name = name, stars = stars, visible = visible, x = x, y = y, z = z, bounty = bounty or 0, at = System.GetTime() }
+  wantedPlayers[target] = { name = name, stars = stars, visible = visible, x = x, y = y, z = z, bounty = bounty or 0, huntPrize = huntPrize or bounty or 0, at = System.GetTime() }
   paint(target, stars)
   if visible then
     CnR.marker("wanted:" .. target, x, y, z, 6, false, Config.wanted.levels[stars].colour)
@@ -279,7 +279,7 @@ Thread.Create(function()
       for id, w in pairs(wantedPlayers) do
         list[#list + 1] = { id = id, name = w.name, stars = w.stars, colour = Config.wanted.levels[w.stars].chat,
           distance = pos and w.visible and math.floor(CnR.distance(pos, w)) or nil,
-          bounty = pos and w.visible and w.bounty or nil, tracked = id == tracked,
+          bounty = pos and w.visible and w.bounty or nil, huntPrize = w.stars >= Config.hunt.stars and w.huntPrize or nil, tracked = id == tracked,
           text = CnR.t(CnR.lang, reaction(w.stars)) }
       end
       table.sort(list, function(a, b) return a.stars > b.stars or a.stars == b.stars and a.id < b.id end)

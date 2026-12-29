@@ -80,6 +80,7 @@ end)
 local stage
 CnR.hear("cnr:job", function(kind, x, y, z, msLeft)
   if stage then CnR.timer(stage, 0) end
+  if kind == "patrol" then msLeft = Config.jobs.patrol.limit end
   stage = msLeft and kind or nil
   if stage then CnR.timer(stage, msLeft) end
   CnR.unmark("job")
@@ -206,6 +207,15 @@ local function dropCar()
   end
   setCar(nil)
 end
+-- NIESPRAWDZONE w grze: po służbie oddaj radiowóz, także w trakcie ładowania.
+local onDuty
+CnR.hear("cnr:role", function(role)
+  if onDuty and role ~= "cop" then
+    if loadingCar and not loadingCar.key then loadingCar = nil end
+    if car and not privateKey then dropCar() end
+  end
+  onDuty = role == "cop"
+end)
 CnR.onStop(function() loadingCar = nil; dropCar() end)
 
 local function setGarageRoute(place)
