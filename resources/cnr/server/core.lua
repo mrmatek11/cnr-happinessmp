@@ -202,6 +202,9 @@ function CnR.pairReady(kind, earner, other)
   return true
 end
 
+-- tylko dla panelu testowego: ta sama para znowu dostaje nagrody
+function CnR.clearPairs() pairTimes = {} end
+
 local function callAll(list, label, player)
   for _, fn in ipairs(list) do
     local ok, err = pcall(fn, player)

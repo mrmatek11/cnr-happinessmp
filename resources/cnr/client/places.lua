@@ -10,25 +10,27 @@ end)
 
 if not Config.dev then return end
 
-CnR.command("/place", function(word, extra)
+local function place(word, extra)
   local id = word and word:match("^%d+$") and math.tointeger(word)
   if extra or not (id and Config.places[id] or word == "next" or word == "prev"
       or word == "set" or word == "off" or word == "list") then return CnR.show("places_usage") end
   local _, char = CnR.me()
   Events.CallRemote("cnr:place", { id and "go" or word, id or 0, word == "set" and Game.GetCharHeading(char) or 0 })
-end)
+end
+CnR.command("/place", place)
+if CnR.onPage then CnR.onPage("place", place) end
 
 CnR.hear("cnr:place:line", function(line)
   Console.Log(line)
   Chat.AddMessage(line)
 end)
 
-CnR.hear("cnr:place:load", function(id)
+-- Wczytuje teren w punkcie i dopiero wtedy woła done. Nowe żądanie przerywa poprzednie.
+function CnR.loadSpot(id, p, done)
   local request = { id = id }
   loading = request
   Thread.Create(function()
     if loading ~= request then return end
-    local p = Config.places[id]
     local untilAt = System.GetTime() + Config.placeEdit.loadTime
     Game.RequestCollisionAtPosn(p.x, p.y, p.z)
     Game.StartLoadScene(p.x, p.y, p.z)
@@ -40,17 +42,18 @@ CnR.hear("cnr:place:load", function(id)
       end
       loaded = loaded or Game.UpdateLoadScene()
       if loaded and Game.GetGroundZFor3dCoord(p.x, p.y, p.z) then
-        return Events.CallRemote("cnr:place:ready", { id })
+        return done()
       end
       Thread.Pause(0)
     end
   end)
-end)
+end
 
-CnR.hear("cnr:place:go", function(id)
+-- Przenosi razem z autem, tylko po loadSpot z tym samym id.
+function CnR.moveTo(id, p)
   if not loading or loading.id ~= id then return end
   loading = nil
-  local p = Config.places[id]
+  if CnR.closeMenu then CnR.closeMenu() end
   local _, char = CnR.me()
   if Game.IsCharInAnyCar(char) then
     local car = Game.GetCarCharIsUsing(char)
@@ -61,4 +64,10 @@ CnR.hear("cnr:place:go", function(id)
     Game.SetCharCoordinates(char, p.x, p.y, p.z)
     if p.heading then Game.SetCharHeading(char, p.heading) end
   end
+end
+
+CnR.hear("cnr:place:load", function(id)
+  CnR.loadSpot(id, Config.places[id], function() Events.CallRemote("cnr:place:ready", { id }) end)
 end)
+
+CnR.hear("cnr:place:go", function(id) CnR.moveTo(id, Config.places[id]) end)

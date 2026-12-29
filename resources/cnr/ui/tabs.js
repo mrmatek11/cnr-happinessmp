@@ -24,6 +24,12 @@ function buyReason(thing) {
   return null;
 }
 
+// cel panelu testowego: wybrany gracz, a gdy wyszedł, Ty
+function testWho() {
+  const d = obj(S.test), players = list(d.players);
+  return players.find(p => p.id === S.who) || players.find(p => p.id === d.me) || { id: d.me };
+}
+
 // wszystko, co odblokowuje poziom: [{level, name}]
 function unlocks() {
   const c = S.catalog, role = st().role || "civ", out = [];
@@ -380,6 +386,63 @@ const VIEWS = {
         `${roleName(q.role)} · ${t("ui_level_short", q.level)}`,
         q.party ? h("span.tag", null, t("ui_in_party"))
           : (!inParty || leader) && room && button(t("ui_invite_btn"), "invite", q.id)))),
+    ];
+  },
+
+  // Panel testowy: tylko Config.dev i admins.txt. O wszystkim decyduje server/dev.lua.
+  test() {
+    const d = obj(S.test), sub = S.sub || "player", who = testWho(), c = S.catalog;
+    const act = (label, arg, opts) => button(label, "test", arg, opts);
+    const group = (title, ...buttons) => [head(title), h("div.actions.tight", { "data-k": "a:" + title }, buttons)];
+    const things = (title, items, action, ...more) =>
+      group(title, more, list(items).map(i => act(t("item_" + i.key), `${action}:${i.key}`)));
+    const views = {
+      player: () => [
+        group(t("ui_test_money"), [1000, 10000, 100000].map(n => act("+" + money(n), "money:" + n)), act(t("ui_test_zero"), "money:0")),
+        group(t("ui_test_cash"), [1000, 5000].map(n => act("+" + money(n), "cash:" + n)), act(t("ui_test_zero"), "cash:0")),
+        group(t("ui_test_level"), [1, 5, 10, 20, 30, num(c.maxLevel)].map(n => act(String(n), "level:" + n, { pressed: who.level === n })),
+          act(t("ui_test_xp", 500), "xp:500")),
+        group(t("ui_test_stars"), Array.from({ length: num(c.maxStars) + 1 }, (_, n) => act(String(n), "stars:" + n, { pressed: who.stars === n }))),
+        group(t("ui_tab_role"), ["civ", "cop", "med"].map(r => act(roleName(r), "role:" + r, { pressed: who.role === r }))),
+        group(t("ui_test_state"), act(t("ui_test_heal"), "heal"), act(t("ui_test_kill"), "kill"),
+          act(t("ui_test_god"), "god", { pressed: !!who.god }), act(t("ui_test_reset"), "reset")),
+      ],
+      travel: () => [
+        h("div.actions.tight", { "data-k": "go" }, act(t("ui_test_waypoint"), "waypoint"),
+          who.id !== d.me && [act(t("ui_test_goto"), "goto"), act(t("ui_test_bring"), "bring")]),
+        d.place ? group(t("ui_test_edit", d.place), button(t("ui_test_set"), "place", "set"), button(t("ui_test_off"), "place", "off"))
+          : note(t("ui_test_edit_none"), "edit"),
+        head(t("ui_test_places")),
+        h("ul.rows", { "data-k": "places" }, list(S.testPlaces).map(p => row("t" + p.id, t("place_" + p.kind),
+          [`ID ${p.id} · ${distance(p.distance)}`, p.off && t("ui_test_is_off")].filter(Boolean).join(" · "),
+          button(t("ui_test_go"), "place", "go:" + p.id, { pressed: d.place === p.id })))),
+      ],
+      gear: () => [
+        things(t("ui_tab_weapons"), c.weapons, "weapon", act(t("ui_test_all_weapons"), "weapon:all")),
+        things(t("ui_tab_goods"), c.goods, "goods"),
+        list(c.carGroups).map(g => things(t("ui_" + g), list(c.cars).filter(car => car.group === g), "car")),
+      ],
+      events: () => [
+        note(d.event ? t("ui_test_now", t("activity_" + d.event)) : t("ui_test_nothing"), "now"),
+        h("div.actions.tight", { "data-k": "ev" }, d.event ? act(t("ui_test_stop"), "stop")
+          : list(d.events).map(kind => act(t("activity_" + kind), "event:" + kind))),
+        group(t("ui_test_bots"), [0, 1, 2, 3, 6].map(n => button(String(n), "bots", n))),
+      ],
+      marks: () => [
+        h("form", { "data-form": "mark", "data-k": "mark", autocomplete: "off" },
+          h("label", null, h("span", null, t("ui_test_mark_text")), h("input", { name: "mark", maxlength: 60 })),
+          button(t("ui_test_mark"), "", "", { submit: true, cls: "wide", k: "add" })),
+        !list(d.marks).length && note(t("ui_test_no_marks"), "nomarks"),
+        h("ul.rows", { "data-k": "marks" }, list(d.marks).map(m => row("m" + m.id, h("bdi", null, m.text),
+          `ID ${m.id} · ${[m.x, m.y, m.z].map(v => num(v).toFixed(1)).join(" ")}`,
+          act(t("ui_test_go"), "tomark:" + m.id), act(t("ui_test_delete"), "unmark:" + m.id)))),
+      ],
+    };
+    return [
+      h("div.seg", { "data-k": "sub" }, Object.keys(views).map(k => button(t("ui_test_" + k), "sub", k, { pressed: sub === k }))),
+      sub !== "marks" && sub !== "events" && list(d.players).length > 1 && group(t("ui_test_who"), list(d.players).map(p =>
+        button(h("bdi", null, p.id === d.me ? t("ui_test_you") : p.name), "who", p.id, { pressed: p.id === who.id }))),
+      h("div", { "data-k": "sub-" + sub }, views[sub]()),
     ];
   },
 

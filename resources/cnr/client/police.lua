@@ -221,7 +221,10 @@ CnR.addAction(function()
     run = function() Events.CallRemote(arrest and "cnr:arrest:start" or "cnr:ticket:give", { target }) end }
 end)
 
+local sentence = 0 -- numer odsiadki: stary wątek nie może oddać sterowania w trakcie nowej
 CnR.hear("cnr:jailed", function(x, y, z, heading, ms)
+  sentence = sentence + 1
+  local mine = sentence
   CnR.closeMenu()
   CnR.timer("jail", ms)
   Thread.Create(function()
@@ -230,7 +233,7 @@ CnR.hear("cnr:jailed", function(x, y, z, heading, ms)
     local id = Game.GetPlayerId()
     Game.SetPlayerControlForNetwork(id, false, false)
     Thread.Pause(ms)
-    Game.SetPlayerControlForNetwork(id, true, false)
+    if mine == sentence then Game.SetPlayerControlForNetwork(id, true, false) end
   end)
 end)
 

@@ -75,6 +75,10 @@ const sample = {
   admin: { players: [{ id: 1, name: "Niko", guest: false, muted: false }, { id: 5, name: XSS, guest: false, muted: true },
     { id: 12, name: "Dimitri", guest: true, muted: false }],
   bans: [{ name: "Troll", left: 0, reason: "cheats" }, { name: XSS, left: 90000, reason: XSS }] },
+  test: { me: 1, place: 3, event: "hill", events: { 1: "bank", 2: "hill" },
+    players: [{ id: 1, name: "Niko", role: "civ", level: 5, stars: 2, dead: false, god: false }, { id: 5, name: XSS, role: "cop", level: 1, stars: 0, dead: false, god: true }],
+    marks: { 1: { id: 7, text: XSS, x: -275.51, y: 602.7, z: 5, heading: 90 } } },
+  testplaces: { list: [{ id: 1, kind: "clothes", off: false, distance: 120 }, { id: 3, kind: "point", off: true, distance: 1500 }] },
   job: { kind: "courier", text: "Dowieź paczkę do znacznika" },
   export: { model: "BANSHEE", reward: 1500 },
 };
@@ -321,6 +325,53 @@ const tests = {
     await change("stare123", "nowe1234", "nowe1234");
     eq(await sends(page), [["cnr:password", "stare123", "nowe1234"]], "zmiana hasła");
     eq(await page.locator("[name=p0]").inputValue(), "", "stare hasło wyczyszczone");
+    eq(page.errors, [], "błędy JS");
+    await page.close();
+  },
+
+  async "panel testowy"() {
+    const page = await open(1280, 720, "pl");
+    await fill(page, { test: {} });
+    await menu(page, "main");
+    eq(await page.locator("nav [data-arg=test]").count(), 0, "zwykły gracz nie widzi panelu");
+    await emit(page, "test", sample.test);
+    await tab(page, "test");
+    ok((await calls(page)).some(c => c[0] === "testplaces"), "otwarcie pyta o miejsca");
+    const last = async () => (await calls(page)).filter(c => c[0] !== "testplaces" && c[0] !== "camera");
+    const press = arg => page.click(`main [data-act][data-arg="${arg}"]`);
+    await press("money:1000");
+    eq(await last(), [["test", "money", 1, "1000"]], "domyślnie na sobie");
+    eq(await page.locator('[data-arg="stars:2"]').getAttribute("aria-pressed"), "true", "obecne gwiazdki zaznaczone");
+    await press("5"); await press("role:med");
+    eq(await last(), [["test", "role", 5, "med"]], "na wybranym graczu");
+    for (const [sub, shot] of [["player", 1], ["travel", 1], ["gear", 1], ["events", 1], ["marks", 1]]) {
+      await press(sub);
+      await noMissing(page, "test " + sub);
+      ok(await page.evaluate(() => { const m = document.querySelector("#app main"); return m.scrollWidth <= m.clientWidth + 1; }), "bez przewijania w bok: " + sub);
+      if (process.argv[2] && shot) await page.screenshot({ path: path.join(process.argv[2], `test-${sub}.png`) });
+      await last();
+      if (sub === "travel") {
+        await press("goto"); await press("go:1"); await press("set");
+        eq(await last(), [["test", "goto", 5, ""], ["place", "1"], ["place", "set"]], "teleport i poprawka miejsca");
+      }
+      if (sub === "gear") { await press("car:comet"); eq(await last(), [["test", "car", 5, "comet"]], "auto"); }
+      if (sub === "events") { await press("stop"); eq(await last(), [["test", "stop", 5, ""]], "koniec zdarzenia"); }
+      if (sub === "marks") {
+        await page.fill("[name=mark]", "zła {FF0000}ściana");
+        await emit(page, "test", sample.test);
+        await page.press("[name=mark]", "Enter");
+        eq(await last(), [["test", "mark", 1, "zła FF0000ściana"]], "znacznik zawsze przy adminie");
+        eq(await page.locator("[name=mark]").inputValue(), "", "pole wyczyszczone");
+        await press("tomark:7"); await press("unmark:7");
+        eq(await last(), [["test", "tomark", 5, "7"], ["test", "unmark", 5, "7"]], "lista znaczników");
+      }
+    }
+    await emit(page, "test", { ...sample.test, players: [sample.test.players[0]], event: undefined });
+    await press("events"); await press("event:bank");
+    eq(await last(), [["test", "event", 1, "bank"]], "wybrany wyszedł, cel wraca na siebie");
+    await emit(page, "test", { ...sample.test, event: undefined });
+    await press("events"); await press("event:hill");
+    eq(await last(), [["test", "event", 1, "hill"]], "nowy gracz z tym samym ID nie jest celem");
     eq(page.errors, [], "błędy JS");
     await page.close();
   },

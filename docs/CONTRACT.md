@@ -8,7 +8,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 2. Każde zdarzenie klient -> serwer idzie przez `CnR.on` (server/core.lua). Zakaz gołego `Events.Subscribe(..., true)` na serwerze.
 3. Zdarzenia wbudowane (`playerDisconnect`, `playerDamage`) subskrybujemy **bez** `true`, żeby klient nie mógł ich udać.
 4. Klient nigdy nie wysyła kwot, XP, nagród ani liczby gwiazdek. Wysyła tylko zamiar i ID.
-5. SQL tylko z `?` i tylko w server/data.lua (także `owed` i `race_records` wyścigów), server/account.lua i server/role.lua, a dla tabeli `daily` w server/progress.lua, `achievements` i `weekly` w server/achievements.lua, `bans` w server/admin.lua i `place_fixes` w server/places.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
+5. SQL tylko z `?` i tylko w server/data.lua (także `owed` i `race_records` wyścigów), server/account.lua i server/role.lua, a dla tabeli `daily` w server/progress.lua, `achievements` i `weekly` w server/achievements.lua, `bans` w server/admin.lua `place_fixes` w server/places.lua i `test_marks` w server/dev.lua. Wyjątek dla kopii bazy w server/backup.lua (`VACUUM INTO ?`).
 6. Czas: `System.GetTime()` w ms. Każda pętla ma `Thread.Pause`.
 7. Kasa, XP, gwiazdki i stan rannego zmieniają się tylko przez funkcje z punktu 4.
 8. Liczby są tylko w shared/config.lua, teksty dla gracza tylko w shared/locale.lua i shared/text_*.lua (pl i en).
@@ -34,7 +34,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/radio.lua, client/radio.lua | czat policji i wezwanie wsparcia | 2. Policja |
 | server/places.lua, client/places.lua, shared/text_places.lua | /place, poprawki po ID także przy wyłączonym dev | wspólne |
 | server/bots.lua, client/bots.lua | przydział patroli i lokalny pościg | 2. Policja |
-| server/dev.lua, client/dev.lua | komendy testowe, działają tylko przy `Config.dev` | wspólne |
+| server/dev.lua, client/dev.lua, shared/text_dev.lua | komendy testowe i zakładka Test, działają tylko przy `Config.dev`; zakładka wymaga nicku w `admins.txt` | wspólne |
 | server/sha256.lua, server/data.lua, server/account.lua, server/role.lua, client/data.lua | baza, kasa i XP (data), rejestracja i logowanie (account), role i stroje (role), HUD zapasowy | 1. Dane |
 | server/robbery.lua | napady: łup, wspólnicy, alarm, sprzedawca z bronią | 2. Policja |
 | server/police.lua, client/police.lua | gwiazdki, mandat, areszt, obrażenia, nagroda za głowę | 2. Policja |
@@ -155,7 +155,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.vaultId`, `CnR.quitHeist(player)` | heist | bank zajęty do otwarcia sejfu lub nil, przerwanie udziału gracza |
 | `CnR.hotBonus(placeId, cash)` | work | dodatkowy łup przy rozliczeniu napadu, raz od faktycznie zebranej kwoty, jeśli miejsce jest wtedy w gorącej dzielnicy |
 | `CnR.online()` -> {civ, cop, med, total} | director | aktywni: konto, rola, ruch w ciągu `police.afk` |
-| `CnR.addActivity(kind, fits, start, running)` | director | `fits(online)`, `start(now)` -> true gdy ruszyło, `running()` -> czy trwa[, ms do końca]. Jedna rzecz naraz, po końcu przerwa `director.pause`, bez powtórki, jeśli pasuje coś innego; nic przy zerze aktywnych. Nazwa do /events: tekst `activity_<kind>` |
+| `CnR.addActivity(kind, fits, start, running, stop)` | director | `fits(online)`, `start(now)` -> true gdy ruszyło, `running()` -> czy trwa[, ms do końca], `stop(now)` kończy przed czasem (panel testowy). Jedna rzecz naraz, po końcu przerwa `director.pause`, bez powtórki, jeśli pasuje coś innego; nic przy zerze aktywnych. Nazwa do /events: tekst `activity_<kind>` |
 | `CnR.skipActivity()` | director | ruszone zdarzenie się nie odbyło (brak zgody): od razu inne |
 | `CnR.crowd()` -> liczba | director | mnożnik nagród zdarzeń (konwój, walizka, gorąca dzielnica, bank ze zdarzenia, wzgórze, obława, fale i wyścig z reżysera): +`perPlayer` za aktywnego ponad `freePlayers`, najwyżej `maxBonus` |
 | `CnR.sendEvent(kind, x, y, z, msLeft, radius)` | director | `cnr:event` do zalogowanych |
@@ -291,6 +291,8 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:party:chat` | tekst:string | cooldown 1000 | ma ekipę; bez `{` i `}` |
 | `cnr:place` | akcja (go/next/prev/set/off/list), id:int, heading:num | alive, dev i administrator, wybór na serwerze, set włącza miejsce ze świeżą przyjętą pozycją |
 | `cnr:place:ready` | id:int | alive, dev i administrator, jednorazowo po wczytaniu celu przed upływem limitu |
+| `cnr:test` | akcja, cel:int (ID gracza), wartość:string (do 240 bajtów, może być ""), heading:num | - | tylko Config.dev i administrator, co 100 ms; każda akcja trafia do server.log z `[TEST]` |
+| `cnr:test:ready` | - | - | tylko Config.dev, jednorazowo po wczytaniu terenu, przed upływem limitu |
 | `cnr:waves` | - | civ, alive | /waves: bez gwiazdek, zadania i napadu, świeża pozycja, przerwa na konto, limit bandytów; koło wokół gracza |
 | `cnr:waves:clear` | fala:int | civ, alive | trwa ta fala; tylko przyspiesza koniec, nie wcześniej niż `min` fali |
 | `cnr:dev:self` | - | - | tylko przy `Config.dev`; jest ranny |
@@ -303,6 +305,8 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:place:update` | id, x, y, z, heading (-1 = brak), disabled | przy wejściu i po zmianie, stałe ID, przerwanie napadów, zadań i zdarzeń w tym miejscu |
 | `cnr:place:load`, `cnr:place:go` | id | wczytaj teren, potem przenieś po zgodzie serwera |
 | `cnr:place:line` | tekst | wiersz do logu i na czat administratora |
+| `cnr:test:load`, `cnr:test:go` | x, y, z[, heading (-1 = brak)] | jak `cnr:place:load` i `cnr:place:go`, dla dowolnego punktu |
+| `cnr:test:do` | co (heal/kill/god/free), włącz:bool | tylko z panelu testowego |
 | `cnr:say` | tekst, chat:bool | gotowy komunikat: powiadomienie na ekranie, a przy chat = true czat (rozmowy, pomoc, listy; `CnR.onChat(key)`) |
 | `cnr:ui` | name, data:table | dane dla strony, bez zmian (punkt 7) |
 | `cnr:mute` | ms | tyle nie wolno pisać na czacie; 0 = już wolno |

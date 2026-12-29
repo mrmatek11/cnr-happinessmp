@@ -55,6 +55,7 @@ Czcionki w GUI (Antonio, Kaushan Script, Bowlby One) są na wolnej licencji SIL 
 | `/password STARE NOWE` | każdy gracz zmienia swoje hasło |
 
 `KTO` to ID albo nick. Nick ze spacją wpisz w zakładce Admin. Każde użycie jest w logu serwera, bez haseł.
+Przy `Config.dev` administrator ma też zakładkę **Test** z narzędziami do prób w grze. To samo z czatu: `/test AKCJA WARTOŚĆ ID` i `/mark OPIS`. Na serwerze z `Config.dev=false` zakładki i komend nie ma.
 Zanim zresetujesz komuś hasło, upewnij się, że to jego konto. Zapomniane hasło administratora: załóż drugie konto, dopisz je do `admins.txt` i zresetuj pierwsze.
 Ban obejmuje konto i Rockstar ID. Rockstar ID podaje klient gry, więc ktoś z przerobionym klientem może go obejść. Wyciszenie zwykłego czatu też działa po stronie gracza; na oszusta zostaje ban.
 

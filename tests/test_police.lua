@@ -617,3 +617,12 @@ Mock.run(1000)
 assert(locked == true)
 Mock.run(3000)
 assert(locked == false)
+
+-- zwolniony z panelu i zamknięty drugi raz: koniec pierwszej odsiadki nie oddaje sterowania
+remote("cnr:jailed", -222, 430, 14, 122, 3000)
+Mock.run(2000)
+remote("cnr:jailed", -222, 430, 14, 122, 3000)
+Mock.run(2000)
+assert(locked == true)
+Mock.run(2000)
+assert(locked == false)

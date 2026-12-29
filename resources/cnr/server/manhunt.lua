@@ -112,6 +112,8 @@ end)
 CnR.addActivity("manhunt", function(online) return online.total >= cfg.players and online.civ >= 1 end, start, function()
   local activity = offer or hunt
   return activity ~= nil, activity and math.max(0, activity.endsAt - System.GetTime())
+end, function() -- bez nagrody za przetrwanie i bez przeskoku do następnego zdarzenia
+  if offer then offer = nil else stop("manhunt_over") end
 end)
 
 CnR.on("cnr:manhunt", {}, {}, function(player)
