@@ -77,6 +77,7 @@ assert(civ.hitBy == nil, "trafienie z obławy nie daje potem gwiazdek za morders
 
 -- cywil zatrzymuje uciekającego: nagroda, żadnych gwiazdek za morderstwo
 CnR.players[3].role = "civ"
+med.cooldowns.manhunt = math.huge -- zaproszenie zawsze dla pierwszego, inaczej losowanie przesuwa zegar i wygasa limit pary
 start()
 assert(hit(med, civ))
 die()
