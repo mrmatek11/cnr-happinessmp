@@ -332,27 +332,36 @@ assert(not says("hej") and says("/help"))
 Mock.fire(0, "cnr:mute", 0)
 assert(says("hej"))
 
--- /place czeka na teren i zgodę serwera. Nie przenosi drugi raz.
+-- /place czeka na zgodę serwera, przenosi raz i puszcza dopiero na gruncie.
 fresh(true)
 Mock.load("client/places")
 command("/place 1")
 assert(sent("cnr:place") == 1)
 local ground = false
-Client.natives.UpdateLoadScene = function() return true end
 Client.natives.GetGroundZFor3dCoord = function() return ground, Config.places[1].z end
+local frozen
+Client.natives.FreezeCharPosition = function(_, on) frozen = on end
 Mock.fire(0, "cnr:place:load", 1)
-Mock.run(500)
-assert(sent("cnr:place:ready") == 0)
-ground = true
-Mock.run(100)
 assert(sent("cnr:place:ready") == 1 and called("SetCharCoordinates") == 0)
 Mock.fire(0, "cnr:place:go", 1)
 Mock.fire(0, "cnr:place:go", 1)
-assert(called("SetCharCoordinates") == 1)
+Mock.run(500)
+assert(called("SetCharCoordinates") == 1 and frozen == true, "czeka na grunt")
+ground = true
+Mock.run(200)
+assert(frozen == false)
+ground = false
+Mock.fire(0, "cnr:place:load", 1)
+Mock.fire(0, "cnr:place:go", 1)
+Mock.run(Config.placeEdit.loadTime + 200)
+assert(frozen == false and lastChat() == CnR.t(CnR.lang, "places_timeout"), "bez gruntu też puszcza")
+ground = true
+Client.natives.DoesVehicleExist = function() return true end
 Client.natives.IsCharInAnyCar = function() return true end
 Mock.fire(0, "cnr:place:load", 2)
 Mock.run(100)
 Mock.fire(0, "cnr:place:go", 2)
+Mock.run(200)
 assert(called("SetCarCoordinates") == 1 and called("SetCarOnGroundProperly") == 1)
 
 -- panel testowy: znaczniki na mapie, teleport po wczytaniu terenu, punkt z mapy przez drogę
@@ -366,7 +375,6 @@ Mock.fire(0, "cnr:ui", "test", { marks = { { id = 4, text = "a", x = 1, y = 2, z
 assert(called("AddBlipForCoord") == 2)
 Mock.fire(0, "cnr:ui", "test", { marks = { { id = 9, text = "b", x = 5, y = 2, z = 3 } } })
 assert(called("AddBlipForCoord") == 2 and called("RemoveBlip") == 1)
-Client.natives.UpdateLoadScene = function() return true end
 Client.natives.GetGroundZFor3dCoord = function() return true, 3.0 end
 Mock.fire(0, "cnr:test:go", 1, 2, 3, -1)
 assert(called("SetCharCoordinates") == 0, "bez prośby nie przenosi")

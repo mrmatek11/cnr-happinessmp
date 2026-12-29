@@ -32,6 +32,7 @@ CnR.addTexts({
   ui_test_heal = { pl = "Ulecz / podnieś", en = "Heal / revive" },
   ui_test_kill = { pl = "Zabij", en = "Kill" },
   ui_test_god = { pl = "Nieśmiertelność", en = "God mode" },
+  ui_test_nowanted = { pl = "Bez gwiazdek", en = "Never wanted" },
   ui_test_reset = { pl = "Zeruj przerwy i więzienie", en = "Clear cooldowns and jail" },
   ui_test_goto = { pl = "Do gracza", en = "Go to player" },
   ui_test_bring = { pl = "Przywołaj gracza", en = "Bring player" },
