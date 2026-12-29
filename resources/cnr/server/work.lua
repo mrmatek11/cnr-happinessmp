@@ -5,11 +5,11 @@ local function send(player, kind, x, y, z) CnR.send(player, "cnr:job", kind, x, 
 -- Zadania
 
 -- losowe miejsce w przedziale odległości, a gdy żadne nie pasuje: najbliższe dalsze niż minimum
-local function pickTarget(from)
+local function pickTarget(from, kind)
   local fitting, nearest, nearestAt = {}, nil, math.huge
   for _, place in ipairs(Config.places) do
     local d = CnR.distance(from, place)
-    if not place.disabled and not place.inside and not place.atBase and d >= Config.job.minDistance then
+    if (not kind or place.kind == kind) and not place.disabled and not place.inside and not place.atBase and d >= Config.job.minDistance then
       if d <= Config.job.maxDistance then fitting[#fitting + 1] = place end
       if d < nearestAt then nearest, nearestAt = place, d end
     end
@@ -27,7 +27,7 @@ local function endJob(player)
   if not player.job then return end
   if player.job.heist then return CnR.quitHeist(player) end
   if player.dead and not player.leaving and CnR.truckLost and CnR.truckLost(player) then return end
-  if player.leaving and player.account then
+  if player.leaving and player.account and player.job.kind ~= "patrol" then
     paused[player.account] = { job = player.job, role = player.role, at = System.GetTime() }
   end
   player.job = nil
@@ -86,6 +86,37 @@ local function startJob(player, kind, target, pay, xp)
   send(player, kind, target.x, target.y, target.z)
 end
 
+local patrol = Config.jobs.patrol
+
+local function priority()
+  for _, p in pairs(CnR.players) do
+    if p.stars > 0 then return true end
+  end
+  return false
+end
+
+local function dispatch(p, now, wanted)
+  local job = p.job
+  if job and job.kind == "patrol" then
+    if wanted or p.role ~= "cop" then
+      endJob(p)
+      return CnR.say(p, "patrol_priority")
+    end
+    local pos = CnR.position(p)
+    if pos and p.prev and job.last and pos ~= job.last and pos.at - job.last.at <= Config.pos.maxAge then
+      job.metres = job.metres + CnR.distance(pos, job.last)
+    end
+    job.last = pos
+    job.since = p.onFoot and CnR.near(p, job, patrol.radius) and (job.since or now) or nil
+  elseif wanted or p.role ~= "cop" or not CnR.free(p) then
+    p.offer = nil
+  elseif CnR.position(p) and now >= (p.cooldowns.job or 0) and now >= (p.cooldowns.patrolPay or 0)
+    and CnR.ready(p, "dispatch", patrol.offer) then
+    p.offer = pickTarget(p.pos, "point")
+    if p.offer then CnR.say(p, "patrol_offer_chat", math.floor(CnR.distance(p.pos, p.offer))) end
+  end
+end
+
 local function requestJob(player, kind)
   if kind == "truck" then
     if not CnR.occupied(player) then CnR.openTrucker(player) end
@@ -97,12 +128,28 @@ local function requestJob(player, kind)
   if player.stars > 0 then return CnR.say(player, "job_wanted") end
   if CnR.occupied(player) then return end
   if Config.service[kind] then return CnR.startService(player, kind) end
-  local target = pickTarget(player.pos)
-  if not target then return end
+  local target
+  if kind == "patrol" then
+    if priority() then return CnR.say(player, "patrol_priority") end
+    if System.GetTime() < (player.cooldowns.patrolPay or 0) then return CnR.say(player, "wait") end
+    target = player.offer
+    if not target or target.disabled or CnR.distance(player.pos, target) < Config.job.minDistance then
+      target = pickTarget(player.pos, "point")
+    end
+  else
+    target = pickTarget(player.pos)
+  end
+  if not target then return CnR.say(player, "job_none") end
   if not CnR.ready(player, "job", Config.job.cooldown) then return CnR.say(player, "wait") end
 
   local km = CnR.distance(player.pos, target) / 1000
   startJob(player, kind, target, Config.job.base + Config.job.perKm * km, Config.job.xpBase + Config.job.xpPerKm * km)
+  if kind == "patrol" then
+    local call = player.job
+    player.offer, call.last, call.metres = nil, player.pos, 0
+    call.limit, call.required = patrol.limit, km * 1000 * patrol.travel
+    call.minTime = math.max(call.minTime, patrol.minTime)
+  end
 end
 
 CnR.on("cnr:job:start", { CnR.str(16) }, { alive = true }, requestJob)
@@ -140,13 +187,7 @@ CnR.on("cnr:export:start", {}, { role = "civ", alive = true }, function(player)
   if CnR.ready(player, "crime:theft", theft.cooldown) then CnR.addCrime(player, theft, false) end
 end)
 
-CnR.on("cnr:job:reach", {}, { alive = true }, function(player)
-  local job = player.job
-  -- bez komunikatu: klient zgłasza sam, a pozycja na serwerze bywa o sekundę w tyle
-  if not job or job.heist or job.service or job.smuggle or job.cargo or not CnR.near(player, job, Config.job.radius) then return end
-  if Config.jobs[job.kind] and Config.jobs[job.kind].onFoot and not player.onFoot then return end
-  local left = job.startedAt + job.minTime - System.GetTime()
-  if left > 0 then return CnR.say(player, "job_too_fast", math.ceil(left / 1000)) end
+local function finishJob(player, job)
   endJob(player) -- najpierw kasujemy, potem płacimy: wypłata tylko raz
   if job.kind == "export" then
     player.cooldowns.export = System.GetTime() + export.cooldown
@@ -159,6 +200,33 @@ CnR.on("cnr:job:reach", {}, { alive = true }, function(player)
   end
   CnR.addXp(player, job.xp)
   CnR.did(player, job.kind)
+end
+
+CnR.on("cnr:patrol", { CnR.oneOf({ "arrest", "force" }) }, { role = "cop", alive = true }, function(p, result)
+  local job, now = p.job, System.GetTime()
+  if not job or job.kind ~= "patrol" or priority() or job.target.disabled or not p.onFoot
+    or not CnR.near(p, job, patrol.radius) or not job.since or now - job.since < Config.police.arrestTime
+    or now - job.startedAt < job.minTime or now - job.startedAt >= job.limit then return end
+  if job.metres < job.required then
+    if not job.warned then CnR.say(p, "patrol_route", math.ceil(job.required - job.metres)) end
+    job.warned = true
+    return
+  end
+  if not CnR.ready(p, "patrolPay", Config.job.cooldown) then return end
+  if result == "force" then
+    job.pay, job.xp = math.floor(job.pay * patrol.force), math.floor(job.xp * patrol.force)
+  end
+  finishJob(p, job)
+end)
+
+CnR.on("cnr:job:reach", {}, { alive = true }, function(player)
+  local job = player.job
+  -- bez komunikatu: klient zgłasza sam, a pozycja na serwerze bywa o sekundę w tyle
+  if not job or job.kind == "patrol" or job.heist or job.service or job.smuggle or job.cargo or not CnR.near(player, job, Config.job.radius) then return end
+  if Config.jobs[job.kind] and Config.jobs[job.kind].onFoot and not player.onFoot then return end
+  local left = job.startedAt + job.minTime - System.GetTime()
+  if left > 0 then return CnR.say(player, "job_too_fast", math.ceil(left / 1000)) end
+  finishJob(player, job)
 end)
 
 CnR.on("cnr:job:quit", {}, {}, function(player)
@@ -279,8 +347,9 @@ local function convoyWinner(now)
 end
 
 CnR.every(Config.tick, function()
-  local now = System.GetTime()
+  local now, wanted = System.GetTime(), priority()
   for _, player in pairs(CnR.players) do
+    if player.role == "cop" or player.offer or player.job and player.job.kind == "patrol" then dispatch(player, now, wanted) end
     if player.firstTruck and player.role == "civ" and player.stars == 0 and CnR.free(player)
       and CnR.position(player) and now >= (player.cooldowns.job or 0) then
       CnR.firstTruck(player)

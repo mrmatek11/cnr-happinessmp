@@ -38,7 +38,16 @@ local function create(slot, entry, model, z)
   entry.ped, entry.at = ped, System.GetTime()
   Game.SetCharDefaultComponentVariation(ped)
   Game.SetBlockingOfNonTemporaryEvents(ped, true)
-  Game.SetCharInvincible(ped, true)
+  -- NIESPRAWDZONE w grze: napastnik przy bankomacie pozostaje przy znaczniku.
+  if place.kind == "patrol" then
+    entry.fighting = true
+    Game.SetCharDropsWeaponsWhenDead(ped, false)
+    Game.SetCharHealth(ped, Config.jobs.patrol.health)
+    Game.SetCharAccuracy(ped, Config.jobs.patrol.accuracy)
+    Game.FreezeCharPosition(ped, true)
+  else
+    Game.SetCharInvincible(ped, true)
+  end
   if place.heading then Game.SetCharHeading(ped, place.heading + 0.0) end
   local left = (handsUp[slot] or 0) - System.GetTime()
   if left > 0 then Game.TaskHandsUp(ped, math.floor(left)) else stand(entry) end
@@ -50,13 +59,65 @@ local function add(slot, place, number)
   peds[slot] = entry
   Thread.Create(function()
     local model = CnR.loadModel(entry.model)
-    if not model then return end -- ponowna próba po wyjściu z zasięgu
+    if not model then
+      if place.kind == "patrol" and peds[slot] == entry then CnR.show("patrol_failed") end
+      return -- ponowna próba po wyjściu z zasięgu
+    end
     -- w czasie ładowania miejsce mogło wyjść z zasięgu
     if peds[slot] == entry then
       create(slot, entry, model, place.z)
     end
     Game.MarkModelAsNoLongerNeeded(model)
   end)
+end
+
+-- NIESPRAWDZONE w grze: celowanie przerywa atak, kajdanki wymagają podejścia pieszo.
+local patrol = Config.jobs.patrol
+local function canCuff()
+  if not job or job.kind ~= "patrol" or job.result then return end
+  local entry = peds.job
+  local _, char = CnR.me()
+  return entry and entry.hands and exists(entry)
+    and not Game.IsCharDead(entry.ped) and not Game.IsCharInAnyCar(char)
+    and CnR.distance(CnR.here(), job) <= Config.police.arrestDistance
+end
+
+local function cuff()
+  if canCuff() then job.result = "arrest" else CnR.show("patrol_aim") end
+end
+CnR.command("/cuff", cuff)
+
+local function suspect(me, now)
+  local entry, d = peds.job, CnR.distance(me, job)
+  local id, char = CnR.me()
+  if entry and exists(entry) then
+    local ped = entry.ped
+    if Game.IsCharDead(ped) then
+      job.result = "force"
+    elseif not job.result and not entry.hands and d <= patrol.engage then
+      if Game.IsPlayerFreeAimingAtChar(id, ped) or Game.IsPlayerTargettingChar(id, ped) then
+        entry.hands = true
+        Game.ClearCharTasks(ped)
+        Game.RemoveAllCharWeapons(ped)
+        Game.TaskHandsUp(ped, patrol.limit)
+        CnR.show("patrol_cuff")
+      elseif not entry.attack then
+        entry.attack = true
+        local gun = Config.weapons.pistol
+        Game.ClearCharTasks(ped)
+        Game.GiveWeaponToChar(ped, gun.id, gun.ammo, true)
+        Game.TaskCombat(ped, char)
+        CnR.show("patrol_aim")
+      end
+    end
+  end
+  if job.result then
+    if not job.report then job.report = now; CnR.show("patrol_hold") end
+    if now >= job.report and d <= patrol.radius and not Game.IsCharInAnyCar(char) then
+      job.report = now + Config.pos.interval
+      Events.CallRemote("cnr:patrol", { job.result })
+    end
+  end
 end
 
 local function update(slot, place, number, me)
@@ -95,7 +156,7 @@ end
 -- bez heading w configu obraca się do gracza, który podszedł
 local function turn(slot, entry, me)
   local place = entry.place
-  if place.heading or place.kind == "patient" or (handsUp[slot] or 0) > System.GetTime()
+  if entry.fighting or place.heading or place.kind == "patient" or (handsUp[slot] or 0) > System.GetTime()
     or CnR.distance(me, place) > turnDistance then return end
   local heading = math.deg(math.atan(place.x - me.x, me.y - place.y)) % 360.0
   if entry.heading and math.abs((heading - entry.heading + 180) % 360 - 180) < 10 then return end
@@ -178,6 +239,7 @@ CnR.addAction(function()
   if System.GetTime() < robUntil or Game.IsCharInAnyCar(char) or Game.IsPlayerDead(id) then
     return
   end
+  if canCuff() then return { text = CnR.t(CnR.lang, "patrol_action"), run = cuff } end
   local me, best, bestDist = CnR.here(), nil, Config.npc.talk
   for slot, entry in pairs(peds) do
     if math.type(slot) == "integer" and menus[entry.place.kind] and exists(entry) then
@@ -362,7 +424,8 @@ Events.Subscribe("scriptInit", function()
           if not spot.disabled and Config.npc.models[spot.kind] then update(id, spot, id, me) end
         end
         if CnR.market then update("market", CnR.market, 1, me) end
-        if job then update("job", job, math.floor(math.abs(job.x + job.y)) + 1, me) end
+        if job and not job.result then update("job", job, math.floor(math.abs(job.x + job.y)) + 1, me) end
+        if job and job.kind == "patrol" then suspect(me, now) end
 
         for slot, entry in pairs(peds) do
           if exists(entry) then turn(slot, entry, me); idle(slot, entry, now) end

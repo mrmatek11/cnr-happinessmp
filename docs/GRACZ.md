@@ -36,6 +36,12 @@ Profil podpowiada kolejny krok. Wybierz **Wszystkie odblokowania**, żeby zobacz
 
 W **M → Ustawienia** dopasuj rozmiar HUD (85, 100 lub 115%), tło, panel zadań oraz ilość informacji. Minimalny HUD ukrywa XP, ekipę, zadania i podpowiedzi klawiszy. Bank jest zielony, gotówka do stracenia pomarańczowa. Jeśli WebUI blokuje zapis lokalny, ustawienia działają do przeładowania strony.
 
+**Sam na służbie**. W bazie albo na komisariacie wpisz `/role cop`, potem `/service` po radiowóz i `/gear` po amunicję. Jeśli trwa pierwszy kurs, najpierw użyj `/quit`. Przy braku poszukiwanych centrala podaje odległość do napadu przy bankomacie. Przyjmij przez `/job` lub menu pracy. Możesz też zgłosić się bez czekania na komunikat.
+
+Jedź za GPS. Masz 5 minut. W promieniu 15 m uzbrojony napastnik może strzelać. Wyceluj w niego, poczekaj na podniesienie rąk i podejdź pieszo na 3 m. Użyj klawisza akcji albo `/cuff`. Po zatrzymaniu lub zabiciu zostań pieszo do 6 m od bankomatu do potwierdzenia. Za żywego dostajesz pełną stawkę patrolu ($50 i 5 XP plus $220 i 20 XP za kilometr w linii prostej przed premiami), za zabicie połowę. Kolejny patrol po minucie od wypłaty. Gdy pojawi się poszukiwany, zgłoszenie przepada. Inne zajęcie dla samotnego policjanta to `/witness`.
+
+Przy jednej gwiazdce wystaw mandat, od dwóch wyjdź z auta i utrzymaj się przez 3 s do 3 m od celu podczas aresztowania. Kara trwa 30 s. Od trzech gwiazdek policjant może strzelać. Od pięciu każdy widzi nagrodę za głowę i może polować z zachowaniem zasad ekip i gangów. Przy aktywnym pościgu NPC sprawca śmierci jest niepewny i nie ma wypłaty za zabicie.
+
 Policjant w **M → Poszukiwani** może wybrać **Prowadź** przy widocznym celu. Odległość w linii prostej może się różnić od długości trasy. Przycisk **Wyłącz GPS** kończy prowadzenie. Kwota za areszt jest podstawą przed premiami i limitami.
 
 ## Gdzie zaparkować
@@ -73,7 +79,7 @@ Cywil zarobi też tak:
 - **Przechodnie:** wyceluj z bliska w pieszego i poczekaj, aż odda gotówkę. Następnego znajdź co najmniej 60 m dalej.
 - **Seria napadów:** kolejny napad w ciągu 10 min daje większy łup. Wpłata w banku kończy serię, więc wybierasz między ryzykiem a pewną kasą.
 
-**Rozłączyło Cię w trakcie zadania?** Zaloguj się w ciągu 5 minut, a dostaniesz je z powrotem razem z rolą: ten sam cel i zapłata, droga od nowa z bazy, bez premii za szybkość. Dotyczy kursów, taksówki, przemytu, eksportu oraz zadań policjanta, medyka i mechanika. Napad, skok na bank i wyścig przepadają, a po restarcie serwera przepada każde zadanie.
+**Rozłączyło Cię w trakcie zadania?** Zaloguj się w ciągu 5 minut, a dostaniesz je z powrotem razem z rolą: ten sam cel i zapłata, droga od nowa z bazy, bez premii za szybkość. Dotyczy kursów, taksówki, przemytu, eksportu oraz poszukiwania świadka, zadań medyka i mechanika. Patrol przy bankomacie, napad, skok na bank i wyścig przepadają, a po restarcie serwera przepada każde zadanie.
 
 W każdej roli możesz też driftować: jedź autem bokiem, łącz poślizgi i nie uderzaj w nic, bo combo przepadnie. `/drift` pokazuje rekordy. W salonie jest grupa **Drift** z autami, które łatwiej się ślizgają.
 

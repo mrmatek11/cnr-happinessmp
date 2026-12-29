@@ -216,6 +216,8 @@ Wspólne u klienta (client/main.lua): `CnR.onStop(fn)` (sprzątanie po zatrzyman
 
 GUI u klienta (client/ui.lua): `CnR.ui(name, data)` = dane dla strony (punkt 7), `CnR.openMenu(name)`, `CnR.closeMenu()`, `CnR.menu` = nazwa otwartego menu albo nil, `CnR.timer(key, msLeft)` = odliczanie na ekranie (tekst `timer_<key>`, 0 kończy), `CnR.onPage(name, fn)` = zdarzenie ze strony, `CnR.addAction(fn)` = podpowiedź przy klawiszu akcji: `fn()` zwraca nil albo `{ text = "...", run = function }`, `CnR.uiReady()`.
 
+Patrol korzysta z /job. Serwer proponuje punkt przy bankomacie (player.offer), po przyjęciu job.metres liczy drogę, job.last ostatnią próbkę, job.since pobyt na miejscu. Wynik NPC zna tylko klient. Poszukiwany przerywa zgłoszenie. Lokalny licznik `patrol` odmierza `Config.jobs.patrol.limit`. Po rozłączeniu patrol przepada. /cuff lub akcja po wycelowaniu zatrzymuje podejrzanego.
+
 Pedy (client/npc.lua): `CnR.npcAt(kind, x, y, z)` stawia człowieka przy celu zadania (kind: patient, patrol, wreck), `CnR.npcAt(nil)` go zabiera.
 
 Podgląd (client/preview.lua): `CnR.closePreview()`, a dla pętli z npc.lua `CnR.checkPreview()`, `CnR.characterView()` i `CnR.updateCharacter()`.
@@ -364,7 +366,8 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:manhunt` | - | - | /manhunt: przyjęcie zaproszenia w `manhunt.accept` (tylko zaproszony, warunki sprawdzane ponownie), inaczej stan obławy |
 | `cnr:blackmarket` | - | - | /blackmarket daje wskazówkę raz na konto i dzień |
 | `cnr:job:start` | kind z `Config.jobs` albo `Config.service` | alive | rola, brak zadania, brak gwiazdek. Czat: `/job`, `/blood`, `/witness`, `/taxi` |
-| `cnr:job:reach` | - | alive | odległość do celu i minimalny czas, przy `onFoot` w `Config.jobs` także pieszo; dla zadań z etapami ignorowane, bo serwer sam sprawdza w tick pozycję, minimalny czas etapu i termin |
+| `cnr:patrol` | arrest albo force | cop, alive | wynik lokalnego starcia. Tylko patrol, bez poszukiwanych. Serwer sprawdza drogę z kolejnych pozycji, czas, pieszo na miejscu i przerwę konta. |
+| `cnr:job:reach` | - | alive | odległość do celu i minimalny czas, przy `onFoot` w `Config.jobs` także pieszo; dla patrolu i zadań z etapami ignorowane, bo serwer sam sprawdza w tick pozycję, minimalny czas etapu i termin |
 | `cnr:job:quit` | - | - | ma zadanie |
 | `cnr:smuggle` | - | civ, alive | bez gwiazdek, zadania i napadu, świeża pozycja, przerwa konta (`smuggle.cooldown`) |
 | `cnr:race` | - | civ, alive | `/race`: bez zadania i napadu, świeża pozycja; otwarcie: kasa, `race.cooldown`; dołączenie: trwają zapisy, kasa |
@@ -433,7 +436,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:party` | id, name, x, y, z, active | pozycja członka ekipy na mapę; active = false usuwa |
 | `cnr:turf` | id, x, y, z, promień, kolor | pole terenu na mapie w kolorze gangu; po wejściu na konto i po zmianie; promień 0 usuwa |
 | `cnr:turf:timer` | msLeft | odliczanie przejęcia (`timer_turf`); 0 kończy |
-| `cnr:wanted` | target, name, stars, visible, x, y, z, bounty | do wszystkich (kolor nicku i poziom nad nim dla widocznych, żywych graczy w zasięgu `Config.wanted.tag.distance`, bez siebie; od `hunt.stars` czerwony napis z nagrodą); visible i pozycja tylko dla policji, a od `hunt.stars` dla każdego; stars = 0 usuwa |
+| `cnr:wanted` | target, name, stars, visible, x, y, z, bounty, [huntPrize] | huntPrize to nagroda za głowę niezależna od kwoty za areszt. Do wszystkich (kolor nicku i poziom nad nim dla widocznych, żywych graczy w zasięgu `Config.wanted.tag.distance`, bez siebie; od `hunt.stars` czerwony napis z nagrodą); visible i pozycja tylko dla policji, a od `hunt.stars` dla każdego; stars = 0 usuwa |
 | `cnr:ticket` | msLeft | mandat do zapłaty; 0 = koniec |
 | `cnr:bots` | poziom, uzupełnij:bool | tylko do ściganego, 0 usuwa patrol. Serwer odnawia przydział, pozwala uzupełnić straty co 45 s. Brak odnowienia po zerwaniu połączenia usuwa patrol |
 | `cnr:waves` | fala, ilu, x, y, z, msLeft | do uczestnika co `waves.renew`: środek koła i fala; ilu = 0 to przerwa, fala = 0 koniec. Cisza przez `waves.expiry` usuwa bandytów. Zapłata tylko za przeżyty czas w kole i przejście `waves.move` m pieszo |
@@ -511,7 +514,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `invite` | {id, name, ms}; {} = koniec | serwer party |
 | `players` | [{id, name, role, level, party: bool, gang: bool}] wszyscy zalogowani, co 5 s | serwer party |
 | `admin` | {players: [{id, name, guest, muted}], bans: [{name, reason, left: sekundy, 0 = na zawsze}]} tylko do administratorów, co 5 s; odsłania zakładkę Admin | serwer admin |
-| `wanted` | [{id, name, stars, colour: "RRGGBB", text, distance?, bounty?, tracked}] | police.lua |
+| `wanted` | [{id, name, stars, colour: "RRGGBB", text, distance?, bounty?, huntPrize?, tracked}] | police.lua |
 | `job` | {kind, text} albo {} | work.lua |
 | `race` | {place, of, cp, cps, ms} = miejsce, liczba na starcie, zaliczone punkty z metą i czas od startu; tylko przy zmianie; {} = koniec | serwer race |
 | `drift` | {points, mult, left, link} = trwające combo; left z link ms do jego końca; {} = koniec | drift.lua |
@@ -540,7 +543,7 @@ Ze strony: `["look", "drawable"|"texture", część, krok]` (krok ±1), `["look"
 
 Lokalnie: `["camera", akcja, wartość?]` na kartach outfits i look w base, clothes i police. Akcje: outfits (cała postać), look (numer części opcjonalny), left/right, in/out, drag (przesunięcie w pikselach), off. Z czatu `/camera outfits|look [część]|left|right|in|out|off`. Jedna kamera z salonem, bez zmiany modelu. Koniec po utracie fokusu, obrażeniach, śmierci, areszcie, wejściu do auta lub zdobyciu gwiazdek.
 
-WebUI wysyła lokalne `["track", id]` do klienta policji. GPS przełącza się na istniejącym znaczniku. Działa tylko dla policjanta z widocznym celem. Znika przy utracie widoczności, przedawnieniu celu lub zmianie roli. Odległość jest w metrach, a `bounty` to podstawowa kwota za areszt przed premiami i limitami. Serwer przesyła 0 dla osób bez uprawnień, pozycji lub podstaw do aresztu. Rozliczenie pozostaje na serwerze.
+WebUI wysyła lokalne `["track", id]` do klienta policji. GPS przełącza się na istniejącym znaczniku. Działa tylko dla policjanta z widocznym celem. Znika przy utracie widoczności, przedawnieniu celu lub zmianie roli. Odległość jest w metrach, a `huntPrize` to publiczna nagroda od pięciu gwiazdek, a `bounty` to podstawowa kwota za areszt przed premiami i limitami. Serwer przesyła 0 dla osób bez uprawnień, pozycji lub podstaw do aresztu. Rozliczenie pozostaje na serwerze.
 
 WebUI trzyma rozmiar, kontrast tła, szczegółowość HUD i widoczność panelu zadań w `localStorage` pod kluczem `cnr.hud`, jeśli klient pozwala na zapis. Przy braku dostępu działają w pamięci strony.
 

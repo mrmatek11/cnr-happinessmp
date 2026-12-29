@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 0.4.13
+
+- Patrol przez /job prowadzi do napadu przy bankomacie. Za zatrzymanie jest dwa razy więcej niż za zabicie. Poszukiwany gracz przerywa zgłoszenie.
+- Od pięciu gwiazdek widać nagrodę za głowę osobno od podstawy za areszt. Ranny policjant nie zatrzymuje spadku gwiazdek.
+- Po służbie znika pusty radiowóz, a spóźniona zapłata mandatu nie daje XP innej roli.
+
 ## 0.4.11
 
 - Dyspozytor na placu ciężarówek w Acter wydaje kursy (E), a auto czeka na podjeździe placu. Wcześniej był tylko ozdobą.

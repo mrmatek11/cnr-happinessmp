@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.4.11",
+    version = "0.4.13",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -595,7 +595,8 @@ Config = {
     },
 
     jobs = {                        -- zadania z NPC, działają na pustym serwerze
-        patrol  = { role = "cop" }, -- zgłoszenie na mieście
+        patrol = { role = "cop", offer = 120000, limit = 300000, minTime = 20000, travel = 0.8,
+            radius = 6, engage = 15, accuracy = 8, health = 130, force = 0.5 },
         patient = { role = "med" }, -- pacjent w terenie
         wreck = { role = "mech", onFoot = true }, -- zepsute auto w terenie; liczy się dopiero po wyjściu ze swojego
     },

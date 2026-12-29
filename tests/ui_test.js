@@ -254,7 +254,8 @@ const tests = {
     await noOverflow(page, "HUD 115%");
     await menu(page, "main");
     await tab(page, "wanted");
-    await emit(page, "wanted", [{ ...sample.wanted[0], distance: 620, bounty: 1500 }, sample.wanted[1]]);
+    await emit(page, "wanted", [{ ...sample.wanted[0], distance: 620, bounty: 1500, stars: 5, huntPrize: 500 }, sample.wanted[1]]);
+    ok((await text(page, "main")).includes(lua.pl.ui_hunt_prize), "cywil widzi nagrodę za głowę");
     eq(await page.locator("[data-act=track]").count(), 0, "cywil nie uruchamia policyjnego GPS");
     await emit(page, "state", cop());
     eq(await page.locator("[data-act=track]").count(), 1, "GPS tylko dla znanej pozycji");

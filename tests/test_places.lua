@@ -96,6 +96,9 @@ assert(not p.disabled and p.heading == 45)
 
 c.role = "cop"
 fire(c, "cnr:job:start", "patrol")
+assert(not c.job and a.stars > 0, "najpierw prawdziwy napad")
+CnR.clearStars(a, true)
+fire(c, "cnr:job:start", "patrol")
 c.role = "civ"
 local target = assert(c.job).target
 for id, spot in ipairs(Config.places) do
