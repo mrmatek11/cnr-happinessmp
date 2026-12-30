@@ -62,7 +62,7 @@ choose("/get", Config.goods, "cnr:goods:buy", "goods_usage")
 CnR.command("/shop", function() list(Config.goods, "goods_list") end)
 choose("/car", Config.cars, "cnr:car:call", "car_call_usage")
 choose("/weapon", Config.weapons, "cnr:weapon:buy", "weapon_usage")
-CnR.sends("/service", "cnr:car:service")
+CnR.sends("/service", "cnr:car:service", "best")
 CnR.sends("/quit", "cnr:job:quit")
 CnR.sends("/heist", "cnr:heist")
 for _, kind in ipairs({ "blood", "witness", "taxi" }) do

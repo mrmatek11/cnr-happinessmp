@@ -104,6 +104,13 @@ local function at(a, spot, foot)
   CnR.allowTeleport(a, spot.x, spot.y, spot.z)
   a.onFoot, a.speed = foot, 0
 end
+-- auto wyjeżdża dopiero, gdy kierowca podejdzie pieszo obok swojego stanowiska
+local function arrive(a)
+  local id, slot = table.unpack(Mock.last(a.id, "cnr:trucker:bay"))
+  local bay = truck.sites[id].lane[slot]
+  at(a, { x = bay[1], y = bay[2] + truck.halfWidth + 1, z = truck.sites[id].z + 1 }, true)
+  Mock.run(Config.tick)
+end
 local function board(a, spot)
   at(a, spot, true)
   fire(a, "poll")
@@ -123,6 +130,7 @@ for i, spot in ipairs(truck.spots) do
   assert(not q.job)
   fire(q, "load", row.id)
   local j = q.job
+  arrive(q)
   local spawn = Mock.last(q.id, "cnr:trucker:spawn")
   assert(spawn[2] == row.model and spawn[3] == i and spawn[5] == cfg.colours[1])
   local distance = CnR.distance(spot, j.target)
@@ -176,6 +184,7 @@ for i, cargo in ipairs(cfg.cargo) do
   at(q, spot, true)
   fire(q, "own", row.id)
   local j = assert(q.job)
+  arrive(q)
   local spawn = Mock.last(q.id, "cnr:trucker:spawn")
   assert(j.own == key and j.pay == row.ownPay and spawn[3] == i and spawn[5] == colour and spawn[6] == key)
   car("call", key)
@@ -191,6 +200,7 @@ for i, cargo in ipairs(cfg.cargo) do
   Mock.now = Mock.now + truck.lease
   at(q, spot, true)
   CnR.resumeJob(q)
+  arrive(q)
   assert(Mock.last(q.id, "cnr:trucker:spawn")[7] == 740 and q.money == start)
   if i == 2 then
     fire(q, "lost", false)
@@ -198,6 +208,7 @@ for i, cargo in ipairs(cfg.cargo) do
     Mock.now = Mock.now + truck.lease + truck.replace
     at(q, spot, true)
     fire(q, "start", i)
+    arrive(q)
     fire(q, "lost", true)
     assert(j.kind == "trucklost" and CnR.ownedCar(q, key).health == 0)
     q.leaving = true
@@ -208,6 +219,7 @@ for i, cargo in ipairs(cfg.cargo) do
     at(q, spot, true)
     CnR.resumeJob(q)
     assert(q.job == j and Mock.now - j.startedAt == used, "rozłączenie nie zjada czasu kursu")
+    arrive(q)
     local id = Mock.last(q.id, "cnr:trucker:spawn")[4]
     fire(q, "start", i)
     assert(Mock.last(q.id, "cnr:trucker:spawn")[4] == id)
@@ -222,6 +234,7 @@ for i, cargo in ipairs(cfg.cargo) do
     Mock.now = Mock.now + truck.lease + truck.replace
     at(q, spot, true)
     fire(q, "start", i)
+    arrive(q)
     assert(j.kind == "truckload" and j.issue ~= id)
     fire(q, "lost", true)
   end

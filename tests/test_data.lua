@@ -210,15 +210,35 @@ Mock.fire(1, "cnr:gear")
 assert(said(1, "not_in_base"))
 go(s)
 
--- kupiona broń zostaje na koncie i działa u policjanta i cywila
+-- kupiona broń zostaje na koncie i działa tylko u cywila; policjant ma służbową według poziomu
 CnR.addWeapon(a, "uzi"); CnR.addWeapon(a, "uzi"); CnR.addWeapon(a, "nie-ma")
 Mock.sent = {}
 skin(1)
-assert(a.skin == 1 and Mock.last(1, "cnr:weapon:give")[1] == Config.weapons.uzi.id)
+local function arms(rank)
+  a.rankXp = CnR.xpFor(rank, Config.rankXp)
+  assert(CnR.rankOf(a) == rank)
+  Mock.sent = {}
+  CnR.dress(a)
+  local last = Mock.last(1, "cnr:weapon:give")
+  return last and last[1]
+end
+assert(a.skin == 1 and not arms(1), "policjant nie dostaje broni cywila")
+local vests = Config.police.vests
+wait(Config.police.gearCooldown); Mock.fire(1, "cnr:pos", s.x, s.y, s.z, true)
+Mock.fire(1, "cnr:gear")
+assert(Mock.last(1, "cnr:vest")[1] == vests[1].armour, "kamizelka z bronią służbową")
+Mock.sent = {}; CnR.dress(a)
+assert(not Mock.last(1, "cnr:vest"), "przebranie nie odnawia kamizelki")
+a.rankXp = CnR.xpFor(vests[2].rank, Config.rankXp)
+wait(Config.police.gearCooldown); Mock.fire(1, "cnr:pos", s.x, s.y, s.z, true)
+Mock.fire(1, "cnr:gear")
+assert(Mock.last(1, "cnr:vest")[1] == vests[2].armour, "lepsza kamizelka z poziomem")
+for _, arm in ipairs(Config.police.arms) do assert(arms(arm.rank) == Config.weapons[arm.key].id, arm.key) end
 Mock.sent = {}
 skin(2)
 pick(1, "civ")
 assert(Mock.last(1, "cnr:weapon:give")[1] == Config.weapons.uzi.id)
+assert(Mock.last(1, "cnr:vest")[1] == 0, "cywil oddaje kamizelkę")
 Mock.fire(1, "cnr:pos", s.x, s.y, s.z, true)
 Mock.sent = {}
 pick(1, "med")

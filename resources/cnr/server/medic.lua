@@ -108,6 +108,18 @@ CnR.on("cnr:med:revive", { CnR.int(0) }, { role = "med", alive = true }, functio
   target.reviver = { medic = player, earns = System.GetTime() - target.deadAt >= Config.medic.minDown }
 end)
 
+-- policjant wstaje na komisariacie najbliższym miejsca śmierci
+local function station(player)
+  local from, best, bestAt = player.fellAt or player.pos, nil, math.huge
+  if player.role ~= "cop" or not from then return end
+  for _, place in ipairs(Config.places) do
+    local d = place.kind == "police" and not place.disabled and CnR.distance(from, place)
+    if d and d < bestAt then best, bestAt = place, d end
+  end
+  -- krok obok, bo w samym punkcie stoi postać z komisariatu. NIESPRAWDZONE w grze.
+  return best and { x = best.x + 1.5, y = best.y, z = best.z, heading = best.heading }
+end
+
 local function toHospital(player)
   if player.stars > 0 then CnR.clearStars(player, true) end -- śmierć kończy pościg, także gdy zabił patrol
   -- jeden rachunek na śmierć: gdy wstanie się nie uda, ponowne /respawn jest darmowe
@@ -130,7 +142,7 @@ local function toHospital(player)
 
   -- /respawn nie może być ucieczką z więzienia
   local h = CnR.jailed(player) and Config.jail
-    or player.zoneDeath and CnR.redzoneSpot(player.zoneDeath) or Config.hospital
+    or player.zoneDeath and CnR.redzoneSpot(player.zoneDeath) or station(player) or Config.hospital
   CnR.allowTeleport(player, h.x, h.y, h.z)
   order(player, "cnr:med:hospital", h.x, h.y, h.z, h.heading or 0.0)
 end

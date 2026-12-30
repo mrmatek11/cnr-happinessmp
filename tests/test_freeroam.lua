@@ -107,7 +107,7 @@ Mock.now = Mock.now + Config.job.cooldown
 at(a, Config.spawn)
 fire(a, "cnr:job:start", "taxi")
 assert(a.job.kind == "taxi")
-fire(a, "cnr:car:service")
+fire(a, "cnr:car:service", "best")
 assert(Mock.last(1, "cnr:car:spawn")[1] == "TAXI")
 arrive()
 assert(a.job.kind == "taxi" and said(a, "czeka na auto") == 1, "pieszo nikt nie wsiada")

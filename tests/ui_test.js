@@ -51,7 +51,7 @@ const { catalog } = lua;
 const ARGS = {
   "cnr:achievements": 1,
   "cnr:auth": 2, "cnr:access": 1, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
-  "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 0, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
+  "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 1, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
   "cnr:company": 2, "cnr:trucker": 0, "cnr:trucker:load": 1, "cnr:trucker:own": 1, "cnr:trucker:recover": 1, "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:meet": 0, "cnr:club": 0, "cnr:jump": 0, "cnr:mission": 0, "cnr:bike": 0, "cnr:dance": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:mech:request": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
   "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4,
   "cnr:gang": 1, "cnr:gang:create": 3, "cnr:gang:invite": 1, "cnr:gang:accept": 0, "cnr:gang:leave": 0, "cnr:gang:member": 2,
@@ -717,6 +717,10 @@ const tests = {
     await tab(page, "service");
     await page.click("[data-act=gear]");
     eq(await sends(page), [["cnr:gear"]], "broń służbowa");
+    if (shots) await page.screenshot({ path: path.join(shots, "radiowozy.png"), animations: "disabled" });
+    await page.click("[data-act=service][data-arg=POLICEB]");
+    eq(await sends(page), [["cnr:car:service", "POLICEB"]], "wybrany radiowóz");
+    eq(await page.locator("[data-act=service][data-arg=NOOSE]").getAttribute("aria-disabled"), "true", "za niski poziom służby");
     await emit(page, "state", state());
 
     await menu(page, "main");
@@ -1042,28 +1046,26 @@ const tests = {
     await page.close();
   },
 
-  async "menu główne: kafelki działów, Backspace i pad"() {
+  async "menu główne: lista działów, Backspace i pad"() {
     const page = await open();
     await fill(page);
     const pad = key => emit(page, "pad", { key });
     const focused = () => page.evaluate(() => document.activeElement.dataset.arg);
     await pad("ArrowDown"); // bez menu nic nie robi
-    await emit(page, "test", null); // bez zakładki Test ostatni rząd jest niepełny
     await emit(page, "open", { menu: "main", pad: true });
-    eq([await focused(), await page.locator("main").count()], ["profile", 0], "same kafelki działów");
+    eq([await focused(), await page.locator("main").count()], ["profile", 0], "sama lista działów");
     ok(!(await text(page, ".hints")).includes("Enter"), "podpowiedzi pada");
-    ok((await text(page, ".hints")).includes("← ↑ ↓ →"), "podpowiedź siatki");
+    ok((await text(page, ".hints")).includes("↑ ↓") && !/[←→]/.test(await text(page, ".hints")), "podpowiedź listy");
     await emit(page, "state", state({ money: 5 }));
     await pad("ArrowDown");
     await emit(page, "state", state());
-    eq(await focused(), "work", "w dół o rząd, nowe dane nie ruszają zaznaczenia");
+    eq(await focused(), "daily", "w dół o jeden, nowe dane nie ruszają zaznaczenia");
     const walk = async (...keys) => { for (const k of keys) await pad("Arrow" + k); return focused(); };
-    eq(await walk("Left"), "achievements", "w lewo o jeden, także do poprzedniego rzędu");
-    eq(await walk("Right", "Up"), "profile", "w górę o rząd");
-    eq(await walk("Up"), "settings", "z góry na dół");
-    eq(await walk("Right", "Right"), "profile", "za ostatnim jest pierwszy");
-    eq(await walk("Right", "Right", "Up"), "admin", "w niepełnym rzędzie ostatni kafelek");
-    eq(await walk("Down", "Down", "Down", "Right", "Right"), "settings", "krzyżakiem do ustawień");
+    eq(await walk("Left"), "daily", "w lewo nic");
+    eq(await walk("Right"), "daily", "w prawo nic");
+    eq(await walk("Up", "Up"), "test", "z góry na dół");
+    eq(await walk("Down"), "profile", "za ostatnim jest pierwszy");
+    eq(await walk("Up", "Up", "Up"), "settings", "krzyżakiem do ustawień");
     await pad("Enter");
     eq(await text(page, "h1"), lua.pl.ui_tab_settings, "A otwiera dział");
     ok(await page.evaluate(() => !!document.activeElement.closest("main")), "fokus w dziale");
@@ -1072,7 +1074,7 @@ const tests = {
     eq(await page.locator("[name=p0]").inputValue(), "a", "Backspace w polu kasuje literę");
     ok((await text(page, ".hints")).includes("Backspace"), "klawiatura zmienia podpowiedzi");
     await pad("Backspace");
-    eq([await focused(), await page.locator("main").count()], ["settings", 0], "B wraca na ten sam kafelek");
+    eq([await focused(), await page.locator("main").count()], ["settings", 0], "B wraca na ten sam dział");
     await calls(page);
     await page.keyboard.press("Backspace");
     eq([await calls(page), await page.locator(".panel").count()], [[["close"]], 0], "z listy zamyka");
@@ -1081,19 +1083,21 @@ const tests = {
     await page.hover(".root [data-arg=party]");
     await page.mouse.move(300, 300);
     await page.hover(".root [data-arg=party]");
-    eq([await focused(), await text(page, "[data-arg=party] .count")], ["party", "3"], "mysz zaznacza, licznik w rogu");
-    for (const n of [9, 10, 11, 12]) {
-      await page.evaluate(n => {
-        TABS.main = ["profile", "daily", "achievements", "work", "fun", "mycars", "party", "wanted", "settings", "admin", "test", "bank"].slice(0, n);
-        render();
-      }, n);
+    eq([await focused(), await text(page, "[data-arg=party] .count")], ["party", "3"], "mysz zaznacza, licznik po prawej");
+    await page.click(".root [data-arg=party]");
+    eq(await text(page, "h1"), lua.pl.ui_tab_party, "klik otwiera dział");
+    // pełne menu (z Adminem i Testem): jedna kolumna, wszystko widać bez przewijania, nazwy się mieszczą
+    for (const [w, h] of [[1280, 720], [1920, 1080], [3440, 1440]]) for (const lang of ["pl", "en"]) {
+      await page.setViewportSize({ width: w, height: h });
+      await emit(page, "texts", { lang, list: lua[lang] });
+      await menu(page);
+      await menu(page, "main");
       eq(await page.evaluate(() => {
-        const nav = document.querySelector(".root"), box = nav.getBoundingClientRect(), rows = {};
-        for (const b of nav.children) { const r = b.getBoundingClientRect(); (rows[Math.round(r.top)] ??= []).push(r); }
-        return [Object.keys(rows).length, nav.scrollHeight <= nav.clientHeight,
-          Object.values(rows).every(r => r[0].left - box.left < 4 && box.right - r.at(-1).right < 4)];
-      }), [Math.ceil(n / 3), true, true], "siatka bez dziur i przewijania: " + n);
-      if (shots) await page.screenshot({ path: path.join(shots, `root-${n}.png`), animations: "disabled" });
+        const nav = document.querySelector(".root"), rows = [...nav.children];
+        return [rows.length, new Set(rows.map(b => b.getBoundingClientRect().left)).size, nav.scrollHeight <= nav.clientHeight,
+          rows.every(b => { const n = b.querySelector(".name"); return n.scrollWidth <= n.clientWidth; })];
+      }), [12, 1, true, true], `lista ${w}x${h} ${lang}`);
+      await noOverflow(page, `lista ${w}x${h} ${lang}`);
     }
     await menu(page);
 
@@ -1139,7 +1143,7 @@ const tests = {
     ok((await text(page, ".bottom .command")).includes("/rob"), "komenda tego miejsca");
     await emit(page, "command", {});
     await emit(page, "tasks", {});
-    eq(await page.locator(".todo, .keyline kbd").count(), 0, "panel zastępuje linijkę");
+    eq(await page.locator(".todo").count(), 0, "panel zastępuje linijkę");
     const now = () => text(page, ".goals .now");
     eq([await goals(), await page.locator(".goals li").count(), await page.locator(".goals .segs .bar").count()], [1, 3, 3], "pierwsze kroki");
     ok((await now()).includes(lua.pl.ui_job_truck) && (await text(page, ".goals .now .key")).includes(lua.pl.ui_tab_daily), "wskazówka i gdzie zacząć");
@@ -1183,6 +1187,37 @@ const tests = {
     await page.evaluate(() => { setHud("detail:full"); render(); });
     await emit(page, "daily", { ...daily, tasks: daily.tasks.map(task => ({ ...task, progress: task.goal })) });
     eq([await goals(), await page.locator(".hotkeys kbd").count()], [0, 0], "wszystko zrobione");
+    eq(page.errors, [], "błędy JS");
+    await page.close();
+  },
+
+  // Strażnik: tych rzeczy żadna zmiana HUD-u nie może schować.
+  async "HUD: stałe rzeczy widać w każdym stanie"() {
+    const page = await open(1280, 720, "pl");
+    await emit(page, "state", state());
+    await emit(page, "daily", sample.daily);
+    const check = async (name, full = true) => {
+      for (const part of [".me .self", ".me .saved", ".me .cash", '.keyline [data-k=ui_key_menu]', ...full ? [".me .xpline", '.keyline [data-k=help]'] : []])
+        ok(await page.locator(part).isVisible(), name + ": " + part);
+    };
+    for (const tasks of ["hide", "show"]) {
+      await page.evaluate(v => { setHud("tasks:" + v); render(); }, tasks);
+      await check("zadania " + tasks);
+      if (shots) await page.screenshot({ path: path.join(shots, "hud-" + tasks + ".png"), animations: "disabled" });
+      for (const [name, on, off] of [["rob", { cash: 50 }, {}], ["race", { place: 1, of: 2, cp: 0, cps: 3, ms: 0 }, {}],
+        ["timer", { key: "ticket", ms: 9000 }, { key: "ticket", ms: 0 }]]) {
+        await emit(page, name, on);
+        await check(tasks + " " + name);
+        await emit(page, name, off);
+      }
+      await emit(page, "state", state({ cash: 0 }));
+      await check(tasks + " bez gotówki");
+      await emit(page, "state", cop());
+      await check(tasks + " policjant");
+      await emit(page, "state", state());
+    }
+    await page.evaluate(() => { setHud("detail:minimal"); render(); });
+    await check("minimalny", false);
     eq(page.errors, [], "błędy JS");
     await page.close();
   },
@@ -1288,7 +1323,8 @@ const tests = {
     const page = await open();
     await fill(page, { job: {}, party: {} });
     eq(await page.locator("#app .stars, #app .money").count(), 0, "gwiazdki i kasę rysuje gra");
-    ok((await text(page, ".cash")).includes("$1\u00a0280"), "gotówka");
+    ok((await text(page, ".me .cash")).includes("$1\u00a0280"), "gotówka przy sobie");
+    ok((await text(page, ".me .saved")).includes("$24\u00a0350"), "pieniądze w banku");
     eq(await page.locator(".flee").count(), 0, "rada tylko z gwiazdkami");
     await emit(page, "state", state({ stars: 3, money: 24550, xp: 3250 }));
     eq(await text(page, ".delta"), "+$200", "zmiana kasy");

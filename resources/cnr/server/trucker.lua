@@ -2,7 +2,7 @@
 local cfg = Config.trucker
 local base = cfg.spots[1]
 local civ = { role = "civ", alive = true }
-local issue, leases = 0, {}
+local issue, leases, queues = 0, {}, {}
 -- Załadunek jest tam, gdzie auto się pojawia: środek stanowisk przy dyspozytorze. Bez dojazdu po towar.
 local depots = {}
 for id, spot in ipairs(cfg.spots) do
@@ -21,42 +21,88 @@ end
 
 CnR.truckDesk = desk
 
--- Rezerwacja dotyczy konkretnego stanowiska, także podczas ładowania modelu.
-local function reserve(p, j, now)
-  local id = depots[j.base].id
-  local lane = cfg.sites[id].lane
-  for i = 1, #lane do
-    local bay = lane[i]
-    if now >= (leases[bay] or 0) then
-      issue = issue + 1
-      leases[bay] = now + cfg.lease
-      j.issue, j.retry = issue, nil
-      if j.own then
-        local car = CnR.ownedCar(p, j.own)
-        if not car or car.health == 0 then return CnR.endJob(p) end
-        j.vehicle = car
-        return CnR.send(p, "cnr:trucker:spawn", i, j.cargo.model, id, issue,
-          car.colour, j.own, car.health, car.colour2, car.gloss, car.livery, car.extras)
-      end
-      return CnR.send(p, "cnr:trucker:spawn", i, j.cargo.model, id, issue, j.colour)
-    end
-  end
-  j.retry = now + cfg.retry
-  if not j.warned then CnR.say(p, "truck_queue") j.warned = true end
+-- Stanowisko trzyma jeden kurs: do odbioru przez cfg.wait, po wydaniu auta jeszcze cfg.lease.
+-- Wpis sam wygasa, gdy kurs się skończył albo gracz wyszedł, więc wyjścia z kursu nie muszą nic zwalniać.
+local function taken(bay, now)
+  local l = leases[bay]
+  if not l or now >= l.till then return false end
+  local p = l.p -- nil: auto się tu nie zmieściło, stanowisko chwilę odpoczywa
+  return not p or CnR.players[p.id] == p and p.job == l.j and l.j.bay == bay
 end
 
+-- wolne stanowiska dla czoła kolejki, reszta dostaje nowy numer (tylko gdy się zmienił)
+local function pump(id, now)
+  local q = queues[id]
+  for i = #q, 1, -1 do
+    local e = q[i]
+    if CnR.players[e.p.id] ~= e.p or e.p.job ~= e.j or e.j.queued ~= e then table.remove(q, i) end
+  end
+  for slot, bay in ipairs(cfg.sites[id].lane) do
+    if q[1] and not taken(bay, now) then
+      local e = table.remove(q, 1)
+      local j = e.j
+      j.queued, j.bay, j.warned = nil, bay, nil
+      j.waitUntil = j.waitUntil or now + cfg.wait
+      leases[bay] = { p = e.p, j = j, till = j.waitUntil }
+      CnR.send(e.p, "cnr:trucker:bay", id, slot)
+      CnR.say(e.p, "truck_bay", math.ceil((j.waitUntil - now) / 1000))
+    end
+  end
+  for n, e in ipairs(q) do
+    if e.n ~= n then e.n = n CnR.say(e.p, "truck_queue", n) end
+  end
+end
+
+local function join(p, j, front)
+  local id = depots[j.base].id
+  local q = queues[id] or {}
+  queues[id], j.queued = q, { p = p, j = j }
+  table.insert(q, front and 1 or #q + 1, j.queued)
+  pump(id, System.GetTime())
+end
+
+-- Auto dopiero, gdy kierowca podejdzie pieszo pod swoje stanowisko, ale nie stoi na nim.
+local function arrive(p, j, now)
+  local id, bay = depots[j.base].id, j.bay
+  local site = cfg.sites[id]
+  if not bay or j.issue or not p.onFoot
+    or not CnR.near(p, { x = bay[1], y = bay[2], z = site.z + 1 }, cfg.arrive) then return end
+  if math.abs(p.pos.x - bay[1]) < cfg.halfLength and math.abs(p.pos.y - bay[2]) < cfg.halfWidth then
+    if not j.warned then CnR.say(p, "truck_step") j.warned = true end
+    return
+  end
+  local slot = 1
+  while site.lane[slot] ~= bay do slot = slot + 1 end
+  issue = issue + 1
+  j.issue, j.waitUntil = issue, math.max(j.waitUntil, now + cfg.lease)
+  leases[bay].till = now + cfg.lease
+  if j.own then
+    local car = CnR.ownedCar(p, j.own)
+    if not car or car.health == 0 then return CnR.endJob(p) end
+    j.vehicle = car
+    return CnR.send(p, "cnr:trucker:spawn", slot, j.cargo.model, id, issue,
+      car.colour, j.own, car.health, car.colour2, car.gloss, car.livery, car.extras)
+  end
+  CnR.send(p, "cnr:trucker:spawn", slot, j.cargo.model, id, issue, j.colour)
+end
+
+CnR.every(Config.tick, function()
+  for id in pairs(queues) do pump(id, System.GetTime()) end
+end)
+
 local function spawn(p)
-  local j, now = p.job, System.GetTime()
+  local j = p.job
   p.garageTruck = nil
-  j.waitUntil, j.warned, j.issue, j.driver, j.absent = now + cfg.wait, nil, nil, nil, nil
-  reserve(p, j, now)
+  j.bay, j.queued, j.waitUntil, j.issue, j.driver, j.absent = nil, nil, nil, nil, nil, nil
+  join(p, j)
 end
 
 CnR.on("cnr:trucker:blocked", { CnR.int(1) }, civ, function(p, id)
   local j = p.job
   if not j or j.issue ~= id or not j.waitUntil then return end
-  j.issue, j.retry = nil, System.GetTime() + cfg.retry
-  if not j.warned then CnR.say(p, "truck_queue") j.warned = true end
+  leases[j.bay] = { till = System.GetTime() + cfg.lease }
+  j.issue, j.bay = nil, nil
+  join(p, j, true) -- inne wolne stanowisko albo czoło kolejki; czas na odbiór płynie dalej
 end)
 
 local function route(p, j, kind, from, to)
@@ -108,8 +154,9 @@ function CnR.truckLost(p, unissued)
   if not j or not j.cargo then return false end
   if j.kind == "trucklost" then return true end
   if j.kind ~= "truck" and j.kind ~= "truckload" then return false end
-  if not unissued and not j.load then j.health = j.health / 2 end -- puste auto nie psuje ładunku
-  j.issue, j.waitUntil, j.driver, j.absent = nil, nil, nil, nil
+  -- puste auto nie psuje ładunku, a niewydane (kolejka, rezerwacja) nie ma czego popsuć
+  if j.issue and not unissued and not j.load then j.health = j.health / 2 end
+  j.bay, j.queued, j.issue, j.waitUntil, j.driver, j.absent = nil, nil, nil, nil, nil, nil
   j.kind, j.lostAt = "trucklost", System.GetTime()
   j.x, j.y, j.z = j.base.x, j.base.y, j.base.z
   CnR.send(p, "cnr:job", "", 0, 0, 0) -- klient sprząta stare auto
@@ -136,12 +183,11 @@ CnR.on("cnr:trucker:lost", { CnR.oneOf({ true, false }), CnR.int(1) }, civ, func
 end)
 
 function CnR.tickTruck(p, j, now)
-  if j.waitUntil then
-    if now >= j.waitUntil then
-      lost(p, true)
-    elseif j.retry and now >= j.retry and CnR.near(p, j.base, cfg.startRadius) then
-      reserve(p, j, now)
-    end
+  if j.waitUntil and now >= j.waitUntil
+    or j.queued and CnR.position(p) and not CnR.near(p, j.base, cfg.startRadius) then
+    lost(p, true)
+  elseif j.waitUntil then
+    arrive(p, j, now)
   elseif j.absent and now >= j.absent then
     lost(p)
   end
@@ -277,6 +323,7 @@ CnR.on("cnr:trucker:start", { CnR.int(1, #cfg.spots) }, civ, function(p)
   if not j or j.kind ~= "trucklost" and j.kind ~= "truck" and j.kind ~= "truckload" then return panel(p, true) end
   if p.stars > 0 then return CnR.say(p, "job_wanted") end
   if not p.onFoot then return end
+  if j.queued then return CnR.say(p, "truck_queue", j.queued.n) end
   if j.own then
     local car = CnR.ownedCar(p, j.own)
     if not car or car.health == 0 then return panel(p, true) end

@@ -138,7 +138,8 @@ end)
 
 local garages = { cop = "police", med = "hospital", mech = "garage" }
 
-CnR.on("cnr:car:service", {}, { alive = true }, function(player)
+-- model z Config.serviceCars albo "best"
+CnR.on("cnr:car:service", { CnR.str(16) }, { alive = true }, function(player, model)
   local task = player.job and player.job.task
   local list = Config.serviceCars[task] or Config.serviceCars[player.role]
   if not list then return CnR.say(player, "work_no_role") end
@@ -147,20 +148,24 @@ CnR.on("cnr:car:service", {}, { alive = true }, function(player)
   end
   local best
   for _, car in ipairs(list) do
-    if CnR.rankOf(player) >= car.level and (not best or car.level > best.level) then best = car end
+    if car.model == model then
+      if CnR.rankOf(player) < car.level then return CnR.say(player, "low_rank", car.level) end
+      best = car
+      break
+    end
+    if model == "best" and CnR.rankOf(player) >= car.level and (not best or car.level > best.level) then best = car end
   end
-  if not best then return CnR.say(player, "low_level", list[1].level) end
+  if not best then return end
   if not CnR.ready(player, "car", Config.carCooldown) then return CnR.say(player, "wait") end
   CnR.send(player, "cnr:car:spawn", best.model, -1, "")
   CnR.did(player, "car")
 end)
 
-CnR.on("cnr:weapon:buy", { CnR.str(16) }, { alive = true }, function(player, key)
+CnR.on("cnr:weapon:buy", { CnR.str(16) }, { role = "civ", alive = true }, function(player, key)
   local weapon = Config.weapons[key]
   if not weapon then return end
   local price = weapon.price
   if CnR.atMarket(player) then
-    if player.role ~= "civ" then return CnR.say(player, "wrong_role") end
     if player.stars > Config.market.stars then return CnR.say(player, "weapon_wanted") end
     price = math.floor(price * Config.market.price)
   else

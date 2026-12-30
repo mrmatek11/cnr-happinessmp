@@ -1,5 +1,20 @@
 # Historia zmian
 
+## 0.7.7
+
+- HUD stale pokazuje pieniądze w banku i przy sobie. Gotówka do stracenia świeci na pomarańczowo.
+- Podpowiedź `M` menu jest na dole zawsze, także z panelem zadań, przy napadzie i w minimalnym HUD.
+- Broń kupiona przez cywila zostaje u cywila. Policjant dostaje własną: nóż i pistolet od razu, strzelbę od 3. poziomu służby, MP5 od 7., M4 od 12. i snajperkę od 18. Broń kupuje tylko cywil.
+- Policjant dostaje kamizelkę przy wejściu na służbę i razem z bronią służbową (`/gear`): 50, od 5. poziomu służby 100. Po odejściu z policji ją oddaje. NIESPRAWDZONE w grze.
+- Policjant po śmierci wstaje na najbliższym komisariacie, a nie w szpitalu. NIESPRAWDZONE w grze.
+- Radiowóz wybiera się z listy. Doszły auta z TBoGT: Police Cruiser, Police Bike, Police Stinger i `POLICEW`. `/service` dalej daje najlepsze dostępne. NIESPRAWDZONE w grze.
+- NIESPRAWDZONE w grze. Po auto do kursu idziesz pieszo. Po przyjęciu zlecenia dostajesz własne stanowisko (zielone koło), a auto wyjeżdża, gdy do niego podejdziesz. Masz 30 sekund.
+- Nie zdążysz: stanowisko się zwalnia, a auto odbierzesz ponownie u dyspozytora, bez kary.
+- Gdy wszystkie stanowiska są zajęte, czekasz w kolejce przy dyspozytorze. Numer widzisz na ekranie i zmienia się, gdy ktoś przed tobą odchodzi.
+- Załadunek, wypłaty, XP i przerwy bez zmian.
+- NIESPRAWDZONE w grze. Menu pod M to teraz pionowa lista zamiast kafelków: ikona, nazwa działu i po prawej liczba (auta, ekipa, gang, poszukiwani). Działy i liczby są te same co wcześniej.
+- Strzałki w górę i w dół przechodzą o jeden i zawijają listę. Strzałki w lewo i prawo nic na niej nie robią.
+
 ## 0.7.6
 
 - 15 komisariatów zamiast jednego, we wszystkich dzielnicach. Przy każdym można wstąpić do policji i wziąć radiowóz (`/service`). Stary punkt na Algonquin stał w środku budynku, teraz jest przy wjeździe na parking. NIESPRAWDZONE w grze.

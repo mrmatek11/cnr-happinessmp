@@ -11,7 +11,15 @@ local function at(a, point, foot)
   CnR.allowTeleport(a, point.x, point.y, point.z)
   a.onFoot, a.speed = foot or false, 0
 end
+-- podejście pieszo obok zarezerwowanego stanowiska; dopiero wtedy wyjeżdża auto
+local function arrive(a)
+  local id, slot = table.unpack(Mock.last(a.id, "cnr:trucker:bay"))
+  local site = cfg.sites[id]
+  at(a, { x = site.lane[slot][1], y = site.lane[slot][2] + cfg.halfWidth + 1, z = site.z + 1 }, true)
+  Mock.run(Config.tick)
+end
 local function fire(a, name, ...)
+  if (name == "state" or name == "lost") and a.job and a.job.bay and not a.job.issue then arrive(a) end
   Mock.now = Mock.now + 1000
   if name == "state" or name == "lost" then
     local args = { ... }
@@ -32,6 +40,7 @@ local base = cfg.spots[1]
 local function loadUp(a)
   local j = a.job
   assert(j.kind == "truckload" and j.load and j.x == j.load.x and not j.limit)
+  if not j.issue then arrive(a) end
   Mock.now = Mock.now + math.ceil(j.minTime)
   for _ = 0, cfg.unload / 1000 + 1 do
     at(a, j)
@@ -75,6 +84,7 @@ p.leaving = nil
 assert(not p.job and CnR.pausedRole(p) == "civ")
 CnR.resumeJob(p)
 assert(p.job == saved and p.job.health == 500)
+arrive(p)
 local runs = cfg.streak + 2 -- o jeden dalej niż rośnie premia
 for count = 1, runs do
   local j = p.job
@@ -150,6 +160,7 @@ assert(lost.health == cfg.full, "z auta nie ma wymiany")
 at(q, base, true)
 fire(q, "start", 1)
 assert(q.job == lost and lost.kind == "truck" and lost.health == cfg.full / 2)
+arrive(q)
 local current = lost.issue
 fire(q, "state", false, cfg.full)
 at(q, base, true)
@@ -237,6 +248,7 @@ for _, one in ipairs(Config.scenery.yard.people) do assert(one.model ~= Config.n
 Mock.now = Mock.now + Config.job.cooldown + 1000
 at(q, yard, true)
 fire(q, "load", list(q)[1].id)
+arrive(q)
 assert(q.job and q.job.base == yard and Mock.last(2, "cnr:trucker:spawn")[3] == 2)
 for _, bay in ipairs(cfg.yard.lane) do
   assert(CnR.near({ pos = { x = bay[1], y = bay[2], z = cfg.yard.z, at = Mock.now } }, q.job.load, cfg.radius))
@@ -245,6 +257,7 @@ fire(q, "lost", true)
 assert(q.job.kind == "trucklost" and q.job.x == yard.x)
 at(q, yard, true)
 fire(q, "start", 2)
+arrive(q)
 assert(q.job.kind == "truckload" and Mock.last(2, "cnr:trucker:spawn")[3] == 2)
 -- powrót do gry w głównej bazie: towar czeka tam, a nie na placu
 at(q, base, true)
@@ -269,48 +282,152 @@ for id, spot in ipairs(cfg.spots) do
     assert(row.to ~= cfg.sites[id].place and CnR.t("en", "depot_" .. row.to) ~= "depot_" .. row.to)
   end
   fire(q, "load", rows[1].id)
-  assert(q.job.base == spot and Mock.last(2, "cnr:trucker:spawn")[3] == id)
+  local sent = #Mock.sent
+  assert(q.job.base == spot and q.job.bay and not q.job.issue)
+  arrive(q)
+  assert(q.job.issue and Mock.last(2, "cnr:trucker:spawn")[3] == id and #Mock.sent > sent, "wydanie " .. id)
   for _, bay in ipairs(lane) do
     assert(CnR.distance({ x = bay[1], y = bay[2], z = spot.z }, q.job.load) < cfg.radius)
-    assert(CnR.distance({ x = bay[1], y = bay[2], z = spot.z }, spot) < cfg.startRadius, "ponowienie wydania " .. id)
+    assert(CnR.distance({ x = bay[1], y = bay[2], z = spot.z }, spot) < cfg.startRadius, "kolejka przy dyspozytorze " .. id)
   end
   Mock.fire(2, "cnr:job:quit")
 end
 
--- Jednoczesne wydania w Acter, trzeci kierowca czeka. Obcy numer nie zmienia kursu.
+-- Stanowiska: rezerwacja, czas na dojście, pełne stanowiska i kolejka po numerach. Acter ma dwa.
 Mock.now = Mock.now + Config.job.cooldown
-local r = Mock.join(4, "civ")
-at(p, yard, true)
-local offers = list(p)
-for i, a in ipairs({ p, q, r }) do
-  a.level = 10
-  at(a, yard, true)
-  Mock.fire(a.id, "cnr:trucker:load", offers[i].id)
+local drivers = { p, q, Mock.join(4, "civ"), Mock.join(5, "civ"), Mock.join(6, "civ") }
+local r, t, u = drivers[3], drivers[4], drivers[5]
+for _, a in ipairs(drivers) do a.level, a.job, a.dead = 10, nil, false end
+local function said(a, key) -- ile razy, i ostatni tekst
+  local start, n, last = CnR.t("pl", key, 0):match("^[^%d]+"), 0, nil
+  for _, m in ipairs(Mock.chat) do
+    if m.id == a.id and m.text:sub(1, #start) == start then n, last = n + 1, m.text end
+  end
+  return n, last
 end
-local first, second = Mock.last(1, "cnr:trucker:spawn"), Mock.last(2, "cnr:trucker:spawn")
-assert(first[1] ~= second[1] and first[3] == 2 and second[3] == 2 and r.job.retry)
-Mock.fire(1, "cnr:trucker:state", true, 1, second[4])
-assert(not p.job.driver and p.job.health == cfg.full)
-Mock.fire(1, "cnr:trucker:blocked", first[4])
-assert(p.job.retry and not p.job.issue)
-Mock.now = Mock.now + cfg.lease
+local function queued(a, number)
+  local text = select(2, said(a, "truck_queue"))
+  return a.job.queued and a.job.queued.n == number and not a.job.bay and text == CnR.t("pl", "truck_queue", number)
+end
+local function spawns(a)
+  local n = 0
+  for _, m in ipairs(Mock.sent) do if m.id == a.id and m.name == "cnr:trucker:spawn" then n = n + 1 end end
+  return n
+end
+local function tick(ms)
+  for _, a in ipairs(drivers) do if a.job and a.job.queued then at(a, yard, true) end end
+  Mock.run(ms or Config.tick)
+end
+local function order(a)
+  a.cooldowns.job = nil -- przerwa między zleceniami ma własne sprawdzenie wyżej
+  at(a, yard, true)
+  fire(a, "load", list(a)[1].id)
+  assert(a.job, "zlecenie przyjęte")
+end
+for _, a in ipairs(drivers) do order(a) end
+assert(p.job.bay and q.job.bay and p.job.bay ~= q.job.bay, "każdy ma własne stanowisko")
+assert(queued(r, 1) and queued(t, 2) and queued(u, 3))
+local told = said(t, "truck_queue")
+tick(2000)
+assert(said(t, "truck_queue") == told, "numer tylko przy zmianie")
+assert(spawns(r) == 0)
 at(r, yard, true)
-CnR.tickTruck(r, r.job, Mock.now)
-assert(r.job.issue and not r.job.retry)
-Mock.now = Mock.now + cfg.wait
-CnR.tickTruck(p, p.job, Mock.now)
-assert(p.job.kind == "trucklost" and p.job.health == cfg.full)
-at(r, yard, true)
-fire(r, "state", false, cfg.full)
-Mock.now = Mock.now + cfg.abandon
-CnR.tickTruck(r, r.job, Mock.now)
-assert(r.job.kind == "trucklost" and r.money == 0)
+fire(r, "start", 2)
+assert(queued(r, 1) and r.job.health == cfg.full, "wymiana nie gubi miejsca w kolejce")
+-- auto dopiero po podejściu pieszo i nie na gracza
+local before = spawns(p)
+local bay = p.job.bay
+at(p, { x = bay[1], y = bay[2] + cfg.halfWidth + 1, z = yard.z }, false)
+Mock.run(Config.tick)
+assert(spawns(p) == before, "z auta nie")
+at(p, { x = bay[1], y = bay[2], z = yard.z }, true)
+Mock.run(Config.tick)
+assert(spawns(p) == before and said(p, "truck_step") == 1, "nie na stojącego")
+arrive(p)
+arrive(p)
+Mock.run(2000)
+assert(spawns(p) == before + 1 and p.job.issue, "jedno auto na rezerwację")
+-- wyjście z gry zwalnia stanowisko, pierwszy w kolejce je dostaje, reszta się przesuwa
+arrive(q)
+local freed = q.job.bay
+q.leaving = true
+CnR.reset(q)
+q.leaving = nil
+tick()
+assert(r.job.bay == freed and not r.job.queued and said(r, "truck_bay") > 0)
+assert(queued(t, 1) and queued(u, 2))
+-- rezygnacja w kolejce zwalnia miejsce
+Mock.fire(t.id, "cnr:job:quit")
+tick()
+assert(not t.job and queued(u, 1))
+-- po wydaniu auta stanowisko jest jeszcze cfg.lease zajęte, potem bierze je następny
+tick(cfg.lease)
+assert(u.job.bay == p.job.bay and not u.job.queued)
+order(t)
+assert(queued(t, 1))
+-- nie przyszedł w 30 s: stanowisko wolne, zlecenie czeka u dyspozytora bez kary
+local late = r.job
+tick(late.waitUntil - Mock.now - 500)
+assert(late.kind == "truckload" and late.bay and queued(t, 1))
+tick(1000)
+assert(r.job == late and late.kind == "trucklost" and late.health == cfg.full and not late.bay and r.money == 0)
+tick()
+assert(t.job.bay == freed)
+arrive(u)
+-- zastawione stanowisko: blocked odkłada je i szuka innego, czas płynie dalej
+Mock.fire(p.id, "cnr:job:quit")
+Mock.fire(t.id, "cnr:job:quit")
+local deadline, first = u.job.waitUntil, u.job.bay
+fire(u, "blocked", Mock.last(u.id, "cnr:trucker:spawn")[4])
+assert(u.job.bay and u.job.bay ~= first and u.job.waitUntil == deadline and not u.job.issue)
+arrive(u)
+assert(u.job.issue)
+-- śmierć, zmiana roli i odejście z kolejki
+order(p)
+order(t)
+assert(p.job.bay == first or p.job.queued)
+tick(cfg.lease)
+order(q)
+assert(queued(q, 1) or q.job.bay)
+for _, a in ipairs(drivers) do if a.job then Mock.fire(a.id, "cnr:job:quit") end end
+for _, a in ipairs({ p, q, r }) do order(a) end
+assert(queued(r, 1))
+at(r, { x = yard.x + cfg.startRadius + 5, y = yard.y, z = yard.z }, true)
+Mock.run(Config.tick)
+assert(r.job.kind == "trucklost" and not r.job.queued, "odszedł z kolejki")
+local dying = p.job
+p.dead = true
+CnR.reset(p)
+p.dead = false
+assert(p.job == dying and dying.kind == "trucklost" and not dying.bay and dying.health == cfg.full)
+CnR.reset(q) -- tak zaczyna zmiana roli (CnR.setRole)
+assert(not q.job)
+order(u)
+order(t)
+assert(u.job.bay and t.job.bay and u.job.bay ~= t.job.bay, "oba stanowiska znowu wolne")
+-- podwójna wypłata: jeden kurs, jedna zapłata
+arrive(u)
+u.job.load, u.job.kind, u.job.target = nil, "truck", { x = u.job.x, y = u.job.y, z = u.job.z }
+u.job.x, u.job.y, u.job.z, u.job.minTime = u.job.target.x, u.job.target.y, u.job.target.z, 0
+for _ = 1, cfg.unload / 1000 + 4 do
+  at(u, u.job)
+  fire(u, "state", true, cfg.full)
+end
+assert(u.job.kind == "truckback" and u.money > 0)
+local paid = u.money
+for _ = 1, cfg.unload / 1000 + 2 do
+  at(u, { x = u.job.x + cfg.radius * 2, y = u.job.y, z = u.job.z })
+  fire(u, "state", true, cfg.full)
+end
+assert(u.money == paid)
+for _, a in ipairs(drivers) do if a.job then Mock.fire(a.id, "cnr:job:quit") end end
 
 if not DEFS then return end
 -- seria po dostawie na plac w Acter: towar czeka na miejscu, bez ponownego załadunku
 local s = Mock.join(9, "civ")
 at(s, base, true)
 fire(s, "load", list(s)[1].id)
+arrive(s)
 s.job.kind, s.job.target, s.job.load = "truckback", yard, nil
 at(s, yard)
 fire(s, "state", true, cfg.full)
@@ -359,6 +476,19 @@ do -- jedna własna ikona na bazę, a przy dyspozytorze koła na wszystkich stan
   local icons = 0
   for _, c in ipairs(Client.calls) do if c.name == "Game.ChangeBlipSprite" and c.args[2] == cfg.sprite then icons = icons + 1 end end
   assert(icons == #cfg.spots, "ikony baz")
+  do -- zarezerwowane stanowisko jest zielone, a koniec kursu je czyści
+    local green = {}
+    n.GetCharCoordinates = function() return base.x + 0.0, base.y + 0.0, base.z + 0.0 end
+    n.DrawCheckpoint = function(x, y, _, _, red) green[x .. " " .. y] = red == 0 end
+    local mine = (cfg.lane[2][1] + 0.0) .. " " .. (cfg.lane[2][2] + 0.0)
+    CnR.state.role = "civ"
+    Mock.fire(0, "cnr:trucker:bay", 1, 2)
+    Mock.run(1500)
+    assert(green[mine])
+    Mock.fire(0, "cnr:job", "", 0, 0, 0)
+    Mock.run(1500)
+    assert(green[mine] == false)
+  end
   n.GetCharCoordinates, n.DrawCheckpoint, CnR.state.role = xyz, old, role
 end
 Mock.fire(0, "cnr:trucker:spawn", 1, "BURRITO", 1, 1)

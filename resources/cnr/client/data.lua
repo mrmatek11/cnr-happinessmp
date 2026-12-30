@@ -162,10 +162,26 @@ function CnR.giveWeapon(id, ammo)
   end)
 end
 
+local vest -- zmiana modelu zdejmuje kamizelkę, więc zakładamy ją dopiero po niej
+local function wearVest()
+  if not vest or dressing then return end
+  local _, char = CnR.me()
+  local now = Game.GetCharArmour(char)
+  -- NIESPRAWDZONE w grze: ujemna wartość zdejmuje kamizelkę po odejściu z policji
+  Game.AddArmourToChar(char, vest == 0 and -now or math.max(0, vest - now))
+  vest = nil
+end
+
+CnR.hear("cnr:vest", function(armour)
+  vest = armour
+  wearVest()
+end)
+
 local function rearm()
   local _, char = CnR.me()
   Game.RemoveAllCharWeapons(char) -- inaczej broń służbowa zostałaby po zmianie roli
   for id, ammo in pairs(bought) do CnR.giveWeapon(id, ammo) end
+  wearVest()
 end
 
 local lastRole
