@@ -55,7 +55,8 @@ Config.missions = {
                 { model = "M_Y_GLAT_LO_01", x = 481.7, y = -74.7, z = 8.25, heading = 0, weapon = "pistol" },
             } },
         { name = "mission_dragon", x = 130.8, y = -441.4, z = 14.9, radius = 90,
-            room = "E2_XJ_OFFICE", inside = { { x = 123.0, y = -441.4, z = 13.9, heading = 90 }, { x = 124.4, y = -441.4, z = 13.9, heading = 90 } },
+            -- Przedsionek między portalami 0–17 i 17–16 w E2_Office. E2_XJ_OFFICE jest na górze.
+            room = "GtaMloRoom19", inside = { { x = 123.0, y = -441.4, z = 13.9, heading = 90 }, { x = 124.4, y = -441.4, z = 13.9, heading = 90 } },
             enemies = {
                 { model = "M_M_GTRI_HI_01", x = 91.5, y = -433.7, z = 13.91, heading = -90, weapon = "pistol" },
                 { model = "M_M_GTRI_HI_02", x = 91.4, y = -435.2, z = 13.91, heading = -90, weapon = "pistol" },
