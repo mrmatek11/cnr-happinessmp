@@ -176,6 +176,23 @@ assert(t.money == 500 and count(2, "cnr:med:hospital") == 2, "drugi rachunek")
 send(2, "cnr:med:up")
 assert(not t.dead)
 
+-- policjant wstaje na najbliższym komisariacie
+do
+  local sent = Mock.sent -- liczniki niżej nie widzą tego przypadku
+  Mock.sent = {}
+  local station
+  for _, place in ipairs(Config.places) do if place.kind == "police" then station = place end end
+  t.role, t.pos = "cop", { x = station.x + 30, y = station.y, z = station.z, at = Mock.now }
+  CnR.setDead(t, true)
+  wait(30000)
+  send(2, "cnr:med:respawn")
+  assert(CnR.distance(t.pos, station) < 3, "najbliższy komisariat")
+  assert(math.type(Mock.last(2, "cnr:med:hospital")[4]) == "float")
+  send(2, "cnr:med:up")
+  assert(not t.dead)
+  t.role, t.money, Mock.sent = "civ", 500, sent
+end
+
 -- /respawn wysłany w tej samej chwili nie nadpisuje podnoszenia.
 send(2, "cnr:med:down")
 wait(Config.medic.respawnAfter)

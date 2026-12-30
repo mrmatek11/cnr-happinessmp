@@ -6,6 +6,7 @@
 - Podpowiedź `M` menu jest na dole zawsze, także z panelem zadań, przy napadzie i w minimalnym HUD.
 - Broń kupiona przez cywila zostaje u cywila. Policjant dostaje własną: nóż i pistolet od razu, strzelbę od 3. poziomu służby, MP5 od 7., M4 od 12. i snajperkę od 18. Broń kupuje tylko cywil.
 - Policjant dostaje kamizelkę przy wejściu na służbę i razem z bronią służbową (`/gear`): 50, od 5. poziomu służby 100. Po odejściu z policji ją oddaje. NIESPRAWDZONE w grze.
+- Policjant po śmierci wstaje na najbliższym komisariacie, a nie w szpitalu. NIESPRAWDZONE w grze.
 - Radiowóz wybiera się z listy. Doszły auta z TBoGT: Police Cruiser, Police Bike, Police Stinger i `POLICEW`. `/service` dalej daje najlepsze dostępne. NIESPRAWDZONE w grze.
 
 ## 0.7.6
