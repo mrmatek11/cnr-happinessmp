@@ -157,7 +157,11 @@ function item(k, act, arg, name, right, opts = {}) {
 }
 
 const note = (text, k) => h("p.note", { "data-k": k }, text);
-const head = (text, side) => h("div.head", { "data-k": "h:" + text }, h("h2", null, text), side && h("span.side", null, side));
+function head(text, side) {
+  const duplicate = S.menu !== "main" && tabsOf(S.menu).length > 1 && text === t("ui_tab_" + S.tab);
+  if (duplicate && !side) return null;
+  return h("div.head", { "data-k": "h:" + text }, !duplicate && h("h2", null, text), side && h("span.side", null, side));
+}
 const row = (k, main, meta, ...actions) => h("li.row", { "data-k": k },
   h("div.main", null, h("div", null, main), meta && h("small", null, meta)), h("div.acts", null, actions));
 

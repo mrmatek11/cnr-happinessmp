@@ -64,33 +64,25 @@ function goals(g) {
       h("i.check", null, task.progress >= task.goal && glyph("ok")),
       h("div", null, taskName(task),
         task === g.now && g.hint && h("small", null, g.hint),
-        task === g.now && g.tab && h("small.key", null, h("kbd", null, menuKey()), t("ui_tab_" + g.tab))),
+        task === g.now && g.tab && h("small.key", null, t("ui_key_menu") + " · " + t("ui_tab_" + g.tab))),
       h("b", null, `${num(task.progress)}/${num(task.goal)}`)))),
     h("div.line", null, h("small", null, g.note), h("b", null, `${money(g.reward.money)} · ${num(g.reward.xp)} XP`)));
 }
 
-const menuKey = () => obj(S.prompt).pad ? S.catalog.padMenuKey : S.catalog.menuKey;
-
-function hotkeys(g) {
-  const key = (name, label) => h("span", null, h("kbd", null, name), t(label));
-  return h("div.hotkeys", { "data-k": "hotkeys" },
-    key(menuKey(), obj(S.prompt).pad ? "ui_key_menu_pad" : "ui_key_menu"),
-    key(S.catalog.boardKey, "ui_key_board"),
-    g && key(S.catalog.tasksKey, hudPrefs.tasks === "show" ? "ui_key_tasks_hide" : "ui_key_tasks"));
-}
-
-// Panel zadań i klawisze ustępują ekipie i powiadomieniom. W panelu najpierw zostaje samo bieżące zadanie.
+// Przy braku miejsca zostaje samo bieżące zadanie.
 function fitGoals() {
+  const el = document.querySelector("#app .goals");
+  if (!el) return;
   const limit = Math.max(0, ...[...document.querySelectorAll("#app :is(.mates, .notes)")].map(e => e.getBoundingClientRect().bottom));
-  for (const el of document.querySelectorAll("#app :is(.goals, .hotkeys)")) {
-    for (const cls of ["tight", "away"]) if (el.getBoundingClientRect().top < limit + 8) el.classList.add(cls);
-  }
+  for (const cls of ["tight", "away"]) if (el.getBoundingClientRect().top < limit + 8) el.classList.add(cls);
 }
 
 function bottom() {
   if (!S.state) return null;
-  const tasks = !S.menu && hudTasks();
+  const tasks = !S.menu && hudPrefs.tasks === "show" && hudTasks();
   const now = Date.now(), job = filled(S.job), rob = filled(S.rob), race = S.race, prompt = obj(S.prompt), drift = S.drift, slid = S.driftEnd;
+  const c = S.catalog;
+  const keyHint = (key, label, id = label) => h("span", { "data-k": id }, h("kbd", null, key), " " + t(label));
   const strip = (k, name, label, value, ratio) => h("div.strip", { "data-k": k },
     tile(name), h("span", null, label), h("b", null, value), ratio !== undefined && bar(ratio, "drain"));
   return [
@@ -110,16 +102,15 @@ function bottom() {
       S.drop && strip("drop", "pin", [t("ui_drop") + " · ", h("i", null, distance(S.drop.distance))], `${money(S.drop.cash)} · ${clock(S.drop.ms)}`, S.drop.ms / S.drop.total),
       Object.entries(S.timers).map(([key, timer]) =>
         strip("t" + key, topic(key, "clock"), t("timer_" + key), clock(timer.ends - now), (timer.ends - now) / timer.ms)),
-      tasks && hudPrefs.tasks === "show" && goals(tasks),
-      tasks && hudPrefs.tasks === "show" && hotkeys(tasks)),
+      tasks && goals(tasks)),
     !S.menu && h("div.bottom", { "data-k": "bottom" },
       job && h("p.objective", { "data-k": "job" }, h("span", null, rich(job.text))),
       prompt.text && h("div.prompt", { "data-k": "prompt" }, h("kbd", null, prompt.key), h("span", null, rich(prompt.text))),
       S.command && h("p.command", { "data-k": "command" }, S.command),
-      // jedna linia na dole, zawsze: panel zadań z klawiszami znika przy napadzie i po zrobieniu zadań
       h("p.keyline", { "data-k": "keys" },
-        [[menuKey(), "ui_key_menu"], [S.catalog.useKey, "ui_key_act"], [S.catalog.chatKey, "ui_key_chat"], [S.catalog.boardKey, "ui_players"], [S.catalog.tasksKey, "ui_key_tasks"], [S.catalog.wheelKey, "ui_key_wheel"]]
-          .map(([key, label]) => h("span", { "data-k": label }, h("kbd", null, key), " " + t(label))),
+        keyHint(prompt.pad ? c.padMenuKey : c.menuKey, prompt.pad ? "ui_key_menu_pad" : "ui_key_menu", "ui_key_menu"),
+        keyHint(c.useKey, "ui_key_act"), keyHint(c.chatKey, "ui_key_chat"), keyHint(c.boardKey, "ui_key_board"),
+        keyHint(c.tasksKey, tasks ? "ui_key_tasks_hide" : "ui_key_tasks", "ui_key_tasks"), keyHint(c.wheelKey, "ui_key_wheel"),
         h("span", { "data-k": "help" }, "/help"), h("span", { "data-k": "discord" }, "/discord"))),
   ];
 }
@@ -136,9 +127,12 @@ function rootView(tabs) {
 }
 
 function controls() {
-  const keys = { move: S.menu === "main" && !S.tab ? "← ↑ ↓ →" : "↑ ↓", tab: S.menu !== "main" && tabsOf(S.menu).length > 1 && "← →", ok: S.pad ? "A" : "Enter", back: S.pad ? "B" : "Backspace" };
+  const arrows = keys => keys.map(([label, angle]) => h("kbd", { "aria-label": label, style: "--angle:" + angle + "deg" }, glyph("arrow")));
+  const vertical = [["↑", -90], ["↓", 90]], horizontal = [["←", 180], ["→", 0]];
+  const keys = { move: S.menu === "main" && !S.tab ? arrows([horizontal[0], ...vertical, horizontal[1]]) : arrows(vertical),
+    tab: S.menu !== "main" && tabsOf(S.menu).length > 1 && arrows(horizontal), ok: S.pad ? "A" : "Enter", back: S.pad ? "B" : "Backspace" };
   return h("div.controls", null,
-    h("div.hints", null, Object.entries(keys).map(([k, key]) => key && h("span", null, h("kbd", null, key), t("ui_hint_" + k)))),
+    h("div.hints", null, Object.entries(keys).map(([k, key]) => key && h("span", null, Array.isArray(key) ? key : h("kbd", null, key), t("ui_hint_" + k)))),
     characterTab() && h("div", null, t(S.pad ? "ui_camera_pad" : "ui_camera_keys")));
 }
 

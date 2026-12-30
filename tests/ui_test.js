@@ -238,6 +238,53 @@ const tests = {
     eq(page.errors, [], "błędy strony");
     await page.close();
   },
+  async "menu: przyciski, pismo, odstępy profilu i nazwa zakładki"() {
+    const page = await open();
+    await fill(page, { job: {} });
+    await page.addStyleTag({ content: "button { transition: none }" });
+    await menu(page, "main");
+    await tab(page, "work");
+    const focusStyle = sel => page.locator(sel).first().evaluate(el => {
+      el.focus();
+      const css = getComputedStyle(el);
+      return [css.backgroundColor, css.color, css.borderWidth, css.fontFamily];
+    });
+    const row = await focusStyle("main .item");
+    eq(row.slice(0, 3), ["rgb(241, 242, 244)", "rgb(0, 0, 0)", "0px"], "biały pasek w Pracy");
+    await tab(page, "profile");
+    eq(await focusStyle(".mission button"), row, "akcja jak w Pracy");
+    eq(await focusStyle(".disclosure button"), row, "mały przycisk tak samo wyróżniony");
+    ok(await page.locator(".mission button").evaluate(el => el.offsetWidth === el.parentElement.clientWidth), "cała szerokość");
+    const font = sel => page.locator(sel).first().evaluate(el => getComputedStyle(el).fontFamily);
+    ok((await font("header h1")).includes("Kaushan Script"), "tytuł okna");
+    for (const sel of [".rank h2", ".rank .big", ".progress b"]) ok((await font(sel)).includes("Antonio"), sel);
+    for (const sel of [".mission p", ".mission button", ".hints kbd"]) eq(await font(sel), await font("body"), sel);
+    ok(await page.evaluate(() => {
+      const box = sel => document.querySelector(sel).getBoundingClientRect();
+      const gaps = [[".rank", ".mission"], [".mission", ".disclosure"], [".unlocks", ".location"]]
+        .map(([a, b]) => box(b).top - box(a).bottom);
+      return gaps[0] > 0 && Math.max(...gaps) - Math.min(...gaps) < 1;
+    }), "równe przerwy między sekcjami");
+    await emit(page, "state", cop());
+    eq(await page.locator(".rank").count(), 2, "poziomy konta i służby");
+    ok(await page.locator(".rank").evaluateAll(rows => rows.every(el =>
+      el.querySelector(".big").getBoundingClientRect().bottom < el.querySelector(".progress").getBoundingClientRect().top)), "XP poniżej poziomu");
+    await emit(page, "texts", { lang: "pl", list: { ...lua.pl, ui_base_use: " " } });
+    eq(await page.locator(".location").count(), 0, "bez samotnej ikony");
+    await emit(page, "texts", { lang: "pl", list: lua.pl });
+    await emit(page, "state", state());
+    await menu(page, "guns");
+    eq(await page.locator("nav [aria-selected=true]").textContent(), lua.pl.ui_tab_weapons, "aktywna zakładka");
+    ok((await font("nav button")).includes("Antonio"), "wąskie zakładki");
+    eq(await page.locator("main .head h2").count(), 0, "bez powtórki nazwy");
+    eq(await text(page, ".head .side"), "$24\u00a0350", "stan konta");
+    eq(await text(page, "main [data-k=xp]"), lua.pl.ui_xp_hint, "opis");
+    await menu(page, "market");
+    eq(await page.locator("main .head h2").textContent(), lua.pl.ui_tab_weapons, "bez zakładek zostaje nagłówek");
+    eq(page.errors, [], "błędy JS");
+    await page.close();
+  },
+
   async "profil, garaż, HUD i policyjny GPS"() {
     const page = await open(1280, 720, "pl");
     await fill(page, { job: {} });
@@ -1222,7 +1269,17 @@ const tests = {
     await emit(page, "open", { menu: "main", pad: true });
     eq([await focused(), await page.locator("main").count()], ["profile", 0], "same kafelki działów");
     ok(!(await text(page, ".hints")).includes("Enter"), "podpowiedzi pada");
-    ok((await text(page, ".hints")).includes("← ↑ ↓ →"), "podpowiedź siatki");
+    eq(await page.locator(".hints kbd svg.glyph").evaluateAll(icons => icons.map(i => i.parentElement.getAttribute("aria-label"))),
+      ["←", "↑", "↓", "→"], "kierunki siatki jako SVG");
+    ok(await page.locator(".hints").evaluate(el => {
+      const key = el.querySelector("kbd:not([aria-label])");
+      return [...el.querySelectorAll("svg")].every(icon => {
+        const a = icon.getBoundingClientRect(), b = icon.parentElement.getBoundingClientRect();
+        return Math.abs(b.height - key.offsetHeight) < 1 && Math.abs(b.width - key.offsetWidth) < 1 &&
+          Math.abs(a.left + a.right - b.left - b.right) < 1 && Math.abs(a.top + a.bottom - b.top - b.bottom) < 1 &&
+          getComputedStyle(icon).stroke === getComputedStyle(key).color;
+      });
+    }), "wysokość strzałek jak innych klawiszy");
     await emit(page, "state", state({ money: 5 }));
     await pad("ArrowDown");
     await emit(page, "state", state());
@@ -1314,9 +1371,12 @@ const tests = {
     eq([await goals(), await page.locator(".goals li").count(), await page.locator(".goals .segs .bar").count()], [1, 3, 3], "pierwsze kroki");
     ok((await now()).includes(lua.pl.ui_job_truck) && (await text(page, ".goals .now .key")).includes(lua.pl.ui_tab_daily), "wskazówka i gdzie zacząć");
     ok((await text(page, ".goals .line")).includes("$1\u00a0000 · 100 XP"), "nagroda");
-    eq(await page.locator(".hotkeys kbd").allInnerTexts(), [catalog.menuKey, catalog.boardKey, catalog.tasksKey], "klawisze z katalogu");
+    eq(await page.locator(".hotkeys").count(), 0, "bez drugiego paska");
+    eq(await page.locator(".keyline kbd:visible").allInnerTexts(),
+      [catalog.menuKey, catalog.useKey, catalog.chatKey, catalog.boardKey, catalog.tasksKey, catalog.wheelKey], "klawisze z katalogu");
+    ok((await text(page, ".keyline")).includes(lua.pl.ui_key_tasks_hide), "F7 chowa panel");
     await emit(page, "prompt", { key: "LB", pad: true });
-    eq((await page.locator(".hotkeys kbd").allInnerTexts())[0], catalog.padMenuKey, "pad");
+    eq((await page.locator(".keyline kbd:visible").allInnerTexts())[0], catalog.padMenuKey, "pad");
     await emit(page, "prompt", { key: "E", pad: false });
 
     const first = { ...sample.daily.first, tasks: [{ key: "car", progress: 1, goal: 1 }, { key: "truck", progress: 1, goal: 1 }, { key: "rob", progress: 0, goal: 1 }] };
@@ -1332,7 +1392,7 @@ const tests = {
     eq([await goals(), await page.evaluate(() => JSON.parse(localStorage.getItem("cnr.hud")).tasks)], [0, "hide"], "schowany i zapamiętany");
     eq(await page.locator(".todo").count(), 1, "zostaje linijka z klawiszem");
     await menu(page, "main");
-    eq([await goals(), await page.locator(".hotkeys").count()], [0, 0], "w menu nie ma panelu ani podpowiedzi");
+    eq([await goals(), await page.locator(".hotkeys, .keyline").count()], [0, 0], "w menu nie ma panelu ani podpowiedzi");
     await emit(page, "tasks", {}); // przy otwartym menu nic nie robi
     await tab(page, "settings");
     eq(await page.locator('[data-arg="tasks:hide"]').getAttribute("aria-pressed"), "true", "to samo ustawienie w menu");
@@ -1370,6 +1430,9 @@ const tests = {
     await emit(page, "state", state());
     await emit(page, "daily", sample.daily);
     const check = async (name, full = true) => {
+      eq(await page.locator(".keyline kbd:visible, .todo kbd:visible, .goals kbd:visible, .hotkeys kbd:visible").allInnerTexts(),
+        full ? [catalog.menuKey, catalog.useKey, catalog.chatKey, catalog.boardKey, catalog.tasksKey, catalog.wheelKey] : [catalog.menuKey],
+        "każdy klawisz raz: " + name);
       for (const part of [".me .self", ".me .saved", ".me .cash", '.keyline [data-k=ui_key_menu]', ...full ? [".me .xpline", '.keyline [data-k=help]'] : []])
         ok(await page.locator(part).isVisible(), name + ": " + part);
     };

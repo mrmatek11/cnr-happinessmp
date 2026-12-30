@@ -1,5 +1,13 @@
 # Historia zmian
 
+## 0.7.17
+
+- NIESPRAWDZONE w grze. Zmiany dotyczą wyglądu HUD i menu.
+- Klawisze na HUD widać raz. Gdy panel zadań jest otwarty, podpowiedź F7 mówi, że można go schować.
+- Przyciski akcji w menu mają teraz biały pasek po zaznaczeniu. Ujednolicono pismo, a strzałki w podpowiedziach są ikonami.
+- W profilu poziom i XP mają osobne miejsce, odstępy są równe, a ikona miejsca pojawia się razem z opisem.
+- Pod zakładką nie powtarza się już jej nazwa. Kwota i opis zostają.
+
 ## 0.7.16
 
 - NIESPRAWDZONE w grze. Tłem logowania jest respawn zamiast odległego miasta: kamera powoli krąży nisko przed postacią. Teren na starcie zostaje wczytany, więc mechanik i sprzedawcy znów stoją tam już przy logowaniu.
