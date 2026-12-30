@@ -3,6 +3,7 @@
 ## 0.7.8
 
 - NIESPRAWDZONE w grze. Zakładka „Ekwipunek” w menu pod M (po Profilu i na końcu komisariatu): kamizelka z paskiem, posiadana broń z amunicją, wybór broni w ręku i broń służbowa z blokadą według poziomu służby.
+- NIESPRAWDZONE w grze. Strefa bezpieczna na spawnie: zielone koło na radarze. Bez gwiazdek nikt cię tu nie trafi, ale kto strzela albo jest poszukiwany, ochrony nie ma.
 
 ## 0.7.7
 
