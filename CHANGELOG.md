@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 0.6.9
+
+- NIESPRAWDZONE w grze. Postać bazy i jej znacznik stoją przy latarni poza trasą biegu. Start i granice bazy bez zmian.
+- NIESPRAWDZONE w grze. Salon Grotti ma dwa rzędy aut, oświetlenie i miejsce rozmowy z klientką (zgłoszenie 19).
+
 ## 0.6.8
 
 - HUD przy radarze: XP z paskiem, bonus dnia i bieżące zadanie są znowu widoczne cały czas.

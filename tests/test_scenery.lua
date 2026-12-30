@@ -57,9 +57,10 @@ end
 
 local spots = { Config.spawn, Config.jail, Config.hospital }
 for _, place in ipairs(Config.places) do spots[#spots + 1] = place end
+local dealer = scenery.dealer
 local all = #scenery.objects + #scenery.cars
-assert(#Config.parking > 0 and all + #scenery.yard.objects + #scenery.yard.cars <= scenery.limit)
-assert(#scenery.people + #scenery.yard.people <= scenery.crewLimit and scenery.crewLimit <= 10)
+assert(#Config.parking > 0 and all + #scenery.yard.objects + #scenery.yard.cars + #dealer.objects + #dealer.cars <= scenery.limit)
+assert(#scenery.people + #scenery.yard.people + #dealer.people <= scenery.crewLimit and scenery.crewLimit <= 10)
 local function segment(x, y, u, v)
   local dx, dy = u - x, v - y
   return box(x + dx / 2, y + dy / 2, math.atan(dy, dx), math.sqrt(dx * dx + dy * dy) / 2, 0)
@@ -85,6 +86,16 @@ local walk = {
 local greens = { { -246.9, -633.1, 3 }, { -247.7, -619.8, 3 }, { -266.5, -618.3, 3 }, { -267.7, -611.4, 3 }, { -247.8, -603.2, 3 },
   { -302.1, -626.2, 1.7 }, { -300, -629.2, 1.7 }, { -297.9, -628, 1.7 }, { -299.9, -625, 1.7 },
   { -322.4, -590.9, 1.7 }, { -320, -589.9, 1.7 }, { -324.1, -588.3, 1.7 }, { -321.7, -586.6, 1.7 } }
+-- Punkt usług zostaje na miejscu. Postać stoi na wysepce obok latarni.
+local npc = Config.base.npc
+assert(Config.base == Config.places[43] and Config.base.x == -278.9 and Config.base.y == -604.8)
+assert(npc.kind == "base" and npc.heading == 30 and npc.z == 5)
+assert(CnR.distance(npc, Config.spawn) >= 6 and CnR.distance(npc, Config.spawn) <= 15)
+local cell = math.floor(npc.x + 0.5) + 361
+assert(terrain[math.floor(npc.y + 0.5)]:sub(cell, cell) == "0")
+assert(distance(lane, npc) > 4 and distance(walk[1], npc) > 4)
+for _, p in ipairs(Config.parking) do assert(distance(box(p.x, p.y, math.rad(p.heading), 1.5, 3.5), npc) > 0.5) end
+for _, g in ipairs(greens) do assert((npc.x - g[1])^2 + (npc.y - g[2])^2 > g[3]^2) end
 local boxes = {}
 for i = 1, all + #scenery.people do
   local o = scenery.objects[i] or scenery.cars[i - #scenery.objects] or scenery.people[i - all]
@@ -128,6 +139,7 @@ for i = 1, all + #scenery.people do
   for _, p in ipairs(Config.parking) do
     assert(gap(b, box(p.x, p.y, math.rad(p.heading), 1.5, 3.5)) >= Config.trucker.margin, o.model)
   end
+  assert(distance(b, npc) > 1)
   boxes[i] = b
   for _, line in ipairs(roads) do
     for j, p in ipairs(line) do
@@ -162,6 +174,7 @@ do
       end
     end
     local truck = box(p[1], p[2], 0, cfg.halfLength, cfg.halfWidth)
+    assert(distance(truck, npc) > 1)
     for _, b in ipairs(bays) do assert(gap(b, truck) > 0) end
     bays[#bays + 1] = truck
     for i, b in ipairs(boxes) do assert(gap(b, truck) > 1, "ciężarówka na wystroju " .. i) end
@@ -179,15 +192,38 @@ for _, index in ipairs(Config.trucker.stops) do
   if Config.places[index].kind == "yard" then yardPlace = Config.places[index] end
 end
 assert(yardPlace, "kursy jadą też na plac")
-local yardBoxes = {}
-for i = 1, #yard.objects + #yard.cars + #yard.people do
-  local car = i > #yard.objects
-  local o = yard.objects[i] or yard.cars[i - #yard.objects] or yard.people[i - #yard.objects - #yard.cars]
+local function footprint(area, i)
+  local car = i > #area.objects
+  local o = area.objects[i] or area.cars[i - #area.objects] or area.people[i - #area.objects - #area.cars]
   local bay, r = o.bay or scenery.bay, scenery.radius
   local x, y, u, v = table.unpack(o.idle and { -r, -r, r, r } or car and { -bay.x, -bay.y, bay.x, bay.y } or assert(models[o.model], o.model))
   local a = math.rad(o.heading)
   local c, s = math.cos(a), math.sin(a)
-  local b = box(o.x + (c * (x + u) - s * (y + v)) / 2, o.y + (s * (x + u) + c * (y + v)) / 2, a, (u - x) / 2, (v - y) / 2)
+  return box(o.x + (c * (x + u) - s * (y + v)) / 2, o.y + (s * (x + u) + c * (y + v)) / 2, a, (u - x) / 2, (v - y) / 2), o
+end
+
+-- Salon: pasy między witrynami a krawężnikami z manhat08, drzwi i węzły z paths*.ipl.
+local showroom = Config.places[18]
+assert(showroom.kind == "dealer" and showroom.x == 51 and showroom.y == 808)
+local display = {}
+local door = segment(51.805, 806.593, 54.486, 809.273)
+local nodes = { { x = 49.348, y = 812.018 }, { x = 48.525, y = 804.055 }, { x = 63.704, y = 812.625 } }
+for i = 1, #dealer.objects + #dealer.cars + #dealer.people do
+  local b, o = footprint(dealer, i)
+  assert(o.heading % 90 == 0 and math.abs(o.z - (o.idle and scenery.lift or 0) - 13.66) < 0.01, o.model)
+  local rx, ry = radius(b, { 1, 0 }), radius(b, { 0, 1 })
+  assert(b.x - rx > 45.5 and b.x + rx < 51.2 and b.y - ry > 786.3 and b.y + ry < 806.3
+      or b.y - ry > 809.9 and b.y + ry < 815.6 and b.x - rx > 54.5 and b.x + rx < 84.9, i)
+  assert(distance(b, showroom) > 3 and gap(b, door) > 1.4, "wejście " .. i)
+  for _, p in ipairs(nodes) do assert(distance(b, p) > 3, "odbiór auta " .. i) end
+  for j, other in ipairs(display) do assert(gap(b, other) > 0.1, "salon " .. i .. " i " .. j) end
+  display[i] = b
+end
+assert(#display >= 12 and #display <= 25)
+
+local yardBoxes = {}
+for i = 1, #yard.objects + #yard.cars + #yard.people do
+  local b, o = footprint(yard, i)
   local rx, ry, area = radius(b, { 1, 0 }), radius(b, { 0, 1 }), yard.area
   assert(b.x - rx > area.x1 and b.x + rx < area.x2 and b.y - ry > area.y1 and b.y + ry < area.y2, o.model .. " poza placem " .. i)
   assert(distance(b, yardPlace) >= 3, o.model .. " na punkcie " .. i)
@@ -400,3 +436,11 @@ Mock.run(500)
 assert(lights == 6)
 go(900, 0)
 assert(not next(crew))
+ground = 13.66
+go(showroom.x, showroom.y)
+assert(count() == #dealer.objects + #dealer.cars and next(crew), "wystrój salonu")
+go(900, 0)
+local issi, comet2 = Game.GetHashKey(Config.cars.issi.model), Game.GetHashKey(Config.cars.comet2.model)
+Client.natives.IsModelInCdimage = function(hash) return hash ~= issi and hash ~= comet2 end
+go(showroom.x, showroom.y)
+assert(count() == #dealer.objects + 2, "bez cnr_auta zostają dwa auta")

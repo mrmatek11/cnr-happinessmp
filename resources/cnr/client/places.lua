@@ -3,6 +3,7 @@ local loading
 CnR.hear("cnr:place:update", function(id, x, y, z, heading, disabled)
   local p = Config.places[id]
   if loading and loading.id == id then loading = nil end
+  p.npc = nil -- poprawka administratora ma pierwszeństwo
   p.x, p.y, p.z = x + 0.0, y + 0.0, z + 0.0
   p.heading, p.disabled = heading >= 0 and heading + 0.0 or nil, disabled
   CnR.refreshPlace(id)

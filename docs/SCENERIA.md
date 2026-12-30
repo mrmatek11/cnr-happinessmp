@@ -1,10 +1,18 @@
-# Sceneria: obiekty przy bazie
+# Sceneria: baza, salon i plac ciężarówek
 
 Układ jest w `Config.scenery` na końcu `shared/config.lua`. Każdy klient stawia obiekty u siebie, gdy gracz jest bliżej niż `distance`, a usuwa je, gdy odejdzie 20 m dalej. Obiekty są zamrożone i nie są sieciowe, więc serwer ich nie zna.
 
 **Wyłączenie:** `on = false` w `Config.scenery` i restart zasobu. Żeby usunąć jeden obiekt, skasuj jego linię w `objects` lub `cars`.
 
 [Plan placu w skali](spawn-plan.svg) pokazuje strefy, stanowiska i osie dróg. Najedź na obiekt, aby odczytać nazwę i obrót.
+
+## Baza i salon w 0.6.9
+
+**NIESPRAWDZONE w grze.** Postać bazy stoi na wysepce przy latarni, 9,5 m od startu. Pozycję postaci, rozmowy, koła i ikony określa `Config.places[43].npc`. Współrzędne samego miejsca pozostają środkiem strefy zakupów i garażu oraz celem tras, dostaw i teleportu. Poprawka administratora przez `/place set` zastępuje obie pozycje.
+
+**NIESPRAWDZONE w grze.** Tylko salon nr 18 przy (51, 808) ma wystrój `Config.scenery.dealer`. W plikach manhat08.img i manhat08.wpl widać dwie witryny i skośne wejście. Chodnik na wysokości 13,66 m mieści rząd wzdłuż zachodniej witryny (Comet i Issi) oraz północnej (Turismo i Comet2). Bez dodatku `cnr_auta` zostaje po jednym aucie. Nocą dwa światła bez lamp budowlanych oświetlają auta, a przy ławce rozmawiają sprzedawca i klientka. Sześć donic rozdziela stanowiska i ozdabia otoczenie.
+
+Razem z bazą i placem wykorzystujemy 68 ze 100 miejsc na obiekty i auta oraz 10 z 10 miejsc na ludzi. Przy `on = false` znika też wystrój salonu. Plac ciężarówek i dyspozytor bazy pozostają.
 
 ## Układ placu
 

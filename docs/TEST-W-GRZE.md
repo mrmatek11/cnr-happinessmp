@@ -2,6 +2,12 @@
 
 Do pierwszych prób wystarczy jeden PC. Wypłaty zależne od IP sprawdź na dwóch różnych łączach. [Arkusz wyników](WYNIKI-TESTOW.md). `settings.example.xml` ma włączony tryb `developer`: połącz się, naciśnij F1 i wpisz `newinstance`, a otworzy się drugi klient z nickiem `Nick_2`. Komunikaty `[TEST]` trafiają też do logu gry (folder `logs`). Współrzędne sklepów pochodzą z internetu i mogą być nietrafione.
 
+### 0.6.9 — baza i salon Grotti (NIESPRAWDZONE w grze)
+
+1. Sprawdź `/place list` pod kątem poprawek 43 i 18. Po starcie rozejrzyj się w stronę latarni na wysepce. Sprawdź widoczność postaci, stopy, obrót, ikonę i koło. Podejdź i otwórz menu klawiszem E. Przebiegnij prosto, przywołaj auto i wyjedź ciężarówką.
+2. Przy `/place 18` przejdź przez oba skrzydła drzwi. Sprawdź dostęp do sprzedawcy, podgląd i odbiór kupionego auta. Zanotuj wybrany przez grę węzeł drogi. Sprawdź przejścia przy drzewach, ławce, lampach i szybach oraz koła aut na chodniku.
+3. Obejrzyj salon za dnia i nocą, z dodatkiem `cnr_auta` i bez niego (4 lub 2 auta). Oddal się i wróć. Sprawdź światła, rozmowę i brak duplikatów. Przy pozostałych salonach nie powinno być nowego wystroju.
+
 ### 0.6.0 — własne ciężarówki (NIESPRAWDZONE w grze)
 
 1. Na nowym koncie sprawdź równą stawkę w pierwszej dostawie. Potem porównaj najem i własne auto przy tym samym ładunku. Najem zabiera 30% przed premią firmy, XP bez zmian.
