@@ -1,7 +1,7 @@
 CnR.addTexts({
   help_medic = {
-    pl = "{33CCFF}Ranny: /respawn (szpital). Medyk: /revive [ID]",
-    en = "{33CCFF}Injured: /respawn (hospital). Medic: /revive [ID]",
+    pl = "{33CCFF}/respawn: szpital, także gdy utkniesz (rachunek i gotówka przy sobie zostaje na miejscu). Medyk: /revive [ID]",
+    en = "{33CCFF}/respawn: hospital, also when stuck (you pay the bill and drop the cash you carry). Medic: /revive [ID]",
   },
   med_call = {
     pl = "{FFAA00}%s (ID %d) potrzebuje pomocy. Jedź do znacznika i naciśnij E.",
@@ -28,7 +28,7 @@ CnR.addTexts({
   ui_drop = { pl = "Gotówka", en = "Cash" },
   med_reward = { pl = "{55FF55}Postawiłeś rannego na nogi: $%d, %d XP.", en = "{55FF55}Revive completed: $%d, %d XP." },
   med_not_down = { pl = "{FF5555}Ten gracz nie jest ranny.", en = "{FF5555}That player is not injured." },
-  med_you_not_down = { pl = "{FF5555}Nie jesteś ranny.", en = "{FF5555}You are not injured." },
+  med_respawn_wanted = { pl = "{FF5555}Z gwiazdkami nie użyjesz /respawn. Najpierw zgub policję.", en = "{FF5555}You cannot use /respawn while wanted. Lose the police first." },
   med_usage = { pl = "Użycie: /revive [ID]", en = "Usage: /revive [ID]" },
   med_no_calls = { pl = "Nie ma wezwań.", en = "There are no calls." },
 })

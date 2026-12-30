@@ -357,7 +357,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:med:down` | - | - | nie jest już ranny ani w więzieniu |
 | `cnr:med:up` | - | - | tylko po rozkazie serwera (revived albo hospital) |
 | `cnr:med:revive` | target:int | med, alive | cel ranny, blisko, nie on sam |
-| `cnr:med:respawn` | - | - | ranny od `respawnAfter` |
+| `cnr:med:respawn` | - | - | ranny od `respawnAfter`; zdrowy bez gwiazdek dostaje `cnr:med:fall` i umiera |
 | `cnr:mech:broken` | x, y, z:num | - | uszkodzone auto najwyżej `mech.carDistance` od gracza; klient kierowcy ponawia co 3 s. Serwer nie widzi aut i ufa klientowi, nagrodę ogranicza `CnR.pairReady` |
 | `cnr:mech:fixed` | - | - | auto sprawne, zniszczone albo zostawione; płaci mechanikowi tylko do 10 s po `cnr:mech:fix` |
 | `cnr:mech:repair` | target:int | mech, alive | cudze zgłoszone auto do `mech.repairDistance`, mechanik pieszo. Nagroda od `mech.minBroken` po uszkodzeniu, płaci serwer |
@@ -467,6 +467,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:med:revived` | - | wstań w miejscu |
 | `cnr:med:wait` | msLeft, name | medyk jest obok: czekaj, a po msLeft możesz wybrać szpital |
 | `cnr:med:hospital` | x, y, z, heading | odródź się w szpitalu |
+| `cnr:med:fall` | - | `/respawn` zdrowego gracza: gra go zabija, dalej zwykła śmierć i szpital |
 | `cnr:mech:calls` | lista {id, x, y, z, called} | do mechanika, co 2 s i po zmianie, zawsze cała: wezwania (called, znacznik na mapie) i uszkodzone auta do `mech.nearDistance` |
 | `cnr:mech:fix` | - | do właściciela: napraw swoje auto i odpowiedz `cnr:mech:fixed` |
 | `cnr:car:spawn` | model, colour, key, colour2?, gloss?, livery?, extras?, health?, issue? | klucz prywatnego auta albo pusty tekst dla służbowego. Postaw auto na najbliższej drodze, a w bazie na wolnym miejscu z `Config.parking`; poprzednie usuń, chyba że ktoś w nim siedzi. Przy colour = -1 zostaw fabryczny, przy colour2 = -1 daj drugi kolor taki jak pierwszy, pozostałe -1 = bez zmian. extras: bit i-1 = dodatek i |
