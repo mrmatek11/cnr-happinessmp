@@ -18,6 +18,7 @@ end
 local function close(key, force)
   if not open then return end
   open, asked, untilUp = false, false, true
+  CnR.wheelOpen = false
   local _, char = CnR.me()
   -- NIESPRAWDZONE w grze: oddanie blokady zmiany broni i fokusu do gry.
   Game.BlockPedWeaponSwitching(char, false)
@@ -31,6 +32,7 @@ local function openWheel(now)
   local inv = CnR.inventoryState()
   if not inv or #inv.weapons == 0 then untilUp = true return end
   open, openedAt, sawDown, asked = true, now, false, false
+  CnR.wheelOpen = true
   local _, char = CnR.me()
   -- NIESPRAWDZONE w grze: blokada zmiany broni i fokus strony na czas koła.
   Game.BlockPedWeaponSwitching(char, true)

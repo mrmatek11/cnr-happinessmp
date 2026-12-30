@@ -31,10 +31,11 @@ civ.cooldowns.manhunt, civ.stars, civ.bounty, civ.loot, civ.dead = 0, 0, 0, 0, f
 repeat play(1000) until offered() > 0
 Mock.now = Mock.now + Config.defaultCooldown; Mock.fire(1, "cnr:manhunt", 123)
 assert(not CnR.runner and offered() > 0, "złe dane nie przyjmują oferty")
-Mock.now = Mock.now + Config.defaultCooldown; Mock.fire(1, "cnr:manhunt"); assert(CnR.runner == civ, "oferta nadal ważna")
+Mock.now = Mock.now + Config.defaultCooldown; Mock.fire(1, "cnr:manhunt"); assert(CnR.runner == civ and Mock.last(1, "cnr:manhunt:runner")[1] == true, "oferta nadal ważna")
 -- areszt w trakcie przerywa bez nagrody, kolejne ticki nic nie płacą
 local m0, c0 = med.money, cop.money; CnR.reset(civ)
 assert(not CnR.runner and civ.loot == 0 and med.money == m0 and cop.money == c0, "areszt bez nagrody")
+assert(Mock.last(1, "cnr:manhunt:runner")[1] == false)
 play(cfg.lateHit + 1000); assert(civ.loot == 0 and med.money == m0 and cop.money == c0, "po areszcie bez wypłaty")
 -- dwóch łowców naraz: płaci tylko ostatnie trafienie i tylko raz
 CnR.clearPairs(); start(); local m1, c1 = med.money, cop.money

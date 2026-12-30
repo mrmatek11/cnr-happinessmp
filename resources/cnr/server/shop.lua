@@ -87,8 +87,12 @@ CnR.on("cnr:car:park", { CnR.str(16) }, { role = "civ", alive = true }, function
   if player.stars > 0 or player.race or player.rob then return CnR.say(player, "not_now") end
   local pos = CnR.position(player)
   if not pos or not CnR.byGarage(pos) then return CnR.say(player, "garage_where") end
-  if player.garageTruck and player.garageTruck.car_key == key then player.garageTruck = nil end
   CnR.send(player, "cnr:car:park", key)
+end)
+
+-- Klient może odmówić (auto za daleko albo zajęte), więc ciężarówkę przestajemy śledzić dopiero po schowaniu.
+CnR.on("cnr:car:parked", { CnR.str(16) }, { role = "civ" }, function(player, key)
+  if player.garageTruck and player.garageTruck.car_key == key then player.garageTruck = nil end
 end)
 
 -- Warsztat. Klient mówi, co zmienić (-1 = bez zmian), i czy to jego prywatne auto (klucz, a "-" = obce lub służbowe).

@@ -275,6 +275,7 @@ CnR.hear("cnr:car:park", function(key)
   Game.DeleteCar(car)
   if garageIssue and Game.DoesVehicleExist(car) then pendingCars[car] = true end
   setCar(nil)
+  Events.CallRemote("cnr:car:parked", { key })
   setGarageRoute(nil)
   CnR.show("garage_parked")
 end)

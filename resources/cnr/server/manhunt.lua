@@ -38,6 +38,7 @@ local function stop(key)
   local runner = CnR.runner
   announce(0)
   hunt, CnR.runner = nil, nil
+  if not runner.leaving then CnR.send(runner, "cnr:manhunt:runner", false) end
   runner.hitBy = nil -- po obławie stare trafienie nie może dać gwiazdek za morderstwo
   if key then CnR.sayAll(key, runner.name) end
 end
@@ -126,6 +127,7 @@ CnR.on("cnr:manhunt", {}, {}, function(player)
     offer = nil
     player.cooldowns.manhunt = now + cfg.cooldown
     CnR.runner = player
+    CnR.send(player, "cnr:manhunt:runner", true)
     hunt = { startedAt = now, sentAt = now, endsAt = now + cfg.duration }
     announce(cfg.duration)
     CnR.sayAll("manhunt_start", player.name)

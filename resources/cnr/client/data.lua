@@ -188,7 +188,8 @@ local lastRole
 CnR.hear("cnr:role", function(name, model, value)
   local role = Config.roles[name]
   if not role then return end
-  if name ~= lastRole then bought = {} end
+  local same = name == lastRole
+  if not same then bought = {} end
   lastRole = name
   for _, weapon in ipairs(role.weapons) do
     bought[weapon.id] = weapon.ammo
@@ -196,30 +197,34 @@ CnR.hear("cnr:role", function(name, model, value)
   parts, saved = {}, ""
   showLook()
   local busy = dressing
-  dressing = { model = model, look = value }
+  dressing = { model = model, look = value, same = same and (not busy or busy.same) }
   if busy then return end
   CnR.thread(function()
     while not CnR.spawned do Thread.Pause(100) end -- spawn ustawia własny model
-    local request, ready
+    local request, ready, armour
     repeat
       request = dressing
+      armour = armour or Game.GetCharArmour(select(2, CnR.me())) -- zmiana modelu zdejmuje kamizelkę
       ready = CnR.setModel(request.model) -- podczas ładowania gracz mógł wybrać kolejny strój
       if request ~= dressing then Thread.Pause(0) end
     until request == dressing
     dressing = nil
+    if request.same and not vest then vest = armour end -- samo przebranie oddaje tę, którą gracz miał
     if ready and lastRole == "civ" then readLook(request.look) end
     rearm()
   end)
 end)
 
-CnR.hear("cnr:med:hospital", function()
+local function restore()
   CnR.thread(function()
     Thread.Pause(500) -- najpierw medic.lua stawia gracza na nogi
     if dressing then return end
     if lastRole == "civ" then readLook(saved) end
     rearm()
   end)
-end)
+end
+CnR.hear("cnr:med:hospital", restore)
+CnR.hear("cnr:med:revived", restore) -- medyk też stawia na nogi przez odrodzenie
 
 local beforeLogin = CnR.state -- main.lua podmienia tabelę przy pierwszym cnr:state
 

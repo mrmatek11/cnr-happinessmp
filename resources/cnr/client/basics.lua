@@ -4,7 +4,8 @@ local keys = Config.keys
 local SIGNAL_MS = 5000
 local GROUP, ANIM, FREEZE = "busted", "idle_2_hands_up", 0.27 -- w tym miejscu animacji ręce są w górze
 local down = {}                   -- klawisz -> był wciśnięty w poprzednim obiegu
-local car, side, sideEnds, hazards -- side: "left", "right" albo nil
+local car, side, sideEnds -- side: "left", "right" albo nil
+local hazards                     -- auto, na którym ostatnio włączyłem awaryjne
 local hands                       -- nil, "load", "raise" albo "up"
 local cameraOff = false
 
@@ -25,14 +26,14 @@ local function signal(which)
 end
 
 local function setHazards(on)
-  hazards = on
+  hazards = on and car or nil
   Game.SetVehHazardlights(car, on)
 end
 
 -- Kierunkowskaz gaśnie po wyjściu, awaryjne zostają na aucie.
 local function leave()
   if car and Game.DoesVehicleExist(car) then signal(nil) end
-  car, side, hazards = nil, nil, false
+  car, side = nil, nil
 end
 
 local function driven(char)
@@ -47,10 +48,10 @@ local function lights(free)
   if not free then return end
   if both then
     signal(nil)
-    setHazards(not hazards)
+    setHazards(hazards ~= car)
   elseif left or right then
     local which = left and "left" or "right"
-    if hazards then setHazards(false) end
+    if hazards == car then setHazards(false) end
     signal(side ~= which and which or nil)
   end
 end

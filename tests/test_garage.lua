@@ -39,6 +39,8 @@ assert(CnR.addCar(p, "burrito", 27))
 Mock.fire(1, "cnr:car:call", "burrito")
 assert(p.garageTruck and p.garageTruck.car_key == "burrito")
 assert(park(Config.base, "burrito"))
+assert(p.garageTruck, "klient mógł odmówić schowania")
+Mock.fire(1, "cnr:car:parked", "burrito")
 assert(not p.garageTruck, "schowana ciężarówka")
 
 if not DEFS then return end
@@ -79,8 +81,9 @@ x = x + 100
 hear("park", "blista")
 x = Config.base.x
 hear("park", "faggio")
-assert(count("DeleteCar") == 0)
+assert(count("DeleteCar") == 0 and Client.count(Client.sent, "cnr:car:parked") == 0)
 hear("park", "blista"); hear("park", "blista")
+assert(Client.count(Client.sent, "cnr:car:parked") == 1)
 assert(count("DeleteCar") == 1, "puste i blisko, tylko raz")
 hear("spawn", "BLISTA", 27, "blista")
 hear("sold", "blista")

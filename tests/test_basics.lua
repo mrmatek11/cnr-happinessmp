@@ -52,6 +52,11 @@ held[keys.hands.id] = nil Mock.run(100)
 assert(not playing, "puszczenie kończy")
 assert(Client.count(Client.calls, "Game.RemoveAnims") == Client.count(Client.calls, "Game.RequestAnims"))
 
+-- awaryjne zostają na aucie po wyjściu; po powrocie jedno naciśnięcie je gasi
+inCar = true Mock.run(100) tap(keys.hazards) assert(hazard)
+inCar = false Mock.run(100) assert(hazard)
+inCar = true Mock.run(100) tap(keys.hazards) assert(not hazard, "powrót do auta")
+
 paused = true Mock.run(100) assert(not camera, "pauza zatrzymuje kamerę")
 paused = false Mock.run(100) assert(camera)
 paused = true Mock.run(100)

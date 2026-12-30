@@ -289,7 +289,7 @@ Events.Subscribe("scriptInit", function()
         local wantsMenu = padMenu(now)
         local chat, paused
         if not CnR.menu then
-          chat, paused = CnR.chatOpen(), Game.IsPauseMenuActive()
+          chat, paused = CnR.chatOpen() or CnR.wheelOpen, Game.IsPauseMenuActive() -- przy kole broni klawisze też milczą
           if not chat and not paused then
             if action and (pressed(keys.use) or Game.IsButtonJustPressed(0, pad.use.id)) then
               CnR.try(action.run)

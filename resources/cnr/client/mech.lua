@@ -129,7 +129,7 @@ local function build(spot)
   CnR.thread(function()
     local models = cfg.wreck.models
     local model = CnR.loadModel(models[math.random(#models)])
-    if not model then return end
+    if not model then spot.loading = nil return end -- spróbuje znowu
     if scene == spot and not spot.done then
       local found, x, y, z, heading = Game.GetClosestCarNodeWithHeading(spot.x, spot.y, spot.z)
       if not found then x, y, z, heading = spot.x + 3.0, spot.y, spot.z, 0.0 end
