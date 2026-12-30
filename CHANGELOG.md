@@ -2,6 +2,7 @@
 
 ## 0.7.6
 
+- 15 komisariatów zamiast jednego, we wszystkich dzielnicach. Przy każdym można wstąpić do policji i wziąć radiowóz (`/service`). Stary punkt na Algonquin stał w środku budynku, teraz jest przy wjeździe na parking. NIESPRAWDZONE w grze.
 - Naprawiony crash gry przy zabijaniu uzbrojonych postaci (strzelaniny, fale, sprzedawca z bronią). Gra hosta wywalała się na broni upuszczanej po śmierci (`GTAIV.exe+0x8D7B0`). Zabici nie zostawiają już broni. NIESPRAWDZONE w grze.
 - Otwarty bank, transport gotówki, walizka i gorąca dzielnica mają pasek z czasem przez całe zdarzenie, także dla tych, którzy weszli w trakcie.
 - NIESPRAWDZONE w grze. Gdy po napadzie znikną gwiazdki, mapa prowadzi z łupem do najbliższego bankomatu, banku albo bazy. Trasa znika na miejscu albo po wpłacie.

@@ -944,7 +944,7 @@ Config.places = {
     { kind = "bank",     x = -8.4, y = -464.7, z = 15.4, heading = 124, inside = true }, -- bank ze skarbcem, kasa w środku (lev4_bank3_tills); wejście: -29.9, -468.4, 15.4
     { kind = "hospital", x = 1249.4, y = 173.1, z = 33.0 }, -- Schottler
     { kind = "hospital", x = -1372.7, y = 1262.5, z = 23.0 }, -- szpital w Alderney
-    { kind = "police",   x = -411.7, y = 1125.7, z = 13.4 }, -- parking komisariatu
+    { kind = "police",   x = -417.0, y = 1102.0, z = 11.7 }, -- Varsity Heights, wjazd na parking policji
     { kind = "point",    x = -220.3, y = 217.9, z = 14.7 }, -- bankomat
     { kind = "point",    x = 50.0, y = 1110.1, z = 14.7 }, -- bankomat
     { kind = "point",    x = 573.8, y = 1399.5, z = 11.0 }, -- bankomat
@@ -969,6 +969,21 @@ Config.places = {
     { kind = "yard",     x = -595, y = 267, z = 4.7, heading = 180 }, -- zachodnie nabrzeże Algonquin
     { kind = "yard",     x = 2318, y = 83, z = 5.9, heading = 270 }, -- magazyn na południu lotniska Francis
     { kind = "yard",     x = -925, y = 302, z = 4.5, heading = 90 }, -- nabrzeże Alderney
+    -- Komisariaty: miejsca przed budynkami, wysokość z modeli ulic. noRace: trasy wyścigów i ich rekordy zostają te same.
+    { kind = "police",   x = 93.5, y = 1212, z = 14.7, noRace = true }, -- East Holland
+    { kind = "police",   x = 48.5, y = 680, z = 14.7, noRace = true }, -- Star Junction
+    { kind = "police",   x = 212.1, y = -208, z = 10.7, noRace = true }, -- Lower Easton
+    { kind = "police",   x = 992, y = 1876, z = 23.9, noRace = true }, -- Northern Gardens, Bohan
+    { kind = "police",   x = -407, y = 281, z = 13.1, noRace = true }, -- Westminster
+    { kind = "police",   x = 435, y = 1595, z = 16.3, noRace = true }, -- Fortside, Bohan
+    { kind = "police",   x = 899, y = -355, z = 17.7, noRace = true }, -- Hove Beach, Broker
+    { kind = "police",   x = 1235, y = 576, z = 38.5, noRace = true }, -- East Island City, Dukes
+    { kind = "police",   x = -928, y = 1293, z = 24.6, noRace = true }, -- Leftwood, Alderney
+    { kind = "police",   x = -1224, y = -234, z = 3.0, noRace = true }, -- Acter Industrial Park, Alderney
+    { kind = "police",   x = 2170, y = 449, z = 6.1, noRace = true }, -- lotnisko Francis, Dukes
+    { kind = "police",   x = -379, y = -265, z = 10.9, noRace = true }, -- Suffolk
+    { kind = "police",   x = -1717, y = 277.2, z = 22.2, noRace = true }, -- Acter, Alderney
+    { kind = "police",   x = 1231.6, y = -89, z = 28.0, noRace = true }, -- South Slopes, Broker
 }
 
 -- Obiekty z gry przy bazie. Każdy klient stawia je u siebie, serwer o nich nie wie. Modele i zasady: docs/SCENERIA.md

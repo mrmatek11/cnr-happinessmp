@@ -394,7 +394,7 @@ local function near(p) Mock.now = Mock.now + 1000 return CnR.nearRecord(p) end
 for i, place in ipairs(Config.places) do
   if not place.disabled and not place.inside then
     at(a, place)
-    assert(near(a) or place.kind == "yard", "brak trasy z miejsca " .. i)
+    assert(near(a) or place.kind == "yard" or place.noRace, "brak trasy z miejsca " .. i)
   end
 end
 -- rekord: pierwszy cicho, lepszy ogłoszony wszystkim, gorszy nic nie zmienia

@@ -34,7 +34,7 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
 | 22 | Bank (`bank`) | -8.4, -464.7, 15.4 | 124 | tak | $4000-7000, 60 s, tylko zdarzenie | bank ze skarbcem, kasa w środku (lev4_bank3_tills); wejście: -29.9, -468.4, 15.4 |
 | 23 | Szpital (`hospital`) | 1249.4, 173.1, 33.0 |  |  |  | Schottler |
 | 24 | Szpital (`hospital`) | -1372.7, 1262.5, 23.0 |  |  |  | szpital w Alderney |
-| 25 | Komisariat (`police`) | -411.7, 1125.7, 13.4 |  |  |  | parking komisariatu |
+| 25 | Komisariat (`police`) | -417.0, 1102.0, 11.7 |  |  |  | Varsity Heights, wjazd na parking policji |
 | 26 | Punkt zadań (`point`) | -220.3, 217.9, 14.7 |  |  |  | bankomat |
 | 27 | Punkt zadań (`point`) | 50.0, 1110.1, 14.7 |  |  |  | bankomat |
 | 28 | Punkt zadań (`point`) | 573.8, 1399.5, 11.0 |  |  |  | bankomat |
@@ -58,6 +58,20 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
 | 46 | Plac ciężarówek (`yard`) | -595, 267, 4.7 | 180 |  |  | zachodnie nabrzeże Algonquin |
 | 47 | Plac ciężarówek (`yard`) | 2318, 83, 5.9 | 270 |  |  | magazyn na południu lotniska Francis |
 | 48 | Plac ciężarówek (`yard`) | -925, 302, 4.5 | 90 |  |  | nabrzeże Alderney |
+| 49 | Komisariat (`police`) | 93.5, 1212, 14.7 |  |  |  | East Holland |
+| 50 | Komisariat (`police`) | 48.5, 680, 14.7 |  |  |  | Star Junction |
+| 51 | Komisariat (`police`) | 212.1, -208, 10.7 |  |  |  | Lower Easton |
+| 52 | Komisariat (`police`) | 992, 1876, 23.9 |  |  |  | Northern Gardens, Bohan |
+| 53 | Komisariat (`police`) | -407, 281, 13.1 |  |  |  | Westminster |
+| 54 | Komisariat (`police`) | 435, 1595, 16.3 |  |  |  | Fortside, Bohan |
+| 55 | Komisariat (`police`) | 899, -355, 17.7 |  |  |  | Hove Beach, Broker |
+| 56 | Komisariat (`police`) | 1235, 576, 38.5 |  |  |  | East Island City, Dukes |
+| 57 | Komisariat (`police`) | -928, 1293, 24.6 |  |  |  | Leftwood, Alderney |
+| 58 | Komisariat (`police`) | -1224, -234, 3.0 |  |  |  | Acter Industrial Park, Alderney |
+| 59 | Komisariat (`police`) | 2170, 449, 6.1 |  |  |  | lotnisko Francis, Dukes |
+| 60 | Komisariat (`police`) | -379, -265, 10.9 |  |  |  | Suffolk |
+| 61 | Komisariat (`police`) | -1717, 277.2, 22.2 |  |  |  | Acter, Alderney |
+| 62 | Komisariat (`police`) | 1231.6, -89, 28.0 |  |  |  | South Slopes, Broker |
 
 ## Stanowiska transportu
 
