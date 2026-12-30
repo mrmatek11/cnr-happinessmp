@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.7.16
+
+- NIESPRAWDZONE w grze. Tłem logowania jest respawn zamiast odległego miasta: kamera powoli krąży nisko przed postacią. Teren na starcie zostaje wczytany, więc mechanik i sprzedawcy znów stoją tam już przy logowaniu.
+
 ## 0.7.15
 
 - NIESPRAWDZONE w grze. Szlaban na spawnie znowu stoi na ziemi. Od 0.7.13 kamera przy logowaniu wyładowywała teren i szlaban powstawał ponad pół metra za wysoko. Teraz czeka na teren.

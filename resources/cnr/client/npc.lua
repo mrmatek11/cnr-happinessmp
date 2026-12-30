@@ -458,8 +458,7 @@ Events.Subscribe("scriptInit", function()
     local nextSlow = 0
     while not stopped do
       local now = System.GetTime()
-      -- przy logowaniu kamera miasta wyładowuje teren i postacie wpadłyby pod ziemię
-      if now >= nextSlow and CnR.logged and CnR.menu ~= "login" then
+      if now >= nextSlow then
         nextSlow = now + 250
         local me = CnR.here()
         for id, spot in ipairs(Config.places) do
