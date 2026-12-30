@@ -1,5 +1,13 @@
 # Historia zmian
 
+## 0.7.18
+
+- NIESPRAWDZONE w grze. Przywołane auto czasem się nie pojawiało mimo końca odliczania.
+- Starego auta nie blokuje już martwy kierowca ani przechodzień, który je ukradł. Blokuje gracz za kierownicą i każdy pasażer.
+- Gdy parking bazy jest cały zajęty, klient szuka miejsca na węzłach ulicy, zamiast rezygnować.
+- Gdy klient odmówi podstawienia auta, serwer ponawia po 5 s, najwyżej 3 razy, a po wyczerpaniu prób gracz dostaje powód. Odmowa idzie też do logu serwera (numer gracza, powód, zaokrąglona pozycja).
+- Każde podstawienie auta zostawia w logu klienta jeden wiersz: model, wynik (współrzędne albo powód z zamkniętej listy) i po 2 s, czy auto nadal istnieje.
+
 ## 0.7.17
 
 - NIESPRAWDZONE w grze. Zmiany dotyczą wyglądu HUD i menu.

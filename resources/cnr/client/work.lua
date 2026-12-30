@@ -337,7 +337,7 @@ local function carSpot(me, test, model, spot)
         if x then return x, y, z, heading end
       end
     end
-    return
+    -- parking bazy zajęty: spróbuj węzłów ulicy jak poza bazą. NIESPRAWDZONE w grze.
   end
   -- NIESPRAWDZONE w grze: kolejne węzły na ulicy, bez piętra nad graczem.
   for i = 1, cfg.nodes do
@@ -378,9 +378,11 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
   if issue and wreckIssue then wreckIssue = issue end
   -- auto spod komisariatu nie powstało: serwer oddaje miejsce i przerwę
   local function refuse(text)
-    if spot then Events.CallRemote("cnr:patrol:failed", {})
+    Console.Log(("[cnr] car:spawn model=%s refuse=%s"):format(name, text or "cancelled"))
+    if spot then
+      Events.CallRemote("cnr:patrol:failed", {})
     elseif issue then
-      Events.CallRemote("cnr:car:failed", { issue })
+      Events.CallRemote("cnr:car:failed", { issue, text or "cancelled" })
       if garageIssue then lastHealth = -1 end -- szkody z czasu ładowania zgłosi jeszcze raz
     end
     if text then CnR.show(text) end
@@ -403,7 +405,14 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
     end
     -- Wrak nie blokuje nowego auta, nawet z ciałem w środku albo gdy gra nie chce go skasować.
     local wreck = exists() and Game.IsCarDead(car)
-    if CnR.truckBusy and CnR.truckBusy() or next(pendingCars) or not wreck and exists() and CnR.rideBusy(car) then
+    -- Gracz w starym aucie (kierowca albo pasażer) blokuje nowe. Przechodzień, który je ukradł, nie.
+    local stolen = false
+    if exists() and not Game.IsCharInCar(char, car) and Game.GetNumberOfPassengers(car) == 0 then
+      local driver = Game.GetDriverOfCar(car)
+      stolen = driver and driver > 0 and driver ~= char and Game.DoesCharExist(driver) and not Game.IsThisPedAPlayer(driver)
+    end
+    if CnR.truckBusy and CnR.truckBusy() or next(pendingCars)
+        or exists() and not wreck and not stolen and CnR.rideBusy(car) then
       Game.MarkModelAsNoLongerNeeded(model)
       return refuse("garage_busy")
     end
@@ -434,6 +443,10 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
     if garageIssue and health > 0 then Game.SetCarHealth(handle, health) end -- NIESPRAWDZONE w grze
     if colour >= 0 then CnR.paint(car, colour, (colour2 or -1) >= 0 and colour2 or colour, gloss, livery, extras) end
     Game.MarkModelAsNoLongerNeeded(model)
+    Thread.Pause(2000)
+    Console.Log(("[cnr] car:spawn model=%s ok %d,%d,%d exists=%s"):format(
+      name, math.floor(x + 0.5), math.floor(y + 0.5), math.floor(z + 0.5),
+      Game.DoesVehicleExist(handle) and "yes" or "no"))
   end)
 end)
 
