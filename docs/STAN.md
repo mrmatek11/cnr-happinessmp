@@ -1,10 +1,9 @@
 # Stan prac
 
-Stan na 30.12.2026, 16:40. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
+Stan na 30.12.2026, 17:15. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
 
-- **Na serwerze publicznym:** 0.7.7.
-- **Gotowe do wgrania:** 0.7.8 (PR #58). Przegląd Codexa zrobiony, czeka na chwilę bez innych graczy.
-- **Zaplanowane:** 0.7.9, radiowozy pod komisariatami.
+- **Na serwerze publicznym:** 0.7.8 z dodatkami TLAD, wgrane 30.12.2026 o 17:08. Serwer wystartował, wczytał cztery dodatki, baza cała. W grze jeszcze niesprawdzone.
+- **Gotowe na gałęzi:** 0.7.9, radiowozy pod 12 komisariatami. Czeka na zgodę.
 
 „Testy” to testy automatyczne na atrapie gry. Nie pokazują, jak coś wygląda ani czy działa u innych graczy. Do tego jest kolumna „W grze”.
 
@@ -13,6 +12,15 @@ Stan na 30.12.2026, 16:40. Co jest zrobione, co sprawdzone i co zostało. Pełna
 - 0.6.10: napisy nad głowami i nad miejscami, pasek XP, bonus dnia i zadanie na HUD, auto z dodatku (Cheetah 1984) z teksturami, kołami i światłami.
 
 Nowszych zmian nikt jeszcze nie potwierdził w grze.
+
+## 0.7.9: radiowozy pod komisariatami
+
+| Rzecz | Testy | W grze |
+|---|---|---|
+| Po dwa radiowozy przy 12 komisariatach, odbiór przez E, powrót po 2 minutach | tak | nie |
+| Lepsze auto od wyższego poziomu służby, na każdym komisariacie inne | tak | nie |
+
+Miejsca i kierunki pochodzą z mapy gry. Hove Beach, Acter i South Slopes są bez aut, bo nie ma tam dwóch pewnych miejsc poza jezdnią.
 
 ## 0.7.8: nowe rzeczy
 
@@ -48,10 +56,11 @@ Każdy ma test, chyba że napisano inaczej. Żadnego nie sprawdzono jeszcze w gr
 
 ## Jak to sprawdzano
 
-- Pełny zestaw testów: wszystkie części przechodzą, testy Lua 80 z 80.
+- Pełny zestaw testów: wszystkie części przechodzą, testy Lua 81 z 81.
 - Nowe testy z ostatnich trzech rund poprawek uruchomiono też bez poprawek: wtedy nie przechodzą. Wyjątkiem są podpowiedzi, bo to nowa rzecz.
 - Kod przeszukał DeepSeek, częściami po kilka plików. Każde zgłoszenie sprawdzono w kodzie. Większość okazała się fałszywa albo zgodna z zasadami trybu.
 - Codex przejrzał całe 0.7.8: pięć błędów, wszystkie naprawione i z testami. Przejście bazy z 0.7.7 sprawdził na próbnych danych, bez problemów.
+- Codex przejrzał też 0.7.9: dwa błędy naprawione. Trzeci zostaje: kto oszukuje pozycję, może zabrać auto z parkingu z daleka, wraca ono po 2 minutach.
 - Czat, administracja, ekipa, zlot i radio: ostatnie szukanie nic nie znalazło. Misje, redzone i skrytki: jeden prawdziwy błąd, naprawiony.
 
 ## Znane i zostawione
@@ -62,7 +71,6 @@ Każdy ma test, chyba że napisano inaczej. Żadnego nie sprawdzono jeszcze w gr
 
 ## Do zrobienia
 
-1. Wgranie 0.7.8 na serwer z dodatkami TLAD.
-2. Próba w grze tabeli z 0.7.8, najlepiej we dwóch.
-3. 0.7.9: pod każdym komisariatem 2-3 radiowozy do wzięcia, lepsze od wyższego poziomu służby.
-4. Później: wejście do komisariatów i ekran „Teraz” w menu.
+1. Próba w grze tabeli z 0.7.8, najlepiej we dwóch.
+2. Wgranie 0.7.9 i próba radiowozów w grze.
+3. Później: wejście do komisariatów i ekran „Teraz” w menu.

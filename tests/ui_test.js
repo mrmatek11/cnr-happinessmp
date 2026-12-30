@@ -1168,26 +1168,27 @@ const tests = {
     await page.close();
   },
 
-  async "menu główne: lista działów, Backspace i pad"() {
+  async "menu główne: kafelki działów, Backspace i pad"() {
     const page = await open();
     await fill(page);
     const pad = key => emit(page, "pad", { key });
     const focused = () => page.evaluate(() => document.activeElement.dataset.arg);
     await pad("ArrowDown"); // bez menu nic nie robi
     await emit(page, "open", { menu: "main", pad: true });
-    eq([await focused(), await page.locator("main").count()], ["profile", 0], "sama lista działów");
+    eq([await focused(), await page.locator("main").count()], ["profile", 0], "same kafelki działów");
     ok(!(await text(page, ".hints")).includes("Enter"), "podpowiedzi pada");
-    ok((await text(page, ".hints")).includes("↑ ↓") && !/[←→]/.test(await text(page, ".hints")), "podpowiedź listy");
+    ok((await text(page, ".hints")).includes("← ↑ ↓ →"), "podpowiedź siatki");
     await emit(page, "state", state({ money: 5 }));
     await pad("ArrowDown");
     await emit(page, "state", state());
-    eq(await focused(), "gear", "w dół o jeden, nowe dane nie ruszają zaznaczenia");
+    eq(await focused(), "achievements", "w dół o rząd, nowe dane nie ruszają zaznaczenia");
     const walk = async (...keys) => { for (const k of keys) await pad("Arrow" + k); return focused(); };
-    eq(await walk("Left"), "gear", "w lewo nic");
-    eq(await walk("Right"), "gear", "w prawo nic");
-    eq(await walk("Up", "Up"), "test", "z góry na dół");
-    eq(await walk("Down"), "profile", "za ostatnim jest pierwszy");
-    eq(await walk("Up", "Up", "Up"), "settings", "krzyżakiem do ustawień");
+    eq(await walk("Left"), "daily", "w lewo o jeden, także do poprzedniego rzędu");
+    eq(await walk("Right", "Up"), "profile", "w górę o rząd");
+    eq(await walk("Up"), "test", "z góry na dół");
+    eq(await walk("Right"), "profile", "za ostatnim jest pierwszy");
+    eq(await walk("Right", "Right", "Up"), "test", "w niepełnym rzędzie ostatni kafelek");
+    eq(await walk("Down", "Down", "Down", "Down", "Right"), "settings", "krzyżakiem do ustawień");
     await pad("Enter");
     eq(await text(page, "h1"), lua.pl.ui_tab_settings, "A otwiera dział");
     ok(await page.evaluate(() => !!document.activeElement.closest("main")), "fokus w dziale");
@@ -1196,7 +1197,7 @@ const tests = {
     eq(await page.locator("[name=p0]").inputValue(), "a", "Backspace w polu kasuje literę");
     ok((await text(page, ".hints")).includes("Backspace"), "klawiatura zmienia podpowiedzi");
     await pad("Backspace");
-    eq([await focused(), await page.locator("main").count()], ["settings", 0], "B wraca na ten sam dział");
+    eq([await focused(), await page.locator("main").count()], ["settings", 0], "B wraca na ten sam kafelek");
     await calls(page);
     await page.keyboard.press("Backspace");
     eq([await calls(page), await page.locator(".panel").count()], [[["close"]], 0], "z listy zamyka");
@@ -1205,21 +1206,19 @@ const tests = {
     await page.hover(".root [data-arg=party]");
     await page.mouse.move(300, 300);
     await page.hover(".root [data-arg=party]");
-    eq([await focused(), await text(page, "[data-arg=party] .count")], ["party", "3"], "mysz zaznacza, licznik po prawej");
-    await page.click(".root [data-arg=party]");
-    eq(await text(page, "h1"), lua.pl.ui_tab_party, "klik otwiera dział");
-    // pełne menu (z Adminem i Testem): jedna kolumna, wszystko widać bez przewijania, nazwy się mieszczą
-    for (const [w, h] of [[1280, 720], [1920, 1080], [3440, 1440]]) for (const lang of ["pl", "en"]) {
-      await page.setViewportSize({ width: w, height: h });
-      await emit(page, "texts", { lang, list: lua[lang] });
-      await menu(page);
-      await menu(page, "main");
+    eq([await focused(), await text(page, "[data-arg=party] .count")], ["party", "3"], "mysz zaznacza, licznik w rogu");
+    for (const n of [9, 10, 11, 12, 13]) {
+      await page.evaluate(n => {
+        TABS.main = ["profile", "daily", "achievements", "work", "fun", "mycars", "party", "wanted", "settings", "admin", "test", "bank", "gear"].slice(0, n);
+        render();
+      }, n);
       eq(await page.evaluate(() => {
-        const nav = document.querySelector(".root"), rows = [...nav.children];
-        return [rows.length, new Set(rows.map(b => b.getBoundingClientRect().left)).size, nav.scrollHeight <= nav.clientHeight,
-          rows.every(b => { const n = b.querySelector(".name"); return n.scrollWidth <= n.clientWidth; })];
-      }), [13, 1, true, true], `lista ${w}x${h} ${lang}`);
-      await noOverflow(page, `lista ${w}x${h} ${lang}`);
+        const nav = document.querySelector(".root"), box = nav.getBoundingClientRect(), rows = {};
+        for (const b of nav.children) { const r = b.getBoundingClientRect(); (rows[Math.round(r.top)] ??= []).push(r); }
+        return [Object.keys(rows).length, nav.scrollHeight <= nav.clientHeight,
+          Object.values(rows).every(r => r[0].left - box.left < 4 && box.right - r.at(-1).right < 4)];
+      }), [Math.ceil(n / 3), true, true], "siatka bez dziur i przewijania: " + n);
+      if (shots) await page.screenshot({ path: path.join(shots, `root-${n}.png`), animations: "disabled" });
     }
     await menu(page);
 

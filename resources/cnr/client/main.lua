@@ -275,8 +275,8 @@ end)
 
 CnR.hear("cnr:say", tell)
 
-CnR.hear("cnr:state", function(role, money, xp, level, stars, loot)
-  CnR.state = { role = role, money = money, xp = xp, level = level, stars = stars, loot = loot }
+CnR.hear("cnr:state", function(role, money, xp, level, stars, loot, rank)
+  CnR.state = { role = role, money = money, xp = xp, level = level, stars = stars, loot = loot, rank = rank }
 end)
 
 Events.Subscribe("chatCommand", function(text)

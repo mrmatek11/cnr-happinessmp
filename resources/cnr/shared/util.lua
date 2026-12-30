@@ -39,6 +39,12 @@ function CnR.xpFor(level, step)
   return (step or Config.levelXp) * level * (level - 1)
 end
 
+-- Miejsce radiowozu z mapy wisi nawet 4 m nad ziemią, więc liczy się odległość w poziomie.
+function CnR.byBay(pos, bay)
+  local d = math.sqrt((pos.x - bay.x) ^ 2 + (pos.y - bay.y) ^ 2)
+  if d <= Config.patrol.take and math.abs(pos.z - bay.z) <= Config.patrol.height then return d end
+end
+
 function CnR.distance(a, b)
   return math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2 + (a.z - b.z) ^ 2)
 end

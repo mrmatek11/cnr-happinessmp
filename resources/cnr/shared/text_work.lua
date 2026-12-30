@@ -132,6 +132,8 @@ CnR.addTexts({
   not_available = { pl = "{FF5555}Tego nie ma teraz na serwerze.", en = "{FF5555}This is not available on the server now." },
   car_where = { pl = "{FF5555}Auta kupisz i sprzedasz w salonie albo w bazie.", en = "{FF5555}Buy and sell cars at a dealership or in the base." },
   car_slots = { pl = "{FF5555}Masz miejsce na tyle aut: %d. Sprzedaj któreś albo zdobądź poziom.", en = "{FF5555}Your garage space: %d. Sell a car or level up." },
+  patrol_take = { pl = "Weź: %s", en = "Take: %s" },
+  patrol_level = { pl = "%s od poziomu służby %d", en = "%s requires service level %d" },
   car_service_where = { pl = "{FF5555}Auto służbowe weźmiesz w bazie albo w swojej placówce.", en = "{FF5555}Take a service car in the base or at your station." },
   goods_list = { pl = "{33CCFF}Zakupy w sklepach (/get RZECZ):", en = "{33CCFF}Shop items (/get ITEM):" },
   goods_usage = { pl = "Użycie: /get RZECZ (lista: /shop)", en = "Usage: /get ITEM (list: /shop)" },

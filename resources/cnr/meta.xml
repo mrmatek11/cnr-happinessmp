@@ -57,6 +57,7 @@
     <script type="server" src="server/work.lua"/>
     <script type="server" src="server/company.lua"/>
     <script type="server" src="server/trucker.lua"/>
+    <script type="server" src="server/patrol.lua"/>
     <script type="server" src="server/shop.lua"/>
     <script type="server" src="server/service.lua"/>
     <script type="server" src="server/heist.lua"/>
@@ -98,6 +99,7 @@
     <script type="client" src="client/radio.lua"/>
     <script type="client" src="client/preview.lua"/>
     <script type="client" src="client/npc.lua"/>
+    <script type="client" src="client/patrol.lua"/>
     <script type="client" src="client/places.lua"/>
     <script type="client" src="client/atm.lua"/>
     <script type="client" src="client/jump.lua"/>
