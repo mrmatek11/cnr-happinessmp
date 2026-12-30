@@ -87,7 +87,7 @@ local function prompt() return actions[1]() end
 -- znaczniki: każde miejsce ze sprite'em, krótki zasięg
 fresh()
 local shops = 0
-for _, p in ipairs(Config.places) do if p.kind ~= "point" then shops = shops + 1 end end
+for _, p in ipairs(Config.places) do if p.kind ~= "point" and p.kind ~= "yard" then shops = shops + 1 end end
 assert(Client.count(Client.calls, "Game.AddBlipForCoord") == shops)
 assert(Client.count(Client.calls, "Game.SetBlipAsShortRange") == shops)
 assert(count(peds) == 0 and Client.count(Client.calls, "Game.DrawCheckpoint") == 0)
@@ -211,7 +211,7 @@ do
   look({ x = 5000.0, y = 0.0, z = 0.0 })
   assert(not next(drawn))
   for _, p in ipairs(Config.places) do
-    assert(p.kind == "point" or p.kind == "docks" or Config.markers.colours[p.kind], "koło dla " .. p.kind)
+    assert(p.kind == "point" or p.kind == "docks" or p.kind == "yard" or Config.markers.colours[p.kind], "koło dla " .. p.kind)
   end
   loaded = true
 end
@@ -525,6 +525,32 @@ assert(clean())
 
 -- Klawisz dodaje most GUI, ped podaje tylko opis bazy.
 fresh()
+do -- trasa z łupem: najbliższy z bankomatu, banku i bazy; znika po wpłacie, a trasa do napadu wtedy nie
+  fresh()
+  local marks, gone, old, un, atm, show = {}, 0, CnR.marker, CnR.unmark, CnR.nearestAtm, CnR.show
+  CnR.marker = function(key, x, y) if key == "guide" then marks[#marks + 1] = { x, y } end end
+  CnR.unmark = function(key) if key == "guide" then gone = gone + 1 end end
+  CnR.show = function() end
+  local _, bank = placeOf("bank")
+  go(bank, 100.0)
+  CnR.nearestAtm = nil
+  Mock.fire(0, "cnr:loot:route")
+  assert(marks[1][1] == bank.x and marks[1][2] == bank.y)
+  CnR.nearestAtm = function() return { x = bank.x + 60, y = bank.y, z = bank.z } end
+  CnR.state.loot = 500
+  Mock.fire(0, "cnr:loot:route")
+  assert(marks[2][1] == bank.x + 60, "bankomat bliżej")
+  gone = 0
+  Mock.run(1000); assert(gone == 0, "z łupem trasa zostaje")
+  CnR.state.loot = 0
+  Mock.run(1000); assert(gone == 1, "po wpłacie znika")
+  CnR.closeMenu = CnR.closeMenu or function() end
+  pages.guide()
+  gone = 0
+  Mock.run(1000); assert(gone == 0, "trasa do napadu nie zależy od łupu")
+  CnR.marker, CnR.unmark, CnR.nearestAtm, CnR.show = old, un, atm, show
+end
+
 Mock.load("shared/text_ui")
 local _, base = placeOf("base")
 go(base.npc)

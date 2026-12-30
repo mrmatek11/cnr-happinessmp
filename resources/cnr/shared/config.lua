@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.7.4",
+    version = "0.7.6",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -668,9 +668,10 @@ Config = {
     },
 
     trucker = {
-        sprite = 33, talk = 3, heading = 270, full = 1000, rental = 30,
+        sprite = 58, talk = 3, heading = 270, full = 1000, rental = 30,
         lane = { { -291, -609 }, { -288.5, -617 }, { -285, -625 } }, z = 3.9, halfLength = 6.5, halfWidth = 2.8,
         yard = { lane = { { -2008, -451.4 }, { -2024, -451.4, 90 } }, z = 3.5 }, -- podjazd placu w Acter, przodem do wyjazdu
+        bay = 2.5,                  -- promień koła na stanowisku odbioru
         margin = 0.5, lease = 12000, retry = 1000, wait = 25000, replace = 10000,
         abandon = 120000, roll = 110, overturned = 8000, enter = 4, -- czasy w ms, wejście w metrach
         stops = { 18, 19, 20, 21, 23, 25, 28, 29, 37, 40, 45, 46, 47, 48 },
@@ -876,7 +877,7 @@ Config = {
         colours = {                 -- typ miejsca -> kolor koła; bez wpisu nie ma koła
             base = { 255, 170, 0 }, garage = { 0, 190, 255 }, dealer = { 170, 90, 255 }, guns = { 230, 50, 50 },
             bank = { 40, 170, 70 }, clothes = { 255, 110, 190 }, hospital = { 120, 235, 215 }, police = { 60, 110, 255 },
-            docks = { 255, 120, 60 }, yard = { 255, 170, 0 }, shop = { 240, 240, 240 }, food = { 240, 240, 240 }, bar = { 240, 240, 240 }, club = { 240, 240, 240 },
+            docks = { 255, 120, 60 }, shop = { 240, 240, 240 }, food = { 240, 240, 240 }, bar = { 240, 240, 240 }, club = { 240, 240, 240 },
         },
     },
     npc = {
@@ -943,7 +944,7 @@ Config.places = {
     { kind = "bank",     x = -8.4, y = -464.7, z = 15.4, heading = 124, inside = true }, -- bank ze skarbcem, kasa w środku (lev4_bank3_tills); wejście: -29.9, -468.4, 15.4
     { kind = "hospital", x = 1249.4, y = 173.1, z = 33.0 }, -- Schottler
     { kind = "hospital", x = -1372.7, y = 1262.5, z = 23.0 }, -- szpital w Alderney
-    { kind = "police",   x = -411.7, y = 1125.7, z = 13.4 }, -- parking komisariatu
+    { kind = "police",   x = -417.0, y = 1102.0, z = 11.7 }, -- Varsity Heights, wjazd na parking policji
     { kind = "point",    x = -220.3, y = 217.9, z = 14.7 }, -- bankomat
     { kind = "point",    x = 50.0, y = 1110.1, z = 14.7 }, -- bankomat
     { kind = "point",    x = 573.8, y = 1399.5, z = 11.0 }, -- bankomat
@@ -968,6 +969,21 @@ Config.places = {
     { kind = "yard",     x = -595, y = 267, z = 4.7, heading = 180 }, -- zachodnie nabrzeże Algonquin
     { kind = "yard",     x = 2318, y = 83, z = 5.9, heading = 270 }, -- magazyn na południu lotniska Francis
     { kind = "yard",     x = -925, y = 302, z = 4.5, heading = 90 }, -- nabrzeże Alderney
+    -- Komisariaty: miejsca przed budynkami, wysokość z modeli ulic. noRace: trasy wyścigów i ich rekordy zostają te same.
+    { kind = "police",   x = 93.5, y = 1212, z = 14.7, noRace = true }, -- East Holland
+    { kind = "police",   x = 48.5, y = 680, z = 14.7, noRace = true }, -- Star Junction
+    { kind = "police",   x = 212.1, y = -208, z = 10.7, noRace = true }, -- Lower Easton
+    { kind = "police",   x = 992, y = 1876, z = 23.9, noRace = true }, -- Northern Gardens, Bohan
+    { kind = "police",   x = -407, y = 281, z = 13.1, noRace = true }, -- Westminster
+    { kind = "police",   x = 435, y = 1595, z = 16.3, noRace = true }, -- Fortside, Bohan
+    { kind = "police",   x = 899, y = -355, z = 17.7, noRace = true }, -- Hove Beach, Broker
+    { kind = "police",   x = 1235, y = 576, z = 38.5, noRace = true }, -- East Island City, Dukes
+    { kind = "police",   x = -928, y = 1293, z = 24.6, noRace = true }, -- Leftwood, Alderney
+    { kind = "police",   x = -1224, y = -234, z = 3.0, noRace = true }, -- Acter Industrial Park, Alderney
+    { kind = "police",   x = 2170, y = 449, z = 6.1, noRace = true }, -- lotnisko Francis, Dukes
+    { kind = "police",   x = -379, y = -265, z = 10.9, noRace = true }, -- Suffolk
+    { kind = "police",   x = -1717, y = 277.2, z = 22.2, noRace = true }, -- Acter, Alderney
+    { kind = "police",   x = 1231.6, y = -89, z = 28.0, noRace = true }, -- South Slopes, Broker
 }
 
 -- Obiekty z gry przy bazie. Każdy klient stawia je u siebie, serwer o nich nie wie. Modele i zasady: docs/SCENERIA.md

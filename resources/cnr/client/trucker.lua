@@ -125,6 +125,20 @@ CnR.hear("cnr:trucker:spawn", function(slot, name, base, id, colour, key, health
   end)
 end)
 
+-- Stanowiska odbioru na ziemi. Koło pod własnym autem zalałoby ekran, a dla innych ról nic tu nie ma.
+-- NIESPRAWDZONE w grze: wysokość kół.
+local function bays(site)
+  if not site or CnR.menu or CnR.state.role ~= "civ" then return end
+  local here = CnR.here()
+  for _, bay in ipairs(site.lane) do
+    local at = { x = bay[1], y = bay[2], z = site.z + 1 }
+    if CnR.distance(here, at) > cfg.bay + 4 then
+      Game.DrawCheckpoint(at.x + 0.0, at.y + 0.0, site.z + 0.0, cfg.bay + 0.0, 255, 200, 0)
+      CnR.placeLabel(at, "pickup", nil, { 255, 200, 0 })
+    end
+  end
+end
+
 Events.Subscribe("scriptInit", function()
   CnR.loop(function()
     local poll, report = 0, 0
@@ -157,7 +171,9 @@ Events.Subscribe("scriptInit", function()
           Events.CallRemote("cnr:trucker:state", { driver, Game.GetCarHealth(truck), issue })
         end
       end
-      Thread.Pause(CnR.spawned and draw() and 0 or Config.tick)
+      local near = CnR.spawned and draw()
+      if near then bays(cfg.sites[near]) end
+      Thread.Pause(near and 0 or Config.tick)
     end
   end)
 end)

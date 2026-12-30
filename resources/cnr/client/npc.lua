@@ -3,7 +3,7 @@
 
 -- sprite'y: https://happinessmp.net/docs/game/blips; 68 i 94 to w grze blade kropki, 129 tylko w TBoGT
 local sprites = { food = 57, shop = 129, clothes = 50, bar = 47, club = 51, garage = 75, dealer = 79, guns = 59,
-  bank = 72, hospital = 62, police = 60, base = 29, docks = 48, yard = 33 }
+  bank = 72, hospital = 62, police = 60, base = 29, docks = 48 } -- place ciężarówek oznacza client/trucker.lua
 local menus = { base = true, dealer = true, guns = true, clothes = true, bank = true, food = true, shop = true,
   bar = true, club = true, hospital = true, police = true, garage = true }
 local cleanOnly = { base = true, dealer = true, guns = true, clothes = true, bank = true, police = true } -- nie dla poszukiwanych
@@ -205,18 +205,35 @@ local function robbable(slot)
   return math.type(slot) == "integer" and not Config.places[slot].atBase and Config.robbery.kinds[Config.places[slot].kind] ~= nil
 end
 
--- Trasa do najbliższego miejsca, które można obrabować od ręki; znika na miejscu.
-local guide
-CnR.onPage("guide", function()
-  local me, best = CnR.here(), math.huge
+-- Trasa do najbliższego pasującego miejsca; znika na miejscu. first = bankomat, którego nie ma w Config.places jako celu.
+local guide, guideCash
+local function lead(fits, key, first)
+  local me = CnR.here()
+  local to, name = first, "atm"
+  local best = first and CnR.distance(me, first) or math.huge
   for id, place in ipairs(Config.places) do
-    local d = robbable(id) and place.kind ~= "bank" and not place.disabled and CnR.distance(me, place) or math.huge
-    if d < best then guide, best = place, d end
+    local at = place.npc or place
+    local d = not place.disabled and fits(id, place) and CnR.distance(me, at) or math.huge
+    if d < best then to, name, best = at, place.kind, d end
   end
-  if not guide then return end
-  CnR.closeMenu()
-  CnR.marker("guide", guide.x, guide.y, guide.z, 0, true)
-  CnR.show("guide_rob", CnR.t(CnR.lang, "place_" .. guide.kind), math.floor(best))
+  if not to then return end
+  guide = to
+  CnR.unmark("guide") -- nowy znacznik, żeby GPS przeliczył trasę
+  CnR.marker("guide", to.x, to.y, to.z, 0, true)
+  CnR.show(key, CnR.t(CnR.lang, "place_" .. name), math.floor(best))
+  return true
+end
+CnR.onPage("guide", function()
+  if lead(function(id, place) return robbable(id) and place.kind ~= "bank" end, "guide_rob") then
+    guideCash = false
+    CnR.closeMenu()
+  end
+end)
+-- Po ucieczce z łupem: gdzie go wpłacić.
+CnR.hear("cnr:loot:route", function()
+  if lead(function(_, place) return place.kind == "bank" or place.kind == "base" end, "guide_cash", CnR.nearestAtm and CnR.nearestAtm()) then
+    guideCash = true
+  end
 end)
 
 local function robNow(slot)
@@ -453,7 +470,7 @@ Events.Subscribe("scriptInit", function()
           if exists(entry) then turn(slot, entry, me); idle(slot, entry, now) end
         end
         findNearby(me)
-        if guide and CnR.distance(me, guide) < 20 then
+        if guide and (CnR.distance(me, guide) < 20 or guideCash and CnR.state.loot == 0) then
           guide = nil
           CnR.unmark("guide")
         end

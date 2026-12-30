@@ -119,3 +119,14 @@ assert(Config.places[1].heading == 45 and Config.places[1].x == dest.x)
 assert(Config.export.docks.disabled )
 Mock.join(4, "civ")
 assert(Mock.last(4, "cnr:place:update"))
+
+-- Komisariaty są w całym mieście, każdy z postacią na dworze, i żaden nie zmienia tras wyścigów.
+local stations = {}
+for _, spot in ipairs(Config.places) do
+  if spot.kind == "police" then
+    assert(not spot.inside and not spot.atBase)
+    for _, other in ipairs(stations) do assert(CnR.distance(spot, other) > 200) end
+    stations[#stations + 1] = spot
+  end
+end
+assert(#stations == 15)

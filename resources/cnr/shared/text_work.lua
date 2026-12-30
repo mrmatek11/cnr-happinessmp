@@ -28,7 +28,8 @@ CnR.addTexts({
   cargo_machines = { pl = "Maszyny", en = "Machinery" },
   risk_steel = { pl = "Ciężki ładunek", en = "Heavy cargo" },
   risk_machines = { pl = "Delikatny sprzęt", en = "Fragile equipment" },
-  place_trucker = { pl = "Dyspozytornia", en = "Dispatch" },
+  place_trucker = { pl = "Odbiór towaru", en = "Freight pickup" },
+  place_pickup = { pl = "Stanowisko odbioru", en = "Pickup bay" },
   ui_tab_trucker = { pl = "Transport", en = "Trucking" },
   trucker_action = { pl = "Wybierz ładunek", en = "Choose freight" },
   trucker_route = { pl = "Dyspozytor jest %d m stąd. Podejdź pieszo do stanowiska.", en = "Dispatcher is %d m away. Approach on foot." },
@@ -195,6 +196,10 @@ CnR.addTexts({
   export_too_close = { pl = "{FF5555}To auto stoi za blisko doków. Znajdź inne.", en = "{FF5555}This car was too close to the docks. Find another one." },
   export_done = { pl = "{55FF55}Auto oddane: $%d gotówką, %d XP. Wpłać w banku lub bazie.", en = "{55FF55}Car delivered: $%d in cash, %d XP. Deposit at a bank or the base." },
 
+  timer_bank = { pl = "Bank otwarty na napad", en = "Bank open for robbery" },
+  timer_convoy = { pl = "Transport gotówki", en = "Cash transport" },
+  timer_case = { pl = "Walizka", en = "Briefcase" },
+  timer_hot = { pl = "Gorąca dzielnica", en = "Hot district" },
   event_bank = { pl = "{FFCC00}Zdarzenie: bank otwarty na napad przez %d min!", en = "{FFCC00}Event: the bank can be robbed for %d min!" },
   event_convoy = {
     pl = "{FFCC00}Zdarzenie: porzucony transport gotówki (%d min). Stań przy nim, żeby go przejąć.",

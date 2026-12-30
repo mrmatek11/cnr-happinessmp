@@ -4,7 +4,7 @@ local cfg = Config.race
 local race -- {phase = join|gather|count|go, route, racers, stakes = {konto = wpisowe}, finished, passed, ...}
 
 -- Dyspozytornie nie biorą udziału w wyścigach: nowa zmieniłaby stałe trasy i skasowała ich rekordy.
-local function racing(place) return place.kind ~= "yard" end
+local function racing(place) return place.kind ~= "yard" and not place.noRace end
 
 -- najbliższe włączone miejsce, nie dalej niż startMax
 local function startNear(pos)

@@ -39,6 +39,7 @@ Client.natives.HasModelLoaded = function() return false end
 Mock.builtin("sessionInit")
 Mock.run(Config.modelTimeout * 2 + 300)
 assert(CnR.spawned and called("ChangePlayerModel") == 0 and called("MarkModelAsNoLongerNeeded") == 2)
+assert(called("SetDeadPedsDropWeapons") == 1, "broń po zabitych wywala grę hosta")
 
 -- Strona dostaje aktualne nazwy klawiszy.
 fresh(false)

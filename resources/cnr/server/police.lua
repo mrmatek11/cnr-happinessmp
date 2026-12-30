@@ -82,7 +82,9 @@ local function decay(player, now)
   if player.stars == 1 then
     if player.hot then CnR.did(player, "escape") end -- ucieczka z jedną gwiazdką się nie liczy
     CnR.clearStars(player, true)
-    return CnR.say(player, "police_got_away", player.loot)
+    CnR.say(player, "police_got_away", player.loot)
+    if player.loot > 0 and CnR.free(player) then CnR.send(player, "cnr:loot:route") end -- zadanie ma własną trasę
+    return
   end
   hide(player, now)
   player.stars = player.stars - 1

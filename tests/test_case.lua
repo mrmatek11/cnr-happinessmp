@@ -139,4 +139,13 @@ if DEFS then
   assert(calls("AddBlipForCoord") == 1 and calls("RemoveBlip") == 2)
   hear("cnr:event", "case", 0, 0, 0, 0, 0)
   assert(calls("RemoveBlip") == 3)
+  local strips = {} -- pasek z czasem trwa przez całe zdarzenie, także po powtórce od serwera
+  CnR.timer = function(key, ms) strips[#strips + 1] = key .. ms end
+  hear("cnr:event", "bank", 1, 2, 3, 300000, 0)
+  hear("cnr:event", "bank", 1, 2, 3, 240000, 0)
+  hear("cnr:event", "hot", 1, 2, 3, 100, 0)
+  hear("cnr:event", "hot", 1, 2, 3, 0, 0)
+  hear("cnr:event", "bank", 1, 2, 3, 0, 0)
+  assert(table.concat(strips, " ") == "bank300000 bank240000 hot100 hot0 bank0")
+  for _, key in ipairs({ "bank", "convoy", "case", "hot" }) do assert(CnR.t("pl", "timer_" .. key) ~= "timer_" .. key) end
 end
