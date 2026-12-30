@@ -365,6 +365,9 @@ Config = {
         gun = { weapon = "pistol", cooldown = 600000 },
     },
 
+    -- Strefa bezpieczna na spawnie (server/safezone.lua, client/safezone.lua). Trafienia anuluje serwer, nieśmiertelność daje klient.
+    safezone = { x = -281.5, y = -600.5, z = 5.2, radius = 60, armed = 10000 },
+
     -- Bankomaty z mapy gry: miejsca typu point i lista z bazy. Resztę zbiera klient administratora, gdy ten jeździ po mieście (client/atm.lua).
     atm = {
         models = { "CJ_NEW_ATM", "GB_cashmachine01", "GB_cashmachine02", "kmb_atm1", "kmb_atm2", "kmb_atm3" },

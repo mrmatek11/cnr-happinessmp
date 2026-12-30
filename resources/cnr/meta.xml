@@ -21,6 +21,7 @@
     <script type="shared" src="shared/text_waves.lua"/>
     <script type="shared" src="shared/text_missions.lua"/>
     <script type="shared" src="shared/text_redzone.lua"/>
+    <script type="shared" src="shared/text_safezone.lua"/>
     <script type="shared" src="shared/text_director.lua"/>
     <script type="shared" src="shared/text_dev.lua"/>
     <script type="shared" src="shared/text_freeroam.lua"/>
@@ -66,6 +67,7 @@
     <script type="server" src="server/race.lua"/>
     <script type="server" src="server/doublehit.lua"/>
     <script type="server" src="server/redzone.lua"/>
+    <script type="server" src="server/safezone.lua"/>
     <script type="server" src="server/hill.lua"/>
     <script type="server" src="server/manhunt.lua"/>
     <script type="server" src="server/drift.lua"/>
@@ -104,6 +106,7 @@
     <script type="client" src="client/trucker.lua"/>
     <script type="client" src="client/workshop.lua"/>
     <script type="client" src="client/redzone.lua"/>
+    <script type="client" src="client/safezone.lua"/>
     <script type="client" src="client/race.lua"/>
     <script type="client" src="client/freeroam.lua"/>
     <script type="client" src="client/drift.lua"/>
