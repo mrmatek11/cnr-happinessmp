@@ -1,11 +1,11 @@
 * { box-sizing:border-box }
-[hidden],html[lang=en] span[lang=pl],html[lang=pl] span[lang=en],
+[hidden],
 .side:not(:has([value=cop]:checked)) .cop,.side:has([value=cop]:checked) .rob { display:none }
 :root { color-scheme:dark; --line:#303030; --white:#f6f6f6; --muted:#aaa }
 body { margin:0; background:#0b0b0b; color:#c6c6c6; font:16px/1.5 Arial,sans-serif; letter-spacing:-.015em }
 header { border-bottom:1px solid var(--line) }
 nav,main,footer { width:min(1080px,90%); margin:auto }
-nav,.heading,.actions,.switch,.lang,.filters { display:flex; align-items:center }
+nav,.heading,.actions,.switch,.filters { display:flex; align-items:center }
 nav { height:70px; gap:30px; font-size:15px }
 strong { margin-right:auto; font-size:22px; letter-spacing:-.055em; color:white }
 i { display:inline-block; width:15px; height:16px; border-inline:6px solid; transform:skew(-26deg); margin:0 12px 0 4px }
@@ -15,9 +15,7 @@ a:hover { text-decoration:underline }
 button,input,select { color:inherit; font:inherit }
 button,label:has([type=radio]),select { cursor:pointer }
 button { border:0; background:none; padding:0 }
-.lang,.switch { border-radius:40px; padding:4px; background:#151515; border:1px solid var(--line); color:var(--muted) }
-.lang button { padding:3px 10px; font-size:13px; border-radius:20px }
-.lang [aria-pressed=true] { background:#353535; color:white }
+.switch { border-radius:40px; padding:4px; background:#151515; border:1px solid var(--line); color:var(--muted) }
 section { padding:48px 0; border-bottom:1px solid var(--line) }
 .intro { display:grid; grid-template-columns:58% auto; align-items:center; padding:64px 0; gap:5% }
 h1,h2,h3,p,dl,dd,ul { margin:0 }
