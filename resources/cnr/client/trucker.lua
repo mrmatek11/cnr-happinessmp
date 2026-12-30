@@ -3,6 +3,7 @@ local cfg = Config.trucker
 local draw, action = CnR.starts("trucker", cfg)
 local truck, loading, stopped, private
 local pending, issue, tipped, latest = {}, nil, nil, 0
+local mine -- zarezerwowane stanowisko, zanim wyjedzie z niego auto
 
 -- Usunięcie sieciowe może nie dojść od razu. Nie wydawaj drugiego auta w tym czasie.
 local function remove(car)
@@ -53,6 +54,7 @@ function CnR.clearTruck()
   loading, tipped = nil, nil
   if CnR.menu == "trucker" then CnR.closeMenu() end
   local car = truck
+  if mine then CnR.unmark("trucker") mine = nil end
   if private then CnR.dispatchCar(nil) end
   truck, private = nil, nil
   if not car or not Game.DoesVehicleExist(car) then return end
@@ -125,6 +127,12 @@ CnR.hear("cnr:trucker:spawn", function(slot, name, base, id, colour, key, health
   end)
 end)
 
+CnR.hear("cnr:trucker:bay", function(id, slot)
+  local site = cfg.sites[id]
+  mine = site.lane[slot]
+  CnR.marker("trucker", mine[1], mine[2], site.z, cfg.sprite, false) -- NIESPRAWDZONE w grze
+end)
+
 -- Stanowiska odbioru na ziemi. Koło pod własnym autem zalałoby ekran, a dla innych ról nic tu nie ma.
 -- NIESPRAWDZONE w grze: wysokość kół.
 local function bays(site)
@@ -133,8 +141,10 @@ local function bays(site)
   for _, bay in ipairs(site.lane) do
     local at = { x = bay[1], y = bay[2], z = site.z + 1 }
     if CnR.distance(here, at) > cfg.bay + 4 then
-      Game.DrawCheckpoint(at.x + 0.0, at.y + 0.0, site.z + 0.0, cfg.bay + 0.0, 255, 200, 0)
-      CnR.placeLabel(at, "pickup", nil, { 255, 200, 0 })
+      local r, g = 255, 200
+      if bay == mine then r, g = 0, 255 end -- NIESPRAWDZONE w grze: zielone = twoje
+      Game.DrawCheckpoint(at.x + 0.0, at.y + 0.0, site.z + 0.0, cfg.bay + 0.0, r, g, 0)
+      CnR.placeLabel(at, bay == mine and "bay" or "pickup", nil, { r, g, 0 })
     end
   end
 end

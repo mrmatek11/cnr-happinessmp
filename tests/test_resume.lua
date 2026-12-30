@@ -37,7 +37,18 @@ local function start(p)
   fire(p.id, "cnr:trucker")
   fire(p.id, "cnr:trucker:load", Mock.ui(p.id, "trucker").orders[1].id)
 end
+local function collect(p)
+  if not p.job.issue then -- auto wyjeżdża, gdy gracz podejdzie pieszo pod stanowisko
+    local sent = Mock.last(p.id, "cnr:trucker:bay")
+    local site = Config.trucker.sites[sent[1]]
+    local bay = site.lane[sent[2]]
+    p.onFoot = true
+    at(p, { x = bay[1], y = bay[2] + Config.trucker.halfWidth + 1, z = site.z + 1 })
+    Mock.run(Config.tick)
+  end
+end
 local function unload(p)
+  collect(p)
   p.speed, p.onFoot = 0, false
   for _ = 1, 2 do -- załadunek (kurs z bazy) i rozładunek
     for _ = 1, 7 do
@@ -65,6 +76,7 @@ civ = back(1)
 assert(civ.job and civ.job.x == x and civ.job.pay == pay and told(1, "job_resumed"))
 local sent = Mock.last(1, "cnr:job")
 assert(sent[1] == "truck" and sent[2] == x)
+collect(civ)
 at(civ, civ.job)
 fire(1, "cnr:job:reach")
 assert(civ.job and civ.money == cash, "czas dojazdu liczy się od nowa")

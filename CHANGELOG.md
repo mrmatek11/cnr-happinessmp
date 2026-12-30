@@ -8,6 +8,10 @@
 - Policjant dostaje kamizelkę przy wejściu na służbę i razem z bronią służbową (`/gear`): 50, od 5. poziomu służby 100. Po odejściu z policji ją oddaje. NIESPRAWDZONE w grze.
 - Policjant po śmierci wstaje na najbliższym komisariacie, a nie w szpitalu. NIESPRAWDZONE w grze.
 - Radiowóz wybiera się z listy. Doszły auta z TBoGT: Police Cruiser, Police Bike, Police Stinger i `POLICEW`. `/service` dalej daje najlepsze dostępne. NIESPRAWDZONE w grze.
+- NIESPRAWDZONE w grze. Po auto do kursu idziesz pieszo. Po przyjęciu zlecenia dostajesz własne stanowisko (zielone koło), a auto wyjeżdża, gdy do niego podejdziesz. Masz 30 sekund.
+- Nie zdążysz: stanowisko się zwalnia, a auto odbierzesz ponownie u dyspozytora, bez kary.
+- Gdy wszystkie stanowiska są zajęte, czekasz w kolejce przy dyspozytorze. Numer widzisz na ekranie i zmienia się, gdy ktoś przed tobą odchodzi.
+- Załadunek, wypłaty, XP i przerwy bez zmian.
 
 ## 0.7.6
 
