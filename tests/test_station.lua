@@ -21,9 +21,18 @@ local function deny()
   use(id)
   assert(not p.station and pos == p.pos and #Mock.chat > messages)
 end
+local home = 0
+for _, i in ipairs(ids) do
+  if home == 0 or CnR.distance(Config.places[i], hall) < CnR.distance(Config.places[home], hall) then home = i end
+end
+assert(home ~= id)
+at(outside)
+use(0) -- z ulicy nie ma wyjścia
+assert(CnR.near(p, outside, 0))
 at(hall)
-use(0)
-assert(not p.station and not Mock.last(1, "cnr:station:go"))
+use(0) -- bez zapamiętanego wejścia: budynek z holem
+assert(not p.station and CnR.near(p, Config.places[home], 0))
+at(hall)
 deny()
 at(outside)
 p.onFoot = false
@@ -59,10 +68,18 @@ use(id)
 Mock.now = Mock.now + 100
 Mock.fire(1, "cnr:pos", hall.x, hall.door.y - 1, hall.z, true) -- spóźniona pozycja sprzed drzwi
 assert(p.station == id)
-p.stars, p.job = 1, true -- wyjście działa zawsze
+for _, key in ipairs({ "job", "race", "drift" }) do -- zajęty wychodzi tuż obok, bez skracania drogi
+  p[key] = true
+  use(0)
+  assert(not p.station and CnR.near(p, Config.places[home], 0))
+  p[key] = nil
+  at(outside)
+  use(id)
+end
+CnR.runner = p
 use(0)
-assert(not p.station)
-p.stars, p.job = 0, nil
+assert(CnR.near(p, Config.places[home], 0))
+CnR.runner = nil
 at(outside)
 use(id)
 Mock.now = Mock.now + hall.cooldown
@@ -79,13 +96,11 @@ at(outside)
 use(id)
 assert(p.station)
 CnR.setDead(p, true)
-assert(not p.station)
-CnR.setDead(p, false)
-at(outside)
-use(id)
-assert(p.station)
+use(0)
+CnR.setDead(p, false) -- medyk podnosi na miejscu, droga powrotna zostaje
+assert(p.station == id)
 Mock.builtin("playerDisconnect", 1)
-assert(not p.station and not CnR.players[1])
+assert(not CnR.players[1])
 
 dofile(ROOT .. "/tests/mock_client.lua")
 Client.reset()

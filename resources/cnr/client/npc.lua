@@ -265,8 +265,10 @@ CnR.addAction(function()
   if System.GetTime() < robUntil or Game.IsCharInAnyCar(char) or Game.IsPlayerDead(id) then
     return
   end
-  if CnR.inStation then
-    if CnR.distance(CnR.here(), Config.station.door) <= Config.station.radius then
+  local door, spot = Config.station.door, CnR.here()
+  local atDoor = spot.y >= door.y and CnR.distance(spot, door) <= Config.station.radius
+  if CnR.inStation or atDoor then -- przy drzwiach także bez zapamiętanego wejścia
+    if atDoor then
       return { text = CnR.t(CnR.lang, "station_exit"), run = function() Events.CallRemote("cnr:station", { 0 }) end }
     end
     return
