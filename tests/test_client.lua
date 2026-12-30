@@ -255,6 +255,24 @@ Mock.run(10000)
 assert(CnR.spawned)
 
 -- administracja: komendy, wyciszenie na czacie
+do
+  Mock.builtin("webUIReady", 78) -- czat
+  local lines, calls = #Client.chat, #Client.sent
+  command("/admin car adder")
+  command("/admin car")
+  assert(#Client.chat == lines and #Client.sent == calls)
+  Mock.fire(0, "cnr:ui", "admin", { players = {}, bans = {} })
+  for _, cmd in ipairs({ "/admin car", "/admin car xyz", "/admin car comet 2" }) do
+    command(cmd)
+    local list = table.concat(Client.chat, " ", lines + 1)
+    for key in pairs(Config.cars) do assert(list:find("%f[%w_]" .. key .. "%f[^%w_]"), key) end
+    lines = #Client.chat
+    assert(#Client.sent == calls)
+  end
+  command("/admin car ADDER")
+  local sent = Client.sent[#Client.sent]
+  assert(sent.name == "cnr:test" and table.concat(sent.args, "|") == "car|1|adder|0")
+end
 command("/admin ban Troll 7 za dużo krzyku")
 local call = Client.sent[#Client.sent]
 assert(call.name == "cnr:admin" and table.concat(call.args, "|") == "ban|Troll|7|za dużo krzyku")

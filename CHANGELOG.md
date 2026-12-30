@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 0.6.10
+
+- NIESPRAWDZONE w grze. Salon ma 16 nowych aut Thundersmackera. Wymagana aktualizacja dodatku `cnr_auta`.
+- Administrator może podstawić sobie auto przez `/admin car NAZWA`. Bez nazwy albo po literówce dostanie listę kluczy.
+
 ## 0.6.9
 
 - NIESPRAWDZONE w grze. Postać bazy i jej znacznik stoją przy latarni poza trasą biegu. Start i granice bazy bez zmian.

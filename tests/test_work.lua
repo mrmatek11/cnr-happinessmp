@@ -164,10 +164,28 @@ assert(not civ.job and civ.money == paid, "limit czasu bez wypłaty")
 civ.role = "civ"
 -- każde auto ma grupę z salonu, własny model w swojej części i nazwę
 do
+  local function read(path)
+    local file <close> = assert(io.open(ROOT .. path))
+    return file:read("a")
+  end
+  local addon = {}
+  local block = read("/resources/cnr/shared/config.lua"):match("%-%- auta z addonu cnr_auta(.-)%-%- motocykle")
+  for key in block:gmatch("(%w+)%s*=%s*{") do
+    assert(not addon[key] and Config.cars[key].model == key:upper(), key)
+    addon[key] = true
+  end
+  for key in read("/tools/addon_auta.py"):match("CARS%s*=%s*%[(.-)%]"):gmatch('"(%w+)"') do
+    assert(addon[key], key)
+    addon[key] = nil
+  end
+  assert(not next(addon), next(addon))
   local groups, models = {}, {}
   for _, group in ipairs(Config.carGroups) do groups[group] = true end
   for key, car in pairs(Config.cars) do
-    local model = (car.group == "drift" and "drift:" or "") .. car.model -- driftowóz może mieć model zwykłego auta
+    assert(key:match("^[a-z0-9_]+$") and car.model:match("^[A-Z0-9_]+$"), key)
+    assert(math.type(car.price) == "integer" and car.price > 0 and car.level >= 1 and car.level <= Config.maxLevel, key)
+    local base = Config.cars[key:match("^drift_(.+)$")]
+    local model = (base and base.model == car.model and car.group == "drift" and "drift:" or "") .. car.model -- driftowóz może mieć model zwykłego auta
     assert(groups[car.group] and not models[model] and #key <= 16, key)
     models[model] = true
   end

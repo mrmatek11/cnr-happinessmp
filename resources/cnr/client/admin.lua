@@ -14,6 +14,22 @@ end)
 local numbered = { ban = true, mute = true } -- dni bana, minuty wyciszenia
 
 CnR.command("/admin", function(action, who, ...)
+  if action == "car" then
+    if not seen then return end
+    local key = who and who:lower()
+    if Config.cars[key] and not ... then
+      return Events.CallRemote("cnr:test", { "car", Player.GetServerID(Game.GetPlayerId()), key, 0 })
+    end
+    for _, group in ipairs(Config.carGroups) do
+      local keys = {}
+      for name, car in pairs(Config.cars) do
+        if car.group == group then keys[#keys + 1] = name end
+      end
+      table.sort(keys)
+      CnR.chat(CnR.t(CnR.lang, "ui_" .. group) .. ": " .. table.concat(keys, ", "))
+    end
+    return
+  end
   if not who then
     CnR.show("admin_usage")
     for _, p in ipairs(seen and seen.players or {}) do CnR.chat(("%d: %s"):format(p.id, p.name)) end
