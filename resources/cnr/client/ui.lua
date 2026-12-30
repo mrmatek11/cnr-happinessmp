@@ -4,7 +4,7 @@ CnR.menu = nil          -- nazwa otwartego menu albo nil
 
 local page, ready, account, greeted
 local kept = {}         -- ostatnie dane dla strony: po jej przeładowaniu idą jeszcze raz
-local once = { toast = true, levelup = true, pad = true, tasks = true, driftEnd = true, wheel = true }
+local once = { loginKey = true, adminPassword = true, toast = true, levelup = true, pad = true, tasks = true, driftEnd = true, wheel = true }
 local actions, handlers, timers = {}, {}, {}
 local keys, pad = Config.keys, Config.pad
 
@@ -46,6 +46,7 @@ function CnR.openMenu(name)
   if CnR.menu ~= name and CnR.cancelPaint then CnR.cancelPaint() end
   if CnR.reportAmmo and (name == "guns" or name == "base" or name == "market") then CnR.reportAmmo() end
   CnR.menu = name
+  if name == "login" and CnR.cityView then CnR.cityView() end
   CnR.focusPage(true)
   -- Fokus strony zabiera grze klawiaturę i mysz, pad steruje postacią dalej.
   -- Nie wołać tu SetPlayerControlForTextChat: po nim gracz w 0.2 zostawał bez sterowania.
@@ -53,6 +54,7 @@ function CnR.openMenu(name)
 end
 
 function CnR.closeMenu()
+  if CnR.closeCity then CnR.closeCity() end
   if CnR.closePreview then CnR.closePreview() end
   if not CnR.menu then return end
   if CnR.cancelLook then CnR.cancelLook() end
@@ -116,6 +118,7 @@ local function catalog()
     workshop = Config.workshop,
     nitro = Config.nitro,
     police = { arms = Config.police.arms, vests = Config.police.vests },
+    discord = Config.discord.link, keyDays = Config.account.keyDays,
     version = Config.version, menuKey = keys.menu.name, useKey = keys.use.name,
     padMenuKey = pad.menuName, tasksKey = keys.tasks.name, boardKey = keys.board.name, chatKey = keys.chat.name,
     wheelKey = keys.wheel.name, robKinds = robKinds,
@@ -173,6 +176,7 @@ end)
 
 -- serwer pisze prosto do strony (wyzwania, ekipa, lista aut)
 CnR.hear("cnr:ui", function(name, data)
+  if name == "loginKey" then pcall(CnR.ui, name, data); return end
   if name == "account" then account = data end
   if name == "invite" and (not ready or CnR.menu) and data.name then CnR.show("party_invited", data.name, data.ms // 1000) end
   CnR.ui(name, data)
@@ -208,6 +212,13 @@ end)
 
 -- zamiar dla serwera; serwer i tak sprawdza wszystko sam
 CnR.onPage("send", function(event, ...)
+  if event == "cnr:key" then
+    if not CnR.logged and account and account.tryKey then
+      account.tryKey = false
+      pcall(Events.CallRemote, event, { ... })
+    end
+    return
+  end
   if event == "cnr:weapon:buy" or event == "cnr:role:pick" or event == "cnr:skin" then CnR.reportAmmo() end
   if type(event) == "string" and event:sub(1, 4) == "cnr:" then Events.CallRemote(event, { ... }) end
 end)
@@ -262,6 +273,7 @@ Events.Subscribe("scriptInit", function()
   WebUI.SetZIndex(page, -1) -- pod czatem
 
   CnR.loop(function()
+    local nextLobby = 0
     local nextScan, nextSlow, action, shown, board = 0, 0, nil, nil, false
     Game.DisplayCash(true)
     while true do
@@ -285,6 +297,10 @@ Events.Subscribe("scriptInit", function()
             shown = key .. (text or "")
             CnR.ui("prompt", { text = text, key = key, pad = usesPad })
           end
+        end
+        if account and not CnR.logged and now >= nextLobby then
+          nextLobby = now + Config.login.refresh
+          Events.CallRemote("cnr:lobby", {})
         end
         if account and not greeted then
           greeted = true

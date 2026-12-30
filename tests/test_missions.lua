@@ -5,9 +5,24 @@ end
 Mock.subs = {}
 load("server/core", "server/missions")
 local cfg = Config.missions
+-- Numery pokoi według kolejności stanowisk w każdym MLO.
+local rooms = {
+  mission_clubhouse = { "E1_Lost_stair2nd", "E1_Lost_stair1st", "E1_Lost_1stfloor", "E1_Lost_grndsave",
+    "E1_Lost_grnddrink", "E1_Lost_grndbar", order = "112233333445555666" },
+  mission_dragon = { "GtaMloRoom15", "GtaMloRoom08", "GtaMloRoom14", "E2_Office_C_room2", "GtaMloRoom13",
+    "GtaMloRoom17", "GtaMloRoom09", "GtaMloRoom10", "GtaMloRoom11", a = "GtaMloRoom07", b = "GtaMloRoom02",
+    c = "E2_XJ_OFFICE", order = "11234556678898aaaabbcccc" },
+  mission_warehouse = { "Factory_room01", "Factory_Room02", "Factory_Room03", "Factory_Room04",
+    order = "301112111111111144" },
+}
 for _, spot in ipairs(cfg.spots) do
+  local m = rooms[spot.name]
+  if m then assert(#m.order == #spot.enemies) end
   assert(#CnR.t("pl", "place_" .. spot.name) > 0)
   for i, e in ipairs(spot.enemies) do
+    local k = m and m.order:sub(i, i)
+    assert(e.room == (m and m[tonumber(k) or k]), spot.name .. i)
+    assert(not m or e.room or e.outside)
     assert(Config.weapons[e.weapon], e.weapon)
     assert(CnR.distance(spot, e) < spot.radius - 10, spot.name .. " " .. i .. " poza terenem")
   end
@@ -117,7 +132,8 @@ local function fresh(id)
   n.GetInteriorFromChar = function() return 42 end
   n.GetGameViewportId = function() return 7 end
   n.GetKeyForViewportInRoom = function(id) assert(id == 7); return 99 end
-  n.GetKeyForCharInRoom = function() return Game.GetHashKey(spot.room) end
+  n.GetKeyForCharInRoom = function(ped) return peds[ped] and (peds[ped].key or 0) or 0 end
+  n.SetRoomForCharByKey = function(ped, key) if peds[ped] then peds[ped].key = key end end
   n.IsInteriorScene = function() return true end
   n.IsPlayerDead = function() return false end
   n.IsPedInCombat = function() return true end
@@ -159,7 +175,7 @@ Mock.run(Config.tick * 2)
 fresh(3)
 assert(spot.room == "GtaMloRoom19")
 n.GetInteriorAtCoords = function(_, _, z)
-  assert(z == spot.inside[1].z + 1)
+  if not next(peds) then assert(z == spot.inside[1].z + 1) end
   return count("GetInteriorAtCoords") < 3 and 0 or 42
 end
 Mock.fire(0, "cnr:mission:go", 3, 1, 0, 1000)
@@ -168,11 +184,17 @@ assert(count("LoadSceneForRoomByKey") == 0 and alive() == 0)
 Mock.run(Config.tick * 2)
 assert(pos.x == spot.inside[1].x and alive() == #spot.enemies)
 for _, c in ipairs(Client.calls) do
-  if c.name == "Game.SetRoomForCharByKey" then assert(c.args[1] == 1 and c.args[2] == Game.GetHashKey(spot.room)) end
+  if c.name == "Game.SetRoomForCharByKey" and c.args[1] == 1 then assert(c.args[2] == Game.GetHashKey(spot.room)) end
   if c.name == "Game.LoadSceneForRoomByKey" then assert(c.args[1] == 42 and c.args[2] == Game.GetHashKey(spot.room)) end
 end
-assert(count("SetRoomForCharByKey") == 1 and count("LoadSceneForRoomByKey") == 1)
-assert(#Client.log == 1 and Client.log[1]:find("mission_dragon interior=42") and Client.log[1]:find("scene=true"))
+assert(count("SetRoomForCharByKey") == 25 and count("LoadSceneForRoomByKey") == 1)
+for ped, p in pairs(peds) do assert(p.key == Game.GetHashKey(spot.enemies[125 - ped].room)) end
+peds[101].key, peds[102].key = 999, 0
+Mock.run(600)
+assert(peds[101].key == 999 and peds[102].key == Game.GetHashKey(spot.enemies[23].room))
+peds[102].key = 0
+Mock.run(4000)
+assert(count("SetRoomForCharByKey") == 26 and #Client.log == 1 and Client.log[1]:find("roomZero=1 roomNonzero=23"))
 Mock.fire(0, "cnr:mission:end", 3, true)
 assert(pos.x == spot.x and alive() == 0 and count("ClearRoomForChar") == 1, "koniec sprząta żywych i pokój")
 
@@ -180,7 +202,8 @@ fresh(1)
 assert(spot.room == "E1_Lost_stair3rd")
 Mock.fire(0, "cnr:mission:go", 1, 1, 0, 1000)
 Mock.run(500)
-assert(alive() > 0 and count("SetRoomForCharByKey") == 1)
+assert(alive() == 18 and count("SetRoomForCharByKey") == 19)
+for ped, p in pairs(peds) do assert(p.key == Game.GetHashKey(spot.enemies[119 - ped].room)) end
 
 fresh(3)
 n.GetInteriorAtCoords = function() return 0 end
@@ -189,7 +212,7 @@ n.GetKeyForCharInRoom = function() return 0 end
 n.IsInteriorScene = function() return false end
 Mock.fire(0, "cnr:mission:go", 3, 2, 1, 10000)
 Mock.run(3500)
-assert(pos.x == spot.inside[2].x and #Client.log == 1 and Client.log[1]:find("interior=0 charInterior=0 room=0 viewport=99 scene=false"))
+assert(pos.x == spot.inside[2].x and #Client.log == 0)
 assert(count("LoadSceneForRoomByKey") == 0 and count("SetRoomForCharByKey") == 0)
 
 fresh(3)
@@ -210,6 +233,21 @@ Mock.fire(0, "cnr:mission:go", 4, 1, 2, 1000)
 Mock.run(Config.tick * 2)
 local _, ids = Client.count(Client.sent, "cnr:mission:peds")
 assert(networked == true and ids and #ids.args[1] <= cfg.ids)
+local list = ids.args[1]
+assert(count("SetRoomForCharByKey") == 17)
+fresh(4)
+local ready = false
+n.GetInteriorAtCoords = function() return ready and 42 or 0 end
+n.GetPedFromNetworkId = function(id) return id - 1000 end
+for i = 101, 118 do peds[i] = {} end
+Mock.fire(0, "cnr:mission:go", 4, 2, 1, 10000)
+Mock.fire(0, "cnr:mission:peds", list)
+Mock.run(500)
+assert(count("SetRoomForCharByKey") == 0)
+ready = true
+Mock.run(750)
+for i, e in ipairs(spot.enemies) do assert(peds[119 - i].key == (e.room and Game.GetHashKey(e.room))) end
+assert(count("SetRoomForCharByKey") == 17)
 fresh(4)
 peds[500] = { x = 0, y = 0, z = 0 }
 n.GetPedFromNetworkId = function(id) return id == 77 and 500 or 0 end

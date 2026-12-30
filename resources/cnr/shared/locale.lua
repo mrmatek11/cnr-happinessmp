@@ -12,7 +12,7 @@ function CnR.t(lang, key, ...)
 end
 
 -- Na czat idą rozmowy, pomoc i listy po komendzie; reszta to powiadomienia na ekranie.
-local onChat = { "^welcome$", "^data_notice$", "^help", "_chat$", "_list$", "_line$", "^places_", "^admin_reset_done$", "^admin_usage$",
+local onChat = { "^welcome$", "^help", "_chat$", "_list$", "_line$", "^places_", "^admin_reset_done$", "^admin_usage$",
   "^ach_week$", "^ach_empty$", "^ach_rank$", "^ach_jobs$", "^ach_aid$", "^ach_crime$", "^rz_info", "^rz_none$", "^rz_always_", "^rz_top$" }
 function CnR.onChat(key)
   for _, pattern in ipairs(onChat) do
@@ -40,10 +40,6 @@ CnR.addTexts({
   welcome = {
     pl = "{33CCFF}CnR Liberty City. M: menu, E: akcja.",
     en = "{33CCFF}CnR Liberty City. M: menu, E: action.",
-  },
-  data_notice = {
-    pl = "{AAAAAA}Serwer zapisuje: nick, Rockstar ID, skrót hasła, postęp, auta, daty wejść i bany. Adres IP trzyma tylko w pamięci, do ochrony kont i ograniczania nagród. Użyj hasła, którego nie masz nigdzie indziej. Gra od 18 lat.",
-    en = "{AAAAAA}The server stores: nick, Rockstar ID, password hash, progress, cars, login dates and bans. Your IP address is kept in memory only, to protect accounts and limit rewards. Use a password you use nowhere else. 18+ only.",
   },
   ui_missing = { pl = "{FF5555}Menu jeszcze się nie wczytało. Komendy: /help", en = "{FF5555}The menu has not loaded yet. Commands: /help" },
   help = { pl = "{33CCFF}/menu /tasks /help /lang pl|en", en = "{33CCFF}/menu /tasks /help /lang pl|en" },

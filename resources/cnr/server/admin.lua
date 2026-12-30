@@ -7,6 +7,9 @@ Database.Execute([[CREATE TABLE IF NOT EXISTS bans (
   until INTEGER NOT NULL,
   reason TEXT NOT NULL, admin TEXT NOT NULL, created_at INTEGER NOT NULL
 )]], {})
+Database.Execute([[CREATE TRIGGER IF NOT EXISTS revoke_banned AFTER INSERT ON bans BEGIN
+  DELETE FROM login_keys WHERE account_id = NEW.account_id;
+END]], {})
 Database.Execute("DELETE FROM bans WHERE until > 0 AND until <= ?", { os.time() }) -- until = 0: na zawsze
 
 local PUSH_EVERY, BANS_SHOWN = 5000, 100

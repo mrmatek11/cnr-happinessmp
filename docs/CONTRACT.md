@@ -338,7 +338,10 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:lang` | "pl"/"en" | guest | - |
 | `cnr:hello` | - | guest | strona GUI jest gotowa: serwer odsyła `account` i, po zalogowaniu, cały stan |
 | `cnr:access` | hasło serwera:string | guest | tuż przed rejestracją; zgodne z `haslo-serwera.txt`, wspólny z logowaniem limit prób na IP |
-| `cnr:auth` | "login"/"register", hasło:string | guest | próby na IP, jedna sesja na konto; nowe konto wymaga hasła serwera, gdy jest ustawione |
+| `cnr:key` | klucz:string | guest | jedna próba na wejście; nick, IP, data, ban, nie administrator; wspólny z logowaniem limit prób na IP |
+| `cnr:lobby` | - | guest | co `login.refresh`; odsyła `cnr:ui` `lobby`: liczebność ról i zdarzenie, bez nicków i pozycji |
+| `cnr:forget` | - | - | kasuje klucz tego komputera |
+| `cnr:auth` | "login"/"register"/"loginSave"/"registerSave", hasło:string | guest | próby na IP, jedna sesja na konto; nowe konto wymaga hasła serwera, gdy jest ustawione |
 | `cnr:achievements` | "menu"/"achievements"/"top" | - | tylko odczyt dla zalogowanego. Zakładka Osiągnięcia w `main` albo czat (`/achievements`, `/top`) |
 | `cnr:password` | stare, nowe:string | - | długość, stare hasło, wspólny z logowaniem limit prób na IP |
 | `cnr:admin` | akcja, kto:string, liczba:int, powód:string (może być "") | - | nick zalogowanego jest w `admins.txt`; akcje: kick, mute (minuty, 0 zdejmuje), ban (dni, 0 na zawsze), unban, reset; "kto" z samych cyfr = ID gracza na serwerze, inaczej nick; innego administratora nie da się wyrzucić, wyciszyć ani zbanować |
@@ -435,7 +438,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:mission` | - | - | `/mission`: trasa do najbliższej strzelaniny |
 | `cnr:mission:start` | numer 1..#`missions.spots` | civ, alive | pieszo przy starcie, bez gwiazdek i zajęcia; dołącza jeden partner z ekipy w `missions.gather` |
 | `cnr:mission:clear` | - | civ, alive | tylko otwierający; wygrana nie wcześniej niż po `perEnemy` na przeciwnika |
-| `cnr:mission:peds` | numery sieciowe po przecinku | civ, alive | tylko otwierający; serwer podaje je partnerowi |
+| `cnr:mission:peds` | numery sieciowe w kolejności enemies, 0 dla brakujących | civ, alive | tylko otwierający; serwer podaje je partnerowi |
 | `cnr:jump` | - | - | `/jump`: trasa do najbliższego skoku |
 | `cnr:jump:start` | numer 1..#`jump.spots` | alive | pieszo przy starcie, bez gwiazdek i zajęcia; serwer dopuszcza teleport w górę |
 | `cnr:jump:land` | - | alive | tylko po starcie, między `jump.minTime` a `jump.time`; odległość od celu serwer liczy ze swojej pozycji |
@@ -503,7 +506,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:mission:alarm` | numer, active | do policji: strzelanina trwa albo się skończyła |
 | `cnr:mission:route` | numer | trasa do startu strzelaniny |
 | `cnr:mission:go` | numer, miejsce 1-2, ID partnera albo 0, msLeft | początek; miejsce 1 prowadzi przeciwników |
-| `cnr:mission:peds` | numery po przecinku | do partnera: kropki na mapie |
+| `cnr:mission:peds` | numery po przecinku | partner przypisuje kropki i pokoje według indeksu w enemies |
 | `cnr:mission:end` | numer, wyjście:bool | koniec; true = przeniesienie z wnętrza na start |
 | `cnr:jump:route` | numer | trasa do startu skoku |
 | `cnr:jump:go` | numer | przeniesienie nad start i znacznik celu |
@@ -627,6 +630,10 @@ CREATE TABLE IF NOT EXISTS accounts (
   cash INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL, seen_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS login_keys ( -- zmiana hasła i ban kasują wiersze konta (triggery)
+  id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL,
+  digest TEXT NOT NULL UNIQUE, expires INTEGER NOT NULL -- digest = sha256(klucz|IP)
+);
 CREATE TABLE IF NOT EXISTS bans (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL COLLATE NOCASE,
@@ -706,6 +713,7 @@ NIESPRAWDZONE w grze. Podczas zmiany modelu i odrodzenia odczyt jest wstrzymany.
 ## 9. Zaufanie i konto
 
 - **Konto = nick + hasło** (`/register`, `/login`). Rockstar ID służy też do banów. Klient może podać cudzy identyfikator, dlatego nie potwierdza on tożsamości. Nick zna sam serwer (`Player.GetName`), a bez hasła nikt nie wejdzie na cudze konto.
+- **Klucz komputera:** po logowaniu z zaznaczonym „Zapamiętaj mnie” serwer losuje 256 bitów (`cnr_auth.py`, ścieżka `/token`), a strona trzyma klucz w `localStorage`. W bazie jest tylko sha256(klucz\|IP), więc klucz wykradziony na inny adres nie działa. Każde użycie wymienia klucz. Ważny `account.keyDays` dni, najwyżej `account.keyLimit` na konto. Administrator zawsze podaje hasło.
 - Publiczny serwer używa Argon2id z lokalnego procesu [cnr_auth.py](WDROZENIE.md). Starszy zapis SHA-256 × `hashRounds` migruje po poprawnym logowaniu. Pole `player.authPending` wiąże odpowiedź z sesją i limitem czasu. 5 błędnych haseł blokuje adres IP, nie konto, więc nikt nie zablokuje cudzego konta.
 - Hasło idzie przez sieć tak, jak wszystkie zdarzenia HappinessMP, a dokumentacja nie obiecuje szyfrowania. Gracz ma użyć hasła, którego nie używa nigdzie indziej.
 - Skok szybszy niż `pos.maxSpeed` jest odrzucany, stara pozycja starzeje się i wszystko, co wymaga odległości, odmawia.
@@ -757,3 +765,9 @@ NIESPRAWDZONE w grze. Podczas zmiany modelu i odrodzenia odczyt jest wstrzymany.
 
 Jedno player.carCall dla /car KLUCZ i policyjnego /service z menu lub czatu. Serwer sprawdza CnR.able, kurs ciężarówką, wyścig, misję, napad i rolę (zwykłe zadanie nie blokuje, walka odsuwa wydanie o Config.carCall.combat, wrak nie blokuje wymiany), przy wydaniu także świeżą pozycję, własność ze stanem albo rangę. Reset, sprzedaż i parkowanie anulują zamówienie. Config.carCall.wait od zamówienia i wreck od raportu (ms), obowiązuje najpóźniejszy termin łącznie z pozostałą przerwą po odbiorze na parkingu. Termin wraku w cooldowns konta. Zwykłe wydanie z komisariatu zachowuje carCooldown i rezerwację, nie omija kolejki ani kary za wrak.
 Numer issue w cnr:car:spawn także dla radiowozów i osobówek. Tylko ciężarówki korzystają z car:health i płatnego odzyskania. Klient sprawdza wnętrze, pasażerów i wolne węzły drogi. Serwer widzi trafienia graczy, nie widzi auta ani przemilczanego wraku.
+
+## Pokoje postaci 0.7.12 (NIESPRAWDZONE w grze)
+
+Klient otwierającego i partner po odebraniu postaci używają lokalnego `room` z konfiguracji. `CnR.pedRoom` sprawdza wnętrze przez `GetInteriorAtCoords` metr nad punktem przeciwnika lub na wysokości NPC. Przy dodatnim numerze wnętrza i zerowym kluczu postaci wywołuje `SetRoomForCharByKey(ped, GetHashKey(room))`. Po 500 ms ponawia zapis najwyżej raz, jeśli klucz nadal wynosi 0. Nie przywraca pokoju po przejściu przez portal. NPC oznaczony `inside` bez znanego pokoju może przejąć niezerowy klucz gracza w tym samym wnętrzu do 5 m i przy różnicy wysokości do 1,5 m. Po zmianie współrzędnych przez administratora stary pokój traci ważność.
+
+Źródłem przypisań są lokalne granice i portale MLO po odjęciu pozycji instancji i obrocie do osi wnętrza. W E2_Office start pierwszego gracza metr nad podłogą wypada w przybliżeniu w (−6,24 m, 12,75 m, −15,84 m), między portalami 0–17 i 17–16. Klucz GtaMloRoom19 wynosi −860971145. Pokoje schodów i punkty na granicach wymagają próby w grze.

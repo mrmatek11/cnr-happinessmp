@@ -101,7 +101,7 @@ window.addEventListener("error", e => call("error", `ui ${e.message} (${String(e
 
 const sentAt = {};
 function send(event, ...args) {
-  const key = event + JSON.stringify(event === "cnr:auth" ? args.slice(0, 1) : ["cnr:password", "cnr:access"].includes(event) ? "" : args); // hasła nie zapamiętujemy
+  const key = event + JSON.stringify(event === "cnr:auth" ? args.slice(0, 1) : ["cnr:password", "cnr:access", "cnr:key"].includes(event) ? "" : args); // hasła nie zapamiętujemy
   if (Date.now() - (sentAt[key] || 0) < 600) return false; // podwójne kliknięcie
   sentAt[key] = Date.now();
   call("send", event, ...args);

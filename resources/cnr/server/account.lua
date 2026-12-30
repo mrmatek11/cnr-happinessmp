@@ -134,7 +134,80 @@ function CnR.resetPassword(admin, row, done)
   end)
 end
 
-local function enter(player, row, message)
+-- Zmiana soli (także reset) i unieważnienie kluczy w tym samym zapisie SQLite.
+Database.Execute([[CREATE TABLE IF NOT EXISTS login_keys (
+  id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL, digest TEXT NOT NULL UNIQUE, expires INTEGER NOT NULL
+)]], {})
+Database.Execute("CREATE INDEX IF NOT EXISTS login_owner ON login_keys(account_id)", {})
+Database.Execute([[CREATE TRIGGER IF NOT EXISTS revoke_password AFTER UPDATE OF salt ON accounts BEGIN
+  DELETE FROM login_keys WHERE account_id = NEW.id;
+END]], {})
+
+local cfg = Config.account
+local function administrator(player)
+  return CnR.admins()[player.name:lower()] == true
+end
+
+-- Losowość systemowa z lokalnego procesu. Spóźniona odpowiedź nie może wznowić starej sesji.
+local function randomKey(player, done)
+  if not key or #key ~= 64 then return done() end
+  local pending = true
+  local function reply(status, value)
+    if not pending or CnR.players[player.id] ~= player then return end
+    pending = false
+    if status == 200 and type(value) == "string" and #value == 64 and value:match("^[0-9a-f]+$") then
+      done(value)
+    else
+      done()
+    end
+  end
+  if not pcall(HTTP.RequestAsync, "http://127.0.0.1:19471/token", "post", "1", "text/plain",
+    { ["X-CnR-Key"] = key }, reply) then return reply(0) end
+  Thread.Create(function()
+    Thread.Pause(cfg.timeout)
+    reply(0)
+  end)
+end
+
+local function digest(value, ip)
+  return CnR.sha256(value .. "|" .. ip)
+end
+
+local function expiry()
+  return os.time() + cfg.keyDays * 86400
+end
+
+local function deliver(player, hash, value)
+  player.loginDigest = hash
+  pcall(CnR.sendUi, player, "loginKey", { value = value })
+end
+
+local function remember(player, row)
+  if administrator(player) then return CnR.say(player, "ui_admin_password") end
+  local ip = Player.GetIP(player.id)
+  if not ip or ip == "" then return end
+  randomKey(player, function(value)
+    if not value or player.forgotten or administrator(player) or CnR.banned(player) then return end
+    local hash = digest(value, ip)
+    Database.Execute("DELETE FROM login_keys WHERE expires <= ?", { os.time() })
+    if Database.Execute([[INSERT INTO login_keys(account_id, digest, expires)
+      SELECT id, ?, ? FROM accounts WHERE id = ? AND salt = ?]], { hash, expiry(), row.id, row.salt }) ~= 1 then return end
+    Database.Execute([[DELETE FROM login_keys WHERE id IN (SELECT id FROM login_keys
+      WHERE account_id = ? ORDER BY id DESC LIMIT -1 OFFSET ?)]], { row.id, cfg.keyLimit })
+    deliver(player, hash, value)
+  end)
+end
+
+CnR.on("cnr:forget", {}, {}, function(player)
+  player.forgotten = true
+  if player.loginDigest then
+    Database.Execute("DELETE FROM login_keys WHERE account_id = ? AND digest = ?", { player.account, player.loginDigest })
+  end
+  deliver(player)
+  CnR.say(player, "ui_forgotten")
+end)
+
+local function enter(player, row, message, save)
   -- Dopiero po udanym zapisie przenosimy stan z bazy do pamięci.
   if Database.Execute("UPDATE accounts SET seen_at = ?, cash = 0, stars = 0, bounty = 0 WHERE id = ?",
     { os.time(), row.id }) ~= 1 then return unavailable(player) end
@@ -157,13 +230,49 @@ local function enter(player, row, message)
   CnR.say(player, message, player.name)
   CnR.say(player, "role_hint")
   if CnR.resumeJob then CnR.resumeJob(player) end
+  if save then remember(player, row) end
 end
+
+CnR.on("cnr:key", { CnR.str(64) }, { guest = true }, function(player, value)
+  if player.account or player.keyTried then return end
+  player.keyTried = true
+  local ip = Player.GetIP(player.id)
+  if not ip or ip == "" then return deliver(player) end
+  local failed = counter(failures, ip, cfg.lockTime)
+  if failed.count >= cfg.tries then return deliver(player) end
+  local row, old = findAccount(player.name), digest(value, ip)
+  Database.Execute("DELETE FROM login_keys WHERE expires <= ?", { os.time() })
+  if not row or not Database.Select("SELECT id FROM login_keys WHERE account_id = ? AND digest = ?", { row.id, old })[1] then
+    fail(failed)
+    return deliver(player)
+  end
+  if administrator(player) then
+    Database.Execute("DELETE FROM login_keys WHERE account_id = ?", { row.id })
+    deliver(player)
+    return CnR.sendUi(player, "adminPassword", {})
+  end
+  if CnR.byAccount(row.id) or CnR.banned(player) then return deliver(player) end
+  randomKey(player, function(nextKey)
+    if player.account then return end
+    local current = findAccount(player.name)
+    if not nextKey or not current or current.id ~= row.id or administrator(player) or CnR.banned(player)
+      or CnR.byAccount(row.id) or Player.GetIP(player.id) ~= ip or failed.count >= cfg.tries then return deliver(player) end
+    local hash = digest(nextKey, ip)
+    if Database.Execute([[UPDATE login_keys SET digest = ?, expires = ?
+      WHERE account_id = ? AND digest = ? AND expires > ?]], { hash, expiry(), row.id, old, os.time() }) ~= 1 then
+      fail(failed)
+      return deliver(player)
+    end
+    deliver(player, hash, nextKey)
+    enter(player, current, "auth_welcome")
+  end)
+end)
 
 -- strona GUI jest gotowa (także po przeładowaniu)
 CnR.on("cnr:hello", {}, { guest = true }, function(player)
   guestLimit(player)
   CnR.sendUi(player, "account", { name = player.name, exists = findAccount(player.name) ~= nil,
-    access = serverPassword() ~= nil })
+    access = serverPassword() ~= nil, tryKey = not player.account and not player.keyTried })
   if not player.account then return end
   CnR.sendState(player)
   CnR.sendCars(player)
@@ -182,14 +291,15 @@ CnR.on("cnr:access", { CnR.str(64) }, { guest = true }, function(player, passwor
   end
 end)
 
-CnR.on("cnr:auth", { CnR.oneOf({ "login", "register" }), CnR.str(256) }, { guest = true },
+CnR.on("cnr:auth", { CnR.oneOf({ "login", "register", "loginSave", "registerSave" }), CnR.str(256) }, { guest = true },
   function(player, action, password)
     if player.account then return CnR.say(player, "auth_already") end
     local account, failed = Config.account, attempts(player, password)
     if not failed then return end
     local row = findAccount(player.name)
 
-    if action == "register" then
+    local save = action:sub(-4) == "Save"
+    if action == "register" or action == "registerSave" then
       if row then return CnR.say(player, "auth_exists") end
       if serverPassword() and not player.access then
         return player.access == nil and CnR.say(player, "access_needed") or nil
@@ -207,7 +317,7 @@ CnR.on("cnr:auth", { CnR.oneOf({ "login", "register" }), CnR.str(256) }, { guest
           return CnR.say(player, "auth_exists")
         end
         new.count = new.count + 1
-        enter(player, findAccount(player.name), "auth_created")
+        enter(player, findAccount(player.name), "auth_created", save)
       end)
     end
     verify(player, row, password, function(hash)
@@ -220,7 +330,7 @@ CnR.on("cnr:auth", { CnR.oneOf({ "login", "register" }), CnR.str(256) }, { guest
       if not current or current.id ~= row.id or current.hash ~= row.hash then return unavailable(player) end
       if hash ~= row.hash and Database.Execute("UPDATE accounts SET hash = ? WHERE id = ? AND hash = ?",
         { hash, row.id, row.hash }) ~= 1 then return unavailable(player) end
-      enter(player, current, "auth_welcome")
+      enter(player, current, "auth_welcome", save)
     end)
   end)
 
@@ -233,7 +343,7 @@ CnR.on("cnr:password", { CnR.str(256), CnR.str(256) }, {}, function(player, old,
       fail(failed)
       return CnR.say(player, "password_wrong")
     end
-    setPassword(player, row, new, function() CnR.say(player, "password_done") end)
+    setPassword(player, row, new, function() deliver(player); CnR.say(player, "password_done") end)
   end)
 end)
 

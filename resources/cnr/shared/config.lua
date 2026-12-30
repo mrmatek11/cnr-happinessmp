@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.7.11",
+    version = "0.7.13",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -31,7 +31,13 @@ Config = {
     },
     baseRadius = 40,                -- w tym promieniu wolno zmienić rolę i kupować
 
+    login = {
+        refresh = 15000, cooldown = 12000,
+        camera = { x = -115.0, y = -870.0, z = 105.0, travel = 65.0, period = 90000,
+                   tx = -325.0, ty = -270.0, tz = 46.0, fov = 52.0 },
+    },
     account = {
+        keyDays = 30, keyLimit = 3,
         minPassword = 6, maxPassword = 32,
         hashRounds = 500,           -- starsze konta, nie zmieniaj przed migracją
         timeout = 15000,            -- limit odpowiedzi lokalnego procesu Argon2id
@@ -971,28 +977,28 @@ Config = {
 -- atBase: punkt należy do bazy, więc nie ma tam napadów, zdarzeń, celów zadań ani skrytek.
 -- W miejscu stoi człowiek z Config.npc.models; heading (opcjonalny) = w którą stronę patrzy.
 Config.places = {
-    { kind = "clothes",  x = 10.8, y = -670.5, z = 14.9, heading = 0, inside = true }, -- Perseus, w głębi sklepu, twarzą do drzwi; do poprawienia w grze przez /place
+    { kind = "clothes",  x = 10.8, y = -670.5, z = 14.9, heading = 0, inside = true, room = "C_RETAIL_14x10_Room01" }, -- Perseus, w głębi sklepu, twarzą do drzwi; do poprawienia w grze przez /place
     { kind = "clothes",  x = 22.3, y = 811.5, z = 14.8 }, -- Perseus
-    { kind = "clothes",  x = 888.6, y = -447.9, z = 15.9, heading = 0, inside = true }, -- rosyjski sklep z ubraniami, za CJ_SKANK_COUNTER / CJ_till_2
-    { kind = "food",     x = -170.8, y = 287.4, z = 14.8, heading = 90, inside = true }, -- Burger Shot, punkt foodServer
-    { kind = "food",     x = 1637.9, y = 226.0, z = 25.2, heading = 270, inside = true }, -- Burger Shot, punkt foodServer
-    { kind = "food",     x = 1111.0, y = 1584.5, z = 16.9, heading = 46, inside = true }, -- Burger Shot, punkt foodServer
-    { kind = "food",     x = -1006.3, y = 1628.3, z = 24.3, heading = 180, inside = true }, -- Burger Shot, punkt foodServer
-    { kind = "bar",      x = 935.8, y = -490.1, z = 15.5, heading = 180, inside = true }, -- bar Vlada, za vladbarbit2 (BM_pos)
-    { kind = "bar",      x = 15.7, y = 981.7, z = 15.6, heading = 270, inside = true }, -- Superstar Cafe, za rscafe_bar
-    { kind = "bar",      x = 1202.6, y = -673.3, z = 16.4, heading = 90, inside = true }, -- kręgielnia, punkt bowling_lane w recepcji
-    { kind = "club",     x = -434.5, y = 354.9, z = 11.8, heading = 180, inside = true }, -- Hercules, za E2_HercBar (BM_pos)
-    { kind = "club",     x = -483.3, y = 159.3, z = 7.5, heading = 180, inside = true }, -- Maisonette 9, za E2_cashtill
-    { kind = "club",     x = -388.2, y = 439.6, z = 6.2, heading = 180, inside = true }, -- Bahama Mamas, tylny bar, za E2_cashtill
-    { kind = "club",     x = 1189.8, y = 1703.3, z = 17.7, heading = 135, inside = true }, -- Triangle Club, w środku clambarmain
-    { kind = "club",     x = 947.6, y = -270.4, z = 18.2, heading = 270, inside = true }, -- Perestroika, za Lev3_cab_Bar01
-    { kind = "shop",     x = 1083.3, y = 648.5, z = 38.7, heading = 180, inside = true }, -- pralnia, za CJ_SHOP_Till_1
-    { kind = "shop",     x = -333.2, y = 1388.3, z = 12.9, heading = 0, inside = true }, -- kafejka internetowa, za CJ_SHOP_Till_1
+    { kind = "clothes",  x = 888.6, y = -447.9, z = 15.9, heading = 0, inside = true, room = "C_RUS_18x12_Room02" }, -- rosyjski sklep z ubraniami, za CJ_SKANK_COUNTER / CJ_till_2
+    { kind = "food",     x = -170.8, y = 287.4, z = 14.8, heading = 90, inside = true, room = "GtaMloRoom05" }, -- Burger Shot, punkt foodServer
+    { kind = "food",     x = 1637.9, y = 226.0, z = 25.2, heading = 270, inside = true, room = "GtaMloRoom05" }, -- Burger Shot, punkt foodServer
+    { kind = "food",     x = 1111.0, y = 1584.5, z = 16.9, heading = 46, inside = true, room = "GtaMloRoom05" }, -- Burger Shot, punkt foodServer
+    { kind = "food",     x = -1006.3, y = 1628.3, z = 24.3, heading = 180, inside = true, room = "GtaMloRoom05" }, -- Burger Shot, punkt foodServer
+    { kind = "bar",      x = 935.8, y = -490.1, z = 15.5, heading = 180, inside = true, room = "vladsbaroom" }, -- bar Vlada, za vladbarbit2 (BM_pos)
+    { kind = "bar",      x = 15.7, y = 981.7, z = 15.6, heading = 270, inside = true, room = "GtaMloRoom01" }, -- Superstar Cafe, za rscafe_bar
+    { kind = "bar",      x = 1202.6, y = -673.3, z = 16.4, heading = 90, inside = true, room = "E2_Bowl_room" }, -- kręgielnia, punkt bowling_lane w recepcji
+    { kind = "club",     x = -434.5, y = 354.9, z = 11.8, heading = 180, inside = true, room = "Room_Bar" }, -- Hercules, za E2_HercBar (BM_pos)
+    { kind = "club",     x = -483.3, y = 159.3, z = 7.5, heading = 180, inside = true, room = "E2_Maisonbar" }, -- Maisonette 9, za E2_cashtill
+    { kind = "club",     x = -388.2, y = 439.6, z = 6.2, heading = 180, inside = true, room = "gaydanceflr" }, -- Bahama Mamas, tylny bar, za E2_cashtill
+    { kind = "club",     x = 1189.8, y = 1703.3, z = 17.7, heading = 135, inside = true, room = "clammainroom" }, -- Triangle Club, w środku clambarmain
+    { kind = "club",     x = 947.6, y = -270.4, z = 18.2, heading = 270, inside = true, room = "Caberet_room" }, -- Perestroika, za Lev3_cab_Bar01
+    { kind = "shop",     x = 1083.3, y = 648.5, z = 38.7, heading = 180, inside = true, room = "LAUNDRY_17x6_Room01" }, -- pralnia, za CJ_SHOP_Till_1
+    { kind = "shop",     x = -333.2, y = 1388.3, z = 12.9, heading = 0, inside = true, room = "Gta_MloRoom02" }, -- kafejka internetowa, za CJ_SHOP_Till_1
     { kind = "dealer",   x = 51.0, y = 808.0, z = 15.5 }, -- salon
     { kind = "dealer",   x = -1081.0, y = 1468.0, z = 24.0 }, -- salon
     { kind = "dealer",   x = -1487.0, y = 1131.0, z = 23.0 }, -- salon
     { kind = "garage",   x = 1055.5, y = -285.5, z = 21.3 }, -- lakiernia
-    { kind = "bank",     x = -8.4, y = -464.7, z = 15.4, heading = 124, inside = true }, -- bank ze skarbcem, kasa w środku (lev4_bank3_tills); wejście: -29.9, -468.4, 15.4
+    { kind = "bank",     x = -8.4, y = -464.7, z = 15.4, heading = 124, inside = true, room = "Bank3_Hall" }, -- bank ze skarbcem, kasa w środku (lev4_bank3_tills); wejście: -29.9, -468.4, 15.4
     { kind = "hospital", x = 1249.4, y = 173.1, z = 33.0 }, -- Schottler
     { kind = "hospital", x = -1372.7, y = 1262.5, z = 23.0 }, -- szpital w Alderney
     { kind = "police",   x = -417.0, y = 1102.0, z = 11.7, patrol = { -- Varsity Heights, wjazd na parking policji

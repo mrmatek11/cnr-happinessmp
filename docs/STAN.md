@@ -2,17 +2,17 @@
 
 Stan na 30.12.2026. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
 
-- **Na serwerze publicznym** od 30.12.2026 19:38 jest 0.7.9 z radiowozami pod 12 komisariatami.
-- **0.7.11 jest niewgrane.** Przywołanie własnego auta i radiowozu na ulicy, licznik HUD i dłuższe czekanie za wrak. Pełny zestaw testów przechodzi, przegląd Codexa poprawiony. NIESPRAWDZONE w grze pozostają wnętrza, zajętość węzłów drogi, kasowanie auta i wykrycie wraku. Klient może przemilczeć zniszczenie. Sam raport nie skróci czasu serwera.
-- **0.7.10 jest niewgrane.** Dokupowanie amunicji i zapas cywila, szlabany na spawnie i przy budkach z mapy, pokoje wnętrza w strzelaninach (Triada, klub Lost), oddawanie myszy przez menu i czat. Pełny zestaw testów przechodzi. NIESPRAWDZONE w grze.
+- **Na serwerze publicznym** od 30.12.2026 20:18 jest 0.7.11.
+- **0.7.13 jest niewgrane.** Ekran logowania z widokiem miasta i zapamiętanie komputera. NIESPRAWDZONE w grze.
+- **0.7.12 jest niewgrane.** Pokoje przeciwników i NPC, przywołanie auta z gwiazdkami, czerwone redzone na mapie. NIESPRAWDZONE w grze.
+- W 0.7.11 do sprawdzenia pozostają przywołanie radiowozu, zajętość węzłów drogi, kasowanie auta i wykrycie wraku. Klient może przemilczeć zniszczenie. Sam raport nie skróci czasu serwera.
 
 „Testy” to testy automatyczne na atrapie gry. Nie pokazują, jak coś wygląda ani czy działa u innych graczy. Do tego jest kolumna „W grze”.
 
 ## Sprawdzone w grze
 
+- 0.7.11 — właściciel potwierdził, że u Triady widać wyposażenie wnętrza i że przywołane własne auto dojeżdża, a kupowanie amunicji działa. Przeciwnicy i NPC we wnętrzu pozostawali niewidzialni.
 - 0.6.10: napisy nad głowami i nad miejscami, pasek XP, bonus dnia i zadanie na HUD, auto z dodatku (Cheetah 1984) z teksturami, kołami i światłami.
-
-Nowszych zmian nikt jeszcze nie potwierdził w grze.
 
 ## 0.7.9: radiowozy pod komisariatami
 
@@ -72,5 +72,5 @@ Każdy ma test, chyba że napisano inaczej. Żadnego nie sprawdzono jeszcze w gr
 ## Do zrobienia
 
 1. Próba w grze tabeli z 0.7.8, najlepiej we dwóch.
-2. Próba w grze radiowozów z 0.7.9 oraz amunicji, szlabanów i wnętrza Triady z 0.7.10.
+2. Próba w grze radiowozów z 0.7.9 oraz amunicji, szlabanów z 0.7.10 i widoczności postaci z 0.7.12.
 3. Później: wejście do komisariatów i ekran „Teraz” w menu.

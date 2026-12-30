@@ -148,7 +148,7 @@ function menu() {
   const main = S.menu === "main", root = main && !S.tab;
   const title = login || root ? t("ui_login_title") : main ? t("ui_tab_" + S.tab) : t("place_" + S.menu);
   const body = root ? null : login ? loginView() : S.state ? [...VIEWS[S.tab](), robButton()] : [note(t("ui_loading"))];
-  return h("div.backdrop", { "data-k": "menu-" + S.menu, class: login ? "" : "left" },
+  return h("div.backdrop", { "data-k": "menu-" + S.menu, class: login ? (S.city ? "arrival live" : "arrival") : "left" },
     h("div.panel", { role: "dialog", "aria-label": root ? t("ui_menu_main") : title, class: S.menu },
       h("header", null, skyline(), h("div.identity", null, main && !root
         ? h("button.back", { type: "button", "data-act": "back", "data-k": "back", "aria-label": t("ui_hint_back") }, glyph("back"))
@@ -159,7 +159,7 @@ function menu() {
       }, t("ui_tab_" + tab)))),
       !root && h("main", { "data-k": "body-" + (S.tab || "login") }, body),
       !login && !root && h("footer", { "data-k": "foot" }),
-      !login && controls()));
+      !login && controls()), login && lobbyView());
 }
 
 function view() {
@@ -341,6 +341,12 @@ const ACTIONS = {
   },
   gangleave: () => { if (send("cnr:gang:leave")) S.confirm = null; },
   gangdisband: arg => { if (send("cnr:gang:disband", arg)) S.confirm = null; },
+  forget: () => send("cnr:forget"),
+  copy: async () => {
+    try { await navigator.clipboard.writeText(S.catalog.discord); S.copy = "ui_copied"; }
+    catch { S.copy = "ui_manual"; }
+    render();
+  },
   lang: arg => call("lang", arg),
   select: arg => {
     const who = document.querySelector("#app [name=who]");
@@ -405,7 +411,7 @@ document.addEventListener("submit", e => {
     : p2 && p2.value !== password ? t("ui_pass_match")
     : access && !access.value ? t("ui_access_needed") : "";
   if (!S.error && access) send("cnr:access", access.value);
-  if (!S.error && !(p0 && !p0.value) && (p0 ? send("cnr:password", p0.value, password) : send("cnr:auth", form.dataset.mode, password))) {
+  if (!S.error && !(p0 && !p0.value) && (p0 ? send("cnr:password", p0.value, password) : send("cnr:auth", form.dataset.mode + (form.elements.remember?.checked ? "Save" : ""), password))) {
     for (const p of [p0, p1, p2, access]) if (p) p.value = "";
   }
   render();
@@ -524,7 +530,25 @@ const RECEIVE = {
   texts: d => { S.texts = obj(d.list); S.lang = d.lang; S.error = ""; document.documentElement.lang = d.lang || "en"; },
   // w grze tablice z Lua dochodzą jako obiekty, także te zagnieżdżone
   catalog: d => { S.catalog = { ...EMPTY_CATALOG, ...d, colours: list(d.colours).map(list) }; },
-  account: d => { S.account = d; },
+  account: d => {
+    S.account = d;
+    if (!d.tryKey || S.keyTried || S.state) return;
+    S.keyTried = true;
+    try {
+      const value = localStorage.getItem("cnr.login");
+      localStorage.removeItem("cnr.login");
+      if (/^[0-9a-f]{64}$/.test(value)) send("cnr:key", value);
+    } catch { /* Formularz działa bez pamięci strony. */ }
+  },
+  loginKey: d => {
+    try {
+      if (d.value) localStorage.setItem("cnr.login", d.value);
+      else localStorage.removeItem("cnr.login");
+    } catch { /* Bez zapisu przy kolejnym wejściu będzie potrzebne hasło. */ }
+  },
+  adminPassword: () => { S.adminPassword = true; },
+  city: d => { S.city = d.live; },
+  lobby: d => { S.lobby = { ...d, ends: Date.now() + num(d.ms) }; },
   state: d => {
     const old = S.state;
     if (old?.role !== d.role) S.outfit = null;
@@ -609,5 +633,5 @@ setInterval(() => {
   const now = Date.now();
   let ended = false;
   for (const [key, timer] of Object.entries(S.timers)) if (now >= timer.ends) { delete S.timers[key]; ended = true; }
-  if (ended || Object.keys(S.timers).length || S.dead || liveInvite() || (S.menu && (S.tab === "daily" || S.tab === "fun"))) render();
+  if (S.menu === "login" && S.lobby?.ms || ended || Object.keys(S.timers).length || S.dead || liveInvite() || (S.menu && (S.tab === "daily" || S.tab === "fun"))) render();
 }, 250);

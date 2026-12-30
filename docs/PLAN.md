@@ -60,5 +60,5 @@ Nowy plik trzeba wpisać do `meta.xml`. Nowe zdarzenie najpierw opisać w `docs/
 - **Płatnego członkostwa i płatnych żetonów** (pierwowzór je ma): zasady HappinessMP zabraniają płatnego dostępu.
 - **Skrzynek i losowych nagród za pieniądze:** zakazane przez zasady; dotyczy też "losowania" kupowanego pośrednio.
 - **Prawdziwych marek i logotypów** (sklepy, auta, telefony) ani nazw z pierwowzoru: zasady i cudza własność.
-- **Zbierania danych po cichu:** gracz musi wiedzieć, że zapisujemy RockstarID, nick, skrót hasła, postęp i daty. Każdą nową daną (np. statystyki wyzwań) dopisać do tej informacji.
+- **Zbierania danych po cichu:** gracz musi wiedzieć, że zapisujemy RockstarID, nick, skrót hasła, postęp i daty, a przy zapamiętanym komputerze skrót klucza z IP. Pełna treść jest w oknie logowania pod „Co zapisujemy”. Każdą nową daną (np. statystyki wyzwań) dopisać do tej informacji.
 - **Długiej listy przestępstw wykrywanych u klienta, listy zemsty i wysokich progów poziomu na role:** zgłoszenia można sfałszować, zemsta wymaga aktywnej administracji, a progi na pustym serwerze zostawią go bez policji.
