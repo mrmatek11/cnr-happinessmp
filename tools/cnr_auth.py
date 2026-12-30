@@ -35,16 +35,20 @@ class Handler(BaseHTTPRequestHandler):
         pass  # bez logowania danych żądania
 
     def do_POST(self):
-        if self.path != "/v1" or not hmac.compare_digest(
+        if self.path not in ("/v1", "/token") or not hmac.compare_digest(
             self.headers.get("X-CnR-Key", "").encode(), self.server.key
         ):
             self.send_error(403)
             return
         try:
             size = int(self.headers.get("Content-Length", "0"))
-            if not 64 <= size <= 320:
+            if self.path == "/token" and size == 1:
+                self.rfile.read(size)
+                result = secrets.token_hex(32).encode("ascii")
+            elif self.path == "/v1" and 64 <= size <= 320:
+                result = process(self.rfile.read(size).decode("ascii")).encode("ascii")
+            else:
                 raise ValueError
-            result = process(self.rfile.read(size).decode("ascii")).encode("ascii")
         except Exception:
             self.send_error(400)
             return

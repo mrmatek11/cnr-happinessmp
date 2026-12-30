@@ -50,6 +50,16 @@ local function current()
   end
 end
 
+-- Gość dostaje wyłącznie liczebność ról i publiczny harmonogram.
+CnR.on("cnr:lobby", {}, { guest = true, cooldown = Config.login.cooldown }, function(player)
+  if player.account then return end
+  local activity, ms = current()
+  local online = CnR.online()
+  if not activity and online.total > 0 then ms = nextAt - System.GetTime() end
+  CnR.sendUi(player, "lobby", { online = online, kind = activity and activity.kind,
+    ms = ms and ms > 0 and ms or nil, hour = cfg.hour, bonus = math.floor((cfg.hourBonus - 1) * 100 + 0.5) })
+end)
+
 -- losowe z pasujących; poprzednie tylko wtedy, gdy żadne inne nie ruszy
 local function startNext(now, online)
   local pool, again = {}, nil

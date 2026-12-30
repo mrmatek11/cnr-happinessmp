@@ -288,7 +288,6 @@ Events.Subscribe("scriptInit", function()
   if Config.dev then Console.Log("[TEST] cnr scriptInit") end
   Events.CallRemote("cnr:join", { tostring(Player.GetRockstarID()), CnR.lang })
   CnR.show("welcome")
-  CnR.show("data_notice")
 
   CnR.loop(function()
     while true do

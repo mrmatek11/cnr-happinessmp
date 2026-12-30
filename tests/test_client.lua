@@ -125,7 +125,7 @@ Mock.builtin("scriptInit")
 Mock.run(3000)
 local n, join = sent("cnr:join")
 assert(n == 1 and join.args[1] == "7" and join.args[2] == Config.lang)
-assert(Client.said(CnR.t(CnR.lang, "welcome")) and Client.said(CnR.t(CnR.lang, "data_notice")))
+assert(Client.said(CnR.t(CnR.lang, "welcome")) and not Client.said("Rockstar ID"))
 assert(sent("cnr:pos") == 0, "pozycja przed spawnem")
 
 Mock.builtin("sessionInit")

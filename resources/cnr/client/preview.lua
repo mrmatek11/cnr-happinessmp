@@ -164,3 +164,48 @@ CnR.onStop(function()
   stopped = true
   if view and view.frame then CnR.closeMenu() else closePreview() end
 end)
+
+-- NIESPRAWDZONE w grze. Ujęcie znad wody dopiero po zakończeniu spawnu.
+local city
+function CnR.closeCity()
+  local cam = city
+  if not cam then return end
+  city = nil
+  pcall(Game.SetCamActive, cam, false)
+  pcall(Game.SetCamPropagate, cam, false)
+  pcall(Game.DestroyCam, cam)
+  pcall(Game.ActivateScriptedCams, false, false)
+  if CnR.uiReady() then CnR.ui("city", { live = false }) end
+end
+CnR.onStop(CnR.closeCity)
+Events.Subscribe("sessionFail", CnR.closeCity)
+
+function CnR.cityView()
+  local c = Config.login.camera
+  if stopped or city or not c or not CnR.spawned then return end
+  CnR.thread(function()
+    if CnR.logged or stopped or city or CnR.menu ~= "login" then return end
+    local ok = pcall(function()
+      if not Game.DoesCharExist(select(2, CnR.me())) then return end
+      Game.LoadScene(c.x, c.y, c.z)
+      local cam = Game.CreateCam(cfg.kind)
+      if not cam or not Game.DoesCamExist(cam) then return end
+      city = cam
+      local start = System.GetTime()
+      Game.SetCamPos(cam, c.x, c.y, c.z)
+      Game.PointCamAtCoord(cam, c.tx, c.ty, c.tz)
+      Game.SetCamFov(cam, c.fov)
+      Game.SetCamActive(cam, true)
+      Game.SetCamPropagate(cam, true)
+      Game.ActivateScriptedCams(true, true)
+      CnR.ui("city", { live = true })
+      while city == cam do
+        if not Game.IsNetworkGameRunning() or not Game.DoesCamExist(cam) then return CnR.closeCity() end
+        local phase = (System.GetTime() - start) * 2 * math.pi / c.period
+        Game.SetCamPos(cam, c.x + c.travel * math.sin(phase), c.y, c.z)
+        Thread.Pause(0)
+      end
+    end)
+    if not ok then CnR.closeCity() end
+  end)
+end

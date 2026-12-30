@@ -719,6 +719,7 @@ const VIEWS = {
         passwordField("p2", "ui_password2", "new-password"),
         h("p.error", { "data-k": "err", role: "alert" }, S.error),
         button(t("ui_password_change"), "none", "", { submit: true })),
+      button(t("ui_forget"), "forget", ""),
       head(t("ui_help")),
       h("ul.help", null, ["ui_help_menu", "ui_help_rob", "ui_help_chat", "help_basics", "help_data"].map(k => h("li", { "data-k": k }, rich(t(k))))),
       S.catalog.version && note(t("ui_version", S.catalog.version), "version"),
@@ -760,6 +761,24 @@ function passwordField(name, label, auto) {
 const langSwitch = () => h("div.seg", { "data-k": "lang" },
   [["pl", "Polski"], ["en", "English"]].map(([id, name]) => button(name, "lang", id, { pressed: S.lang === id })));
 
+function lobbyView() {
+  const d = S.lobby, n = d?.online, link = S.catalog.discord;
+  const time = d?.ends > Date.now() ? clock(d.ends - Date.now()) : "";
+  return h("aside.lobby", null,
+    h("h2", null, t("ui_lobby")),
+    n && h("div.population", null, t("ui_active_count"), h("strong", null, n.total)),
+    n && h("div.roles", null, ["civ", "cop", "med", "mech"].map(role =>
+      h("span", null, t("role_" + role), h("b", null, n[role])))),
+    d?.kind ? h("p.event", null, t("activity_" + d.kind), time && h("b", null, time))
+      : time && h("p.event", null, t("ui_next_event", time)),
+    d?.hour != null && d.bonus != null && h("p", null, t("ui_fun_hour", d.hour, d.bonus)),
+    h("h3", null, t("ui_news", S.catalog.version)),
+    h("ul", null, ["city", "live", "key"].map(k => h("li", null, t("ui_news_" + k)))),
+    link && h("div.discord", null, h("h3", null, t("place_discord")),
+      h("div", null, h("bdi", null, link), button(t("ui_copy"), "copy", "")),
+      h("small", { role: "status" }, S.copy && t(S.copy))));
+}
+
 function loginView() {
   const acc = S.account;
   if (!acc) return [note(t("ui_connecting"))];
@@ -773,10 +792,13 @@ function loginView() {
       mode === "register" && note(t("ui_pass_length", S.catalog.passwordMin, S.catalog.passwordMax) + " " + t("ui_pass_spaces"), "rules"),
       mode === "register" && passwordField("p2", "ui_password2", "new-password"),
       mode === "register" && acc.access && passwordField("access", "ui_access", "off"),
+      S.adminPassword ? h("p.legal", null, t("ui_admin_password")) :
+        h("label.remember", { "data-k": "remember" }, h("input", { type: "checkbox", name: "remember", checked: true }), t("ui_remember")),
       h("p.error", { "data-k": "err", role: "alert" }, S.error),
       button(t(`ui_${mode}_go`), "none", "", { submit: true, k: "go", cls: "wide" })),
     mode === "login" && h("p.legal", { "data-k": "forgot" }, t("ui_forgot")),
-    h("p.legal", { "data-k": "notice" }, rich(t("data_notice"))),
+    h("details.legal", { open: document.querySelector(".login details")?.open },
+      h("summary", null, t("ui_saved_data")), t("ui_data_info", S.catalog.keyDays)),
   ];
 }
 

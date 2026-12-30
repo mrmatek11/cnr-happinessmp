@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.7.12",
+    version = "0.7.13",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -31,7 +31,13 @@ Config = {
     },
     baseRadius = 40,                -- w tym promieniu wolno zmienić rolę i kupować
 
+    login = {
+        refresh = 15000, cooldown = 12000,
+        camera = { x = -115.0, y = -870.0, z = 105.0, travel = 65.0, period = 90000,
+                   tx = -325.0, ty = -270.0, tz = 46.0, fov = 52.0 },
+    },
     account = {
+        keyDays = 30, keyLimit = 3,
         minPassword = 6, maxPassword = 32,
         hashRounds = 500,           -- starsze konta, nie zmieniaj przed migracją
         timeout = 15000,            -- limit odpowiedzi lokalnego procesu Argon2id
