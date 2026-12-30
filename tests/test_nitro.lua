@@ -60,6 +60,18 @@ p.money = 10000
 fire("cnr:nitro:buy", 22)
 assert(p.money == 10000 - cfg.price and Mock.last(1, "cnr:nitro:state")[1] == 22, "strzały osobno dla auta")
 
+-- cudze auto: samo zgłoszenie numeru nie wystarcza, a gdy kierowca siedzi w środku, zgłasza go dwóch
+local thief = CnR.players[2]
+thief.onFoot = false
+Mock.fire(1, "cnr:nitro:query", 11)
+for _ = 1, 2 do
+  Mock.now, Mock.sent = Mock.now + cfg.cooldown + 1, {}
+  Mock.fire(2, "cnr:nitro:use", 11)
+  assert(Mock.last(1, "cnr:nitro:start") == nil, "obcy nie odpala nitra w cudzym aucie")
+  Mock.fire(2, "cnr:nitro:query", 11)
+end
+thief.onFoot = true
+
 -- użycie: strzał zabiera serwer, start idzie do wszystkich, przerwa pilnowana
 fire("cnr:nitro:use", 11)
 assert(Mock.last(1, "cnr:nitro:start")[1] == 11 and Mock.last(1, "cnr:nitro:start")[2] == cfg.shots - 1)
@@ -83,8 +95,10 @@ fire("cnr:nitro:use", 11)
 assert(Mock.last(1, "cnr:nitro:start") == nil)
 p.onFoot = false
 
+fire("cnr:nitro:query", 99)
 fire("cnr:nitro:use", 99)
 said("nitro_empty")
+fire("cnr:nitro:query", 11)
 for i = 1, cfg.shots - 2 do
   Mock.now = Mock.now + cfg.cooldown + 1
   fire("cnr:nitro:use", 11)

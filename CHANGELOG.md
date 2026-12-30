@@ -16,6 +16,9 @@
 - Co 6 minut na czacie pojawia się jedna podpowiedź „Czy wiesz, że...”: klawisze, komendy i sposoby na zarobek, dobrane do roli. `/tips` je wyłącza.
 - NIESPRAWDZONE w grze. Nowy wygląd czatu: wiadomości w półprzezroczystych dymkach jak lekkie szkło, kolorowe plakietki ról, a otwarty czat to jedna tafla z polem i podpowiedziami komend.
 - NIESPRAWDZONE w grze. Po wyjściu z misji we wnętrzu gracz nie zostaje przypisany do pokoju tego wnętrza.
+- Nitro w cudzym aucie nie odpali się z cudzego zgłoszenia i nie zabiera strzałów. Schowanie ciężarówki serwer uznaje tylko po własnej zgodzie.
+- Bez wpisu dodatku TLAD w `settings.xml` serwer nie sprzeda jego aut i broni, a mechanik dostaje zwykłe auto.
+- NIESPRAWDZONE w grze. Zatrzymanie zasobu sprząta też szlaban w trakcie stawiania, a awaryjne gasną od razu także po użyciu ich w innym aucie.
 - Areszt rannego kierowcy kończy jego kurs ciężarówką. Wcześniej kurs zostawał i dało się go wznowić po wyjściu z więzienia. Ranny nie użyje też `/quit`.
 - Mniej wywołań gry na klatkę w pętlach klienta.
 - NIESPRAWDZONE w grze. Policja z gry przyjeżdża w takiej liczbie jak w trybie dla jednego gracza (`SetPoliceDispatchReduced(false)`), dotąd była połowa.

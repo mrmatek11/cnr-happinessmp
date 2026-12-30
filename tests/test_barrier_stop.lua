@@ -19,3 +19,24 @@ Mock.builtin("resourceStop", "cnr")
 loaded = true
 Mock.run(2000)
 assert(created == 0, "budka po zatrzymaniu")
+
+-- zatrzymanie, gdy pierwsze ramię stoi, a drugie dopiero się ładuje
+Client.reset()
+Mock.load("shared/config", "shared/util", "shared/locale", "client/main", "client/barrier")
+n = Client.natives
+local alive, count, second = {}, 0, false
+n.GetCharCoordinates = function() return own.x + 20, own.y, own.z end
+n.GetAllObjects = function() return 0 end
+n.HasModelLoaded = function(hash) return hash ~= -869586478 or second end
+n.CreateObject = function() count = count + 1 alive[500 + count] = true return 500 + count end
+n.DoesObjectExist = function(h) return alive[h] == true end
+n.DeleteObject = function(h) alive[h] = nil end
+Mock.builtin("scriptInit")
+CnR.spawned = true
+Mock.run(1500)
+assert(count == 2 and next(alive), "budka i pierwsze ramię stoją")
+Mock.builtin("resourceStop", "cnr")
+assert(not next(alive), "zatrzymanie sprząta też pierwsze ramię")
+second = true
+Mock.run(2000)
+assert(not next(alive), "nic nie dochodzi po zatrzymaniu")
