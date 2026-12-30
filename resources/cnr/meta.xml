@@ -32,6 +32,7 @@
     <script type="shared" src="shared/text_ui.lua"/>
     <script type="shared" src="shared/text_gang.lua"/>
     <script type="shared" src="shared/text_nitro.lua"/>
+    <script type="shared" src="shared/text_tips.lua"/>
 
     <script type="server" src="server/core.lua"/>
     <script type="server" src="server/sha256.lua"/>
@@ -85,6 +86,7 @@
     <script type="client" src="client/ui.lua"/>
     <script type="client" src="client/wheel.lua"/>
     <script type="client" src="client/chat.lua"/>
+    <script type="client" src="client/tips.lua"/>
     <script type="client" src="client/data.lua"/>
     <script type="client" src="client/medic.lua"/>
     <script type="client" src="client/mech.lua"/>

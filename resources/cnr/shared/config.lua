@@ -368,6 +368,13 @@ Config = {
     },
 
     -- Strefa bezpieczna na spawnie (server/safezone.lua, client/safezone.lua). Trafienia anuluje serwer, nieśmiertelność daje klient.
+    -- podpowiedzi na czacie: pierwsza po wejściu, potem co every ms; role = tylko dla tej roli
+    tips = { first = 120000, every = 360000, list = {
+        { key = "wheel" }, { key = "signals" }, { key = "hands" }, { key = "board" }, { key = "cash" }, { key = "stuck" },
+        { key = "crew" }, { key = "gang" }, { key = "events" }, { key = "nitro" }, { key = "role", role = "civ" },
+        { key = "clerk", role = "civ" }, { key = "mug", role = "civ" }, { key = "respray", role = "civ" },
+        { key = "truck", role = "civ" }, { key = "stash", role = "civ" }, { key = "gear", role = "cop" }, { key = "cop", role = "cop" },
+    } },
     safezone = { x = -281.5, y = -600.5, z = 5.2, radius = 60, armed = 10000 },
 
     -- Bankomaty z mapy gry: miejsca typu point i lista z bazy. Resztę zbiera klient administratora, gdy ten jeździ po mieście (client/atm.lua).

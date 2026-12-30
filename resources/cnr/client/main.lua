@@ -286,7 +286,7 @@ Events.Subscribe("chatCommand", function(text)
   if fn then CnR.try(fn, table.unpack(words, 2)) else CnR.show("unknown_command") end
 end)
 
-local help = { "help", "help_basics", "help_data", "help_police", "help_medic", "help_mech", "help_work", "help_workshop", "help_freeroam", "help_drift", "help_party", "help_gang", "help_company", "help_race", "help_progress", "help_waves", "help_redzone", "help_club", "help_meet", "help_discord" }
+local help = { "help", "help_basics", "help_data", "help_police", "help_medic", "help_mech", "help_work", "help_workshop", "help_freeroam", "help_drift", "help_party", "help_gang", "help_company", "help_race", "help_progress", "help_waves", "help_redzone", "help_club", "help_meet", "help_tips", "help_discord" }
 
 CnR.command("/help", function()
   for _, key in ipairs(help) do CnR.show(key) end
