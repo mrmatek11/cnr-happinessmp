@@ -99,3 +99,31 @@ CnR.on("cnr:place:ready", { CnR.int(1, #places) }, { alive = true }, function(pl
 end)
 
 CnR.onReset(function(player) player.loadingPlace = nil end)
+
+local station = Config.station
+
+function CnR.clearStation(p)
+  if not p.station then return end
+  p.station = nil
+  CnR.send(p, "cnr:station:clear")
+end
+CnR.onReset(CnR.clearStation)
+
+CnR.on("cnr:station", { CnR.int(0, #places) }, { alive = true }, function(p, id)
+  local entering = id ~= 0
+  if not entering then id = p.station end
+  local place = places[id]
+  -- wyjść wolno też z gwiazdkami i w trakcie zadania, inaczej gracz utknąłby w holu
+  if not place or place.kind ~= "police" or not p.onFoot or CnR.arrested(p) or CnR.arresting(p)
+    or entering and (p.station or not CnR.free(p) or p.stars > 0 or p.waves or p.jump or p.drift or p == CnR.runner
+      or CnR.inChase(p) or place.disabled or not CnR.near(p, place, Config.npc.talk))
+    or not entering and not CnR.near(p, station.door, station.radius) then
+    return CnR.say(p, "station_denied")
+  end
+  if not CnR.ready(p, "station", station.cooldown) then return CnR.say(p, "wait") end
+  local to = entering and station or place
+  p.station, p.speed = nil, 0
+  CnR.allowTeleport(p, to.x, to.y, to.z)
+  if entering then p.station, p.stationAt = id, System.GetTime() end
+  CnR.send(p, "cnr:station:go", id, entering)
+end)

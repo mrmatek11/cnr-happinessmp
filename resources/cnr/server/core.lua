@@ -182,6 +182,7 @@ end
 
 -- wołać przy każdym przeniesieniu przez serwer: następna pozycja musi być blisko celu
 function CnR.allowTeleport(player, x, y, z)
+  if player.station then CnR.clearStation(player) end
   player.prev, player.pos = nil, { x = x, y = y, z = z, at = System.GetTime() }
 end
 
@@ -335,6 +336,10 @@ CnR.on("cnr:pos", { coord, coord, coord, CnR.oneOf({ true, false }) }, { guest =
   player.speed = old and now > old.at and CnR.distance(old, new) / seconds or 0
   if player.speed > 1 then player.movedAt = now end
   player.prev, player.pos, player.onFoot = old, new, onFoot
+  -- przerwa, bo pozycja sprzed wejścia bywa jeszcze w drodze, a komisariat w Westminster stoi tuż obok holu
+  if player.station and now - player.stationAt >= Config.station.cooldown and (new.y < Config.station.door.y or not CnR.near(player, Config.station, Config.station.limit)) then
+    CnR.clearStation(player)
+  end
   if player.bike then CnR.bikePosition(player) end
 end)
 

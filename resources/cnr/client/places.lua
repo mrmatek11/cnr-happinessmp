@@ -31,14 +31,12 @@ function CnR.loadSpot(id, _, done)
   done()
 end
 
--- Przenosi razem z autem, tylko po loadSpot z tym samym id.
 local arrival
-function CnR.moveTo(id, p)
-  if not loading or loading.id ~= id then return end
-  loading = nil
+local function move(p, entering)
+  local station = entering ~= nil
   if CnR.closeMenu then CnR.closeMenu() end
   local _, char = CnR.me()
-  local car = Game.IsCharInAnyCar(char) and Game.GetCarCharIsUsing(char)
+  local car = not station and Game.IsCharInAnyCar(char) and Game.GetCarCharIsUsing(char)
   local function freeze(on)
     if car then
       if Game.DoesVehicleExist(car) then Game.FreezeCarPosition(car, on) end
@@ -46,34 +44,61 @@ function CnR.moveTo(id, p)
       Game.FreezeCharPosition(char, on)
     end
   end
-  local function put()
-    if car then Game.SetCarCoordinates(car, p.x, p.y, p.z) else Game.SetCharCoordinates(char, p.x, p.y, p.z) end
-  end
-  if arrival then arrival() end -- poprzednie przeniesienie jeszcze trwa
+  -- Przy powrocie po limicie nie odmrażaj postaci między dwoma celami.
+  if arrival then arrival(char, car) end
   freeze(true)
-  local function release()
+  local function release(nextChar, nextCar)
     arrival = nil
-    freeze(false)
+    if nextChar ~= char or nextCar ~= car then freeze(false) end
   end
   arrival = release
-  put()
-  if p.heading then
-    if car then Game.SetCarHeading(car, p.heading + 0.0) else Game.SetCharHeading(char, p.heading + 0.0) end
+  if car then
+    Game.SetCarCoordinates(car, p.x + 0.0, p.y + 0.0, p.z + 0.0)
+    if p.heading then Game.SetCarHeading(car, p.heading + 0.0) end
+  else
+    CnR.placeChar(p, entering and "Coplobby")
   end
   CnR.thread(function()
     local untilAt, ground = System.GetTime() + Config.placeEdit.loadTime, false
     repeat
-      Game.RequestCollisionAtPosn(p.x, p.y, p.z)
+      Game.RequestCollisionAtPosn(p.x + 0.0, p.y + 0.0, p.z + 0.0)
       Thread.Pause(100)
       if arrival ~= release then return end
-      ground = Game.GetGroundZFor3dCoord(p.x, p.y, p.z + 1.0)
-    until ground or System.GetTime() >= untilAt
+      local ok, z = Game.GetGroundZFor3dCoord(p.x + 0.0, p.y + 0.0, p.z + 1.0)
+      -- Pod holem jest też ulica. Jej wysokość nie potwierdza wczytania podłogi.
+      ground = ok and (not entering or math.abs(z - p.floor) <= p.tolerance)
+      if not ground and System.GetTime() >= untilAt then
+        if not entering then break end -- na ulicy nie trzymamy gracza w nieskończoność
+        CnR.show("places_timeout")
+        Events.CallRemote("cnr:station", { 0 })
+        untilAt = System.GetTime() + Config.placeEdit.loadTime
+      end
+    until ground
     if car and ground and Game.DoesVehicleExist(car) then Game.SetCarOnGroundProperly(car) end
     release()
     if not ground then CnR.show("places_timeout") end
   end)
 end
-CnR.onStop(function() if arrival then arrival() end end)
+local function cancel()
+  if arrival then arrival() end
+  if CnR.inStation then
+    CnR.inStation = nil
+    Game.ClearRoomForChar(select(2, CnR.me()))
+  end
+end
+CnR.onStop(cancel)
+CnR.hear("cnr:station:clear", cancel)
+CnR.hear("cnr:station:go", function(id, entering)
+  CnR.inStation = entering
+  move(entering and Config.station or Config.places[id], entering)
+end)
+
+-- Przenosi razem z autem, tylko po loadSpot z tym samym id.
+function CnR.moveTo(id, p)
+  if not loading or loading.id ~= id then return end
+  loading = nil
+  move(p)
+end
 
 CnR.hear("cnr:place:load", function(id)
   CnR.loadSpot(id, Config.places[id], function() Events.CallRemote("cnr:place:ready", { id }) end)

@@ -529,6 +529,7 @@ const VIEWS = {
     const s = st();
     const blocked = needClean() || (filled(S.job) ? t("ui_need_job") : null);
     return [
+      S.menu === "police" && h("ul.items", null, item("station", "station", "", t("station_enter"))),
       h("ul.items.roles", null, (S.menu === "police" ? ["civ", "cop"] : ["civ", "cop", "med", "mech"]).map(role => item(role, "role", role,
         [t("role_" + role), h("small", null, t(`ui_role_${role}_desc`))],
         s.role === role ? h("em.own", null, t("ui_current_role")) : null,

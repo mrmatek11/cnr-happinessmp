@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.8.0
+
+- Z menu policjanta można wejść do wspólnego holu i przy drzwiach wrócić do komisariatu, z którego się weszło. NIESPRAWDZONE w grze.
+
 ## 0.7.9
 
 - NIESPRAWDZONE w grze. Przy 12 komisariatach stoją po dwa zamknięte radiowozy. Jeden jest od pierwszego poziomu służby, drugi lepszy, na każdym komisariacie inny. Policjant pieszo odbiera auto klawiszem E. Obowiązują poziomy służby i wspólna przerwa z `/service`. Po dwóch minutach radiowóz wraca na wolne miejsce. Wysokość ziemi ustala gra, bo miejsca z mapy wiszą nawet 4 m nad nią.

@@ -178,6 +178,20 @@ CnR.onStop(function()
   for key in pairs(markers) do CnR.unmark(key) end
 end)
 
+function CnR.placeChar(at, room)
+  local _, char = CnR.me()
+  Game.RequestCollisionAtPosn(at.x + 0.0, at.y + 0.0, at.z + 0.0)
+  Game.SetCharCoordinates(char, at.x + 0.0, at.y + 0.0, at.z + 0.0)
+  if at.heading then Game.SetCharHeading(char, at.heading + 0.0) end
+  if room then
+    local interior = Game.GetInteriorAtCoords(at.x + 0.0, at.y + 0.0, at.z + 0.0)
+    Game.LoadSceneForRoomByKey(interior, Game.GetHashKey(room))
+    Game.SetRoomForCharByKey(char, Game.GetHashKey(room))
+  else
+    Game.ClearRoomForChar(char) -- NIESPRAWDZONE w grze: bez tego na ulicy zostaje pokój wnętrza
+  end
+end
+
 -- Stawia gracza na nogi w podanym miejscu; działa dla żywego i dla martwego.
 function CnR.raise(x, y, z, heading)
   local id = Game.GetPlayerId()

@@ -90,6 +90,7 @@ end
 
 -- baza zastępuje każdy sklep
 function CnR.atPlace(player, kind)
+  if player.station then return false end -- hol jest tuż za ścianą komisariatu w Westminster
   if CnR.inBase(player) then return true end
   for _, place in ipairs(Config.places) do
     if not place.disabled and place.kind == kind and CnR.near(player, place, Config.robbery.radius) then return true end

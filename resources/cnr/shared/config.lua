@@ -1,7 +1,12 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.7.9",
+    version = "0.8.0",
+    -- Westminster, copshop, Coplobby. NIESPRAWDZONE w grze. Źródła w docs/STAN.md.
+    station = {
+        x = -406.638, y = 284.675, z = 13.678, heading = 0.0, floor = 12.678,
+        door = { x = -406.638, y = 283.175, z = 13.678 }, radius = 2, limit = 16, cooldown = 2000, tolerance = 0.25,
+    },
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },

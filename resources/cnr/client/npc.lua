@@ -223,6 +223,11 @@ local function lead(fits, key, first)
   CnR.show(key, CnR.t(CnR.lang, "place_" .. name), math.floor(best))
   return true
 end
+local menuPlace
+CnR.onPage("station", function()
+  if CnR.menu == "police" and menuPlace then Events.CallRemote("cnr:station", { menuPlace }) end
+end)
+
 CnR.onPage("guide", function()
   if lead(function(id, place) return robbable(id) and place.kind ~= "bank" end, "guide_rob") then
     guideCash = false
@@ -260,10 +265,16 @@ CnR.addAction(function()
   if System.GetTime() < robUntil or Game.IsCharInAnyCar(char) or Game.IsPlayerDead(id) then
     return
   end
+  if CnR.inStation then
+    if CnR.distance(CnR.here(), Config.station.door) <= Config.station.radius then
+      return { text = CnR.t(CnR.lang, "station_exit"), run = function() Events.CallRemote("cnr:station", { 0 }) end }
+    end
+    return
+  end
   if canCuff() then return { text = CnR.t(CnR.lang, "patrol_action"), run = cuff } end
   local me, best, bestDist = CnR.here(), nil, Config.npc.talk
   for slot, entry in pairs(peds) do
-    if math.type(slot) == "integer" and menus[entry.place.kind] and exists(entry) then
+    if math.type(slot) == "integer" and menus[entry.place.kind] and not entry.place.disabled and exists(entry) then
       local x, y, z = Game.GetCharCoordinates(entry.ped) -- przepchnięty też ma odpowiadać
       local d = math.min(CnR.distance(me, entry.place), CnR.distance(me, { x = x, y = y, z = z }))
       if d <= bestDist then best, bestDist = slot, d end
@@ -279,7 +290,8 @@ CnR.addAction(function()
     return { text = CnR.t(CnR.lang, "ui_rob_wanted", CnR.t(CnR.lang, "place_" .. kind)),
       run = function() Events.CallRemote("cnr:rob:start", { best }) end }
   end
-  local text = kind == "base" and CnR.t(CnR.lang, "ui_base")
+  local text = kind == "police" and CnR.t(CnR.lang, "station_hint")
+    or kind == "base" and CnR.t(CnR.lang, "ui_base")
     or CnR.t(CnR.lang, "ui_talk", CnR.t(CnR.lang, "place_" .. kind))
   if canRob then
     text = text .. " · " .. CnR.t(CnR.lang, "ui_rob_hint")
@@ -290,6 +302,7 @@ CnR.addAction(function()
       Game.TaskLookAtChar(ped, char, 5000, 0)
       Game.SayAmbientSpeech(ped, "GENERIC_HI", true, true, 0)
     end
+    menuPlace = best
     CnR.openMenu(kind)
   end }
 end)

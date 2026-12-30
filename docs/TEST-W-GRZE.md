@@ -2,6 +2,13 @@
 
 Do pierwszych prób wystarczy jeden PC. Wypłaty zależne od IP sprawdź na dwóch różnych łączach, a zlot na trzech. [Arkusz wyników](WYNIKI-TESTOW.md). `settings.example.xml` ma włączony tryb `developer`: połącz się, naciśnij F1 i wpisz `newinstance`, a otworzy się drugi klient z nickiem `Nick_2`. Komunikaty `[TEST]` trafiają też do logu gry (folder `logs`). Współrzędne sklepów pochodzą z internetu i mogą być nietrafione.
 
+### 0.8.0 — komisariat (NIESPRAWDZONE w grze)
+
+1. Pieszo podejdź do policjanta w Westminster i w drugiej dzielnicy. Sprawdź podpowiedź, rozmowę i wejście z pierwszej zakładki. Przy radiowozie sprawdź odbiór auta.
+2. Sprawdź widoczność holu, kierunek w stronę lady i podłogę. Po dwóch sekundach użyj E przy drzwiach. Sprawdź powrót przed właściwy budynek i czy policjant nie blokuje postaci. Powtórz na padzie.
+3. Spróbuj wyjść na ulicę przez fizyczne drzwi bez E. Jeśli się da, sprawdź, czy powrót do poprzedniego komisariatu przestał działać. Sprawdź też odmowę w trakcie kursu i z gwiazdkami.
+4. Sprawdź śmierć, odrodzenie, areszt oraz ponowne połączenie z holu. Przy wolnym wczytywaniu sprawdź powrót po limicie i brak spadania pod podłogę. Zatrzymanie zasobu ma odmrozić postać.
+
 ### 0.7.2 — bazy załadunku (NIESPRAWDZONE w grze)
 
 1. `/place 46`, `/place 47` i `/place 48`: sprawdź ikonę, dyspozytora, budkę i kontener. Czy stoją na ziemi i nie przenikają mapy?

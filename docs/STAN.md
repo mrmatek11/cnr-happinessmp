@@ -1,8 +1,9 @@
 # Stan prac
 
-Stan na 30.12.2026, 17:15. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
+Stan na 30.12.2026. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
 
 - **Na serwerze publicznym:** 0.7.8 z dodatkami TLAD, wgrane 30.12.2026 o 17:08. Serwer wystartował, wczytał cztery dodatki, baza cała. W grze jeszcze niesprawdzone.
+- **Lokalnie** 0.8.0, wejście do komisariatu. Bez wdrożenia.
 - **Gotowe na gałęzi:** 0.7.9, radiowozy pod 12 komisariatami. Czeka na zgodę.
 
 „Testy” to testy automatyczne na atrapie gry. Nie pokazują, jak coś wygląda ani czy działa u innych graczy. Do tego jest kolumna „W grze”.
@@ -12,6 +13,18 @@ Stan na 30.12.2026, 17:15. Co jest zrobione, co sprawdzone i co zostało. Pełna
 - 0.6.10: napisy nad głowami i nad miejscami, pasek XP, bonus dnia i zadanie na HUD, auto z dodatku (Cheetah 1984) z teksturami, kołami i światłami.
 
 Nowszych zmian nikt jeszcze nie potwierdził w grze.
+
+## 0.8.0 — wejście do komisariatu (NIESPRAWDZONE w grze)
+
+Pierwsza pasująca akcja w `client/ui.lua` zajmuje E i przycisk pada. Wejście jest w pierwszej zakładce menu policjanta. Przy radiowozach nadal działa odbiór auta. W holu przy drzwiach E od razu wyprowadza.
+
+- W `pc/data/maps/manhat/manhat03.img` i odpowiedniku TBoGT wpis `copshop` ma początek (−408.273743, 287.009216, 17.776424) i obrót (0, 0, 0, −1), czyli bez obrotu. Nie potwierdzono lokalizacji (98.4, −683.3, 14.8).
+- W `interiors/generic/public_3.ide` portal z `Coplobby` do `limbo` leży na lokalnym Y = −3.83423, od X = 0.25312 do 3.01812. Po dodaniu początku środek ma X = −406.638 i Y = 283.175. W głąb holu jest +Y, czyli kierunek 0°. Punkt docelowy odsunięto o 1.5 m od progu do Y = 284.675. `copshopMloRoom` leży wyżej.
+- W `public_3.img` trójkąt `Pub3_lobbyFLOOR` pod tym punktem ma po uwzględnieniu przesunięcia modelu z IDE (1.18185, 2.84188, −4.86382) wysokości 12.67530 i 12.67823. Interpolacja daje Z = 12.678. Dla postaci i pomiaru odległości od drzwi dodano 1 m jak przy stawianiu postaci nad ulicą. Tolerancja 0.25 m odróżnia podłogę od jezdni `newroads_26_mh3` na Z około 12.1.
+- Portal łączy hol z zewnętrzem, ale przed nim na Y około 283.1 jest powierzchnia fasady `mh3_07_copshop`. Nie znaleziono osobnego skrzydła drzwi w rozmieszczeniu obiektów przy progu. Kolizja i możliwość wyjścia pieszo na ulicę wymagają próby w grze.
+- Parametry rozgrywki dobrano lokalnie. Promień 2 m obejmuje punkt przybycia, przerwa 2000 ms to dwa okresy raportowania pozycji. Granica 16 m obejmuje narożniki obu pokojów z IDE. Przekroczenie progu w stronę ulicy kasuje wejście wcześniej. Na zewnątrz obowiązują współrzędne z `Config.places` z poprawkami administratora i zasięg `npc.talk`. Limit wczytania pochodzi z `placeEdit.loadTime`. Po jego upływie w holu klient prosi serwer o powrót. Na ulicy po limicie puszcza postać.
+- `allowTeleport` ustawia cel kontroli prędkości i zeruje poprzednią pozycję. Przejście zeruje prędkość, blokuje aktywności mierzące drogę. Hol leży poza strefą startową i czerwonymi strefami z Config. Baza zapisuje poprawki miejsc, a sesja gracza zaczyna się w `Config.spawn`. Numer wejścia żyje tylko w sesji.
+- Pojedyncze testy na atrapach obejmują przejścia, odmowy, reset, menu, podłogę i przerwanie wczytywania.
 
 ## 0.7.9: radiowozy pod komisariatami
 

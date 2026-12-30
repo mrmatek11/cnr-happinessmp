@@ -28,20 +28,6 @@ local function stop()
   CnR.timer("mission", 0)
 end
 
-local function place(at, room)
-  local _, char = CnR.me()
-  Game.RequestCollisionAtPosn(at.x + 0.0, at.y + 0.0, at.z + 0.0)
-  Game.SetCharCoordinates(char, at.x + 0.0, at.y + 0.0, at.z + 0.0)
-  if at.heading then Game.SetCharHeading(char, at.heading + 0.0) end
-  if room then
-    local interior = Game.GetInteriorAtCoords(at.x + 0.0, at.y + 0.0, at.z + 0.0)
-    Game.LoadSceneForRoomByKey(interior, Game.GetHashKey(room))
-    Game.SetRoomForCharByKey(char, Game.GetHashKey(room))
-  else
-    Game.ClearRoomForChar(char) -- NIESPRAWDZONE w grze: bez tego na ulicy zostaje pokój wnętrza
-  end
-end
-
 -- żywa postać partnera albo nil
 local function mateChar(r)
   if r.mate == 0 then return end
@@ -154,7 +140,7 @@ CnR.hear("cnr:mission:go", function(id, seat, mate, msLeft)
   run = r
   CnR.timer("mission", msLeft)
   CnR.thread(function()
-    if spot.inside then place(spot.inside[seat], spot.room) end
+    if spot.inside then CnR.placeChar(spot.inside[seat], spot.room) end
     if r.leads and mate ~= 0 then Game.ReserveNetworkMissionPeds(#spot.enemies) end
     while run == r do
       if r.leads then lead(r) else follow(r) end
@@ -173,7 +159,7 @@ end)
 
 CnR.hear("cnr:mission:end", function(id, out)
   stop()
-  if out then place(cfg.spots[id]) end
+  if out then CnR.placeChar(cfg.spots[id]) end
 end)
 
 CnR.onStop(function()

@@ -133,6 +133,8 @@ local function refusal(cop, target)
   if not target.onFoot and target.speed > police.footSpeed then return "police_too_fast" end
 end
 
+function CnR.arresting(player) return arrests[player] ~= nil end
+
 function CnR.arrested(player)
   for _, arrest in pairs(arrests) do
     if arrest.target == player then return true end
