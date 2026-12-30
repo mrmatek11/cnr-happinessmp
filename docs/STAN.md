@@ -2,8 +2,9 @@
 
 Stan na 30.12.2026. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
 
-- **Na serwerze publicznym** od 30.12.2026 21:11 jest 0.7.14.
-- **0.7.15 jest niewgrane.** Szlaban na spawnie czeka na teren.
+- **Na serwerze publicznym** od 30.12.2026 21:50 jest 0.7.15.
+- **0.7.16 jest niewgrane.** Tłem logowania jest respawn, kamera krąży przed postacią. NIESPRAWDZONE w grze.
+- **0.7.15** Szlaban na spawnie czeka na teren, zadania i F7 działają podczas zdarzeń z zegarem. NIESPRAWDZONE w grze.
 - **0.7.14** Nowy ekran logowania bez Esc, logo CNR zamiast napisu Liberty City, przezroczysty nagłówek menu. NIESPRAWDZONE w grze.
 - **0.7.13** Widok miasta przy logowaniu i zapamiętanie komputera. NIESPRAWDZONE w grze.
 - **0.7.12** Pokoje przeciwników i NPC, przywołanie auta z gwiazdkami, czerwone redzone na mapie. NIESPRAWDZONE w grze.

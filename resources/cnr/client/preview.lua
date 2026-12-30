@@ -165,53 +165,50 @@ CnR.onStop(function()
   if view and view.frame then CnR.closeMenu() else closePreview() end
 end)
 
--- NIESPRAWDZONE w grze. Ujęcie znad wody dopiero po zakończeniu spawnu.
-local city
-function CnR.closeCity()
-  local cam = city
+-- NIESPRAWDZONE w grze. Tło logowania: powolny łuk przed postacią na respie. Kamera zostaje przy graczu,
+-- bo odległa wyładowuje teren (0.7.13: wiszący szlaban).
+local loginCam
+function CnR.closeLoginCam()
+  local cam = loginCam
   if not cam then return end
-  city = nil
-  local _, char = CnR.me()
-  pcall(function() -- najpierw wraca okolica gracza, potem wolno mu stanąć
-    local me = CnR.here()
-    Game.LoadScene(me.x, me.y, me.z)
-  end)
-  pcall(Game.FreezeCharPosition, char, false)
+  loginCam = nil
   pcall(Game.SetCamActive, cam, false)
   pcall(Game.SetCamPropagate, cam, false)
   pcall(Game.DestroyCam, cam)
   pcall(Game.ActivateScriptedCams, false, false)
 end
-CnR.onStop(CnR.closeCity)
-Events.Subscribe("sessionFail", CnR.closeCity)
+CnR.onStop(CnR.closeLoginCam)
+Events.Subscribe("sessionFail", CnR.closeLoginCam)
 
-function CnR.cityView()
+function CnR.openLoginCam()
   local c = Config.login.camera
-  if stopped or city or not c or not CnR.spawned then return end
+  if stopped or loginCam or not c or not CnR.spawned then return end
   CnR.thread(function()
-    if CnR.logged or stopped or city or CnR.menu ~= "login" then return end
+    if CnR.logged or stopped or loginCam or CnR.menu ~= "login" then return end
     local ok = pcall(function()
-      local char = select(2, CnR.me())
-      if not Game.DoesCharExist(char) then return end
       local cam = Game.CreateCam(cfg.kind)
       if not cam or not Game.DoesCamExist(cam) then return end
-      city = cam
-      Game.FreezeCharPosition(char, true) -- kamera zabiera wczytany teren spod nóg
-      Game.LoadScene(c.x, c.y, c.z)
-      local start = System.GetTime()
-      Game.SetCamPos(cam, c.x, c.y, c.z)
-      Game.PointCamAtCoord(cam, c.tx, c.ty, c.tz)
+      loginCam = cam
+      local front, start = Config.spawn.heading, System.GetTime()
+      local function frame()
+        local me, phase = CnR.here(), (System.GetTime() - start) * 2 * math.pi / c.period
+        local swing, rise = math.sin(phase), (1 - math.cos(phase)) / 2
+        local angle, r = math.rad(front + c.arc * swing), c.near + (c.far - c.near) * rise
+        local dx, dy = -math.sin(angle), math.cos(angle) -- od postaci do kamery
+        Game.SetCamPos(cam, me.x + dx * r, me.y + dy * r, me.z + c.low + (c.high - c.low) * rise)
+        Game.PointCamAtCoord(cam, me.x - dy * c.side, me.y + dx * c.side, me.z - 0.2) -- w lewo od postaci
+      end
+      frame()
       Game.SetCamFov(cam, c.fov)
       Game.SetCamActive(cam, true)
       Game.SetCamPropagate(cam, true)
       Game.ActivateScriptedCams(true, true)
-      while city == cam do
-        if not Game.IsNetworkGameRunning() or not Game.DoesCamExist(cam) then return CnR.closeCity() end
-        local phase = (System.GetTime() - start) * 2 * math.pi / c.period
-        Game.SetCamPos(cam, c.x + c.travel * math.sin(phase), c.y, c.z)
+      while loginCam == cam do
+        if not Game.IsNetworkGameRunning() or not Game.DoesCamExist(cam) then return CnR.closeLoginCam() end
+        frame()
         Thread.Pause(0)
       end
     end)
-    if not ok then CnR.closeCity() end
+    if not ok then CnR.closeLoginCam() end
   end)
 end

@@ -46,7 +46,7 @@ function CnR.openMenu(name)
   if CnR.menu ~= name and CnR.cancelPaint then CnR.cancelPaint() end
   if CnR.reportAmmo and (name == "guns" or name == "base" or name == "market") then CnR.reportAmmo() end
   CnR.menu = name
-  if name == "login" and CnR.cityView then CnR.cityView() end
+  if name == "login" and CnR.openLoginCam then CnR.openLoginCam() end
   CnR.focusPage(true)
   -- Fokus strony zabiera grze klawiaturę i mysz, pad steruje postacią dalej.
   -- Nie wołać tu SetPlayerControlForTextChat: po nim gracz w 0.2 zostawał bez sterowania.
@@ -54,7 +54,7 @@ function CnR.openMenu(name)
 end
 
 function CnR.closeMenu()
-  if CnR.closeCity then CnR.closeCity() end
+  if CnR.closeLoginCam then CnR.closeLoginCam() end
   if CnR.closePreview then CnR.closePreview() end
   if not CnR.menu then return end
   if CnR.cancelLook then CnR.cancelLook() end

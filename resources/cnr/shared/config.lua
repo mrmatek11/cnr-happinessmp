@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.7.15",
+    version = "0.7.16",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -33,8 +33,8 @@ Config = {
 
     login = {
         refresh = 15000, cooldown = 12000,
-        camera = { x = -115.0, y = -870.0, z = 105.0, travel = 65.0, period = 90000,
-                   tx = -325.0, ty = -270.0, tz = 46.0, fov = 52.0 },
+        -- ujęcie z respa: łuk przed postacią (stopnie), side odsuwa ją w prawo od formularza
+        camera = { near = 5.5, far = 7.5, arc = 35, low = 0.2, high = 1.4, side = 1.1, period = 48000, fov = 42.0 },
     },
     account = {
         keyDays = 30, keyLimit = 3,

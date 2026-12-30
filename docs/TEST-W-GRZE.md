@@ -2,9 +2,9 @@
 
 Do pierwszych prób wystarczy jeden PC. Wypłaty zależne od IP sprawdź na dwóch różnych łączach, a zlot na trzech. [Arkusz wyników](WYNIKI-TESTOW.md). `settings.example.xml` ma włączony tryb `developer`: połącz się, naciśnij F1 i wpisz `newinstance`, a otworzy się drugi klient z nickiem `Nick_2`. Komunikaty `[TEST]` trafiają też do logu gry (folder `logs`). Współrzędne sklepów pochodzą z internetu i mogą być nietrafione.
 
-### 0.7.13 — logowanie (NIESPRAWDZONE w grze)
+### 0.7.16 — logowanie (NIESPRAWDZONE w grze)
 
-1. Wejdź na serwer. Za oknem ma być widać miasto z kamery, a nie pusty ekran. Po zalogowaniu stoisz na starcie i możesz chodzić.
+1. Wejdź na serwer. Kamera ma powoli krążyć przed Twoją postacią na starcie, postać stoi z prawej strony formularza. Kamera nie wchodzi w ściany ani auta. Po zalogowaniu stoisz na starcie i możesz chodzić.
 2. Zaloguj się zwykłym kontem z zaznaczonym „Zapamiętaj mnie”, wyjdź i wejdź ponownie. Gra loguje bez hasła.
 3. Administrator po ponownym wejściu wpisuje hasło.
 4. Ustawienia, „Wyloguj ten komputer”, ponowne wejście: potrzebne hasło.

@@ -757,7 +757,7 @@ function passwordField(name, label, auto) {
 const langSwitch = () => h("div.seg", { "data-k": "lang" },
   [["pl", "Polski"], ["en", "English"]].map(([id, name]) => button(name, "lang", id, { pressed: S.lang === id })));
 
-// Ekran wejścia: za nim obraz z gry, zwykle miasto z kamery CnR.cityView.
+// Ekran wejścia: za nim obraz z gry, ujęcie CnR.openLoginCam.
 function arrival() {
   return h("div.arrival", { "data-k": "menu-login" },
     h("section.panel.login", { role: "dialog", "aria-label": "CNR" },

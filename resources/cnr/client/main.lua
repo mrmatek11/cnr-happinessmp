@@ -277,7 +277,7 @@ function CnR.spawn()
   Game.ForceLoadingScreen(false)
   Game.DoScreenFadeIn(500)
   CnR.spawned = true
-  if CnR.menu == "login" and CnR.cityView then CnR.cityView() end -- okno logowania bywa otwarte przed spawnem
+  if CnR.menu == "login" and CnR.openLoginCam then CnR.openLoginCam() end -- okno logowania bywa otwarte przed spawnem
 end
 
 Events.Subscribe("sessionInit", function()
