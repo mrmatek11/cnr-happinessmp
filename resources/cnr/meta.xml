@@ -115,6 +115,7 @@
     <script type="client" src="client/admin.lua"/>
     <script type="client" src="client/dev.lua"/>
     <script type="client" src="client/nitro.lua"/>
+    <script type="client" src="client/basics.lua"/>
     <script type="client" src="client/barrier.lua"/>
 
     <file src="ui/index.html"/>

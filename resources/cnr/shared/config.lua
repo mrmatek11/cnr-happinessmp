@@ -45,6 +45,8 @@ Config = {
     -- Klawisze GUI; numery: https://happinessmp.net/docs/game/keys
     keys = { use = { id = 18, name = "E" }, menu = { id = 50, name = "M" }, tasks = { id = 65, name = "F7" },
         board = { id = 44, name = "Z" }, chat = { id = 20, name = "T" }, command = { id = 53, name = "/" },
+        signalLeft = { id = 203, name = "LEFT" }, signalRight = { id = 205, name = "RIGHT" }, hazards = { id = 208, name = "DOWN" },
+        hands = { id = 45, name = "X" },  -- pieszo; za kierownicą X to nitro
         wheel = { id = 15, name = "TAB" } }, -- board i wheel: trzymany pokazuje tabelę graczy albo koło broni,
     -- Pad; numery przycisków w docs/NUMERY.md. Menu po przytrzymaniu, bo krótkie Select zmienia kamerę.
     pad = {

@@ -89,6 +89,7 @@ local texts = {
   ui_help = { pl = "Jak grać", en = "How to play" },
   ui_help_menu = { pl = "Menu: praca, rozrywka, ekipa, auta i ustawienia. Klawisz akcji: rozmowa, mandat, areszt, pomoc.", en = "Menu: work, fun, party, cars and settings. Action key: talk, ticket, arrest, help." },
   ui_help_rob = { pl = "Napad: wyceluj bronią w sprzedawcę. Łup wpłać w banku albo w bazie.", en = "Robbery: aim a gun at a clerk. Deposit the loot at a bank or the base." },
+  help_basics = { pl = "{33CCFF}Klawisze: {FFFFFF}przytrzymaj TAB: koło broni, przytrzymaj X: ręce do góry. W aucie strzałka w lewo i w prawo: kierunkowskaz, w dół: awaryjne.", en = "{33CCFF}Keys: {FFFFFF}hold TAB: weapon wheel, hold X: hands up. In a car, left and right arrow: turn signal, down arrow: hazard lights." },
   help_discord = { pl = "{33CCFF}/discord zaproszenie na nasz Discord", en = "{33CCFF}/discord invite to our Discord" },
   discord_line = { pl = "{33CCFF}Discord: {FFFFFF}%s", en = "{33CCFF}Discord: {FFFFFF}%s" },
   place_discord = { pl = "Discord", en = "Discord" },

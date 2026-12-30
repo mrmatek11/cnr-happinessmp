@@ -717,7 +717,7 @@ const VIEWS = {
         h("p.error", { "data-k": "err", role: "alert" }, S.error),
         button(t("ui_password_change"), "none", "", { submit: true })),
       head(t("ui_help")),
-      h("ul.help", null, ["ui_help_menu", "ui_help_rob", "ui_help_chat", "help_data"].map(k => h("li", { "data-k": k }, rich(t(k))))),
+      h("ul.help", null, ["ui_help_menu", "ui_help_rob", "ui_help_chat", "help_basics", "help_data"].map(k => h("li", { "data-k": k }, rich(t(k))))),
       S.catalog.version && note(t("ui_version", S.catalog.version), "version"),
     ];
   },
