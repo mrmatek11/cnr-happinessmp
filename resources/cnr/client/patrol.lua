@@ -19,7 +19,7 @@ CnR.hear("cnr:patrol:empty", function(id, mask)
       if slots[spot] then drop(slots[spot]) end
       slots[spot] = nil
     elseif not slots[spot] then
-      slots[spot] = { id = id, i = i, entry = Config.serviceCars.cop[cfg.cars[i]] }
+      slots[spot] = { id = id, i = i, entry = spot.car }
     end
   end
 end)

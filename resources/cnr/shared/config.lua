@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.7.8",
+    version = "0.7.9",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -665,8 +665,8 @@ Config = {
         mech = { { model = "BOBCAT", level = 1 }, { model = "TOWTRUCK", level = 3, addon = "tlad_vehicles" } },
         taxi = { { model = "TAXI", level = 1 } },   -- cywil w czasie zmiany na taksówce
     },
-    -- Miejsca patrol w Config.places z generatorów WPL. Indeksy w serviceCars.cop. NIESPRAWDZONE w grze.
-    patrol = { cars = { 2, 4 }, respawn = 120000, distance = 55, sync = 125, take = 3, tick = 500 },
+    -- Miejsca patrol w Config.places z generatorów WPL, auta przydziela koniec pliku. NIESPRAWDZONE w grze.
+    patrol = { respawn = 120000, distance = 55, sync = 125, take = 3, tick = 500 },
     carCooldown = 60000,
     garage = { places = { base = true, garage = true, dealer = true }, carDistance = 12, sprite = 79, carLabel = 80 },
     -- Lakiernia w miejscach typu garage. Płaci się za każdą zmienioną rzecz, prywatne auto zapamiętuje wygląd.
@@ -1291,4 +1291,17 @@ truck.sites = {
 truck.spots = {}
 for id, site in ipairs(truck.sites) do
     truck.spots[id] = Config.places[site.place] or Config.scenery.people[1]
+end
+
+-- Radiowozy pod komisariatami: na pierwszym miejscu auto od 1. poziomu służby,
+-- na drugim lepsze, na każdym kolejnym komisariacie inne.
+do
+    local cop, n = Config.serviceCars.cop, 0
+    for _, place in ipairs(Config.places) do
+        if place.patrol then
+            place.patrol[1].car = cop[1 + n % 2]
+            place.patrol[2].car = cop[3 + n % (#cop - 2)]
+            n = n + 1
+        end
+    end
 end

@@ -1,4 +1,4 @@
-<meta type="lua" version="0.7.9">
+<meta type="lua">
     <script type="shared" src="shared/config.lua"/>
     <script type="shared" src="shared/missions.lua"/>
     <script type="shared" src="shared/util.lua"/>

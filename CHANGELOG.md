@@ -2,7 +2,7 @@
 
 ## 0.7.9
 
-- NIESPRAWDZONE w grze. Przy 12 komisariatach stoją po dwa zamknięte radiowozy. Policjant pieszo odbiera auto klawiszem E. Obowiązują poziomy służby i wspólna przerwa z `/service`. Po dwóch minutach radiowóz wraca na wolne miejsce.
+- NIESPRAWDZONE w grze. Przy 12 komisariatach stoją po dwa zamknięte radiowozy. Jeden jest od pierwszego poziomu służby, drugi lepszy, na każdym komisariacie inny. Policjant pieszo odbiera auto klawiszem E. Obowiązują poziomy służby i wspólna przerwa z `/service`. Po dwóch minutach radiowóz wraca na wolne miejsce.
 
 ## 0.7.8
 

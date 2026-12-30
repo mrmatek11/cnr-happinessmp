@@ -4,14 +4,15 @@ function CnR.did() end
 local function distance(a, b)
   return math.sqrt((a.x - b.x)^2 + (a.y - b.y)^2)
 end
-local id, all = nil, {}
+local id, all, kinds = nil, {}, {}
 for k, place in ipairs(Config.places) do
   if place.patrol then
     assert(place.kind == "police" and not place.disabled)
     assert(#place.patrol >= 2 and #place.patrol <= 3)
     local basic, higher
-    for i, spot in ipairs(place.patrol) do
-      local level = Config.serviceCars.cop[Config.patrol.cars[i]].level
+    for _, spot in ipairs(place.patrol) do
+      local level = spot.car.level
+      kinds[spot.car.model] = true
       basic, higher = basic or level == 1, higher or level > 1
       assert(distance(spot, place) > Config.patrol.take)
       assert(CnR.distance(spot, place) + Config.patrol.distance < Config.patrol.sync)
@@ -23,6 +24,7 @@ for k, place in ipairs(Config.places) do
     id = id or k
   end
 end
+for _, car in ipairs(Config.serviceCars.cop) do assert(kinds[car.model], car.model .. " nie stoi nigdzie") end
 local bays = Config.places[assert(id)].patrol
 local p, q, far = Mock.join(1, "civ"), Mock.join(2, "cop"), Mock.join(3, "med", 0.0)
 local function take(who, i, at)
@@ -55,7 +57,7 @@ assert(not take(p, 1))
 Mock.now = Mock.now + 1000
 p.onFoot = true
 local spawn = assert(take(p, 1))
-assert(spawn[1] == Config.serviceCars.cop[Config.patrol.cars[1]].model and spawn[10] == id and spawn[11] == 1)
+assert(spawn[1] == bays[1].car.model and spawn[10] == id and spawn[11] == 1)
 assert(not take(q, 1), "drugi policjant w tej samej chwili")
 assert(Mock.last(2, "cnr:patrol:empty")[2] == 1 and not Mock.last(far.id, "cnr:patrol:empty"))
 Mock.sent = {}
@@ -113,7 +115,7 @@ assert(count("DeleteCar") == 2)
 Mock.fire(0, "cnr:patrol:empty", id, 1)
 CnR.state.role = "cop"
 Mock.run(1000)
-local car = Config.serviceCars.cop[Config.patrol.cars[2]]
+local car = bays[2].car
 assert(action().text == CnR.t(CnR.lang, "patrol_level", car.model, car.level))
 me = Config.base
 Mock.run(1000)
