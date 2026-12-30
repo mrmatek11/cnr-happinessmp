@@ -521,7 +521,7 @@ const RECEIVE = {
     const free = at.dispatchEvent(new KeyboardEvent("keydown", { key: d.key, bubbles: true, cancelable: true }));
     if (free && d.key === "Enter") at.click();
   },
-  texts: d => { S.texts = obj(d.list); S.lang = d.lang; document.documentElement.lang = d.lang || "en"; },
+  texts: d => { S.texts = obj(d.list); S.lang = d.lang; S.error = ""; document.documentElement.lang = d.lang || "en"; },
   // w grze tablice z Lua dochodzą jako obiekty, także te zagnieżdżone
   catalog: d => { S.catalog = { ...EMPTY_CATALOG, ...d, colours: list(d.colours).map(list) }; },
   account: d => { S.account = d; },
@@ -535,6 +535,7 @@ const RECEIVE = {
   garage: d => { S.activeCar = d.active; },
   skin: d => { S.skin = d; },
   look: d => { S.look = d; },
+  ammo: d => { S.ammo = d; },
   inventory: d => { S.inventory = d; },
   daily: d => { S.daily = d.day ? d : null; S.dailyEnds = Date.now() + num(d.left) * 1000; },
   achievements: d => { S.achievements = d; },

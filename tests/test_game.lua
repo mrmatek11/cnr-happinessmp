@@ -143,6 +143,7 @@ go(1, base)
 cash = thief.money
 act(1, "cnr:car:buy", "faggio", Config.carColours[2][1])
 act(1, "cnr:car:call", "faggio")
+play(Config.carCall.wait)
 assert(thief.money == cash - Config.cars.faggio.price and Mock.last(1, "cnr:car:spawn")[1] == "FAGGIO")
 
 -- eksport: kradzież daleko od doków, gotówka po dojeździe, wpłata po zgubieniu gwiazdek

@@ -2,6 +2,24 @@
 
 Do pierwszych prób wystarczy jeden PC. Wypłaty zależne od IP sprawdź na dwóch różnych łączach, a zlot na trzech. [Arkusz wyników](WYNIKI-TESTOW.md). `settings.example.xml` ma włączony tryb `developer`: połącz się, naciśnij F1 i wpisz `newinstance`, a otworzy się drugi klient z nickiem `Nick_2`. Komunikaty `[TEST]` trafiają też do logu gry (folder `logs`). Współrzędne sklepów pochodzą z internetu i mogą być nietrafione.
 
+### 0.7.11 — przywołanie (NIESPRAWDZONE w grze)
+
+1. Daleko od bazy zamów aktywne auto przez M → Moje auta i od razu ponów przez `/car KLUCZ`. Sprawdź jeden licznik, co najmniej 15 s, jeden pojazd, wygląd i ikonę. Powtórz dla policjanta przez menu pracy i `/service`. Sprawdź PL i EN oraz trzy kafelki w rzędzie.
+2. Stań na węźle drogi, drugie miejsce zajmij autem. Sprawdź kolejne miejsce, także pod wiaduktem i w tunelu. Zablokuj wszystkie miejsca. Stare auto ma zostać. W bazie sprawdź parking. Z pasażerem w starym aucie wymiana ma się nie udać. Po jego wyjściu zamów ponownie, porównaj widok obu graczy.
+3. Zniszcz prywatne auto i radiowóz przed zamówieniem oraz tuż przed końcem odliczania. Od raportu do wydania musi upłynąć co najmniej 45 s. Sprawdź stan garażu, jedną wypłatę przy sprzedaży i brak drugiego auta. Po odbiorze spod komisariatu uwzględnij też pozostałą przerwę parkingu.
+4. W trakcie oczekiwania kolejno zmień rolę, sprzedaj lub schowaj auto, wejdź do wnętrza, zacznij wyścig, strzelaninę lub kurs, zgiń, traf do więzienia albo wyjdź z gry. Za każdym razem sprawdź brak wydania. Gwiazdki nie blokują ani cywila, ani radiowozu. Trafienie gracza tylko wydłuża czekanie o 10 s. Policjant z przyjętym zadaniem dostaje radiowóz.
+5. Przy własnej ciężarówce sprawdź stan po wymianie, odmowę przy ładunku i odzyskanie wraku przez `/recover`. Sprawdź jeden ładunek i jedną wypłatę.
+
+### 0.7.10 — amunicja (NIESPRAWDZONE w grze)
+
+1. Na kopii starej bazy sprawdź jeden komplet po migracji. Wystrzel część, odczekaj 2 s, zmień strój, przejdź przez szpital, pomoc medyka i więzienie. Porównaj stan po wyjściu i powrocie. Powtórz tuż po strzale i sprawdź granicę jednego interwału.
+2. W bazie, sklepie i na czarnym rynku porównaj wiersz, saldo i liczbę nabojów dla całego i częściowego kompletu. Sprawdź odmowę przy pełnym zapasie, braku pieniędzy i drugim zakupie kija lub noża. Sprawdź PL i EN oraz kafelki pod M.
+3. Zużyj ostatni nabój, mołotow i bombę rurową. Sprawdź, czy GTA pozwala odczytać zero przed usunięciem broni. Po ponownym wejściu broń powinna zostać w ekwipunku z zerem, także po restarcie zasobu.
+4. Przełączaj w ekwipunku i pod TAB pary pistol/deagle, uzi/mp5 i ak47/m4. Porównaj osobne zapasy po zmianach, także podczas ładowania modeli. Sprawdź, czy GTA nie sumuje amunicji i nie zmienia licznika wypartej broni.
+5. Zużyj naboje w służbie i po wydaniu przez admina lub redzone. Wróć do cywila i porównaj prywatny stan. Sprawdź też misję oraz odnowienie sprzętu policji po przerwie.
+6. Strzelanina u Triady i w klubie Lost: czy na każdym piętrze widać drzwi, poręcze i wyposażenie, a przeciwnicy nie znikają. Gdy czegoś brakuje, w konsoli szukaj linii `[cnr] mission_dragon interior=`.
+7. Szlabany na spawnie i przy budkach z mapy: stoją na ziemi, ramię się podnosi i opada.
+
 ### 0.7.2 — bazy załadunku (NIESPRAWDZONE w grze)
 
 1. `/place 46`, `/place 47` i `/place 48`: sprawdź ikonę, dyspozytora, budkę i kontener. Czy stoją na ziemi i nie przenikają mapy?

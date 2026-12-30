@@ -245,10 +245,18 @@ end
 car("call", "packer")
 assert(not Mock.last(q.id, "cnr:car:spawn"))
 car("call", "flatbed")
+Mock.waitCar(q)
 local issued = Mock.last(q.id, "cnr:car:spawn")
 assert(issued[8] == 740)
 car("health", issued[9] + 1, 0)
 assert(CnR.ownedCar(q, "flatbed").health == 740)
+-- klient odmówił wymiany: stara ciężarówka dalej zgłasza szkody
+local before = q.garageTruck
+q.garageTruck, q.carUndo = nil, { id = 9999, truck = before, issue = issued[9] }
+car("failed", 9998)
+assert(not q.garageTruck)
+car("failed", 9999)
+assert(q.garageTruck == before and before.issue == issued[9])
 -- naprawa cofa szkody, ale nie podnosi wraka
 CnR.fixTruck(q)
 assert(CnR.ownedCar(q, "flatbed").health == truck.full)

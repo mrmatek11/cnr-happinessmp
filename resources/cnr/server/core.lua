@@ -324,7 +324,7 @@ end)
 
 local coord = CnR.num(-Config.pos.limit, Config.pos.limit)
 
-CnR.on("cnr:pos", { coord, coord, coord, CnR.oneOf({ true, false }) }, { guest = true }, function(player, x, y, z, onFoot)
+CnR.on("cnr:pos", { coord, coord, coord, CnR.oneOf({ true, false, "insideFoot", "insideCar" }) }, { guest = true }, function(player, x, y, z, onFoot)
   local now = System.GetTime()
   local new = { x = x, y = y, z = z, at = now }
   local old = player.pos
@@ -334,7 +334,8 @@ CnR.on("cnr:pos", { coord, coord, coord, CnR.oneOf({ true, false }) }, { guest =
   if old and CnR.distance(old, new) > Config.pos.maxSpeed * seconds + Config.pos.slack * math.min(1, seconds) then return end
   player.speed = old and now > old.at and CnR.distance(old, new) / seconds or 0
   if player.speed > 1 then player.movedAt = now end
-  player.prev, player.pos, player.onFoot = old, new, onFoot
+  player.interior = onFoot == "insideFoot" or onFoot == "insideCar"
+  player.prev, player.pos, player.onFoot = old, new, onFoot == true or onFoot == "insideFoot"
   if player.bike then CnR.bikePosition(player) end
 end)
 

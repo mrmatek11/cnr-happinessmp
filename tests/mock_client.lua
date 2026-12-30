@@ -80,6 +80,11 @@ local function defaults()
   n.GetPlayerId = function() return 0 end
   n.GetPlayerChar = function() return 1 end
   n.GetClosestCarNodeWithHeading = function(x, y, z) return true, x, y, z, 0.0 end
+  n.GetNthClosestCarNodeWithHeading = function(x, y, z, i) return true, x + i * 6.0, y, z, 0.0 end
+  n.GetInteriorFromChar = function() return 0 end
+  local removed = {}
+  n.DeleteCar = function(car) removed[car] = true end
+  n.DoesVehicleExist = function(car) return not removed[car] end
   n.SetCarOnGroundProperly = function() return true end
   n.GetModelDimensions = function() return -1.0, -2.0, -0.5, 1.0, 2.0, 1.5 end
   n.GetDriverOfCar = function() return 0 end

@@ -14,13 +14,24 @@ local function list(items, header, factor, group)
   end
   table.sort(keys, function(a, b) return items[a].price < items[b].price end)
   CnR.show(header)
-  for _, key in ipairs(keys) do CnR.show("work_line", key, math.floor(items[key].price * (factor or 1)), items[key].level) end
+  for _, key in ipairs(keys) do
+    local item = items[key]
+    local gun = items == Config.weapons and CnR.privateGun(item.id)
+    if gun then
+      local count, price, reason = CnR.weaponOffer(item, gun.ammo, factor)
+      local label = reason and key .. " " .. CnR.t(CnR.lang, reason) or CnR.t(CnR.lang, "ui_ammo_pack", key, count)
+      CnR.show("work_line", label, price, item.level)
+    else
+      CnR.show("work_line", key, math.floor(item.price * (factor or 1)), item.level)
+    end
+  end
 end
 
 local function choose(command, items, event, usage)
   CnR.command(command, function(key)
     key = key and key:lower()
     if not items[key] then return CnR.show(usage) end
+    if items == Config.weapons then CnR.reportAmmo() end
     Events.CallRemote(event, { key })
   end)
 end
@@ -156,8 +167,8 @@ CnR.hear("cnr:event", function(kind, x, y, z, msLeft, radius)
   CnR.marker("event", x, y, z, 1, size ~= nil)
 end)
 
-CnR.hear("cnr:weapon:give", function(id, ammo)
-  CnR.giveWeapon(id, ammo)
+CnR.hear("cnr:weapon:give", function(id, ammo, issue, count)
+  CnR.giveWeapon(id, ammo, issue, count)
 end)
 
 CnR.hear("cnr:goods:give", function(key)
@@ -176,9 +187,12 @@ CnR.hear("cnr:goods:give", function(key)
   end
 end)
 
-local garageIssue, lastHealth
+local garageIssue, lastHealth, wreckIssue
+CnR.hear("cnr:car:wait", function(ms) CnR.timer("car", ms) end)
 local function setCar(handle, key, issue, health)
-  garageIssue, lastHealth = issue, health
+  wreckIssue = issue
+  garageIssue = key and Config.cars[key].group == "trucks" and issue or nil
+  lastHealth = health
   car, privateKey = handle, key
   if CnR.ui then CnR.ui("garage", { active = key }) end
 end
@@ -225,6 +239,7 @@ end
 -- NIESPRAWDZONE w grze: po służbie oddaj radiowóz, karetkę albo auto mechanika, także w trakcie ładowania.
 local duty
 CnR.hear("cnr:role", function(role)
+  if loadingCar and loadingCar.key and role ~= "civ" then loadingCar = nil end
   if duty and role ~= duty then
     if loadingCar and not loadingCar.key then loadingCar = nil end
     if car and not privateKey then dropCar() end
@@ -272,6 +287,7 @@ CnR.hear("cnr:car:park", function(key)
     return CnR.show("garage_near", Config.garage.carDistance)
   end
   if CnR.rideBusy(car) then return CnR.show("garage_busy") end
+  loadingCar = nil -- zamówione w tej chwili też nie wyjeżdża
   Game.DeleteCar(car)
   if garageIssue and Game.DoesVehicleExist(car) then pendingCars[car] = true end
   setCar(nil)
@@ -308,15 +324,32 @@ local function carSpot(me, test, model, spot)
     local x, y, z = Game.GetOffsetFromCharInWorldCoords(char, 0.0, 5.0, 0.0)
     return CnR.freeCarSpot({ x = x, y = y, z = z, heading = Game.GetCharHeading(char) }, model)
   end
+  local cfg = Config.carCall
+  local a, b, _, c, d = Game.GetModelDimensions(model)
+  local gap = math.max(cfg.clearance, math.sqrt(math.max(a*a, c*c) + math.max(b*b, d*d)) + Config.trucker.margin)
+  local function away(x, y)
+    return (x - me.x)^2 + (y - me.y)^2 >= gap^2
+  end
   if CnR.distance(me, Config.spawn) <= Config.baseRadius then
     for _, p in ipairs(Config.parking) do
-      local x, y, z, heading = CnR.freeCarSpot(p, model, Config.trucker.z)
-      if x then return x, y, z, heading end
+      if away(p.x, p.y) then
+        local x, y, z, heading = CnR.freeCarSpot(p, model, Config.trucker.z)
+        if x then return x, y, z, heading end
+      end
     end
     return
   end
-  local found, x, y, z, heading = Game.GetClosestCarNodeWithHeading(me.x, me.y, me.z)
-  if found then return CnR.freeCarSpot({ x = x, y = y, z = z, heading = heading }, model) end
+  -- NIESPRAWDZONE w grze: kolejne węzły na ulicy, bez piętra nad graczem.
+  for i = 1, cfg.nodes do
+    local found, x, y, z, heading = Game.GetNthClosestCarNodeWithHeading(me.x, me.y, me.z, i)
+    if found and math.abs(z - me.z) <= cfg.height then
+      local node = { x = x, y = y, z = z, heading = heading }
+      if away(x, y) and CnR.distance(me, node) <= cfg.radius then
+        local sx, sy, sz, angle = CnR.freeCarSpot(node, model)
+        if sx then return sx, sy, sz, angle end
+      end
+    end
+  end
 end
 
 -- wygląd auta; nil albo -1 = ta rzecz bez zmian
@@ -341,9 +374,15 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
   local spot = station and Config.places[station].patrol[bay]
   local request = { key = key ~= "" and key or nil }
   loadingCar = request
+  -- Po odmowie stare auto nadal może się rozbić. Serwer przyjmie tylko ostatni numer.
+  if issue and wreckIssue then wreckIssue = issue end
   -- auto spod komisariatu nie powstało: serwer oddaje miejsce i przerwę
   local function refuse(text)
-    if spot then Events.CallRemote("cnr:patrol:failed", {}) end
+    if spot then Events.CallRemote("cnr:patrol:failed", {})
+    elseif issue then
+      Events.CallRemote("cnr:car:failed", { issue })
+      if garageIssue then lastHealth = -1 end -- szkody z czasu ładowania zgłosi jeszcze raz
+    end
     if text then CnR.show(text) end
   end
   CnR.thread(function()
@@ -356,7 +395,15 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
     end
     loadingCar = nil
     if not model then return refuse("garage_failed") end
-    if CnR.truckBusy and CnR.truckBusy() or not CnR.clearGarageTruck(false) then
+    -- NIESPRAWDZONE w grze: wnętrze również po wczytaniu modelu.
+    local id, char = CnR.me()
+    if issue and not spot and (not CnR.spawned or Game.IsPlayerDead(id) or Game.GetInteriorFromChar(char) ~= 0) then
+      Game.MarkModelAsNoLongerNeeded(model)
+      return refuse("car_blocked")
+    end
+    -- Wrak nie blokuje nowego auta, nawet z ciałem w środku albo gdy gra nie chce go skasować.
+    local wreck = exists() and Game.IsCarDead(car)
+    if CnR.truckBusy and CnR.truckBusy() or next(pendingCars) or not wreck and exists() and CnR.rideBusy(car) then
       Game.MarkModelAsNoLongerNeeded(model)
       return refuse("garage_busy")
     end
@@ -373,9 +420,18 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
       Game.MarkModelAsNoLongerNeeded(model)
       return refuse("garage_failed")
     end
-    dropCar()
+    -- Stare auto znika dopiero, gdy nowe stoi. Nie da się go usunąć: wycofujemy nowe.
+    if exists() then
+      Game.DeleteCar(car)
+      if Game.DoesVehicleExist(car) and not wreck then
+        CnR.removeRide(handle, pendingCars)
+        Game.MarkModelAsNoLongerNeeded(model)
+        return refuse("garage_busy")
+      end
+      if Game.DoesVehicleExist(car) then Game.MarkCarAsNoLongerNeeded(car) end
+    end
     setCar(handle, request.key, issue, health)
-    if issue and health > 0 then Game.SetCarHealth(handle, health) end -- NIESPRAWDZONE w grze
+    if garageIssue and health > 0 then Game.SetCarHealth(handle, health) end -- NIESPRAWDZONE w grze
     if colour >= 0 then CnR.paint(car, colour, (colour2 or -1) >= 0 and colour2 or colour, gloss, livery, extras) end
     Game.MarkModelAsNoLongerNeeded(model)
   end)
@@ -404,6 +460,10 @@ Events.Subscribe("scriptInit", function()
       if System.GetTime() >= garageCheck then
         garageCheck = System.GetTime() + Config.pos.interval
         for handle in pairs(pendingCars) do CnR.removeRide(handle, pendingCars) end
+        if wreckIssue and exists() and Game.IsCarDead(car) then
+          Events.CallRemote("cnr:car:wreck", { wreckIssue })
+          wreckIssue = nil
+        end
         if garageIssue and exists() then -- auto, które samo zniknęło, to nie wrak
           -- NIESPRAWDZONE w grze: stan prywatnej ciężarówki poza kursem.
           local health = not Game.IsCarDead(car) and Game.GetCarHealth(car) or 0

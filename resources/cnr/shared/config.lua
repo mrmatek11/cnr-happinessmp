@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.7.9",
+    version = "0.7.11",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -127,9 +127,10 @@ Config = {
             { model = "M_M_FACTORY_01",  level = 10, price = 0 },
         },
     },
+    ammo = { price = 0.10, packs = 2, report = 2000, save = 30000 }, -- czasy w ms
     weapons = {                     -- id z dokumentacji HappinessMP; kupno w bazie albo w miejscu typu "guns"
-        bat     = { id = 1,  ammo = 1,   price = 100,   level = 1 },
-        knife   = { id = 3,  ammo = 1,   price = 150,   level = 1 },
+        bat     = { melee = true, id = 1,  ammo = 1,   price = 100,   level = 1 },
+        knife   = { melee = true, id = 3,  ammo = 1,   price = 150,   level = 1 },
         pistol  = { id = 7,  ammo = 120, price = 600,   level = 2 },
         shotgun = { id = 11, ammo = 40,  price = 1500,  level = 4 },
         sawnoff = { id = 26, ammo = 30,  price = 2000,  level = 5, addon = "tlad_weapons" },
@@ -667,6 +668,7 @@ Config = {
     },
     -- Miejsca patrol w Config.places z generatorów WPL, auta przydziela koniec pliku. NIESPRAWDZONE w grze.
     patrol = { respawn = 120000, retry = 5000, distance = 55, sync = 125, take = 3, height = 6, tick = 500 },
+    carCall = { wait = 15000, wreck = 45000, combat = 10000, nodes = 12, radius = 40, height = 4, clearance = 5 },
     carCooldown = 60000,
     garage = { places = { base = true, garage = true, dealer = true }, carDistance = 12, sprite = 79, carLabel = 80 },
     -- Lakiernia w miejscach typu garage. Płaci się za każdą zmienioną rzecz, prywatne auto zapamiętuje wygląd.

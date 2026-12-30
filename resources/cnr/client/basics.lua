@@ -98,7 +98,7 @@ local function step()
   end
   if car then lights(free) end
 
-  if free and not car and Game.IsGameKeyboardKeyPressed(keys.hands.id) and Game.IsCharOnFoot(char)
+  if free and not CnR.wheelOpen and not car and Game.IsGameKeyboardKeyPressed(keys.hands.id) and Game.IsCharOnFoot(char)
     and not Game.IsCharInAir(char) and not Game.IsCharInWater(char) and not CnR.inCustody() then
     raise(char)
   else

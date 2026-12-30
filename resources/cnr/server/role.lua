@@ -22,9 +22,14 @@ function CnR.dress(player)
     end
   end
   if player.role ~= "civ" then return end -- kupiona broń jest prywatna i czeka na powrót do cywila
-  for _, owned in ipairs(Database.Select("SELECT weapon FROM weapons WHERE account_id = ?", { player.account })) do
-    local weapon = Config.weapons[owned.weapon] -- nil, gdy broń zniknęła z configu
-    if weapon then CnR.send(player, "cnr:weapon:give", weapon.id, weapon.ammo) end
+  if not player.guns then
+    player.guns = {}
+    for _, row in ipairs(Database.Select("SELECT weapon, ammo FROM weapons WHERE account_id = ?", { player.account })) do
+      if Config.weapons[row.weapon] then player.guns[row.weapon] = { ammo = row.ammo } end
+    end
+  end
+  for key, gun in pairs(player.guns) do
+    CnR.issueWeapon(player, key, gun)
   end
 end
 

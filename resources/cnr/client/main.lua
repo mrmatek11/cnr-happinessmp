@@ -266,7 +266,10 @@ Events.Subscribe("scriptInit", function()
       if CnR.spawned then
         local _, char = CnR.me()
         local x, y, z = Game.GetCharCoordinates(char)
-        Events.CallRemote("cnr:pos", { x, y, z, not Game.IsCharInAnyCar(char) })
+        local foot = not Game.IsCharInAnyCar(char)
+        -- NIESPRAWDZONE w grze: poza wnętrzem indeks powinien być zerem.
+        if Game.GetInteriorFromChar(char) ~= 0 then foot = foot and "insideFoot" or "insideCar" end
+        Events.CallRemote("cnr:pos", { x, y, z, foot })
       end
       Thread.Pause(Config.pos.interval)
     end
@@ -384,7 +387,7 @@ end
 -- Po wysadzeniu gra może jeszcze przez chwilę zgłaszać kierowcę.
 function CnR.removeRide(car, pending, stopped)
   if not Game.DoesVehicleExist(car) then pending[car] = nil; return end
-  if CnR.rideBusy(car) then
+  if CnR.rideBusy(car) and not Game.IsCarDead(car) then
     if stopped then Game.MarkCarAsNoLongerNeeded(car) else pending[car] = true end
   else
     pending[car] = nil

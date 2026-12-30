@@ -9,7 +9,10 @@ local actions, handlers, timers = {}, {}, {}
 local keys, pad = Config.keys, Config.pad
 
 function CnR.uiReady() return ready end
-CnR.onStop(function() ready = false end) -- strona znika pierwsza, a inni jeszcze sprzątają
+CnR.onStop(function()
+  ready = false -- strona znika pierwsza, a inni jeszcze sprzątają
+  if page and WebUI.GetFocus() == page then WebUI.SetFocus(-1) end -- otwarte menu nie zostawia przejętej myszy
+end)
 
 -- CnR.ui("job", { text = "..." }): dane dla strony; nazwy i kształt są w kontrakcie
 function CnR.ui(name, data)
@@ -41,6 +44,7 @@ function CnR.openMenu(name)
   if CnR.menu ~= name and CnR.closePreview then CnR.closePreview() end
   if CnR.menu and CnR.menu ~= name and CnR.cancelLook then CnR.cancelLook() end
   if CnR.menu ~= name and CnR.cancelPaint then CnR.cancelPaint() end
+  if CnR.reportAmmo and (name == "guns" or name == "base" or name == "market") then CnR.reportAmmo() end
   CnR.menu = name
   CnR.focusPage(true)
   -- Fokus strony zabiera grze klawiaturę i mysz, pad steruje postacią dalej.
@@ -126,8 +130,10 @@ local function inventoryState()
   table.sort(sorted, function(a, b) return a.id < b.id end)
   local weapons = {}
   for _, w in ipairs(sorted) do
-    if Game.HasCharGotWeapon(char, w.id) then
-      weapons[#weapons + 1] = { key = w.key, ammo = Game.GetAmmoInCharWeapon(char, w.id), held = heldOk and heldId == w.id }
+    local gun = CnR.privateGun and CnR.privateGun(w.id)
+    local got = Game.HasCharGotWeapon(char, w.id)
+    if gun or got then
+      weapons[#weapons + 1] = { key = w.key, ammo = got and Game.GetAmmoInCharWeapon(char, w.id) or gun.ammo, held = heldOk and heldId == w.id }
     end
   end
   return { armour = Game.GetCharArmour(char), weapons = weapons }
@@ -141,6 +147,7 @@ local function holdWeapon(key)
   local weapon = Config.weapons[key]
   if not weapon then return false end
   local _, char = CnR.me()
+  if CnR.equipPrivate and CnR.equipPrivate(weapon.id) then return true end
   if not Game.HasCharGotWeapon(char, weapon.id) then return false end
   -- NIESPRAWDZONE w grze: przełączenie broni w ręku z menu i koła.
   Game.SetCurrentCharWeapon(char, weapon.id, true)
@@ -201,6 +208,7 @@ end)
 
 -- zamiar dla serwera; serwer i tak sprawdza wszystko sam
 CnR.onPage("send", function(event, ...)
+  if event == "cnr:weapon:buy" or event == "cnr:role:pick" or event == "cnr:skin" then CnR.reportAmmo() end
   if type(event) == "string" and event:sub(1, 4) == "cnr:" then Events.CallRemote(event, { ... }) end
 end)
 CnR.onPage("close", CnR.closeMenu)
