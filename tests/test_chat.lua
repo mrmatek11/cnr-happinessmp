@@ -2,6 +2,7 @@
 do
   dofile(ROOT .. "/tests/mock.lua")
   Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_admin", "server/core", "server/chat")
+  CnR.isAdmin = function(player) return player.id == 2 end
   local cop = Mock.join(1, "cop")
   Mock.join(2, "civ")
   Mock.join(3, "civ").account = nil
@@ -11,6 +12,9 @@ do
   say("  {FF0000}łódź {} ")
   assert(heard(2) == "{6FB2FF}nick1: {FFFFFF}FF0000łódź", heard(2))
   assert(heard(1) == heard(2) and not heard(3), "nadawca widzi swoje, niezalogowany nic")
+  assert(Mock.last(2, "cnr:chat")[2] == "cop")
+  Mock.fire(2, "cnr:chat", "hej")
+  assert(Mock.last(1, "cnr:chat")[2] == "admin" and heard(1):find("^{FFCA80}"), "admin wyróżniony")
   Mock.sent = {}
   Mock.fire(1, "cnr:chat", "za szybko")
   assert(not heard(2))
@@ -44,6 +48,13 @@ CnR.chat("wcześnie")
 assert(#Client.chat == 0)
 Mock.builtin("webUIReady", PAGE)
 assert(Client.said("wcześnie"), "wiersz czeka na stronę: " .. table.concat(Client.chat, "|"))
+local lineOf
+local call = WebUI.CallEvent
+WebUI.CallEvent = function(id, name, args) if args[1] == "line" then lineOf = args[2] end return call(id, name, args) end
+Mock.fire(0, "cnr:chat", "Niko: hej", "admin")
+assert(lineOf.kind == "admin" and lineOf.badge == CnR.t(CnR.lang, "role_admin"))
+Mock.fire(0, "cnr:chat", "Niko: hej", "civ")
+assert(not lineOf.badge and lineOf.text == "Niko: hej")
 press("chat")
 assert(not CnR.chatOpen(), "przed zalogowaniem")
 CnR.logged = true
@@ -79,4 +90,6 @@ for _, h in ipairs(CnR.commandHints()) do
   assert(h.name ~= "/testbots" and not h.text:find("[{}]") and #h.text < 80, h.name .. h.text)
   hints[h.name] = h.text
 end
+Events.Call("chatCommand", { "/discord" })
+assert(Client.chat[#Client.chat]:find(Config.discord.link, 1, true) and hints["/discord"], "zaproszenie na czacie")
 assert(hints["/ticket"] == "[ID]" and hints["/lang"] ~= "x")

@@ -1,4 +1,5 @@
 CnR.addTexts({
+  role_admin = { pl = "Admin", en = "Admin" }, -- plakietka na czacie
   password_usage = { pl = "Użycie: /password STARE NOWE (bez spacji)", en = "Usage: /password OLD NEW (no spaces)" },
   password_wrong = { pl = "{FF5555}Stare hasło się nie zgadza.", en = "{FF5555}The old password is wrong." },
   password_done = { pl = "{55FF55}Hasło zmienione.", en = "{55FF55}Password changed." },

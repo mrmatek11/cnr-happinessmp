@@ -14,6 +14,13 @@ body { color: #fff; font: 500 1.1rem/1.35 Bahnschrift, "Segoe UI", Arial, sans-s
 #log { height: 27vh; overflow: hidden; display: flex; flex-direction: column;
   text-shadow: .06rem .06rem .06rem #000, 0 0 .18rem #000, 0 0 .4rem rgba(0, 0, 0, .75); overflow-wrap: anywhere; }
 #log p { flex: none; }
+/* plakietka roli jak kafelki HUD-u; admin ma jeszcze tło całego wiersza */
+#log i { --c: #fff; display: inline-block; margin-right: .5rem; padding: 0 .45rem; font-style: normal; font-size: .85em; font-weight: 600; color: #0c0e12; background: var(--c); text-shadow: none; }
+#log .cop i { --c: #6fb2ff; }
+#log .med i { --c: #7fd99b; }
+#log .mech i { --c: #f2a03d; }
+#log .admin i { --c: #ffb13e; text-transform: uppercase; }
+#log .admin { width: fit-content; margin: .15rem 0; padding-right: .7rem; background: rgba(10, 13, 18, .84); }
 #log .old { opacity: 0; transition: opacity .5s; }
 #log .gone { display: none; }
 .open #log { overflow-y: auto; scrollbar-width: none; }

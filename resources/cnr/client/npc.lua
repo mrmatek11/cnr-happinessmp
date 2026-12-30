@@ -364,8 +364,10 @@ end)
 ---------------------------------------------------------------- koła na ziemi
 
 -- Koło nie czeka na postać, więc widać je od razu po wejściu do gry.
+local shownCommand
 local function findNearby(me)
   nearby = {}
+  local command
   local markers = Config.markers
   local _, char = CnR.me()
   for id, place in ipairs(Config.places) do
@@ -373,9 +375,24 @@ local function findNearby(me)
     if colour and not place.disabled and d <= (place.inside and Config.npc.inside or markers.distance) then
       local near = d <= markers.text
       nearby[#nearby + 1] = { place = place, colour = colour, near = near, hint = near and hint(id, place, char) or nil }
+      if d <= Config.discord.command and robNow(id) and armed(char) then command = CnR.t(CnR.lang, "hint_rob") end
     end
   end
+  local invite = Config.discord
+  local d = CnR.distance(me, invite)
+  if d <= markers.distance then
+    nearby[#nearby + 1] = { place = invite, colour = invite.colour, near = d <= markers.text, hint = "/discord" }
+  end
+  if command ~= shownCommand then
+    shownCommand = command
+    CnR.ui("command", { text = command })
+  end
 end
+
+CnR.addAction(function()
+  if CnR.distance(CnR.here(), Config.discord) > 2 then return end
+  return { text = CnR.t(CnR.lang, "ui_discord_action"), run = function() CnR.show("discord_line", Config.discord.link) end }
+end)
 
 local function drawNearby()
   if CnR.menu then return end -- kamera podglądu stoi w kole

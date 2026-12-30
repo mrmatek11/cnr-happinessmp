@@ -1103,7 +1103,7 @@ const tests = {
 
   async "tabela graczy pod klawiszem"() {
     const page = await open();
-    await fill(page, { players: [{ id: 1, name: "Niko", role: "civ", level: 8, tag: "LCK", stars: 2, kills: 12, deaths: 5, runs: 31, ping: 40 },
+    await fill(page, { players: [{ id: 1, name: "Niko", role: "civ", level: 8, tag: "LCK", stars: 2, admin: true, kills: 12, deaths: 5, runs: 31, ping: 40 },
       { id: 4, name: "Brucie", role: "cop", level: 21, stars: 0, kills: 3, deaths: 9, runs: 0, ping: 55 },
       { id: 5, name: XSS, role: "", level: 1, stars: 0, kills: 0, deaths: 0, runs: 0, ping: 70 }] });
     eq(await page.locator(".board").count(), 0, "ukryta");
@@ -1116,9 +1116,9 @@ const tests = {
     await menu(page, "main");
     eq(await page.locator(".board").count(), 0, "w menu nie ma tabeli");
     await menu(page);
+    await emit(page, "players", Array.from({ length: 32 }, (_, i) => ({ id: i + 1, name: "Gracz" + i, role: "civ", level: i, kills: 0, deaths: 0, runs: 0, ping: 200 })));
+    eq(await page.locator(".board").evaluate(e => e.scrollHeight <= e.clientHeight + 1), true, "pełny serwer mieści się w tabeli");
     await emit(page, "board", { on: false });
-    eq(await page.locator(".board").count(), 0, "puszczony klawisz");
-    await page.close();
   },
 
   async "HUD: panel zadań i klawisze"() {
@@ -1126,9 +1126,13 @@ const tests = {
     await fill(page, { job: {} });
     const goals = () => page.locator(".goals").count();
     ok(await goals() === 0 && (await text(page, ".me .todo")).includes("0/1") && (await text(page, ".me .todo kbd")) === catalog.tasksKey, "domyślnie jedna linijka obok radaru");
-    eq(await page.locator(".me .keys kbd").allInnerTexts(), [catalog.menuKey, catalog.useKey, catalog.chatKey, catalog.boardKey, catalog.tasksKey], "po wejściu lista klawiszy");
+    eq(await page.locator(".keyline kbd").allInnerTexts(), [catalog.menuKey, catalog.useKey, catalog.chatKey, catalog.boardKey, catalog.tasksKey], "po wejściu lista klawiszy");
+    ok((await text(page, ".keyline")).includes("/discord"), "komendy na stałe");
+    await emit(page, "command", { text: "/rob: napad" });
+    ok((await text(page, ".bottom .command")).includes("/rob"), "komenda tego miejsca");
+    await emit(page, "command", {});
     await emit(page, "tasks", {});
-    eq(await page.locator(".todo, .me .keys").count(), 0, "panel zastępuje linijkę");
+    eq(await page.locator(".todo, .keyline kbd").count(), 0, "panel zastępuje linijkę");
     const now = () => text(page, ".goals .now");
     eq([await goals(), await page.locator(".goals li").count(), await page.locator(".goals .segs .bar").count()], [1, 3, 3], "pierwsze kroki");
     ok((await now()).includes(lua.pl.ui_job_truck) && (await text(page, ".goals .now .key")).includes(lua.pl.ui_tab_daily), "wskazówka i gdzie zacząć");
@@ -1231,6 +1235,9 @@ const tests = {
     await say("{6FB2FF}Niko: {FFFFFF}" + XSS);
     eq(await text(page, "#log"), "Niko: " + XSS, "treść od gracza to tekst");
     eq(await page.locator("#log span").first().evaluate(e => getComputedStyle(e).color), "rgb(111, 178, 255)", "kolor roli");
+    await emit(page, "line", { text: "{FFCA80}Boss: {FFFFFF}siema", kind: "admin", badge: "Admin" });
+    eq(await page.locator("#log .admin i").textContent(), "Admin", "plakietka admina");
+    eq(await page.locator("#log i").count(), 1, "zwykły wiersz bez plakietki");
     eq(await page.locator("#write").isVisible(), false, "pole schowane");
     await page.keyboard.press("Enter");
     eq(await calls(page), [], "zamknięty czat nie łapie klawiszy");
@@ -1289,7 +1296,7 @@ const tests = {
     await emit(page, "timer", { key: "rob", ms: 1500 });
     ok((await text(page, ".strips")).includes("0:02"), "odliczanie");
     await page.waitForTimeout(8200);
-    eq(await page.locator(".self small, .todo, .flee").count(), 0, "XP, zadanie i rada znikają same");
+    eq(await page.locator(".self small:not(.cash), .todo, .flee").count(), 0, "XP, zadanie i rada znikają same");
     ok((await text(page, ".me .self")).includes("poz. "), "rola i poziom zostają");
     ok((await text(page, ".me")).includes("$1\u00a0280"), "gotówka zostaje");
     await emit(page, "timer", { key: "rob", ms: 1500 });

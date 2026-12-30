@@ -84,6 +84,7 @@ function CnR.onStop(fn)
 end
 
 -- Napis nad punktem na mapie, na jedną klatkę. key = wpis z Text.AddEntry, offset = ułamek ekranu w górę.
+local measured
 function CnR.worldText(key, x, y, z, colour, alpha, scale, offset, log)
   local viewport = Game.GetGameViewportId()
   local ok, sx, sy = Game.GetViewportPositionOfCoord(x, y, z, viewport)
@@ -93,6 +94,10 @@ function CnR.worldText(key, x, y, z, colour, alpha, scale, offset, log)
     local width, height = Game.GetScreenResolution()
     if log then log("tag x=%s y=%s viewport=%d ekran=%dx%d", sx, sy, viewport, width, height) end
     if pixels then sx, sy = sx / width, sy / height end
+  end
+  if ok and not measured then -- raz na sesję do logu serwera: gracze nie widzą napisów, a z testów nie wiadomo czemu
+    measured = true
+    Events.CallRemote("cnr:error", { ("pomiar napisu, nie blad: x=%s y=%s ekran=%dx%d"):format(sx, sy, Game.GetScreenResolution()) })
   end
   if not ok then return end
   sy = sy - offset
@@ -274,11 +279,13 @@ Events.Subscribe("chatCommand", function(text)
   if fn then CnR.try(fn, table.unpack(words, 2)) else CnR.show("unknown_command") end
 end)
 
-local help = { "help", "help_data", "help_police", "help_medic", "help_mech", "help_work", "help_workshop", "help_freeroam", "help_drift", "help_party", "help_gang", "help_company", "help_race", "help_progress", "help_waves", "help_redzone", "help_club" }
+local help = { "help", "help_data", "help_police", "help_medic", "help_mech", "help_work", "help_workshop", "help_freeroam", "help_drift", "help_party", "help_gang", "help_company", "help_race", "help_progress", "help_waves", "help_redzone", "help_club", "help_discord" }
 
 CnR.command("/help", function()
   for _, key in ipairs(help) do CnR.show(key) end
 end)
+
+CnR.command("/discord", function() CnR.show("discord_line", Config.discord.link) end)
 
 -- Podpowiedzi na czacie wyjęte z tekstów /help: { name = "/ticket", text = "[ID]" }, po alfabecie.
 function CnR.commandHints()

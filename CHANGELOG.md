@@ -1,5 +1,17 @@
 # Historia zmian
 
+## 0.6.7
+
+- Tabela graczy pod Z: plakietki ról i administratora, gwiazdki, za wysoki ping na czerwono, mieści 32 graczy.
+
+## 0.6.6
+
+- Czat: plakietka roli przy nicku, a administrator ma własną plakietkę i tło wiersza.
+- Discord w grze: niebieskie koło obok startu (E albo `/discord` wypisuje zaproszenie na czacie).
+- Komendy `/help` i `/discord` wiszą na stałe w jednej linii na dole, a przy miejscu do napadu także `/rob`. Klawisze są w tej samej linii i już nie znikają.
+- Przy radarze jeden kafelek: rola, poziom i gotówka do stracenia.
+- Pierwszy napis w świecie zapisuje raz w logu serwera, co zwraca gra. Gracze nie widzą napisów nad miejscami, przyczyna nieznana.
+
 ## 0.6.5
 
 - Dziesięć nowych aut w salonie: Issi 1959, Phoenix, Gauntlet 1970, Yosemite, Sultan 1998, Elegy 1989, Comet 1975, Torero, Turismo 1987 i Cheetah 1984. Gracz pobiera je przed wejściem (9,6 MB). Autor modeli: Thundersmacker, paczka First Degree (DrShagz, danieldraken). Jazda NIESPRAWDZONA w grze.

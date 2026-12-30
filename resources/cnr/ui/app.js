@@ -10,10 +10,10 @@ function liveInvite() {
 
 // Radar, kasę, gwiazdki, broń i ulicę rysuje gra. Obok radaru na stałe są rola z poziomem i gotówka do stracenia. XP,
 // zadanie i rada o gwiazdkach pokazują się na chwilę po zmianie, tak jak nazwa ulicy w grze.
-const SHOW_MS = 8000, KEYS_MS = 20000;
-function show(part, ms = SHOW_MS) {
+const SHOW_MS = 8000;
+function show(part) {
   S.show[part] = true;
-  later("show-" + part, ms, () => { S.show[part] = false; });
+  later("show-" + part, SHOW_MS, () => { S.show[part] = false; });
 }
 
 function hud() {
@@ -26,12 +26,9 @@ function hud() {
       S.delta.map(d => h("b.delta", { "data-k": "d" + d.id, class: d.value < 0 ? "down" : "up" }, (d.value > 0 ? "+" : "") + money(d.value))),
       S.show.flee && s.stars > 0 && s.role === "civ" && h("p.flee", { "data-k": "flee" }, t("ui_flee")),
       tasks && h("p.todo", { "data-k": "todo" }, h("kbd", null, S.catalog.tasksKey), " ", taskName(tasks.now), ` ${num(tasks.now.progress)}/${num(tasks.now.goal)}`),
-      S.show.keys && !S.menu && hudPrefs.tasks !== "show" && h("p.keys", { "data-k": "keys" },
-        [[menuKey(), "ui_key_menu"], [S.catalog.useKey, "ui_key_act"], [S.catalog.chatKey, "ui_key_chat"], [S.catalog.boardKey, "ui_players"], [S.catalog.tasksKey, "ui_key_tasks"]]
-          .map(([key, label]) => h("span", { "data-k": label }, h("kbd", null, key), " " + t(label)))),
       h("div.self", { "data-k": "self", class: s.role }, tile(ROLE_GLYPHS[s.role] || "profile"), h("div", null, `${roleName(s.role)}, ${t("ui_level_short", s.level)}`,
-        S.show.self && !xpInfo().max && h("small", null, `${num(s.xp)} / ${num(s.nextXp)} XP`))),
-      s.cash > 0 && h("p.cash", { "data-k": "cash" }, h("b", null, money(s.cash)), " " + t("ui_at_risk"))),
+        S.show.self && !xpInfo().max && h("small", { "data-k": "xp" }, `${num(s.xp)} / ${num(s.nextXp)} XP`),
+        s.cash > 0 && h("small.cash", { "data-k": "cash" }, h("b", null, money(s.cash)), " " + t("ui_at_risk"))))),
     mates.length ? h("ul.mates", { "data-k": "mates" }, mates.map(m => h("li", { "data-k": "m" + m.id, class: m.dead ? "hurt" : "" },
       h("bdi", null, m.name),
       h("small", null, m.dead ? t("ui_dead_short") + " " : m.stars > 0 ? `${t("ui_wanted_short")} ${m.stars} ` : "", distance(m.distance))))) : null,
@@ -45,15 +42,15 @@ function board() {
   const me = S.account?.name;
   const players = [...list(S.players)].sort((a, b) => num(b.level) - num(a.level) || a.id - b.id);
   const cols = ["player", "role", "level", "kills", "deaths", "runs", "ping"];
-  return h("div.board", { "data-k": "board" },
+  return h("div.board", { "data-k": "board", class: players.length > 14 ? "many" : "" },
     h("h2", null, tile("party"), h("span", null, t("ui_players")), h("b", null, String(players.length))),
     h("table", null,
       h("thead", null, h("tr", null, cols.map(c => h("th", { "data-k": c }, t("ui_board_" + c))))),
       h("tbody", null, players.map(p => h("tr", { "data-k": "b" + p.id, class: p.name === me ? "mine" : "" },
-        h("td", null, p.tag && h("small", null, `[${p.tag}] `), h("bdi", null, p.name),
-          p.stars > 0 && h("em.hot", null, ` ${t("ui_wanted_short")} ${num(p.stars)}`)),
-        h("td", null, h("i.dot", { class: p.role || "civ" }), " ", p.role ? roleName(p.role) : ""),
-        ["level", "kills", "deaths", "runs", "ping"].map(c => h("td", { "data-k": c }, String(num(p[c])))))))));
+        h("td", null, p.admin && h("i.badge.admin", null, t("role_admin")), p.tag && h("small", null, `[${p.tag}] `), h("bdi", null, p.name),
+          p.stars > 0 && h("em.hot", null, " " + "★".repeat(num(p.stars)))),
+        h("td", null, p.role && h("i.badge", { class: p.role }, roleName(p.role))),
+        ["level", "kills", "deaths", "runs", "ping"].map(c => h("td", { "data-k": c, class: c === "ping" && num(p.ping) > 150 ? "slow" : "" }, String(num(p[c])))))))));
 }
 
 // Jeden odcinek paska na zadanie. Wskazówka: gdzie to zacząć albo co zrobić.
@@ -114,7 +111,13 @@ function bottom() {
       tasks && hudPrefs.tasks === "show" && hotkeys(tasks)),
     !S.menu && h("div.bottom", { "data-k": "bottom" },
       job && h("p.objective", { "data-k": "job" }, h("span", null, rich(job.text))),
-      prompt.text && h("div.prompt", { "data-k": "prompt" }, h("kbd", null, prompt.key), h("span", null, rich(prompt.text)))),
+      prompt.text && h("div.prompt", { "data-k": "prompt" }, h("kbd", null, prompt.key), h("span", null, rich(prompt.text))),
+      S.command && h("p.command", { "data-k": "command" }, S.command),
+      // jedna linia na dole, stale; z otwartym panelem zadań klawisze są w nim
+      h("p.keyline", { "data-k": "keys" }, hudPrefs.tasks !== "show" &&
+        [[menuKey(), "ui_key_menu"], [S.catalog.useKey, "ui_key_act"], [S.catalog.chatKey, "ui_key_chat"], [S.catalog.boardKey, "ui_players"], [S.catalog.tasksKey, "ui_key_tasks"]]
+          .map(([key, label]) => h("span", { "data-k": label }, h("kbd", null, key), " " + t(label))),
+        h("span", { "data-k": "help" }, "/help"), h("span", { "data-k": "discord" }, "/discord"))),
   ];
 }
 
@@ -520,7 +523,7 @@ const RECEIVE = {
     if (old?.role !== d.role) S.outfit = null;
     S.state = d;
     if (old) changed(old, d);
-    else { show("self"); show("todo"); show("keys", KEYS_MS); }
+    else { show("self"); show("todo"); }
   },
   cars: d => { S.cars = d; },
   garage: d => { S.activeCar = d.active; },
@@ -533,6 +536,7 @@ const RECEIVE = {
   party: d => { S.party = d; },
   gang: d => { S.gang = d; if (filled(d)) S.gangInvite = null; },
   gangs: d => { S.gangs = d; },
+  command: d => { S.command = d.text; },
   ganginvite: d => {
     S.gangInvite = d;
     later("ganginvite", num(d.ms), () => { S.gangInvite = null; });
