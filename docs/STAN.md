@@ -2,9 +2,8 @@
 
 Stan na 30.12.2026. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
 
-- **Na serwerze publicznym:** 0.7.8 z dodatkami TLAD, wgrane 30.12.2026 o 17:08. Serwer wystartował, wczytał cztery dodatki, baza cała. W grze jeszcze niesprawdzone.
-- **Lokalnie** 0.8.0, wejście do komisariatu. Bez wdrożenia.
-- **Gotowe na gałęzi:** 0.7.9, radiowozy pod 12 komisariatami. Czeka na zgodę.
+- **Na serwerze publicznym:** 0.7.9 z dodatkami TLAD, wgrane 30.12.2026 o 19:38. W grze jeszcze niesprawdzone.
+- **Gotowe na gałęzi:** 0.8.0, wejście do komisariatu. Czeka na zgodę.
 
 „Testy” to testy automatyczne na atrapie gry. Nie pokazują, jak coś wygląda ani czy działa u innych graczy. Do tego jest kolumna „W grze”.
 
@@ -85,5 +84,6 @@ Każdy ma test, chyba że napisano inaczej. Żadnego nie sprawdzono jeszcze w gr
 ## Do zrobienia
 
 1. Próba w grze tabeli z 0.7.8, najlepiej we dwóch.
-2. Wgranie 0.7.9 i próba radiowozów w grze.
-3. Później: wejście do komisariatów i ekran „Teraz” w menu.
+2. Próba radiowozów z 0.7.9 w grze.
+3. Wgranie 0.8.0 i próba wejścia do komisariatu.
+4. Później: policjanci i usługi w holu, ekran „Teraz” w menu.
