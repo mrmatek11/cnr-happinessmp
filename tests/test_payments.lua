@@ -97,7 +97,7 @@ for i, buy in ipairs(buys) do
 end
 local before = p.money
 fire("cnr:weapon:buy", "shotgun")
-assert(p.money == before - Config.weapons.shotgun.price, "ponowny zakup to amunicja")
+assert(p.money == before - math.floor(Config.weapons.shotgun.price * Config.ammo.price), "ponowny zakup to amunicja")
 
 -- Nagroda po błędzie zapisu dochodzi sama, dokładnie raz, także przy wyjściu.
 local function bank() return Database.Select("SELECT money FROM accounts WHERE id = ?", { p.account })[1].money end

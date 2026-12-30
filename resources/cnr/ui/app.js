@@ -535,6 +535,7 @@ const RECEIVE = {
   garage: d => { S.activeCar = d.active; },
   skin: d => { S.skin = d; },
   look: d => { S.look = d; },
+  ammo: d => { S.ammo = d; },
   inventory: d => { S.inventory = d; },
   daily: d => { S.daily = d.day ? d : null; S.dailyEnds = Date.now() + num(d.left) * 1000; },
   achievements: d => { S.achievements = d; },

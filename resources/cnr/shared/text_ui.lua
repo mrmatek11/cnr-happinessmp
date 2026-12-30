@@ -196,7 +196,7 @@ local texts = {
   ui_need_base = { pl = "Tylko w bazie", en = "Only in the base" },
   ui_need_job = { pl = "Najpierw skończ zadanie", en = "Finish your job first" },
   ui_hint_car = { pl = "Obejrzyj auto, wybierz kolor i kup. Przywołasz je z bazy lub z menu.", en = "Look at the car, pick a colour and buy. Call it from the menu later." },
-  ui_hint_weapon = { pl = "Kupujesz broń z pełnym magazynkiem.", en = "You buy the weapon with ammunition." },
+  ui_hint_weapon = { pl = "Kupujesz broń lub uzupełniasz amunicję.", en = "Buy a weapon or refill its ammo." },
   ui_hint_goods = { pl = "Kupujesz i od razu używasz.", en = "You buy it and use it at once." },
   ui_hint_outfit = { pl = "Płacisz za każdą zmianę stroju.", en = "You pay every time you change outfit." },
   ui_hint_uniform = { pl = "Stroje służbowe są darmowe.", en = "Service uniforms are free." },

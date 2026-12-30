@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.7.9",
+    version = "0.7.10",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -127,9 +127,10 @@ Config = {
             { model = "M_M_FACTORY_01",  level = 10, price = 0 },
         },
     },
+    ammo = { price = 0.10, packs = 2, report = 2000, save = 30000 }, -- czasy w ms
     weapons = {                     -- id z dokumentacji HappinessMP; kupno w bazie albo w miejscu typu "guns"
-        bat     = { id = 1,  ammo = 1,   price = 100,   level = 1 },
-        knife   = { id = 3,  ammo = 1,   price = 150,   level = 1 },
+        bat     = { melee = true, id = 1,  ammo = 1,   price = 100,   level = 1 },
+        knife   = { melee = true, id = 3,  ammo = 1,   price = 150,   level = 1 },
         pistol  = { id = 7,  ammo = 120, price = 600,   level = 2 },
         shotgun = { id = 11, ammo = 40,  price = 1500,  level = 4 },
         sawnoff = { id = 26, ammo = 30,  price = 2000,  level = 5, addon = "tlad_weapons" },

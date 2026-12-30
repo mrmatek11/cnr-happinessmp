@@ -48,3 +48,16 @@ end
 function CnR.distance(a, b)
   return math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2 + (a.z - b.z) ^ 2)
 end
+
+-- Ta sama oferta w sklepie i na serwerze. Brak stanu oznacza pierwszy zakup.
+function CnR.weaponOffer(w, stock, market)
+  local count, price = w.ammo, w.price
+  if stock then
+    if w.melee then return 0, 0, "weapon_owned" end
+    count = math.min(count, w.ammo * Config.ammo.packs - stock)
+    if count <= 0 then return 0, 0, "ammo_full" end
+    price = math.floor(price * Config.ammo.price)
+  end
+  if market then price = math.floor(price * Config.market.price) end
+  return count, math.max(1, math.floor(price * count / w.ammo))
+end

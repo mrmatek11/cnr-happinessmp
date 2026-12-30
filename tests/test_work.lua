@@ -119,9 +119,9 @@ civ.stars = 0
 fire(1, "cnr:weapon:buy", "pistol")
 assert(civ.money == 1000, "poziom")
 fire(1, "cnr:weapon:buy", "bat")
-fire(1, "cnr:weapon:buy", "bat") -- dokupienie amunicji
+fire(1, "cnr:weapon:buy", "bat") -- kij nie ma amunicji
 assert(guns.bat and not guns.pistol)
-assert(civ.money == 800 and Mock.last(1, "cnr:weapon:give")[1] == Config.weapons.bat.id)
+assert(civ.money == 900 and Mock.last(1, "cnr:weapon:give")[1] == Config.weapons.bat.id)
 
 -- zadania
 civ.money, civ.xp = 0, 0
@@ -285,7 +285,7 @@ assert(cop.money == Config.event.secureReward)
 if DEFS then
   dofile(ROOT .. "/tests/mock_client.lua")
   Client.reset()
-  Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "client/main", "client/ui", "client/work")
+  Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "client/main", "client/ui", "client/data", "client/work")
   local given
   function CnR.giveWeapon(id) given = id end
   function CnR.npcAt() end

@@ -16,6 +16,7 @@ local roles = { civ = "civ", cywil = "civ", cop = "cop", policjant = "cop", med 
 CnR.command("/role", function(word)
   local role = roles[word]
   if not role then return CnR.show("role_usage") end
+  CnR.reportAmmo()
   Events.CallRemote("cnr:role:pick", { role })
 end)
 
@@ -24,6 +25,7 @@ CnR.sends("/gear", "cnr:gear")
 CnR.command("/skin", function(word)
   local id = math.tointeger(tonumber(word))
   if not id then return CnR.show("skin_usage") end
+  CnR.reportAmmo()
   Events.CallRemote("cnr:skin", { id })
 end)
 
@@ -141,25 +143,98 @@ CnR.command("/look", function(c, d, t, extra)
   changeLook("set", tonumber(c), tonumber(d), tonumber(t))
 end)
 
-local dressing
-local bought = {} -- id -> ammo; zmiana stroju i szpital zabierają broń, więc oddajemy ją
+local dressing, lastRole, restoring
+local bought, slots, loading = {}, {}, {}
 
-function CnR.giveWeapon(id, ammo)
-  bought[id] = ammo
-  if dressing then return end
+local function offers()
+  local data = {}
+  for _, gun in pairs(bought) do
+    if gun.issue then
+      local w = Config.weapons[gun.key]
+      local count, price, reason = CnR.weaponOffer(w, gun.ammo)
+      local _, market = CnR.weaponOffer(w, gun.ammo, true)
+      data[gun.key] = { count = count, price = price, market = market, reason = reason }
+    end
+  end
+  CnR.ui("ammo", data)
+end
+
+function CnR.privateGun(id)
+  local gun = bought[id]
+  if gun and gun.issue then return gun end
+end
+
+-- NIESPRAWDZONE w grze: odczyt tylko z faktycznie zajętego slotu po wydaniu modelu.
+function CnR.reportAmmo()
+  if dressing or restoring or CnR.waiting or lastRole ~= "civ" or not next(slots) then return end
+  local player, char = CnR.me()
+  if not Game.DoesCharExist(char) or Game.IsPlayerDead(player) or Game.IsCharDead(char) then return end
+  local changed
+  for slot, gun in pairs(slots) do
+    local w = Config.weapons[gun.key]
+    if not w.melee and Game.GetCharWeaponInSlot(char, slot) == w.id and Game.HasCharGotWeapon(char, w.id) then
+      local ammo = Game.GetAmmoInCharWeapon(char, w.id)
+      if ammo >= 0 and ammo < gun.ammo and math.tointeger(ammo) then
+        gun.ammo, changed = ammo, true
+        Events.CallRemote("cnr:weapon:ammo", { gun.key, gun.issue, ammo })
+      end
+    end
+  end
+  if changed then offers() end
+end
+
+local function equip(id, gun, hold)
+  if dressing or restoring then return end
+  local slot = Game.GetWeapontypeSlot(id)
+  loading[slot] = gun
   CnR.thread(function()
     local hash = Game.GetWeapontypeModel(id)
-    local name = "broń " .. id
-    for key, weapon in pairs(Config.weapons) do
-      if weapon.id == id then name = key; break end
-    end
-    local model = CnR.loadModel(name .. " (" .. hash .. ")", hash)
+    local model = CnR.loadModel(gun.key .. " (" .. hash .. ")", hash)
     if not model then return end
-    if dressing or bought[id] ~= ammo then return Game.MarkModelAsNoLongerNeeded(model) end
-    local _, char = CnR.me()
-    Game.GiveWeaponToChar(char, id, ammo, false)
+    if loading[slot] == gun and not dressing and not restoring then
+      if slots[slot] then CnR.reportAmmo() end
+      local _, char = CnR.me()
+      -- naboje podniesione z ziemi: serwer ich nie liczy, ale dokupienie nie może ich zabrać
+      local old, extra = slots[slot], 0
+      if old and gun.issue and old.key == gun.key then extra = math.max(0, Game.GetAmmoInCharWeapon(char, id) - old.ammo) end
+      -- Broń czasowa i służbowa nie zgłasza zużycia. GTA może sumować naboje w slocie.
+      slots[slot] = nil
+      Game.GiveWeaponToChar(char, id, gun.ammo, false)
+      if gun.issue then
+        if not Config.weapons[gun.key].melee then Game.SetCharAmmo(char, id, gun.ammo + extra) end
+        slots[slot] = gun
+      end
+      if hold then
+        Game.SetCurrentCharWeapon(char, id, true)
+        CnR.ui("inventory", CnR.inventoryState())
+      end
+    end
     Game.MarkModelAsNoLongerNeeded(model)
   end)
+end
+
+function CnR.giveWeapon(id, ammo, issue)
+  for key, w in pairs(Config.weapons) do
+    if w.id == id then
+      local gun = { key = key, ammo = ammo, issue = issue }
+      -- Wydanie bez numeru u cywila jest jednorazowe, nawet dla tego samego modelu.
+      if issue or lastRole ~= "civ" or (dressing and not bought[id]) then bought[id] = gun end
+      if issue then offers() end
+      equip(id, gun)
+      return
+    end
+  end
+end
+
+function CnR.equipPrivate(id)
+  local gun = CnR.privateGun(id)
+  if not gun then return end
+  local slot = Game.GetWeapontypeSlot(id)
+  local _, char = CnR.me()
+  if slots[slot] ~= gun or Game.GetCharWeaponInSlot(char, slot) ~= id then
+    equip(id, gun, true)
+    return true
+  end
 end
 
 local vest -- zmiana modelu zdejmuje kamizelkę, więc zakładamy ją dopiero po niej
@@ -180,24 +255,26 @@ end)
 local function rearm()
   local _, char = CnR.me()
   Game.RemoveAllCharWeapons(char) -- inaczej broń służbowa zostałaby po zmianie roli
-  for id, ammo in pairs(bought) do CnR.giveWeapon(id, ammo) end
+  slots, loading = {}, {}
+  for id, gun in pairs(bought) do
+    equip(id, gun)
+    if lastRole == "civ" and not gun.issue then bought[id] = nil end
+  end
   wearVest()
 end
 
-local lastRole
 CnR.hear("cnr:role", function(name, model, value)
   local role = Config.roles[name]
   if not role then return end
   local same = name == lastRole
-  if not same then bought = {} end
+  bought, slots, loading = {}, {}, {}
   lastRole = name
-  for _, weapon in ipairs(role.weapons) do
-    bought[weapon.id] = weapon.ammo
-  end
+  offers()
   parts, saved = {}, ""
   showLook()
   local busy = dressing
   dressing = { model = model, look = value, same = same and (not busy or busy.same) }
+  for _, weapon in ipairs(role.weapons) do CnR.giveWeapon(weapon.id, weapon.ammo) end
   if busy then return end
   CnR.thread(function()
     while not CnR.spawned do Thread.Pause(100) end -- spawn ustawia własny model
@@ -216,19 +293,28 @@ CnR.hear("cnr:role", function(name, model, value)
 end)
 
 local function restore()
+  restoring, slots, loading = true, {}, {}
   CnR.thread(function()
     Thread.Pause(500) -- najpierw medic.lua stawia gracza na nogi
+    restoring = nil
     if dressing then return end
     if lastRole == "civ" then readLook(saved) end
     rearm()
   end)
 end
+CnR.hear("cnr:jailed", restore)
 CnR.hear("cnr:med:hospital", restore)
 CnR.hear("cnr:med:revived", restore) -- medyk też stawia na nogi przez odrodzenie
 
 local beforeLogin = CnR.state -- main.lua podmienia tabelę przy pierwszym cnr:state
 
 Events.Subscribe("scriptInit", function()
+  CnR.loop(function()
+    while true do
+      Thread.Pause(Config.ammo.report)
+      CnR.reportAmmo()
+    end
+  end)
   CnR.loop(function()
     while true do
       if CnR.state ~= beforeLogin and not CnR.uiReady() then -- zapas, gdy strona GUI się nie wczyta

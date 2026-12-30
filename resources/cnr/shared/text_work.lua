@@ -168,6 +168,10 @@ CnR.addTexts({
   weapon_usage = { pl = "Użycie: /weapon BROŃ (lista: /weapons)", en = "Usage: /weapon WEAPON (list: /weapons)" },
   weapon_where = { pl = "{FF5555}Broń kupisz w bazie albo w sklepie z bronią.", en = "{FF5555}Buy weapons in the base or at a gun shop." },
   weapon_wanted = { pl = "{FF5555}Poszukiwanym nie sprzedajemy broni.", en = "{FF5555}No weapons for wanted people." },
+  ammo_bought = { pl = "{55FF55}Kupiono amunicję (%d szt.) za $%d.", en = "{55FF55}Bought ammo (x%d) for $%d." },
+  ammo_full = { pl = "Pełny zapas amunicji.", en = "Ammo full." },
+  weapon_owned = { pl = "Masz już tę broń.", en = "Already owned." },
+  ui_ammo_pack = { pl = "%s · naboje ×%d", en = "%s · ammo ×%d" },
   weapon_bought = { pl = "{55FF55}Kupione: %s za $%d.", en = "{55FF55}Bought: %s for $%d." },
 
   job_wrong_role = { pl = "{FF5555}To zadanie nie jest dla twojej roli.", en = "{FF5555}This job is not for your role." },

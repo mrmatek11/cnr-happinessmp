@@ -1,9 +1,9 @@
 # Stan prac
 
-Stan na 30.12.2026, 17:15. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
+Stan na 30.12.2026, 19:38. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
 
-- **Na serwerze publicznym:** 0.7.8 z dodatkami TLAD, wgrane 30.12.2026 o 17:08. Serwer wystartował, wczytał cztery dodatki, baza cała. W grze jeszcze niesprawdzone.
-- **Gotowe na gałęzi:** 0.7.9, radiowozy pod 12 komisariatami. Czeka na zgodę.
+- **Na serwerze publicznym** od 30.12.2026 19:38 jest 0.7.9 z radiowozami pod 12 komisariatami.
+- **0.7.10 jest niewgrane.** Dokupowanie amunicji i zapas cywila przeszły pojedyncze testy Lua na SQLite i atrapie klienta. NIESPRAWDZONE w grze.
 
 „Testy” to testy automatyczne na atrapie gry. Nie pokazują, jak coś wygląda ani czy działa u innych graczy. Do tego jest kolumna „W grze”.
 
@@ -65,12 +65,11 @@ Każdy ma test, chyba że napisano inaczej. Żadnego nie sprawdzono jeszcze w gr
 
 ## Znane i zostawione
 
-- Zmiana stroju, szpital i ponowne wejście oddają kupioną broń z pełną amunicją za darmo. Decyzja należy do właściciela.
 - Serwer nie widzi aut ani zdrowia graczy, więc w tych sprawach wierzy klientowi.
 - Gdy gra odmówi podstawienia ciężarówki, bo stara ma pasażera, serwer przestaje liczyć uszkodzenia starej.
 
 ## Do zrobienia
 
 1. Próba w grze tabeli z 0.7.8, najlepiej we dwóch.
-2. Wgranie 0.7.9 i próba radiowozów w grze.
+2. Próba radiowozów z 0.7.9 i amunicji z 0.7.10 w grze.
 3. Później: wejście do komisariatów i ekran „Teraz” w menu.

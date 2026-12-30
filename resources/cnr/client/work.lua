@@ -14,13 +14,24 @@ local function list(items, header, factor, group)
   end
   table.sort(keys, function(a, b) return items[a].price < items[b].price end)
   CnR.show(header)
-  for _, key in ipairs(keys) do CnR.show("work_line", key, math.floor(items[key].price * (factor or 1)), items[key].level) end
+  for _, key in ipairs(keys) do
+    local item = items[key]
+    local gun = items == Config.weapons and CnR.privateGun(item.id)
+    if gun then
+      local count, price, reason = CnR.weaponOffer(item, gun.ammo, factor)
+      local label = reason and key .. " " .. CnR.t(CnR.lang, reason) or CnR.t(CnR.lang, "ui_ammo_pack", key, count)
+      CnR.show("work_line", label, price, item.level)
+    else
+      CnR.show("work_line", key, math.floor(item.price * (factor or 1)), item.level)
+    end
+  end
 end
 
 local function choose(command, items, event, usage)
   CnR.command(command, function(key)
     key = key and key:lower()
     if not items[key] then return CnR.show(usage) end
+    if items == Config.weapons then CnR.reportAmmo() end
     Events.CallRemote(event, { key })
   end)
 end
@@ -156,8 +167,8 @@ CnR.hear("cnr:event", function(kind, x, y, z, msLeft, radius)
   CnR.marker("event", x, y, z, 1, size ~= nil)
 end)
 
-CnR.hear("cnr:weapon:give", function(id, ammo)
-  CnR.giveWeapon(id, ammo)
+CnR.hear("cnr:weapon:give", function(id, ammo, issue)
+  CnR.giveWeapon(id, ammo, issue)
 end)
 
 CnR.hear("cnr:goods:give", function(key)

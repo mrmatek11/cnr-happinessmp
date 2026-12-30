@@ -187,20 +187,24 @@ end)
 CnR.on("cnr:weapon:buy", { CnR.str(16) }, { role = "civ", alive = true }, function(player, key)
   local weapon = Config.weapons[key]
   if not weapon then return end
-  local price = weapon.price
-  if CnR.atMarket(player) then
+  local market = CnR.atMarket(player)
+  if market then
     if player.stars > Config.market.stars then return CnR.say(player, "weapon_wanted") end
-    price = math.floor(price * Config.market.price)
   else
     if not CnR.atPlace(player, "guns") then return CnR.say(player, "weapon_where") end
     if player.stars > 0 then return CnR.say(player, "weapon_wanted") end
   end
   if not available(weapon) then return CnR.say(player, "not_available") end
   if not enoughLevel(player, weapon.level) then return end
+  local gun = player.guns and player.guns[key]
+  local count, price, reason = CnR.weaponOffer(weapon, gun and gun.ammo, market)
+  if reason then return CnR.say(player, reason) end
   if player.money < price then return CnR.say(player, "no_money") end
-  if not CnR.addMoney(player, -price, function() return CnR.addWeapon(player, key) end) then
+  local ammo = (gun and gun.ammo or 0) + count
+  if not CnR.addMoney(player, -price, function() return CnR.addWeapon(player, key, ammo) end) then
     return CnR.say(player, "payment_failed")
   end
-  CnR.send(player, "cnr:weapon:give", weapon.id, weapon.ammo)
+  CnR.issueWeapon(player, key, { ammo = ammo })
+  if gun then return CnR.say(player, "ammo_bought", count, price) end
   CnR.say(player, "weapon_bought", CnR.t(player.lang, "item_" .. key), price)
 end)
