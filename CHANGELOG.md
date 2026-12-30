@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.7.0
+
+- NIESPRAWDZONE w grze. Nocny zlot w Alderney, zapisy własnych aut, głosowanie i trasa z Rozrywki. Limity scenerii obejmują jednocześnie obecne obiekty, auta i statystów.
+
 ## 0.6.10
 
 - NIESPRAWDZONE w grze. Salon ma 16 nowych aut Thundersmackera. Wymagana aktualizacja dodatku `cnr_auta`.

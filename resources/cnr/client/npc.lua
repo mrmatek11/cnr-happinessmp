@@ -145,7 +145,7 @@ end
 
 -- NIESPRAWDZONE w grze. Slot tekstowy bez miejsca, znacznika i rozmowy.
 function CnR.updateCrew(slot, place, me, model, z)
-  if stopped or not update(slot, place, nil, me) then return false end
+  if stopped or not update(slot, place, nil, me) then return false, peds[slot] ~= nil end
   if not model then return true end
   local entry = { place = place }
   peds[slot] = entry

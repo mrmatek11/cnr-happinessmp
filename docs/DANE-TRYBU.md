@@ -166,6 +166,7 @@ Obrys 13 × 5.6 m, zapas 0.5 m. Baza według skanu. Acter i osadzenie modeli NIE
 | `Config.jump.spots[4].to` | -756.4, 1450.9, 2.4 |  |
 | `Config.jump.spots[5]` | 2383.2, 270.2, 6.3 |  |
 | `Config.jump.spots[5].to` | 2393.9, 511.4, 6.3 |  |
+| `Config.meet` | -1103, 651, 8.7 |  |
 | `Config.parking[1]` | -282.44, -595.62, 5.22 | 210.0 |
 | `Config.parking[2]` | -275.19, -591.43, 5.22 | 210.0 |
 | `Config.parking[3]` | -289.85, -599.89, 5.22 | 210.0 |
@@ -221,6 +222,20 @@ Obrys 13 × 5.6 m, zapas 0.5 m. Baza według skanu. Acter i osadzenie modeli NIE
 | `Config.scenery.lights[4]` | -316.2, -596, 6 |  |
 | `Config.scenery.lights[5]` | -306, -611.9, 6 |  |
 | `Config.scenery.lights[6]` | -254.5, -626, 7 |  |
+| `Config.scenery.meet.lights[1]` | -1109, 663, 12 |  |
+| `Config.scenery.meet.lights[2]` | -1096, 663, 12 |  |
+| `Config.scenery.meet.lights[3]` | -1112, 633, 12 |  |
+| `Config.scenery.meet.lights[4]` | -1096, 633, 12 |  |
+| `Config.scenery.meet.objects[1]` | -1109, 663, 7.8 |  |
+| `Config.scenery.meet.objects[2]` | -1096, 663, 7.5 |  |
+| `Config.scenery.meet.objects[3]` | -1112, 633, 7.88 |  |
+| `Config.scenery.meet.objects[4]` | -1096, 633, 7.5 |  |
+| `Config.scenery.meet.objects[5]` | -1108, 632, 7.77 | 180 |
+| `Config.scenery.meet.objects[6]` | -1110, 635, 7.82 | 90 |
+| `Config.scenery.meet.objects[7]` | -1112, 663, 7.88 |  |
+| `Config.scenery.meet.objects[8]` | -1095, 663, 7.5 |  |
+| `Config.scenery.meet.objects[9]` | -1110.5, 632, 7.84 |  |
+| `Config.scenery.meet.people[1]` | -1106.8, 635, 8.74 | 340 |
 | `Config.scenery.objects[1]` | -309, -618.7, 4 |  |
 | `Config.scenery.objects[2]` | -305.6, -618.7, 4 |  |
 | `Config.scenery.objects[3]` | -308.8, -613.8, 4 |  |
@@ -351,6 +366,16 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 | `Config.scenery.dealer.objects[7]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
 | `Config.scenery.dealer.people[1]` | `M_Y_BUSINESS_01` | `0x5B404032` |
 | `Config.scenery.dealer.people[2]` | `F_Y_BUSINESS_01` | `0x1B0DCC86` |
+| `Config.scenery.meet.objects[1]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
+| `Config.scenery.meet.objects[2]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
+| `Config.scenery.meet.objects[3]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
+| `Config.scenery.meet.objects[4]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
+| `Config.scenery.meet.objects[5]` | `EC_hbr_bench_1` ⚠ | `0x383A7589` |
+| `Config.scenery.meet.objects[6]` | `EC_hbr_bench_1` ⚠ | `0x383A7589` |
+| `Config.scenery.meet.objects[7]` | `CJ_BARRIER_8` ⚠ | `0xF0BC89EB` |
+| `Config.scenery.meet.objects[8]` | `CJ_BARRIER_8` ⚠ | `0xF0BC89EB` |
+| `Config.scenery.meet.objects[9]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
+| `Config.scenery.meet.people[1]` | `M_M_LAWYER_01` | `0x918DD1CF` |
 | `Config.scenery.objects[1]` | `BM_cont_blue` ⚠ | `0x6005BC67` |
 | `Config.scenery.objects[2]` | `BM_cont_Red` ⚠ | `0x54DF5524` |
 | `Config.scenery.objects[3]` | `CJ_IND_CRATE_2` ⚠ | `0xC94E6B80` |
@@ -617,8 +642,8 @@ Najem od drugiej dostawy kosztuje 30% stawki przed premią firmy. Odzyskanie wra
 | `m4` | Karabinek | 15 | 240 | 16 | $10000 |
 | `sniper` | Karabin snajperski | 17 | 30 | 20 | $15000 |
 
-## ⚠ Modele spoza list GTA IV i TBoGT (58)
+## ⚠ Modele spoza list GTA IV i TBoGT (60)
 
-`ADDER`, `ASEA`, `BALLER`, `BM_CONE_1`, `BM_IND_CRATE_01`, `BM_IND_CRATE_02`, `BM_IND_CRATE_03`, `BM_cont_Red`, `BM_cont_blue`, `BM_cratepallate`, `BM_drum_1`, `BM_drum_10`, `BM_generator_2`, `BM_newskiosk`, `BM_vend_snak`, `BM_vend_soda1`, `BOOR`, `CHEETAH1`, `CJ_BIN_1`, `CJ_BRIAZER`, `CJ_IND_CRATE_2`, `CJ_IND_LIGHT_1`, `CJ_IND_LIGHT_2`, `CJ_IND_LIGHT_4`, `CJ_IND_WOODPILE_5`, `CJ_PORTA_CABIN_1`, `CJ_Pallet_trolly_2`, `COMET2`, `E2_Parachute`, `EC_hbr_bench_1`, `EC_hbr_bench_2`, `EC_hbr_trucktyre`, `EC_trailer_Ptank1`, `ELEGY`, `ELEGY2`, `FELON`, `GAUNTLET`, `GB_CAFEchair1`, `GB_CAFEtable1`, `GB_hotdogstand01`, `GB_plantpotext01`, `GB_portaloo01`, `ISSI`, `KANJO`, `KURUMA`, `PANTO`, `PHOENIX`, `PICADOR`, `REMUS`, `ROCOTO`, `RT3000`, `SULTAN2`, `TORERO`, `TORNADO`, `TURISMO2`, `VACCA`, `YOSEMITE2`, `Z190`
+`ADDER`, `ASEA`, `BALLER`, `BM_CONE_1`, `BM_IND_CRATE_01`, `BM_IND_CRATE_02`, `BM_IND_CRATE_03`, `BM_cont_Red`, `BM_cont_blue`, `BM_cratepallate`, `BM_drum_1`, `BM_drum_10`, `BM_generator_2`, `BM_newskiosk`, `BM_vend_snak`, `BM_vend_soda1`, `BOOR`, `CHEETAH1`, `CJ_BARRIER_8`, `CJ_BIN_1`, `CJ_BRIAZER`, `CJ_IND_CRATE_2`, `CJ_IND_LIGHT_1`, `CJ_IND_LIGHT_2`, `CJ_IND_LIGHT_4`, `CJ_IND_WOODPILE_5`, `CJ_PORTA_CABIN_1`, `CJ_Pallet_trolly_2`, `COMET2`, `E2_Parachute`, `EC_hbr_bench_1`, `EC_hbr_bench_2`, `EC_hbr_trucktyre`, `EC_trailer_Ptank1`, `ELEGY`, `ELEGY2`, `FELON`, `GAUNTLET`, `GB_CAFEchair1`, `GB_CAFEtable1`, `GB_hotdogstand01`, `GB_plantpotext01`, `GB_portaloo01`, `ISSI`, `KANJO`, `KURUMA`, `NY_MAN_FD_LAMP1`, `PANTO`, `PHOENIX`, `PICADOR`, `REMUS`, `ROCOTO`, `RT3000`, `SULTAN2`, `TORERO`, `TORNADO`, `TURISMO2`, `VACCA`, `YOSEMITE2`, `Z190`
 
 Serwer ma epizod 2 (TBoGT), a dokumentacja HappinessMP nie wymienia ich ani przy GTA IV, ani przy TBoGT. **Mogą się nie wczytać.** W grze wystarczy podejść do sprzedawcy w salonie i wybrać takie auto: jeśli obok menu nic się nie pojawi, a w logu gry jest `Nie wczytano modelu`, trzeba je usunąć albo podmienić. Kupno auta, którego gra nie ma, i tak pobierze pieniądze.

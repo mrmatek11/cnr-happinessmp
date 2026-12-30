@@ -1,0 +1,16 @@
+CnR.addTexts({
+  place_meet = { pl = "Nocny zlot", en = "Night car meet" },
+  ui_fun_meet = { pl = "Zlot w Alderney", en = "Alderney car meet" },
+  ui_fun_meet_note = { pl = "Trasa do organizatora. Na parkingu zobaczysz listę aut i czas do końca głosowania.", en = "Route to the organiser. At the car park, see the entries and time left to vote." },
+  meet_action = { pl = "Zlot i głosowanie", en = "Car meet and voting" },
+  meet_route = { pl = "Zlot w Alderney za %d m. Zaparkuj i podejdź do organizatora.", en = "Alderney meet in %d m. Park and walk over to the organiser." },
+  help_meet = { pl = "Zlot /meet trasa lub lista, /enter klucz auta przy organizatorze, /vote ID właściciela. Zostań do końca.", en = "Meet /meet route or list, /enter car key at the organiser, /vote owner ID. Stay until the end." },
+  meet_time_chat = { pl = "Do końca głosowania zostało %d min.", en = "Voting ends in %d min." },
+  meet_line = { pl = "[%d] %s wystawia %s", en = "[%d] %s entered %s" },
+  meet_far = { pl = "Podejdź do organizatora zlotu.", en = "Go to the meet organiser." },
+  meet_busy = { pl = "Masz już zgłoszenie albo parking jest pełny.", en = "You already entered or the lot is full." },
+  meet_invalid = { pl = "Głos odrzucony. Głosuj na miejscu raz na konto i IP. Wybierz cudze auto spoza ekipy, gangu i swojego IP.", en = "Vote declined. Vote on site once per account and IP. Choose another owner outside your party, gang and IP." },
+  meet_vote = { pl = "Głos przyjęty na auto gracza %s.", en = "Vote recorded for the car entered by %s." },
+  meet_draw = { pl = "Zlot zakończony bez zwycięzcy. Remis lub brak głosów.", en = "Meet ended without a winner. Tie or no votes." },
+  meet_result = { pl = "Zlot wygrywa %s (%s). Głosy: %d. Nagroda: $%d.", en = "%s wins the meet (%s). Votes: %d. Prize: $%d." },
+})

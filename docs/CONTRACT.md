@@ -36,6 +36,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/missions.lua, client/missions.lua, shared/missions.lua, shared/text_missions.lua | strzelaniny dla 1-2 osób: przeciwników prowadzi klient otwierającego, serwer pilnuje czasu, terenu i drogi | wspólne |
 | server/jump.lua, client/jump.lua, shared/text_jump.lua | skoki ze spadochronem: start, lot na kliencie, ocena lądowania na serwerze | wspólne |
 | server/atm.lua, client/atm.lua, shared/text_atm.lua | bankomaty z mapy gry: lista w bazie, szukanie przez klienta administratora, wpłata | wspólne |
+| server/meet.lua, client/meet.lua, shared/text_meet.lua | Zlot, Config.meet. NIESPRAWDZONE w grze. Serwer zna własność, nie widzi zaparkowanego auta. | wspólne |
 | server/club.lua, client/club.lua, shared/text_club.lua | noc w klubie: /club, /dance | 4. Auta i prace |
 | server/race.lua, client/race.lua, shared/text_race.lua | uliczne wyścigi: zapisy, punkty, pula, nagrody | 4. Auta i prace |
 | server/doublehit.lua | premia za dwa napady ekipy naraz | 2. Policja |
@@ -389,6 +390,10 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:drift:start` | - | alive | początek combo: w aucie, świeża pozycja |
 | `cnr:drift:stop` | points:int od `drift.minScore` | alive | koniec combo: trwa od `cnr:drift:start`, minimalny czas i droga według serwera; punkty są cięte |
 | `cnr:drift:info` | - | - | `/drift`: własny rekord i najlepsi |
+| `cnr:meet` | - | - | `/meet` i Rozrywka, trasa lub lista aut i czas rundy |
+| `cnr:meet:start` | 1 | alive | lista przy organizatorze |
+| `cnr:meet:enter` | klucz auta | alive | `/enter klucz` przy organizatorze, własność z bazy |
+| `cnr:meet:vote` | ID gracza | alive | `/vote ID` na zlocie, raz na konto i IP |
 | `cnr:club` | - | - | `/club`: godziny albo odległość i trasa do dzisiejszego klubu |
 | `cnr:dance` | - | alive | `/dance`: w promieniu `club.radius` od włączonego klubu, pieszo, przerwa `club.dance` |
 | `cnr:race:quit` | - | - | `/race quit`: bierze udział |
@@ -491,6 +496,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:atms` | lista {x, y, z} | bankomaty do dopisania: całość przy wejściu, potem po jednym |
 | `cnr:drop` | x, y, z, active, cash, msLeft | własna gotówka w miejscu śmierci (w każdej roli, także po powrocie do gry); active = false usuwa znacznik i licznik |
 | `cnr:stash` | x, y, z, near | skrytka w pobliżu; near = false usuwa znacznik |
+| `cnr:meet:route` | ID | trasa do organizatora z Config.scenery.meet.people[1] |
 | `cnr:club` | x, y, z, active | znacznik i trasa do dzisiejszego klubu; active = false usuwa |
 | `cnr:dance` | - | zatańcz przez `club.dance` ms |
 | `cnr:export` | model | poszukiwane auto, tylko dla cywilów |
@@ -571,7 +577,7 @@ Panel zadań na HUD bierze dane z `daily`: `first`, dopóki nieskończone, potem
 
 Menu stoi przy lewej krawędzi. `main` zaczyna od kafelków działów po trzy w rzędzie (góra i dół o rząd, lewo i prawo o jeden), pozostałe menu od pierwszej zakładki. Otwarte menu jest nad czatem (`WebUI.SetZIndex`). Fokus strony nie blokuje pada, więc krzyżak przy otwartym menu działa też w grze. Nie wołać `SetPlayerControlForTextChat`: w 0.2 po zamknięciu menu gracz zostawał bez sterowania.
 
-Menu (`open.menu`) i zakładki: `login`; `main` (profil z poziomem i odblokowaniami, wyzwania dnia, praca, rozrywka (na górze co trwa, na dole redzone z odległościami i pierwszą trójką; dane tylko przy otwarciu zakładki, przez `cnr:events` i `cnr:redzone:info` z "menu"; przyciski wysyłają te same zdarzenia co komendy: `cnr:race`, `cnr:race:quit`, `cnr:waves`, `cnr:hill`, `cnr:manhunt`, `cnr:stash`, `cnr:club`, `cnr:case`, `cnr:blackmarket`), auta, ekipa, poszukiwani, ustawienia ze zmianą hasła i pomoc, dla administratora także Admin); `base` (rola, auta, moje auta, broń, stroje, ubrania (`look`), bank); `dealer` (auta, moje auta); `guns` (broń, zakupy); `clothes` (stroje, ubrania (`look`)); `bank`; `food`, `shop`, `bar`, `club`, `hospital`, `police`, `garage` (zakupy; `garage` także moje auta; `police` i `hospital` także auto służbowe, a `police` też rola, stroje i broń służbowa; `club` także taniec, `cnr:dance`); `market` (broń u handlarza z czarnego rynku). W bazie są też zakupy, w menu `bank` skok na sejf, a u policjanta w Poszukiwanych wezwanie wsparcia.
+Menu (`open.menu`) i zakładki: `login`; `main` (profil z poziomem i odblokowaniami, wyzwania dnia, praca, rozrywka (na górze co trwa, na dole redzone z odległościami i pierwszą trójką; dane tylko przy otwarciu zakładki, przez `cnr:events` i `cnr:redzone:info` z "menu"; przyciski wysyłają te same zdarzenia co komendy: `cnr:race`, `cnr:race:quit`, `cnr:waves`, `cnr:hill`, `cnr:manhunt`, `cnr:stash`, `cnr:club`, `cnr:meet`, `cnr:case`, `cnr:blackmarket`), auta, ekipa, poszukiwani, ustawienia ze zmianą hasła i pomoc, dla administratora także Admin); `base` (rola, auta, moje auta, broń, stroje, ubrania (`look`), bank); `dealer` (auta, moje auta); `guns` (broń, zakupy); `clothes` (stroje, ubrania (`look`)); `bank`; `food`, `shop`, `bar`, `club`, `hospital`, `police`, `garage` (zakupy; `garage` także moje auta; `police` i `hospital` także auto służbowe, a `police` też rola, stroje i broń służbowa; `club` także taniec, `cnr:dance`); `market` (broń u handlarza z czarnego rynku). W bazie są też zakupy, w menu `bank` skok na sejf, a u policjanta w Poszukiwanych wezwanie wsparcia.
 Menu (`open.menu`) i zakładki: `login`; `main` (profil z poziomem i odblokowaniami, wyzwania dnia, praca, rozrywka (na górze co trwa, na dole redzone z odległościami i pierwszą trójką; dane tylko przy otwarciu zakładki, przez `cnr:events` i `cnr:redzone:info` z "menu"; przyciski wysyłają te same zdarzenia co komendy: `cnr:race`, `cnr:race:quit`, `cnr:waves`, `cnr:hill`, `cnr:manhunt`, `cnr:stash`, `cnr:case`, `cnr:blackmarket`), auta, ekipa, poszukiwani, ustawienia ze zmianą hasła i pomoc, dla administratora także Admin); `base` (rola, auta, moje auta, broń, stroje, ubrania (`look`), bank); `dealer` (auta, moje auta); `guns` (broń, zakupy); `clothes` (stroje, ubrania (`look`)); `bank`; `food`, `shop`, `bar`, `club`, `hospital`, `police`, `garage` (zakupy; `garage` zamiast nich warsztat z naprawą, a także moje auta; `police` i `hospital` także auto służbowe, a `police` też rola, stroje i broń służbowa); `market` (broń u handlarza z czarnego rynku). W bazie są też zakupy, w menu `bank` skok na sejf, a u policjanta w Poszukiwanych wezwanie wsparcia.
 Nazwy: auto = `item_<key>`, broń i zakupy = `item_<key>`, strój = `skin_<MODEL>`, rola = `role_<rola>`, wyzwanie = `daily_<key>`, bonus dnia = `day_<key>`, miejsce = `place_<typ>`.
 
@@ -682,6 +688,8 @@ Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się 
 - Drift: serwer nie widzi kąta, kierowcy ani zderzeń. Oszust jadący prosto dostanie najwyżej `drift.hourMoney` na godzinę, ale może wpisać się do rekordów i wygrać konkurs wynikiem do granicy.
 - Pierwsza pozycja po wejściu jest przyjmowana bez sprawdzania, więc oszust może się przenieść przez ponowne wejście.
 - Ograniczenie: oszust może "jechać" do limitu prędkości bez auta i może kłamać, że nie jest ranny. Nagrody mają dlatego minimalny czas i cooldown.
+
+- Zlot (NIESPRAWDZONE w grze) działa całą dobę, noc według `scenery.night` zmienia oświetlenie. Pierwsze zgłoszenie uruchamia rundę. Przy organizatorze do 6 m zgłaszasz jedno auto, na placu do 27 m od środka głosujesz. Liczą się obecni, jedno konto i IP głosuje raz. Serwer wyklucza głosy powiązanych przez `CnR.linked`. Reset i opuszczenie terenu usuwają zgłoszenie i unieważniają głos bez zwrotu prawa głosowania. Remis lub brak głosów kończy rundę bez zwycięzcy. Warunki wypłaty w [EKONOMIA.md](EKONOMIA.md).
 
 ## 10. Do potwierdzenia w grze
 

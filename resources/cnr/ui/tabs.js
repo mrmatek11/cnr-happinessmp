@@ -263,6 +263,7 @@ const VIEWS = {
       h("ul.items.two", { "data-k": "find" },
         item("hill", "fun", "cnr:hill", t("ui_fun_hill"), null),
         item("stash", "fun", "cnr:stash", t("ui_fun_stash"), null, { desc: t("ui_fun_stash_note") }),
+        item("meet", "fun", "cnr:meet", t("ui_fun_meet"), null, { desc: t("ui_fun_meet_note") }),
         item("club", "fun", "cnr:club", t("ui_fun_club"), null, { desc: t("ui_fun_club_note") }),
         item("case", "fun", "cnr:case", t("ui_fun_case"), null),
         item("market", "fun", "cnr:blackmarket", t("ui_fun_market"), null),
