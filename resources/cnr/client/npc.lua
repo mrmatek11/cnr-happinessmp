@@ -36,6 +36,7 @@ local function create(slot, entry, model, z)
   local place = entry.place
   local ped = Game.CreateChar(1, model, place.x + 0.0, place.y + 0.0, z + 0.0, false)
   entry.ped, entry.at = ped, System.GetTime()
+  CnR.pedRoom(ped, entry, place)
   Game.SetCharDefaultComponentVariation(ped)
   Game.SetBlockingOfNonTemporaryEvents(ped, true)
   -- NIESPRAWDZONE w grze: napastnik przy bankomacie pozostaje przy znaczniku.
@@ -126,6 +127,7 @@ local function update(slot, place, number, me)
   if defense and defense.slot == slot and defense.dead then return end
   local entry = peds[slot]
   if entry and entry.ped and not entry.fighting then
+    CnR.pedRoom(entry.ped, entry, place)
     local x, y, z = Game.GetCharCoordinates(entry.ped)
     local fell = place.inside and place.z - z > Config.npc.fall -- wnętrze wczytało się za późno i wpadł pod podłogę
     -- przepchnięty wraca na miejsce; przerwa, bo coś może tam stać na stałe

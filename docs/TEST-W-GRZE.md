@@ -2,7 +2,13 @@
 
 Do pierwszych prób wystarczy jeden PC. Wypłaty zależne od IP sprawdź na dwóch różnych łączach, a zlot na trzech. [Arkusz wyników](WYNIKI-TESTOW.md). `settings.example.xml` ma włączony tryb `developer`: połącz się, naciśnij F1 i wpisz `newinstance`, a otworzy się drugi klient z nickiem `Nick_2`. Komunikaty `[TEST]` trafiają też do logu gry (folder `logs`). Współrzędne sklepów pochodzą z internetu i mogą być nietrafione.
 
-### 0.7.11 — przywołanie (NIESPRAWDZONE w grze)
+### 0.7.12 — widoczność postaci (NIESPRAWDZONE w grze)
+
+1. Przejdź Triadę i Lost samemu i we dwóch. Na obu klientach sprawdź widoczność na schodach, piętrach i po przejściu przeciwnika przez drzwi. Szczególnie sprawdź numery 3 i 7 u Triady oraz 1–4 w Lost.
+2. Około 2 s po pojawieniu się pierwszych przeciwników sprawdź pojedynczy wpis `[cnr] mission_dragon roomZero=0 roomNonzero=24` i analogicznie Lost (0 i 18). Liczby dotyczą aktualnie widocznych dla skryptu postaci. W magazynie przy pełnej obsadzie oczekuj 1 i 17. Sprawdź nr 2 na zewnątrz oraz 6 i 7 przy bocznej sali. W ruinach szpitala i na budowie brak klucza jest oczekiwany.
+3. Podejdź do sprzedawców w sklepach, Burger Shot, barach, klubach i banku. Sprawdź widoczność i rozmowę również po odejściu i powrocie.
+
+### 0.7.11 — przywołanie (dojazd własnego auta potwierdzony)
 
 1. Daleko od bazy zamów aktywne auto przez M → Moje auta i od razu ponów przez `/car KLUCZ`. Sprawdź jeden licznik, co najmniej 15 s, jeden pojazd, wygląd i ikonę. Powtórz dla policjanta przez menu pracy i `/service`. Sprawdź PL i EN oraz trzy kafelki w rzędzie.
 2. Stań na węźle drogi, drugie miejsce zajmij autem. Sprawdź kolejne miejsce, także pod wiaduktem i w tunelu. Zablokuj wszystkie miejsca. Stare auto ma zostać. W bazie sprawdź parking. Z pasażerem w starym aucie wymiana ma się nie udać. Po jego wyjściu zamów ponownie, porównaj widok obu graczy.
@@ -17,7 +23,7 @@ Do pierwszych prób wystarczy jeden PC. Wypłaty zależne od IP sprawdź na dwó
 3. Zużyj ostatni nabój, mołotow i bombę rurową. Sprawdź, czy GTA pozwala odczytać zero przed usunięciem broni. Po ponownym wejściu broń powinna zostać w ekwipunku z zerem, także po restarcie zasobu.
 4. Przełączaj w ekwipunku i pod TAB pary pistol/deagle, uzi/mp5 i ak47/m4. Porównaj osobne zapasy po zmianach, także podczas ładowania modeli. Sprawdź, czy GTA nie sumuje amunicji i nie zmienia licznika wypartej broni.
 5. Zużyj naboje w służbie i po wydaniu przez admina lub redzone. Wróć do cywila i porównaj prywatny stan. Sprawdź też misję oraz odnowienie sprzętu policji po przerwie.
-6. Strzelanina u Triady i w klubie Lost: czy na każdym piętrze widać drzwi, poręcze i wyposażenie, a przeciwnicy nie znikają. Gdy czegoś brakuje, w konsoli szukaj linii `[cnr] mission_dragon interior=`.
+6. Strzelanina u Triady i w klubie Lost: czy na każdym piętrze widać drzwi, poręcze i wyposażenie, a przeciwnicy nie znikają. Od 0.7.12 sprawdź liczniki pokojów powyżej.
 7. Szlabany na spawnie i przy budkach z mapy: stoją na ziemi, ramię się podnosi i opada.
 
 ### 0.7.2 — bazy załadunku (NIESPRAWDZONE w grze)

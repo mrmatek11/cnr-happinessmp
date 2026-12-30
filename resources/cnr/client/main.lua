@@ -206,6 +206,35 @@ function CnR.roadSpot(me, cfg, fits)
   end
 end
 
+-- NIESPRAWDZONE w grze: pokój postaci może być lokalny. Wywołanie przy tworzeniu i co 250 ms.
+-- Czekamy na wnętrze, a po pierwszym zapisie sprawdzamy tylko raz, czy klucz się utrzymał.
+function CnR.pedRoom(ped, entry, at)
+  if entry.roomDone or not (at.room or at.inside) then return end
+  local now = System.GetTime()
+  if now < (entry.roomAt or 0) then return end
+  entry.roomAt = now + 500
+  if Game.GetKeyForCharInRoom(ped) ~= 0 then
+    entry.roomDone = true
+    return
+  end
+  local interior = Game.GetInteriorAtCoords(at.x + 0.0, at.y + 0.0, at.z + (at.inside and 0.0 or 1.0))
+  if interior <= 0 then return end
+  local key
+  if at.room then
+    key = Game.GetHashKey(at.room)
+  else
+    local _, char = CnR.me()
+    local me = CnR.here()
+    local x, y, z = Game.GetCharCoordinates(ped)
+    if math.abs(me.z - z) > 1.5 or CnR.distance(me, { x = x, y = y, z = z }) > 5 then return end
+    if Game.GetInteriorFromChar(char) ~= interior or Game.GetInteriorAtCoords(x, y, z) ~= interior then return end
+    key = Game.GetKeyForCharInRoom(char)
+    if key == 0 then return end
+  end
+  Game.SetRoomForCharByKey(ped, key)
+  if entry.roomTried then entry.roomDone = true else entry.roomTried = true end
+end
+
 -- Tylko z wątku. Zmiana modelu zabiera broń.
 function CnR.loadModel(name, hash)
   local model = hash or Game.GetHashKey(name)

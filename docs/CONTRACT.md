@@ -435,7 +435,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:mission` | - | - | `/mission`: trasa do najbliższej strzelaniny |
 | `cnr:mission:start` | numer 1..#`missions.spots` | civ, alive | pieszo przy starcie, bez gwiazdek i zajęcia; dołącza jeden partner z ekipy w `missions.gather` |
 | `cnr:mission:clear` | - | civ, alive | tylko otwierający; wygrana nie wcześniej niż po `perEnemy` na przeciwnika |
-| `cnr:mission:peds` | numery sieciowe po przecinku | civ, alive | tylko otwierający; serwer podaje je partnerowi |
+| `cnr:mission:peds` | numery sieciowe w kolejności enemies, 0 dla brakujących | civ, alive | tylko otwierający; serwer podaje je partnerowi |
 | `cnr:jump` | - | - | `/jump`: trasa do najbliższego skoku |
 | `cnr:jump:start` | numer 1..#`jump.spots` | alive | pieszo przy starcie, bez gwiazdek i zajęcia; serwer dopuszcza teleport w górę |
 | `cnr:jump:land` | - | alive | tylko po starcie, między `jump.minTime` a `jump.time`; odległość od celu serwer liczy ze swojej pozycji |
@@ -503,7 +503,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:mission:alarm` | numer, active | do policji: strzelanina trwa albo się skończyła |
 | `cnr:mission:route` | numer | trasa do startu strzelaniny |
 | `cnr:mission:go` | numer, miejsce 1-2, ID partnera albo 0, msLeft | początek; miejsce 1 prowadzi przeciwników |
-| `cnr:mission:peds` | numery po przecinku | do partnera: kropki na mapie |
+| `cnr:mission:peds` | numery po przecinku | partner przypisuje kropki i pokoje według indeksu w enemies |
 | `cnr:mission:end` | numer, wyjście:bool | koniec; true = przeniesienie z wnętrza na start |
 | `cnr:jump:route` | numer | trasa do startu skoku |
 | `cnr:jump:go` | numer | przeniesienie nad start i znacznik celu |
@@ -757,3 +757,9 @@ NIESPRAWDZONE w grze. Podczas zmiany modelu i odrodzenia odczyt jest wstrzymany.
 
 Jedno player.carCall dla /car KLUCZ i policyjnego /service z menu lub czatu. Serwer sprawdza CnR.able, kurs ciężarówką, wyścig, misję, napad i rolę (zwykłe zadanie nie blokuje, walka odsuwa wydanie o Config.carCall.combat, wrak nie blokuje wymiany), przy wydaniu także świeżą pozycję, własność ze stanem albo rangę. Reset, sprzedaż i parkowanie anulują zamówienie. Config.carCall.wait od zamówienia i wreck od raportu (ms), obowiązuje najpóźniejszy termin łącznie z pozostałą przerwą po odbiorze na parkingu. Termin wraku w cooldowns konta. Zwykłe wydanie z komisariatu zachowuje carCooldown i rezerwację, nie omija kolejki ani kary za wrak.
 Numer issue w cnr:car:spawn także dla radiowozów i osobówek. Tylko ciężarówki korzystają z car:health i płatnego odzyskania. Klient sprawdza wnętrze, pasażerów i wolne węzły drogi. Serwer widzi trafienia graczy, nie widzi auta ani przemilczanego wraku.
+
+## Pokoje postaci 0.7.12 (NIESPRAWDZONE w grze)
+
+Klient otwierającego i partner po odebraniu postaci używają lokalnego `room` z konfiguracji. `CnR.pedRoom` sprawdza wnętrze przez `GetInteriorAtCoords` metr nad punktem przeciwnika lub na wysokości NPC. Przy dodatnim numerze wnętrza i zerowym kluczu postaci wywołuje `SetRoomForCharByKey(ped, GetHashKey(room))`. Po 500 ms ponawia zapis najwyżej raz, jeśli klucz nadal wynosi 0. Nie przywraca pokoju po przejściu przez portal. NPC oznaczony `inside` bez znanego pokoju może przejąć niezerowy klucz gracza w tym samym wnętrzu do 5 m i przy różnicy wysokości do 1,5 m. Po zmianie współrzędnych przez administratora stary pokój traci ważność.
+
+Źródłem przypisań są lokalne granice i portale MLO po odjęciu pozycji instancji i obrocie do osi wnętrza. W E2_Office start pierwszego gracza metr nad podłogą wypada w przybliżeniu w (−6,24 m, 12,75 m, −15,84 m), między portalami 0–17 i 17–16. Klucz GtaMloRoom19 wynosi −860971145. Pokoje schodów i punkty na granicach wymagają próby w grze.

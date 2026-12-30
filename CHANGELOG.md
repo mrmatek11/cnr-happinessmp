@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.7.12
+
+- Każdy z 59 przeciwników w biurowcu Triady, klubie Lost i magazynie ma przypisany pokój. Obaj klienci ustawiają go po wczytaniu wnętrza. Ta sama funkcja obsługuje 17 NPC w lokalach. Po około 2 s konsola podaje liczbę przeciwników z pokojem i bez niego. NIESPRAWDZONE w grze.
+
 ## 0.7.11
 
 - Cywil zamawia własne auto przez M lub `/car KLUCZ`, policjant radiowóz przez M lub `/service` także poza bazą i komisariatem. Serwer odlicza co najmniej 15 s od zamówienia i 45 s od zgłoszenia wraku. Pozostały czas widać na HUD.

@@ -576,3 +576,26 @@ Mock.fire(0, "cnr:place:update", 1, other.x, other.y, other.z, 42, true)
 Mock.run(1000)
 assert(not pedAt(first) and Client.count(Client.calls, "Game.RemoveBlip") == 2)
 assert(Client.count(Client.calls, "Game.AddBlipForCoord") == shops + 1)
+
+fresh()
+local store = Config.places[1]
+local native = Client.natives
+native.GetInteriorAtCoords = function() return 42 end
+native.GetInteriorFromChar = function() return 42 end
+native.GetKeyForCharInRoom = function(h) return h == 1 and 123 or peds[h].key or 0 end
+native.SetRoomForCharByKey = function(h, key) peds[h].key = key end
+go(store)
+assert(pedAt(store).key == Game.GetHashKey("C_RETAIL_14x10_Room01"))
+go(store, 60)
+store.room = nil
+go(store, 8)
+assert(not pedAt(store).key)
+native.GetInteriorFromChar = function() return 43 end
+go(store)
+assert(not pedAt(store).key)
+native.GetInteriorFromChar = function() return 42 end
+me.z = store.z + 3
+Mock.run(750)
+assert(not pedAt(store).key)
+go(store)
+assert(pedAt(store).key == 123)

@@ -49,11 +49,6 @@ local function place(at, r)
       Thread.Pause(0)
       if run ~= r or stopped then return end
     end
-    pcall(function() -- sama diagnostyka: jej błąd nie może zatrzymać misji
-      local view = Game.GetKeyForViewportInRoom(Game.GetGameViewportId())
-      Console.Log(("[cnr] %s interior=%s charInterior=%s room=%s viewport=%s scene=%s"):format(r.spot.name, interior,
-        Game.GetInteriorFromChar(char), Game.GetKeyForCharInRoom(char), view, tostring(Game.IsInteriorScene())))
-    end)
   else
     Game.ClearRoomForChar(char) -- NIESPRAWDZONE w grze: bez tego na ulicy zostaje pokój wnętrza
   end
@@ -73,8 +68,16 @@ local function position(char)
   return { x = x, y = y, z = z }
 end
 
+local function register(r, ped, at)
+  local entry = { blip = Game.AddBlipForChar(ped), at = at }
+  r.peds[ped] = entry
+  r.logAt = r.logAt or System.GetTime() + 2000
+  CnR.pedRoom(ped, entry, at)
+end
+
 -- tylko z wątku: wczytanie modelu czeka
-local function spawn(r, e)
+local function spawn(r, index)
+  local e = r.spot.enemies[index]
   local model = r.models[e.model] or CnR.loadModel(e.model)
   if run ~= r then
     if model and not r.models[e.model] then Game.MarkModelAsNoLongerNeeded(model) end
@@ -86,18 +89,17 @@ local function spawn(r, e)
   if not ped or ped == 0 or not Game.DoesCharExist(ped) then return end
   local weapon = Config.weapons[e.weapon]
   Game.SetCharHeading(ped, e.heading + 0.0)
-  -- Przeciwnicy stoją na różnych piętrach. Ich pokoje wybiera gra.
   Game.SetCharDefaultComponentVariation(ped)
   Game.SetBlockingOfNonTemporaryEvents(ped, true)
   Game.SetCharDropsWeaponsWhenDead(ped, false)
   Game.SetCharHealth(ped, cfg.health)
   Game.SetCharAccuracy(ped, cfg.accuracy)
   Game.GiveWeaponToChar(ped, weapon.id, weapon.ammo, true)
-  r.peds[ped] = { blip = Game.AddBlipForChar(ped) }
+  register(r, ped, e)
   if r.mate ~= 0 then
     local id = Game.GetNetworkIdFromPed(ped)
     Game.SetNetworkIdExistsOnAllMachines(id, true)
-    r.ids[#r.ids + 1] = id
+    r.ids[index] = id
   end
   return true
 end
@@ -120,8 +122,8 @@ local function lead(r)
     targets[#targets + 1] = { char = char, at = position(char), shooting = Game.IsCharShooting(char) }
   end
   for i = #r.left, 1, -1 do
-    local e = r.left[i]
-    if CnR.distance(here, e) <= cfg.stream and spawn(r, e) then table.remove(r.left, i) end
+    local e = r.spot.enemies[r.left[i]]
+    if CnR.distance(here, e) <= cfg.stream and spawn(r, r.left[i]) then table.remove(r.left, i) end
     if run ~= r then return end
   end
   for ped, e in pairs(r.peds) do
@@ -136,7 +138,7 @@ local function lead(r)
       end
     end
   end
-  local next_ = not next(r.peds) and r.left[#r.left]
+  local next_ = not next(r.peds) and r.spot.enemies[r.left[#r.left]]
   if next_ then CnR.marker("mission_next", next_.x, next_.y, next_.z, 3) else CnR.unmark("mission_next") end
   local now = System.GetTime()
   if now < r.renew then return end
@@ -145,18 +147,32 @@ local function lead(r)
   if #r.left == 0 and not next(r.peds) then Events.CallRemote("cnr:mission:clear", {}) end
 end
 
--- partner tylko pokazuje kropki
+-- Partner dostaje numery w kolejności z konfiguracji, także przy wczytywaniu partiami.
 local function follow(r)
-  for id in pairs(r.wanted) do
+  for id, at in pairs(r.wanted) do
     local ped = Game.GetPedFromNetworkId(id)
     if ped and ped > 0 and Game.DoesCharExist(ped) then
       r.wanted[id], r.known[id] = nil, true
-      if not Game.IsCharDead(ped) then r.peds[ped] = { blip = Game.AddBlipForChar(ped) } end
+      if not Game.IsCharDead(ped) then register(r, ped, at) end
     end
   end
   for ped in pairs(r.peds) do
     if not Game.DoesCharExist(ped) or Game.IsCharDead(ped) then forget(r, ped) end
   end
+end
+
+local function rooms(r)
+  if not r.logAt then return end
+  for ped, entry in pairs(r.peds) do CnR.pedRoom(ped, entry, entry.at) end
+  if System.GetTime() < r.logAt then return end
+  r.logAt = math.huge
+  pcall(function()
+    local zero, assigned = 0, 0
+    for ped in pairs(r.peds) do
+      if Game.GetKeyForCharInRoom(ped) == 0 then zero = zero + 1 else assigned = assigned + 1 end
+    end
+    Console.Log(("[cnr] %s roomZero=%d roomNonzero=%d"):format(r.spot.name, zero, assigned))
+  end)
 end
 
 CnR.hear("cnr:mission:go", function(id, seat, mate, msLeft)
@@ -165,7 +181,13 @@ CnR.hear("cnr:mission:go", function(id, seat, mate, msLeft)
   CnR.unmark("mission")
   local spot = cfg.spots[id]
   local r = { spot = spot, leads = seat == 1, mate = mate, renew = 0, peds = {}, models = {}, ids = {},
-    left = seat == 1 and table.move(spot.enemies, 1, #spot.enemies, 1, {}) or {}, wanted = {}, known = {} }
+    left = {}, wanted = {}, known = {} }
+  if r.leads then
+    for i in ipairs(spot.enemies) do
+      r.left[i] = i
+      if mate ~= 0 then r.ids[i] = 0 end
+    end
+  end
   run = r
   CnR.timer("mission", msLeft)
   CnR.thread(function()
@@ -175,6 +197,7 @@ CnR.hear("cnr:mission:go", function(id, seat, mate, msLeft)
     if r.leads and mate ~= 0 then Game.ReserveNetworkMissionPeds(#spot.enemies) end
     while run == r do
       if r.leads then lead(r) else follow(r) end
+      if run == r then rooms(r) end
       Thread.Pause(Config.tick)
     end
   end)
@@ -182,9 +205,11 @@ end)
 
 CnR.hear("cnr:mission:peds", function(ids)
   if not run or run.leads then return end
+  local i = 0
   for text in ids:gmatch("%d+") do
+    i = i + 1
     local id = math.tointeger(tonumber(text))
-    if id and not run.known[id] then run.wanted[id] = true end
+    if id and id > 0 and not run.known[id] then run.wanted[id] = run.spot.enemies[i] end
   end
 end)
 
