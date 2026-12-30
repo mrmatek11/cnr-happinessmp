@@ -11,6 +11,7 @@ Stan na 30.12.2026. Co jest zrobione, co sprawdzone i co zostało. Pełna lista 
 
 ## Sprawdzone w grze
 
+- 0.7.11: przywołane własne auto dojeżdża do gracza (30.12.2026).
 - 0.6.10: napisy nad głowami i nad miejscami, pasek XP, bonus dnia i zadanie na HUD, auto z dodatku (Cheetah 1984) z teksturami, kołami i światłami.
 
 Nowszych zmian nikt jeszcze nie potwierdził w grze.
