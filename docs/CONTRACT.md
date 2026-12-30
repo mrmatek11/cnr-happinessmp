@@ -417,7 +417,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:gang:chat` | tekst:string | cooldown 1000 | jak czat ekipy, do członków gangu |
 | `cnr:place` | akcja (go/next/prev/set/off/list), id:int, heading:num | alive, dev i administrator, wybór na serwerze, set włącza miejsce ze świeżą przyjętą pozycją |
 | `cnr:place:ready` | id:int | alive, dev i administrator, jednorazowo po wczytaniu celu przed upływem limitu |
-| `cnr:test` | akcja, cel:int (ID gracza), wartość:string (do 240 bajtów, może być ""), heading:num | - | tylko administrator, co 100 ms; każda akcja trafia do server.log z `[TEST]` |
+| `cnr:test` | akcja, cel:int (ID gracza), wartość:string (do 240 bajtów, może być ""), heading:num | - | tylko administrator, co 100 ms; `/admin car NAZWA` wywołuje akcję `car` na sobie według klucza z `Config.cars`; każda akcja trafia do server.log z `[TEST]` |
 | `cnr:bike` | - | - | /bike lub kafelek Rozrywki, GPS do najbliższego startu |
 | `cnr:bike:start` | numer trasy | alive | pieszo przy pierwszej bramce, bez gwiazdek, CnR.free |
 | `cnr:bike:run` | - | alive | raz przy starcie po odliczaniu |

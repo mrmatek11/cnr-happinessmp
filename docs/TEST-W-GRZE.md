@@ -8,7 +8,7 @@ Do pierwszych prób wystarczy jeden PC. Wypłaty zależne od IP sprawdź na dwó
 2. Przy organizatorze wpisz `/enter comet` z własnym autem i bez niego. Sprawdź listę przez `/meet` i klawisz akcji, potem `/vote ID`. Spróbuj głosować na siebie, drugi raz, z tego samego IP i spoza parkingu.
 3. Porównaj rundy z dwoma i trzema adresami IP. Po 4 min sprawdź wynik, saldo i ponowną wygraną w ciągu 15 min. Powtórz z wyjazdem, śmiercią, aresztem i rozłączeniem lidera.
 
-### 0.6.8 — baza i salon Grotti (NIESPRAWDZONE w grze)
+### 0.6.9 — baza i salon Grotti (NIESPRAWDZONE w grze)
 
 1. Sprawdź `/place list` pod kątem poprawek 43 i 18. Po starcie rozejrzyj się w stronę latarni na wysepce. Sprawdź widoczność postaci, stopy, obrót, ikonę i koło. Podejdź i otwórz menu klawiszem E. Przebiegnij prosto, przywołaj auto i wyjedź ciężarówką.
 2. Przy `/place 18` przejdź przez oba skrzydła drzwi. Sprawdź dostęp do sprzedawcy, podgląd i odbiór kupionego auta. Zanotuj wybrany przez grę węzeł drogi. Sprawdź przejścia przy drzewach, ławce, lampach i szybach oraz koła aut na chodniku.

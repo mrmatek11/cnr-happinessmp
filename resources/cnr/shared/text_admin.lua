@@ -7,8 +7,8 @@ CnR.addTexts({
   unmuted = { pl = "{55FF55}Możesz znowu pisać.", en = "{55FF55}You can chat again." },
 
   admin_usage = {
-    pl = "{33CCFF}/admin kick KTO POWÓD, mute KTO MINUTY, ban KTO DNI POWÓD, unban NICK, reset KTO. KTO = ID albo nick, 0 minut = koniec wyciszenia, 0 dni = na zawsze",
-    en = "{33CCFF}/admin kick WHO REASON, mute WHO MINUTES, ban WHO DAYS REASON, unban NICK, reset WHO. WHO = ID or nick, 0 minutes = unmute, 0 days = forever",
+    pl = "{33CCFF}/admin kick KTO POWÓD, mute KTO MINUTY, ban KTO DNI POWÓD, unban NICK, reset KTO, car [NAZWA]. KTO = ID albo nick, 0 minut = koniec wyciszenia, 0 dni = na zawsze",
+    en = "{33CCFF}/admin kick WHO REASON, mute WHO MINUTES, ban WHO DAYS REASON, unban NICK, reset WHO, car [NAME]. WHO = ID or nick, 0 minutes = unmute, 0 days = forever",
   },
   admin_no = { pl = "{FF5555}To może tylko administrator.", en = "{FF5555}Only an admin can do that." },
   admin_not_found = { pl = "{FF5555}Nie ma takiego gracza ani konta.", en = "{FF5555}No such player or account." },

@@ -166,6 +166,7 @@ Obrys 13 × 5.6 m, zapas 0.5 m. Baza według skanu. Acter i osadzenie modeli NIE
 | `Config.jump.spots[4].to` | -756.4, 1450.9, 2.4 |  |
 | `Config.jump.spots[5]` | 2383.2, 270.2, 6.3 |  |
 | `Config.jump.spots[5].to` | 2393.9, 511.4, 6.3 |  |
+| `Config.meet` | -1103, 651, 8.7 |  |
 | `Config.parking[1]` | -282.44, -595.62, 5.22 | 210.0 |
 | `Config.parking[2]` | -275.19, -591.43, 5.22 | 210.0 |
 | `Config.parking[3]` | -289.85, -599.89, 5.22 | 210.0 |
@@ -221,6 +222,20 @@ Obrys 13 × 5.6 m, zapas 0.5 m. Baza według skanu. Acter i osadzenie modeli NIE
 | `Config.scenery.lights[4]` | -316.2, -596, 6 |  |
 | `Config.scenery.lights[5]` | -306, -611.9, 6 |  |
 | `Config.scenery.lights[6]` | -254.5, -626, 7 |  |
+| `Config.scenery.meet.lights[1]` | -1109, 663, 12 |  |
+| `Config.scenery.meet.lights[2]` | -1096, 663, 12 |  |
+| `Config.scenery.meet.lights[3]` | -1112, 633, 12 |  |
+| `Config.scenery.meet.lights[4]` | -1096, 633, 12 |  |
+| `Config.scenery.meet.objects[1]` | -1109, 663, 7.8 |  |
+| `Config.scenery.meet.objects[2]` | -1096, 663, 7.5 |  |
+| `Config.scenery.meet.objects[3]` | -1112, 633, 7.88 |  |
+| `Config.scenery.meet.objects[4]` | -1096, 633, 7.5 |  |
+| `Config.scenery.meet.objects[5]` | -1108, 632, 7.77 | 180 |
+| `Config.scenery.meet.objects[6]` | -1110, 635, 7.82 | 90 |
+| `Config.scenery.meet.objects[7]` | -1112, 663, 7.88 |  |
+| `Config.scenery.meet.objects[8]` | -1095, 663, 7.5 |  |
+| `Config.scenery.meet.objects[9]` | -1110.5, 632, 7.84 |  |
+| `Config.scenery.meet.people[1]` | -1106.8, 635, 8.74 | 340 |
 | `Config.scenery.objects[1]` | -309, -618.7, 4 |  |
 | `Config.scenery.objects[2]` | -305.6, -618.7, 4 |  |
 | `Config.scenery.objects[3]` | -308.8, -613.8, 4 |  |
@@ -351,6 +366,16 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 | `Config.scenery.dealer.objects[7]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
 | `Config.scenery.dealer.people[1]` | `M_Y_BUSINESS_01` | `0x5B404032` |
 | `Config.scenery.dealer.people[2]` | `F_Y_BUSINESS_01` | `0x1B0DCC86` |
+| `Config.scenery.meet.objects[1]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
+| `Config.scenery.meet.objects[2]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
+| `Config.scenery.meet.objects[3]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
+| `Config.scenery.meet.objects[4]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
+| `Config.scenery.meet.objects[5]` | `EC_hbr_bench_1` ⚠ | `0x383A7589` |
+| `Config.scenery.meet.objects[6]` | `EC_hbr_bench_1` ⚠ | `0x383A7589` |
+| `Config.scenery.meet.objects[7]` | `CJ_BARRIER_8` ⚠ | `0xF0BC89EB` |
+| `Config.scenery.meet.objects[8]` | `CJ_BARRIER_8` ⚠ | `0xF0BC89EB` |
+| `Config.scenery.meet.objects[9]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
+| `Config.scenery.meet.people[1]` | `M_M_LAWYER_01` | `0x918DD1CF` |
 | `Config.scenery.objects[1]` | `BM_cont_blue` ⚠ | `0x6005BC67` |
 | `Config.scenery.objects[2]` | `BM_cont_Red` ⚠ | `0x54DF5524` |
 | `Config.scenery.objects[3]` | `CJ_IND_CRATE_2` ⚠ | `0xC94E6B80` |
@@ -484,13 +509,16 @@ Numer stroju to pozycja na liście roli.
 | `faggio` | Faggio | `FAGGIO` | `0x9229E4EB` | bikes | 1 | $800 |
 | `faggio2` | Faggio Classic | `FAGGIO2` | `0x0350D1AB` | bikes | 1 | $1500 |
 | `manana` | Manana | `MANANA` | `0x81634188` | cars | 1 | $1800 |
+| `panto` | Panto | `PANTO` ⚠ | `0xE644E480` | cars | 1 | $2100 |
 | `blista` | Blista | `BLISTA` | `0xEB70965F` | cars | 1 | $2500 |
 | `burrito` | Burrito | `BURRITO` | `0xAFBB2CA4` | trucks | 1 | $6000 |
 | `caddy` | Caddy | `CADDY` | `0x44623884` | cars | 2 | $3000 |
+| `asea` | Asea | `ASEA` ⚠ | `0x94204D89` | cars | 2 | $3200 |
 | `issi` | Issi 1959 | `ISSI` ⚠ | `0x730CE01F` | cars | 2 | $3500 |
 | `sanchez` | Sanchez | `SANCHEZ` | `0x2EF89E46` | bikes | 2 | $4000 |
 | `peyote` | Peyote | `PEYOTE` | `0x6D19CCBC` | cars | 3 | $4500 |
 | `futo` | Futo | `FUTO` | `0x7836CE2F` | sport | 3 | $5000 |
+| `tornado` | Tornado | `TORNADO` ⚠ | `0x1BB290BC` | cars | 3 | $5200 |
 | `mule` | Mule | `MULE` | `0x35ED670B` | trucks | 3 | $12000 |
 | `voodoo` | Voodoo | `VOODOO` | `0x779B4F2D` | cars | 4 | $6000 |
 | `pcj` | PCJ-600 | `PCJ` | `0xC9CEAF06` | bikes | 4 | $7000 |
@@ -499,10 +527,13 @@ Numer stroju to pozycja na liście roli.
 | `buccaneer` | Buccaneer | `BUCCANEER` | `0xD756460C` | cars | 5 | $8000 |
 | `vigero` | Vigero | `VIGERO` | `0xCEC6B9B7` | cars | 5 | $9500 |
 | `vader` | Vader | `VADER` | `0xF79A00F7` | bikes | 5 | $10000 |
+| `boor` | Boor | `BOOR` ⚠ | `0x3B639C8D` | suv | 5 | $12500 |
 | `flatbed` | Flatbed | `FLATBED` | `0x50B0215A` | trucks | 5 | $24000 |
 | `stallion` | Stallion | `STALION` | `0x72A4C31E` | cars | 6 | $10500 |
+| `picador` | Picador | `PICADOR` ⚠ | `0x59E0FBF3` | cars | 6 | $11500 |
 | `sabre` | Sabre | `SABRE` | `0xE53C7459` | cars | 6 | $12000 |
 | `zombie` | Zombie | `ZOMBIEB` | `0xDE05FB87` | bikes | 6 | $13000 |
+| `kanjo` | Blista Kanjo | `KANJO` ⚠ | `0x18619B7E` | sport | 6 | $13500 |
 | `landstalker` | Landstalker | `LANDSTALKER` | `0x4BA4E8DC` | suv | 6 | $14000 |
 | `dukes` | Dukes | `DUKES` | `0x2B26F456` | cars | 7 | $15000 |
 | `nrg` | NRG 900 | `NRG900` | `0x47B9138A` | bikes | 7 | $16000 |
@@ -519,29 +550,37 @@ Numer stroju to pozycja na liście roli.
 | `sabregt` | Sabre GT | `SABREGT` | `0x9B909C94` | cars | 9 | $22000 |
 | `gauntlet` | Gauntlet 1970 | `GAUNTLET` ⚠ | `0x94B395C5` | cars | 9 | $24000 |
 | `cavalcade` | Cavalcade | `CAVALCADE` | `0x779F23AA` | suv | 9 | $27000 |
+| `remus` | Remus Drift | `REMUS` ⚠ | `0x5216AD5E` | drift | 9 | $27000 |
 | `bati` | Bati 800 | `BATI2` | `0xCADD5D2D` | bikes | 9 | $28000 |
 | `tampa` | Tampa | `TAMPA` | `0x39F9C898` | cars | 10 | $26000 |
+| `kuruma` | Kuruma | `KURUMA` ⚠ | `0xAE2BFE94` | sport | 10 | $27500 |
 | `drift_sabregt` | Sabre GT Drift | `SABREGT` | `0x9B909C94` | drift | 10 | $30000 |
 | `schafter` | Schafter | `SCHAFTER3` | `0xA774B5A6` | sport | 10 | $30000 |
 | `huntley` | Huntley Sport | `HUNTLEY` | `0x1D06D681` | suv | 10 | $32000 |
 | `akuma` | Akuma | `AKUMA` | `0x63ABADE7` | bikes | 11 | $34000 |
 | `patriot` | Patriot | `PATRIOT` | `0xCFCFEB3B` | suv | 11 | $35000 |
+| `z190` | 190Z Drift | `Z190` ⚠ | `0x3201DD49` | drift | 11 | $37000 |
 | `buffalo` | Buffalo | `BUFFALO` | `0xEDD516C6` | sport | 11 | $38000 |
+| `rocoto` | Rocoto | `ROCOTO` ⚠ | `0x7F5C91F1` | suv | 12 | $39000 |
 | `elegy2` | Elegy 1989 | `ELEGY2` ⚠ | `0xDE3D9D22` | sport | 12 | $40000 |
 | `hexer` | Hexer | `HEXER` | `0x11F76C14` | bikes | 12 | $42000 |
 | `feltzer` | Feltzer | `FELTZER` | `0xBE9075F1` | sport | 12 | $43000 |
 | `serrano` | Serrano | `SERRANO` | `0x4FB1A214` | suv | 13 | $46000 |
 | `drift_buffalo` | Buffalo Drift | `BUFFALO` | `0xEDD516C6` | drift | 13 | $50000 |
 | `sultanrs` | Sultan RS | `SULTANRS` | `0xEE6024BC` | sport | 14 | $50000 |
+| `baller` | Baller | `BALLER` ⚠ | `0xCFCA3668` | suv | 14 | $52000 |
 | `double` | Double T | `DOUBLE` | `0x9C669788` | bikes | 14 | $52000 |
+| `elegy` | Elegy RH8 | `ELEGY` ⚠ | `0x0BBA2261` | sport | 14 | $54000 |
 | `banshee` | Banshee | `BANSHEE` | `0xC1E908D2` | sport | 15 | $58000 |
 | `cavalcade2` | Cavalcade FXT | `CAVALCADE2` | `0xD0EB2BE5` | suv | 15 | $60000 |
 | `comet2` | Comet 1975 | `COMET2` ⚠ | `0xC1AE4D16` | sport | 15 | $60000 |
+| `rt3000` | RT3000 Drift | `RT3000` ⚠ | `0xE505CF99` | drift | 15 | $62000 |
 | `supergt` | SuperGT | `SUPERGT` | `0x6C9962A9` | sport | 16 | $65000 |
 | `hakuchou` | Hakuchou | `HAKUCHOU` | `0x4B6C568A` | bikes | 17 | $70000 |
 | `coquette` | Coquette | `COQUETTE` | `0x067BC037` | sport | 17 | $72000 |
 | `drift_banshee` | Banshee Drift | `BANSHEE` | `0xC1E908D2` | drift | 17 | $74000 |
 | `comet` | Comet | `COMET` | `0x3F637729` | sport | 18 | $80000 |
+| `felon` | Felon | `FELON` ⚠ | `0xE8A8BDA8` | cars | 19 | $85000 |
 | `hellfury` | Hellfury | `HELLFURY` | `0x22DC8E7F` | bikes | 19 | $90000 |
 | `torero` | Torero | `TORERO` ⚠ | `0x59A9E570` | sport | 19 | $95000 |
 | `cognoscenti` | Cognoscenti | `COGNOSCENTI` | `0x86FE0B60` | cars | 20 | $100000 |
@@ -551,8 +590,10 @@ Numer stroju to pozycja na liście roli.
 | `turismo` | Turismo | `TURISMO` | `0x8EF34547` | sport | 22 | $125000 |
 | `cheetah1` | Cheetah 1984 | `CHEETAH1` ⚠ | `0x1D19FEF0` | sport | 23 | $135000 |
 | `infernus` | Infernus | `INFERNUS` | `0x18F25AC7` | sport | 25 | $150000 |
+| `vacca` | Vacca | `VACCA` ⚠ | `0x142E0DC3` | sport | 26 | $165000 |
 | `superd` | Super Diamond | `SUPERD` | `0x42F2ED16` | cars | 27 | $180000 |
 | `bullet` | Bullet GT | `BULLET` | `0x9AE6DDA1` | sport | 28 | $200000 |
+| `adder` | Adder | `ADDER` ⚠ | `0xB779A091` | sport | 30 | $230000 |
 | `stretch` | Stretch | `STRETCH` | `0x8B13F083` | cars | 30 | $250000 |
 
 Najem od drugiej dostawy kosztuje 30% stawki przed premią firmy. Odzyskanie wraku u dyspozytora: BURRITO $600, MULE $1200, FLATBED $2400, PACKER $3600.
@@ -601,8 +642,8 @@ Najem od drugiej dostawy kosztuje 30% stawki przed premią firmy. Odzyskanie wra
 | `m4` | Karabinek | 15 | 240 | 16 | $10000 |
 | `sniper` | Karabin snajperski | 17 | 30 | 20 | $15000 |
 
-## ⚠ Modele spoza list GTA IV i TBoGT (42)
+## ⚠ Modele spoza list GTA IV i TBoGT (60)
 
-`BM_CONE_1`, `BM_IND_CRATE_01`, `BM_IND_CRATE_02`, `BM_IND_CRATE_03`, `BM_cont_Red`, `BM_cont_blue`, `BM_cratepallate`, `BM_drum_1`, `BM_drum_10`, `BM_generator_2`, `BM_newskiosk`, `BM_vend_snak`, `BM_vend_soda1`, `CHEETAH1`, `CJ_BIN_1`, `CJ_BRIAZER`, `CJ_IND_CRATE_2`, `CJ_IND_LIGHT_1`, `CJ_IND_LIGHT_2`, `CJ_IND_LIGHT_4`, `CJ_IND_WOODPILE_5`, `CJ_PORTA_CABIN_1`, `CJ_Pallet_trolly_2`, `COMET2`, `E2_Parachute`, `EC_hbr_bench_1`, `EC_hbr_bench_2`, `EC_hbr_trucktyre`, `EC_trailer_Ptank1`, `ELEGY2`, `GAUNTLET`, `GB_CAFEchair1`, `GB_CAFEtable1`, `GB_hotdogstand01`, `GB_plantpotext01`, `GB_portaloo01`, `ISSI`, `PHOENIX`, `SULTAN2`, `TORERO`, `TURISMO2`, `YOSEMITE2`
+`ADDER`, `ASEA`, `BALLER`, `BM_CONE_1`, `BM_IND_CRATE_01`, `BM_IND_CRATE_02`, `BM_IND_CRATE_03`, `BM_cont_Red`, `BM_cont_blue`, `BM_cratepallate`, `BM_drum_1`, `BM_drum_10`, `BM_generator_2`, `BM_newskiosk`, `BM_vend_snak`, `BM_vend_soda1`, `BOOR`, `CHEETAH1`, `CJ_BARRIER_8`, `CJ_BIN_1`, `CJ_BRIAZER`, `CJ_IND_CRATE_2`, `CJ_IND_LIGHT_1`, `CJ_IND_LIGHT_2`, `CJ_IND_LIGHT_4`, `CJ_IND_WOODPILE_5`, `CJ_PORTA_CABIN_1`, `CJ_Pallet_trolly_2`, `COMET2`, `E2_Parachute`, `EC_hbr_bench_1`, `EC_hbr_bench_2`, `EC_hbr_trucktyre`, `EC_trailer_Ptank1`, `ELEGY`, `ELEGY2`, `FELON`, `GAUNTLET`, `GB_CAFEchair1`, `GB_CAFEtable1`, `GB_hotdogstand01`, `GB_plantpotext01`, `GB_portaloo01`, `ISSI`, `KANJO`, `KURUMA`, `NY_MAN_FD_LAMP1`, `PANTO`, `PHOENIX`, `PICADOR`, `REMUS`, `ROCOTO`, `RT3000`, `SULTAN2`, `TORERO`, `TORNADO`, `TURISMO2`, `VACCA`, `YOSEMITE2`, `Z190`
 
 Serwer ma epizod 2 (TBoGT), a dokumentacja HappinessMP nie wymienia ich ani przy GTA IV, ani przy TBoGT. **Mogą się nie wczytać.** W grze wystarczy podejść do sprzedawcy w salonie i wybrać takie auto: jeśli obok menu nic się nie pojawi, a w logu gry jest `Nie wczytano modelu`, trzeba je usunąć albo podmienić. Kupno auta, którego gra nie ma, i tak pobierze pieniądze.

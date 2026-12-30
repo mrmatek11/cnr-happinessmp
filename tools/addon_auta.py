@@ -11,7 +11,9 @@ import hashlib, re, shutil, struct, subprocess, sys, zlib
 from pathlib import Path
 
 NAME = "cnr_auta"
-CARS = ["issi", "sultan2", "elegy2", "phoenix", "gauntlet", "yosemite2", "comet2", "turismo2", "torero", "cheetah1"]
+CARS = ["issi", "sultan2", "elegy2", "phoenix", "gauntlet", "yosemite2", "comet2", "turismo2", "torero", "cheetah1",
+        "panto", "asea", "tornado", "picador", "boor", "rocoto", "baller", "kanjo",
+        "kuruma", "elegy", "remus", "z190", "rt3000", "felon", "vacca", "adder"]
 KEY_SHA1 = "dea375ef1e6ef2223a1221c2c575c47bf17efa5e"
 MAGIC = 0xA94E2A52
 

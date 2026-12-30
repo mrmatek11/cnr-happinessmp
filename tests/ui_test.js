@@ -990,6 +990,13 @@ const tests = {
     ok((await text(page, ".pick")).includes("Futo Drift"), "driftowozy w salonie");
     await noOverflow(page, "salon drift");
     if (shots) await page.screenshot({ path: path.join(shots, "dealer-drift.png"), animations: "disabled" });
+    for (const group of catalog.carGroups) {
+      await page.click(`.seg [data-arg=${group}]`);
+      const items = page.locator(".pick .item");
+      eq(await items.count(), catalog.cars.filter(c => c.group === group).length, group);
+      await items.last().click();
+      await noOverflow(page, "salon " + group);
+    }
     await page.click(".seg [data-arg=sport]");
     await page.click(".pick [data-arg=sultanrs]");
     const top = await page.locator(".pick").evaluate(e => e.scrollTop);

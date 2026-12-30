@@ -79,7 +79,12 @@ test(a, "heal", b)
 assert(Mock.last(2, "cnr:med:revived"))
 Mock.fire(2, "cnr:med:up")
 assert(not b.dead)
-assert(test(a, "car", a, "comet") == DONE and Mock.last(1, "cnr:car:spawn")[1] == Config.cars.comet.model)
+assert(test(b, "car", b, "adder") == CnR.t("pl", "admin_no") and not Mock.last(2, "cnr:car:spawn"))
+for key, car in pairs(Config.cars) do
+  assert(test(a, "car", a, key) == DONE)
+  local spawn = Mock.last(1, "cnr:car:spawn")
+  assert(spawn[1] == car.model and spawn[2] == -2 and spawn[3] == "", key)
+end
 assert(test(a, "car", a, "czolg") == FAILED and test(a, "weapon", a, "all") == DONE and test(a, "weapon", a, "x") == FAILED)
 
 -- znacznik: baza, log z gotową linią, dane panelu

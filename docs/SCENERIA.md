@@ -15,6 +15,7 @@ Układ jest w `Config.scenery` na końcu `shared/config.lua`. Każdy klient staw
 Limit 100 obiektów razem z autami oraz 10 statystów obowiązuje jednocześnie u klienta. Kolejka uwzględnia już wyświetlone elementy, także czekające na usunięcie, a wolne miejsca przydziela od najbliższych.
 
 ## Baza i salon w 0.6.8
+## Baza i salon w 0.6.9
 
 **NIESPRAWDZONE w grze.** Postać bazy stoi na wysepce przy latarni, 9,5 m od startu. Pozycję postaci, rozmowy, koła i ikony określa `Config.places[43].npc`. Współrzędne samego miejsca pozostają środkiem strefy zakupów i garażu oraz celem tras, dostaw i teleportu. Poprawka administratora przez `/place set` zastępuje obie pozycje.
 
