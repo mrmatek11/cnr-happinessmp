@@ -68,7 +68,7 @@ Edytor pokaże wtedy parametry każdej funkcji gry i podkreśli błędne. Ten sa
 | gra: `logs/` obok `HappinessMP.exe` | błędy `client/*.lua`, nasze wpisy `[cnr]` i `[TEST]` |
 | gra: `logs/webui.log` | błędy strony GUI z numerem linii |
 | gra: `logs/launcher.log` | błędy pobierania i addonów |
-| gra: `crashes/` | zrzuty po awarii gry |
+| gra: `crashes/` | zrzuty po awarii gry. `GTAIV.exe+0x8D7B0`: uzbrojona postać bez numeru sieciowego zginęła u hosta i upuściła broń; chroni przed tym `Game.SetDeadPedsDropWeapons(false)` w `CnR.spawn` |
 | gra: F1 | konsola klienta |
 
 **Podgląd GUI w Chrome** ([źródło](https://happinessmp.net/docs/scripting/webui)). Do `settings.xml` obok **`HappinessMP.exe`** (gry, nie serwera) dopisz w `<settings>`:

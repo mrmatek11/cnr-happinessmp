@@ -563,7 +563,8 @@ const RECEIVE = {
   prompt: d => { S.prompt = d; },
   tasks: () => { if (!S.menu && hudTasks()) setHud("tasks:" + (hudPrefs.tasks === "show" ? "hide" : "show")); },
   timer: d => {
-    if (d.ms > 0) S.timers[d.key] = { ms: d.ms, ends: Date.now() + d.ms };
+    // powtórka od serwera nie cofa paska do pełna
+    if (d.ms > 0) S.timers[d.key] = { ms: Math.max(d.ms, num(S.timers[d.key]?.ms)), ends: Date.now() + d.ms };
     else delete S.timers[d.key];
   },
   rob: d => { S.rob = d.cash === undefined ? null : d; },

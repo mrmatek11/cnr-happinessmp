@@ -11,7 +11,7 @@ CnR.addTexts({
     pl = "Poszukiwany bez pozycji. Wejdź ponownie.",
     en = "Wanted and no position received. Please reconnect.",
   },
-  police_got_away = { pl = "{55FF55}Gwiazdki zniknęły. Gotówka przy tobie: $%d. Wpłać w banku lub bazie (E).", en = "{55FF55}Your stars are gone. Cash on you: $%d. Deposit at a bank or the base (E)." },
+  police_got_away = { pl = "{55FF55}Gwiazdki zniknęły. Gotówka przy tobie: $%d. Wpłać ją w bankomacie, banku lub bazie (E).", en = "{55FF55}Your stars are gone. Cash on you: $%d. Deposit it at an ATM, a bank or the base (E)." },
   police_busy = { pl = "{FF5555}Teraz nie możesz, coś już trwa.", en = "{FF5555}Not now, something is already going on." },
   police_rob_nothing = { pl = "{FF5555}Tu nie ma czego rabować.", en = "{FF5555}There is nothing to rob here." },
   police_rob_none = { pl = "{FF5555}Nie stoisz przy miejscu do napadu.", en = "{FF5555}You are not at a place you can rob." },

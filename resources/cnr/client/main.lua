@@ -238,6 +238,8 @@ function CnR.spawn()
   if not CnR.setModel(s.model) then CnR.setModel(Config.fallbackModel) end
   Game.RequestCollisionAtPosn(s.x, s.y, s.z)
   CnR.raise(s.x, s.y, s.z, s.heading)
+  -- Lokalna postać nie ma numeru sieciowego, a gra czyta go u hosta przy broni upuszczanej po śmierci: GTAIV.exe+0x8D7B0.
+  Game.SetDeadPedsDropWeapons(false)
 
   local _, char = CnR.me()
   Game.SetCharVisible(char, true)

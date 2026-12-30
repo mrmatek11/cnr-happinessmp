@@ -53,6 +53,7 @@ local texts = {
   hint_stop = { pl = "Zatrzymaj auto przy mechaniku", en = "Stop the car by the mechanic" },
   ui_rob_here = { pl = "Obrabuj to miejsce", en = "Rob this place" },
   ui_guide = { pl = "Prowadź do najbliższego celu", en = "Guide me to the nearest target" },
+  guide_cash = { pl = "Wpłać łup. Najbliżej: %s, %d m. Trasa jest na mapie.", en = "Deposit your loot. Nearest: %s, %d m. The route is on your map." },
   guide_rob = { pl = "Cel na mapie: %s, %d m.", en = "Target on the map: %s, %d m." },
   ui_flee = { pl = "Gwiazdki znikną, gdy uciekniesz policji i się ukryjesz.", en = "Lose the stars: outrun the police and hide." },
   ui_rob_hint = { pl = "Napad: wyceluj albo /rob", en = "Rob: aim or type /rob" },

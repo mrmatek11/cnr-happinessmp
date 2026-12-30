@@ -187,6 +187,7 @@ run(61000)
 assert(Mock.last(1, "cnr:escape")[1] == 0)
 assert(civ.stars == 0 and civ.loot == total and civ.money == 0, "gotówka zostaje w ręku")
 assert(did["1rob"] == 1 and did["1escape"] == 1 and Mock.ui(1, "rob"))
+assert(Mock.last(1, "cnr:loot:route"), "trasa do wpłaty")
 assert(said(civ, "police_got_away", total) and Mock.last(2, "cnr:wanted")[3] == 0 and not CnR.inChase(cop))
 civ.loot = 0
 

@@ -200,6 +200,7 @@ assert(not b.waves)
 assert(director.kind == "waves" and director.fits({ civ = 1 }) and not director.fits({ civ = 0 }))
 assert(not director.running())
 a.cooldowns.waves = nil
+a.stars = 0 -- losowe gwiazdki z wcześniejszej części; ścigany nie wchodzi w fale
 assert(director.start(Mock.now) and director.running() and not director.start(Mock.now))
 play(a, Config.tick * 2, false, 5000.0)
 local site = Mock.last(1, "cnr:waves:site")

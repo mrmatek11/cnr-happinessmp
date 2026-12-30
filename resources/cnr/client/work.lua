@@ -131,6 +131,7 @@ CnR.hear("cnr:event", function(kind, x, y, z, msLeft, radius)
   if kind == "bank" then CnR.bankUntil = System.GetTime() + msLeft end -- dla podpowiedzi przy okienku banku
   if kind == "hot" then radius = Config.event.hotRadius end
   local ring = kind == "hill" or kind == "battle"
+  CnR.timer(kind, math.max(0, msLeft)) -- pasek przez całe zdarzenie: komunikat miga raz, a wejść można w trakcie
   local area = msLeft > 0 and (radius or 0) > 0 and not ring -- koło: gorąca dzielnica i wskazówki walizki
   local key = area and ("%s:%s:%s:%s"):format(kind, x, y, radius)
   if key ~= districtKey then clearDistrict() end
@@ -144,7 +145,6 @@ CnR.hear("cnr:event", function(kind, x, y, z, msLeft, radius)
     end
     return
   end
-  if ring or kind == "manhunt" then CnR.timer(kind, math.max(0, msLeft)) end
   if msLeft <= 0 or not targets.event or targets.event.kind ~= kind then
     CnR.unmark("event")
     if msLeft <= 0 then targets.event = nil; return end

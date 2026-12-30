@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 0.7.6
+
+- Naprawiony crash gry przy zabijaniu uzbrojonych postaci (strzelaniny, fale, sprzedawca z bronią). Gra hosta wywalała się na broni upuszczanej po śmierci (`GTAIV.exe+0x8D7B0`). Zabici nie zostawiają już broni. NIESPRAWDZONE w grze.
+- Otwarty bank, transport gotówki, walizka i gorąca dzielnica mają pasek z czasem przez całe zdarzenie, także dla tych, którzy weszli w trakcie.
+- NIESPRAWDZONE w grze. Gdy po napadzie znikną gwiazdki, mapa prowadzi z łupem do najbliższego bankomatu, banku albo bazy. Trasa znika na miejscu albo po wpłacie.
+
 ## 0.7.5
 
 - NIESPRAWDZONE w grze. Miejsca odbioru towaru mają jedną ikonę ciężarówki na mapie zamiast znaku zapytania. Przy nowych bazach były dwie takie same naraz, a napisy nad dyspozytorem nachodziły na siebie.

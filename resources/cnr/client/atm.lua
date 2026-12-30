@@ -10,6 +10,8 @@ CnR.hear("cnr:atms", function(list)
   for _, a in pairs(list) do atms[#atms + 1] = { x = a.x + 0.0, y = a.y + 0.0, z = a.z + 0.0 } end
 end)
 
+function CnR.nearestAtm() return nearest end
+
 CnR.addAction(function()
   local id, char = CnR.me()
   if not nearest or CnR.state.role ~= "civ" or Game.IsPlayerDead(id) or Game.IsCharInAnyCar(char)

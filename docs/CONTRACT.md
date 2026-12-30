@@ -465,6 +465,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:alarm` | placeId, active | napad trwa albo się skończył |
 | `cnr:rob` | placeId, msLeft, id napadu, ms do obrony, zabity | obrona lokalna, -1 bez broni, msLeft = 0 kończy (tylko dwa pierwsze argumenty) |
 | `cnr:clerk:down` | id napadu | usuń obrońcę u wszystkich uczestników do końca napadu |
+| `cnr:loot:route` | - | gwiazdki zniknęły, a gracz ma łup: trasa do najbliższego bankomatu, banku lub bazy |
 | `cnr:escape` | msLeft | tyle ukrywania się do spadku gwiazdki (`wanted.decayTime`). Zaczyna się od nowa po każdej gwiazdce i przestępstwie. 0 = przerwane: policjant w `police.chaseDistance`, trafienie przez policjanta, miejsce przestępstwa w `wanted.decayDistance`, napad, ranny albo stara pozycja |
 | `cnr:arrest` | otherId, msLeft | do obu stron; 0 = koniec lub przerwanie |
 | `cnr:jailed` | x, y, z, heading, ms | przenieś i zablokuj ruch na ms |
