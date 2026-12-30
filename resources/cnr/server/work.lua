@@ -309,6 +309,9 @@ function CnR.stopPlaceWork(place)
       CnR.say(player, "job_quit")
     end
   end
+  for account, old in pairs(paused) do
+    if old.job.target == place then paused[account] = nil end -- rozłączeni też nie wrócą do starego miejsca
+  end
   if event and event.target == place then stopEvent() end
 end
 

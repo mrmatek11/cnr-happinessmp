@@ -111,10 +111,15 @@ function actions.ban(admin, player, row, days, reason)
   if not rockstar or rockstar == admin.rockstarId or rockstar == "0" then rockstar = "" end
   if not row and rockstar == "" then return "admin_ban_nothing" end
   local name = row and row.name or player.name
-  Database.Execute("DELETE FROM bans WHERE name = ?", { name })
-  Database.Execute("INSERT INTO bans (name, account_id, rockstar_id, until, reason, admin, created_at) "
+  -- najpierw nowy wpis: gdy zapis się nie uda, stary ban zostaje
+  local ok, added = pcall(Database.Execute, "INSERT INTO bans (name, account_id, rockstar_id, until, reason, admin, created_at) "
     .. "VALUES (?, ?, ?, ?, ?, ?, ?)",
     { name, row and row.id or 0, rockstar, days == 0 and 0 or os.time() + days * 86400, reason, admin.name, os.time() })
+  if not ok or added ~= 1 then
+    Console.Log("[cnr] Błąd zapisu bana: " .. tostring(added))
+    return "admin_ban_fail", name
+  end
+  Database.Execute("DELETE FROM bans WHERE name = ? AND id < (SELECT MAX(id) FROM bans WHERE name = ?)", { name, name })
   for _, p in pairs(CnR.players) do CnR.banned(p) end
   if days == 0 then return "admin_ban_ever_done", name end
   return "admin_ban_done", name, days

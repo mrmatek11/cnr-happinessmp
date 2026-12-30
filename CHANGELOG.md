@@ -9,6 +9,7 @@
 - NIESPRAWDZONE w grze. Zatrzymanie zasobu w trakcie odsiadki przywraca sterowanie. Medyk nie dostaje nagrody po zmianie roli, gdy leży albo siedzi w areszcie. Schowanie ciężarówki czyści śledzone auto w garażu.
 - Zaproszenie do gangu traci ważność, gdy zapraszający wyjdzie z gry. Wcześniej dało się wejść do rozwiązanego gangu i utknąć bez możliwości dołączenia do innego.
 - NIESPRAWDZONE w grze. W misjach we wnętrzach gracz i przeciwnicy dostają właściwy pokój. Wcześniej gra dostawała numer wnętrza zamiast klucza pokoju, przez co postacie mogły być niewidoczne.
+- Nieudany zapis bana zostawia poprzedni ban i pokazuje administratorowi błąd. Wyłączenie albo przeniesienie miejsca kasuje też zadania graczy, których rozłączyło.
 - Areszt rannego kierowcy kończy jego kurs ciężarówką. Wcześniej kurs zostawał i dało się go wznowić po wyjściu z więzienia. Ranny nie użyje też `/quit`.
 - NIESPRAWDZONE w grze. Policja z gry przyjeżdża w takiej liczbie jak w trybie dla jednego gracza (`SetPoliceDispatchReduced(false)`), dotąd była połowa.
 - NIESPRAWDZONE w grze. Nitro kupowane tylko w warsztacie (zakładka Warsztat i `/nitro`): 5 strzałów za $1500, pamiętane na serwerze dla auta. Klawisz X za kierownicą daje na 1 s lekkie przyspieszenie do 38 m/s i płomień z wydechu u wszystkich; nie działa w wyścigu, drifcie ani w skoku. HUD pokazuje strzały i klawisz X.
