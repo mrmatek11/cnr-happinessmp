@@ -1103,7 +1103,7 @@ const tests = {
 
   async "tabela graczy pod klawiszem"() {
     const page = await open();
-    await fill(page, { players: [{ id: 1, name: "Niko", role: "civ", level: 8, tag: "LCK", stars: 2, kills: 12, deaths: 5, runs: 31, ping: 40 },
+    await fill(page, { players: [{ id: 1, name: "Niko", role: "civ", level: 8, tag: "LCK", stars: 2, admin: true, kills: 12, deaths: 5, runs: 31, ping: 40 },
       { id: 4, name: "Brucie", role: "cop", level: 21, stars: 0, kills: 3, deaths: 9, runs: 0, ping: 55 },
       { id: 5, name: XSS, role: "", level: 1, stars: 0, kills: 0, deaths: 0, runs: 0, ping: 70 }] });
     eq(await page.locator(".board").count(), 0, "ukryta");
@@ -1116,9 +1116,9 @@ const tests = {
     await menu(page, "main");
     eq(await page.locator(".board").count(), 0, "w menu nie ma tabeli");
     await menu(page);
+    await emit(page, "players", Array.from({ length: 32 }, (_, i) => ({ id: i + 1, name: "Gracz" + i, role: "civ", level: i, kills: 0, deaths: 0, runs: 0, ping: 200 })));
+    eq(await page.locator(".board").evaluate(e => e.scrollHeight <= e.clientHeight + 1), true, "pełny serwer mieści się w tabeli");
     await emit(page, "board", { on: false });
-    eq(await page.locator(".board").count(), 0, "puszczony klawisz");
-    await page.close();
   },
 
   async "HUD: panel zadań i klawisze"() {

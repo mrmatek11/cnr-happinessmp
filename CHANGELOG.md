@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.6.7
+
+- Tabela graczy pod Z: plakietki ról i administratora, gwiazdki, za wysoki ping na czerwono, mieści 32 graczy.
+
 ## 0.6.6
 
 - Czat: plakietka roli przy nicku, a administrator ma własną plakietkę i tło wiersza.

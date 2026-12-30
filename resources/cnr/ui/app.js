@@ -42,15 +42,15 @@ function board() {
   const me = S.account?.name;
   const players = [...list(S.players)].sort((a, b) => num(b.level) - num(a.level) || a.id - b.id);
   const cols = ["player", "role", "level", "kills", "deaths", "runs", "ping"];
-  return h("div.board", { "data-k": "board" },
+  return h("div.board", { "data-k": "board", class: players.length > 14 ? "many" : "" },
     h("h2", null, tile("party"), h("span", null, t("ui_players")), h("b", null, String(players.length))),
     h("table", null,
       h("thead", null, h("tr", null, cols.map(c => h("th", { "data-k": c }, t("ui_board_" + c))))),
       h("tbody", null, players.map(p => h("tr", { "data-k": "b" + p.id, class: p.name === me ? "mine" : "" },
-        h("td", null, p.tag && h("small", null, `[${p.tag}] `), h("bdi", null, p.name),
-          p.stars > 0 && h("em.hot", null, ` ${t("ui_wanted_short")} ${num(p.stars)}`)),
-        h("td", null, h("i.dot", { class: p.role || "civ" }), " ", p.role ? roleName(p.role) : ""),
-        ["level", "kills", "deaths", "runs", "ping"].map(c => h("td", { "data-k": c }, String(num(p[c])))))))));
+        h("td", null, p.admin && h("i.badge.admin", null, t("role_admin")), p.tag && h("small", null, `[${p.tag}] `), h("bdi", null, p.name),
+          p.stars > 0 && h("em.hot", null, " " + "★".repeat(num(p.stars)))),
+        h("td", null, p.role && h("i.badge", { class: p.role }, roleName(p.role))),
+        ["level", "kills", "deaths", "runs", "ping"].map(c => h("td", { "data-k": c, class: c === "ping" && num(p.ping) > 150 ? "slow" : "" }, String(num(p[c])))))))));
 }
 
 // Jeden odcinek paska na zadanie. Wskazówka: gdzie to zacząć albo co zrobić.

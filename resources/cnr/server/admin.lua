@@ -22,6 +22,7 @@ local function admins()
   file:close()
   return list, count
 end
+CnR.admins = admins
 Console.Log(("[cnr] administratorzy w admins.txt: %d"):format(select(2, admins())))
 
 -- list = już wczytany admins.txt, żeby nie czytać go drugi raz
