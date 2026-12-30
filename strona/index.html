@@ -13,73 +13,49 @@
 <script src="site.js" defer></script>
 </head>
 <body>
-<header><nav>
+<header>
 <strong><i aria-hidden="true"></i>mateq CnR</strong>
 <a href="https://discord.gg/H5VD23DQWa">Discord ↗</a>
-</nav></header>
+</header>
 <main>
-<section class="intro">
+<section class="hero">
+<img src="img/night-drive.webp" width="2000" height="787" alt="In-game screenshot: a blue sports car pulling onto a Liberty City square at night" fetchpriority="high">
 <div>
-<h1>A Cops and Robbers server for GTA IV on HappinessMP.</h1>
+<h1>Rob the city.<br>Or police it.</h1>
+<p>A Cops and Robbers server for GTA IV on HappinessMP.</p>
 <div class="actions"><a href="https://happinessmp.net/join/ye3bct95">Join ↗</a><a href="https://discord.gg/H5VD23DQWa">Discord</a></div>
 </div>
-<aside>
-<h2>Before you join</h2>
-<ul>
-<li>GTA IV Complete Edition</li>
-<li><a href="https://happinessmp.net/docs/getting-started">HappinessMP client ↗</a></li>
-<li>Age 18+</li>
-<li>Car download on first join (about 22 MB)</li>
-</ul>
-</aside>
 </section>
-<section class="side">
-<div class="heading">
-<h2 id="side">Which side?</h2>
+<section class="side" aria-labelledby="side">
 <div class="switch" role="radiogroup" aria-labelledby="side">
+<h2 id="side">Pick a side</h2>
 <label><input name="role" type="radio" value="rob" checked>Robber</label>
 <label><input name="role" type="radio" value="cop">Cop</label>
 </div>
-</div>
-<div class="panel">
-<div class="start">
-<div>
-<h3>First ten minutes</h3>
-<p class="rob">You start as a civilian. Finish your delivery or type <code>/quit</code>. Walk up to a shop clerk and type <code>/rob</code>. Stay for 30 seconds, then get more than 200 m away and avoid the police.</p>
-<p class="cop">End any job with <code>/quit</code>. With no stars, type <code>/role cop</code> at base or a police station. Get a cruiser with <code>/service</code> and check <code>/wanted</code>. If nobody is wanted, try an ATM patrol with <code>/job</code>.</p>
-</div>
-<svg viewBox="0 0 168 60" aria-hidden="true" fill="currentColor">
-<g opacity=".45"><path d="M2 32h30v1H2zm10 5h24v1H12zm9-15h20v1H21zm-4 23h140v1H17zM0 49h43v1H0zm69 0h62v1H69z"/></g>
-<g class="rob"><path d="M28 24h21v2H28zm5 2h3v5h-3zm9 0h3v5h-3zM96 16H71l-22 12h-9l-7 3v10h122v-8l-9-5-31-3z"/>
-<path fill="#121212" d="M76 18h6v9H59zm9 0h10l15 8-25 1zM34 32h13v3H34zm28-3h10v1H62zm22 9h23v1H84z"/></g>
-<g class="cop"><path d="M29 30l24-4 14-12h31l17 11 31 3 9 5v8H29zM74 10h17v3H74zm-8 0h5v1h-5zm28 0h6v1h-6zM82 3h1v5h-1z"/>
-<path fill="#121212" d="M69 16h10v10H58zm13 0h15l14 10H82zM29 31h16v3H29zm38-3h45v12H67z"/>
-<path d="M85 30h7v4l-3.5 4-3.5-4z"/></g>
-<path opacity=".5" d="M33 40h122v3H33z"/>
-<path fill="#fff" d="M142 30h7l4 3h-11zM34 37h15v1H34z"/>
-<g fill="#121212" stroke="currentColor"><circle cx="56" cy="40" r="10"/><circle cx="128" cy="40" r="10"/></g>
-<path fill="none" stroke="currentColor" stroke-width="2" d="M62 40a6 6 0 1 1-12 0 6 6 0 1 1 12 0m72 0a6 6 0 1 1-12 0 6 6 0 1 1 12 0"/>
-<circle cx="56" cy="40" r="2"/><circle cx="128" cy="40" r="2"/>
-</svg>
-</div>
+<figure><img src="img/player.webp" width="420" height="1122" alt="A player character in a striped sweater, seen from behind"></figure>
 <dl>
-<dt>Earnings</dt><dd class="rob">A full shop robbery pays <b>$300–$500</b> in loot and <b>25 XP</b> before bonuses.</dd><dd class="cop">An arrest pays a base <b>$150</b> and <b>40 XP</b> per wanted star.</dd>
-<dt>Risk</dt><dd class="rob">A shop robbery gives you two stars. An arrest costs you the loot and 30 seconds in jail.</dd><dd class="cop">On ATM patrol, the suspect can fire within 15 m. Killing them halves your patrol pay.</dd>
-<dt>Controls</dt>
-<dd><kbd>M</kbd> Menu <kbd>E</kbd> Action <kbd>/help</kbd> Commands
-<div class="rob"><kbd>/bank</kbd> Deposit loot at a bank or base once your stars clear.</div>
-<div class="cop"><kbd>/arrest</kbd> At two or more stars, stay on foot within 3 m for 3 seconds.</div></dd>
+<dt>Start</dt>
+<dd class="rob">You start as a civilian; finish the first delivery or type <code>/quit</code>. Walk up to a shop clerk, type <code>/rob</code>, stay 30 seconds, then get more than 200 m away and avoid the police.</dd>
+<dd class="cop">With no job and no stars, type <code>/role cop</code> at base or a police station. <code>/service</code> gets a cruiser, <code>/wanted</code> shows targets, <code>/job</code> an ATM patrol.</dd>
+<dt>Pays</dt>
+<dd class="rob">A full shop robbery: <b>$300–$500</b> in loot and <b>25 XP</b> before bonuses. <code>/bank</code> it once your stars clear.</dd>
+<dd class="cop">An arrest: a base <b>$150</b> and <b>40 XP</b> per wanted star. At two or more stars, <code>/arrest</code> on foot within 3 m for 3 seconds.</dd>
+<dt>Risk</dt>
+<dd class="rob">Two stars. Get arrested and you lose the loot and spend 30 seconds in jail.</dd>
+<dd class="cop">On ATM patrol the suspect can fire within 15 m. Kill them and the patrol pays half.</dd>
+<dt>Keys</dt>
+<dd><kbd>M</kbd> menu <kbd>E</kbd> action <kbd>/help</kbd> commands</dd>
 </dl>
-</div></section>
-<section>
-<div class="heading"><h2 id="cars">Dealership</h2><output aria-live="polite"></output></div>
-<p>Prices and levels from the game configuration. Some models are untested in-game.</p>
+</section>
+<details>
+<summary><h2 id="cars">Dealership</h2><span>$800 to $250,000</span></summary>
 <div class="filters" hidden>
 <label>Group<select id="group"><option value="">All</option></select></label>
 <label>Your level<input type="number" min="1" id="level" placeholder="—"></label>
 <label>Budget ($)<input type="number" min="0" id="price" placeholder="—"></label>
 <button id="reset">Reset</button>
 </div>
+<p><output aria-live="polite"></output> Prices and levels from the game configuration. Some models are untested in-game.</p>
 <div class="scroll" tabindex="0" role="region" aria-labelledby="cars">
 <table aria-labelledby="cars">
 <thead><tr><th data-key="name">Name</th><th data-key="group">Group</th><th data-key="level">Level</th><th data-key="price">Price</th></tr></thead>
@@ -175,15 +151,23 @@
 <tr><td>Stretch</td><td>Cars</td><td>30</td><td>$250,000</td></tr>
 </tbody>
 </table></div>
+</details>
+<section class="need">
+<img src="img/red-truck.webp" width="720" height="615" alt="In-game screenshot: a red truck beside a Park Here sign" loading="lazy">
+<div>
+<h2>Before you join</h2>
+<ul>
+<li>GTA IV Complete Edition</li>
+<li><a href="https://happinessmp.net/docs/getting-started">HappinessMP client ↗</a></li>
+<li>Age 18+</li>
+<li>Car download on first join (about 22 MB)</li>
+</ul>
+<div class="actions"><a href="https://happinessmp.net/join/ye3bct95">Join ↗</a><a href="https://discord.gg/H5VD23DQWa">Discord</a></div>
+</div>
 </section>
-<section><h2>Latest changes</h2>
-<dl>
-<dt>0.7.4</dt><dd>Shootouts have their own map icon, and police get an alert when one starts. Untested in-game.</dd>
-<dt>0.7.3</dt><dd>Robberies for up to four: nearby civilians see how to join. Aim at the clerk or type /rob.</dd>
-<dt>0.7.2</dt><dd>Three new truck loading yards in Algonquin, Dukes and Alderney. Untested in-game.</dd>
-</dl></section>
 </main>
-<footer><a href="https://github.com/mrmatek11/cnr-happinessmp">GitHub ↗</a>
-Car models by Thundersmacker · First Degree pack by DrShagz and danieldraken · Shootout locations by Cowboy69
-<p>Not affiliated with Rockstar Games or HappinessMP</p></footer>
+<footer>
+<p>Car models by Thundersmacker · First Degree pack by DrShagz and danieldraken · Shootout locations by Cowboy69</p>
+<p>Not affiliated with Rockstar Games or HappinessMP · <a href="https://github.com/mrmatek11/cnr-happinessmp">GitHub ↗</a></p>
+</footer>
 </body></html>
