@@ -666,7 +666,7 @@ Config = {
         taxi = { { model = "TAXI", level = 1 } },   -- cywil w czasie zmiany na taksówce
     },
     -- Miejsca patrol w Config.places z generatorów WPL, auta przydziela koniec pliku. NIESPRAWDZONE w grze.
-    patrol = { respawn = 120000, distance = 55, sync = 125, take = 3, tick = 500 },
+    patrol = { respawn = 120000, distance = 55, sync = 125, take = 3, height = 6, tick = 500 },
     carCooldown = 60000,
     garage = { places = { base = true, garage = true, dealer = true }, carDistance = 12, sprite = 79, carLabel = 80 },
     -- Lakiernia w miejscach typu garage. Płaci się za każdą zmienioną rzecz, prywatne auto zapamiętuje wygląd.

@@ -30,7 +30,8 @@ CnR.on("cnr:patrol:take", { CnR.int(1, #Config.places), CnR.int(1) },
   { role = "cop", alive = true }, function(p, id, i)
     local place = Config.places[id]
     local spot = place.patrol and place.patrol[i]
-    if place.kind ~= "police" or place.disabled or not spot or not p.onFoot or not CnR.near(p, spot, cfg.take) then return end
+    local pos = CnR.position(p)
+    if place.kind ~= "police" or place.disabled or not spot or not p.onFoot or not pos or not CnR.byBay(pos, spot) then return end
     local now = System.GetTime()
     if (empty[spot] or 0) > now then return CnR.say(p, "wait") end
     local car = spot.car

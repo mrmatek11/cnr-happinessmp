@@ -25,7 +25,7 @@ CnR.hear("cnr:patrol:empty", function(id, mask)
 end)
 
 local function park(spot, slot, model)
-  local x, y, z, heading = CnR.freeCarSpot(spot, model)
+  local x, y, z, heading = CnR.baySpot(spot, model)
   local car = x and Game.CreateCar(model, x, y, z, false)
   if not car or car == 0 then return end
   slot.car = car
@@ -74,11 +74,11 @@ CnR.addAction(function()
   if CnR.state.role ~= "cop" then return end
   local id, char = CnR.me()
   if Game.IsPlayerDead(id) or Game.IsCharInAnyCar(char) then return end
-  local here, best, distance = CnR.here(char), nil, cfg.take
+  local here, best, distance = CnR.here(char), nil, math.huge
   for spot, slot in pairs(slots) do
     if slot.car and Game.DoesVehicleExist(slot.car) then
-      local d = CnR.distance(here, spot)
-      if d <= distance then best, distance = slot, d end
+      local d = CnR.byBay(here, spot)
+      if d and d <= distance then best, distance = slot, d end
     end
   end
   if not best then return end

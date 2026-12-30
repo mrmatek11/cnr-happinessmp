@@ -56,7 +56,11 @@ p.onFoot = false
 assert(not take(p, 1))
 Mock.now = Mock.now + 1000
 p.onFoot = true
-local spawn = assert(take(p, 1))
+-- miejsce z mapy bywa 4 m nad ziemią, po której chodzi gracz
+local below = { x = bays[1].x, y = bays[1].y, z = bays[1].z - 4 }
+assert(not take(p, 1, { x = below.x, y = below.y, z = below.z - 5 }), "inne piętro")
+Mock.now = Mock.now + 1000
+local spawn = assert(take(p, 1, below), "z ziemi pod miejscem")
 assert(spawn[1] == bays[1].car.model and spawn[10] == id and spawn[11] == 1)
 assert(not take(q, 1), "drugi policjant w tej samej chwili")
 assert(Mock.last(2, "cnr:patrol:empty")[2] == 1 and not Mock.last(far.id, "cnr:patrol:empty"))
@@ -82,13 +86,19 @@ Mock.load("client/patrol")
 local n, me, blocked = Client.natives, bays[1], true
 n.GetCharCoordinates = function() return me.x, me.y, me.z end
 n.IsAreaOccupied = function() return blocked end
+local ground
+n.GetGroundZFor3dCoord = function(_, _, z) return ground ~= nil, ground and z - ground or 0.0 end
 local function count(name) return Client.count(Client.calls, "Game." .. name) end
 Mock.builtin("scriptInit")
 CnR.spawned = true
 Mock.fire(0, "cnr:patrol:empty", id, 2)
 Mock.run(1000)
+assert(count("CreateCar") == 0, "teren się nie wczytał")
+ground = 4.5 -- ziemia 4 m pod miejscem z mapy
+Mock.run(1000)
 assert(count("CreateCar") == 0, "zajęte miejsce")
 blocked = false
+me = { x = bays[1].x, y = bays[1].y, z = bays[1].z - 3 }
 Mock.run(1000)
 local total, created = count("CreateCar")
 assert(total == 1 and created.args[5] == false)
@@ -107,7 +117,7 @@ Mock.fire(0, "cnr:car:spawn", table.unpack(spawn))
 me = bays[2]
 Mock.run(1000)
 local _, service = count("CreateCar")
-assert(service.args[4] == bays[1].z and service.args[5] == true and service.args[2] == bays[1].x and service.args[3] == bays[1].y)
+assert(math.abs(service.args[4] - (bays[1].z - 3)) < 0.001 and service.args[5] == true and service.args[2] == bays[1].x and service.args[3] == bays[1].y)
 local _, heading = count("SetCarHeading")
 assert(heading.args[2] == bays[1].heading)
 Mock.fire(0, "cnr:role", "civ")

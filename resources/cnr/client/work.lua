@@ -294,8 +294,15 @@ function CnR.freeCarSpot(p, model, ground)
   end
 end
 
+-- miejsce radiowozu: wysokość ziemi podaje gra, nil, gdy teren się jeszcze nie wczytał
+function CnR.baySpot(p, model)
+  local found, ground = Game.GetGroundZFor3dCoord(p.x + 0.0, p.y + 0.0, p.z + 0.5)
+  if not found or p.z - ground > Config.patrol.height then return end
+  return CnR.freeCarSpot({ x = p.x, y = p.y, z = ground + 1.0, heading = p.heading }, model, ground)
+end
+
 local function carSpot(me, test, model, spot)
-  if spot then return CnR.freeCarSpot(spot, model) end
+  if spot then return CnR.baySpot(spot, model) end
   if test then -- auto z panelu testowego staje przed graczem
     local _, char = CnR.me()
     local x, y, z = Game.GetOffsetFromCharInWorldCoords(char, 0.0, 5.0, 0.0)
