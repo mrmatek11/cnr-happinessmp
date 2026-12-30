@@ -224,13 +224,17 @@ local function robNow(slot)
     and (Config.places[slot].kind ~= "bank" or System.GetTime() < (CnR.bankUntil or 0)) -- bank tylko w czasie zdarzenia
 end
 
+local function robHint(slot, char)
+  return robNow(slot) and CnR.t(CnR.lang, armed(char) and "hint_rob_aim" or "hint_rob") or nil
+end
+
 -- Tylko to, co ten gracz może tu zrobić teraz.
 local function hint(id, place, char)
   if Game.IsCharInAnyCar(char) then return place.kind == "garage" and CnR.t(CnR.lang, "hint_stop") or nil end
   local list = {}
   if CnR.state.stars ~= 0 and cleanOnly[place.kind] then list[1] = CnR.t(CnR.lang, "ui_need_clean")
   elseif menus[place.kind] then list[1] = CnR.keyHint("hint_talk") end
-  if robNow(id) and armed(char) then list[#list + 1] = CnR.t(CnR.lang, "hint_rob") end
+  list[#list + 1] = robHint(id, char)
   return list[1] and table.concat(list, "   ")
 end
 
@@ -376,7 +380,7 @@ local function findNearby(me)
     if colour and not spot.disabled and d <= (place.inside and Config.npc.inside or markers.distance) then
       local near = d <= markers.text
       nearby[#nearby + 1] = { place = place, colour = colour, near = near, hint = near and hint(id, place, char) or nil }
-      if d <= Config.discord.command and robNow(id) and armed(char) then command = CnR.t(CnR.lang, "hint_rob") end
+      if d <= Config.discord.command then command = robHint(id, char) or command end
     end
   end
   local invite = Config.discord

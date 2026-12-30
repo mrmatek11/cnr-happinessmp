@@ -55,6 +55,9 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
 | 43 | Baza (`base`) | -278.9, -604.8, 5.2 |  |  |  | środek strefy i cel dostaw bez zmian |
 | 44 | Warsztat (`garage`) | -263.0, -627.0, 5.2 |  |  | $500-900, 40 s | warsztat przy bazie, przed stanowiskiem z autem |
 | 45 | Plac ciężarówek (`yard`) | -2010.5, -444.0, 4.5 |  |  |  | plac ciężarówek w Acter, Alderney |
+| 46 | Plac ciężarówek (`yard`) | -595, 267, 4.7 | 180 |  |  | zachodnie nabrzeże Algonquin |
+| 47 | Plac ciężarówek (`yard`) | 2318, 83, 5.9 | 270 |  |  | magazyn na południu lotniska Francis |
+| 48 | Plac ciężarówek (`yard`) | -925, 302, 4.5 | 90 |  |  | nabrzeże Alderney |
 
 ## Stanowiska transportu
 
@@ -216,6 +219,12 @@ Obrys 13 × 5.6 m, zapas 0.5 m. Baza według skanu. Acter i osadzenie modeli NIE
 | `Config.scenery.dealer.objects[7]` | 80.9, 811.6, 13.66 |  |
 | `Config.scenery.dealer.people[1]` | 55.8, 811.3, 14.66 |  |
 | `Config.scenery.dealer.people[2]` | 55.8, 812.7, 14.66 | 180 |
+| `Config.scenery.freight.objects[1]` | -603, 270, 3.7 | 90 |
+| `Config.scenery.freight.objects[2]` | -595, 270, 3.7 |  |
+| `Config.scenery.freight.objects[3]` | 2315, 76, 4.9 |  |
+| `Config.scenery.freight.objects[4]` | 2315, 83, 4.9 | 270 |
+| `Config.scenery.freight.objects[5]` | -922, 296, 3.5 |  |
+| `Config.scenery.freight.objects[6]` | -922, 302, 3.5 | 90 |
 | `Config.scenery.lights[1]` | -310, -600, 7 |  |
 | `Config.scenery.lights[2]` | -253, -614.4, 7 |  |
 | `Config.scenery.lights[3]` | -298.2, -622, 7 |  |
@@ -300,6 +309,9 @@ Obrys 13 × 5.6 m, zapas 0.5 m. Baza według skanu. Acter i osadzenie modeli NIE
 | `Config.spawn` | -275.5, -602.7, 5.2 | 122.8 |
 | `Config.trucker.spots[1]` | -302.6, -613.5, 5 | 270 |
 | `Config.trucker.spots[2]` | -2010.5, -444.0, 4.5 |  |
+| `Config.trucker.spots[3]` | -595, 267, 4.7 | 180 |
+| `Config.trucker.spots[4]` | 2318, 83, 5.9 | 270 |
+| `Config.trucker.spots[5]` | -925, 302, 4.5 | 90 |
 
 ## Ludzie w miejscach i zadaniach
 
@@ -366,6 +378,12 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 | `Config.scenery.dealer.objects[7]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
 | `Config.scenery.dealer.people[1]` | `M_Y_BUSINESS_01` | `0x5B404032` |
 | `Config.scenery.dealer.people[2]` | `F_Y_BUSINESS_01` | `0x1B0DCC86` |
+| `Config.scenery.freight.objects[1]` | `BM_cont_blue_Low` ⚠ | `0x0B5B5094` |
+| `Config.scenery.freight.objects[2]` | `cj_SECURITY_hut_1` ⚠ | `0x31EE5E2B` |
+| `Config.scenery.freight.objects[3]` | `BM_cont_Red_low` ⚠ | `0xB3E2D8C0` |
+| `Config.scenery.freight.objects[4]` | `cj_SECURITY_hut_1` ⚠ | `0x31EE5E2B` |
+| `Config.scenery.freight.objects[5]` | `BM_cont_blue_Low` ⚠ | `0x0B5B5094` |
+| `Config.scenery.freight.objects[6]` | `cj_SECURITY_hut_1` ⚠ | `0x31EE5E2B` |
 | `Config.scenery.meet.objects[1]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
 | `Config.scenery.meet.objects[2]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
 | `Config.scenery.meet.objects[3]` | `NY_MAN_FD_LAMP1` ⚠ | `0x517FD33A` |
@@ -642,8 +660,8 @@ Najem od drugiej dostawy kosztuje 30% stawki przed premią firmy. Odzyskanie wra
 | `m4` | Karabinek | 15 | 240 | 16 | $10000 |
 | `sniper` | Karabin snajperski | 17 | 30 | 20 | $15000 |
 
-## ⚠ Modele spoza list GTA IV i TBoGT (60)
+## ⚠ Modele spoza list GTA IV i TBoGT (63)
 
-`ADDER`, `ASEA`, `BALLER`, `BM_CONE_1`, `BM_IND_CRATE_01`, `BM_IND_CRATE_02`, `BM_IND_CRATE_03`, `BM_cont_Red`, `BM_cont_blue`, `BM_cratepallate`, `BM_drum_1`, `BM_drum_10`, `BM_generator_2`, `BM_newskiosk`, `BM_vend_snak`, `BM_vend_soda1`, `BOOR`, `CHEETAH1`, `CJ_BARRIER_8`, `CJ_BIN_1`, `CJ_BRIAZER`, `CJ_IND_CRATE_2`, `CJ_IND_LIGHT_1`, `CJ_IND_LIGHT_2`, `CJ_IND_LIGHT_4`, `CJ_IND_WOODPILE_5`, `CJ_PORTA_CABIN_1`, `CJ_Pallet_trolly_2`, `COMET2`, `E2_Parachute`, `EC_hbr_bench_1`, `EC_hbr_bench_2`, `EC_hbr_trucktyre`, `EC_trailer_Ptank1`, `ELEGY`, `ELEGY2`, `FELON`, `GAUNTLET`, `GB_CAFEchair1`, `GB_CAFEtable1`, `GB_hotdogstand01`, `GB_plantpotext01`, `GB_portaloo01`, `ISSI`, `KANJO`, `KURUMA`, `NY_MAN_FD_LAMP1`, `PANTO`, `PHOENIX`, `PICADOR`, `REMUS`, `ROCOTO`, `RT3000`, `SULTAN2`, `TORERO`, `TORNADO`, `TURISMO2`, `VACCA`, `YOSEMITE2`, `Z190`
+`ADDER`, `ASEA`, `BALLER`, `BM_CONE_1`, `BM_IND_CRATE_01`, `BM_IND_CRATE_02`, `BM_IND_CRATE_03`, `BM_cont_Red`, `BM_cont_Red_low`, `BM_cont_blue`, `BM_cont_blue_Low`, `BM_cratepallate`, `BM_drum_1`, `BM_drum_10`, `BM_generator_2`, `BM_newskiosk`, `BM_vend_snak`, `BM_vend_soda1`, `BOOR`, `CHEETAH1`, `CJ_BARRIER_8`, `CJ_BIN_1`, `CJ_BRIAZER`, `CJ_IND_CRATE_2`, `CJ_IND_LIGHT_1`, `CJ_IND_LIGHT_2`, `CJ_IND_LIGHT_4`, `CJ_IND_WOODPILE_5`, `CJ_PORTA_CABIN_1`, `CJ_Pallet_trolly_2`, `COMET2`, `E2_Parachute`, `EC_hbr_bench_1`, `EC_hbr_bench_2`, `EC_hbr_trucktyre`, `EC_trailer_Ptank1`, `ELEGY`, `ELEGY2`, `FELON`, `GAUNTLET`, `GB_CAFEchair1`, `GB_CAFEtable1`, `GB_hotdogstand01`, `GB_plantpotext01`, `GB_portaloo01`, `ISSI`, `KANJO`, `KURUMA`, `NY_MAN_FD_LAMP1`, `PANTO`, `PHOENIX`, `PICADOR`, `REMUS`, `ROCOTO`, `RT3000`, `SULTAN2`, `TORERO`, `TORNADO`, `TURISMO2`, `VACCA`, `YOSEMITE2`, `Z190`, `cj_SECURITY_hut_1`
 
 Serwer ma epizod 2 (TBoGT), a dokumentacja HappinessMP nie wymienia ich ani przy GTA IV, ani przy TBoGT. **Mogą się nie wczytać.** W grze wystarczy podejść do sprzedawcy w salonie i wybrać takie auto: jeśli obok menu nic się nie pojawi, a w logu gry jest `Nie wczytano modelu`, trzeba je usunąć albo podmienić. Kupno auta, którego gra nie ma, i tak pobierze pieniądze.

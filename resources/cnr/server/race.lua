@@ -3,10 +3,13 @@
 local cfg = Config.race
 local race -- {phase = join|gather|count|go, route, racers, stakes = {konto = wpisowe}, finished, passed, ...}
 
--- najbliższe włączone miejsce, nie dalej niż startMax; plac ciężarówek leży za daleko od innych na trasę
+-- Dyspozytornie nie biorą udziału w wyścigach: nowa zmieniłaby stałe trasy i skasowała ich rekordy.
+local function racing(place) return place.kind ~= "yard" end
+
+-- najbliższe włączone miejsce, nie dalej niż startMax
 local function startNear(pos)
   local best, bestAt = nil, cfg.startMax
-  for _, place in ipairs(CnR.placesWhere(function(place) return place.kind ~= "yard" end)) do
+  for _, place in ipairs(CnR.placesWhere(racing)) do
     local d = CnR.distance(pos, place)
     if d <= bestAt then best, bestAt = place, d end
   end
@@ -31,7 +34,7 @@ local function makeRoute(start)
       local last = route[#route]
       local list = CnR.placesWhere(function(p)
         local d = CnR.distance(last, p)
-        return not used[p] and d >= cfg.legMin and d <= cfg.legMax
+        return racing(p) and not used[p] and d >= cfg.legMin and d <= cfg.legMax
       end)
       if #list == 0 then break end
       local next = list[pick(#list)]

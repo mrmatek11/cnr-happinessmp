@@ -2,6 +2,13 @@
 
 Do pierwszych prób wystarczy jeden PC. Wypłaty zależne od IP sprawdź na dwóch różnych łączach, a zlot na trzech. [Arkusz wyników](WYNIKI-TESTOW.md). `settings.example.xml` ma włączony tryb `developer`: połącz się, naciśnij F1 i wpisz `newinstance`, a otworzy się drugi klient z nickiem `Nick_2`. Komunikaty `[TEST]` trafiają też do logu gry (folder `logs`). Współrzędne sklepów pochodzą z internetu i mogą być nietrafione.
 
+### 0.7.2 — bazy załadunku (NIESPRAWDZONE w grze)
+
+1. `/place 46`, `/place 47` i `/place 48`: sprawdź ikonę, dyspozytora, budkę i kontener. Czy stoją na ziemi i nie przenikają mapy?
+2. W każdej bazie weź kurs dwoma graczami naraz, także z PACKER lub PHANTOM z naczepą. Towar ma się ładować od razu na stanowisku. Wyjedź na ulicę. W bazie 46 sprawdź przejazd przez krawężnik.
+3. Dowieź towar do nowej bazy, weź kolejny ładunek i zwróć auto. Rozbij auto i odbierz następne w tej samej bazie.
+4. Z różnych części mapy wpisz `/trucker`: trasa ma prowadzić do najbliższej bazy.
+
 ### 0.7.0 — zlot w Alderney (NIESPRAWDZONE w grze)
 
 1. W obu językach sprawdź Rozrywkę, ikonę, trasę i podpowiedź przy organizatorze. Wjedź od zachodu przy Y = 687. Ustaw po sześć aut w rzędach, zawróć i wyjedź. Sprawdź ruch uliczny, kolizje, spadek gruntu, ławki i światła przed i po 20 oraz 6. Odwiedź też bazę, salon i plac ciężarówek.

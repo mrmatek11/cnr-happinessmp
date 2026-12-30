@@ -109,7 +109,7 @@ CnR.hear("cnr:trucker:spawn", function(slot, name, base, id, colour, key, health
     loading = nil
     if model then
       if System.GetTime() < expires and (not CnR.clearGarageTruck or CnR.clearGarageTruck(key)) then
-        truck = create(model, slot, base == 2 and cfg.yard or cfg)
+        truck = create(model, slot, cfg.sites[base])
       end
       Game.MarkModelAsNoLongerNeeded(model)
     end

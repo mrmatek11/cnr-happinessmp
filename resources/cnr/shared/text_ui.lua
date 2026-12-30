@@ -49,6 +49,7 @@ local texts = {
   ui_talk = { pl = "Porozmawiaj: %s", en = "Talk: %s" },
   hint_talk = { pl = "rozmowa", en = "talk" },
   hint_rob = { pl = "/rob: napad", en = "/rob: hold up" },
+  hint_rob_aim = { pl = "Napad: wyceluj w sprzedawcę albo /rob", en = "Hold up: aim at the clerk or /rob" },
   hint_stop = { pl = "Zatrzymaj auto przy mechaniku", en = "Stop the car by the mechanic" },
   ui_rob_here = { pl = "Obrabuj to miejsce", en = "Rob this place" },
   ui_guide = { pl = "Prowadź do najbliższego celu", en = "Guide me to the nearest target" },

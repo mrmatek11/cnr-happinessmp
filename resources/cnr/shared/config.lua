@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.7.1",
+    version = "0.7.3",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -310,6 +310,7 @@ Config = {
         placeCooldown = 600000,     -- przerwa miejsca po całym napadzie; po krótszym odpowiednio mniej
         playerCooldown = 60000,     -- przerwa gracza po napadzie
         robbers = 4, partnerBonus = 0.25, -- razem: każdy ma swój łup, większy o tyle
+        invite = 60,                -- cywile w tej odległości widzą, że mogą dołączyć
         -- Seria: każdy napad doprowadzony do połowy podnosi łup i XP następnego o step, najwyżej max razy.
         -- Kończy ją wpłata w banku, śmierć, areszt albo brak napadu przez window.
         chain = { window = 600000, step = 0.15, max = 5 },
@@ -671,7 +672,7 @@ Config = {
         yard = { lane = { { -2008, -451.4 }, { -2024, -451.4, 90 } }, z = 3.5 }, -- podjazd placu w Acter, przodem do wyjazdu
         margin = 0.5, lease = 12000, retry = 1000, wait = 25000, replace = 10000,
         abandon = 120000, roll = 110, overturned = 8000, enter = 4, -- czasy w ms, wejście w metrach
-        stops = { 18, 19, 20, 21, 23, 25, 28, 29, 37, 40, 45 },
+        stops = { 18, 19, 20, 21, 23, 25, 28, 29, 37, 40, 45, 46, 47, 48 },
         orders = 8, ttl = 180000, stagger = 15000, startRadius = 32, poll = 2000,
         distance = 1200, radius = 16, stop = 1, unload = 5000, speed = 32,
         base = 200, perKm = 600, back = 90,
@@ -963,6 +964,9 @@ Config.places = {
       npc = { kind = "base", x = -271.3, y = -611.2, z = 5.0, heading = 30 } }, -- wysepka przy latarni
     { kind = "garage",   x = -263.0, y = -627.0, z = 5.2, atBase = true }, -- warsztat przy bazie, przed stanowiskiem z autem
     { kind = "yard",     x = -2010.5, y = -444.0, z = 4.5 }, -- plac ciężarówek w Acter, Alderney
+    { kind = "yard",     x = -595, y = 267, z = 4.7, heading = 180 }, -- zachodnie nabrzeże Algonquin
+    { kind = "yard",     x = 2318, y = 83, z = 5.9, heading = 270 }, -- magazyn na południu lotniska Francis
+    { kind = "yard",     x = -925, y = 302, z = 4.5, heading = 90 }, -- nabrzeże Alderney
 }
 
 -- Obiekty z gry przy bazie. Każdy klient stawia je u siebie, serwer o nich nie wie. Modele i zasady: docs/SCENERIA.md
@@ -1029,6 +1033,16 @@ Config.scenery = {
         lights = {
             { x = 46.8, y = 797, z = 16.5, rgb = { 255, 242, 216 }, range = 9 },
             { x = 70, y = 814.6, z = 16.5, rgb = { 255, 242, 216 }, range = 9 },
+        },
+    },
+    freight = { -- NIESPRAWDZONE w grze. Zaplecze poza pasami wyjazdu.
+        objects = {
+            { model = "BM_cont_blue_Low", x = -603, y = 270, z = 3.7, heading = 90 },
+            { model = "cj_SECURITY_hut_1", x = -595, y = 270, z = 3.7, heading = 0 },
+            { model = "BM_cont_Red_low", x = 2315, y = 76, z = 4.9, heading = 0 },
+            { model = "cj_SECURITY_hut_1", x = 2315, y = 83, z = 4.9, heading = 270 },
+            { model = "BM_cont_blue_Low", x = -922, y = 296, z = 3.5, heading = 0 },
+            { model = "cj_SECURITY_hut_1", x = -922, y = 302, z = 3.5, heading = 90 },
         },
     },
     -- Plac ciężarówek w Acter, działa także przy on = false. Miejsce policzone z plików mapy (WPL i IDE):
@@ -1147,8 +1161,17 @@ for i, track in ipairs(Config.bike.tracks) do
     track.gates[1].name = track.name -- własna nazwa na mapie
 end
 
-Config.trucker.spots = { Config.scenery.people[1] }
--- Drugi dyspozytor to postać z miejsca „plac ciężarówek”: tam prowadzą teleport i dostawy.
-for _, place in ipairs(Config.places) do
-  if place.kind == "yard" then Config.trucker.spots[2] = place end
+-- Numer dyspozytorni jest wspólny dla trasy, ikony i wydania auta.
+local truck = Config.trucker
+truck.yard.place = 45
+truck.sites = {
+    { lane = truck.lane, z = truck.z },
+    truck.yard,
+    { place = 46, lane = { { -589, 250 }, { -589, 258 } }, z = 3.7 },
+    { place = 47, lane = { { 2337, 76 }, { 2337, 84 } }, z = 4.9 },
+    { place = 48, lane = { { -946, 296, 90 }, { -946, 303, 90 } }, z = 3.5 },
+}
+truck.spots = {}
+for id, site in ipairs(truck.sites) do
+    truck.spots[id] = Config.places[site.place] or Config.scenery.people[1]
 end

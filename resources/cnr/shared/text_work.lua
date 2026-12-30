@@ -107,6 +107,9 @@ CnR.addTexts({
   depot_28 = { pl = "Bohan", en = "Bohan" },
   depot_29 = { pl = "Dukes · zachód", en = "Dukes · west" },
   depot_37 = { pl = "Dukes · wschód", en = "Dukes · east" },
+  depot_46 = { pl = "Algonquin · zachodnie nabrzeże", en = "Algonquin · west waterfront" },
+  depot_47 = { pl = "Dukes · magazyn lotniska", en = "Dukes · airport warehouse" },
+  depot_48 = { pl = "Alderney · nabrzeże", en = "Alderney · waterfront" },
   depot_45 = { pl = "Alderney · plac ciężarówek", en = "Alderney · truck yard" },
   depot_40 = { pl = "Alderney · bankomat", en = "Alderney · ATM" },
   help_work = {

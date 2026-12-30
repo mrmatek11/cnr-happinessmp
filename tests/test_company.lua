@@ -20,11 +20,13 @@ if Database.Select("SELECT id FROM accounts WHERE id = ?", { 2 })[1] then
   Mock.load("server/company")
   local q = login(2)
   assert(CnR.ownedCar(q, "flatbed").health == 740 and CnR.ownedCar(q, "packer").health == 0)
-  assert(CnR.truckStats(q).runs == 2)
+  assert(CnR.truckStats(q).runs == #truck.spots)
   local d = CnR.companyPanel(q, CnR.company(q))
   assert(d.boss and d.share == cfg.max and d.level == 4 and d.top[1].name == name)
-  assert(#d.members == 3 and #d.log == 4 and d.log[1].kind == "order")
-  assert(d.bank == 200 + d.log[1].amount + d.log[2].amount)
+  assert(#d.members == 3 and #d.log == #truck.spots + 2 and d.log[1].kind == "order")
+  local earned = 200
+  for i = 1, #truck.spots do earned = earned + d.log[i].amount end
+  assert(d.bank == earned)
   local money, sum = q.money, total()
   send(q, "close", name)
   send(q, "close", name)
@@ -112,8 +114,9 @@ Database.Execute("UPDATE companies SET xp = ?", { cfg.levels[4].xp })
 for i, spot in ipairs(truck.spots) do
   Mock.now = Mock.now + Config.job.cooldown
   local rows = board(q, spot)
-  local row = rows[truck.orders + i]
-  assert(row.model == cfg.cargo[i].model and #board(r, spot) == truck.orders)
+  local kind = (i - 1) % #cfg.cargo + 1
+  local row = rows[truck.orders + kind]
+  assert(row.model == cfg.cargo[kind].model and #board(r, spot) == truck.orders)
   fire(r, "load", row.id)
   assert(not r.job)
   fire(q, "load", row.id, 999999)
@@ -152,8 +155,8 @@ end
 local colour = Config.carColours[2][1]
 assert(CnR.addMoney(q, 100000))
 local start = q.money
-for i, spot in ipairs(truck.spots) do
-  local key = cfg.cargo[i].model:lower()
+for i, cargo in ipairs(cfg.cargo) do
+  local spot, key = truck.spots[i], cargo.model:lower()
   local spec = Config.cars[key]
   assert(spec.recovery > 0 and spec.recovery < spec.price)
   Mock.now = Mock.now + Config.job.cooldown + truck.lease
@@ -208,7 +211,7 @@ for i, spot in ipairs(truck.spots) do
     local id = Mock.last(q.id, "cnr:trucker:spawn")[4]
     fire(q, "start", i)
     assert(Mock.last(q.id, "cnr:trucker:spawn")[4] == id)
-    at(q, j.target, true)
+    at(q, Config.hospital, true)
     fire(q, "recover", key)
     assert(q.money == start)
     at(q, spot, true)
