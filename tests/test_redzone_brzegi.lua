@@ -30,3 +30,4 @@ assert(count("AddBlipForRadius") == #cfg.always + 2 and count("RemoveBlip") == 2
 Mock.fire(0, "cnr:redzone", c.x, c.y, c.z, cfg.radius, left, true)
 Mock.builtin("resourceStop", "cnr")
 assert(count("RemoveBlip") == 3 + 2 * #cfg.always and count("AddBlipForRadius") == #cfg.always + 3)
+assert(count("ChangeBlipColour") == count("AddBlipForRadius"), "każde pole strefy ma kolor")
