@@ -12,6 +12,10 @@
 - Nie zdążysz: stanowisko się zwalnia, a auto odbierzesz ponownie u dyspozytora, bez kary.
 - Gdy wszystkie stanowiska są zajęte, czekasz w kolejce przy dyspozytorze. Numer widzisz na ekranie i zmienia się, gdy ktoś przed tobą odchodzi.
 - Załadunek, wypłaty, XP i przerwy bez zmian.
+## 0.7.8
+
+- NIESPRAWDZONE w grze. Menu pod M to teraz pionowa lista zamiast kafelków: ikona, nazwa działu i po prawej liczba (auta, ekipa, gang, poszukiwani). Działy i liczby są te same co wcześniej.
+- Strzałki w górę i w dół przechodzą o jeden i zawijają listę. Strzałki w lewo i prawo nic na niej nie robią.
 
 ## 0.7.6
 
