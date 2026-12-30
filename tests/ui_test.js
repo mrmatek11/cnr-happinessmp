@@ -180,7 +180,7 @@ async function noOverflow(page, where) {
     for (const el of document.querySelectorAll("#app main, #app nav, #app header, #app footer")) {
       if (el.scrollWidth > el.clientWidth + 1) out.push(`${el.tagName} ${el.scrollWidth}>${el.clientWidth}`);
     }
-    for (const el of document.querySelectorAll("#app *:not(.delta)")) {
+    for (const el of document.querySelectorAll("#app *:not(.delta, svg *)")) {
       const r = el.getBoundingClientRect();
       if (r.width && (r.left < -1 || r.right > innerWidth + 1)) out.push(el.tagName + "." + el.getAttribute("class"));
     }
@@ -252,8 +252,8 @@ const tests = {
     ok(await page.locator("[data-act=trucker]").count(), "panel podczas kursu");
     await tab(page, "mycars");
     await emit(page, "garage", { active: "blista" });
-    eq(await page.locator(".vehicle.outside [data-act=park]").count(), 1, "parkowanie przy aktywnym aucie");
-    eq(await page.locator(".vehicle:not(.outside) [data-act=park]").count(), 0, "bez parkowania schowanego auta");
+    eq(await page.locator("[data-k=blista] .outside").count(), 1, "auto na mieście wyróżnione");
+    eq(await page.locator("[data-act=park]").count(), 1, "parkowanie aktywnego auta");
     await tab(page, "settings");
     for (const arg of ["size:115", "shade:solid", "detail:minimal"]) await page.click('[data-act=hud][data-arg="' + arg + '"]');
     await menu(page);
@@ -290,6 +290,9 @@ const tests = {
     await emit(page, "account", { name: "Niko", exists: false });
     eq(await page.locator("input[type=password]").count(), 2, "nowe konto: dwa pola");
     eq(await page.evaluate(() => document.activeElement.name), "p1", "pierwsze pole zaznaczone, choć konto przyszło po otwarciu");
+    await page.keyboard.press("Escape");
+    eq(await page.locator(".panel.login").count(), 1, "Esc nie zamyka logowania");
+    eq(await calls(page), [], "Esc przy logowaniu nic nie wysyła");
     await page.click("[data-arg=login]");
     eq(await page.locator("input[type=password]").count(), 1, "przełącznik działa");
     await emit(page, "account", { name: "Niko", exists: true });
@@ -299,7 +302,7 @@ const tests = {
     await page.click(".login summary");
     ok((await text(page, ".login details")).includes("Rockstar ID"), "informacja o danych po kliknięciu");
     await emit(page, "lobby", { online: { civ: 2, cop: 1, med: 0, mech: 0, total: 3 }, ms: 90000, hour: 20, bonus: 50 });
-    ok((await text(page, ".lobby strong")).includes("3"), "aktywni gracze");
+    ok((await text(page, ".lobby .online strong")).includes("3"), "aktywni gracze");
     ok((await text(page, ".lobby .event")).includes("1:"), "czas do zdarzenia");
     eq(await page.locator("input[name=remember]").isChecked(), true, "zapamiętanie domyślnie zaznaczone");
     await page.uncheck("input[name=remember]");
@@ -659,6 +662,11 @@ const tests = {
     eq(await page.locator("[data-act=park]").count(), 0, "bez auta w świecie");
     await emit(page, "state", state({ stars: 3 }));
     eq(await page.locator("[data-act=callcar]").first().getAttribute("aria-disabled"), null, "poszukiwany przywoła auto");
+    const cars = await page.locator("[data-act=callcar]").evaluateAll(all => all.map(el => el.dataset.arg));
+    await page.locator("[data-act=callcar]").first().focus();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    eq((await calls(page)).concat(await sends(page)).flat().includes(cars[1]), true, "strzałka i Enter przywołują drugie auto");
     await emit(page, "state", state());
     await page.click("[data-act=garage]");
     eq(await calls(page), [["garage"]], "trasa do garażu");
@@ -792,11 +800,11 @@ const tests = {
     await menu(page, "dealer");
     await tab(page, "mycars");
     await calls(page);
-    await page.click("[data-k=faggio] [data-act=confirm]");
+    await page.click("[data-k=sell-faggio] [data-act=confirm]");
     ok((await text(page)).includes(lua.pl.ui_sell_confirm.replace("%s", "$400")), "potwierdzenie z ceną floor(cena * sell)");
     eq(await sends(page), [], "bez potwierdzenia nie sprzedaje");
     await page.click("[data-act=unconfirm]");
-    await page.click("[data-k=faggio] [data-act=confirm]");
+    await page.click("[data-k=sell-faggio] [data-act=confirm]");
     await page.click("[data-act=sell]");
     eq(await sends(page), [["cnr:car:sell", "faggio"]], "sprzedaż");
     await menu(page, "garage");

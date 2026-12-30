@@ -144,22 +144,23 @@ function controls() {
 
 function menu() {
   if (!S.menu) return null;
-  const tabs = tabsOf(S.menu), login = S.menu === "login";
+  if (S.menu === "login") return arrival();
+  const tabs = tabsOf(S.menu);
   const main = S.menu === "main", root = main && !S.tab;
-  const title = login || root ? t("ui_login_title") : main ? t("ui_tab_" + S.tab) : t("place_" + S.menu);
-  const body = root ? null : login ? loginView() : S.state ? [...VIEWS[S.tab](), robButton()] : [note(t("ui_loading"))];
-  return h("div.backdrop", { "data-k": "menu-" + S.menu, class: login ? (S.city ? "arrival live" : "arrival") : "left" },
+  const title = main ? t("ui_tab_" + S.tab) : t("place_" + S.menu);
+  const body = root ? null : S.state ? [...VIEWS[S.tab](), robButton()] : [note(t("ui_loading"))];
+  return h("div.backdrop", { "data-k": "menu-" + S.menu, class: "left" },
     h("div.panel", { role: "dialog", "aria-label": root ? t("ui_menu_main") : title, class: S.menu },
-      h("header", null, skyline(), h("div.identity", null, main && !root
-        ? h("button.back", { type: "button", "data-act": "back", "data-k": "back", "aria-label": t("ui_hint_back") }, glyph("back"))
-        : h("strong", null, "CnR"), h("h1", null, title)),
+      h("header", null, h("div.identity", null, main && !root
+        && h("button.back", { type: "button", "data-act": "back", "data-k": "back", "aria-label": t("ui_hint_back") }, glyph("back")),
+        logo(), !root && h("h1", null, title)),
         h("button.close", { type: "button", "data-act": "close", "aria-label": t("ui_close") }, h("kbd", null, "Esc"))),
       root ? rootView(tabs) : !main && tabs.length > 1 && h("nav", { "data-k": "nav", role: "tablist" }, tabs.map(tab => h("button", {
         type: "button", role: "tab", "data-act": "tab", "data-arg": tab, "data-k": tab, "aria-selected": String(tab === S.tab),
       }, t("ui_tab_" + tab)))),
-      !root && h("main", { "data-k": "body-" + (S.tab || "login") }, body),
-      !login && !root && h("footer", { "data-k": "foot" }),
-      !login && controls()), login && lobbyView());
+      !root && h("main", { "data-k": "body-" + S.tab }, body),
+      !root && h("footer", { "data-k": "foot" }),
+      controls()));
 }
 
 function view() {
@@ -216,6 +217,7 @@ function focusFirst() {
     S.unfocused = !el.closest("main, .root"); // treści jeszcze nie ma: zaznaczymy ją, gdy przyjdzie
     return el.focus();
   }
+  S.unfocused = true; // łączenie: na ekranie nie ma jeszcze żadnego przycisku
 }
 
 function openMenu(name) {
@@ -258,6 +260,7 @@ function back() {
 }
 
 function close() {
+  if (S.menu === "login") return; // bez konta nie ma do czego wracać
   call("close");
   openMenu(null);
 }
@@ -547,7 +550,6 @@ const RECEIVE = {
     } catch { /* Bez zapisu przy kolejnym wejściu będzie potrzebne hasło. */ }
   },
   adminPassword: () => { S.adminPassword = true; },
-  city: d => { S.city = d.live; },
   lobby: d => { S.lobby = { ...d, ends: Date.now() + num(d.ms) }; },
   state: d => {
     const old = S.state;

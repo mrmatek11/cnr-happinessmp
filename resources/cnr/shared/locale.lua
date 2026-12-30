@@ -38,8 +38,8 @@ CnR.addTexts({
     en = "{FFCC00}Your payout is delayed. It will reach your bank automatically.",
   },
   welcome = {
-    pl = "{33CCFF}CnR Liberty City. M: menu, E: akcja.",
-    en = "{33CCFF}CnR Liberty City. M: menu, E: action.",
+    pl = "{33CCFF}CNR. M: menu, E: akcja.",
+    en = "{33CCFF}CNR. M: menu, E: action.",
   },
   ui_missing = { pl = "{FF5555}Menu jeszcze się nie wczytało. Komendy: /help", en = "{FF5555}The menu has not loaded yet. Commands: /help" },
   help = { pl = "{33CCFF}/menu /tasks /help /lang pl|en", en = "{33CCFF}/menu /tasks /help /lang pl|en" },

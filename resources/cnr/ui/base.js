@@ -204,17 +204,7 @@ const ROLE_GLYPHS = { civ: "profile", cop: "admin", med: "medic", mech: "worksho
 const glyph = name => icon(GLYPHS[name], "glyph");
 const tile = name => icon(GLYPHS[name], "glyph tile"); // ikona na kolorowym kafelku, kolor z --signal
 
-// Panorama portu w nagłówku. Jeden statyczny wzór, bez plików pobieranych z sieci.
-function skyline() {
-  const shape = (d, fill, attrs) => h("path", { d, fill, ...attrs });
-  return h("svg.skyline", { viewBox: "0 0 520 80", "aria-hidden": "true" },
-    shape("M0 80V66h17V51h10v8h16V45h26v12h31V40h24v7h20V21h15v28h34V34h20v12h18V30h20v31h53V46h29V26h13v19h20V28h40v19h50V33h27v19h37v28Z", "#ac5625"),
-    shape("M310 80a62 62 0 1 1 124 0Z", "#ffd77d"),
-    shape("M0 80V70h128v-9h24V50h14v10h21V46h10V28h8v-6h5V11h2v11h5v6h7v30h10V41h15v9h12V35h21v29h37v-8h14V38h15v-6h5v-6h2v6h6v6h6v25h14V45h12V18h6v-6h3V2h2v10h4v6h5v29h9V33h13v24h9V26h20v28h9V38h9V23h18v38h13V28h17v52Z", "#31232a"),
-    shape("M206 34v19m6-19v19m56-13v19m5-19v19m117-35v27m6-27v27m44-20v17m7-17v17m31-19v19m7-19v19", "none", { stroke: "#ffc562", "stroke-width": 2, "stroke-dasharray": "2 4" }),
-    shape("M0 70Q61 63 102 20Q195 96 288 20Q344 73 420 72M20 66v7m20-14v13m20-21v20m20-33v32m44-34v32m20-23v22m20-11v10m20-8v8m20-9v8m20-14v13m20-22v21m20-30v29m36-24v23m20-12v11m20-3v6", "none", { stroke:"#11141a", "stroke-width":2 }),
-    shape("M0 72 520 55v25H0ZM94 80V14h5v5h7v-5h5v66h-5V25h-7v55ZM280 80V14h5v5h7v-5h5v66h-5V25h-7v55Z", "#11141a"));
-}
+const logo = () => h("strong.logo", null, "CNR");
 
 // Tylko ustawienia obrazu. Niektóre wersje WebUI blokują dostęp do localStorage.
 const HUD_OPTIONS = { size: ["85", "100", "115"], shade: ["light", "normal", "solid"], detail: ["full", "minimal"], tasks: ["show", "hide"] };

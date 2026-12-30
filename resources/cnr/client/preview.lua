@@ -181,7 +181,6 @@ function CnR.closeCity()
   pcall(Game.SetCamPropagate, cam, false)
   pcall(Game.DestroyCam, cam)
   pcall(Game.ActivateScriptedCams, false, false)
-  if CnR.uiReady() then CnR.ui("city", { live = false }) end
 end
 CnR.onStop(CnR.closeCity)
 Events.Subscribe("sessionFail", CnR.closeCity)
@@ -206,7 +205,6 @@ function CnR.cityView()
       Game.SetCamActive(cam, true)
       Game.SetCamPropagate(cam, true)
       Game.ActivateScriptedCams(true, true)
-      CnR.ui("city", { live = true })
       while city == cam do
         if not Game.IsNetworkGameRunning() or not Game.DoesCamExist(cam) then return CnR.closeCity() end
         local phase = (System.GetTime() - start) * 2 * math.pi / c.period
