@@ -1,0 +1,536 @@
+[
+  {
+    "name": "Faggio",
+    "group": "bikes",
+    "level": 1,
+    "price": 800
+  },
+  {
+    "name": "Faggio Classic",
+    "group": "bikes",
+    "level": 1,
+    "price": 1500
+  },
+  {
+    "name": "Manana",
+    "group": "cars",
+    "level": 1,
+    "price": 1800
+  },
+  {
+    "name": "Panto",
+    "group": "cars",
+    "level": 1,
+    "price": 2100
+  },
+  {
+    "name": "Blista",
+    "group": "cars",
+    "level": 1,
+    "price": 2500
+  },
+  {
+    "name": "Caddy",
+    "group": "cars",
+    "level": 2,
+    "price": 3000
+  },
+  {
+    "name": "Asea",
+    "group": "cars",
+    "level": 2,
+    "price": 3200
+  },
+  {
+    "name": "Issi 1959",
+    "group": "cars",
+    "level": 2,
+    "price": 3500
+  },
+  {
+    "name": "Sanchez",
+    "group": "bikes",
+    "level": 2,
+    "price": 4000
+  },
+  {
+    "name": "Peyote",
+    "group": "cars",
+    "level": 3,
+    "price": 4500
+  },
+  {
+    "name": "Futo",
+    "group": "sport",
+    "level": 3,
+    "price": 5000
+  },
+  {
+    "name": "Tornado",
+    "group": "cars",
+    "level": 3,
+    "price": 5200
+  },
+  {
+    "name": "Burrito",
+    "group": "trucks",
+    "level": 1,
+    "price": 6000
+  },
+  {
+    "name": "Voodoo",
+    "group": "cars",
+    "level": 4,
+    "price": 6000
+  },
+  {
+    "name": "PCJ-600",
+    "group": "bikes",
+    "level": 4,
+    "price": 7000
+  },
+  {
+    "name": "Ruiner",
+    "group": "cars",
+    "level": 4,
+    "price": 7000
+  },
+  {
+    "name": "Buccaneer",
+    "group": "cars",
+    "level": 5,
+    "price": 8000
+  },
+  {
+    "name": "Futo Drift",
+    "group": "drift",
+    "level": 4,
+    "price": 8000
+  },
+  {
+    "name": "Vigero",
+    "group": "cars",
+    "level": 5,
+    "price": 9500
+  },
+  {
+    "name": "Vader",
+    "group": "bikes",
+    "level": 5,
+    "price": 10000
+  },
+  {
+    "name": "Stallion",
+    "group": "cars",
+    "level": 6,
+    "price": 10500
+  },
+  {
+    "name": "Picador",
+    "group": "cars",
+    "level": 6,
+    "price": 11500
+  },
+  {
+    "name": "Mule",
+    "group": "trucks",
+    "level": 3,
+    "price": 12000
+  },
+  {
+    "name": "Sabre",
+    "group": "cars",
+    "level": 6,
+    "price": 12000
+  },
+  {
+    "name": "Boor",
+    "group": "suv",
+    "level": 5,
+    "price": 12500
+  },
+  {
+    "name": "Zombie",
+    "group": "bikes",
+    "level": 6,
+    "price": 13000
+  },
+  {
+    "name": "Blista Kanjo",
+    "group": "sport",
+    "level": 6,
+    "price": 13500
+  },
+  {
+    "name": "Landstalker",
+    "group": "suv",
+    "level": 6,
+    "price": 14000
+  },
+  {
+    "name": "Dukes",
+    "group": "cars",
+    "level": 7,
+    "price": 15000
+  },
+  {
+    "name": "NRG 900",
+    "group": "bikes",
+    "level": 7,
+    "price": 16000
+  },
+  {
+    "name": "Sentinel",
+    "group": "sport",
+    "level": 7,
+    "price": 17000
+  },
+  {
+    "name": "Slamvan",
+    "group": "cars",
+    "level": 8,
+    "price": 18000
+  },
+  {
+    "name": "Sultan 1998",
+    "group": "sport",
+    "level": 7,
+    "price": 18000
+  },
+  {
+    "name": "Rebla",
+    "group": "suv",
+    "level": 7,
+    "price": 19000
+  },
+  {
+    "name": "Phoenix",
+    "group": "cars",
+    "level": 8,
+    "price": 20000
+  },
+  {
+    "name": "Sultan",
+    "group": "sport",
+    "level": 8,
+    "price": 20000
+  },
+  {
+    "name": "Bobber",
+    "group": "bikes",
+    "level": 8,
+    "price": 21000
+  },
+  {
+    "name": "Sabre GT",
+    "group": "cars",
+    "level": 9,
+    "price": 22000
+  },
+  {
+    "name": "Yosemite",
+    "group": "suv",
+    "level": 8,
+    "price": 22000
+  },
+  {
+    "name": "Flatbed",
+    "group": "trucks",
+    "level": 5,
+    "price": 24000
+  },
+  {
+    "name": "Gauntlet 1970",
+    "group": "cars",
+    "level": 9,
+    "price": 24000
+  },
+  {
+    "name": "Sentinel Drift",
+    "group": "drift",
+    "level": 8,
+    "price": 24000
+  },
+  {
+    "name": "Tampa",
+    "group": "cars",
+    "level": 10,
+    "price": 26000
+  },
+  {
+    "name": "Cavalcade",
+    "group": "suv",
+    "level": 9,
+    "price": 27000
+  },
+  {
+    "name": "Remus Drift",
+    "group": "drift",
+    "level": 9,
+    "price": 27000
+  },
+  {
+    "name": "Kuruma",
+    "group": "sport",
+    "level": 10,
+    "price": 27500
+  },
+  {
+    "name": "Bati 800",
+    "group": "bikes",
+    "level": 9,
+    "price": 28000
+  },
+  {
+    "name": "Sabre GT Drift",
+    "group": "drift",
+    "level": 10,
+    "price": 30000
+  },
+  {
+    "name": "Schafter",
+    "group": "sport",
+    "level": 10,
+    "price": 30000
+  },
+  {
+    "name": "Huntley Sport",
+    "group": "suv",
+    "level": 10,
+    "price": 32000
+  },
+  {
+    "name": "Akuma",
+    "group": "bikes",
+    "level": 11,
+    "price": 34000
+  },
+  {
+    "name": "Patriot",
+    "group": "suv",
+    "level": 11,
+    "price": 35000
+  },
+  {
+    "name": "Packer",
+    "group": "trucks",
+    "level": 7,
+    "price": 36000
+  },
+  {
+    "name": "190Z Drift",
+    "group": "drift",
+    "level": 11,
+    "price": 37000
+  },
+  {
+    "name": "Buffalo",
+    "group": "sport",
+    "level": 11,
+    "price": 38000
+  },
+  {
+    "name": "Rocoto",
+    "group": "suv",
+    "level": 12,
+    "price": 39000
+  },
+  {
+    "name": "Elegy 1989",
+    "group": "sport",
+    "level": 12,
+    "price": 40000
+  },
+  {
+    "name": "Hexer",
+    "group": "bikes",
+    "level": 12,
+    "price": 42000
+  },
+  {
+    "name": "Feltzer",
+    "group": "sport",
+    "level": 12,
+    "price": 43000
+  },
+  {
+    "name": "Serrano",
+    "group": "suv",
+    "level": 13,
+    "price": 46000
+  },
+  {
+    "name": "Buffalo Drift",
+    "group": "drift",
+    "level": 13,
+    "price": 50000
+  },
+  {
+    "name": "Sultan RS",
+    "group": "sport",
+    "level": 14,
+    "price": 50000
+  },
+  {
+    "name": "Baller",
+    "group": "suv",
+    "level": 14,
+    "price": 52000
+  },
+  {
+    "name": "Double T",
+    "group": "bikes",
+    "level": 14,
+    "price": 52000
+  },
+  {
+    "name": "Elegy RH8",
+    "group": "sport",
+    "level": 14,
+    "price": 54000
+  },
+  {
+    "name": "Banshee",
+    "group": "sport",
+    "level": 15,
+    "price": 58000
+  },
+  {
+    "name": "Cavalcade FXT",
+    "group": "suv",
+    "level": 15,
+    "price": 60000
+  },
+  {
+    "name": "Comet 1975",
+    "group": "sport",
+    "level": 15,
+    "price": 60000
+  },
+  {
+    "name": "RT3000 Drift",
+    "group": "drift",
+    "level": 15,
+    "price": 62000
+  },
+  {
+    "name": "SuperGT",
+    "group": "sport",
+    "level": 16,
+    "price": 65000
+  },
+  {
+    "name": "Hakuchou",
+    "group": "bikes",
+    "level": 17,
+    "price": 70000
+  },
+  {
+    "name": "Coquette",
+    "group": "sport",
+    "level": 17,
+    "price": 72000
+  },
+  {
+    "name": "Banshee Drift",
+    "group": "drift",
+    "level": 17,
+    "price": 74000
+  },
+  {
+    "name": "Comet",
+    "group": "sport",
+    "level": 18,
+    "price": 80000
+  },
+  {
+    "name": "Felon",
+    "group": "cars",
+    "level": 19,
+    "price": 85000
+  },
+  {
+    "name": "Hellfury",
+    "group": "bikes",
+    "level": 19,
+    "price": 90000
+  },
+  {
+    "name": "Torero",
+    "group": "sport",
+    "level": 19,
+    "price": 95000
+  },
+  {
+    "name": "Cognoscenti",
+    "group": "cars",
+    "level": 20,
+    "price": 100000
+  },
+  {
+    "name": "Comet Drift",
+    "group": "drift",
+    "level": 20,
+    "price": 100000
+  },
+  {
+    "name": "F620",
+    "group": "sport",
+    "level": 21,
+    "price": 110000
+  },
+  {
+    "name": "Turismo 1987",
+    "group": "sport",
+    "level": 21,
+    "price": 115000
+  },
+  {
+    "name": "Turismo",
+    "group": "sport",
+    "level": 22,
+    "price": 125000
+  },
+  {
+    "name": "Cheetah 1984",
+    "group": "sport",
+    "level": 23,
+    "price": 135000
+  },
+  {
+    "name": "Infernus",
+    "group": "sport",
+    "level": 25,
+    "price": 150000
+  },
+  {
+    "name": "Vacca",
+    "group": "sport",
+    "level": 26,
+    "price": 165000
+  },
+  {
+    "name": "Super Diamond",
+    "group": "cars",
+    "level": 27,
+    "price": 180000
+  },
+  {
+    "name": "Bullet GT",
+    "group": "sport",
+    "level": 28,
+    "price": 200000
+  },
+  {
+    "name": "Adder",
+    "group": "sport",
+    "level": 30,
+    "price": 230000
+  },
+  {
+    "name": "Stretch",
+    "group": "cars",
+    "level": 30,
+    "price": 250000
+  }
+]
