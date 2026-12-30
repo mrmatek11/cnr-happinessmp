@@ -208,8 +208,13 @@ run(110000)
 -- wspólnik: własny łup o partnerBonus większy, trzeci się nie zmieści
 civ.loot = 0
 send(civ, shopAt)
-rob(civ, shop); rob(pal, shop)
+local percent = math.floor(Config.robbery.partnerBonus * 100)
+rob(civ, shop)
+assert(said(pal, "police_rob_join", "nick1", percent) and not said(civ, "police_rob_join", "nick1", percent))
+assert(not said(cop, "police_rob_join", "nick1", percent), "policjant nie dostaje zaproszenia")
+rob(pal, shop)
 assert(civ.rob and pal.rob and said(civ, "police_partner", "nick3"))
+assert(not said(civ, "police_rob_join", "nick3", percent), "zaprasza tylko pierwszy")
 local third = Mock.join(4, "civ")
 send(third, shopAt)
 local limit = Config.robbery.robbers

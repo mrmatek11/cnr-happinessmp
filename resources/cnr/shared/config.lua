@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.7.2",
+    version = "0.7.3",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -310,6 +310,7 @@ Config = {
         placeCooldown = 600000,     -- przerwa miejsca po całym napadzie; po krótszym odpowiednio mniej
         playerCooldown = 60000,     -- przerwa gracza po napadzie
         robbers = 4, partnerBonus = 0.25, -- razem: każdy ma swój łup, większy o tyle
+        invite = 60,                -- cywile w tej odległości widzą, że mogą dołączyć
         -- Seria: każdy napad doprowadzony do połowy podnosi łup i XP następnego o step, najwyżej max razy.
         -- Kończy ją wpłata w banku, śmierć, areszt albo brak napadu przez window.
         chain = { window = 600000, step = 0.15, max = 5 },

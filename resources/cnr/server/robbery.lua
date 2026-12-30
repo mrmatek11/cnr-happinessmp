@@ -93,7 +93,8 @@ local function startRob(player, placeId, force)
   if kind.eventOnly and not CnR.bankOpen then return CnR.say(player, "police_rob_closed") end
   if not CnR.near(player, place, robbery.radius) then return CnR.say(player, "too_far") end
   if player.rob or player.job then return CnR.say(player, "police_busy") end
-  local _, clerk = robbersAt(placeId)
+  local count, clerk = robbersAt(placeId)
+  local first = count == 0
   if not CnR.robPlaceFree(placeId, robbery.robbers) then
     return CnR.say(player, "police_rob_empty")
   end
@@ -115,7 +116,10 @@ local function startRob(player, placeId, force)
   CnR.say(player, "police_rob_start")
   CnR.robAlarm(player, placeId)
   for _, other in pairs(CnR.players) do
-    if other ~= player and other.rob and other.rob.placeId == placeId then CnR.say(other, "police_partner", player.name) end
+    if other ~= player and other.rob and other.rob.placeId == placeId then CnR.say(other, "police_partner", player.name)
+    elseif first and other ~= player and other.role == "civ" and CnR.free(other) and CnR.near(other, place, robbery.invite) then
+      CnR.say(other, "police_rob_join", player.name, math.floor(robbery.partnerBonus * 100))
+    end
   end
 end
 

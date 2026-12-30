@@ -28,6 +28,10 @@ CnR.addTexts({
   heist_done = { pl = "Dostawa na czas! Premia do ręki: $%d i %d XP.", en = "On time! Bonus: $%d in hand and %d XP." },
   police_rob_empty = { pl = "{FF5555}To miejsce jest puste albo zajęte.", en = "{FF5555}This place is empty or taken." },
   police_rob_start = { pl = "{FFAA00}Napad trwa. Im dłużej stoisz, tym większy łup.", en = "{FFAA00}Robbery started. The longer you stay, the more you get." },
+  police_rob_join = {
+    pl = "{FFAA00}%s robi napad obok. Wyceluj w sprzedawcę albo wpisz /rob, aby dołączyć. Każdy bierze swój łup, razem o %d%% większy.",
+    en = "{FFAA00}%s is robbing a place nearby. Aim at the clerk or type /rob to join. Everyone gets their own loot, %d%% bigger together.",
+  },
   police_partner = { pl = "{55FF55}%s dołącza do napadu. Łup obu rośnie szybciej.", en = "{55FF55}%s joins the robbery. You both get cash faster." },
   police_rob_done = {
     pl = "{55FF55}Łup: $%d. Zgub gwiazdki i wpłać go w banku lub bazie.",
