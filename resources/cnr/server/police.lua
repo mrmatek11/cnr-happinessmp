@@ -176,6 +176,7 @@ local function finishArrest(cop, target)
   local cash = target.loot
   CnR.clearStars(target, false)
   CnR.setDead(target, false) -- więzienie samo stawia na nogi
+  if CnR.endJob then CnR.endJob(target) end -- reset rannego zostawia kurs ciężarówką, areszt go kończy
   CnR.jail(target, police.jailTime)
   if cash > 0 then CnR.say(target, "police_jailed_cash", cash) end
 end

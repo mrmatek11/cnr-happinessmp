@@ -229,7 +229,7 @@ CnR.on("cnr:job:reach", {}, { alive = true }, function(player)
   finishJob(player, job)
 end)
 
-CnR.on("cnr:job:quit", {}, {}, function(player)
+CnR.on("cnr:job:quit", {}, { alive = true }, function(player)
   if not player.job then return CnR.say(player, "job_none") end
   endJob(player)
   CnR.say(player, "job_quit")
