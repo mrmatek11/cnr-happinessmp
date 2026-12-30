@@ -773,7 +773,7 @@ function lobbyView() {
       : time && h("p.event", null, t("ui_next_event", time)),
     d?.hour != null && d.bonus != null && h("p", null, t("ui_fun_hour", d.hour, d.bonus)),
     h("h3", null, t("ui_news", S.catalog.version)),
-    h("ul", null, ["city", "live", "key"].map(k => h("li", null, t("ui_news_" + k)))),
+    h("ul", null, ["car", "zone", "key"].map(k => h("li", null, t("ui_news_" + k)))),
     link && h("div.discord", null, h("h3", null, t("place_discord")),
       h("div", null, h("bdi", null, link), button(t("ui_copy"), "copy", "")),
       h("small", { role: "status" }, S.copy && t(S.copy))));

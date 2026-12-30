@@ -2,6 +2,14 @@
 
 Do pierwszych prób wystarczy jeden PC. Wypłaty zależne od IP sprawdź na dwóch różnych łączach, a zlot na trzech. [Arkusz wyników](WYNIKI-TESTOW.md). `settings.example.xml` ma włączony tryb `developer`: połącz się, naciśnij F1 i wpisz `newinstance`, a otworzy się drugi klient z nickiem `Nick_2`. Komunikaty `[TEST]` trafiają też do logu gry (folder `logs`). Współrzędne sklepów pochodzą z internetu i mogą być nietrafione.
 
+### 0.7.13 — logowanie (NIESPRAWDZONE w grze)
+
+1. Wejdź na serwer. Za oknem ma być widać miasto z kamery, a nie pusty ekran. Po zalogowaniu stoisz na starcie i możesz chodzić.
+2. Zaloguj się zwykłym kontem z zaznaczonym „Zapamiętaj mnie”, wyjdź i wejdź ponownie. Gra loguje bez hasła.
+3. Administrator po ponownym wejściu wpisuje hasło.
+4. Ustawienia, „Wyloguj ten komputer”, ponowne wejście: potrzebne hasło.
+5. Sprawdź przycisk „Kopiuj” przy Discordzie.
+
 ### 0.7.12 — widoczność postaci (NIESPRAWDZONE w grze)
 
 1. Przejdź Triadę i Lost samemu i we dwóch. Na obu klientach sprawdź widoczność na schodach, piętrach i po przejściu przeciwnika przez drzwi. Szczególnie sprawdź numery 3 i 7 u Triady oraz 1–4 w Lost.

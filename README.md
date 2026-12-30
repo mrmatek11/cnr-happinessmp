@@ -103,6 +103,6 @@ Pełna lista kroków z oczekiwanym wynikiem: [docs/TEST-W-GRZE.md](docs/TEST-W-G
 
 ## Opis na listę serwerów
 
-> **PL:** CnR Liberty City. Rabuj sklepy, ścigaj złodziei lub ratuj rannych. Codziennie o 20.00 czasu serwera wyższe nagrody za zdarzenia. PL/EN, 18+. Zapisujemy nick, Rockstar ID, skrót hasła, postęp, auta, daty wejść i bany.
+> **PL:** CnR Liberty City. Rabuj sklepy, ścigaj złodziei lub ratuj rannych. Codziennie o 20.00 czasu serwera wyższe nagrody za zdarzenia. PL/EN, 18+. Zapisujemy nick, Rockstar ID, skrót hasła, postęp, auta, daty wejść i bany, a przy zapamiętanym komputerze skrót klucza powiązany z IP.
 >
-> **EN:** CnR Liberty City. Rob stores, chase thieves or save injured players. Bigger event rewards daily at 8 pm server time. PL/EN, 18+. We store your nickname, Rockstar ID, password hash, progress, cars, login dates and bans.
+> **EN:** CnR Liberty City. Rob stores, chase thieves or save injured players. Bigger event rewards daily at 8 pm server time. PL/EN, 18+. We store your nickname, Rockstar ID, password hash, progress, cars, login dates and bans. If you remember a computer, also a key hash linked to your IP.

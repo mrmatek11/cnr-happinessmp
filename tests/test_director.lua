@@ -115,3 +115,9 @@ for _, file in ipairs({ "work", "waves", "race", "hill", "manhunt", "drift" }) d
     assert(CnR.t("pl", "activity_" .. kind) ~= "activity_" .. kind, kind)
   end
 end
+-- ekran logowania: same liczby, bez nicków i pozycji
+Mock.builtin("playerDisconnect", 90)
+Mock.now = Mock.now + 60000
+Mock.fire(90, "cnr:join", "x", "pl") Mock.fire(90, "cnr:lobby")
+for k, v in pairs(Mock.ui(90, "lobby")) do assert(({ online = 1, kind = 1, ms = 1, hour = 1, bonus = 1 })[k], k) assert(k == "online" or type(v) ~= "table") end
+for k, v in pairs(Mock.ui(90, "lobby").online) do assert(type(v) == "number", k) end

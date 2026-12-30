@@ -15,11 +15,11 @@ class AuthTest(unittest.TestCase):
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
 
-            def request(body, status=200):
+            def request(body, status=200, path="/v1"):
                 conn = http.client.HTTPConnection(*server.server_address, timeout=10)
                 headers = {"X-CnR-Key": server.key} if status != 403 else {}
                 try:
-                    conn.request("POST", "/v1", body, headers)
+                    conn.request("POST", path, body, headers)
                     response = conn.getresponse()
                     self.assertEqual(response.status, status)
                     return response.read().decode()
@@ -30,6 +30,10 @@ class AuthTest(unittest.TestCase):
                 digest = hashlib.sha256(b"example").hexdigest()
                 request(digest, 403)
                 request("invalid", 400)
+                token = request("1", path="/token")
+                self.assertRegex(token, "^[0-9a-f]{64}$")
+                self.assertNotEqual(token, request("1", path="/token"))
+                request("1", 403, "/token")
                 stored = request(digest)
                 self.assertTrue(stored.startswith("$argon2id$"))
                 self.assertEqual(request(digest + " " + stored), "ok")

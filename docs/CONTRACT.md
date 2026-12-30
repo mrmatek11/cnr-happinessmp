@@ -338,7 +338,10 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:lang` | "pl"/"en" | guest | - |
 | `cnr:hello` | - | guest | strona GUI jest gotowa: serwer odsyła `account` i, po zalogowaniu, cały stan |
 | `cnr:access` | hasło serwera:string | guest | tuż przed rejestracją; zgodne z `haslo-serwera.txt`, wspólny z logowaniem limit prób na IP |
-| `cnr:auth` | "login"/"register", hasło:string | guest | próby na IP, jedna sesja na konto; nowe konto wymaga hasła serwera, gdy jest ustawione |
+| `cnr:key` | klucz:string | guest | jedna próba na wejście; nick, IP, data, ban, nie administrator; wspólny z logowaniem limit prób na IP |
+| `cnr:lobby` | - | guest | co `login.refresh`; odsyła `cnr:ui` `lobby`: liczebność ról i zdarzenie, bez nicków i pozycji |
+| `cnr:forget` | - | - | kasuje klucz tego komputera |
+| `cnr:auth` | "login"/"register"/"loginSave"/"registerSave", hasło:string | guest | próby na IP, jedna sesja na konto; nowe konto wymaga hasła serwera, gdy jest ustawione |
 | `cnr:achievements` | "menu"/"achievements"/"top" | - | tylko odczyt dla zalogowanego. Zakładka Osiągnięcia w `main` albo czat (`/achievements`, `/top`) |
 | `cnr:password` | stare, nowe:string | - | długość, stare hasło, wspólny z logowaniem limit prób na IP |
 | `cnr:admin` | akcja, kto:string, liczba:int, powód:string (może być "") | - | nick zalogowanego jest w `admins.txt`; akcje: kick, mute (minuty, 0 zdejmuje), ban (dni, 0 na zawsze), unban, reset; "kto" z samych cyfr = ID gracza na serwerze, inaczej nick; innego administratora nie da się wyrzucić, wyciszyć ani zbanować |
@@ -627,6 +630,10 @@ CREATE TABLE IF NOT EXISTS accounts (
   cash INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL, seen_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS login_keys ( -- zmiana hasła i ban kasują wiersze konta (triggery)
+  id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL,
+  digest TEXT NOT NULL UNIQUE, expires INTEGER NOT NULL -- digest = sha256(klucz|IP)
+);
 CREATE TABLE IF NOT EXISTS bans (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL COLLATE NOCASE,
@@ -706,6 +713,7 @@ NIESPRAWDZONE w grze. Podczas zmiany modelu i odrodzenia odczyt jest wstrzymany.
 ## 9. Zaufanie i konto
 
 - **Konto = nick + hasło** (`/register`, `/login`). Rockstar ID służy też do banów. Klient może podać cudzy identyfikator, dlatego nie potwierdza on tożsamości. Nick zna sam serwer (`Player.GetName`), a bez hasła nikt nie wejdzie na cudze konto.
+- **Klucz komputera:** po logowaniu z zaznaczonym „Zapamiętaj mnie” serwer losuje 256 bitów (`cnr_auth.py`, ścieżka `/token`), a strona trzyma klucz w `localStorage`. W bazie jest tylko sha256(klucz\|IP), więc klucz wykradziony na inny adres nie działa. Każde użycie wymienia klucz. Ważny `account.keyDays` dni, najwyżej `account.keyLimit` na konto. Administrator zawsze podaje hasło.
 - Publiczny serwer używa Argon2id z lokalnego procesu [cnr_auth.py](WDROZENIE.md). Starszy zapis SHA-256 × `hashRounds` migruje po poprawnym logowaniu. Pole `player.authPending` wiąże odpowiedź z sesją i limitem czasu. 5 błędnych haseł blokuje adres IP, nie konto, więc nikt nie zablokuje cudzego konta.
 - Hasło idzie przez sieć tak, jak wszystkie zdarzenia HappinessMP, a dokumentacja nie obiecuje szyfrowania. Gracz ma użyć hasła, którego nie używa nigdzie indziej.
 - Skok szybszy niż `pos.maxSpeed` jest odrzucany, stara pozycja starzeje się i wszystko, co wymaga odległości, odmawia.

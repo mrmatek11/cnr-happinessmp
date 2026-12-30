@@ -171,6 +171,12 @@ function CnR.closeCity()
   local cam = city
   if not cam then return end
   city = nil
+  local _, char = CnR.me()
+  pcall(function() -- najpierw wraca okolica gracza, potem wolno mu stanąć
+    local me = CnR.here()
+    Game.LoadScene(me.x, me.y, me.z)
+  end)
+  pcall(Game.FreezeCharPosition, char, false)
   pcall(Game.SetCamActive, cam, false)
   pcall(Game.SetCamPropagate, cam, false)
   pcall(Game.DestroyCam, cam)
@@ -186,11 +192,13 @@ function CnR.cityView()
   CnR.thread(function()
     if CnR.logged or stopped or city or CnR.menu ~= "login" then return end
     local ok = pcall(function()
-      if not Game.DoesCharExist(select(2, CnR.me())) then return end
-      Game.LoadScene(c.x, c.y, c.z)
+      local char = select(2, CnR.me())
+      if not Game.DoesCharExist(char) then return end
       local cam = Game.CreateCam(cfg.kind)
       if not cam or not Game.DoesCamExist(cam) then return end
       city = cam
+      Game.FreezeCharPosition(char, true) -- kamera zabiera wczytany teren spod nóg
+      Game.LoadScene(c.x, c.y, c.z)
       local start = System.GetTime()
       Game.SetCamPos(cam, c.x, c.y, c.z)
       Game.PointCamAtCoord(cam, c.tx, c.ty, c.tz)

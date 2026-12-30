@@ -53,7 +53,7 @@ const ARGS = {
   "cnr:auth": 2, "cnr:access": 1, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
   "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 1, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
   "cnr:company": 2, "cnr:trucker": 0, "cnr:trucker:load": 1, "cnr:trucker:own": 1, "cnr:trucker:recover": 1, "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:meet": 0, "cnr:club": 0, "cnr:jump": 0, "cnr:mission": 0, "cnr:bike": 0, "cnr:dance": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:mech:request": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
-  "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4,
+  "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4, "cnr:forget": 0,
   "cnr:gang": 1, "cnr:gang:create": 3, "cnr:gang:invite": 1, "cnr:gang:accept": 0, "cnr:gang:leave": 0, "cnr:gang:member": 2,
   "cnr:gang:disband": 1, "cnr:gang:bank": 2, "cnr:gang:chat": 1,
 };
@@ -295,7 +295,17 @@ const tests = {
     await emit(page, "account", { name: "Niko", exists: true });
     await page.click("[data-arg=register]");
     eq(await page.locator("input[type=password]").count(), 2, "wybór gracza zostaje po nowych danych");
-    ok((await text(page)).includes("Rockstar ID"), "informacja o danych");
+    eq(await page.locator(".login details[open]").count(), 0, "informacja o danych zwinięta");
+    await page.click(".login summary");
+    ok((await text(page, ".login details")).includes("Rockstar ID"), "informacja o danych po kliknięciu");
+    await emit(page, "lobby", { online: { civ: 2, cop: 1, med: 0, mech: 0, total: 3 }, ms: 90000, hour: 20, bonus: 50 });
+    ok((await text(page, ".lobby strong")).includes("3"), "aktywni gracze");
+    ok((await text(page, ".lobby .event")).includes("1:"), "czas do zdarzenia");
+    eq(await page.locator("input[name=remember]").isChecked(), true, "zapamiętanie domyślnie zaznaczone");
+    await page.uncheck("input[name=remember]");
+    await emit(page, "lobby", { online: { civ: 0, cop: 0, med: 0, mech: 0, total: 0 } });
+    eq(await page.locator("input[name=remember]").isChecked(), false, "nowe dane nie cofają wyboru");
+    eq(await page.locator(".lobby .event").count(), 0, "bez danych nie ma wiersza zdarzenia");
     await calls(page);
 
     const tryPassword = async (a, b, error) => {
@@ -607,6 +617,30 @@ const tests = {
     eq(await page.locator(".panel").count(), 0, "menu zniknęło");
     await page.keyboard.press("Escape");
     eq(await calls(page), [], "bez menu Escape nic nie robi");
+    eq(page.errors, [], "błędy JS");
+    await page.close();
+  },
+
+  async "klucz komputera"() {
+    const page = await open(), key = "a".repeat(64), saved = () => page.evaluate(() => localStorage.getItem("cnr.login"));
+    await page.evaluate(k => localStorage.setItem("cnr.login", k), key);
+    await menu(page, "login");
+    await calls(page);
+    await emit(page, "account", { name: "Niko", exists: true, tryKey: true });
+    eq(await sends(page), [["cnr:key", key]], "zapisany klucz idzie sam");
+    eq(await saved(), null, "wysłany klucz znika z dysku");
+    await emit(page, "account", { name: "Niko", exists: true, tryKey: true });
+    eq(await sends(page), [], "jedna próba na wejście");
+    await emit(page, "loginKey", { value: "b".repeat(64) });
+    eq(await saved(), "b".repeat(64), "nowy klucz zapisany");
+    ok(!(await page.content()).includes("bbbbbbbb"), "klucza nie ma w DOM");
+    await emit(page, "loginKey", {});
+    eq(await saved(), null, "odmowa kasuje klucz");
+    await page.fill("input[name=p1]", "sekret12");
+    await page.press("input[name=p1]", "Enter");
+    eq(await sends(page), [["cnr:auth", "loginSave", "sekret12"]], "zaznaczone pole prosi o klucz");
+    await emit(page, "adminPassword", {});
+    eq(await page.locator("input[name=remember]").count(), 0, "administrator bez zapamiętania");
     eq(page.errors, [], "błędy JS");
     await page.close();
   },

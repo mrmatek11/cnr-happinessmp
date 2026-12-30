@@ -1,5 +1,12 @@
 # Historia zmian
 
+## 0.7.13
+
+- Nowy ekran logowania: widok miasta z kamery gry, obok formularza liczba graczy w rolach, zdarzenia, nowości i adres Discorda. NIESPRAWDZONE w grze.
+- „Zapamiętaj mnie na tym komputerze”: hasło raz na 30 dni. Klucz działa tylko z tego samego adresu IP, zmienia się przy każdym wejściu i znika po zmianie hasła lub banie. Administrator zawsze podaje hasło. Ustawienia mają „Wyloguj ten komputer”.
+- Informacja o zapisywanych danych nie wyskakuje na czacie. Jest zwinięta w oknie logowania.
+- Wgranie wymaga też nowego `tools/cnr_auth.py` i restartu procesu kont. Ze starym logowanie hasłem działa, ale klucz nie powstaje.
+
 ## 0.7.12
 
 - Każdy z 59 przeciwników w biurowcu Triady, klubie Lost i magazynie ma przypisany pokój. Obaj klienci ustawiają go po wczytaniu wnętrza. Ta sama funkcja obsługuje 17 NPC w lokalach. Po około 2 s konsola podaje liczbę przeciwników z pokojem i bez niego. NIESPRAWDZONE w grze.
