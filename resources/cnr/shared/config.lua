@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.6.7",
+    version = "0.6.8",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -942,14 +942,15 @@ Config.places = {
     { kind = "point",    x = -1242.9, y = 1124.7, z = 19.6 }, -- bankomat
     { kind = "guns",     x = 1055.4, y = 86.1, z = 34.2 }, -- sklep z bronią, Broker
     { kind = "guns",     x = 71.0, y = -343.1, z = 11.2 }, -- sklep z bronią, Chinatown
-    { kind = "base",     x = -278.9, y = -604.8, z = 5.2 }, -- 4 m przed startem
+    { kind = "base",     x = -278.9, y = -604.8, z = 5.2, -- środek strefy i cel dostaw bez zmian
+      npc = { kind = "base", x = -271.3, y = -611.2, z = 5.0, heading = 30 } }, -- wysepka przy latarni
     { kind = "garage",   x = -263.0, y = -627.0, z = 5.2, atBase = true }, -- warsztat przy bazie, przed stanowiskiem z autem
     { kind = "yard",     x = -2010.5, y = -444.0, z = 4.5 }, -- plac ciężarówek w Acter, Alderney
 }
 
 -- Obiekty z gry przy bazie. Każdy klient stawia je u siebie, serwer o nich nie wie. Modele i zasady: docs/SCENERIA.md
 Config.scenery = {
-    on = true,       -- wystrój bazy; plac ciężarówek stoi także przy false
+    on = true,       -- wystrój bazy i salonu; plac ciężarówek stoi także przy false
     scan = { x1 = -360, x2 = -230, y1 = -670, y2 = -565, z = 5.1, near = 25, wait = 5000 }, -- mapa terenu do logu
     -- NIESPRAWDZONE w grze: układ, postacie, światła, kolizje i blokada aut
     limit = 100, crewLimit = 10, -- obiekty z autami i osobno ludzie
@@ -957,6 +958,32 @@ Config.scenery = {
     floor = 0.3, height = 2, radius = 0.45, lift = 1, poll = 500,
     bay = { x = 2, y = 6 }, -- półwymiary stanowiska; floor: pochyły grunt też liczy się jako przeszkoda
     lock = 2, moved = 1.5, probe = 3,
+    -- Salon nr 18 (manhat08). Przy każdej witrynie jedno auto podstawowe i jedno z dodatku.
+    dealer = {
+        cars = {
+            { model = "COMET", x = 49.5, y = 797, z = 13.66, heading = 0, colour = 27, colour2 = 27, bay = { x = 1.25, y = 2.6 } },
+            { model = "ISSI", x = 49.5, y = 790.4, z = 13.66, heading = 0, colour = 111, colour2 = 111, bay = { x = 1.25, y = 2.6 } },
+            { model = "TURISMO", x = 70.75, y = 811.6, z = 13.66, heading = 90, colour = 88, colour2 = 88, bay = { x = 1.25, y = 2.6 } },
+            { model = "COMET2", x = 77.4, y = 811.6, z = 13.66, heading = 90, colour = 54, colour2 = 54, bay = { x = 1.25, y = 2.6 } },
+        },
+        objects = {
+            { model = "EC_hbr_bench_1", x = 58, y = 810.7, z = 13.66, heading = 0 },
+            { model = "GB_plantpotext01", x = 49.5, y = 786.9, z = 13.66, heading = 90 },
+            { model = "GB_plantpotext01", x = 49.5, y = 793.7, z = 13.66, heading = 90 },
+            { model = "GB_plantpotext01", x = 49.5, y = 800.4, z = 13.66, heading = 90 },
+            { model = "GB_plantpotext01", x = 58.9, y = 814.4, z = 13.66, heading = 0 },
+            { model = "GB_plantpotext01", x = 74, y = 811.6, z = 13.66, heading = 0 },
+            { model = "GB_plantpotext01", x = 80.9, y = 811.6, z = 13.66, heading = 0 },
+        },
+        people = {
+            { model = "M_Y_BUSINESS_01", x = 55.8, y = 811.3, z = 14.66, heading = 0, idle = "chatA" },
+            { model = "F_Y_BUSINESS_01", x = 55.8, y = 812.7, z = 14.66, heading = 180, idle = "chatB" },
+        },
+        lights = {
+            { x = 46.8, y = 797, z = 16.5, rgb = { 255, 242, 216 }, range = 9 },
+            { x = 70, y = 814.6, z = 16.5, rgb = { 255, 242, 216 }, range = 9 },
+        },
+    },
     -- Plac ciężarówek w Acter, działa także przy on = false. Miejsce policzone z plików mapy (WPL i IDE):
     -- pusty prostokąt area bez budynków, lane to przejazd. Drobnych przedmiotów mapy te pliki nie wymieniają.
     yard = {

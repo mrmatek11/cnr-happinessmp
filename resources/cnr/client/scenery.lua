@@ -103,9 +103,10 @@ CnR.hear("cnr:ui", function(name)
   end)
 end)
 
--- Baza i plac ciężarówek razem. Bez wystroju bazy zostaje jej dyspozytor, bo to stanowisko pracy.
+-- Baza, salon i plac ciężarówek razem. Bez wystroju bazy zostaje jej dyspozytor, bo to stanowisko pracy.
 local function join(key, only)
   local list = { table.unpack(scenery[key], 1, not scenery.on and only or nil) }
+  if scenery.on then table.move(scenery.dealer[key], 1, #scenery.dealer[key], #list + 1, list) end
   return table.move(scenery.yard[key], 1, #scenery.yard[key], #list + 1, list)
 end
 scenery = setmetatable({ objects = join("objects", 0), cars = join("cars", 0), lights = join("lights", 0),

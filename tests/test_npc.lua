@@ -152,8 +152,8 @@ do
   local workshop
   for _, p in ipairs(Config.places) do if p.atBase then workshop = p end end
   look(Config.spawn)
-  assert(circle(base) == table.concat(Config.markers.colours.base, " "), "koło bazy od razu")
-  assert(circle(workshop) == table.concat(Config.markers.colours.garage, " ") and circle(workshop) ~= circle(base))
+  assert(not circle(base) and circle(base.npc) == table.concat(Config.markers.colours.base, " "), "koło bazy od razu")
+  assert(circle(workshop) == table.concat(Config.markers.colours.garage, " ") and circle(workshop) ~= circle(base.npc))
   assert(circle(Config.discord) and count(drawn) == 3 and texts() > 0, "baza, warsztat i Discord")
   local said = {}
   for _, c in ipairs(Client.calls) do if c.name == "Text.AddEntry" then said[c.args[2]] = true end end
@@ -167,7 +167,7 @@ do
   base.disabled = true
   CnR.refreshPlace(baseId)
   look(Config.spawn)
-  assert(not circle(base) and circle(workshop), "wyłączone miejsce bez koła")
+  assert(not circle(base.npc) and circle(workshop), "wyłączone miejsce bez koła")
   base.disabled = nil
   look({ x = 5000.0, y = 0.0, z = 0.0 })
   assert(not next(drawn))
@@ -488,7 +488,7 @@ assert(clean())
 fresh()
 Mock.load("shared/text_ui")
 local _, base = placeOf("base")
-go(base)
+go(base.npc)
 for _, lang in ipairs({ "pl", "en" }) do
   CnR.lang = lang
   assert(prompt().text == CnR.t(lang, "ui_base"))

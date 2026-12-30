@@ -52,7 +52,7 @@ ID to numer na liście `Config.places`. Tym samym numerem posługuje się `/plac
 | 40 | Punkt zadań (`point`) | -1242.9, 1124.7, 19.6 |  |  |  | bankomat |
 | 41 | Handlarz bronią (`guns`) | 1055.4, 86.1, 34.2 |  |  | $1000-1800, 45 s | sklep z bronią, Broker |
 | 42 | Handlarz bronią (`guns`) | 71.0, -343.1, 11.2 |  |  | $1000-1800, 45 s | sklep z bronią, Chinatown |
-| 43 | Baza (`base`) | -278.9, -604.8, 5.2 |  |  |  | 4 m przed startem |
+| 43 | Baza (`base`) | -278.9, -604.8, 5.2 |  |  |  | środek strefy i cel dostaw bez zmian |
 | 44 | Warsztat (`garage`) | -263.0, -627.0, 5.2 |  |  | $500-900, 40 s | warsztat przy bazie, przed stanowiskiem z autem |
 | 45 | Plac ciężarówek (`yard`) | -2010.5, -444.0, 4.5 |  |  |  | plac ciężarówek w Acter, Alderney |
 
@@ -200,6 +200,23 @@ Obrys 13 × 5.6 m, zapas 0.5 m. Baza według skanu. Acter i osadzenie modeli NIE
 | `Config.scenery.cars[6]` | -253.5, -620.62, 3.9 | 90 |
 | `Config.scenery.cars[7]` | -254.05, -629.16, 3.9 | 90 |
 | `Config.scenery.cars[8]` | -301.5, -619.5, 4 |  |
+| `Config.scenery.dealer.cars[1]` | 49.5, 797, 13.66 |  |
+| `Config.scenery.dealer.cars[2]` | 49.5, 790.4, 13.66 |  |
+| `Config.scenery.dealer.cars[3]` | 70.75, 811.6, 13.66 | 90 |
+| `Config.scenery.dealer.cars[4]` | 77.4, 811.6, 13.66 | 90 |
+| `Config.scenery.dealer.lights[1]` | 46.8, 797, 16.5 |  |
+| `Config.scenery.dealer.lights[2]` | 70, 814.6, 16.5 |  |
+| `Config.scenery.dealer.objects[1]` | 46.8, 797, 13.66 | 90 |
+| `Config.scenery.dealer.objects[2]` | 70, 814.6, 13.66 |  |
+| `Config.scenery.dealer.objects[3]` | 58, 810.7, 13.66 |  |
+| `Config.scenery.dealer.objects[4]` | 49.5, 786.9, 13.66 | 90 |
+| `Config.scenery.dealer.objects[5]` | 49.5, 793.7, 13.66 | 90 |
+| `Config.scenery.dealer.objects[6]` | 49.5, 800.4, 13.66 | 90 |
+| `Config.scenery.dealer.objects[7]` | 58.9, 814.4, 13.66 |  |
+| `Config.scenery.dealer.objects[8]` | 74, 811.6, 13.66 |  |
+| `Config.scenery.dealer.objects[9]` | 80.9, 811.6, 13.66 |  |
+| `Config.scenery.dealer.people[1]` | 55.8, 811.3, 14.66 |  |
+| `Config.scenery.dealer.people[2]` | 55.8, 812.7, 14.66 | 180 |
 | `Config.scenery.lights[1]` | -310, -600, 7 |  |
 | `Config.scenery.lights[2]` | -253, -614.4, 7 |  |
 | `Config.scenery.lights[3]` | -298.2, -622, 7 |  |
@@ -323,6 +340,21 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 | `Config.scenery.cars[6]` | `SENTINEL` | `0x50732C82` |
 | `Config.scenery.cars[7]` | `RUINER` | `0xF26CEFF9` |
 | `Config.scenery.cars[8]` | `FORKLIFT` | `0x58E49664` |
+| `Config.scenery.dealer.cars[1]` | `COMET` | `0x3F637729` |
+| `Config.scenery.dealer.cars[2]` | `ISSI` ⚠ | `0x730CE01F` |
+| `Config.scenery.dealer.cars[3]` | `TURISMO` | `0x8EF34547` |
+| `Config.scenery.dealer.cars[4]` | `COMET2` ⚠ | `0xC1AE4D16` |
+| `Config.scenery.dealer.objects[1]` | `CJ_IND_LIGHT_4` ⚠ | `0x388E3D03` |
+| `Config.scenery.dealer.objects[2]` | `CJ_IND_LIGHT_4` ⚠ | `0x388E3D03` |
+| `Config.scenery.dealer.objects[3]` | `EC_hbr_bench_1` ⚠ | `0x383A7589` |
+| `Config.scenery.dealer.objects[4]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
+| `Config.scenery.dealer.objects[5]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
+| `Config.scenery.dealer.objects[6]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
+| `Config.scenery.dealer.objects[7]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
+| `Config.scenery.dealer.objects[8]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
+| `Config.scenery.dealer.objects[9]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
+| `Config.scenery.dealer.people[1]` | `M_Y_BUSINESS_01` | `0x5B404032` |
+| `Config.scenery.dealer.people[2]` | `F_Y_BUSINESS_01` | `0x1B0DCC86` |
 | `Config.scenery.objects[1]` | `BM_cont_blue` ⚠ | `0x6005BC67` |
 | `Config.scenery.objects[2]` | `BM_cont_Red` ⚠ | `0x54DF5524` |
 | `Config.scenery.objects[3]` | `CJ_IND_CRATE_2` ⚠ | `0xC94E6B80` |
@@ -573,8 +605,8 @@ Najem od drugiej dostawy kosztuje 30% stawki przed premią firmy. Odzyskanie wra
 | `m4` | Karabinek | 15 | 240 | 16 | $10000 |
 | `sniper` | Karabin snajperski | 17 | 30 | 20 | $15000 |
 
-## ⚠ Modele spoza list GTA IV i TBoGT (41)
+## ⚠ Modele spoza list GTA IV i TBoGT (42)
 
-`BM_CONE_1`, `BM_IND_CRATE_01`, `BM_IND_CRATE_02`, `BM_IND_CRATE_03`, `BM_cont_Red`, `BM_cont_blue`, `BM_cratepallate`, `BM_drum_1`, `BM_drum_10`, `BM_generator_2`, `BM_newskiosk`, `BM_vend_snak`, `BM_vend_soda1`, `CHEETAH1`, `CJ_BIN_1`, `CJ_BRIAZER`, `CJ_IND_CRATE_2`, `CJ_IND_LIGHT_1`, `CJ_IND_LIGHT_2`, `CJ_IND_LIGHT_4`, `CJ_IND_WOODPILE_5`, `CJ_PORTA_CABIN_1`, `CJ_Pallet_trolly_2`, `COMET2`, `E2_Parachute`, `EC_hbr_bench_1`, `EC_hbr_bench_2`, `EC_hbr_trucktyre`, `EC_trailer_Ptank1`, `ELEGY2`, `GAUNTLET`, `GB_CAFEchair1`, `GB_CAFEtable1`, `GB_hotdogstand01`, `GB_portaloo01`, `ISSI`, `PHOENIX`, `SULTAN2`, `TORERO`, `TURISMO2`, `YOSEMITE2`
+`BM_CONE_1`, `BM_IND_CRATE_01`, `BM_IND_CRATE_02`, `BM_IND_CRATE_03`, `BM_cont_Red`, `BM_cont_blue`, `BM_cratepallate`, `BM_drum_1`, `BM_drum_10`, `BM_generator_2`, `BM_newskiosk`, `BM_vend_snak`, `BM_vend_soda1`, `CHEETAH1`, `CJ_BIN_1`, `CJ_BRIAZER`, `CJ_IND_CRATE_2`, `CJ_IND_LIGHT_1`, `CJ_IND_LIGHT_2`, `CJ_IND_LIGHT_4`, `CJ_IND_WOODPILE_5`, `CJ_PORTA_CABIN_1`, `CJ_Pallet_trolly_2`, `COMET2`, `E2_Parachute`, `EC_hbr_bench_1`, `EC_hbr_bench_2`, `EC_hbr_trucktyre`, `EC_trailer_Ptank1`, `ELEGY2`, `GAUNTLET`, `GB_CAFEchair1`, `GB_CAFEtable1`, `GB_hotdogstand01`, `GB_plantpotext01`, `GB_portaloo01`, `ISSI`, `PHOENIX`, `SULTAN2`, `TORERO`, `TURISMO2`, `YOSEMITE2`
 
 Serwer ma epizod 2 (TBoGT), a dokumentacja HappinessMP nie wymienia ich ani przy GTA IV, ani przy TBoGT. **Mogą się nie wczytać.** W grze wystarczy podejść do sprzedawcy w salonie i wybrać takie auto: jeśli obok menu nic się nie pojawi, a w logu gry jest `Nie wczytano modelu`, trzeba je usunąć albo podmienić. Kupno auta, którego gra nie ma, i tak pobierze pieniądze.

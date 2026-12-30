@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 0.6.8
+
+- NIESPRAWDZONE w grze. Postać bazy i jej znacznik stoją przy latarni poza trasą biegu. Start i granice bazy bez zmian.
+- NIESPRAWDZONE w grze. Salon Grotti ma dwa rzędy aut, oświetlenie i miejsce rozmowy z klientką (zgłoszenie 19).
+
 ## 0.6.7
 
 - Tabela graczy pod Z: plakietki ról i administratora, gwiazdki, za wysoki ping na czerwono, mieści 32 graczy.

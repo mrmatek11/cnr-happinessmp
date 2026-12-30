@@ -370,9 +370,10 @@ local function findNearby(me)
   local command
   local markers = Config.markers
   local _, char = CnR.me()
-  for id, place in ipairs(Config.places) do
+  for id, spot in ipairs(Config.places) do
+    local place = spot.npc or spot
     local colour, d = markers.colours[place.kind], CnR.distance(me, place)
-    if colour and not place.disabled and d <= (place.inside and Config.npc.inside or markers.distance) then
+    if colour and not spot.disabled and d <= (place.inside and Config.npc.inside or markers.distance) then
       local near = d <= markers.text
       nearby[#nearby + 1] = { place = place, colour = colour, near = near, hint = near and hint(id, place, char) or nil }
       if d <= Config.discord.command and robNow(id) and armed(char) then command = CnR.t(CnR.lang, "hint_rob") end
@@ -412,7 +413,7 @@ function CnR.refreshPlace(id)
   remove(id)
   if blips[id] then Game.RemoveBlip(blips[id]) blips[id] = nil end
   if started and not stopped and not spot.disabled and sprites[spot.kind] then
-    blips[id] = CnR.placeBlip(spot, sprites[spot.kind], spot.kind)
+    blips[id] = CnR.placeBlip(spot.npc or spot, sprites[spot.kind], spot.kind)
   end
 end
 
@@ -438,7 +439,7 @@ Events.Subscribe("scriptInit", function()
         nextSlow = now + 250
         local me = CnR.here()
         for id, spot in ipairs(Config.places) do
-          if not spot.disabled and Config.npc.models[spot.kind] then update(id, spot, id, me) end
+          if not spot.disabled and Config.npc.models[spot.kind] then update(id, spot.npc or spot, id, me) end
         end
         if CnR.market then update("market", CnR.market, 1, me) end
         if job and not job.result then update("job", job, math.floor(math.abs(job.x + job.y)) + 1, me) end
