@@ -159,6 +159,7 @@ function setPaint(i, value) {
 const VIEWS = {
   workshop() {
     const d = filled(S.workshop), cfg = obj(S.catalog.workshop), hiding = obj(cfg.stars), s = st();
+    const nitro = obj(S.catalog.nitro);
     const repair = shelf(list(S.catalog.goods).filter(g => obj(g.places)[S.menu]), "goods");
     if (!d) return [note(t("ui_workshop_none"), "none"), repair];
     const [c1, c2, gloss, livery, extras] = S.paint, painted = c1 >= 0 || c2 >= 0;
@@ -186,6 +187,10 @@ const VIEWS = {
       num(s.stars) > 0 && s.role === "civ" && [
         button(`${t("ui_workshop_hide")} · ${money(full)}`, "workshop", 1, { reason: hide, cls: "wide", k: "hide" }),
         note(hide || t("ui_workshop_hide_note", Math.round(hiding.cooldown / 60000)), "hide-note")],
+      nitro.price && [
+        button(`${t("ui_nitro_buy")} · ${money(nitro.price)}`, "nitro", "",
+          { reason: poor(nitro.price) || (S.nitro && num(S.nitro.shots) >= num(nitro.shots) ? t("ui_nitro_full") : null), cls: "wide", k: "nitro" }),
+        note(t("ui_nitro_note", String(obj(nitro.key).name || "X")), "nitro-note")],
     ];
   },
 

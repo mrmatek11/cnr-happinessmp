@@ -370,6 +370,9 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:car:call` | carKey | civ, alive | właściciel, także poza bazą, cooldown, bez pościgu |
 | `cnr:car:park` | carKey | civ, alive | właściciel, świeża pozycja przy bazie, salonie lub warsztacie, bez gwiazdek, napadu i wyścigu |
 | `cnr:car:paint` | carKey albo "-", colour, colour2, gloss: z `carColours` lub -1, livery:int -1..31, extras:int -1..511, hide: 0 lub 1 | alive | warsztat (`CnR.atWorkshop`), właściciel przy kluczu, kasa, cooldown 1 s. -1 = bez zmian, płaci się za zmienione rzeczy z `Config.workshop`. `hide` = 1 zdejmuje gwiazdki: nowy kolor, cywil w aucie, do `stars.max`, bez policjanta w pobliżu, napadu, skoku, wyścigu, obławy i aresztu, cooldown `stars.cooldown`. Odmowa nie pobiera opłaty |
+| `cnr:nitro:buy` | numerSieciowyAuta:int | alive | warsztat (`CnR.atWorkshop`), kierowca w aucie (`onFoot`), kasa i pełne strzały: pełne odrzuca bez opłaty. Ustawia `Config.nitro.shots` strzałów dla auta i wysyła `cnr:nitro:state` |
+| `cnr:nitro:use` | numerSieciowyAuta:int | alive | kierowca w aucie, nie w wyścigu, drifcie ani skoku, ma strzały i minął `Config.nitro.cooldown`; zdejmuje strzał i wysyła `cnr:nitro:start` do wszystkich |
+| `cnr:nitro:query` | numerSieciowyAuta:int | - | odczyt: odsyła `cnr:nitro:state` z liczbą strzałów (0 = brak) |
 | `cnr:car:service` | model z serviceCars albo "best" | alive | rola; baza, a dla policji też "police", dla medyka "hospital", dla mechanika "garage"; cywil tylko na zmianie taksówkowej; cooldown |
 | `cnr:weapon:buy` | weaponKey | civ, alive | poziom i kasa; baza lub "guns" bez gwiazdek, albo dzisiejszy handlarz (tylko cywil do market.stars, zniżka) |
 | `cnr:redzone:info` | "menu" \| "chat" | - | stan ruchomej strefy, czas, odległości i pierwsza trójka; "chat" (/redzone) pisze wiersze, "menu" (otwarcie Rozrywki) odsyła `cnr:ui` `redzones` |
@@ -478,6 +481,8 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:mech:fix` | - | do właściciela: napraw swoje auto i odpowiedz `cnr:mech:fixed` |
 | `cnr:car:spawn` | model, colour, key, colour2?, gloss?, livery?, extras?, health?, issue? | klucz prywatnego auta albo pusty tekst dla służbowego. Postaw auto na najbliższej drodze, a w bazie na wolnym miejscu z `Config.parking`; poprzednie usuń, chyba że ktoś w nim siedzi. Przy colour = -1 zostaw fabryczny, przy colour2 = -1 daj drugi kolor taki jak pierwszy, pozostałe -1 = bez zmian. extras: bit i-1 = dodatek i |
 | `cnr:car:paint` | colour, colour2, gloss, livery, extras | opłacony wygląd auta z ostatniego zamówienia; -1 = bez zmian |
+| `cnr:nitro:state` | numerSieciowyAuta, strzały | znana liczba strzałów auta (0 = brak) |
+| `cnr:nitro:start` | numerSieciowyAuta, pozostałeStrzały | do wszystkich: płomień z wydechu, kierowca przyspiesza auto przez `Config.nitro.burst` ms |
 | `cnr:car:park` | key | schowaj zgodne prywatne auto, jeśli jest puste i do 12 m od gracza przy garażu |
 | `cnr:car:sold` | key | anuluj ładowanie albo usuń puste sprzedane auto. Zajęte oddaj grze |
 | `cnr:goods:give` | goodsKey | dodaj zdrowie, pancerz albo napraw i umyj auto (używane, a pieszo to, którym gracz przyjechał do warsztatu) |
@@ -528,6 +533,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `redzones` | {ms?, closing?, metres?, always: [{key, metres}], top: [{name, kills}]}; bez ms ruchoma zamknięta, metres "?" bez pozycji; przy otwarciu Rozrywki | serwer redzone |
 | `garage` | {active?: klucz auta} po zmianie aktywnego prywatnego pojazdu. Przycisk `garage` przełącza GPS, `park` prosi o schowanie | klient work |
 | `workshop` | {car: klucz albo "-", look: [kolor, drugi, połysk, malowanie, dodatki], liveries, extras: [numery]}; {} = brak auta. Strona woła `workshop` z "open", "off", "look" i pięcioma liczbami (podgląd, -1 = bez zmian) albo "buy" i 0/1 (zgubienie policji) | klient workshop |
+| `nitro` | {shots, max, key} dla auta z nitro; {} = schowaj. Strona woła lokalne `nitro` (kupno w warsztacie) | klient nitro |
 | `cars` | {list: [{key, colour}], slots} | serwer data |
 | `skin` | {role, id} obecny strój | serwer data |
 | `look` | {price, parts: [{id, drawable, texture, options: [{id, count}]}]} tylko części z wyborem, count = liczba tekstur | klient data |

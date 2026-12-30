@@ -3,6 +3,8 @@
 ## 0.7.8
 
 - NIESPRAWDZONE w grze. Zakładka „Ekwipunek” w menu pod M (po Profilu i na końcu komisariatu): kamizelka z paskiem, posiadana broń z amunicją, wybór broni w ręku i broń służbowa z blokadą według poziomu służby.
+- NIESPRAWDZONE w grze. Nitro kupowane tylko w warsztacie (zakładka Warsztat i `/nitro`): 5 strzałów za $1500, pamiętane na serwerze dla auta. Klawisz X za kierownicą daje na 1 s lekkie przyspieszenie do 38 m/s i płomień z wydechu u wszystkich; nie działa w wyścigu, drifcie ani w skoku. HUD pokazuje strzały i klawisz X.
+- NIESPRAWDZONE w grze. Szlaban na komisariacie: lokalne ramiona unoszą się w 2 s do 84 stopni, gdy policjant albo radiowóz podjedzie w aucie na 6 m wolniej niż 5 m/s, i opadają po odjeździe dalej niż 10 m.
 
 ## 0.7.7
 

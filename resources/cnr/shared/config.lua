@@ -640,6 +640,13 @@ Config = {
         -- "Lakieruj i zgub policję": tylko w aucie, do max gwiazdek i bez policjanta w promieniu police.chaseDistance
         stars = { max = 3, price = 500, cooldown = 600000 }, -- price za każdą gwiazdkę, oprócz lakieru
     },
+    -- Nitro kupowane w warsztacie (server/nitro.lua, client/nitro.lua). NIESPRAWDZONE w grze: siła i prędkość.
+    nitro = {
+        price = 1500, shots = 5, burst = 1000, cooldown = 8000, -- ms
+        force = 4.0,                -- około połowy siły wzoru, jedna liczba
+        maxSpeed = 38,              -- m/s, powyżej nie przyspiesza
+        key = { id = 45, name = "X" },
+    },
 
     jobs = {                        -- zadania z NPC, działają na pustym serwerze
         patrol = { role = "cop", offer = 120000, limit = 300000, minTime = 20000, travel = 0.8,
