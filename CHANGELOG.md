@@ -1,5 +1,32 @@
 # Historia zmian
 
+## 0.7.8
+
+- NIESPRAWDZONE w grze. Koło broni pod TAB na HUD: trzymanie pokazuje posiadaną broń na kole, nazwę, ikonę i amunicję wybranej w środku; puszczenie bierze broń pod kursorem, a bez wyboru nic się nie zmienia. Nie działa w aucie, w menu, w czacie, w pauzie, po śmierci i w areszcie. Fokus wraca do gry po puszczeniu, utracie fokusu, śmierci, areszcie, wejściu do auta, zatrzymaniu zasobu i po 10 s.
+- NIESPRAWDZONE w grze. Ikony broni w kole i przy liście broni w zakładce Ekwipunek (`ui/img/weapons/<klucz>.png`); bez pliku widać nazwę.
+- NIESPRAWDZONE w grze. Zakładka „Ekwipunek” w menu pod M (po Profilu i na końcu komisariatu): kamizelka z paskiem, posiadana broń z amunicją, wybór broni w ręku i broń służbowa z blokadą według poziomu służby.
+- NIESPRAWDZONE w grze. Treści z The Lost and Damned: dodatki `tlad_vehicles` i `tlad_weapons` (modele na serwerze, nie w repozytorium). Nowe bronie: sweeper, sawnoff, cz75 i pipebomb. W salonie auta gburrito, rhapsody, regina, pbus i motocykle z TLAD, a mechanik od 3. poziomu służby dostaje TOWTRUCK.
+- NIESPRAWDZONE w grze. Zatrzymanie zasobu w trakcie odsiadki przywraca sterowanie. Medyk nie dostaje nagrody po zmianie roli, gdy leży albo siedzi w areszcie. Schowanie ciężarówki czyści śledzone auto w garażu.
+- Zaproszenie do gangu traci ważność, gdy zapraszający wyjdzie z gry. Wcześniej dało się wejść do rozwiązanego gangu i utknąć bez możliwości dołączenia do innego.
+- NIESPRAWDZONE w grze. W misjach we wnętrzach gracz i przeciwnicy dostają właściwy pokój. Wcześniej gra dostawała numer wnętrza zamiast klucza pokoju, przez co postacie mogły być niewidoczne.
+- Nieudany zapis bana zostawia poprzedni ban i pokazuje administratorowi błąd. Wyłączenie albo przeniesienie miejsca kasuje też zadania graczy, których rozłączyło.
+- NIESPRAWDZONE w grze. Zmiana munduru nie zdejmuje kamizelki, a podniesienie przez medyka oddaje broń. Przy otwartym kole broni nie działają E, M, F7 i Z. Znacznik fal znika po zmianie roli, klub nie liczy tańca z poprzedniej nocy, a auto dla mechanika ładuje się ponownie po nieudanej próbie.
+- Nie da się założyć drugiego gangu o nazwie różniącej się tylko wielkością polskiej litery. Na wzgórzu dwóch obcych nie zbiera już naraz punktów przez wspólnego kolegę.
+- NIESPRAWDZONE w grze. Kto strzela ze strefy bezpiecznej, traci w niej ochronę także na serwerze. Karetka i auto mechanika znikają po zejściu ze służby, a policjant wracający do przerwanego zadania dostaje kamizelkę. Komenda `/lang` zmienia też język menu i HUD. Premia obejmuje XP za skok.
+- Co 6 minut na czacie pojawia się jedna podpowiedź „Czy wiesz, że...”: klawisze, komendy i sposoby na zarobek, dobrane do roli. `/tips` je wyłącza.
+- NIESPRAWDZONE w grze. Nowy wygląd czatu: wiadomości w półprzezroczystych dymkach jak lekkie szkło, kolorowe plakietki ról, a otwarty czat to jedna tafla z polem i podpowiedziami komend.
+- NIESPRAWDZONE w grze. Po wyjściu z misji we wnętrzu gracz nie zostaje przypisany do pokoju tego wnętrza.
+- Nitro w cudzym aucie nie odpali się z cudzego zgłoszenia i nie zabiera strzałów. Schowanie ciężarówki serwer uznaje tylko po własnej zgodzie.
+- Bez wpisu dodatku TLAD w `settings.xml` serwer nie sprzeda jego aut i broni, a mechanik dostaje zwykłe auto.
+- NIESPRAWDZONE w grze. Zatrzymanie zasobu sprząta też szlaban w trakcie stawiania, a awaryjne gasną od razu także po użyciu ich w innym aucie.
+- Areszt rannego kierowcy kończy jego kurs ciężarówką. Wcześniej kurs zostawał i dało się go wznowić po wyjściu z więzienia. Ranny nie użyje też `/quit`.
+- Mniej wywołań gry na klatkę w pętlach klienta.
+- NIESPRAWDZONE w grze. Policja z gry przyjeżdża w takiej liczbie jak w trybie dla jednego gracza (`SetPoliceDispatchReduced(false)`), dotąd była połowa.
+- NIESPRAWDZONE w grze. Nitro kupowane tylko w warsztacie (zakładka Warsztat i `/nitro`): 5 strzałów za $1500, pamiętane na serwerze dla auta. Klawisz X za kierownicą daje na 1 s lekkie przyspieszenie do 38 m/s i płomień z wydechu u wszystkich; nie działa w wyścigu, drifcie ani w skoku. HUD pokazuje strzały i klawisz X.
+- NIESPRAWDZONE w grze. Strefa bezpieczna na spawnie: zielone koło na radarze. Bez gwiazdek nikt cię tu nie trafi, ale kto strzela albo jest poszukiwany, ochrony nie ma.
+- NIESPRAWDZONE w grze. Szlabany na budkach z mapy i na wjeździe na spawn, gdzie budkę stawia klient (policyjne przy komisariatach i ogólne): lokalne ramiona unoszą się w 2 s do 84 stopni, gdy auto podjedzie na 6 m wolniej niż 5 m/s, i opadają po odjeździe dalej niż 10 m. Przy policyjnych otwierają się tylko dla policjanta albo radiowozu, przy ogólnych dla każdego auta. Dwie budki East Holland działają naraz, pozostałe tylko najbliższe.
+- NIESPRAWDZONE w grze. Kierunkowskazy (strzałka w lewo i w prawo, gasną same po 5 s), światła awaryjne (strzałka w dół), ręce do góry (przytrzymany X pieszo). Kamera nie rusza się w menu pauzy.
+
 ## 0.7.7
 
 - HUD stale pokazuje pieniądze w banku i przy sobie. Gotówka do stracenia świeci na pomarańczowo.

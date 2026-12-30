@@ -5,6 +5,19 @@ local function enoughLevel(player, level)
   CnR.say(player, "purchase_level_chat", level, CnR.xpFor(level) - player.xp)
 end
 
+-- Towar z dodatku, którego nie ma w settings.xml: klient nie miałby modelu, a pieniądze by przepadły.
+local settings
+do
+  local file = io.open("settings.xml", "r")
+  if file then
+    settings = file:read("a"):gsub("<!%-%-.-%-%->", "")
+    file:close()
+  end
+end
+local function available(item)
+  return not item.addon or not settings or settings:find("<addon>" .. item.addon .. "</addon>", 1, true) ~= nil
+end
+
 local ownedCar = CnR.ownedCar
 local garageIssue = 0
 
@@ -20,6 +33,7 @@ CnR.on("cnr:car:buy", { CnR.str(16), CnR.oneOf(colours) }, { role = "civ", alive
   local car = Config.cars[key]
   if not car then return end
   if not CnR.atPlace(player, "dealer") and not (car.group == "trucks" and CnR.truckDesk(player)) then return CnR.say(player, "car_where") end
+  if not available(car) then return CnR.say(player, "not_available") end
   if not enoughLevel(player, car.level) then return end
   if ownedCar(player, key) then return CnR.say(player, "car_owned") end
   if #CnR.carsOf(player) >= CnR.carSlots(player) then return CnR.say(player, "car_slots", CnR.carSlots(player)) end
@@ -71,7 +85,7 @@ CnR.on("cnr:car:call", { CnR.str(16) }, { role = "civ", alive = true }, function
   if owned.health == 0 then return CnR.say(player, "truck_wreck", key, car.recovery) end
   if CnR.inChase(player) then return CnR.say(player, "car_chase") end
   if not CnR.ready(player, "car", Config.carCooldown) then return CnR.say(player, "wait") end
-  player.garageTruck = nil
+  player.garageTruck, player.parking = nil, nil
   if car.group == "trucks" then
     garageIssue = garageIssue + 1
     owned.issue, player.garageTruck = garageIssue, owned
@@ -87,7 +101,15 @@ CnR.on("cnr:car:park", { CnR.str(16) }, { role = "civ", alive = true }, function
   if player.stars > 0 or player.race or player.rob then return CnR.say(player, "not_now") end
   local pos = CnR.position(player)
   if not pos or not CnR.byGarage(pos) then return CnR.say(player, "garage_where") end
+  player.parking = key
   CnR.send(player, "cnr:car:park", key)
+end)
+
+-- Klient może odmówić (auto za daleko albo zajęte), więc ciężarówkę przestajemy śledzić dopiero po schowaniu.
+CnR.on("cnr:car:parked", { CnR.str(16) }, { role = "civ" }, function(player, key)
+  if player.parking ~= key then return end -- tylko po zgodzie serwera na schowanie
+  player.parking = nil
+  if player.garageTruck and player.garageTruck.car_key == key then player.garageTruck = nil end
 end)
 
 -- Warsztat. Klient mówi, co zmienić (-1 = bez zmian), i czy to jego prywatne auto (klucz, a "-" = obce lub służbowe).
@@ -149,11 +171,12 @@ CnR.on("cnr:car:service", { CnR.str(16) }, { alive = true }, function(player, mo
   local best
   for _, car in ipairs(list) do
     if car.model == model then
+      if not available(car) then return CnR.say(player, "not_available") end
       if CnR.rankOf(player) < car.level then return CnR.say(player, "low_rank", car.level) end
       best = car
       break
     end
-    if model == "best" and CnR.rankOf(player) >= car.level and (not best or car.level > best.level) then best = car end
+    if model == "best" and available(car) and CnR.rankOf(player) >= car.level and (not best or car.level > best.level) then best = car end
   end
   if not best then return end
   if not CnR.ready(player, "car", Config.carCooldown) then return CnR.say(player, "wait") end
@@ -172,6 +195,7 @@ CnR.on("cnr:weapon:buy", { CnR.str(16) }, { role = "civ", alive = true }, functi
     if not CnR.atPlace(player, "guns") then return CnR.say(player, "weapon_where") end
     if player.stars > 0 then return CnR.say(player, "weapon_wanted") end
   end
+  if not available(weapon) then return CnR.say(player, "not_available") end
   if not enoughLevel(player, weapon.level) then return end
   if player.money < price then return CnR.say(player, "no_money") end
   if not CnR.addMoney(player, -price, function() return CnR.addWeapon(player, key) end) then

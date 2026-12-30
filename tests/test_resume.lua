@@ -200,3 +200,28 @@ Mock.now = Mock.now + Config.job.resume
 Mock.run(Config.tick)
 collectgarbage()
 assert(not weak[1], "przeterminowane zadanie")
+
+-- miejsce wyłączone, gdy gracz jest rozłączony: zadanie na nim przepada
+do
+  local place = Config.places[2]
+  local p = enter(40, "register")
+  p.job = { kind = "delivery", target = place, x = place.x, y = place.y, z = place.z, pay = 1, startedAt = Mock.now, minTime = 0 }
+  leave(40)
+  CnR.stopPlaceWork(place)
+  assert(not enter(40).job, "wyłączone miejsce nie wraca")
+  p = CnR.players[40]
+  p.job = { kind = "delivery", target = place, x = place.x, y = place.y, z = place.z, pay = 1, startedAt = Mock.now, minTime = 0 }
+  leave(40)
+  CnR.stopPlaceWork(Config.places[3])
+  assert(enter(40).job, "inne miejsce nie rusza zadania")
+end
+
+-- policjant wracający do przerwanego zadania ma kamizelkę, a cywil nie
+local guard = enter(40, "register")
+CnR.setRole(guard, "cop")
+guard.job = { kind = "witness", target = target, x = target.x, y = target.y, z = target.z,
+  pay = 100, xp = 10, startedAt = Mock.now, minTime = 1000, stop = 1 }
+leave(40)
+Mock.now, Mock.sent = Mock.now + 60000, {}
+guard = enter(40)
+assert(guard.role == "cop" and Mock.last(40, "cnr:vest")[1] == Config.police.vests[1].armour)

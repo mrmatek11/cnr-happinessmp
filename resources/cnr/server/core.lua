@@ -49,6 +49,20 @@ function CnR.canChat(player)
   return false
 end
 
+-- NOCASE SQLite pomija litery z ogonkami. Zakres dopuszczony przez groupName.
+function CnR.fold(name)
+  return (name:gsub("[A-Z]", string.lower):gsub("[\xC3-\xC5][\x80-\xBF]", function(ch)
+    local n = utf8.codepoint(ch)
+    if n <= 222 and n ~= 215 then return utf8.char(n + 32) end
+    if n == 376 then return "ÿ" end
+    if n >= 256 and n <= 303 or n >= 306 and n <= 311 or n >= 330 and n <= 375 then
+      return utf8.char(n | 1)
+    end
+    if n >= 313 and n <= 328 or n >= 377 and n <= 382 then return utf8.char(n + n % 2) end
+    return ch
+  end))
+end
+
 function CnR.groupName(name)
   local cfg = Config.gang
   name = name:match("^ *(.-) *$"):gsub(" +", " ")

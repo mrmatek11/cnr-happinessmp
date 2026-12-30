@@ -47,6 +47,9 @@ Config.keys.menu.name, Config.keys.use.name, Config.keys.tasks.name = "F6", "F7"
 Mock.load("client/ui")
 Mock.builtin("scriptInit")
 Client.ready()
+command("/lang pl"); assert(Client.shown("texts").lang == "pl", "komenda zmienia też stronę")
+command("/lang en"); assert(Client.shown("texts").lang == "en")
+command("/lang pl")
 local catalog = Client.shown("catalog")
 assert(catalog.menuKey == "F6" and catalog.useKey == "F7" and catalog.tasksKey == "F8" and catalog.padMenuKey == Config.pad.menuName)
 -- pad: przytrzymany Select otwiera menu raz, krzyżak powtarza, A nie
@@ -488,3 +491,31 @@ shownToast = nil
 Mock.fire(0, "cnr:say", "[Ekipa] hej", true)
 assert(Client.said("hej") and not shownToast)
 assert(CnR.onChat("party_chat") and CnR.onChat("help_work") and CnR.onChat("work_line") and not CnR.onChat("bank_done"))
+
+-- Ekwipunek: tylko posiadana broń, w kolejności id; wybór broni sprawdza posiadanie.
+fresh(false)
+Mock.load("client/ui")
+Mock.builtin("scriptInit")
+Client.ready()
+local owned = { [Config.weapons.bat.id] = 1, [Config.weapons.pistol.id] = 34 }
+local heldId = Config.weapons.pistol.id
+Client.natives.HasCharGotWeapon = function(_, id) return owned[id] ~= nil end
+Client.natives.GetAmmoInCharWeapon = function(_, id) return owned[id] or 0 end
+Client.natives.GetCurrentCharWeapon = function() return heldId ~= nil, heldId end
+Client.natives.GetCharArmour = function() return 50 end
+Client.natives.SetCurrentCharWeapon = function(char, id, force)
+  assert(char == 1 and force == true)
+  heldId = id
+end
+Client.fromPage("inventory")
+local inv = Client.shown("inventory")
+assert(inv.armour == 50 and #inv.weapons == 2, "tylko posiadana broń")
+assert(inv.weapons[1].key == "bat" and inv.weapons[1].ammo == 1 and not inv.weapons[1].held)
+assert(inv.weapons[2].key == "pistol" and inv.weapons[2].ammo == 34 and inv.weapons[2].held == true)
+local sets = Client.count(Client.calls, "Game.SetCurrentCharWeapon")
+Client.fromPage("hold", "sniper")
+Client.fromPage("hold", "nie_ma")
+assert(Client.count(Client.calls, "Game.SetCurrentCharWeapon") == sets, "bez broni nie przełącza")
+Client.fromPage("hold", "bat")
+assert(Client.count(Client.calls, "Game.SetCurrentCharWeapon") == sets + 1 and heldId == Config.weapons.bat.id)
+assert(Client.shown("inventory").weapons[1].held == true and not Client.shown("inventory").weapons[2].held, "stan po zmianie")

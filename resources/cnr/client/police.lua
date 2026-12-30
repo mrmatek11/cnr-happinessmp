@@ -232,9 +232,10 @@ CnR.addAction(function()
     run = function() Events.CallRemote(arrest and "cnr:arrest:start" or "cnr:ticket:give", { target }) end }
 end)
 
-local sentence = 0 -- numer odsiadki: stary wątek nie może oddać sterowania w trakcie nowej
+local sentence, jailed = 0, false -- numer odsiadki: stary wątek nie może oddać sterowania w trakcie nowej
 CnR.hear("cnr:jailed", function(x, y, z, heading, ms)
   sentence = sentence + 1
+  jailed = true
   local mine = sentence
   CnR.closeMenu()
   CnR.timer("jail", ms)
@@ -244,8 +245,19 @@ CnR.hear("cnr:jailed", function(x, y, z, heading, ms)
     local id = Game.GetPlayerId()
     Game.SetPlayerControlForNetwork(id, false, false)
     Thread.Pause(ms)
-    if mine == sentence then Game.SetPlayerControlForNetwork(id, true, false) end
+    if mine == sentence then
+      jailed = false
+      Game.SetPlayerControlForNetwork(id, true, false)
+    end
   end)
+end)
+
+CnR.onStop(function()
+  for target in pairs(painted) do paint(target, 0) end -- inaczej po przeładowaniu kolor gwiazdek uznamy za własny
+  if jailed then
+    jailed = false
+    Game.SetPlayerControlForNetwork(Game.GetPlayerId(), true, false)
+  end
 end)
 
 CnR.loop(function()

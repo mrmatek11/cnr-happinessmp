@@ -1,7 +1,7 @@
 CnR.addTexts({
   help_workshop = {
-    pl = "{33CCFF}/workshop cennik i lakiery, /paint KOLOR [DRUGI] [POŁYSK], /livery N, /extra N, /respray [KOLOR] lakier i zgubienie policji, /get repair naprawa i mycie",
-    en = "{33CCFF}/workshop prices and paints, /paint COLOUR [SECOND] [GLOSS], /livery N, /extra N, /respray [COLOUR] paint and lose the police, /get repair fix and wash",
+    pl = "{33CCFF}/workshop cennik i lakiery, /paint KOLOR [DRUGI] [POŁYSK], /livery N, /extra N, /respray [KOLOR] lakier i zgubienie policji, /get repair naprawa i mycie, /nitro nitro",
+    en = "{33CCFF}/workshop prices and paints, /paint COLOUR [SECOND] [GLOSS], /livery N, /extra N, /respray [COLOUR] paint and lose the police, /get repair fix and wash, /nitro nitro",
   },
   workshop_action = { pl = "Warsztat", en = "Workshop" },
   workshop_prices = {

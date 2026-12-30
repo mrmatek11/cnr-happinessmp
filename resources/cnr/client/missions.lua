@@ -36,7 +36,9 @@ local function place(at, room)
   if room then
     local interior = Game.GetInteriorAtCoords(at.x + 0.0, at.y + 0.0, at.z + 0.0)
     Game.LoadSceneForRoomByKey(interior, Game.GetHashKey(room))
-    Game.SetRoomForCharByKey(char, interior)
+    Game.SetRoomForCharByKey(char, Game.GetHashKey(room))
+  else
+    Game.ClearRoomForChar(char) -- NIESPRAWDZONE w grze: bez tego na ulicy zostaje pokój wnętrza
   end
 end
 
@@ -65,10 +67,10 @@ local function spawn(r, e)
   r.models[e.model] = model
   local ped = Game.CreateChar(cfg.charType, model, e.x + 0.0, e.y + 0.0, e.z + 0.0, r.mate ~= 0)
   if not ped or ped == 0 or not Game.DoesCharExist(ped) then return end
-  local hall, weapon = r.spot.inside and r.spot.inside[1] or r.spot.hall, Config.weapons[e.weapon]
+  local weapon = Config.weapons[e.weapon]
   Game.SetCharHeading(ped, e.heading + 0.0)
-  if hall and not e.outside then
-    Game.SetRoomForCharByKey(ped, Game.GetInteriorAtCoords(hall.x + 0.0, hall.y + 0.0, hall.z + 0.0))
+  if r.spot.room and not e.outside then -- magazyn nie ma znanej nazwy pokoju: tam pokój wybiera gra
+    Game.SetRoomForCharByKey(ped, Game.GetHashKey(r.spot.room))
   end
   Game.SetCharDefaultComponentVariation(ped)
   Game.SetBlockingOfNonTemporaryEvents(ped, true)
@@ -165,7 +167,7 @@ CnR.hear("cnr:mission:peds", function(ids)
   if not run or run.leads then return end
   for text in ids:gmatch("%d+") do
     local id = math.tointeger(tonumber(text))
-    if not run.known[id] then run.wanted[id] = true end
+    if id and not run.known[id] then run.wanted[id] = true end
   end
 end)
 

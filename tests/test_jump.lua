@@ -39,6 +39,11 @@ assert(paid == cfg.money, "przerwa między nagrodami")
 p.cooldowns.jump = nil
 jump(cfg.radius)
 assert(paid == cfg.money + cfg.money // 2, "brzeg koła płaci połowę")
+paid, xp, p.cooldowns.jump = 0, 0, nil
+function CnR.bonus() return 2 end
+jump(2)
+assert(paid == 2 * cfg.money and xp == 2 * cfg.xp, "premia dla kasy i XP")
+function CnR.bonus() return 1 end
 Mock.fire(1, "cnr:jump")
 assert(Mock.last(1, "cnr:jump:route")[1] == 1)
 

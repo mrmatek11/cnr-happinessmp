@@ -228,6 +228,8 @@ Funkcje klienta przydatne przy miejscach. Są na liście HappinessMP, ale **nie 
 
 Dodatek `cnr_auta` od wersji 0.6.10 zawiera 26 aut do salonu. Składa go `tools/addon_auta.py` z paczki pobranej z Nexusa, bo samych modeli nie wolno wrzucać do repozytorium. Gotowy folder idzie do `addons/`, a do `settings.xml` wpis `<addon>cnr_auta</addon>`. Autor modeli: Thundersmacker. Modeli z paczki nie wolno używać w rzeczach sprzedawanych za prawdziwe pieniądze.
 
+Treści z The Lost and Damned to dodatki `tlad_vehicles` (auta i motocykle) i `tlad_weapons` (broń). Oba foldery idą do `addons/`, a do `settings.xml` dwa wpisy: `<addon>tlad_vehicles</addon>` i `<addon>tlad_weapons</addon>`. Modeli nie ma w repozytorium.
+
 Po wymianie dodatku i pełnym restarcie sprawdź podgląd w salonie i podstawianie obok siebie przez `/admin car remus`. Komenda działa także przy `Config.dev = false` dla nicków z `admins.txt`. Bez nazwy lub po błędzie wyświetla klucze z `Config.cars` według grup.
 
 Drugi dodatek to `cnr_hud`: układ (`HUDDAT`), kolory (`HUDCOLOR`) i pierścień radaru (`HUDTXD`) prawdziwego HUD-u gry. Składa go `tools/addon_hud.py` z plików zainstalowanej gry. Tryb działa też bez niego, tylko w kolorach epizodu.

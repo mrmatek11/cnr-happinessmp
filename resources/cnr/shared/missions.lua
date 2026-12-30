@@ -82,7 +82,7 @@ Config.missions = {
                 { model = "M_Y_GTRIAD_HI_01", x = 118.2, y = -428.2, z = 30.74, heading = 135, weapon = "pistol" },
                 { model = "M_Y_GTRI_02", x = 115.6, y = -421.3, z = 30.74, heading = -175, weapon = "mp5" },
             } },
-        { name = "mission_warehouse", x = 1182.8, y = 1467.0, z = 16.5, radius = 90, hall = { x = 1204.35, y = 1448.5, z = 15.72 },
+        { name = "mission_warehouse", x = 1182.8, y = 1467.0, z = 16.5, radius = 90,
             enemies = {
                 { model = "M_O_GRUS_HI_01", x = 1218.7, y = 1441.7, z = 15.72, heading = -90, weapon = "pistol" },
                 { model = "M_Y_GRUS_HI_02", x = 1189.5, y = 1451.1, z = 29.28, heading = 90, weapon = "pistol", outside = true },

@@ -95,11 +95,15 @@ const taskRow = (task, label) => h("li.task", { "data-k": task.key, class: task.
   bar(task.progress / task.goal),
   h("small", null, `${money(task.money)} · ${task.xp} XP`));
 
+function gearItem() {
+  return item("gear", "gear", "", t("ui_gear"), null, { desc: t("ui_gear_note") });
+}
+
 function serviceBlock() {
   const role = st().role;
   const reason = !role ? t("ui_need_role") : role === "civ" && !["taxi", "taxidrop"].includes(obj(S.job).kind) ? t("ui_service_note") : null;
   return h("ul.items", { "data-k": "service" },
-    role === "cop" && (S.menu === "police" || S.menu === "base") && item("gear", "gear", "", t("ui_gear"), null, { desc: t("ui_gear_note") }),
+    role === "cop" && (S.menu === "police" || S.menu === "base") && gearItem(),
     list(obj(S.catalog.serviceCars)[role === "civ" ? "taxi" : role]).map(car => {
       const locked = role !== "civ" && num(st().rank) < car.level;
       return item("s:" + car.model, "service", car.model, t("service_" + car.model), locked && lock(car.level),
@@ -155,6 +159,7 @@ function setPaint(i, value) {
 const VIEWS = {
   workshop() {
     const d = filled(S.workshop), cfg = obj(S.catalog.workshop), hiding = obj(cfg.stars), s = st();
+    const nitro = obj(S.catalog.nitro);
     const repair = shelf(list(S.catalog.goods).filter(g => obj(g.places)[S.menu]), "goods");
     if (!d) return [note(t("ui_workshop_none"), "none"), repair];
     const [c1, c2, gloss, livery, extras] = S.paint, painted = c1 >= 0 || c2 >= 0;
@@ -182,6 +187,10 @@ const VIEWS = {
       num(s.stars) > 0 && s.role === "civ" && [
         button(`${t("ui_workshop_hide")} · ${money(full)}`, "workshop", 1, { reason: hide, cls: "wide", k: "hide" }),
         note(hide || t("ui_workshop_hide_note", Math.round(hiding.cooldown / 60000)), "hide-note")],
+      nitro.price && [
+        button(`${t("ui_nitro_buy")} · ${money(nitro.price)}`, "nitro", "",
+          { reason: poor(nitro.price) || (S.nitro && num(S.nitro.shots) >= num(nitro.shots) ? t("ui_nitro_full") : null), cls: "wide", k: "nitro" }),
+        note(t("ui_nitro_note", String(obj(nitro.key).name || "X")), "nitro-note")],
     ];
   },
 
@@ -201,6 +210,35 @@ const VIEWS = {
         button(t(S.expanded ? "ui_next_unlocks" : "ui_all_unlocks"), "unlocks", "", { pressed: !!S.expanded })),
       S.expanded || !Number.isFinite(next) ? unlockList(all, s.level, "all") : unlockList(all.filter(e => e.level === next), s.level, "next"),
       !s.stars && S.catalog.useKey && h("p.location", { "data-k": "base" }, glyph("pin"), t("ui_base_use", S.catalog.useKey)),
+    ];
+  },
+
+  gear() {
+    const d = S.inventory, cop = st().role === "cop", rank = num(st().rank);
+    if (!d) return [note(t("ui_loading"), "loading")];
+    const armour = num(d.armour), weapons = list(d.weapons);
+    const locked = level => rank < level;
+    const arms = list(obj(S.catalog.police).arms), vests = list(obj(S.catalog.police).vests);
+    return [
+      h("div.line", { "data-k": "armour" }, h("span", null, t("ui_armour")), h("b", null, `${armour}%`)),
+      bar(armour / 100),
+      !weapons.length && note(t("ui_no_weapons"), "none"),
+      weapons.length > 0 && h("ul.items", { "data-k": "weapons" }, weapons.map(w => {
+        const icon = weaponIcon(w.key);
+        return item(w.key, "hold", w.key, [icon, icon && " ", t("item_" + w.key)],
+          [w.held && h("em.own", null, t("ui_weapon_held")), w.key !== "bat" && w.key !== "knife" && h("b", null, num(w.ammo))],
+          { pressed: !!w.held, desc: t("ui_hint_hold") });
+      })),
+      cop && [
+        head(t("ui_police_arms")),
+        h("ul.items", { "data-k": "arms" }, [
+          ...arms.map(a => item("arm:" + a.key, "none", "", t("item_" + a.key),
+            locked(a.rank) ? lock(a.rank) : null, { off: locked(a.rank), desc: locked(a.rank) ? t("ui_need_rank", a.rank) : null })),
+          ...vests.map(v => item("vest:" + v.armour, "none", "", `${t("ui_armour")} ${v.armour}`,
+            locked(v.rank) ? lock(v.rank) : null, { off: locked(v.rank), desc: locked(v.rank) ? t("ui_need_rank", v.rank) : null })),
+        ]),
+        (S.menu === "police" || S.menu === "base") && h("ul.items", { "data-k": "gear" }, gearItem()),
+      ],
     ];
   },
 
@@ -679,7 +717,7 @@ const VIEWS = {
         h("p.error", { "data-k": "err", role: "alert" }, S.error),
         button(t("ui_password_change"), "none", "", { submit: true })),
       head(t("ui_help")),
-      h("ul.help", null, ["ui_help_menu", "ui_help_rob", "ui_help_chat", "help_data"].map(k => h("li", { "data-k": k }, rich(t(k))))),
+      h("ul.help", null, ["ui_help_menu", "ui_help_rob", "ui_help_chat", "help_basics", "help_data"].map(k => h("li", { "data-k": k }, rich(t(k))))),
       S.catalog.version && note(t("ui_version", S.catalog.version), "version"),
     ];
   },

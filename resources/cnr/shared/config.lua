@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.7.7",
+    version = "0.7.8",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -44,7 +44,10 @@ Config = {
 
     -- Klawisze GUI; numery: https://happinessmp.net/docs/game/keys
     keys = { use = { id = 18, name = "E" }, menu = { id = 50, name = "M" }, tasks = { id = 65, name = "F7" },
-        board = { id = 44, name = "Z" }, chat = { id = 20, name = "T" }, command = { id = 53, name = "/" } }, -- trzymany pokazuje tabelę graczy; TAB zostaje dla broni,
+        board = { id = 44, name = "Z" }, chat = { id = 20, name = "T" }, command = { id = 53, name = "/" },
+        signalLeft = { id = 203, name = "LEFT" }, signalRight = { id = 205, name = "RIGHT" }, hazards = { id = 208, name = "DOWN" },
+        hands = { id = 45, name = "X" },  -- pieszo; za kierownicą X to nitro
+        wheel = { id = 15, name = "TAB" } }, -- board i wheel: trzymany pokazuje tabelę graczy albo koło broni,
     -- Pad; numery przycisków w docs/NUMERY.md. Menu po przytrzymaniu, bo krótkie Select zmienia kamerę.
     pad = {
         use = { id = 4, name = "LB" }, menu = 13, menuName = "Select", hold = 500,
@@ -129,11 +132,15 @@ Config = {
         knife   = { id = 3,  ammo = 1,   price = 150,   level = 1 },
         pistol  = { id = 7,  ammo = 120, price = 600,   level = 2 },
         shotgun = { id = 11, ammo = 40,  price = 1500,  level = 4 },
+        sawnoff = { id = 26, ammo = 30,  price = 2000,  level = 5, addon = "tlad_weapons" },
         uzi     = { id = 12, ammo = 300, price = 2500,  level = 6 },
+        cz75    = { id = 27, ammo = 120, price = 2700,  level = 7, addon = "tlad_weapons" },
         deagle  = { id = 9,  ammo = 80,  price = 3000,  level = 8 },
         mp5     = { id = 13, ammo = 300, price = 4500,  level = 10 },
         molotov = { id = 5,  ammo = 5,   price = 5000,  level = 12 },
+        pipebomb = { id = 28, ammo = 5,  price = 5500,  level = 13, addon = "tlad_weapons" },
         ak47    = { id = 14, ammo = 240, price = 8000,  level = 14 },
+        sweeper = { id = 22, ammo = 40,  price = 9000,  level = 15, addon = "tlad_weapons" },
         m4      = { id = 15, ammo = 240, price = 10000, level = 16 },
         sniper  = { id = 17, ammo = 30,  price = 15000, level = 20 },
     },
@@ -359,6 +366,16 @@ Config = {
         protect = 5000,             -- ochrona po wstaniu
         gun = { weapon = "pistol", cooldown = 600000 },
     },
+
+    -- Strefa bezpieczna na spawnie (server/safezone.lua, client/safezone.lua). Trafienia anuluje serwer, nieśmiertelność daje klient.
+    -- podpowiedzi na czacie: pierwsza po wejściu, potem co every ms; role = tylko dla tej roli
+    tips = { first = 120000, every = 360000, list = {
+        { key = "wheel" }, { key = "signals" }, { key = "hands" }, { key = "board" }, { key = "cash" }, { key = "stuck" },
+        { key = "crew" }, { key = "gang" }, { key = "events" }, { key = "nitro" }, { key = "role", role = "civ" },
+        { key = "clerk", role = "civ" }, { key = "mug", role = "civ" }, { key = "respray", role = "civ" },
+        { key = "truck", role = "civ" }, { key = "stash", role = "civ" }, { key = "gear", role = "cop" }, { key = "cop", role = "cop" },
+    } },
+    safezone = { x = -281.5, y = -600.5, z = 5.2, radius = 60, armed = 10000 },
 
     -- Bankomaty z mapy gry: miejsca typu point i lista z bazy. Resztę zbiera klient administratora, gdy ten jeździ po mieście (client/atm.lua).
     atm = {
@@ -606,6 +623,23 @@ Config = {
         double      = { group = "bikes", model = "DOUBLE",      price = 52000, level = 14 },
         hakuchou    = { group = "bikes", model = "HAKUCHOU",    price = 70000, level = 17 },
         hellfury    = { group = "bikes", model = "HELLFURY",    price = 90000, level = 19 },
+        -- z addonu tlad_vehicles; bez wpisu w settings.xml serwer ich nie sprzeda
+        rhapsody    = { group = "cars",  model = "RHAPSODY",    price = 4200,  level = 3, addon = "tlad_vehicles" },
+        regina      = { group = "cars",  model = "REGINA",      price = 7000,  level = 4, addon = "tlad_vehicles" },
+        gburrito    = { group = "cars",  model = "GBURRITO",    price = 7500,  level = 4, addon = "tlad_vehicles" },
+        pbus        = { group = "cars",  model = "PBUS",        price = 16000, level = 7, addon = "tlad_vehicles" },
+        wayfarer    = { group = "bikes", model = "WAYFARER",    price = 24000, level = 9, addon = "tlad_vehicles" },
+        angel       = { group = "bikes", model = "ANGEL",       price = 30000, level = 10, addon = "tlad_vehicles" },
+        bati1       = { group = "bikes", model = "BATI",        price = 32000, level = 10, addon = "tlad_vehicles" },
+        daemon      = { group = "bikes", model = "DAEMON",      price = 36000, level = 11, addon = "tlad_vehicles" },
+        innovation  = { group = "bikes", model = "INNOVATION",  price = 40000, level = 12, addon = "tlad_vehicles" },
+        diabolus    = { group = "bikes", model = "DIABOLUS",    price = 44000, level = 13, addon = "tlad_vehicles" },
+        lycan       = { group = "bikes", model = "LYCAN",       price = 46000, level = 13, addon = "tlad_vehicles" },
+        nightblade  = { group = "bikes", model = "NIGHTBLADE",  price = 50000, level = 14, addon = "tlad_vehicles" },
+        wolfsbane   = { group = "bikes", model = "WOLFSBANE",   price = 56000, level = 15, addon = "tlad_vehicles" },
+        double2     = { group = "bikes", model = "DOUBLE2",     price = 58000, level = 15, addon = "tlad_vehicles" },
+        revenant    = { group = "bikes", model = "REVENANT",    price = 64000, level = 16, addon = "tlad_vehicles" },
+        hakuchou2   = { group = "bikes", model = "HAKUCHOU2",   price = 76000, level = 18, addon = "tlad_vehicles" },
     },
     -- Zaproszenie na Discorda: /discord i koło obok startu, 5 m od dyspozytora i od wjazdu aut.
     discord = { link = "discord.gg/H5VD23DQWa", kind = "discord", x = -281.5, y = -600.5, z = 5.2, colour = { 88, 101, 242 }, command = 8 }, -- command: z tylu metrów widać /rob na HUD-zie
@@ -628,7 +662,7 @@ Config = {
         cop = { { model = "POLICE", level = 1 }, { model = "POLICE3", level = 1 }, { model = "POLICEB", level = 3 }, { model = "POLICE2", level = 5 },
             { model = "POLICEW", level = 6 }, { model = "POLICE4", level = 8 }, { model = "POLPATRIOT", level = 10 }, { model = "FBI", level = 15 }, { model = "NOOSE", level = 20 } },
         med = { { model = "AMBULANCE", level = 1 } },
-        mech = { { model = "BOBCAT", level = 1 } }, -- TOWTRUCK jest tylko w epizodzie 1, a serwer ma 2
+        mech = { { model = "BOBCAT", level = 1 }, { model = "TOWTRUCK", level = 3, addon = "tlad_vehicles" } },
         taxi = { { model = "TAXI", level = 1 } },   -- cywil w czasie zmiany na taksówce
     },
     carCooldown = 60000,
@@ -639,6 +673,13 @@ Config = {
         gloss = 150, livery = 500, extras = 200,
         -- "Lakieruj i zgub policję": tylko w aucie, do max gwiazdek i bez policjanta w promieniu police.chaseDistance
         stars = { max = 3, price = 500, cooldown = 600000 }, -- price za każdą gwiazdkę, oprócz lakieru
+    },
+    -- Nitro kupowane w warsztacie (server/nitro.lua, client/nitro.lua). NIESPRAWDZONE w grze: siła i prędkość.
+    nitro = {
+        price = 1500, shots = 5, burst = 1000, cooldown = 8000, -- ms
+        force = 4.0,                -- około połowy siły wzoru, jedna liczba
+        maxSpeed = 38,              -- m/s, powyżej nie przyspiesza
+        key = { id = 45, name = "X" },
     },
 
     jobs = {                        -- zadania z NPC, działają na pustym serwerze
@@ -990,6 +1031,21 @@ Config.places = {
     { kind = "police",   x = -379, y = -265, z = 10.9, noRace = true }, -- Suffolk
     { kind = "police",   x = -1717, y = 277.2, z = 22.2, noRace = true }, -- Acter, Alderney
     { kind = "police",   x = 1231.6, y = -89, z = 28.0, noRace = true }, -- South Slopes, Broker
+}
+
+-- Budki szlabanów (model 21350196). police = true: ramiona tylko dla policjanta albo radiowozu; own = true: budkę stawia klient.
+-- NIESPRAWDZONE w grze.
+Config.barriers = {
+    places = {
+        { x = -935.02, y = 1329.56, z = 23.86, police = true }, -- Leftwood
+        { x = 72.41, y = 1235.27, z = 15.46, police = true }, -- East Holland
+        { x = 90.99, y = 1252.64, z = 15.46, police = true }, -- East Holland
+        { x = 759.43, y = -362.77, z = 6.77 }, -- dla każdego auta
+        { x = 2238.01, y = 181.36, z = 5.62 }, -- dla każdego auta
+        { x = -1318.46, y = 533.19, z = 12.12 }, -- dla każdego auta
+        { x = 266.91, y = -219.51, z = 6.35 }, -- dla każdego auta
+        { x = -250.7, y = -590.7, z = 4.55, heading = 101.6, own = true }, -- wjazd na spawn, budkę stawiamy sami
+    },
 }
 
 -- Obiekty z gry przy bazie. Każdy klient stawia je u siebie, serwer o nich nie wie. Modele i zasady: docs/SCENERIA.md

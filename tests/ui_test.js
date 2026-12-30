@@ -97,6 +97,7 @@ const sample = {
     turfs: [{ id: 1, name: XSS.slice(0, 20), tag: "WLK", colour: "B41D00" }, { id: 2 }, { id: 19 }, { id: 36 }] },
   job: { kind: "truck", text: "Dowieź ładunek do znacznika" },
   export: { model: "BANSHEE", reward: 1500 },
+  inventory: { armour: 50, weapons: [{ key: "bat", ammo: 1, held: false }, { key: "pistol", ammo: 34, held: true }] },
 };
 
 // udane tło gry: ciemne i jasne
@@ -113,7 +114,14 @@ async function open(width = 1280, height = 720, lang = "pl", file = "index.html"
   const page = await browser.newPage({ viewport: { width, height } });
   page.errors = [];
   page.on("pageerror", e => page.errors.push(String(e)));
-  page.on("console", m => { if (m.type() === "error" || m.type() === "warning") page.errors.push(m.text()); });
+  page.on("console", m => {
+    if (m.type() !== "error" && m.type() !== "warning") return;
+    // ikony broni dokłada ktoś inny; w testach brak plików to normalny fallback na nazwę
+    const where = m.location()?.url || "";
+    if (/img\/weapons\//.test(where)) return;
+    if (/Failed to load resource/.test(m.text()) && !where) return;
+    page.errors.push(m.text());
+  });
   page.on("dialog", d => { page.errors.push("dialog: " + d.message()); d.dismiss(); });
   await page.addInitScript(() => {
     window.__calls = [];
@@ -627,6 +635,120 @@ const tests = {
     await page.close();
   },
 
+  async "ekwipunek: stan, wybór broni i broń służbowa"() {
+    const page = await open(1280, 720, "pl");
+    await fill(page);
+    await menu(page, "main");
+    await calls(page);
+    await tab(page, "gear");
+    eq((await calls(page)).filter(c => c[0] === "inventory").length, 1, "otwarcie zakładki prosi o stan");
+    await emit(page, "inventory", { armour: 65, weapons: [
+      { key: "bat", ammo: 1, held: false }, { key: "pistol", ammo: 42, held: true }, { key: "sniper", ammo: 7, held: false }] });
+    const body = await text(page, "main");
+    for (const part of [lua.pl.item_bat, lua.pl.item_pistol, "42", lua.pl.ui_weapon_held, "65%"]) ok(body.includes(part), part);
+    eq(await page.locator("[data-k=bat] .right").innerText(), "", "kij bez amunicji");
+    eq(await page.locator("[data-k=sniper] .right").innerText(), "7", "amunicja przy broni");
+    eq(await page.locator("[data-k=pistol] [data-act=hold]").getAttribute("aria-pressed"), "true", "broń w ręku oznaczona");
+    eq(await page.locator("[data-k=armour]").evaluate(el => el.nextElementSibling.querySelector("i").style.width), "65%", "pasek kamizelki");
+    await calls(page);
+    await page.click("[data-k=bat] [data-act=hold]");
+    eq(await calls(page), [["hold", "bat"]], "wybór broni w ręku");
+    await emit(page, "inventory", { armour: 0, weapons: {} });
+    ok((await text(page, "main")).includes(lua.pl.ui_no_weapons), "pusta lista broni");
+    await emit(page, "state", cop());
+    await emit(page, "inventory", { armour: 50, weapons: [{ key: "pistol", ammo: 120, held: true }] });
+    ok((await text(page, "main")).toUpperCase().includes(lua.pl.ui_police_arms.toUpperCase()), "sekcja służbowa");
+    eq(await page.locator("[data-k='arm:shotgun'] .item").getAttribute("aria-disabled"), null, "strzelba od poziomu 3");
+    eq(await page.locator("[data-k='arm:mp5'] .item").getAttribute("aria-disabled"), "true", "MP5 od poziomu 7");
+    ok((await text(page, "[data-k='arm:mp5']")).includes(lua.pl.ui_level_short.replace("%d", 7)), "poziom służby przy blokadzie");
+    eq(await page.locator("[data-k='vest:50'] .item").getAttribute("aria-disabled"), null, "kamizelka 50 od poziomu 1");
+    eq(await page.locator("[data-k='vest:100'] .item").getAttribute("aria-disabled"), "true", "kamizelka 100 od poziomu 5");
+    await menu(page, "police");
+    await tab(page, "gear");
+    ok((await calls(page)).some(c => c[0] === "inventory"), "komisariat też prosi o stan");
+    eq(await page.locator("main [data-act=gear]").count(), 1, "pobranie broni służbowej");
+    await calls(page);
+    await page.click("main [data-act=gear]");
+    eq(await sends(page), [["cnr:gear"]], "ta sama akcja");
+    await noMissing(page, "ekwipunek");
+    await noOverflow(page, "ekwipunek");
+    eq(page.errors, [], "błędy JS");
+    await page.close();
+  },
+
+  async "koło broni: pola, podświetlenie, środek i wybór"() {
+    const page = await open(1280, 720, "pl");
+    await fill(page);
+    const weapons = [{ key: "bat", ammo: 1, held: false }, { key: "pistol", ammo: 34, held: true },
+      { key: "shotgun", ammo: 12, held: false }, { key: "sniper", ammo: 5, held: false }];
+    await calls(page);
+    await emit(page, "wheel", { on: true, weapons });
+    eq(await page.locator(".wheel .field").count(), 4, "broń jako pola");
+    eq(await page.locator(".wheel .field.on").count(), 0, "bez kursora nic nie wybrane");
+    let center = await text(page, ".wheel .center");
+    ok(center.includes(lua.pl.item_pistol) && center.includes("34"), "środek: broń w ręku");
+    const box = await page.locator(".wheel .dial").boundingBox();
+    const cx = box.x + box.width / 2, cy = box.y + box.height / 2, r = box.width * .35;
+    await page.mouse.move(cx, cy - r);
+    eq(await page.locator(".wheel .field").first().evaluate(el => el.classList.contains("on")), true, "górne pole pod kursorem");
+    center = await text(page, ".wheel .center");
+    ok(center.includes(lua.pl.item_bat), "środek: wybrana broń");
+    await page.mouse.move(cx + r, cy);
+    eq(await page.locator(".wheel .field").nth(1).evaluate(el => el.classList.contains("on")), true, "prawe pole pod kursorem");
+    center = await text(page, ".wheel .center");
+    ok(center.includes(lua.pl.item_pistol) && center.includes("34"), "środek: nazwa i amunicja");
+    await calls(page);
+    await page.keyboard.press("Tab");
+    eq(await calls(page), [["wheel", "pistol"]], "puszczenie TAB wybiera pole pod kursorem");
+    eq(await page.locator(".wheel").count(), 0, "koło znika");
+
+    await emit(page, "wheel", { on: true, weapons });
+    const box2 = await page.locator(".wheel .dial").boundingBox();
+    await page.mouse.move(box2.x + box2.width / 2, box2.y + box2.height / 2 - box2.width * .35);
+    await calls(page);
+    await emit(page, "wheel", { release: true });
+    eq(await calls(page), [["wheel", "bat"]], "puszczenie widziane przez klienta też wybiera");
+    eq(await page.locator(".wheel").count(), 0, "koło znika po release");
+
+    await emit(page, "wheel", { on: true, weapons });
+    await page.mouse.move(cx, cy);
+    await calls(page);
+    await emit(page, "wheel", { release: true });
+    eq(await calls(page), [["wheel", ""]], "bez wyboru puste");
+    eq(await page.locator(".wheel").count(), 0, "koło znika bez wyboru");
+
+    await emit(page, "wheel", { on: true, weapons });
+    await page.mouse.move(cx, cy - r);
+    await calls(page);
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    eq(await calls(page), [["wheel", ""]], "blur zamyka bez wyboru");
+    eq(await page.locator(".wheel").count(), 0, "koło znika po blur");
+    await emit(page, "wheel", {});
+    eq(page.errors, [], "błędy JS");
+    await page.close();
+  },
+
+  async "koło broni: więcej niż 8 pól i brak ikony"() {
+    const page = await open(1440, 900, "en");
+    await fill(page);
+    const weapons = ["bat", "knife", "pistol", "shotgun", "uzi", "deagle", "mp5", "molotov", "ak47", "m4", "sniper"]
+      .map((key, i) => ({ key, ammo: i + 1, held: i === 0 }));
+    await emit(page, "wheel", { on: true, weapons });
+    eq(await page.locator(".wheel .field").count(), 11, "wszystkie bronie jako pola");
+    eq(await page.locator(".wheel .dial.many").count(), 1, "więcej niż 8 = węższe pola");
+    eq(await page.evaluate(() => weaponIcon("nowa").getAttribute("src")), "img/weapons/nowa.png", "ścieżka ikony");
+    const narrow = await page.locator(".wheel .field").first().evaluate(el => el.getBoundingClientRect().width);
+    await emit(page, "wheel", { on: true, weapons: weapons.slice(0, 8) });
+    const wide = await page.locator(".wheel .field").first().evaluate(el => el.getBoundingClientRect().width);
+    ok(narrow < wide, "węższe pola");
+    const first = page.locator(".wheel .field").first();
+    if (await first.locator("img.weapon-icon").count()) await first.locator("img.weapon-icon").dispatchEvent("error");
+    ok((await first.innerText()).includes(lua.en.item_bat), "bez ikony widać nazwę");
+    await emit(page, "wheel", {});
+    eq(page.errors, [], "błędy JS");
+    await page.close();
+  },
+
   async "sprzedaż, sklepy, stroje, bank, rola, praca, ekipa"() {
     const page = await open();
     await fill(page);
@@ -1059,10 +1181,10 @@ const tests = {
     await emit(page, "state", state({ money: 5 }));
     await pad("ArrowDown");
     await emit(page, "state", state());
-    eq(await focused(), "daily", "w dół o jeden, nowe dane nie ruszają zaznaczenia");
+    eq(await focused(), "gear", "w dół o jeden, nowe dane nie ruszają zaznaczenia");
     const walk = async (...keys) => { for (const k of keys) await pad("Arrow" + k); return focused(); };
-    eq(await walk("Left"), "daily", "w lewo nic");
-    eq(await walk("Right"), "daily", "w prawo nic");
+    eq(await walk("Left"), "gear", "w lewo nic");
+    eq(await walk("Right"), "gear", "w prawo nic");
     eq(await walk("Up", "Up"), "test", "z góry na dół");
     eq(await walk("Down"), "profile", "za ostatnim jest pierwszy");
     eq(await walk("Up", "Up", "Up"), "settings", "krzyżakiem do ustawień");
@@ -1096,7 +1218,7 @@ const tests = {
         const nav = document.querySelector(".root"), rows = [...nav.children];
         return [rows.length, new Set(rows.map(b => b.getBoundingClientRect().left)).size, nav.scrollHeight <= nav.clientHeight,
           rows.every(b => { const n = b.querySelector(".name"); return n.scrollWidth <= n.clientWidth; })];
-      }), [12, 1, true, true], `lista ${w}x${h} ${lang}`);
+      }), [13, 1, true, true], `lista ${w}x${h} ${lang}`);
       await noOverflow(page, `lista ${w}x${h} ${lang}`);
     }
     await menu(page);
@@ -1137,7 +1259,7 @@ const tests = {
     await fill(page, { job: {} });
     const goals = () => page.locator(".goals").count();
     ok(await goals() === 0 && (await text(page, ".me .todo")).includes("0/1") && (await text(page, ".me .todo kbd")) === catalog.tasksKey, "domyślnie jedna linijka obok radaru");
-    eq(await page.locator(".keyline kbd").allInnerTexts(), [catalog.menuKey, catalog.useKey, catalog.chatKey, catalog.boardKey, catalog.tasksKey], "po wejściu lista klawiszy");
+    eq(await page.locator(".keyline kbd").allInnerTexts(), [catalog.menuKey, catalog.useKey, catalog.chatKey, catalog.boardKey, catalog.tasksKey, catalog.wheelKey], "po wejściu lista klawiszy");
     ok((await text(page, ".keyline")).includes("/discord"), "komendy na stałe");
     await emit(page, "command", { text: "/rob: napad" });
     ok((await text(page, ".bottom .command")).includes("/rob"), "komenda tego miejsca");
@@ -1381,6 +1503,29 @@ const tests = {
       eq(await sends(page), [["cnr:skin", 2]], "założenie w bazie");
       await page.close();
     }
+  },
+
+  async "nitro: HUD i kupno w warsztacie"() {
+    const page = await open();
+    await fill(page, { job: {} });
+    await emit(page, "nitro", { shots: 3, max: catalog.nitro.shots, key: catalog.nitro.key.name });
+    const strip = (await text(page, ".strip[data-k=nitro]")).toLowerCase();
+    ok(strip.includes("nitro") && strip.includes("x") && strip.includes("3/5"), "HUD nitro z klawiszem i strzałami");
+    await emit(page, "nitro", {});
+    eq(await page.locator(".strip[data-k=nitro]").count(), 0, "bez nitro pasek znika");
+    await menu(page, "garage");
+    await page.locator("main [data-k=nitro]").click();
+    eq((await calls(page)).pop(), ["nitro"], "kupno nitro z warsztatu");
+    eq(await page.locator("main [data-k=nitro]").getAttribute("aria-disabled"), null, "stać na nitro");
+    await emit(page, "nitro", { shots: catalog.nitro.shots, max: catalog.nitro.shots, key: catalog.nitro.key.name });
+    eq(await page.locator("main [data-k=nitro]").getAttribute("aria-disabled"), "true", "pełne nitro");
+    await emit(page, "nitro", { shots: 1, max: catalog.nitro.shots, key: catalog.nitro.key.name });
+    await emit(page, "state", state({ money: 0 }));
+    eq(await page.locator("main [data-k=nitro]").getAttribute("aria-disabled"), "true", "brak kasy");
+    await noMissing(page, "nitro");
+    await noOverflow(page, "nitro");
+    eq(page.errors, [], "błędy strony");
+    await page.close();
   },
 };
 

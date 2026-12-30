@@ -4,7 +4,7 @@ CnR.menu = nil          -- nazwa otwartego menu albo nil
 
 local page, ready, account, greeted
 local kept = {}         -- ostatnie dane dla strony: po jej przeładowaniu idą jeszcze raz
-local once = { toast = true, levelup = true, pad = true, tasks = true, driftEnd = true }
+local once = { toast = true, levelup = true, pad = true, tasks = true, driftEnd = true, wheel = true }
 local actions, handlers, timers = {}, {}, {}
 local keys, pad = Config.keys, Config.pad
 
@@ -24,6 +24,17 @@ function CnR.onPage(name, fn) handlers[name] = fn end
 -- Pierwsza niepusta wygrywa, więc liczy się kolejność ładowania plików.
 function CnR.addAction(fn) actions[#actions + 1] = fn end
 
+-- Fokus strony: menu i koło broni (client/wheel.lua). gameKeys = gra nadal widzi klawisze.
+function CnR.focusPage(on, gameKeys)
+  if on then
+    WebUI.SetFocus(page, gameKeys == true)
+    WebUI.SetZIndex(page, 1) -- menu i koło nad czatem
+  else
+    if WebUI.GetFocus() == page then WebUI.SetFocus(-1) end
+    WebUI.SetZIndex(page, -1)
+  end
+end
+
 function CnR.openMenu(name)
   if not ready then return CnR.show("ui_missing") end
   if not CnR.logged then name = "login" end
@@ -31,8 +42,7 @@ function CnR.openMenu(name)
   if CnR.menu and CnR.menu ~= name and CnR.cancelLook then CnR.cancelLook() end
   if CnR.menu ~= name and CnR.cancelPaint then CnR.cancelPaint() end
   CnR.menu = name
-  WebUI.SetFocus(page)
-  WebUI.SetZIndex(page, 1) -- menu nad czatem
+  CnR.focusPage(true)
   -- Fokus strony zabiera grze klawiaturę i mysz, pad steruje postacią dalej.
   -- Nie wołać tu SetPlayerControlForTextChat: po nim gracz w 0.2 zostawał bez sterowania.
   CnR.ui("open", { menu = name, pad = Game.IsUsingController() })
@@ -45,8 +55,7 @@ function CnR.closeMenu()
   if CnR.cancelPaint then CnR.cancelPaint() end
   CnR.menu = nil
   CnR.ui("open", {})
-  WebUI.SetZIndex(page, -1)
-  if WebUI.GetFocus() == page then WebUI.SetFocus(-1) end
+  CnR.focusPage(false)
 end
 
 function CnR.menuFocused()
@@ -101,12 +110,47 @@ local function catalog()
       bonus = math.floor(Config.gang.levelBonus * 100 + 0.5), hold = Config.gang.turf.time // 1000,
       pay = Config.gang.turf.pay, payMinutes = Config.gang.turf.payEvery // Config.minute },
     workshop = Config.workshop,
+    nitro = Config.nitro,
+    police = { arms = Config.police.arms, vests = Config.police.vests },
     version = Config.version, menuKey = keys.menu.name, useKey = keys.use.name,
-    padMenuKey = pad.menuName, tasksKey = keys.tasks.name, boardKey = keys.board.name, chatKey = keys.chat.name, robKinds = robKinds,
+    padMenuKey = pad.menuName, tasksKey = keys.tasks.name, boardKey = keys.board.name, chatKey = keys.chat.name,
+    wheelKey = keys.wheel.name, robKinds = robKinds,
   }
 end
 
-local function sendTexts()
+local function inventoryState()
+  local _, char = CnR.me()
+  local heldOk, heldId = Game.GetCurrentCharWeapon(char)
+  local sorted = {}
+  for key, weapon in pairs(Config.weapons) do sorted[#sorted + 1] = { key = key, id = weapon.id } end
+  table.sort(sorted, function(a, b) return a.id < b.id end)
+  local weapons = {}
+  for _, w in ipairs(sorted) do
+    if Game.HasCharGotWeapon(char, w.id) then
+      weapons[#weapons + 1] = { key = w.key, ammo = Game.GetAmmoInCharWeapon(char, w.id), held = heldOk and heldId == w.id }
+    end
+  end
+  return { armour = Game.GetCharArmour(char), weapons = weapons }
+end
+
+CnR.inventoryState = inventoryState
+
+local function sendInventory() CnR.ui("inventory", inventoryState()) end
+CnR.onPage("inventory", sendInventory)
+local function holdWeapon(key)
+  local weapon = Config.weapons[key]
+  if not weapon then return false end
+  local _, char = CnR.me()
+  if not Game.HasCharGotWeapon(char, weapon.id) then return false end
+  -- NIESPRAWDZONE w grze: przełączenie broni w ręku z menu i koła.
+  Game.SetCurrentCharWeapon(char, weapon.id, true)
+  sendInventory()
+  return true
+end
+CnR.holdWeapon = holdWeapon
+CnR.onPage("hold", holdWeapon)
+
+function CnR.sendTexts()
   CnR.ui("texts", { lang = CnR.lang, list = CnR.allTexts(CnR.lang) })
 end
 
@@ -161,17 +205,14 @@ CnR.onPage("send", function(event, ...)
 end)
 CnR.onPage("close", CnR.closeMenu)
 CnR.onPage("error", CnR.report)
-CnR.onPage("lang", function(lang)
-  CnR.setLang(lang)
-  sendTexts()
-end)
+CnR.onPage("lang", CnR.setLang)
 
 Events.Subscribe("webUIReady", function(id)
   if id ~= page then return end
   ready = true
   if Config.dev then Console.Log("[TEST] cnr webUIReady") end
   CnR.ui("catalog", catalog())
-  sendTexts()
+  CnR.sendTexts()
   for name, data in pairs(kept) do
     if name ~= "catalog" and name ~= "texts" and name ~= "timer" then CnR.ui(name, data) end
   end
@@ -182,12 +223,17 @@ local function pressed(key) return Game.IsGameKeyboardKeyJustPressed(key.id) end
 
 -- Przyciski pada idą do otwartego menu jako klawisze; przytrzymany krzyżak powtarza.
 local held = {}
+local menuWasOpen
 local function padKeys(now)
+  if not CnR.menu then menuWasOpen = false return end
+  local first = not menuWasOpen
+  menuWasOpen = true
   for button, key in pairs(pad.keys) do
     if not Game.IsButtonPressed(0, button) then held[button] = nil
+    elseif first then held[button] = now + pad.delay -- trzymany przy otwarciu menu nie strzela od razu
     elseif not held[button] or now >= held[button] and key:sub(1, 5) == "Arrow" then
       held[button] = now + (held[button] and pad.step or pad.delay)
-      if CnR.menu then CnR.ui("pad", { key = key }) end
+      CnR.ui("pad", { key = key })
     end
   end
 end
@@ -238,12 +284,18 @@ Events.Subscribe("scriptInit", function()
         end
         padKeys(now)
         local wantsMenu = padMenu(now)
-        if not CnR.menu and not CnR.chatOpen() and not Game.IsPauseMenuActive() then
-          if action and (pressed(keys.use) or Game.IsButtonJustPressed(0, pad.use.id)) then CnR.try(action.run)
-          elseif wantsMenu or pressed(keys.menu) then CnR.openMenu("main")
-          elseif pressed(keys.tasks) then CnR.ui("tasks", {}) end
+        local chat, paused
+        if not CnR.menu then
+          chat, paused = CnR.chatOpen() or CnR.wheelOpen, Game.IsPauseMenuActive() -- przy kole broni klawisze też milczą
+          if not chat and not paused then
+            if action and (pressed(keys.use) or Game.IsButtonJustPressed(0, pad.use.id)) then
+              CnR.try(action.run)
+              chat = CnR.chatOpen() -- akcja mogła otworzyć czat
+            elseif wantsMenu or pressed(keys.menu) then CnR.openMenu("main")
+            elseif pressed(keys.tasks) then CnR.ui("tasks", {}) end
+          end
         end
-        local wantsBoard = CnR.logged and not CnR.menu and not CnR.chatOpen() and not Game.IsPauseMenuActive()
+        local wantsBoard = CnR.logged and not CnR.menu and not chat and not paused
           and Game.IsGameKeyboardKeyPressed(keys.board.id) or false
         if wantsBoard ~= board then
           board = wantsBoard

@@ -176,6 +176,7 @@ local function finishArrest(cop, target)
   local cash = target.loot
   CnR.clearStars(target, false)
   CnR.setDead(target, false) -- więzienie samo stawia na nogi
+  if CnR.endJob then CnR.endJob(target) end -- reset rannego zostawia kurs ciężarówką, areszt go kończy
   CnR.jail(target, police.jailTime)
   if cash > 0 then CnR.say(target, "police_jailed_cash", cash) end
 end
@@ -226,6 +227,8 @@ Events.Subscribe("playerDamage", function(targetID)
   end
 
   if CnR.redzoneShield and CnR.redzoneShield(attacker, target) then return Events.Cancel() end
+  attacker.lastShotAt = System.GetTime() -- przed strefą: kto z niej strzela, traci ochronę na armed ms, choć trafienie przepada
+  if CnR.safeShield and CnR.safeShield(attacker, target) then return Events.Cancel() end
 
   if attacker.role == "cop" then hide(target, nil) end -- trafiony z daleka też nie uciekł
   local now, hit = System.GetTime(), attacker.hitBy

@@ -63,7 +63,10 @@ CnR.every(1000, function()
     if not club then CnR.sayAll("club_open", cfg.hour + cfg.hours)
     elseif not place then CnR.sayAll("club_over") end
     club = place
-    for _, player in pairs(CnR.players) do hideRoute(player) end -- także gdy admin wyłączył dzisiejszy klub
+    for _, player in pairs(CnR.players) do
+      hideRoute(player) -- także gdy admin wyłączył dzisiejszy klub
+      player.clubAct, player.clubTime = nil, nil
+    end
   end
   if not club then return end
   for _, player in pairs(CnR.players) do

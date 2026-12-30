@@ -33,6 +33,18 @@ assert(park(Config.base))
 Mock.fire(1, "cnr:car:call", "blista")
 assert(not Mock.last(1, "cnr:car:spawn"), "schowanie nie zeruje przerwy")
 
+-- schowanie ciężarówki czyści śledzone auto
+Mock.now = Mock.now + Config.carCooldown
+assert(CnR.addCar(p, "burrito", 27))
+Mock.fire(1, "cnr:car:call", "burrito")
+assert(p.garageTruck and p.garageTruck.car_key == "burrito")
+Mock.fire(1, "cnr:car:parked", "burrito")
+assert(p.garageTruck, "potwierdzenie bez prośby o schowanie nic nie daje")
+assert(park(Config.base, "burrito"))
+assert(p.garageTruck, "klient mógł odmówić schowania")
+Mock.fire(1, "cnr:car:parked", "burrito")
+assert(not p.garageTruck, "schowana ciężarówka")
+
 if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")
 Client.reset()
@@ -71,8 +83,9 @@ x = x + 100
 hear("park", "blista")
 x = Config.base.x
 hear("park", "faggio")
-assert(count("DeleteCar") == 0)
+assert(count("DeleteCar") == 0 and Client.count(Client.sent, "cnr:car:parked") == 0)
 hear("park", "blista"); hear("park", "blista")
+assert(Client.count(Client.sent, "cnr:car:parked") == 1)
 assert(count("DeleteCar") == 1, "puste i blisko, tylko raz")
 hear("spawn", "BLISTA", 27, "blista")
 hear("sold", "blista")
@@ -109,3 +122,14 @@ hear("spawn", "POLICE", -1, "")
 Mock.fire(0, "cnr:role", "civ")
 Mock.run(500)
 assert(count("CreateCar") == created, "anulowane ładowanie")
+-- karetka i auto mechanika tak samo jak radiowóz
+for _, role in ipairs({ "med", "mech" }) do
+  Mock.fire(0, "cnr:role", role)
+  hear("spawn", "POLICE", -1, "")
+  Mock.run(500)
+  removed = count("DeleteCar")
+  Mock.fire(0, "cnr:role", role)
+  assert(count("DeleteCar") == removed)
+  Mock.fire(0, "cnr:role", "civ")
+  assert(count("DeleteCar") == removed + 1, role)
+end

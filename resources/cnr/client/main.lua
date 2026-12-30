@@ -55,8 +55,8 @@ function CnR.me()
   return id, Game.GetPlayerChar(id)
 end
 
-function CnR.here()
-  local _, char = CnR.me()
+function CnR.here(char)
+  if not char then char = select(2, CnR.me()) end
   local x, y, z = Game.GetCharCoordinates(char)
   return { x = x, y = y, z = z }
 end
@@ -286,7 +286,7 @@ Events.Subscribe("chatCommand", function(text)
   if fn then CnR.try(fn, table.unpack(words, 2)) else CnR.show("unknown_command") end
 end)
 
-local help = { "help", "help_data", "help_police", "help_medic", "help_mech", "help_work", "help_workshop", "help_freeroam", "help_drift", "help_party", "help_gang", "help_company", "help_race", "help_progress", "help_waves", "help_redzone", "help_club", "help_meet", "help_discord" }
+local help = { "help", "help_basics", "help_data", "help_police", "help_medic", "help_mech", "help_work", "help_workshop", "help_freeroam", "help_drift", "help_party", "help_gang", "help_company", "help_race", "help_progress", "help_waves", "help_redzone", "help_club", "help_meet", "help_tips", "help_discord" }
 
 CnR.command("/help", function()
   for _, key in ipairs(help) do CnR.show(key) end
@@ -314,6 +314,7 @@ function CnR.setLang(lang)
   if lang ~= "pl" and lang ~= "en" then return CnR.show("lang_usage") end
   CnR.lang = lang
   Events.CallRemote("cnr:lang", { lang })
+  if CnR.sendTexts then CnR.sendTexts() end
   CnR.show("lang_set")
 end
 CnR.command("/lang", CnR.setLang)
@@ -330,14 +331,15 @@ function CnR.starts(kind, cfg)
   CnR.onStop(function()
     for _, blip in pairs(blips) do Game.RemoveBlip(blip) end
   end)
-  local function draw()
+  -- char, here i now liczone raz na obieg pętli klienta; bez nich wylicza sam (bike, meet, misje).
+  local function draw(char, here, now)
     if not blips[1] then
       for i, spot in ipairs(cfg.spots) do blips[i] = CnR.placeBlip(spot, cfg.sprite, spot.name or kind) end
     end
-    local now = System.GetTime()
+    if now == nil then now = System.GetTime() end
     if now >= slow then
       slow, nearest = now + 500, nil
-      local me, best = CnR.here(), Config.markers.distance
+      local me, best = here or CnR.here(), Config.markers.distance
       for i, spot in ipairs(cfg.spots) do
         local d = CnR.distance(me, spot)
         if d <= best then nearest, best = i, d end
@@ -346,8 +348,8 @@ function CnR.starts(kind, cfg)
     local mark = cfg.spots[nearest]
     if mark and not CnR.menu then
       Game.DrawCheckpoint(mark.x + 0.0, mark.y + 0.0, mark.z - 1.0, 1.5, 230, 60, 160)
-      local _, char = CnR.me()
-      if CnR.distance(CnR.here(), mark) <= Config.markers.text and not Game.IsCharInAnyCar(char) then
+      char = char or select(2, CnR.me())
+      if CnR.distance(here or CnR.here(char), mark) <= Config.markers.text and not Game.IsCharInAnyCar(char) then
         CnR.placeLabel(mark, mark.name or kind, CnR.keyHint(kind .. "_action"), { 255, 120, 200 })
       end
     end

@@ -229,7 +229,7 @@ CnR.on("cnr:job:reach", {}, { alive = true }, function(player)
   finishJob(player, job)
 end)
 
-CnR.on("cnr:job:quit", {}, {}, function(player)
+CnR.on("cnr:job:quit", {}, { alive = true }, function(player)
   if not player.job then return CnR.say(player, "job_none") end
   endJob(player)
   CnR.say(player, "job_quit")
@@ -308,6 +308,9 @@ function CnR.stopPlaceWork(place)
       endJob(player)
       CnR.say(player, "job_quit")
     end
+  end
+  for account, old in pairs(paused) do
+    if old.job.target == place then paused[account] = nil end -- rozłączeni też nie wrócą do starego miejsca
   end
   if event and event.target == place then stopEvent() end
 end

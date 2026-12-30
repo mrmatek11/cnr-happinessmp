@@ -51,9 +51,16 @@ assert(ui.colour == "B41D00" and ui.level == 1 and ui.members[1].name == "nick1"
 create(1, "Drugi", "DR"); assert(said(1, "gang_already") == 1)
 create(2, "Inni", "WLK"); create(2, "Żółte wilki", "INN")
 assert(said(2, "gang_taken") == 2 and money(2) == 20000, "duplikat tagu i nazwy")
+do -- NOCASE w SQLite nie łączy Ł z ł
+  Database.Execute("INSERT INTO gangs (name, tag, colour, created) VALUES (?, ?, ?, ?)", { "Łódź", "LDZ", "red", 0 })
+  local before = said(2, "gang_taken")
+  create(2, "łÓDŹ", "LDX")
+  assert(said(2, "gang_taken") == before + 1 and money(2) == 20000, "polska wielkość liter")
+  Database.Execute("DELETE FROM gangs WHERE tag = ?", { "LDZ" })
+end
 -- duplikat dopiero w zapisie: pieniądze zostają
 local real = Database.Select
-Database.Select = function(sql, params) return sql:find("^SELECT 1 AS hit") and {} or real(sql, params) end
+Database.Select = function(sql, params) return sql:find("^SELECT name, tag FROM gangs") and {} or real(sql, params) end
 create(2, "Inni", "WLK")
 Database.Select = real
 assert(said(2, "payment_failed") == 1 and money(2) == 20000 and p[2].money == 20000 and not p[2].gang)
@@ -96,6 +103,11 @@ member(3, "nick1", "kick"); member(3, "nick4", "promote"); assert(rank(1) == 3 a
 member(1, "nick4", "promote"); member(3, "nick4", "kick"); assert(rank(4) == 2, "oficer nie wyrzuca oficera")
 member(1, "nick4", "demote"); member(3, "nick4", "kick")
 assert(not rank(4) and not p[4].gang and next(Mock.ui(4, "gang")) == nil and said(4, "gang_you_kicked", "Żółte Wilki") == 1)
+-- zaproszenie nie przeżywa wyjścia zapraszającego, bo gang mógł w tym czasie zniknąć
+wait(cfg.inviteTime); send(3, "cnr:gang:invite", 6)
+CnR.players[3] = nil
+send(6, "cnr:gang:accept"); assert(said(6, "gang_no_invite") == 1 and not p[6].gang and not rank(6), "zapraszający wyszedł")
+CnR.players[3] = p[3]
 wait(cfg.inviteTime); join(3, 4)
 
 -- członek poza grą

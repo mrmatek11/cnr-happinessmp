@@ -122,6 +122,7 @@ em.hot { color: var(--accent); }
 .strip b { white-space: nowrap; }
 .strip b { font-size: 1.45rem; line-height: 1.2; }
 .strip i { font-style: normal; text-transform: none; } /* "350 m", nie "350 M" */
+.strip kbd { min-width: 0; padding: 0 .3rem; font-size: .9rem; }
 
 /* zadania i ważne klawisze */
 .board { position: absolute; top: 12%; left: 50%; transform: translateX(-50%); width: min(52rem, 92%); max-height: 74%; overflow: hidden; padding: 1rem 1.3rem 1.2rem; background: var(--panel); z-index: 6; }
@@ -209,7 +210,7 @@ kbd { display: inline-block; min-width: 1.7rem; padding: 0 .4rem; text-align: ce
 .panel { display: flex; flex-direction: column; width: max(440px, 30rem); max-height: 80vh; background: var(--panel); box-shadow: 0 1rem 3rem rgba(0, 0, 0, .5); }
 /* Działy M jak w menu gry: paski jeden pod drugim. Na niskim ekranie paski się ściskają, żeby wszystkie były widać. */
 .root { flex-direction: column; flex-wrap: nowrap; gap: .15rem; padding: .15rem; flex: 0 1 auto; min-height: 0; overflow-y: auto; }
-.panel .root .item { flex: 0 1 2.8rem; min-height: 2.3rem; justify-content: flex-start; padding: .2rem .7rem .2rem .3rem; font-size: 1.15rem; letter-spacing: .025em; text-transform: none; color: var(--text); background: #1c2028; }
+.panel .root .item { flex: 0 1 2.8rem; min-height: 2rem; justify-content: flex-start; padding: .1rem .7rem .2rem .3rem; font-size: 1.15rem; letter-spacing: .025em; text-transform: none; color: var(--text); background: #1c2028; }
 .root .item:hover { background: #2a303b; }
 .root .item:focus { background: #f1f2f4; color: #000; }
 .root .tile { align-self: center; width: 1.35rem !important; height: 1.35rem !important; min-height: 0; padding: .3rem .55rem; }
@@ -432,3 +433,24 @@ form label span { display: block; font-size: .86rem; color: var(--dim); margin-b
 .dispatch .name { display: grid; line-height: 1.2; white-space: normal; }
 .dispatch small { font-size: .82em; opacity: .85; }
 .dispatch .right { font-weight: bold; font-variant-numeric: tabular-nums; }
+
+/* koło broni pod TAB */
+.weapon-icon { width: 1.25em; height: 1.25em; object-fit: contain; vertical-align: -.2em; margin-right: .35em; filter: brightness(0) invert(1); }
+:is(.item:focus, .item[aria-pressed=true], .wheel .field.on) .weapon-icon { filter: brightness(0); }
+.wheel { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; pointer-events: auto; }
+.wheel .dial { position: relative; width: 22rem; height: 22rem; border-radius: 50%; background: var(--strip); border: .12rem solid var(--line); }
+.wheel .field { position: absolute; left: 50%; top: 50%; width: 4.8rem; height: 3.6rem; margin: -1.8rem 0 0 -2.4rem; display: flex; align-items: center; justify-content: center;
+  padding: .2rem; color: #fff; background: #1c2028; border: .1rem solid transparent; text-shadow: var(--outline);
+  transform: rotate(var(--a)) translateY(-7.6rem) rotate(calc(var(--a) * -1)); }
+.wheel .dial.many .field { width: 3.2rem; margin-left: -1.6rem; }
+.wheel .field.on { background: var(--accent); border-color: #fff; color: #000; text-shadow: none; }
+.wheel .field.held { border-color: var(--accent); }
+.wheel .field.on.held { border-color: #fff; }
+.wheel .field .weapon-icon { width: 3.6rem; height: 3.2rem; margin: 0; vertical-align: 0; }
+.wheel .dial.many .field .weapon-icon { width: 2.6rem; height: 2.6rem; }
+.wheel .weapon-name { font-size: .78rem; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+.wheel .center { position: absolute; left: 50%; top: 50%; width: 9rem; height: 9rem; transform: translate(-50%, -50%); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: .15rem; padding: .4rem; text-align: center; background: var(--panel); border-radius: 50%; border: .12rem solid var(--line); }
+.wheel .center .weapon-icon { width: 4rem; height: 3.2rem; margin: 0; vertical-align: 0; }
+.wheel .center b { font-size: 1.05rem; line-height: 1.15; }
+.wheel .center small { color: var(--accent); font-size: 1.05rem; font-weight: 700; }

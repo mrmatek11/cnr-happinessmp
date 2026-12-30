@@ -5,11 +5,11 @@
 
 const TABS = {
   login: [], trucker: ["trucker"],
-  main: ["profile", "daily", "achievements", "work", "fun", "mycars", "party", "gang", "wanted", "settings", "admin", "test"],
+  main: ["profile", "gear", "daily", "achievements", "work", "fun", "mycars", "party", "gang", "wanted", "settings", "admin", "test"],
   base: ["role", "cars", "mycars", "weapons", "goods", "outfits", "look", "bank"],
   market: ["weapons"], dealer: ["cars", "mycars"], guns: ["weapons", "goods"], clothes: ["outfits", "look"], bank: ["bank"], atm: ["bank"],
   food: ["goods"], shop: ["goods"], bar: ["goods"], club: ["goods"],
-  hospital: ["goods", "service"], police: ["role", "outfits", "goods", "service"], garage: ["workshop", "mycars", "service"],
+  hospital: ["goods", "service"], police: ["role", "outfits", "goods", "service", "gear"], garage: ["workshop", "mycars", "service"],
 };
 // zakładkę admina widzi tylko ktoś, komu serwer przysłał jej dane
 const tabsOf = menu => TABS[menu].filter(tab => tab !== "admin" && tab !== "test" || S[tab]);
@@ -189,12 +189,14 @@ const GLYPHS = {
   medic: "M9 3h6v6h6v6h-6v6H9v-6H3V9h6z",
   clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2",
   info: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v6m0-10v.3",
+  gear: "M9 8V6a3 3 0 0 1 6 0v2M4 8h16v12H4zM10 13v2h4v-2",
+  nitro: "M13 2 5 13h6l-1 9 8-12h-6z",
 };
 // Ikona powiadomienia: początek klucza tekstu mówi, czego dotyczy. Reszta dostaje ikonę wyniku (ok, alert, info).
 const TOPICS = Object.fromEntries(Object.entries({
   admin: "police cop role inspect patrol radio warrant ticket muted unmuted admin", truck: "truck co job work convoy smuggle",
   cash: "bank atm payment case stash purchase cash loot mug", mycars: "car cars garage export taxi service", medic: "med dead",
-  workshop: "mech workshop", party: "party invite", gang: "gang turf hill", achievements: "ach level rank daily first race bike",
+  workshop: "mech workshop nitro", party: "party invite", gang: "gang turf hill", achievements: "ach level rank daily first race bike",
   wanted: "manhunt heist rob getaway wanted battle waves bounty rz hot mission weapon", fun: "club drift jump",
 }).flatMap(([name, words]) => words.split(" ").map(word => [word, name])));
 const topic = (key, other) => { const word = String(key).split("_")[0]; return Object.hasOwn(TOPICS, word) ? TOPICS[word] : other; };

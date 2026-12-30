@@ -14,20 +14,6 @@ Database.Execute([[CREATE TABLE IF NOT EXISTS company_log (
 Database.Execute("CREATE INDEX IF NOT EXISTS company_history ON company_log(company_id, id)", {})
 Database.Execute("CREATE INDEX IF NOT EXISTS company_roster ON company_members(company_id)", {})
 
--- NOCASE SQLite pomija litery z ogonkami. Zakres dopuszczony przez groupName.
-local function fold(name)
-  return (name:gsub("[A-Z]", string.lower):gsub("[\xC3-\xC5][\x80-\xBF]", function(ch)
-    local n = utf8.codepoint(ch)
-    if n <= 222 and n ~= 215 then return utf8.char(n + 32) end
-    if n == 376 then return "ÿ" end
-    if n >= 256 and n <= 303 or n >= 306 and n <= 311 or n >= 330 and n <= 375 then
-      return utf8.char(n | 1)
-    end
-    if n >= 313 and n <= 328 or n >= 377 and n <= 382 then return utf8.char(n + n % 2) end
-    return ch
-  end))
-end
-
 function CnR.company(p)
   local c = Database.Select([[SELECT c.* FROM companies c JOIN company_members m ON c.id = m.company_id
     WHERE m.account_id = ?]], { p.account })[1]
@@ -95,7 +81,7 @@ local function create(p, name)
   name = CnR.groupName(name)
   if not name then return CnR.say(p, "co_bad", Config.gang.nameMin, Config.gang.nameMax) end
   if p.money < cfg.cost then return CnR.say(p, "no_money") end
-  local key = fold(name)
+  local key = CnR.fold(name)
   if Database.Select("SELECT id FROM companies WHERE folded = ?", { key })[1] then return CnR.say(p, "co_taken") end
   return CnR.addMoney(p, -cfg.cost, function()
     return Database.Execute("INSERT INTO companies(name,folded,owner,share) VALUES(?,?,?,?)",

@@ -73,7 +73,9 @@ Mock.fire(2, "cnr:dance")
 assert(Mock.last(2, "cnr:dance") and not b.clubAct)
 
 Mock.hour = cfg.hour + cfg.hours
+a.clubAct, a.clubTime = true, 5000
 wait(2000); assert(said("club_over") == 1)
+assert(not a.clubAct and not a.clubTime, "taniec nie przechodzi na następną noc")
 CnR.clubAction(a); assert(not a.clubAct)
 Mock.hour = 12
 

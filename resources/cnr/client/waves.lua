@@ -95,6 +95,10 @@ CnR.hear("cnr:waves:site", function(x, y, z, msLeft)
   CnR.marker("waves_site", x, y, z, 3)
 end)
 
+CnR.hear("cnr:role", function(role)
+  if role ~= "civ" then CnR.unmark("waves_site") end -- koniec zdarzenia dostają tylko cywile
+end)
+
 CnR.sends("/waves", "cnr:waves")
 
 CnR.onStop(function()

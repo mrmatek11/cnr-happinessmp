@@ -153,8 +153,12 @@ fresh(3)
 Mock.fire(0, "cnr:mission:go", 3, 1, 0, 1000)
 Mock.run(Config.tick * 2)
 assert(pos.x == spot.inside[1].x and alive() == #spot.enemies)
+for _, c in ipairs(Client.calls) do
+  if c.name == "Game.SetRoomForCharByKey" then assert(c.args[2] == Game.GetHashKey(spot.room), "klucz pokoju, nie numer wnętrza") end
+end
+assert(count("SetRoomForCharByKey") == #spot.enemies + 1, "gracz i każdy przeciwnik ma pokój")
 Mock.fire(0, "cnr:mission:end", 3, true)
-assert(pos.x == spot.x and alive() == 0, "koniec sprząta żywych")
+assert(pos.x == spot.x and alive() == 0 and count("ClearRoomForChar") == 1, "koniec sprząta żywych i pokój")
 fresh(5)
 Mock.fire(0, "cnr:mission:go", 5, 1, 0, 1000)
 Mock.run(Config.tick * 2)
@@ -170,7 +174,7 @@ fresh(4)
 peds[500] = { x = 0, y = 0, z = 0 }
 n.GetPedFromNetworkId = function(id) return id == 77 and 500 or 0 end
 Mock.fire(0, "cnr:mission:go", 4, 2, 2, 1000)
-Mock.fire(0, "cnr:mission:peds", "77,78")
+Mock.fire(0, "cnr:mission:peds", ("9"):rep(300) .. ",77,78") -- za duża liczba nie przerywa listy
 Mock.run(Config.tick * 2)
 assert(count("CreateChar") == 0 and count("AddBlipForChar") == 1)
 Mock.fire(0, "cnr:mission:end", 4, false)

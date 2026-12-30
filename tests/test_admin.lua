@@ -91,7 +91,15 @@ assert(#Mock.ui(1, "admin").bans == 0 and login(2, "Troll", "secret2").account)
 -- ban na zawsze dla kogoś, kogo nie ma na serwerze
 Mock.builtin("playerDisconnect", 2, "x", 0)
 admin(1, "ban", "Troll", 0, "") said(1, "admin_ban_ever_done", "Troll")
-assert(not enter(2, "Troll")) admin(1, "unban", "Troll", 0, "")
+assert(not enter(2, "Troll"))
+-- ponowny ban zastępuje stary; nieudany zapis zostawia stary i nie mówi, że się udało
+admin(1, "ban", "Troll", 3, "") said(1, "admin_ban_done", "Troll", 3)
+assert(#Database.Select("SELECT id FROM bans WHERE name = ?", { "troll" }) == 1)
+local realExecute = Database.Execute
+Database.Execute = function(sql, params) return sql:find("INSERT INTO bans", 1, true) and 0 or realExecute(sql, params) end
+admin(1, "ban", "Troll", 5, "") said(1, "admin_ban_fail", "Troll")
+Database.Execute = realExecute
+assert(not enter(2, "Troll"), "stary ban zostaje") admin(1, "unban", "Troll", 0, "")
 
 -- gość podszywa się pod nick Ann: ban konta Ann nie bierze jego Rockstar ID, a ban gościa po ID nie rusza Ann
 Mock.builtin("playerDisconnect", 3, "x", 0)

@@ -14,6 +14,7 @@ CnR.addTexts({
   admin_not_found = { pl = "{FF5555}Nie ma takiego gracza ani konta.", en = "{FF5555}No such player or account." },
   admin_protected = { pl = "{FF5555}To administrator. Usuń go najpierw z admins.txt.", en = "{FF5555}That is an admin. Remove them from admins.txt first." },
   admin_ban_nothing = { pl = "{FF5555}Ten gracz nie ma konta i ma Twoje Rockstar ID. Możesz go tylko wyrzucić.", en = "{FF5555}This player has no account and shares your Rockstar ID. You can only kick them." },
+  admin_ban_fail = { pl = "{FF5555}Ban gracza %s nie zapisał się w bazie. Spróbuj ponownie.", en = "{FF5555}The ban for %s was not saved. Try again." },
   admin_reset_self = { pl = "{FF5555}Swoje hasło zmień w M > Ustawienia.", en = "{FF5555}Change your own password in M > Settings." },
   admin_no_reason = { pl = "nie podano", en = "not given" },
   -- te trzy widzi wyrzucany gracz, w oknie bez kolorów

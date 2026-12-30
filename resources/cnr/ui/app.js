@@ -105,6 +105,7 @@ function bottom() {
           h("span", null, t("ui_drift_done")), slid.best && h("em", null, t("ui_drift_best")),
           h("b.score", null, points(slid.score)),
           h("small", { class: slid.note && "none" }, slid.note ? t("ui_drift_" + slid.note) : `+${money(slid.money)} · ${num(slid.xp)} XP`)),
+      S.nitro && strip("nitro", "nitro", [h("kbd", null, S.nitro.key), " " + t("ui_nitro")], `${num(S.nitro.shots)}/${num(S.nitro.max)}`),
       rob && strip("rob", "cash", t("ui_loot"), money(rob.cash)),
       S.drop && strip("drop", "pin", [t("ui_drop") + " · ", h("i", null, distance(S.drop.distance))], `${money(S.drop.cash)} · ${clock(S.drop.ms)}`, S.drop.ms / S.drop.total),
       Object.entries(S.timers).map(([key, timer]) =>
@@ -117,7 +118,7 @@ function bottom() {
       S.command && h("p.command", { "data-k": "command" }, S.command),
       // jedna linia na dole, zawsze: panel zadań z klawiszami znika przy napadzie i po zrobieniu zadań
       h("p.keyline", { "data-k": "keys" },
-        [[menuKey(), "ui_key_menu"], [S.catalog.useKey, "ui_key_act"], [S.catalog.chatKey, "ui_key_chat"], [S.catalog.boardKey, "ui_players"], [S.catalog.tasksKey, "ui_key_tasks"]]
+        [[menuKey(), "ui_key_menu"], [S.catalog.useKey, "ui_key_act"], [S.catalog.chatKey, "ui_key_chat"], [S.catalog.boardKey, "ui_players"], [S.catalog.tasksKey, "ui_key_tasks"], [S.catalog.wheelKey, "ui_key_wheel"]]
           .map(([key, label]) => h("span", { "data-k": label }, h("kbd", null, key), " " + t(label))),
         h("span", { "data-k": "help" }, "/help"), h("span", { "data-k": "discord" }, "/discord"))),
   ];
@@ -180,6 +181,7 @@ function view() {
       h("span", null, t("ui_invite_how", S.catalog.menuKey)),
       bar((S.inviteEnds - now) / inv.ms, "drain"))),
     S.board && S.state && !S.menu && board(),
+    wheelView(),
     menu(),
     // w grze pod stanem konta, w menu i przed logowaniem na dole ekranu
     S.notes.length > 0 && h("div.notes", { "data-k": "notes", class: S.menu || !S.state ? "low" : "", role: "status" },
@@ -241,6 +243,7 @@ function setTab(tab) {
   if (tab === "gang") send("cnr:gang", "menu");
   if (tab === "test") call("testplaces");
   if (tab === "fun") { send("cnr:events", "menu"); send("cnr:redzone:info", "menu"); }
+  if (tab === "gear") call("inventory");
   render();
   focusFirst();
 }
@@ -277,6 +280,7 @@ const ACTIONS = {
   livery: arg => setPaint(3, Number(arg)),
   extra: arg => setPaint(4, paintNow(4) ^ 1 << Number(arg) - 1),
   workshop: arg => call("workshop", "buy", Number(arg)),
+  nitro: () => call("nitro"),
   mode: arg => { S.mode = arg; S.error = ""; },
   confirm: arg => { S.confirm = arg; },
   unconfirm: () => { S.confirm = null; },
@@ -318,7 +322,8 @@ const ACTIONS = {
   smuggle: () => send("cnr:smuggle"),
   fun: arg => send(arg),
   service: arg => send("cnr:car:service", arg),
-  gear: () => send("cnr:gear"),
+  gear: () => { send("cnr:gear"); setTimeout(() => S.tab === "gear" && call("inventory"), 1000); }, // sprzęt przychodzi z serwera po chwili
+  hold: arg => call("hold", arg),
   invite: arg => send("cnr:party:invite", Number(arg)),
   accept: () => send("cnr:party:accept"),
   kick: arg => send("cnr:party:kick", Number(arg)),
@@ -501,6 +506,7 @@ function changed(old, fresh) {
 
 const RECEIVE = {
   workshop: d => { S.workshop = d; S.paint = [-1, -1, -1, -1, -1]; },
+  nitro: d => { S.nitro = num(d.shots) > 0 ? d : null; },
   pad: d => {
     S.pad = true;
     if (!S.menu) return;
@@ -522,6 +528,7 @@ const RECEIVE = {
   garage: d => { S.activeCar = d.active; },
   skin: d => { S.skin = d; },
   look: d => { S.look = d; },
+  inventory: d => { S.inventory = d; },
   daily: d => { S.daily = d.day ? d : null; S.dailyEnds = Date.now() + num(d.left) * 1000; },
   achievements: d => { S.achievements = d; },
   events: d => { S.events = d; S.eventsEnds = Date.now() + num(d.ms); },

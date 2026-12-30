@@ -33,8 +33,10 @@ local function score()
     end
   end
   local alone = true
-  for i = 2, #here do
-    if not CnR.allies(here[1], here[i]) then alone = false end
+  for i = 2, #here do -- każdy z każdym: A bywa w ekipie z B i w gangu z C, a B i C są sobie obcy
+    for j = 1, i - 1 do
+      if not CnR.allies(here[j], here[i]) then alone = false end
+    end
   end
   for _, player in ipairs(here) do
     local entry = hill.seen[player.account] or { score = 0, friends = {} }

@@ -147,6 +147,21 @@ send(3, "cnr:med:revive", 2)
 send(2, "cnr:med:up")
 assert(not t.dead and m2.money == 0, "minDown")
 
+-- medyk zmienił rolę, leży albo siedzi w areszcie: podnosi, ale bez wypłaty
+local function noPay(id, label, breakMedic)
+  local med = Mock.join(id, "med", 0.0)
+  send(2, "cnr:med:down")
+  wait(6000)
+  here(id, 0.0); here(2, 1.0)
+  send(id, "cnr:med:revive", 2)
+  breakMedic(med)
+  send(2, "cnr:med:up")
+  assert(not t.dead and med.money == 0 and med.xp == 0 and not did[id .. "revive"], label)
+end
+noPay(4, "zmiana roli", function(med) med.role = "civ" end)
+noPay(5, "medyk leży", function(med) med.dead = true end)
+noPay(6, "medyk w areszcie", function(med) med.cooldowns.jail = Mock.now + 60000 end)
+
 -- spóźnione potwierdzenie
 send(2, "cnr:med:down")
 CnR.revive(t)
