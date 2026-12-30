@@ -121,9 +121,8 @@ assert(pedAt(market) and Client.count(Client.calls, "Game.AddBlipForCoord") == s
 Mock.subs["cnr:market"][1].fn(0)
 assert(not pedAt(market))
 
-local id, shop = placeOf("shop")
-shop.heading, shop.inside = nil, nil -- obracanie do gracza dotyczy miejsc na zewnątrz
 do -- podpowiedź napadu: z bronią o celowaniu, bez broni o /rob, policjant bez niej
+  local _, shop = placeOf("shop")
   CnR.addTexts({ hint_rob = { pl = "rob", en = "rob" }, hint_rob_aim = { pl = "wyceluj", en = "aim" } })
   local old, role, held, label = CnR.placeLabel, CnR.state.role, weapon, nil
   CnR.placeLabel = function(place, _, hint) if place == shop then label = hint end end
@@ -140,6 +139,8 @@ do -- podpowiedź napadu: z bronią o celowaniu, bez broni o /rob, policjant bez
   CnR.placeLabel, CnR.state.role, weapon = old, role, held
   fresh()
 end
+local id, shop = placeOf("shop")
+shop.heading, shop.inside = nil, nil -- obracanie do gracza dotyczy miejsc na zewnątrz
 go(shop, 30.0)
 local ped, h = pedAt(shop)
 assert(ped and ped.heading == nil, "daleko się nie obraca")
