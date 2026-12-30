@@ -86,10 +86,12 @@ local function createArms(state)
   local pos = { x = x, y = y, z = z }
   local heading = Game.GetObjectHeading(booth) or 0.0
   local created = {}
+  -- od razu w stanie: czekamy na modele, a onStop ma skasować także pierwsze ramię
+  state.boothPos, state.boothHeading, state.arms, state.angle = pos, heading, created, 0.0
   for _, def in ipairs(ARMS) do
     local model = CnR.loadModel("szlaban", def.model)
     if not model or stopped then -- zasób mógł się zatrzymać w trakcie ładowania
-      for _, arm in ipairs(created) do if Game.DoesObjectExist(arm) then Game.DeleteObject(arm) end end
+      removeArms(state)
       state.booth = nil
       return
     end
@@ -102,11 +104,10 @@ local function createArms(state)
     Game.MarkModelAsNoLongerNeeded(model)
   end
   if #created < #ARMS then
-    for _, arm in ipairs(created) do if Game.DoesObjectExist(arm) then Game.DeleteObject(arm) end end
+    removeArms(state)
     state.booth = nil
     return
   end
-  state.boothPos, state.boothHeading, state.arms, state.angle = pos, heading, created, 0.0
   pose(state)
 end
 

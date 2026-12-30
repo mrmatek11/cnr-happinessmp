@@ -38,6 +38,8 @@ Mock.now = Mock.now + Config.carCooldown
 assert(CnR.addCar(p, "burrito", 27))
 Mock.fire(1, "cnr:car:call", "burrito")
 assert(p.garageTruck and p.garageTruck.car_key == "burrito")
+Mock.fire(1, "cnr:car:parked", "burrito")
+assert(p.garageTruck, "potwierdzenie bez prośby o schowanie nic nie daje")
 assert(park(Config.base, "burrito"))
 assert(p.garageTruck, "klient mógł odmówić schowania")
 Mock.fire(1, "cnr:car:parked", "burrito")

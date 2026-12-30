@@ -18,7 +18,8 @@ n.IsCharInAnyCar = function() return inCar end
 n.IsCharOnFoot = function() return not inCar end
 n.IsCharInAir = function() return false end
 n.IsCharInWater = function() return false end
-n.GetCarCharIsUsing = function() return 50 end
+local using = 50
+n.GetCarCharIsUsing = function() return using end
 n.GetDriverOfCar = function() return 1 end
 n.SetVehTurnIndicatorlights = function(_, left, on) lamp[left and "left" or "right"] = on end
 n.SetVehHazardlights = function(_, on) hazard = on end
@@ -56,6 +57,11 @@ assert(Client.count(Client.calls, "Game.RemoveAnims") == Client.count(Client.cal
 inCar = true Mock.run(100) tap(keys.hazards) assert(hazard)
 inCar = false Mock.run(100) assert(hazard)
 inCar = true Mock.run(100) tap(keys.hazards) assert(not hazard, "powrót do auta")
+
+-- awaryjne w dwóch autach: po powrocie do pierwszego też gasną od razu
+tap(keys.hazards) assert(hazard)
+using = 60 Mock.run(100) tap(keys.hazards) assert(hazard)
+using = 50 Mock.run(100) tap(keys.hazards) assert(not hazard, "powrót do pierwszego z dwóch aut")
 
 paused = true Mock.run(100) assert(not camera, "pauza zatrzymuje kamerę")
 paused = false Mock.run(100) assert(camera)

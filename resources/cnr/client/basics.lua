@@ -5,7 +5,7 @@ local SIGNAL_MS = 5000
 local GROUP, ANIM, FREEZE = "busted", "idle_2_hands_up", 0.27 -- w tym miejscu animacji ręce są w górze
 local down = {}                   -- klawisz -> był wciśnięty w poprzednim obiegu
 local car, side, sideEnds -- side: "left", "right" albo nil
-local hazards                     -- auto, na którym ostatnio włączyłem awaryjne
+local hazards = {}                -- auta, na których włączyłem awaryjne
 local hands                       -- nil, "load", "raise" albo "up"
 local cameraOff = false
 
@@ -26,7 +26,8 @@ local function signal(which)
 end
 
 local function setHazards(on)
-  hazards = on and car or nil
+  for old in pairs(hazards) do if not Game.DoesVehicleExist(old) then hazards[old] = nil end end
+  hazards[car] = on or nil
   Game.SetVehHazardlights(car, on)
 end
 
@@ -48,10 +49,10 @@ local function lights(free)
   if not free then return end
   if both then
     signal(nil)
-    setHazards(hazards ~= car)
+    setHazards(not hazards[car])
   elseif left or right then
     local which = left and "left" or "right"
-    if hazards == car then setHazards(false) end
+    if hazards[car] then setHazards(false) end
     signal(side ~= which and which or nil)
   end
 end
