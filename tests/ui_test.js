@@ -1504,6 +1504,29 @@ const tests = {
       await page.close();
     }
   },
+
+  async "nitro: HUD i kupno w warsztacie"() {
+    const page = await open();
+    await fill(page, { job: {} });
+    await emit(page, "nitro", { shots: 3, max: catalog.nitro.shots, key: catalog.nitro.key.name });
+    const strip = (await text(page, ".strip[data-k=nitro]")).toLowerCase();
+    ok(strip.includes("nitro") && strip.includes("x") && strip.includes("3/5"), "HUD nitro z klawiszem i strzałami");
+    await emit(page, "nitro", {});
+    eq(await page.locator(".strip[data-k=nitro]").count(), 0, "bez nitro pasek znika");
+    await menu(page, "garage");
+    await page.locator("main [data-k=nitro]").click();
+    eq((await calls(page)).pop(), ["nitro"], "kupno nitro z warsztatu");
+    eq(await page.locator("main [data-k=nitro]").getAttribute("aria-disabled"), null, "stać na nitro");
+    await emit(page, "nitro", { shots: catalog.nitro.shots, max: catalog.nitro.shots, key: catalog.nitro.key.name });
+    eq(await page.locator("main [data-k=nitro]").getAttribute("aria-disabled"), "true", "pełne nitro");
+    await emit(page, "nitro", { shots: 1, max: catalog.nitro.shots, key: catalog.nitro.key.name });
+    await emit(page, "state", state({ money: 0 }));
+    eq(await page.locator("main [data-k=nitro]").getAttribute("aria-disabled"), "true", "brak kasy");
+    await noMissing(page, "nitro");
+    await noOverflow(page, "nitro");
+    eq(page.errors, [], "błędy strony");
+    await page.close();
+  },
 };
 
 // każda rozdzielczość i język osobno, żeby dało się je puścić równolegle

@@ -190,12 +190,13 @@ const GLYPHS = {
   clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2",
   info: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v6m0-10v.3",
   gear: "M9 8V6a3 3 0 0 1 6 0v2M4 8h16v12H4zM10 13v2h4v-2",
+  nitro: "M13 2 5 13h6l-1 9 8-12h-6z",
 };
 // Ikona powiadomienia: początek klucza tekstu mówi, czego dotyczy. Reszta dostaje ikonę wyniku (ok, alert, info).
 const TOPICS = Object.fromEntries(Object.entries({
   admin: "police cop role inspect patrol radio warrant ticket muted unmuted admin", truck: "truck co job work convoy smuggle",
   cash: "bank atm payment case stash purchase cash loot mug", mycars: "car cars garage export taxi service", medic: "med dead",
-  workshop: "mech workshop", party: "party invite", gang: "gang turf hill", achievements: "ach level rank daily first race bike",
+  workshop: "mech workshop nitro", party: "party invite", gang: "gang turf hill", achievements: "ach level rank daily first race bike",
   wanted: "manhunt heist rob getaway wanted battle waves bounty rz hot mission weapon", fun: "club drift jump",
 }).flatMap(([name, words]) => words.split(" ").map(word => [word, name])));
 const topic = (key, other) => { const word = String(key).split("_")[0]; return Object.hasOwn(TOPICS, word) ? TOPICS[word] : other; };

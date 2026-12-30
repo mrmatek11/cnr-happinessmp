@@ -662,6 +662,13 @@ Config = {
         -- "Lakieruj i zgub policję": tylko w aucie, do max gwiazdek i bez policjanta w promieniu police.chaseDistance
         stars = { max = 3, price = 500, cooldown = 600000 }, -- price za każdą gwiazdkę, oprócz lakieru
     },
+    -- Nitro kupowane w warsztacie (server/nitro.lua, client/nitro.lua). NIESPRAWDZONE w grze: siła i prędkość.
+    nitro = {
+        price = 1500, shots = 5, burst = 1000, cooldown = 8000, -- ms
+        force = 4.0,                -- około połowy siły wzoru, jedna liczba
+        maxSpeed = 38,              -- m/s, powyżej nie przyspiesza
+        key = { id = 45, name = "X" },
+    },
 
     jobs = {                        -- zadania z NPC, działają na pustym serwerze
         patrol = { role = "cop", offer = 120000, limit = 300000, minTime = 20000, travel = 0.8,
@@ -1012,6 +1019,20 @@ Config.places = {
     { kind = "police",   x = -379, y = -265, z = 10.9, noRace = true }, -- Suffolk
     { kind = "police",   x = -1717, y = 277.2, z = 22.2, noRace = true }, -- Acter, Alderney
     { kind = "police",   x = 1231.6, y = -89, z = 28.0, noRace = true }, -- South Slopes, Broker
+}
+
+-- Budki szlabanów na mapie (model 21350196). police = true: ramiona tylko dla policjanta albo radiowozu.
+-- NIESPRAWDZONE w grze.
+Config.barriers = {
+    places = {
+        { x = -935.02, y = 1329.56, z = 23.86, police = true }, -- Leftwood
+        { x = 72.41, y = 1235.27, z = 15.46, police = true }, -- East Holland
+        { x = 90.99, y = 1252.64, z = 15.46, police = true }, -- East Holland
+        { x = 759.43, y = -362.77, z = 6.77 }, -- dla każdego auta
+        { x = 2238.01, y = 181.36, z = 5.62 }, -- dla każdego auta
+        { x = -1318.46, y = 533.19, z = 12.12 }, -- dla każdego auta
+        { x = 266.91, y = -219.51, z = 6.35 }, -- dla każdego auta
+    },
 }
 
 -- Obiekty z gry przy bazie. Każdy klient stawia je u siebie, serwer o nich nie wie. Modele i zasady: docs/SCENERIA.md

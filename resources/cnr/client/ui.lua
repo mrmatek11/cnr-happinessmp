@@ -110,6 +110,7 @@ local function catalog()
       bonus = math.floor(Config.gang.levelBonus * 100 + 0.5), hold = Config.gang.turf.time // 1000,
       pay = Config.gang.turf.pay, payMinutes = Config.gang.turf.payEvery // Config.minute },
     workshop = Config.workshop,
+    nitro = Config.nitro,
     police = { arms = Config.police.arms, vests = Config.police.vests },
     version = Config.version, menuKey = keys.menu.name, useKey = keys.use.name,
     padMenuKey = pad.menuName, tasksKey = keys.tasks.name, boardKey = keys.board.name, chatKey = keys.chat.name,

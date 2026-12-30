@@ -105,6 +105,7 @@ function bottom() {
           h("span", null, t("ui_drift_done")), slid.best && h("em", null, t("ui_drift_best")),
           h("b.score", null, points(slid.score)),
           h("small", { class: slid.note && "none" }, slid.note ? t("ui_drift_" + slid.note) : `+${money(slid.money)} · ${num(slid.xp)} XP`)),
+      S.nitro && strip("nitro", "nitro", [h("kbd", null, S.nitro.key), " " + t("ui_nitro")], `${num(S.nitro.shots)}/${num(S.nitro.max)}`),
       rob && strip("rob", "cash", t("ui_loot"), money(rob.cash)),
       S.drop && strip("drop", "pin", [t("ui_drop") + " · ", h("i", null, distance(S.drop.distance))], `${money(S.drop.cash)} · ${clock(S.drop.ms)}`, S.drop.ms / S.drop.total),
       Object.entries(S.timers).map(([key, timer]) =>
@@ -279,6 +280,7 @@ const ACTIONS = {
   livery: arg => setPaint(3, Number(arg)),
   extra: arg => setPaint(4, paintNow(4) ^ 1 << Number(arg) - 1),
   workshop: arg => call("workshop", "buy", Number(arg)),
+  nitro: () => call("nitro"),
   mode: arg => { S.mode = arg; S.error = ""; },
   confirm: arg => { S.confirm = arg; },
   unconfirm: () => { S.confirm = null; },
@@ -504,6 +506,7 @@ function changed(old, fresh) {
 
 const RECEIVE = {
   workshop: d => { S.workshop = d; S.paint = [-1, -1, -1, -1, -1]; },
+  nitro: d => { S.nitro = num(d.shots) > 0 ? d : null; },
   pad: d => {
     S.pad = true;
     if (!S.menu) return;
