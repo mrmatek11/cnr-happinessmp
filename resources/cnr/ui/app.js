@@ -117,7 +117,7 @@ function bottom() {
       S.command && h("p.command", { "data-k": "command" }, S.command),
       // jedna linia na dole, zawsze: panel zadań z klawiszami znika przy napadzie i po zrobieniu zadań
       h("p.keyline", { "data-k": "keys" },
-        [[menuKey(), "ui_key_menu"], [S.catalog.useKey, "ui_key_act"], [S.catalog.chatKey, "ui_key_chat"], [S.catalog.boardKey, "ui_players"], [S.catalog.tasksKey, "ui_key_tasks"]]
+        [[menuKey(), "ui_key_menu"], [S.catalog.useKey, "ui_key_act"], [S.catalog.chatKey, "ui_key_chat"], [S.catalog.boardKey, "ui_players"], [S.catalog.tasksKey, "ui_key_tasks"], [S.catalog.wheelKey, "ui_key_wheel"]]
           .map(([key, label]) => h("span", { "data-k": label }, h("kbd", null, key), " " + t(label))),
         h("span", { "data-k": "help" }, "/help"), h("span", { "data-k": "discord" }, "/discord"))),
   ];
@@ -180,6 +180,7 @@ function view() {
       h("span", null, t("ui_invite_how", S.catalog.menuKey)),
       bar((S.inviteEnds - now) / inv.ms, "drain"))),
     S.board && S.state && !S.menu && board(),
+    wheelView(),
     menu(),
     // w grze pod stanem konta, w menu i przed logowaniem na dole ekranu
     S.notes.length > 0 && h("div.notes", { "data-k": "notes", class: S.menu || !S.state ? "low" : "", role: "status" },

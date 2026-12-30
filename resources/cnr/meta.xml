@@ -79,6 +79,7 @@
 
     <script type="client" src="client/main.lua"/>
     <script type="client" src="client/ui.lua"/>
+    <script type="client" src="client/wheel.lua"/>
     <script type="client" src="client/chat.lua"/>
     <script type="client" src="client/data.lua"/>
     <script type="client" src="client/medic.lua"/>
@@ -115,6 +116,22 @@
     <file src="ui/base.js"/>
     <file src="ui/tabs.js"/>
     <file src="ui/app.js"/>
+    <file src="ui/wheel.js"/>
+    <file src="ui/img/weapons/ak47.png"/>
+    <file src="ui/img/weapons/bat.png"/>
+    <file src="ui/img/weapons/cz75.png"/>
+    <file src="ui/img/weapons/deagle.png"/>
+    <file src="ui/img/weapons/knife.png"/>
+    <file src="ui/img/weapons/m4.png"/>
+    <file src="ui/img/weapons/molotov.png"/>
+    <file src="ui/img/weapons/mp5.png"/>
+    <file src="ui/img/weapons/pipebomb.png"/>
+    <file src="ui/img/weapons/pistol.png"/>
+    <file src="ui/img/weapons/sawnoff.png"/>
+    <file src="ui/img/weapons/shotgun.png"/>
+    <file src="ui/img/weapons/sniper.png"/>
+    <file src="ui/img/weapons/sweeper.png"/>
+    <file src="ui/img/weapons/uzi.png"/>
     <file src="ui/chat.html"/>
     <file src="ui/chat.js"/>
 </meta>

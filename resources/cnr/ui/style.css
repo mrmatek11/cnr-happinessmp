@@ -432,3 +432,23 @@ form label span { display: block; font-size: .86rem; color: var(--dim); margin-b
 .dispatch .name { display: grid; line-height: 1.2; white-space: normal; }
 .dispatch small { font-size: .82em; opacity: .85; }
 .dispatch .right { font-weight: bold; font-variant-numeric: tabular-nums; }
+
+/* koło broni pod TAB */
+.weapon-icon { width: 1.25em; height: 1.25em; object-fit: contain; vertical-align: -.2em; margin-right: .35em; }
+.wheel { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; pointer-events: auto; }
+.wheel .dial { position: relative; width: 22rem; height: 22rem; border-radius: 50%; background: var(--strip); border: .12rem solid var(--line); }
+.wheel .field { position: absolute; left: 50%; top: 50%; width: 4.8rem; height: 3.6rem; margin: -1.8rem 0 0 -2.4rem; display: flex; align-items: center; justify-content: center;
+  padding: .2rem; color: #fff; background: #1c2028; border: .1rem solid transparent; text-shadow: var(--outline);
+  transform: rotate(var(--a)) translateY(-7.6rem) rotate(calc(var(--a) * -1)); }
+.wheel .dial.many .field { width: 3.2rem; margin-left: -1.6rem; }
+.wheel .field.on { background: var(--accent); border-color: #fff; color: #000; text-shadow: none; }
+.wheel .field.held { border-color: var(--accent); }
+.wheel .field.on.held { border-color: #fff; }
+.wheel .field .weapon-icon { width: 2rem; height: 2rem; margin: 0; vertical-align: 0; }
+.wheel .dial.many .field .weapon-icon { width: 1.6rem; height: 1.6rem; }
+.wheel .weapon-name { font-size: .78rem; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+.wheel .center { position: absolute; left: 50%; top: 50%; width: 9rem; height: 9rem; transform: translate(-50%, -50%); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: .15rem; padding: .4rem; text-align: center; background: var(--panel); border-radius: 50%; border: .12rem solid var(--line); }
+.wheel .center .weapon-icon { width: 2.8rem; height: 2.8rem; margin: 0; vertical-align: 0; }
+.wheel .center b { font-size: 1.05rem; line-height: 1.15; }
+.wheel .center small { color: var(--accent); font-size: 1.05rem; font-weight: 700; }
