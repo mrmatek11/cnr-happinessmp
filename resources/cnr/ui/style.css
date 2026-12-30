@@ -380,41 +380,13 @@ main[data-k="body-cars"] .seg .btn { padding-inline: .25rem; }
 .panel.main .seg [aria-pressed=true]:focus-visible { outline-color: white; }
 
 /* Profil */
-.rank, .mission, .location, .parking { display: flex; align-items: center; gap: 1rem; }
-.rank { justify-content: space-between; margin-bottom: 1.15rem; }
-.rank .big { margin-top: .18rem; white-space: nowrap; }
-.progress { width: 60%; }
-.progress .bar { height: .42rem; margin-top: .5rem; }
-.mission { background: linear-gradient(110deg,#35291d,#24252b 72%); border-left: .22rem solid var(--accent); padding: 1rem; }
-.mission > div { flex: 1; }
-.mission > .glyph { font-size: 1.5rem; color: var(--accent); }
-.mission p { font-size: .97rem; margin-top: .23rem; }
-.mission .btn { max-width: 38%; white-space: normal; }
-.disclosure { margin-top: 1rem; }
-.panel.main .disclosure button { font-size: .85rem; color: #d0d5df; border: 0; text-decoration: underline; text-underline-offset: .24rem; }
-.disclosure button:is(:hover,:focus) { background: #303641; }
-.unlocks { margin-block: .2rem .8rem; }
-.unlocks li { background: #1e232b; padding: .6rem .8rem; }
-.unlocks li b { color: var(--accent); }
-.location { color: #bac3d1; font-size: .92rem; gap: .55rem; }
-.location .glyph { color: var(--accent); }
-
-/* Garaż */
-.parking { margin-bottom: .65rem; gap: .8rem; }
-.parking .note { line-height: 1.32; }
-.fleet { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(18rem,100%),1fr)); gap: .8rem; margin: .85rem 0; }
-.vehicle { display: flex; flex-direction: column; min-width: 0; padding: .85rem; gap: .5rem; background: #20252d; border: 1px solid #363e4b; }
-.vehicle.outside { border-color: #c18938; }
-.vehicle strong { font: 700 1.38rem/1.2 var(--condensed); letter-spacing: .02em; }
-.vehicle .status { flex: none; color: #c4cfdf; font-size: .85rem; }
-.vehicle.outside .status { color: var(--accent); }
-.vehicle .motor { width: 100%; height: 6rem; background: repeating-linear-gradient(130deg,#ffffff06 0 1px, transparent 1px 9px), radial-gradient(ellipse at 50% 110%,#465262,#13181f 80%); }
-.vehicle .spec .dot { margin-right: .45rem; box-shadow: 0 0 0 1px #fff6; }
-.vehicle .acts { flex-wrap: wrap; margin-top: auto; }
-.vehicle .btn { flex: 1; }
-.panel.main .vehicle .btn { padding-inline: .5rem; font-size: .93rem; }
-.vehicle [data-act="confirm"] { color: #ffab9d; border-color: #986055; }
-.vehicle [data-act="confirm"]:is(:hover,:focus) { color: #841f15; }
+.rank, .mission, .location, .fleet { margin-bottom: .8rem; }
+.fleet .dot { margin-right: .6rem; box-shadow: 0 0 0 1px #fff6; }
+.fleet .right { display: flex; gap: .9rem; align-items: baseline; }
+.fleet .status { min-width: 5rem; text-align: right; font-size: .9rem; }
+.fleet .outside:not(:focus, :hover) .status { color: var(--accent); }
+.sure { display: flex; align-items: center; gap: .5rem; padding: .5rem .6rem; }
+.sure p { flex: 1; }
 [data-k="body-daily"] > .btn { margin: .2rem 0 .85rem; }
 [data-k="body-settings"] .seg { margin-bottom: 1.1rem; }
 

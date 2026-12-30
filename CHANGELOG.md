@@ -4,6 +4,7 @@
 
 - Ekran logowania od nowa: formularz na ciemnym klinie z lewej, miasto na całym ekranie, na dole gracze, zdarzenie, nowości i Discord. Tłem jest zawsze obraz z gry.
 - Zamiast napisu „Liberty City” wszędzie jest logo CNR. Rysowana panorama zniknęła, a przez nagłówek menu widać grę.
+- „Moje auta” to prosta lista bez rysunków. Strzałka wybiera auto, Enter je przywołuje. Sprzedaż jest pod listą, w salonie i w bazie.
 - Przy logowaniu nie ma już Esc. Bez konta nie było do czego wracać.
 
 ## 0.7.13

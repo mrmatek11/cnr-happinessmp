@@ -391,37 +391,33 @@ const VIEWS = {
 
   service: () => [serviceBlock()],
 
+  // Auta są pierwsze na liście, więc strzałka w dół i Enter od razu przywołują wybrane.
   mycars() {
     const s = st(), { owned, slots, free } = carInfo(), civ = s.role === "civ";
     const canSell = S.menu === "dealer" || S.menu === "base";
-    const reason = civ ? null : t("ui_need_civ");
+    const reason = civ ? null : t("ui_need_civ"), out = S.activeCar && owned.some(car => car.key === S.activeCar);
+    const model = car => list(S.catalog.cars).find(c => c.key === car.key);
     return [
       head(t("ui_tab_mycars"), t("ui_slots", free, slots)),
       !civ && note(reason, "civ"),
       !owned.length && note(t("ui_no_cars"), "none"),
-      civ && owned.length > 0 && h("div.parking", { "data-k": "garage" },
-        button([glyph("pin"), t("ui_garage")], "garage", "", { cls: "primary" }),
-        note(t("ui_garage_note"), "parking")),
-      !canSell && civ && free > 0 && !s.stars && S.catalog.useKey && note(t("ui_base_cars", S.catalog.useKey), "base"),
-      h("ul.items", { "data-k": "mechanic" },
-        item("mechanic", "fun", "cnr:mech:request", t("ui_mechanic"), null, { desc: t("ui_mechanic_note") })),
-      h("ul.fleet", null, owned.map(car => {
-        const model = list(S.catalog.cars).find(c => c.key === car.key);
-        const price = Math.floor(num(model?.price) * num(S.catalog.sell));
-        const active = S.activeCar === car.key, selling = S.confirm === "sell:" + car.key;
-        const colour = colourHex(car.colour);
-        return h("li.vehicle", { "data-k": car.key, class: active ? "outside" : "", style: "--paint:" + colour },
-          h("div.line", null, h("strong", null, t("item_" + car.key)), h("span.status", null, t(active ? "ui_out" : "ui_parked"))),
-          vehicleArt(car.key.startsWith("faggio") ? "scooter" : model?.group),
-          h("div.line.spec", null, h("small", null, h("i.dot", { style: "background:" + colour }), t("ui_colour")),
-            h("small", null, model && t("ui_" + model.group))),
-          selling && h("p", null, t("ui_sell_confirm", money(price))),
-          h("div.acts", null, selling
-            ? [button(t("ui_sell"), "sell", car.key, { cls: "danger" }), button(t("ui_cancel"), "unconfirm", "")]
-            : [active && civ && button(t("ui_park"), "park", "", { reason: needClean(), cls: "primary" }),
-              button(t(active ? "ui_recall" : "ui_call"), "callcar", car.key, { reason }),
-              canSell && button(t("ui_sell"), "confirm", "sell:" + car.key, { reason })]));
+      owned.length > 0 && h("ul.items.fleet", { "data-k": "fleet" }, owned.map(car => {
+        const active = S.activeCar === car.key, group = model(car)?.group;
+        return item(car.key, "callcar", car.key, [h("i.dot", { style: "background:" + colourHex(car.colour) }), t("item_" + car.key)],
+          [group && h("small", null, t("ui_" + group)), h("span.status", null, t(active ? "ui_out" : "ui_parked"))],
+          { reason, desc: t(active ? "ui_recall" : "ui_call"), cls: active ? "outside" : "" });
       })),
+      h("ul.items", { "data-k": "carhelp" },
+        out && civ && item("park", "park", "", t("ui_park"), null, { reason: needClean() }),
+        civ && owned.length > 0 && item("garage", "garage", "", t("ui_garage"), null, { desc: t("ui_garage_note") }),
+        item("mechanic", "fun", "cnr:mech:request", t("ui_mechanic"), null, { desc: t("ui_mechanic_note") })),
+      !canSell && civ && free > 0 && !s.stars && S.catalog.useKey && note(t("ui_base_cars", S.catalog.useKey), "base"),
+      canSell && owned.length > 0 && [head(t("ui_sell")), h("ul.items", { "data-k": "sell" }, owned.flatMap(car => {
+        const price = money(Math.floor(num(model(car)?.price) * num(S.catalog.sell)));
+        return [item("sell-" + car.key, "confirm", "sell:" + car.key, t("item_" + car.key), price, { reason }),
+          S.confirm === "sell:" + car.key && h("li.sure", { "data-k": "sure" }, h("p", null, t("ui_sell_confirm", price)),
+            button(t("ui_sell"), "sell", car.key, { cls: "danger" }), button(t("ui_cancel"), "unconfirm", ""))];
+      }))],
       !canSell && owned.length ? note(t("ui_sell_where"), "where") : null,
     ];
   },
@@ -805,39 +801,6 @@ function loginView() {
     h("p.switch", { "data-k": "switch" }, t("ui_to_" + other), button(t(`ui_${other}_go`), "mode", other)),
     mode === "login" && h("p.legal", { "data-k": "forgot" }, t("ui_forgot")),
   ];
-}
-
-// Sylwetki ilustrują klasy pojazdów. Kolor pochodzi z zapisanego zakupu.
-function vehicleArt(group) {
-  const path = (d, fill, stroke, width) => h("path", { d, fill, stroke, "stroke-width": width });
-  const wheel = x => [
-    path(`M${x-13} 48a13 13 0 1 1 26 0 13 13 0 1 1-26 0`, "#0b0c10", "#515966", 1.5),
-    path(`M${x-8} 48a8 8 0 1 1 16 0 8 8 0 1 1-16 0`, "#333944", "#bcc5cc", 2),
-    path(`M${x-5} 43l10 10m0-10-10 10m5-12v14m-7-7h14`, "none", "#87919d", 1.5),
-  ];
-  const bike = group === "bikes", suv = group === "suv", sport = group === "sport" || group === "drift";
-  return h("svg.motor", { viewBox: "0 0 200 68", "aria-hidden": "true" },
-    path("M4 60q92-6 192 0-92 7-192 0", "#07090c"),
-    group === "scooter" ? [wheel(66), wheel(136),
-      path("M136 48 122 14h-9", "none", "#bac3cb", 4),
-      path("M50 38q2-14 18-14h24l5 17h14l9-24 7 2 5 21-9 9H54Z", "var(--paint)", "#a6acb6", 1),
-      path("M58 23q0-5 6-5h26q5 0 5 6Z", "#111922"),
-      path("M123 16h7v6h-6Z", "#ffe4a8")]
-    : bike ? [wheel(60), wheel(141),
-      path("M60 48 78 28l26 22H60m81-2-22-35h-11", "none", "#bac3cb", 4),
-      path("M49 21l27 2 9 5 18-11 21 5 6 13-15-2-7 19H88L72 32l-20-4Z", "var(--paint)", "#a6acb6", 1),
-      path("M80 31h30l-7 15H91ZM112 16l7-9 10 14Z", "#111922"),
-      path("M97 46H62l-8-4", "none", "#878e96", 5)]
-    : [path(suv ? "M12 48V25l8-16 95 1 27 14 42 5 4 21H12Z"
-        : sport ? "M9 49V33l30-4 38-13h34l37 16 32 4 12 13Z"
-        : "M10 49V30l27-3 30-15h45l35 16 36 4 7 17Z", "var(--paint)", "#a6acb6", 1),
-      path(suv ? "M21 25l4-13h27v13ZM56 12h30v13H56Zm34 0h24l21 13H90Z"
-        : sport ? "M52 29l26-10h8l-1 10Zm39-10h19l28 12-48-2Z"
-        : "M46 27l22-12h14v12Zm41-12h24l28 13-52-1Z", "#17202a", "#929aaa", .8),
-      path("M11 31l169 3M67 45h63", "none", "#ffffff60", 2),
-      path("M11 40h176l2 9H11Z", "#080b1150"),
-      path("M12 33h12v5H12Z", "#f7634e"), path("M171 35h13l2 5h-9Z", "#ffe4a8"),
-      wheel(43), wheel(155)]);
 }
 
 function companyPanel(d) {
