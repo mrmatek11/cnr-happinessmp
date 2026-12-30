@@ -76,6 +76,18 @@ Mock.run(100)
 assert(Mock.last(2, "cnr:patrol:empty")[2] == 0)
 assert(take(q, 1), "odnowienie")
 
+-- klient odmówił: miejsce wraca od razu, przerwa krótka; drugie zgłoszenie nic nie daje
+Mock.fire(2, "cnr:patrol:failed")
+assert(Mock.last(2, "cnr:patrol:empty")[2] == 0, "miejsce wolne po odmowie")
+Mock.now, Mock.sent = Mock.now + Config.patrol.retry + 1000, {}
+assert(take(q, 1), "ponowna próba")
+Mock.now, Mock.sent = Mock.now + Config.patrol.respawn + 1000, {}
+CnR.players[1].cooldowns.car = nil
+assert(take(p, 1))
+Mock.sent = {}
+Mock.fire(2, "cnr:patrol:failed")
+assert(not Mock.last(1, "cnr:patrol:empty"), "stara odmowa nie zwalnia cudzego miejsca")
+
 if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")
 Client.reset()
@@ -130,6 +142,19 @@ assert(action().text == CnR.t(CnR.lang, "patrol_level", car.model, car.level))
 me = Config.base
 Mock.run(1000)
 assert(count("DeleteCar") == 3)
+-- zajęte miejsce i śmierć: auto nie powstaje, serwer dostaje odmowę
+local made = count("CreateCar")
+me, blocked = { x = bays[1].x, y = bays[1].y, z = bays[1].z - 3 }, true
+Mock.fire(0, "cnr:patrol:empty", id, 3)
+Mock.fire(0, "cnr:car:spawn", table.unpack(spawn))
+Mock.run(500)
+blocked = false
+n.IsPlayerDead = function() return true end
+Mock.fire(0, "cnr:car:spawn", table.unpack(spawn))
+Mock.run(500)
+assert(count("CreateCar") == made and Client.count(Client.sent, "cnr:patrol:failed") == 2, "odmowa")
+n.IsPlayerDead = function() return false end
+Mock.fire(0, "cnr:patrol:empty", id, 1)
 local loaded, asked = false, false
 n.HasModelLoaded = function() asked = true return loaded end
 me = bays[2]

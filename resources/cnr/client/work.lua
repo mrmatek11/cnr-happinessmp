@@ -341,32 +341,37 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
   local spot = station and Config.places[station].patrol[bay]
   local request = { key = key ~= "" and key or nil }
   loadingCar = request
+  -- auto spod komisariatu nie powstało: serwer oddaje miejsce i przerwę
+  local function refuse(text)
+    if spot then Events.CallRemote("cnr:patrol:failed", {}) end
+    if text then CnR.show(text) end
+  end
   CnR.thread(function()
     local model = CnR.loadModel(name)
-    if loadingCar == request and spot and (not CnR.spawned or Config.places[station].disabled
+    if loadingCar == request and spot and (not CnR.spawned or Game.IsPlayerDead((CnR.me())) or Config.places[station].disabled
         or CnR.distance(CnR.here(), spot) > Config.patrol.distance) then loadingCar = nil end
     if loadingCar ~= request then
       if model then Game.MarkModelAsNoLongerNeeded(model) end
-      return
+      return refuse()
     end
     loadingCar = nil
-    if not model then return CnR.show("garage_failed") end
+    if not model then return refuse("garage_failed") end
     if CnR.truckBusy and CnR.truckBusy() or not CnR.clearGarageTruck(false) then
       Game.MarkModelAsNoLongerNeeded(model)
-      return CnR.show("garage_busy")
+      return refuse("garage_busy")
     end
     local x, y, z, heading = carSpot(CnR.here(), colour == -2, model, spot)
     -- nie oznaczamy auta jako niepotrzebnego, żeby gra go nie usunęła
     local handle = x and Game.CreateCar(model, x, y, z, true)
     if not handle or handle == 0 then
       Game.MarkModelAsNoLongerNeeded(model)
-      return CnR.show("garage_failed")
+      return refuse("garage_failed")
     end
     Game.SetCarHeading(handle, heading)
     if Game.SetCarOnGroundProperly(handle) == false then
       CnR.removeRide(handle, pendingCars)
       Game.MarkModelAsNoLongerNeeded(model)
-      return CnR.show("garage_failed")
+      return refuse("garage_failed")
     end
     dropCar()
     setCar(handle, request.key, issue, health)

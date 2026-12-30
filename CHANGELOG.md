@@ -6,7 +6,8 @@
 
 ## 0.7.9
 
-- NIESPRAWDZONE w grze. Przy 12 komisariatach stoją po dwa zamknięte radiowozy. Jeden jest od pierwszego poziomu służby, drugi lepszy, na każdym komisariacie inny. Policjant pieszo odbiera auto klawiszem E. Obowiązują poziomy służby i wspólna przerwa z `/service`. Po dwóch minutach radiowóz wraca na wolne miejsce. Wysokość ziemi ustala gra, bo miejsca z mapy wiszą nawet 4 m nad nią.
+- Menu pod M znowu ma kafelki po trzy w rzędzie zamiast listy. Ekwipunek i pozostałe działy zostają.
+- NIESPRAWDZONE w grze. Przy 12 komisariatach stoją po dwa zamknięte radiowozy. Jeden jest od pierwszego poziomu służby, drugi lepszy, na każdym komisariacie inny. Policjant pieszo odbiera auto klawiszem E. Obowiązują poziomy służby i wspólna przerwa z `/service`. Po dwóch minutach radiowóz wraca na wolne miejsce. Gdy auto nie może powstać, miejsce od razu się zwalnia. Wysokość ziemi ustala gra, bo miejsca z mapy wiszą nawet 4 m nad nią.
 
 ## 0.7.8
 
