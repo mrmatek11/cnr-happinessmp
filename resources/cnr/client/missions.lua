@@ -28,15 +28,32 @@ local function stop()
   CnR.timer("mission", 0)
 end
 
-local function place(at, room)
+local function place(at, r)
   local _, char = CnR.me()
   Game.RequestCollisionAtPosn(at.x + 0.0, at.y + 0.0, at.z + 0.0)
   Game.SetCharCoordinates(char, at.x + 0.0, at.y + 0.0, at.z + 0.0)
   if at.heading then Game.SetCharHeading(char, at.heading + 0.0) end
-  if room then
-    local interior = Game.GetInteriorAtCoords(at.x + 0.0, at.y + 0.0, at.z + 0.0)
-    Game.LoadSceneForRoomByKey(interior, Game.GetHashKey(room))
-    Game.SetRoomForCharByKey(char, Game.GetHashKey(room))
+  if r then
+    -- Tylko w wątku misji. Punkt inside jest na posadzce, pytamy metr nad nią.
+    local deadline = System.GetTime() + 3000
+    local interior
+    repeat
+      Thread.Pause(50)
+      if run ~= r or stopped then return end
+      interior = Game.GetInteriorAtCoords(at.x + 0.0, at.y + 0.0, at.z + 1.0)
+    until interior > 0 or System.GetTime() >= deadline
+    if interior > 0 then
+      local key = Game.GetHashKey(r.spot.room)
+      Game.LoadSceneForRoomByKey(interior, key)
+      Game.SetRoomForCharByKey(char, key)
+      Thread.Pause(0)
+      if run ~= r or stopped then return end
+    end
+    pcall(function() -- sama diagnostyka: jej błąd nie może zatrzymać misji
+      local view = Game.GetKeyForViewportInRoom(Game.GetGameViewportId())
+      Console.Log(("[cnr] %s interior=%s charInterior=%s room=%s viewport=%s scene=%s"):format(r.spot.name, interior,
+        Game.GetInteriorFromChar(char), Game.GetKeyForCharInRoom(char), view, tostring(Game.IsInteriorScene())))
+    end)
   else
     Game.ClearRoomForChar(char) -- NIESPRAWDZONE w grze: bez tego na ulicy zostaje pokój wnętrza
   end
@@ -69,9 +86,7 @@ local function spawn(r, e)
   if not ped or ped == 0 or not Game.DoesCharExist(ped) then return end
   local weapon = Config.weapons[e.weapon]
   Game.SetCharHeading(ped, e.heading + 0.0)
-  if r.spot.room and not e.outside then -- magazyn nie ma znanej nazwy pokoju: tam pokój wybiera gra
-    Game.SetRoomForCharByKey(ped, Game.GetHashKey(r.spot.room))
-  end
+  -- Przeciwnicy stoją na różnych piętrach. Ich pokoje wybiera gra.
   Game.SetCharDefaultComponentVariation(ped)
   Game.SetBlockingOfNonTemporaryEvents(ped, true)
   Game.SetCharDropsWeaponsWhenDead(ped, false)
@@ -154,7 +169,9 @@ CnR.hear("cnr:mission:go", function(id, seat, mate, msLeft)
   run = r
   CnR.timer("mission", msLeft)
   CnR.thread(function()
-    if spot.inside then place(spot.inside[seat], spot.room) end
+    if run ~= r or stopped then return end
+    if spot.inside then place(spot.inside[seat], r) end
+    if run ~= r or stopped then return end
     if r.leads and mate ~= 0 then Game.ReserveNetworkMissionPeds(#spot.enemies) end
     while run == r do
       if r.leads then lead(r) else follow(r) end

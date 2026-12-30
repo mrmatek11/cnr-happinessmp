@@ -113,6 +113,12 @@ local function fresh(id)
   cfg, spot = Config.missions, Config.missions.spots[id]
   peds, handle, killed, pos, networked = {}, 100, {}, { x = spot.x, y = spot.y, z = spot.z }, nil
   n.HasModelLoaded = function() return true end
+  n.GetInteriorAtCoords = function() return 42 end
+  n.GetInteriorFromChar = function() return 42 end
+  n.GetGameViewportId = function() return 7 end
+  n.GetKeyForViewportInRoom = function(id) assert(id == 7); return 99 end
+  n.GetKeyForCharInRoom = function() return Game.GetHashKey(spot.room) end
+  n.IsInteriorScene = function() return true end
   n.IsPlayerDead = function() return false end
   n.IsPedInCombat = function() return true end
   n.IsCharShooting = function() return false end
@@ -129,6 +135,7 @@ local function fresh(id)
   n.SetCharCoordinates = function(_, x, y, z) pos = { x = x, y = y, z = z } end
   n.GetNetworkIdFromPed = function(ped) return ped + 1000 end
   Mock.builtin("scriptInit")
+  Client.log = {}
   CnR.spawned = true
 end
 local function alive() local k = 0 for _ in pairs(peds) do k = k + 1 end return k end
@@ -150,15 +157,48 @@ Mock.run(Config.tick * 2)
 
 -- wnętrze: wejście i powrót na ulicę; odległych wczytuje dopiero z bliska
 fresh(3)
+assert(spot.room == "GtaMloRoom19")
+n.GetInteriorAtCoords = function(_, _, z)
+  assert(z == spot.inside[1].z + 1)
+  return count("GetInteriorAtCoords") < 3 and 0 or 42
+end
 Mock.fire(0, "cnr:mission:go", 3, 1, 0, 1000)
+Mock.run(150)
+assert(count("LoadSceneForRoomByKey") == 0 and alive() == 0)
 Mock.run(Config.tick * 2)
 assert(pos.x == spot.inside[1].x and alive() == #spot.enemies)
 for _, c in ipairs(Client.calls) do
-  if c.name == "Game.SetRoomForCharByKey" then assert(c.args[2] == Game.GetHashKey(spot.room), "klucz pokoju, nie numer wnętrza") end
+  if c.name == "Game.SetRoomForCharByKey" then assert(c.args[1] == 1 and c.args[2] == Game.GetHashKey(spot.room)) end
+  if c.name == "Game.LoadSceneForRoomByKey" then assert(c.args[1] == 42 and c.args[2] == Game.GetHashKey(spot.room)) end
 end
-assert(count("SetRoomForCharByKey") == #spot.enemies + 1, "gracz i każdy przeciwnik ma pokój")
+assert(count("SetRoomForCharByKey") == 1 and count("LoadSceneForRoomByKey") == 1)
+assert(#Client.log == 1 and Client.log[1]:find("mission_dragon interior=42") and Client.log[1]:find("scene=true"))
 Mock.fire(0, "cnr:mission:end", 3, true)
 assert(pos.x == spot.x and alive() == 0 and count("ClearRoomForChar") == 1, "koniec sprząta żywych i pokój")
+
+fresh(1)
+assert(spot.room == "E1_Lost_stair3rd")
+Mock.fire(0, "cnr:mission:go", 1, 1, 0, 1000)
+Mock.run(500)
+assert(alive() > 0 and count("SetRoomForCharByKey") == 1)
+
+fresh(3)
+n.GetInteriorAtCoords = function() return 0 end
+n.GetInteriorFromChar = function() return 0 end
+n.GetKeyForCharInRoom = function() return 0 end
+n.IsInteriorScene = function() return false end
+Mock.fire(0, "cnr:mission:go", 3, 2, 1, 10000)
+Mock.run(3500)
+assert(pos.x == spot.inside[2].x and #Client.log == 1 and Client.log[1]:find("interior=0 charInterior=0 room=0 viewport=99 scene=false"))
+assert(count("LoadSceneForRoomByKey") == 0 and count("SetRoomForCharByKey") == 0)
+
+fresh(3)
+Mock.fire(0, "cnr:mission:go", 3, 1, 2, 10000)
+Mock.run(50)
+Mock.fire(0, "cnr:mission:end", 3, true)
+Mock.run(500)
+assert(count("GetInteriorAtCoords") == 0 and count("ReserveNetworkMissionPeds") == 0 and alive() == 0)
+
 fresh(5)
 Mock.fire(0, "cnr:mission:go", 5, 1, 0, 1000)
 Mock.run(Config.tick * 2)
