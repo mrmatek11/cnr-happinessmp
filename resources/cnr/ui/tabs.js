@@ -137,7 +137,7 @@ const robButton = () => st().role === "civ" && S.tab !== "cars" && list(S.catalo
 // Zadania na HUD: pierwsze kroki, a po nich wyzwania dnia. null = nie ma czego pokazać.
 function hudTasks() {
   const d = obj(S.daily), open = task => num(task.progress) < num(task.goal);
-  if (hudPrefs.detail === "minimal" || S.race || S.drift || S.driftEnd || S.dead || filled(S.rob) || Object.keys(S.timers).length) return null;
+  if (hudPrefs.detail === "minimal" || S.race || S.drift || S.driftEnd || S.dead || filled(S.rob)) return null; // sam zegar nie chowa: pasek zdarzenia trwa kilka minut
   const first = list(obj(d.first).tasks).some(open), tasks = list(first ? d.first.tasks : d.tasks), now = tasks.find(open);
   if (!now) return null;
   const role = st().role, step = first ? firstStep() : {};

@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 0.7.15
+
+- NIESPRAWDZONE w grze. Szlaban na spawnie znowu stoi na ziemi. Od 0.7.13 kamera przy logowaniu wyładowywała teren i szlaban powstawał ponad pół metra za wysoko. Teraz czeka na teren.
+- Zadania i F7 działają też podczas zdarzeń z zegarem. Wcześniej pasek czasu chował je na kilka minut.
+- NIESPRAWDZONE w grze. Mechanik, sprzedawcy i inne postacie pojawiają się po zalogowaniu, gdy teren jest już wczytany.
+
 ## 0.7.14
 
 - Ekran logowania od nowa: formularz na ciemnym klinie z lewej, miasto na całym ekranie, na dole gracze, zdarzenie, nowości i Discord. Tłem jest zawsze obraz z gry.
