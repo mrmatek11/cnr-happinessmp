@@ -101,10 +101,38 @@ local function catalog()
       bonus = math.floor(Config.gang.levelBonus * 100 + 0.5), hold = Config.gang.turf.time // 1000,
       pay = Config.gang.turf.pay, payMinutes = Config.gang.turf.payEvery // Config.minute },
     workshop = Config.workshop,
+    police = { arms = Config.police.arms, vests = Config.police.vests },
     version = Config.version, menuKey = keys.menu.name, useKey = keys.use.name,
     padMenuKey = pad.menuName, tasksKey = keys.tasks.name, boardKey = keys.board.name, chatKey = keys.chat.name, robKinds = robKinds,
   }
 end
+
+local function inventoryState()
+  local _, char = CnR.me()
+  local heldOk, heldId = Game.GetCurrentCharWeapon(char)
+  local sorted = {}
+  for key, weapon in pairs(Config.weapons) do sorted[#sorted + 1] = { key = key, id = weapon.id } end
+  table.sort(sorted, function(a, b) return a.id < b.id end)
+  local weapons = {}
+  for _, w in ipairs(sorted) do
+    if Game.HasCharGotWeapon(char, w.id) then
+      weapons[#weapons + 1] = { key = w.key, ammo = Game.GetAmmoInCharWeapon(char, w.id), held = heldOk and heldId == w.id }
+    end
+  end
+  return { armour = Game.GetCharArmour(char), weapons = weapons }
+end
+
+local function sendInventory() CnR.ui("inventory", inventoryState()) end
+CnR.onPage("inventory", sendInventory)
+CnR.onPage("hold", function(key)
+  local weapon = Config.weapons[key]
+  if not weapon then return end
+  local _, char = CnR.me()
+  if not Game.HasCharGotWeapon(char, weapon.id) then return end
+  -- NIESPRAWDZONE w grze: przełączenie broni w ręku z menu.
+  Game.SetCurrentCharWeapon(char, weapon.id, true)
+  sendInventory()
+end)
 
 local function sendTexts()
   CnR.ui("texts", { lang = CnR.lang, list = CnR.allTexts(CnR.lang) })

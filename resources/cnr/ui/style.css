@@ -209,7 +209,7 @@ kbd { display: inline-block; min-width: 1.7rem; padding: 0 .4rem; text-align: ce
 .panel { display: flex; flex-direction: column; width: max(440px, 30rem); max-height: 80vh; background: var(--panel); box-shadow: 0 1rem 3rem rgba(0, 0, 0, .5); }
 /* Działy M jak w menu gry: paski jeden pod drugim. Na niskim ekranie paski się ściskają, żeby wszystkie były widać. */
 .root { flex-direction: column; flex-wrap: nowrap; gap: .15rem; padding: .15rem; flex: 0 1 auto; min-height: 0; overflow-y: auto; }
-.panel .root .item { flex: 0 1 2.8rem; min-height: 2.3rem; justify-content: flex-start; padding: .2rem .7rem .2rem .3rem; font-size: 1.15rem; letter-spacing: .025em; text-transform: none; color: var(--text); background: #1c2028; }
+.panel .root .item { flex: 0 1 2.8rem; min-height: 2rem; justify-content: flex-start; padding: .1rem .7rem .2rem .3rem; font-size: 1.15rem; letter-spacing: .025em; text-transform: none; color: var(--text); background: #1c2028; }
 .root .item:hover { background: #2a303b; }
 .root .item:focus { background: #f1f2f4; color: #000; }
 .root .tile { align-self: center; width: 1.35rem !important; height: 1.35rem !important; min-height: 0; padding: .3rem .55rem; }

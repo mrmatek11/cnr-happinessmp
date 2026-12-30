@@ -531,6 +531,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `cars` | {list: [{key, colour}], slots} | serwer data |
 | `skin` | {role, id} obecny strój | serwer data |
 | `look` | {price, parts: [{id, drawable, texture, options: [{id, count}]}]} tylko części z wyborem, count = liczba tekstur | klient data |
+| `inventory` | {armour, weapons: [{key, ammo, held}]}; strona woła `inventory` przy otwarciu zakładki Ekwipunek i `hold` z kluczem broni (klient sprawdza posiadanie, woła `SetCurrentCharWeapon` i odsyła stan) | klient ui |
 | `daily` | {day: {key, bonus}, left: sekundy do północy, streak, tasks: [{key, progress, goal, money, xp}], all: {money, xp, done}, first?: {tasks, money, xp}} (first = pierwsze kroki, dopóki nieskończone) | serwer progress |
 | `party` | {me: id, leader: id, members: [{id, name, role, level, stars, dead, distance}]}; bez ekipy {} | serwer party |
 | `gang` | {name, tag, colour: "RRGGBB", bank, xp, level, levelXp, nextXp (0 = najwyższy), rank, members: [{name, rank, online}]}; bez gangu {} | serwer gang |

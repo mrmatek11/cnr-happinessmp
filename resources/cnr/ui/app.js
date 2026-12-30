@@ -241,6 +241,7 @@ function setTab(tab) {
   if (tab === "gang") send("cnr:gang", "menu");
   if (tab === "test") call("testplaces");
   if (tab === "fun") { send("cnr:events", "menu"); send("cnr:redzone:info", "menu"); }
+  if (tab === "gear") call("inventory");
   render();
   focusFirst();
 }
@@ -318,7 +319,8 @@ const ACTIONS = {
   smuggle: () => send("cnr:smuggle"),
   fun: arg => send(arg),
   service: arg => send("cnr:car:service", arg),
-  gear: () => send("cnr:gear"),
+  gear: () => { send("cnr:gear"); setTimeout(() => S.tab === "gear" && call("inventory"), 1000); }, // sprzęt przychodzi z serwera po chwili
+  hold: arg => call("hold", arg),
   invite: arg => send("cnr:party:invite", Number(arg)),
   accept: () => send("cnr:party:accept"),
   kick: arg => send("cnr:party:kick", Number(arg)),
@@ -522,6 +524,7 @@ const RECEIVE = {
   garage: d => { S.activeCar = d.active; },
   skin: d => { S.skin = d; },
   look: d => { S.look = d; },
+  inventory: d => { S.inventory = d; },
   daily: d => { S.daily = d.day ? d : null; S.dailyEnds = Date.now() + num(d.left) * 1000; },
   achievements: d => { S.achievements = d; },
   events: d => { S.events = d; S.eventsEnds = Date.now() + num(d.ms); },

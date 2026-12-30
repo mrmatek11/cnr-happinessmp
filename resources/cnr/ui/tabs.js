@@ -95,11 +95,15 @@ const taskRow = (task, label) => h("li.task", { "data-k": task.key, class: task.
   bar(task.progress / task.goal),
   h("small", null, `${money(task.money)} · ${task.xp} XP`));
 
+function gearItem() {
+  return item("gear", "gear", "", t("ui_gear"), null, { desc: t("ui_gear_note") });
+}
+
 function serviceBlock() {
   const role = st().role;
   const reason = !role ? t("ui_need_role") : role === "civ" && !["taxi", "taxidrop"].includes(obj(S.job).kind) ? t("ui_service_note") : null;
   return h("ul.items", { "data-k": "service" },
-    role === "cop" && (S.menu === "police" || S.menu === "base") && item("gear", "gear", "", t("ui_gear"), null, { desc: t("ui_gear_note") }),
+    role === "cop" && (S.menu === "police" || S.menu === "base") && gearItem(),
     list(obj(S.catalog.serviceCars)[role === "civ" ? "taxi" : role]).map(car => {
       const locked = role !== "civ" && num(st().rank) < car.level;
       return item("s:" + car.model, "service", car.model, t("service_" + car.model), locked && lock(car.level),
@@ -201,6 +205,33 @@ const VIEWS = {
         button(t(S.expanded ? "ui_next_unlocks" : "ui_all_unlocks"), "unlocks", "", { pressed: !!S.expanded })),
       S.expanded || !Number.isFinite(next) ? unlockList(all, s.level, "all") : unlockList(all.filter(e => e.level === next), s.level, "next"),
       !s.stars && S.catalog.useKey && h("p.location", { "data-k": "base" }, glyph("pin"), t("ui_base_use", S.catalog.useKey)),
+    ];
+  },
+
+  gear() {
+    const d = S.inventory, cop = st().role === "cop", rank = num(st().rank);
+    if (!d) return [note(t("ui_loading"), "loading")];
+    const armour = num(d.armour), weapons = list(d.weapons);
+    const locked = level => rank < level;
+    const arms = list(obj(S.catalog.police).arms), vests = list(obj(S.catalog.police).vests);
+    return [
+      h("div.line", { "data-k": "armour" }, h("span", null, t("ui_armour")), h("b", null, `${armour}%`)),
+      bar(armour / 100),
+      !weapons.length && note(t("ui_no_weapons"), "none"),
+      weapons.length > 0 && h("ul.items", { "data-k": "weapons" }, weapons.map(w =>
+        item(w.key, "hold", w.key, t("item_" + w.key),
+          [w.held && h("em.own", null, t("ui_weapon_held")), w.key !== "bat" && w.key !== "knife" && h("b", null, num(w.ammo))],
+          { pressed: !!w.held, desc: t("ui_hint_hold") }))),
+      cop && [
+        head(t("ui_police_arms")),
+        h("ul.items", { "data-k": "arms" }, [
+          ...arms.map(a => item("arm:" + a.key, "none", "", t("item_" + a.key),
+            locked(a.rank) ? lock(a.rank) : null, { off: locked(a.rank), desc: locked(a.rank) ? t("ui_need_rank", a.rank) : null })),
+          ...vests.map(v => item("vest:" + v.armour, "none", "", `${t("ui_armour")} ${v.armour}`,
+            locked(v.rank) ? lock(v.rank) : null, { off: locked(v.rank), desc: locked(v.rank) ? t("ui_need_rank", v.rank) : null })),
+        ]),
+        (S.menu === "police" || S.menu === "base") && h("ul.items", { "data-k": "gear" }, gearItem()),
+      ],
     ];
   },
 

@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.7.8
+
+- NIESPRAWDZONE w grze. Zakładka „Ekwipunek” w menu pod M (po Profilu i na końcu komisariatu): kamizelka z paskiem, posiadana broń z amunicją, wybór broni w ręku i broń służbowa z blokadą według poziomu służby.
+
 ## 0.7.7
 
 - HUD stale pokazuje pieniądze w banku i przy sobie. Gotówka do stracenia świeci na pomarańczowo.

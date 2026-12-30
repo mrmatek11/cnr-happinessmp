@@ -97,6 +97,7 @@ const sample = {
     turfs: [{ id: 1, name: XSS.slice(0, 20), tag: "WLK", colour: "B41D00" }, { id: 2 }, { id: 19 }, { id: 36 }] },
   job: { kind: "truck", text: "Dowieź ładunek do znacznika" },
   export: { model: "BANSHEE", reward: 1500 },
+  inventory: { armour: 50, weapons: [{ key: "bat", ammo: 1, held: false }, { key: "pistol", ammo: 34, held: true }] },
 };
 
 // udane tło gry: ciemne i jasne
@@ -627,6 +628,47 @@ const tests = {
     await page.close();
   },
 
+  async "ekwipunek: stan, wybór broni i broń służbowa"() {
+    const page = await open(1280, 720, "pl");
+    await fill(page);
+    await menu(page, "main");
+    await calls(page);
+    await tab(page, "gear");
+    eq((await calls(page)).filter(c => c[0] === "inventory").length, 1, "otwarcie zakładki prosi o stan");
+    await emit(page, "inventory", { armour: 65, weapons: [
+      { key: "bat", ammo: 1, held: false }, { key: "pistol", ammo: 42, held: true }, { key: "sniper", ammo: 7, held: false }] });
+    const body = await text(page, "main");
+    for (const part of [lua.pl.item_bat, lua.pl.item_pistol, "42", lua.pl.ui_weapon_held, "65%"]) ok(body.includes(part), part);
+    eq(await page.locator("[data-k=bat] .right").innerText(), "", "kij bez amunicji");
+    eq(await page.locator("[data-k=sniper] .right").innerText(), "7", "amunicja przy broni");
+    eq(await page.locator("[data-k=pistol] [data-act=hold]").getAttribute("aria-pressed"), "true", "broń w ręku oznaczona");
+    eq(await page.locator("[data-k=armour]").evaluate(el => el.nextElementSibling.querySelector("i").style.width), "65%", "pasek kamizelki");
+    await calls(page);
+    await page.click("[data-k=bat] [data-act=hold]");
+    eq(await calls(page), [["hold", "bat"]], "wybór broni w ręku");
+    await emit(page, "inventory", { armour: 0, weapons: {} });
+    ok((await text(page, "main")).includes(lua.pl.ui_no_weapons), "pusta lista broni");
+    await emit(page, "state", cop());
+    await emit(page, "inventory", { armour: 50, weapons: [{ key: "pistol", ammo: 120, held: true }] });
+    ok((await text(page, "main")).toUpperCase().includes(lua.pl.ui_police_arms.toUpperCase()), "sekcja służbowa");
+    eq(await page.locator("[data-k='arm:shotgun'] .item").getAttribute("aria-disabled"), null, "strzelba od poziomu 3");
+    eq(await page.locator("[data-k='arm:mp5'] .item").getAttribute("aria-disabled"), "true", "MP5 od poziomu 7");
+    ok((await text(page, "[data-k='arm:mp5']")).includes(lua.pl.ui_level_short.replace("%d", 7)), "poziom służby przy blokadzie");
+    eq(await page.locator("[data-k='vest:50'] .item").getAttribute("aria-disabled"), null, "kamizelka 50 od poziomu 1");
+    eq(await page.locator("[data-k='vest:100'] .item").getAttribute("aria-disabled"), "true", "kamizelka 100 od poziomu 5");
+    await menu(page, "police");
+    await tab(page, "gear");
+    ok((await calls(page)).some(c => c[0] === "inventory"), "komisariat też prosi o stan");
+    eq(await page.locator("main [data-act=gear]").count(), 1, "pobranie broni służbowej");
+    await calls(page);
+    await page.click("main [data-act=gear]");
+    eq(await sends(page), [["cnr:gear"]], "ta sama akcja");
+    await noMissing(page, "ekwipunek");
+    await noOverflow(page, "ekwipunek");
+    eq(page.errors, [], "błędy JS");
+    await page.close();
+  },
+
   async "sprzedaż, sklepy, stroje, bank, rola, praca, ekipa"() {
     const page = await open();
     await fill(page);
@@ -1059,10 +1101,10 @@ const tests = {
     await emit(page, "state", state({ money: 5 }));
     await pad("ArrowDown");
     await emit(page, "state", state());
-    eq(await focused(), "daily", "w dół o jeden, nowe dane nie ruszają zaznaczenia");
+    eq(await focused(), "gear", "w dół o jeden, nowe dane nie ruszają zaznaczenia");
     const walk = async (...keys) => { for (const k of keys) await pad("Arrow" + k); return focused(); };
-    eq(await walk("Left"), "daily", "w lewo nic");
-    eq(await walk("Right"), "daily", "w prawo nic");
+    eq(await walk("Left"), "gear", "w lewo nic");
+    eq(await walk("Right"), "gear", "w prawo nic");
     eq(await walk("Up", "Up"), "test", "z góry na dół");
     eq(await walk("Down"), "profile", "za ostatnim jest pierwszy");
     eq(await walk("Up", "Up", "Up"), "settings", "krzyżakiem do ustawień");
@@ -1096,7 +1138,7 @@ const tests = {
         const nav = document.querySelector(".root"), rows = [...nav.children];
         return [rows.length, new Set(rows.map(b => b.getBoundingClientRect().left)).size, nav.scrollHeight <= nav.clientHeight,
           rows.every(b => { const n = b.querySelector(".name"); return n.scrollWidth <= n.clientWidth; })];
-      }), [12, 1, true, true], `lista ${w}x${h} ${lang}`);
+      }), [13, 1, true, true], `lista ${w}x${h} ${lang}`);
       await noOverflow(page, `lista ${w}x${h} ${lang}`);
     }
     await menu(page);
