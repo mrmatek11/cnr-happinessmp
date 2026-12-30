@@ -1,6 +1,6 @@
 local wantedPlayers = {} -- serverID -> { name, stars, visible, x, y, z, at, bounty }
 local painted = {}       -- serverID -> { stars, original = kolor nicku sprzed gwiazdek }
-local alarms = {}        -- placeId -> true
+local alarms = {}        -- placeId albo "mission" .. numer strzelaniny -> true
 local ticket            -- mam mandat do zapłaty
 local reported = {}
 
@@ -197,15 +197,13 @@ CnR.hear("cnr:wanted", function(target, name, stars, visible, x, y, z, bounty, h
   end
 end)
 
-CnR.hear("cnr:alarm", function(placeId, active)
-  local place = Config.places[placeId]
-  if not active then
-    alarms[placeId] = nil
-    return CnR.unmark("alarm:" .. placeId)
-  end
-  alarms[placeId] = true
-  CnR.marker("alarm:" .. placeId, place.x, place.y, place.z, 3)
-end)
+local function alarm(id, place, active)
+  alarms[id] = active or nil
+  if not active then return CnR.unmark("alarm:" .. id) end
+  CnR.marker("alarm:" .. id, place.x, place.y, place.z, 3)
+end
+CnR.hear("cnr:alarm", function(id, active) alarm(id, Config.places[id], active) end)
+CnR.hear("cnr:mission:alarm", function(id, active) alarm("mission" .. id, Config.missions.spots[id], active) end)
 
 CnR.hear("cnr:rob", function(_, msLeft) CnR.timer("rob", msLeft) end)
 CnR.hear("cnr:arrest", function(_, msLeft) CnR.timer("arrest", msLeft) end)

@@ -18,7 +18,10 @@ CnR.addTexts({
   mission_left = { pl = "{FF5555}Strzelanina przerwana: ktoś opuścił teren.", en = "{FF5555}Shootout cancelled: someone left the area." },
   mission_late = { pl = "{FF5555}Koniec czasu. Strzelanina przegrana.", en = "{FF5555}Time is up. Shootout failed." },
   mission_busy = { pl = "{FF5555}Najpierw skończ strzelaninę.", en = "{FF5555}Finish the shootout first." },
+  mission_alarm = { pl = "{FF5555}Zgłoszenie: strzelanina %d m stąd. Miejsce jest na mapie.", en = "{FF5555}Dispatch: shootout %d m away. The place is on your map." },
+  mission_alarm_you = { pl = "{FFCC00}Policja dostała zgłoszenie. Wygraj, zanim dojedzie.", en = "{FFCC00}The police got a call. Win before they arrive." },
+  mission_police = { pl = "{FF5555}Policja jest na miejscu. Jesteś poszukiwany.", en = "{FF5555}The police are here. You are wanted." },
   timer_mission = { pl = "Strzelanina", en = "Shootout" },
   ui_fun_mission = { pl = "Strzelanina dla 1-2 osób", en = "Shootout for 1-2 players" },
-  ui_fun_mission_note = { pl = "Trasa do najbliższej z pięciu misji. Weź broń, partner musi być w ekipie.", en = "Route to the nearest of five missions. Bring a gun; a partner must be in your party." },
+  ui_fun_mission_note = { pl = "Trasa do najbliższej z pięciu misji. Weź broń, partner musi być w ekipie. Policja dostaje zgłoszenie.", en = "Route to the nearest of five missions. Bring a gun; a partner must be in your party. Police get an alert." },
 })

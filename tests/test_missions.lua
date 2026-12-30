@@ -76,6 +76,32 @@ start(a); play(cfg.time + 2000, 5, { a }); assert(not a.mission and a.loot == 0)
 a.cooldowns.mission = nil; a.stars = 1; at(a, 0); Mock.now = Mock.now + 1000; a.pos.at = Mock.now
 Mock.fire(1, "cnr:mission:start", ID); assert(not a.mission, "z gwiazdką nie")
 
+-- policja: jedno zgłoszenie, także dla zaczynającego służbę w trakcie; gwiazdki raz i dopiero po przyjeździe
+do
+  local crimes, alarms, send = {}, {}, CnR.send
+  function CnR.addCrime(p, crime, verified) crimes[#crimes + 1] = { p, crime, verified } end
+  function CnR.send(p, name, id, on)
+    if name == "cnr:mission:alarm" then alarms[#alarms + 1] = { p.id, id, on } end
+    return send(p, name, id, on)
+  end
+  local cop = Mock.join(4, "civ", 0.0)
+  local function wait(dx)
+    for i = 1, 3 do at(a, i % 2 * 5); at(b, 0); at(cop, dx); Mock.run(1000) end
+  end
+  start(a, b); wait(900)
+  assert(a.mission and #alarms == 0 and #crimes == 0, "cywil bez zgłoszenia")
+  cop.role = "cop"; wait(cfg.police + 40)
+  assert(#alarms == 1 and alarms[1][1] == 4 and alarms[1][2] == ID and alarms[1][3] == true, "jedno zgłoszenie")
+  assert(#crimes == 0, "z daleka bez gwiazdek")
+  cop.dead = true; wait(10); assert(#crimes == 0, "martwy nie łapie"); cop.dead = false
+  wait(10)
+  assert(#crimes == 2 and crimes[1][1] == a and crimes[2][1] == b and crimes[1][2] == Config.crimes.shootout and crimes[1][3])
+  assert(Config.crimes.shootout.stars[1] >= Config.police.arrestStars, "można aresztować")
+  CnR.reset(a)
+  assert(not b.mission and #alarms == 2 and alarms[2][3] == false, "areszt kończy i gasi znacznik")
+  CnR.send, cop.role = send, "civ"
+end
+
 ---------------------------------------------------------------- klient
 if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")

@@ -1,7 +1,8 @@
 -- Strzelaniny dla jednego lub dwóch. Przeciwników prowadzi klient otwierającego, więc serwer nie wierzy w sam meldunek
 -- "wybici": pilnuje najkrótszego czasu, terenu i drogi przebytej pieszo.
 local cfg = Config.missions
-local running = {} -- numer misji -> { id, members, startedAt, moved = gracz -> metry, last = gracz -> pozycja, cleared }
+local running = {} -- numer misji -> { id, members, startedAt, moved = gracz -> metry, last = gracz -> pozycja, cleared,
+                   --   told = policjant -> true, warned, caught }
 
 CnR.on("cnr:mission", {}, {}, function(p) CnR.startRoute(p, "mission", cfg.spots) end)
 
@@ -12,6 +13,7 @@ end
 local function finish(run, key, wait)
   local now, spot = System.GetTime(), cfg.spots[run.id]
   running[run.id] = nil
+  CnR.sendRole("cop", "cnr:mission:alarm", run.id, false)
   for _, p in ipairs(run.members) do
     p.mission = nil
     p.cooldowns.mission = now + (wait or cfg.retry)
@@ -30,7 +32,7 @@ CnR.on("cnr:mission:start", { CnR.int(1, #cfg.spots) }, { role = "civ", alive = 
   if running[id] then return CnR.say(p, "mission_taken") end
   local wait = (p.cooldowns.mission or 0) - now
   if wait > 0 then return CnR.say(p, "mission_wait", math.ceil(wait / Config.minute)) end
-  local run = { id = id, members = { p }, startedAt = now, moved = {}, last = {} }
+  local run = { id = id, members = { p }, startedAt = now, moved = {}, last = {}, told = {} }
   for _, mate in ipairs(CnR.mates(p)) do
     if #run.members < cfg.size and free(mate) and CnR.near(mate, spot, cfg.gather) and now >= (mate.cooldowns.mission or 0) then
       run.members[#run.members + 1] = mate
@@ -84,6 +86,34 @@ local function win(run)
   end
 end
 
+-- Zgłoszenie dostaje też policjant, który zaczął służbę w trakcie. Gwiazdki daje dopiero jego przyjazd.
+local function police(run)
+  for _, cop in pairs(CnR.players) do
+    if cop.role ~= "cop" then
+      run.told[cop] = nil
+    elseif CnR.able(cop) and CnR.position(cop) then
+      if not run.told[cop] then
+        run.told[cop] = true
+        CnR.send(cop, "cnr:mission:alarm", run.id, true)
+        CnR.say(cop, "mission_alarm", math.floor(CnR.distance(cop.pos, cfg.spots[run.id])))
+        if not run.warned then
+          run.warned = true
+          for _, p in ipairs(run.members) do CnR.say(p, "mission_alarm_you") end
+        end
+      end
+      for _, p in ipairs(run.members) do
+        if not run.caught and CnR.near(cop, p, cfg.police) then
+          run.caught = true
+          for _, member in ipairs(run.members) do
+            CnR.addCrime(member, Config.crimes.shootout, true)
+            CnR.say(member, "mission_police")
+          end
+        end
+      end
+    end
+  end
+end
+
 local function update(run, now)
   local spot, elapsed = cfg.spots[run.id], now - run.startedAt
   if elapsed >= cfg.time then return finish(run, "mission_late") end
@@ -94,6 +124,7 @@ local function update(run, now)
       run.last[p] = p.pos
     end
   end
+  police(run)
   if run.cleared and elapsed >= #spot.enemies * cfg.perEnemy then win(run) end
 end
 

@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.7.3",
+    version = "0.7.4",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -178,6 +178,7 @@ Config = {
         smuggling = { stars = { 2, 3 } },   -- odebrany przemyt
         case      = { stars = { 2, 3 } },   -- zabrana walizka
         mugging   = { stars = { 1, 2 } },   -- okradziony przechodzień
+        shootout  = { stars = { 2, 3 } },   -- policjant dojechał na strzelaninę
     },
     hunt = { stars = 5, bounty = 100, xp = 30 }, -- od tylu gwiazdek każdy widzi i może upolować; nagroda za gwiazdkę
     bots = {

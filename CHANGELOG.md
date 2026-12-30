@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 0.7.4
+
+- NIESPRAWDZONE w grze. Strzelaniny mają na mapie własną ikonę. Wcześniej wyglądały jak garaże.
+- Policja dostaje zgłoszenie o strzelaninie: odległość na czacie i znacznik na mapie, także gdy ktoś zaczyna służbę w jej trakcie.
+- Gdy policjant dojedzie na 60 m do graczy, dostają 2 gwiazdki i można ich aresztować. Areszt kończy strzelaninę. Bez policji zasady są jak dotąd.
+
 ## 0.7.3
 
 - Napad razem: cywile w pobliżu widzą, kto robi napad i jak dołączyć. Zasady bez zmian: do 4 osób, każdy ma swój łup, większy o 25%.
