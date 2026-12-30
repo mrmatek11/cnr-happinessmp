@@ -1,8 +1,9 @@
 # Stan prac
 
-Stan na 30.12.2026, 19:38. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
+Stan na 30.12.2026. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
 
 - **Na serwerze publicznym** od 30.12.2026 19:38 jest 0.7.9 z radiowozami pod 12 komisariatami.
+- **0.7.11 jest niewgrane.** Przywołanie własnego auta i radiowozu na ulicy, licznik HUD i dłuższe czekanie za wrak. Pojedyncze testy Lua na atrapie, bez uruchamiania gry. NIESPRAWDZONE w grze pozostają wnętrza, zajętość węzłów drogi, kasowanie auta i wykrycie wraku. Klient może przemilczeć zniszczenie. Sam raport nie skróci czasu serwera.
 - **0.7.10 jest niewgrane.** Dokupowanie amunicji i zapas cywila, szlabany na spawnie i przy budkach z mapy, pokoje wnętrza w strzelaninach (Triada, klub Lost), oddawanie myszy przez menu i czat. Pełny zestaw testów przechodzi. NIESPRAWDZONE w grze.
 
 „Testy” to testy automatyczne na atrapie gry. Nie pokazują, jak coś wygląda ani czy działa u innych graczy. Do tego jest kolumna „W grze”.

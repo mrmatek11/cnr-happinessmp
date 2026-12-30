@@ -21,6 +21,8 @@ n.GetCarSpeedVector = function()
 end
 n.IsCarModel = function(_, hash) return hash == Game.GetHashKey("FUTO") end
 n.CreateCar = function() spawned = 50 return spawned end
+n.DeleteCar = function() spawned = nil end
+n.DoesVehicleExist = function(id) return id ~= 50 or spawned ~= nil end
 
 Mock.builtin("scriptInit")
 Client.ready()
@@ -102,6 +104,12 @@ Mock.fire(0, "cnr:car:spawn", "FUTO", 1, "futo")
 Mock.run(2000)
 assert(spawned and not CnR.driftCar() and traction() == 0)
 Mock.fire(0, "cnr:car:spawn", "FUTO", 1, "drift_futo")
+Mock.run(2000)
+assert(not CnR.driftCar(), "kierowca nie wymienia auta, w którym siedzi")
+car.driver, inside = 0, false
+Mock.fire(0, "cnr:car:spawn", "FUTO", 1, "drift_futo")
+Mock.run(2000)
+car.driver, inside = 1, true
 Mock.run(2000)
 local calls, tuned = traction()
 assert(CnR.driftCar() == 50 and calls >= 1 and tuned.args[1] == 50 and tuned.args[2] == cfg.traction)

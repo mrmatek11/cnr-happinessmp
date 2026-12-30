@@ -52,6 +52,7 @@ assert(paint("blista", -1, c, a, 2, 5, 0))
 assert(p.money == 5000 - 2 * cfg.paint - cfg.gloss - cfg.livery - cfg.extras)
 look(b, c, a, 2, 5)
 Mock.fire(1, "cnr:car:call", "blista")
+Mock.waitCar(p)
 local sent = Mock.last(1, "cnr:car:spawn")
 assert(sent[2] == b and sent[3] == "blista" and sent[4] == c and sent[5] == a and sent[6] == 2 and sent[7] == 5)
 

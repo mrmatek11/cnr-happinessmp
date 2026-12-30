@@ -245,6 +245,7 @@ end
 car("call", "packer")
 assert(not Mock.last(q.id, "cnr:car:spawn"))
 car("call", "flatbed")
+Mock.waitCar(q)
 local issued = Mock.last(q.id, "cnr:car:spawn")
 assert(issued[8] == 740)
 car("health", issued[9] + 1, 0)

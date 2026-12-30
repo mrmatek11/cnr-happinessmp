@@ -129,3 +129,10 @@ function Mock.join(id, role, x)
   if x then Mock.fire(id, "cnr:pos", x, 0.0, 0.0, true) end
   return p
 end
+
+-- Przeskok do wydania, z aktualną pozycją gracza.
+function Mock.waitCar(p)
+  Mock.now = assert(p.carCall, Mock.log).due
+  p.pos.at = Mock.now
+  Mock.run(Config.tick)
+end

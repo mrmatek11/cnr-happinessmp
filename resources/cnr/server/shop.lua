@@ -21,6 +21,13 @@ end
 local ownedCar = CnR.ownedCar
 local garageIssue = 0
 
+local function cancelCall(p)
+  if not p.carCall then return end
+  p.carCall = nil
+  if not p.leaving then CnR.send(p, "cnr:car:wait", 0) end
+end
+CnR.onReset(cancelCall)
+
 CnR.on("cnr:car:health", { CnR.int(1), CnR.num() }, { role = "civ" }, function(p, id, health)
   local car = p.garageTruck
   if car and car.issue == id then CnR.damageTruck(p, car, health) end
@@ -56,6 +63,7 @@ CnR.on("cnr:car:sell", { CnR.str(16) }, { role = "civ", alive = true }, function
     return CnR.say(player, "payment_failed")
   end
   if player.garageTruck and player.garageTruck.car_key == key then player.garageTruck = nil end
+  if player.carCall and player.carCall.key == key then cancelCall(player) end
   CnR.send(player, "cnr:car:sold", key)
   CnR.sendCars(player)
   CnR.say(player, "car_sold", CnR.t(player.lang, "item_" .. key), price)
@@ -76,22 +84,92 @@ CnR.on("cnr:goods:buy", { CnR.str(16) }, { alive = true }, function(player, key)
   if CnR.clubAction then CnR.clubAction(player) end
 end)
 
-CnR.on("cnr:car:call", { CnR.str(16) }, { role = "civ", alive = true }, function(player, key)
+local cfg = Config.carCall
+
+local function blocked(p, role)
+  -- Zwykłe zadanie nie blokuje, bo bez auta nie da się go skończyć. Kurs ciężarówką ma własny pojazd.
+  if p.role ~= role or not CnR.able(p) or p.bike or p.rob or p.race or p.mission or p.waves or p.drift or p.interior
+    or p.job and p.job.cargo then return "car_blocked" end
+end
+
+-- walka tylko odsuwa wydanie; zwraca chwilę, od której jest spokój
+local function calm(p)
+  return math.max(p.lastShotAt or -cfg.combat, p.hitBy and p.hitBy.at or -cfg.combat) + cfg.combat
+end
+
+local function order(p, car, key)
+  local reason = blocked(p, p.role)
+  if reason then return CnR.say(p, reason) end
+  local now = System.GetTime()
+  if p.carCall then return CnR.say(p, "wait") end
+  local due = math.max(now + cfg.wait, p.cooldowns.carWreck or 0, p.cooldowns.car or 0)
+  p.carCall = { role = p.role, car = car, key = key, due = due }
+  CnR.send(p, "cnr:car:wait", due - now)
+end
+
+CnR.on("cnr:car:call", { CnR.str(16) }, { role = "civ", alive = true }, function(p, key)
   local car = Config.cars[key]
   if not car then return end
-  local owned = ownedCar(player, key)
-  if not owned then return CnR.say(player, "car_not_owned") end
-  if player.job and player.job.cargo then return CnR.say(player, "not_now") end
-  if owned.health == 0 then return CnR.say(player, "truck_wreck", key, car.recovery) end
-  if CnR.inChase(player) then return CnR.say(player, "car_chase") end
-  if not CnR.ready(player, "car", Config.carCooldown) then return CnR.say(player, "wait") end
-  player.garageTruck, player.parking = nil, nil
-  if car.group == "trucks" then
-    garageIssue = garageIssue + 1
-    owned.issue, player.garageTruck = garageIssue, owned
+  local owned = ownedCar(p, key)
+  if not owned then return CnR.say(p, "car_not_owned") end
+  if owned.health == 0 then return CnR.say(p, "truck_wreck", key, car.recovery) end
+  order(p, car, key)
+end)
+
+function CnR.carIssue(p)
+  garageIssue = garageIssue + 1
+  p.carIssue = garageIssue
+  return garageIssue
+end
+
+CnR.on("cnr:car:wreck", { CnR.int(1) }, {}, function(p, issue)
+  if p.carIssue ~= issue then return end
+  p.carIssue = nil
+  local now = System.GetTime()
+  local due = math.max(now + cfg.wreck, p.cooldowns.carWreck or 0)
+  p.cooldowns.carWreck = due
+  if p.carCall and due > p.carCall.due then
+    p.carCall.due = due
+    CnR.send(p, "cnr:car:wait", due - now)
   end
-  CnR.send(player, "cnr:car:spawn", car.model, owned.colour, key, owned.colour2, owned.gloss, owned.livery, owned.extras, owned.health, owned.issue)
-  CnR.did(player, "car")
+end)
+
+local function deliver(p, call)
+  local car, key = call.car, call.key
+  if not CnR.position(p) then return CnR.say(p, "work_no_pos") end
+  if not available(car) then return CnR.say(p, "not_available") end
+  if key then
+    local owned = ownedCar(p, key)
+    if not owned then return CnR.say(p, "car_not_owned") end
+    if owned.health == 0 then return CnR.say(p, "truck_wreck", key, car.recovery) end
+    owned.issue = CnR.carIssue(p)
+    p.garageTruck = car.group == "trucks" and owned or nil
+    CnR.send(p, "cnr:car:spawn", car.model, owned.colour, key, owned.colour2, owned.gloss, owned.livery, owned.extras, owned.health, owned.issue)
+  else
+    if CnR.rankOf(p) < car.level then return CnR.say(p, "low_rank", car.level) end
+    CnR.send(p, "cnr:car:spawn", car.model, -1, "", -1, -1, -1, -1, -1, CnR.carIssue(p))
+  end
+  p.parking = nil
+  -- Także odbiór z parkingu nie może od razu zastąpić wydanego auta.
+  p.cooldowns.car = System.GetTime() + cfg.wait
+  CnR.did(p, "car")
+end
+
+CnR.every(Config.tick, function()
+  local now = System.GetTime()
+  for _, p in pairs(CnR.players) do
+    local call = p.carCall
+    if call then
+      local reason = blocked(p, call.role)
+      if not reason and now >= call.due and calm(p) > now then
+        call.due = calm(p)
+        CnR.send(p, "cnr:car:wait", call.due - now)
+      elseif reason or now >= call.due then
+        cancelCall(p)
+        if reason then CnR.say(p, reason) else deliver(p, call) end
+      end
+    end
+  end
 end)
 
 -- Własność i kolor są już w cars. Schowanie usuwa tylko egzemplarz w świecie.
@@ -101,6 +179,7 @@ CnR.on("cnr:car:park", { CnR.str(16) }, { role = "civ", alive = true }, function
   if player.stars > 0 or player.race or player.rob then return CnR.say(player, "not_now") end
   local pos = CnR.position(player)
   if not pos or not CnR.byGarage(pos) then return CnR.say(player, "garage_where") end
+  cancelCall(player)
   player.parking = key
   CnR.send(player, "cnr:car:park", key)
 end)
@@ -165,7 +244,7 @@ CnR.on("cnr:car:service", { CnR.str(16) }, { alive = true }, function(player, mo
   local task = player.job and player.job.task
   local list = Config.serviceCars[task] or Config.serviceCars[player.role]
   if not list then return CnR.say(player, "work_no_role") end
-  if player.role ~= "civ" and not CnR.atPlace(player, garages[player.role]) then
+  if player.role ~= "civ" and player.role ~= "cop" and not CnR.atPlace(player, garages[player.role]) then
     return CnR.say(player, "car_service_where")
   end
   local best
@@ -179,7 +258,8 @@ CnR.on("cnr:car:service", { CnR.str(16) }, { alive = true }, function(player, mo
     if model == "best" and available(car) and CnR.rankOf(player) >= car.level and (not best or car.level > best.level) then best = car end
   end
   if not best then return end
-  if not CnR.ready(player, "car", Config.carCooldown) then return CnR.say(player, "wait") end
+  if player.role == "cop" then return order(player, best) end
+  if player.carCall or not CnR.ready(player, "car", Config.carCooldown) then return CnR.say(player, "wait") end
   CnR.send(player, "cnr:car:spawn", best.model, -1, "")
   CnR.did(player, "car")
 end)

@@ -27,16 +27,19 @@ p.race = {}; assert(not park(Config.base)); p.race = nil
 p.dead = true; assert(not park(Config.base)); p.dead = false
 assert(park(Config.base) and #CnR.carsOf(p) == 1)
 Mock.fire(1, "cnr:car:call", "blista")
+Mock.waitCar(p)
 local sent = assert(Mock.last(1, "cnr:car:spawn"))
 assert(sent[2] == 27 and sent[3] == "blista")
 assert(park(Config.base))
 Mock.fire(1, "cnr:car:call", "blista")
-assert(not Mock.last(1, "cnr:car:spawn"), "schowanie nie zeruje przerwy")
+assert(not Mock.last(1, "cnr:car:spawn"), "schowanie nie pomija czekania")
+CnR.reset(p)
 
 -- schowanie ciężarówki czyści śledzone auto
 Mock.now = Mock.now + Config.carCooldown
 assert(CnR.addCar(p, "burrito", 27))
 Mock.fire(1, "cnr:car:call", "burrito")
+Mock.waitCar(p)
 assert(p.garageTruck and p.garageTruck.car_key == "burrito")
 Mock.fire(1, "cnr:car:parked", "burrito")
 assert(p.garageTruck, "potwierdzenie bez prośby o schowanie nic nie daje")
@@ -107,7 +110,7 @@ Mock.run(500)
 assert(count("DeleteCar") == 1)
 n.GetNumberOfPassengers = function() return 0 end
 Mock.run(Config.pos.interval + 500)
-assert(count("DeleteCar") == 2, "stare auto znika po wyjściu pasażera")
+assert(count("DeleteCar") == 1 and count("CreateCar") == 2, "odmowa wymiany zajętego auta")
 Mock.fire(0, "cnr:role", "cop")
 hear("spawn", "POLICE", -1, "")
 Mock.run(500)
@@ -133,3 +136,35 @@ for _, role in ipairs({ "med", "mech" }) do
   Mock.fire(0, "cnr:role", "civ")
   assert(count("DeleteCar") == removed + 1, role)
 end
+
+-- Ulica: węzeł na graczu, zajęty i dopiero wolny. NIESPRAWDZONE w grze.
+Client.calls = {}
+me = { x = 0.0, y = 0.0, z = 0.0 }
+n.GetNthClosestCarNodeWithHeading = function(_, _, _, i) return true, (i-1)*8.0, 0.0, 0.0, 0.0 end
+n.IsAreaOccupied = function(x) return x < 10 end
+local function street()
+  hear("spawn", "BLISTA", 27, "blista", -1, -1, -1, -1, -1, 44)
+  Mock.run(500)
+end
+n.GetInteriorFromChar = function() return 1 end
+street()
+assert(count("CreateCar") == 0)
+n.GetInteriorFromChar = function() return 0 end
+street()
+local made, event = count("CreateCar")
+assert(made == 1 and event.args[2] == 16.0)
+n.IsCarDead = function() return true end
+Mock.run(Config.pos.interval * 3)
+local reports, wreck = Client.count(Client.sent, "cnr:car:wreck")
+assert(reports == 1 and wreck.args[1] == 44)
+n.IsAreaOccupied = function() return true end
+street()
+assert(count("CreateCar") == 1 and count("DeleteCar") == 0)
+n.IsAreaOccupied = function() return false end
+n.DeleteCar = function() end
+n.IsCarDead = function() return false end
+street()
+assert(count("DeleteCar") == 1 and count("CreateCar") == 1, "sprawne stare auto nie zniknęło")
+n.IsCarDead = function() return true end
+street()
+assert(count("CreateCar") == 2 and count("MarkCarAsNoLongerNeeded") == 1, "wrak nie blokuje nowego auta")

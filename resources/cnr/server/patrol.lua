@@ -36,11 +36,11 @@ CnR.on("cnr:patrol:take", { CnR.int(1, #Config.places), CnR.int(1) },
     if (empty[spot] or 0) > now then return CnR.say(p, "wait") end
     local car = spot.car
     if CnR.rankOf(p) < car.level then return CnR.say(p, "low_rank", car.level) end
-    if not CnR.ready(p, "car", Config.carCooldown) then return CnR.say(p, "wait") end
+    if p.carCall or now < (p.cooldowns.carWreck or 0) or not CnR.ready(p, "car", Config.carCooldown) then return CnR.say(p, "wait") end
     empty[spot] = now + cfg.respawn
     p.patrolTake = { id = id, spot = spot, till = empty[spot] }
     sync(id, place, now)
-    CnR.send(p, "cnr:car:spawn", car.model, -1, "", -1, -1, -1, -1, -1, false, id, i)
+    CnR.send(p, "cnr:car:spawn", car.model, -1, "", -1, -1, -1, -1, -1, CnR.carIssue(p), id, i)
     CnR.did(p, "car")
   end)
 

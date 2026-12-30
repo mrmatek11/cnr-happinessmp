@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 0.7.11
+
+- Cywil zamawia własne auto przez M lub `/car KLUCZ`, policjant radiowóz przez M lub `/service` także poza bazą i komisariatem. Serwer odlicza co najmniej 15 s od zamówienia i 45 s od zgłoszenia wraku. Pozostały czas widać na HUD.
+- Klient sprawdza kolejne miejsca na drodze. Zajęte auto zostaje, wymiana czeka na ponowne zamówienie. Gwiazdki i zwykłe zadanie nie przeszkadzają, walka odsuwa wydanie o 10 s. Wrak nie usuwa wpisu z garażu. Własne ciężarówki nadal wymagają odzyskania u dyspozytora. NIESPRAWDZONE w grze.
+
 ## 0.7.10
 
 - Cywil zachowuje broń i pozostałe naboje, również przy zerowym zapasie. Dotychczasowa broń dostaje jeden komplet przy migracji.

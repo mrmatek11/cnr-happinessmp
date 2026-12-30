@@ -250,7 +250,7 @@ local texts = {
   ui_gear_note = { pl = "Broń z amunicją i kamizelka, według poziomu służby. Kupiona broń czeka u cywila.", en = "Weapons, ammo and a vest for your service level. Weapons you bought wait for your civilian role." },
   ui_need_cop = { pl = "Najpierw zostań policjantem (zakładka Rola)", en = "Join the police first (Role tab)" },
   ui_service = { pl = "Przywołaj auto służbowe", en = "Call a service car" },
-  ui_service_note = { pl = "Służby w swojej bazie, cywil na zmianie taksówkowej.", en = "Services at their base, civilians on taxi duty." },
+  ui_service_note = { pl = "Policja także na ulicy, inne służby w bazie, cywil na taksówce.", en = "Police anywhere outdoors, other services at base, civilians on taxi duty." },
   ui_export = { pl = "Eksport", en = "Export" },
   ui_export_wanted = { pl = "Poszukiwane auto: %s. Ukradnij je z ulicy i dowieź do doków.", en = "Wanted car: %s. Steal one from the street and take it to the docks." },
   ui_export_none = { pl = "Na razie nikt nie szuka auta.", en = "Nobody is looking for a car right now." },

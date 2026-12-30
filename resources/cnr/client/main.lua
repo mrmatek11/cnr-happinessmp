@@ -266,7 +266,10 @@ Events.Subscribe("scriptInit", function()
       if CnR.spawned then
         local _, char = CnR.me()
         local x, y, z = Game.GetCharCoordinates(char)
-        Events.CallRemote("cnr:pos", { x, y, z, not Game.IsCharInAnyCar(char) })
+        local foot = not Game.IsCharInAnyCar(char)
+        -- NIESPRAWDZONE w grze: poza wnętrzem indeks powinien być zerem.
+        if Game.GetInteriorFromChar(char) ~= 0 then foot = foot and "insideFoot" or "insideCar" end
+        Events.CallRemote("cnr:pos", { x, y, z, foot })
       end
       Thread.Pause(Config.pos.interval)
     end
