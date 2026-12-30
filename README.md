@@ -4,7 +4,7 @@ Tryb gry Cops and Robbers (policjanci i złodzieje) dla serwera HappinessMP (mul
 
 ## Status
 
-**Na początek** · [Jak grać](docs/GRACZ.md) · [Wdrożenie i odzyskiwanie danych](docs/WDROZENIE.md) · [Wyniki i próby na PC](docs/WYNIKI-TESTOW.md) · [Ekonomia](docs/EKONOMIA.md) · [Architektura](docs/ARCHITEKTURA.md) · [Zmiany](CHANGELOG.md)
+**Na początek** · [Jak grać](docs/GRACZ.md) · [Wdrożenie i odzyskiwanie danych](docs/WDROZENIE.md) · [Wyniki i próby na PC](docs/WYNIKI-TESTOW.md) · [Ekonomia](docs/EKONOMIA.md) · [Architektura](docs/ARCHITEKTURA.md) · [Stan prac](docs/STAN.md) · [Zmiany](CHANGELOG.md)
 
 Dokumentacja: [przewodnik po HappinessMP](docs/HAPPINESSMP.md) (od czego zacząć, gdzie szukać błędu), [miejsca, skiny i auta trybu z ID](docs/DANE-TRYBU.md), [wszystkie modele](docs/MODELE.md), [bronie, klawisze, ikony, kolory](docs/NUMERY.md), [wnętrza](docs/WNETRZA.md), [sceneria przy bazie](docs/SCENERIA.md), [animacje](docs/ANIMACJE.md), [kontrakt kodu](docs/CONTRACT.md), [plan i pomysły](docs/PLAN.md).
 
