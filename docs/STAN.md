@@ -3,7 +3,7 @@
 Stan na 30.12.2026, 19:38. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
 
 - **Na serwerze publicznym** od 30.12.2026 19:38 jest 0.7.9 z radiowozami pod 12 komisariatami.
-- **0.7.10 jest niewgrane.** Dokupowanie amunicji i zapas cywila przeszły pojedyncze testy Lua na SQLite i atrapie klienta. NIESPRAWDZONE w grze.
+- **0.7.10 jest niewgrane.** Dokupowanie amunicji i zapas cywila, szlabany na spawnie i przy budkach z mapy, pokoje wnętrza w strzelaninach (Triada, klub Lost), oddawanie myszy przez menu i czat. Pełny zestaw testów przechodzi. NIESPRAWDZONE w grze.
 
 „Testy” to testy automatyczne na atrapie gry. Nie pokazują, jak coś wygląda ani czy działa u innych graczy. Do tego jest kolumna „W grze”.
 
@@ -71,5 +71,5 @@ Każdy ma test, chyba że napisano inaczej. Żadnego nie sprawdzono jeszcze w gr
 ## Do zrobienia
 
 1. Próba w grze tabeli z 0.7.8, najlepiej we dwóch.
-2. Próba radiowozów z 0.7.9 i amunicji z 0.7.10 w grze.
+2. Próba w grze radiowozów z 0.7.9 oraz amunicji, szlabanów i wnętrza Triady z 0.7.10.
 3. Później: wejście do komisariatów i ekran „Teraz” w menu.

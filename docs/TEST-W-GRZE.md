@@ -9,6 +9,8 @@ Do pierwszych prób wystarczy jeden PC. Wypłaty zależne od IP sprawdź na dwó
 3. Zużyj ostatni nabój, mołotow i bombę rurową. Sprawdź, czy GTA pozwala odczytać zero przed usunięciem broni. Po ponownym wejściu broń powinna zostać w ekwipunku z zerem, także po restarcie zasobu.
 4. Przełączaj w ekwipunku i pod TAB pary pistol/deagle, uzi/mp5 i ak47/m4. Porównaj osobne zapasy po zmianach, także podczas ładowania modeli. Sprawdź, czy GTA nie sumuje amunicji i nie zmienia licznika wypartej broni.
 5. Zużyj naboje w służbie i po wydaniu przez admina lub redzone. Wróć do cywila i porównaj prywatny stan. Sprawdź też misję oraz odnowienie sprzętu policji po przerwie.
+6. Strzelanina u Triady i w klubie Lost: czy na każdym piętrze widać drzwi, poręcze i wyposażenie, a przeciwnicy nie znikają. Gdy czegoś brakuje, w konsoli szukaj linii `[cnr] mission_dragon interior=`.
+7. Szlabany na spawnie i przy budkach z mapy: stoją na ziemi, ramię się podnosi i opada.
 
 ### 0.7.2 — bazy załadunku (NIESPRAWDZONE w grze)
 

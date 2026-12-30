@@ -5,6 +5,7 @@
 - Cywil zachowuje broń i pozostałe naboje, również przy zerowym zapasie. Dotychczasowa broń dostaje jeden komplet przy migracji.
 - W bazie, sklepie i na czarnym rynku ponowny wybór broni kupuje amunicję do limitu dwóch kompletów. Kij i nóż kupuje się raz. NIESPRAWDZONE w grze.
 
+- NIESPRAWDZONE w grze. Strzelanina w restauracji Triady zaczyna się we właściwym pokoju wnętrza, a przeciwnicy na innych piętrach nie są już do niego przypisywani. Wcześniej brakowało drzwi, poręczy i wyposażenia.
 - NIESPRAWDZONE w grze. Szlaban przy wjeździe na spawn nie wisi nad ziemią, a szlabany przy budkach z mapy w ogóle się pojawiają (wcześniej błąd `GetAllObjects` je wyłączał).
 - Zatrzymanie trybu przy otwartym menu oddaje mysz i klawiaturę. Czat przeładowany w trakcie pisania się zamyka. Przy otwartym kole broni nie działają T, `/` i X. Błąd logowania znika po zmianie języka.
 
