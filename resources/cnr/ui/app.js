@@ -124,17 +124,16 @@ function bottom() {
 
 // ---------- menu ----------
 
-// Kafelki działów menu głównego, po trzy w rzędzie. W rogu liczba, jeśli dział ma co pokazać.
-const COLUMNS = 3; // tak samo w .root w style.css
+// Lista działów menu głównego, jeden pod drugim. Po prawej liczba, jeśli dział ma co pokazać.
 function rootView(tabs) {
   const counts = { mycars: list(S.cars?.list).length, party: list(S.party?.members).length, gang: list(S.gang?.members).length, wanted: list(S.wanted).length };
   return h("nav.root", { "data-k": "root" }, tabs.map(tab => h("button.item", {
     type: "button", "data-act": "tab", "data-arg": tab, "data-k": tab,
-  }, glyph(tab), h("span.name", null, t("ui_tab_" + tab)), counts[tab] > 0 && h("b.count", null, counts[tab]))));
+  }, tile(tab), h("span.name", null, t("ui_tab_" + tab)), counts[tab] > 0 && h("b.count", null, counts[tab]))));
 }
 
 function controls() {
-  const keys = { move: S.menu === "main" && !S.tab ? "← ↑ ↓ →" : "↑ ↓", tab: S.menu !== "main" && tabsOf(S.menu).length > 1 && "← →", ok: S.pad ? "A" : "Enter", back: S.pad ? "B" : "Backspace" };
+  const keys = { move: "↑ ↓", tab: S.menu !== "main" && tabsOf(S.menu).length > 1 && "← →", ok: S.pad ? "A" : "Enter", back: S.pad ? "B" : "Backspace" };
   return h("div.controls", null,
     h("div.hints", null, Object.entries(keys).map(([k, key]) => key && h("span", null, h("kbd", null, key), t("ui_hint_" + k)))),
     characterTab() && h("div", null, t(S.pad ? "ui_camera_pad" : "ui_camera_keys")));
@@ -413,7 +412,7 @@ document.addEventListener("mousedown", e => {
 });
 document.addEventListener("mouseup", () => { dragX = null; });
 
-// strzałki: po kafelkach menu głównego; poza nim góra/dół po rzeczach w menu, lewo/prawo po zakładkach (w kolorach i przełącznikach: po nich)
+// strzałki: góra/dół po rzeczach w menu (także po liście działów, z zawijaniem), lewo/prawo po zakładkach (w kolorach i przełącznikach: po nich)
 // Pad przysyła te same klawisze jako zdarzenia bez isTrusted (RECEIVE.pad).
 document.addEventListener("keydown", e => {
   if (!S.menu) return;
@@ -441,12 +440,6 @@ document.addEventListener("keydown", e => {
   if (horizontal && at.tagName === "INPUT") return;
   e.preventDefault();
   const step = (all, from) => all[(from + dir + all.length) % all.length];
-  const tiles = [...document.querySelectorAll("#app .root button")];
-  if (tiles.length) {
-    const i = Math.max(0, tiles.indexOf(at)), rows = Math.ceil(tiles.length / COLUMNS);
-    const row = (Math.floor(i / COLUMNS) + dir + rows) % rows;
-    return (horizontal ? step(tiles, i) : tiles[Math.min(row * COLUMNS + i % COLUMNS, tiles.length - 1)]).focus();
-  }
   if (horizontal) {
     const group = at.closest(".swatches, .seg, .acts, .actions");
     if (group) return step([...group.querySelectorAll("button")], [...group.querySelectorAll("button")].indexOf(at)).focus();

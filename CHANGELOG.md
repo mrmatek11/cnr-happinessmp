@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 0.7.8
+
+- NIESPRAWDZONE w grze. Menu pod M to teraz pionowa lista zamiast kafelków: ikona, nazwa działu i po prawej liczba (auta, ekipa, gang, poszukiwani). Działy i liczby są te same co wcześniej.
+- Strzałki w górę i w dół przechodzą o jeden i zawijają listę. Strzałki w lewo i prawo nic na niej nie robią.
+
 ## 0.7.6
 
 - Naprawiony crash gry przy zabijaniu uzbrojonych postaci (strzelaniny, fale, sprzedawca z bronią). Gra hosta wywalała się na broni upuszczanej po śmierci (`GTAIV.exe+0x8D7B0`). Zabici nie zostawiają już broni. NIESPRAWDZONE w grze.
