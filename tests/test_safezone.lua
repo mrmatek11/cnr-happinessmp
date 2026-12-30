@@ -42,3 +42,16 @@ put(a, 200) put(b, 0)
 b.stars = 0
 b.lastShotAt = Mock.now
 assert(hit(a, b), "ofiara po własnym strzale nadal trafialna")
+
+-- strzał ze strefy przepada, ale strzelec przestaje być nietykalny
+Mock.now = Mock.now + cfg.armed + 1
+a.stars, b.stars = 0, 0 -- zostaje sam strzał
+put(a, 0) put(b, 200)
+assert(not hit(b, a), "nietykalny")
+Mock.now = Mock.now + cfg.armed + 1
+put(a, 0) put(b, 200)
+assert(not hit(a, b) and hit(b, a), "kto strzela ze strefy, sam jest trafialny")
+Mock.now = Mock.now + cfg.armed + 1
+a.stars = 0
+put(a, 0) put(b, 200)
+assert(not hit(b, a), "ochrona wraca")

@@ -253,6 +253,7 @@ CnR.hear("cnr:jailed", function(x, y, z, heading, ms)
 end)
 
 CnR.onStop(function()
+  for target in pairs(painted) do paint(target, 0) end -- inaczej po przeładowaniu kolor gwiazdek uznamy za własny
   if jailed then
     jailed = false
     Game.SetPlayerControlForNetwork(Game.GetPlayerId(), true, false)

@@ -150,7 +150,7 @@ end
 CnR.holdWeapon = holdWeapon
 CnR.onPage("hold", holdWeapon)
 
-local function sendTexts()
+function CnR.sendTexts()
   CnR.ui("texts", { lang = CnR.lang, list = CnR.allTexts(CnR.lang) })
 end
 
@@ -205,17 +205,14 @@ CnR.onPage("send", function(event, ...)
 end)
 CnR.onPage("close", CnR.closeMenu)
 CnR.onPage("error", CnR.report)
-CnR.onPage("lang", function(lang)
-  CnR.setLang(lang)
-  sendTexts()
-end)
+CnR.onPage("lang", CnR.setLang)
 
 Events.Subscribe("webUIReady", function(id)
   if id ~= page then return end
   ready = true
   if Config.dev then Console.Log("[TEST] cnr webUIReady") end
   CnR.ui("catalog", catalog())
-  sendTexts()
+  CnR.sendTexts()
   for name, data in pairs(kept) do
     if name ~= "catalog" and name ~= "texts" and name ~= "timer" then CnR.ui(name, data) end
   end

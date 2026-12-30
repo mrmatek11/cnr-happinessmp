@@ -47,6 +47,9 @@ Config.keys.menu.name, Config.keys.use.name, Config.keys.tasks.name = "F6", "F7"
 Mock.load("client/ui")
 Mock.builtin("scriptInit")
 Client.ready()
+command("/lang pl"); assert(Client.shown("texts").lang == "pl", "komenda zmienia też stronę")
+command("/lang en"); assert(Client.shown("texts").lang == "en")
+command("/lang pl")
 local catalog = Client.shown("catalog")
 assert(catalog.menuKey == "F6" and catalog.useKey == "F7" and catalog.tasksKey == "F8" and catalog.padMenuKey == Config.pad.menuName)
 -- pad: przytrzymany Select otwiera menu raz, krzyżak powtarza, A nie

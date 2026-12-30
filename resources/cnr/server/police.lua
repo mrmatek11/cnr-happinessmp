@@ -227,11 +227,11 @@ Events.Subscribe("playerDamage", function(targetID)
   end
 
   if CnR.redzoneShield and CnR.redzoneShield(attacker, target) then return Events.Cancel() end
+  attacker.lastShotAt = System.GetTime() -- przed strefą: kto z niej strzela, traci ochronę na armed ms, choć trafienie przepada
   if CnR.safeShield and CnR.safeShield(attacker, target) then return Events.Cancel() end
 
   if attacker.role == "cop" then hide(target, nil) end -- trafiony z daleka też nie uciekł
   local now, hit = System.GetTime(), attacker.hitBy
-  attacker.lastShotAt = now -- trafienie ląduje: ofiara traci ochronę strefy na armed ms
   local crime = civ and not hunted
   -- oboje cywile w redzone, w kole bitwy albo na terenie gangów w chwili trafienia: bez gwiazdek, także przy oddawaniu
   local zone = CnR.inRedzone and CnR.inRedzone(attacker) and CnR.inRedzone(target) and "redzone"

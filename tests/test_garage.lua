@@ -120,3 +120,14 @@ hear("spawn", "POLICE", -1, "")
 Mock.fire(0, "cnr:role", "civ")
 Mock.run(500)
 assert(count("CreateCar") == created, "anulowane ładowanie")
+-- karetka i auto mechanika tak samo jak radiowóz
+for _, role in ipairs({ "med", "mech" }) do
+  Mock.fire(0, "cnr:role", role)
+  hear("spawn", "POLICE", -1, "")
+  Mock.run(500)
+  removed = count("DeleteCar")
+  Mock.fire(0, "cnr:role", role)
+  assert(count("DeleteCar") == removed)
+  Mock.fire(0, "cnr:role", "civ")
+  assert(count("DeleteCar") == removed + 1, role)
+end

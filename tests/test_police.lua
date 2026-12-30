@@ -699,3 +699,11 @@ Mock.run(2000)
 assert(locked == true)
 Mock.run(2000)
 assert(locked == false)
+
+colours[5] = 77
+remote("cnr:wanted", 5, "a", 0, false, 0, 0, 0, 0)
+colours[5] = 77
+remote("cnr:wanted", 5, "a", 2, true, 1, 0, 0, 0)
+assert(colours[5] == levels[2].colour)
+Mock.builtin("resourceStop", "cnr")
+assert(colours[5] == 77, "zatrzymany zasób oddaje kolor nicku")

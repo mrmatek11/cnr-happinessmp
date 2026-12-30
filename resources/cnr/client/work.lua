@@ -222,14 +222,14 @@ local function dropCar()
   end
   setCar(nil)
 end
--- NIESPRAWDZONE w grze: po służbie oddaj radiowóz, także w trakcie ładowania.
-local onDuty
+-- NIESPRAWDZONE w grze: po służbie oddaj radiowóz, karetkę albo auto mechanika, także w trakcie ładowania.
+local duty
 CnR.hear("cnr:role", function(role)
-  if onDuty and role ~= "cop" then
+  if duty and role ~= duty then
     if loadingCar and not loadingCar.key then loadingCar = nil end
     if car and not privateKey then dropCar() end
   end
-  onDuty = role == "cop"
+  duty = role ~= "civ" and role or nil
 end)
 CnR.onStop(function()
   loadingCar = nil

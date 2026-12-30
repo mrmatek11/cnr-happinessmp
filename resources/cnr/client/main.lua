@@ -314,6 +314,7 @@ function CnR.setLang(lang)
   if lang ~= "pl" and lang ~= "en" then return CnR.show("lang_usage") end
   CnR.lang = lang
   Events.CallRemote("cnr:lang", { lang })
+  if CnR.sendTexts then CnR.sendTexts() end
   CnR.show("lang_set")
 end
 CnR.command("/lang", CnR.setLang)

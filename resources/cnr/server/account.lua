@@ -149,6 +149,7 @@ local function enter(player, row, message)
   CnR.sendState(player) -- przed strojem: broń służbowa zależy od poziomu
   if CnR.collectRace then CnR.collectRace(player) end -- wpisowe albo nagroda z wyścigu
   CnR.dress(player)
+  if player.role == "cop" then CnR.giveVest(player) end -- wraca do przerwanego zadania
   CnR.sendCars(player)
   CnR.enterProgress(player)
   if CnR.jailed(player) then CnR.jail(player, player.cooldowns.jail - System.GetTime()) end

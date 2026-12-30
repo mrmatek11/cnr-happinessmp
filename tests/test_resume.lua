@@ -215,3 +215,13 @@ do
   CnR.stopPlaceWork(Config.places[3])
   assert(enter(40).job, "inne miejsce nie rusza zadania")
 end
+
+-- policjant wracający do przerwanego zadania ma kamizelkę, a cywil nie
+local guard = enter(40, "register")
+CnR.setRole(guard, "cop")
+guard.job = { kind = "witness", target = target, x = target.x, y = target.y, z = target.z,
+  pay = 100, xp = 10, startedAt = Mock.now, minTime = 1000, stop = 1 }
+leave(40)
+Mock.now, Mock.sent = Mock.now + 60000, {}
+guard = enter(40)
+assert(guard.role == "cop" and Mock.last(40, "cnr:vest")[1] == Config.police.vests[1].armour)

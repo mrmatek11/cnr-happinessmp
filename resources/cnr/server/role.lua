@@ -66,7 +66,7 @@ CnR.on("cnr:skin", { CnR.int(1) }, { alive = true }, function(player, id)
 end)
 
 -- kamizelka służbowa; osobno od stroju, żeby przebieranie jej nie odnawiało
-local function vest(player)
+function CnR.giveVest(player)
   local armour = 0
   for _, v in ipairs(Config.police.vests) do
     if CnR.rankOf(player) >= v.rank then armour = v.armour end
@@ -80,7 +80,7 @@ function CnR.setRole(player, role)
   player.role = role
   CnR.loadRank(player)
   CnR.dress(player)
-  if role == "cop" then vest(player) elseif wasCop then CnR.send(player, "cnr:vest", 0) end
+  if role == "cop" then CnR.giveVest(player) elseif wasCop then CnR.send(player, "cnr:vest", 0) end
   CnR.sendState(player)
   CnR.say(player, "role_now", CnR.t(player.lang, "role_" .. role))
 end
@@ -114,6 +114,6 @@ CnR.on("cnr:gear", {}, { role = "cop", alive = true }, function(player)
   if not atStation(player, "cop") then return CnR.say(player, "not_in_base") end
   if not CnR.ready(player, "gear", Config.police.gearCooldown) then return CnR.say(player, "wait") end
   CnR.dress(player)
-  vest(player)
+  CnR.giveVest(player)
   CnR.say(player, "gear_done")
 end)

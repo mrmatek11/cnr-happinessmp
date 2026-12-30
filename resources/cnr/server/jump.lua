@@ -24,7 +24,8 @@ CnR.on("cnr:jump:land", {}, { alive = true }, function(player)
     return CnR.say(player, "jump_wait", metres, math.ceil((player.cooldowns.jump - now) / Config.minute))
   end
   local share = metres <= cfg.bull and 1 or 1 - 0.5 * metres / cfg.radius
-  local money, xp = math.floor(cfg.money * share * CnR.bonus(player, "jump")), math.floor(cfg.xp * share)
+  share = share * CnR.bonus(player, "jump")
+  local money, xp = math.floor(cfg.money * share), math.floor(cfg.xp * share)
   CnR.pay(player, money)
   CnR.addXp(player, xp, true)
   CnR.say(player, "jump_done", metres, money, xp)

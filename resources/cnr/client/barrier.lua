@@ -88,7 +88,7 @@ local function createArms(state)
   local created = {}
   for _, def in ipairs(ARMS) do
     local model = CnR.loadModel("szlaban", def.model)
-    if not model then
+    if not model or stopped then -- zasób mógł się zatrzymać w trakcie ładowania
       for _, arm in ipairs(created) do if Game.DoesObjectExist(arm) then Game.DeleteObject(arm) end end
       state.booth = nil
       return
@@ -116,7 +116,7 @@ local function createBooth(state, place)
   local found, ground = Game.GetGroundZFor3dCoord(place.x + 0.0, place.y + 0.0, place.z + 3.0)
   local z = (found and ground or place.z) + 0.61
   local model = CnR.loadModel("szlaban", BOOTH_MODEL)
-  if not model then return end
+  if not model or stopped then return end
   local booth = Game.CreateObject(model, place.x + 0.0, place.y + 0.0, z + 0.0, false)
   Game.MarkModelAsNoLongerNeeded(model)
   if booth and booth ~= 0 and Game.DoesObjectExist(booth) then
