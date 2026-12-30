@@ -43,7 +43,7 @@ Events.Subscribe("scriptInit", function()
       local safe = inside and alive and CnR.state.stars == 0 and now - lastShot >= cfg.armed
       if safe and not shielded then shield(id, true)
       elseif not safe and shielded then shield(id, false) end
-      Thread.Pause(500)
+      Thread.Pause(inside and 100 or 500) -- w strefie gęściej, żeby nie przegapić pojedynczego strzału
     end
   end)
 end)
