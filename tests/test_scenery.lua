@@ -191,7 +191,7 @@ end
 ---------------------------------------------------------------- plac ciężarówek
 local yard, yardPlace = scenery.yard, nil
 for _, index in ipairs(Config.trucker.stops) do
-  if Config.places[index].kind == "yard" then yardPlace = Config.places[index] end
+  if index == Config.trucker.yard.place then yardPlace = Config.places[index] end
 end
 assert(yardPlace, "kursy jadą też na plac")
 local function footprint(area, i)
@@ -264,6 +264,29 @@ for i, p in ipairs(cfg.yard.lane) do
   assert((p[3] or cfg.heading) == (i == 1 and 270 or 90))
   for j, other in ipairs(yardBoxes) do assert(gap(b, other) > 0, "pas Acter " .. i .. " kolizja " .. j) end
   yardBoxes[#yardBoxes + 1] = b
+end
+
+-- Nowe dyspozytornie: ciągnik z naczepą (21 m) i 12 m wyjazdu bez wystroju, sąsiada i postaci. Bryły mapy: zaladunek_*.png.
+for id = 3, #cfg.sites do
+  local site, spot, taken = cfg.sites[id], cfg.spots[id], {}
+  for i = 1, #scenery.freight.objects do
+    local o = scenery.freight.objects[i]
+    if CnR.distance(o, spot) < 50 then
+      local b = footprint({ objects = scenery.freight.objects, cars = {}, people = {} }, i)
+      assert(o.z == site.z and distance(b, spot) > 0.8, o.model .. " na dyspozytorze " .. id)
+      for _, other in ipairs(taken) do assert(gap(b, other) > 0.5, "wystrój " .. id) end
+      taken[#taken + 1] = b
+    end
+  end
+  assert(#taken == 2 and spot.z == site.z + scenery.lift)
+  for i, p in ipairs(site.lane) do
+    local way = (p[3] or cfg.heading) == 270 and 1 or -1
+    assert(way == 1 or p[3] == 90, "klient sprawdza pas wzdłuż X")
+    local b = segment(p[1] - way * 16, p[2], p[1] + way * 19, p[2])
+    assert(distance(b, spot) > cfg.halfWidth, "postać na pasie " .. id)
+    for j, other in ipairs(taken) do assert(gap(b, other) >= (j > 2 and 2 * cfg.halfWidth or cfg.halfWidth), "pas " .. id .. " " .. i) end
+    taken[#taken + 1] = b
+  end
 end
 
 ---------------------------------------------------------------- klient

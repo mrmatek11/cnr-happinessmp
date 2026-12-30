@@ -234,10 +234,11 @@ local function panel(p, open)
       left = j.limit and math.ceil((j.startedAt + j.limit - now) / 1000), pay = j.pay }
   end
   if from then
+    local home = depots[from] and cfg.sites[depots[from].id].place or 0
     for _, row in ipairs(board(from)) do
       if eligible(c, row) and (not j or fits(j, row)) then
       local pay, ownPay, _, limit = quote(p, row, j and j.count + 1 or 1, c, data.stats.runs == 0)
-      data.orders[#data.orders + 1] = { id = row.id, key = row.cargo.model:lower(), ownPay = ownPay, from = j and j.index or cfg.sites[depots[from].id].place or 0, to = row.index,
+      data.orders[#data.orders + 1] = { id = row.id, key = row.cargo.model:lower(), ownPay = ownPay, from = j and j.index or home, to = row.index,
         cargo = row.cargo.key, model = row.cargo.tier and row.cargo.model, level = row.cargo.level, metres = math.ceil(row.distance), pay = pay,
         left = math.ceil((row.expires - now) / 1000), limit = limit and limit / 1000, van = row.cargo.van }
       end

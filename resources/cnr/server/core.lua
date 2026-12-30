@@ -344,7 +344,7 @@ function CnR.startRoute(player, kind, spots)
   local best, dist
   for id, spot in ipairs(spots) do
     local d = CnR.distance(player.pos, spot)
-    if not dist or d < dist then best, dist = id, d end
+    if not spot.disabled and (not dist or d < dist) then best, dist = id, d end
   end
   CnR.send(player, "cnr:" .. kind .. ":route", best)
   CnR.say(player, kind .. "_route", math.ceil(dist / 10) * 10)

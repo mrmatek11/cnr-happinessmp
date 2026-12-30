@@ -255,6 +255,28 @@ for _, lane in ipairs(cfg.yard.lane) do
   assert(CnR.distance(yard, { x = lane[1], y = lane[2], z = yard.z }) < 20)
 end
 
+-- Każda dyspozytornia: E i /trucker u tej samej postaci, załadunek na stanowisku, kursy co najmniej cfg.distance.
+assert(#cfg.spots == 5 and #cfg.sites == 5)
+for id, spot in ipairs(cfg.spots) do
+  local lane = cfg.sites[id].lane
+  assert(#lane >= 2 and (id == 1 or spot == Config.places[cfg.sites[id].place] and spot.kind == "yard"))
+  Mock.now = Mock.now + Config.job.cooldown + cfg.lease
+  at(q, spot, true)
+  assert(CnR.truckDesk(q) == spot)
+  local rows = list(q)
+  for _, row in ipairs(rows) do
+    assert(row.metres >= cfg.distance and row.from == (cfg.sites[id].place or 0), "kurs z " .. id)
+    assert(row.to ~= cfg.sites[id].place and CnR.t("en", "depot_" .. row.to) ~= "depot_" .. row.to)
+  end
+  fire(q, "load", rows[1].id)
+  assert(q.job.base == spot and Mock.last(2, "cnr:trucker:spawn")[3] == id)
+  for _, bay in ipairs(lane) do
+    assert(CnR.distance({ x = bay[1], y = bay[2], z = spot.z }, q.job.load) < cfg.radius)
+    assert(CnR.distance({ x = bay[1], y = bay[2], z = spot.z }, spot) < cfg.startRadius, "ponowienie wydania " .. id)
+  end
+  Mock.fire(2, "cnr:job:quit")
+end
+
 -- Jednoczesne wydania w Acter, trzeci kierowca czeka. Obcy numer nie zmienia kursu.
 Mock.now = Mock.now + Config.job.cooldown
 local r = Mock.join(4, "civ")

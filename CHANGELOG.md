@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 0.7.2
+
+- NIESPRAWDZONE w grze. Trzy nowe bazy załadunku: zachodni Algonquin, magazyn przy lotnisku w Dukes i nabrzeże w Alderney. Każda ma dyspozytora, dwa stanowiska i ikonę na mapie, a towar czeka tam, gdzie pojawia się auto.
+- Nowe bazy są też celami kursów. `/trucker` prowadzi do najbliższej.
+- Bazy nie wchodzą do tras wyścigów, więc trasy i rekordy zostają bez zmian.
+
 ## 0.7.1
 
 - Śmierć w redzone i wyjście z gry nie zabierają już reszty gotówki.

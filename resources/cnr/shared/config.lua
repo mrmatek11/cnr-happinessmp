@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.7.1",
+    version = "0.7.2",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -671,7 +671,7 @@ Config = {
         yard = { lane = { { -2008, -451.4 }, { -2024, -451.4, 90 } }, z = 3.5 }, -- podjazd placu w Acter, przodem do wyjazdu
         margin = 0.5, lease = 12000, retry = 1000, wait = 25000, replace = 10000,
         abandon = 120000, roll = 110, overturned = 8000, enter = 4, -- czasy w ms, wejście w metrach
-        stops = { 18, 19, 20, 21, 23, 25, 28, 29, 37, 40, 43, 45, 46, 47, 48 },
+        stops = { 18, 19, 20, 21, 23, 25, 28, 29, 37, 40, 45, 46, 47, 48 },
         orders = 8, ttl = 180000, stagger = 15000, startRadius = 32, poll = 2000,
         distance = 1200, radius = 16, stop = 1, unload = 5000, speed = 32,
         base = 200, perKm = 600, back = 90,

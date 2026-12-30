@@ -6,6 +6,18 @@ Układ jest w `Config.scenery` na końcu `shared/config.lua`. Każdy klient staw
 
 [Plan placu w skali](spawn-plan.svg) pokazuje strefy, stanowiska i osie dróg. Najedź na obiekt, aby odczytać nazwę i obrót.
 
+## Bazy załadunku w 0.7.2
+
+**NIESPRAWDZONE w grze.** Miejsca wybrane z brył mapy i węzłów dróg z plików gry. `Config.trucker.sites` trzyma stanowiska, `Config.places` 46–48 postać i cel dostaw, `Config.scenery.freight` wystrój: po jednym kontenerze i budce na bazę.
+
+| Miejsce | Gdzie | Stanowiska (przód) | Wyjazd |
+| --- | --- | --- | --- |
+| 46 | parking przy hali, zachodni Algonquin | (−589, 250) i (−589, 258), na wschód | niski krawężnik na ulicę albo na południe, za wysepką |
+| 47 | magazyn przy lotnisku, Dukes | (2337, 76) i (2337, 84), na wschód | płaski plac przy skrzyżowaniu |
+| 48 | koniec ulicy portowej, Alderney | (−946, 296) i (−946, 303), na zachód | prosto ulicą |
+
+Długa oś stanowiska musi leżeć na X, bo tak klient sprawdza zajętość. Test pilnuje 16 m za środkiem ciągnika (naczepa) i 19 m przed nim.
+
 ## Zlot w Alderney w 0.7.0
 
 **NIESPRAWDZONE w grze.** W `nj_docks.img` i `nj_docks.wpl` parking `ET_carpark01` leży między naczepami i garażami. Wjazd od zachodu przy Y = 687, skręt na południe przed ogrodzeniem. Środki aut graczy przy X = −1109 i −1096, Y od 640 do 660 co 4 m. Dla stanowisk 6 × 3 m zostaje 7 m przejazdu. Grunt opada na wschód z 8 do 7,5 m.
