@@ -135,9 +135,8 @@ end)
 
 -- Stanowiska odbioru na ziemi. Koło pod własnym autem zalałoby ekran, a dla innych ról nic tu nie ma.
 -- NIESPRAWDZONE w grze: wysokość kół.
-local function bays(site)
+local function bays(site, here)
   if not site or CnR.menu or CnR.state.role ~= "civ" then return end
-  local here = CnR.here()
   for _, bay in ipairs(site.lane) do
     local at = { x = bay[1], y = bay[2], z = site.z + 1 }
     if CnR.distance(here, at) > cfg.bay + 4 then
@@ -181,8 +180,13 @@ Events.Subscribe("scriptInit", function()
           Events.CallRemote("cnr:trucker:state", { driver, Game.GetCarHealth(truck), issue })
         end
       end
-      local near = CnR.spawned and draw()
-      if near then bays(cfg.sites[near]) end
+      local near
+      if CnR.spawned then
+        local _, char = CnR.me()
+        local here = CnR.here(char)
+        near = draw(char, here, now)
+        if near then bays(cfg.sites[near], here) end
+      end
       Thread.Pause(near and 0 or Config.tick)
     end
   end)

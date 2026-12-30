@@ -226,12 +226,17 @@ local function pressed(key) return Game.IsGameKeyboardKeyJustPressed(key.id) end
 
 -- Przyciski pada idą do otwartego menu jako klawisze; przytrzymany krzyżak powtarza.
 local held = {}
+local menuWasOpen
 local function padKeys(now)
+  if not CnR.menu then menuWasOpen = false return end
+  local first = not menuWasOpen
+  menuWasOpen = true
   for button, key in pairs(pad.keys) do
     if not Game.IsButtonPressed(0, button) then held[button] = nil
+    elseif first then held[button] = now + pad.delay -- trzymany przy otwarciu menu nie strzela od razu
     elseif not held[button] or now >= held[button] and key:sub(1, 5) == "Arrow" then
       held[button] = now + (held[button] and pad.step or pad.delay)
-      if CnR.menu then CnR.ui("pad", { key = key }) end
+      CnR.ui("pad", { key = key })
     end
   end
 end
@@ -282,12 +287,18 @@ Events.Subscribe("scriptInit", function()
         end
         padKeys(now)
         local wantsMenu = padMenu(now)
-        if not CnR.menu and not CnR.chatOpen() and not Game.IsPauseMenuActive() then
-          if action and (pressed(keys.use) or Game.IsButtonJustPressed(0, pad.use.id)) then CnR.try(action.run)
-          elseif wantsMenu or pressed(keys.menu) then CnR.openMenu("main")
-          elseif pressed(keys.tasks) then CnR.ui("tasks", {}) end
+        local chat, paused
+        if not CnR.menu then
+          chat, paused = CnR.chatOpen(), Game.IsPauseMenuActive()
+          if not chat and not paused then
+            if action and (pressed(keys.use) or Game.IsButtonJustPressed(0, pad.use.id)) then
+              CnR.try(action.run)
+              chat = CnR.chatOpen() -- akcja mogła otworzyć czat
+            elseif wantsMenu or pressed(keys.menu) then CnR.openMenu("main")
+            elseif pressed(keys.tasks) then CnR.ui("tasks", {}) end
+          end
         end
-        local wantsBoard = CnR.logged and not CnR.menu and not CnR.chatOpen() and not Game.IsPauseMenuActive()
+        local wantsBoard = CnR.logged and not CnR.menu and not chat and not paused
           and Game.IsGameKeyboardKeyPressed(keys.board.id) or false
         if wantsBoard ~= board then
           board = wantsBoard
