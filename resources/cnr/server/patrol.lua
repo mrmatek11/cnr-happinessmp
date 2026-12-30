@@ -38,7 +38,18 @@ CnR.on("cnr:patrol:take", { CnR.int(1, #Config.places), CnR.int(1) },
     if CnR.rankOf(p) < car.level then return CnR.say(p, "low_rank", car.level) end
     if not CnR.ready(p, "car", Config.carCooldown) then return CnR.say(p, "wait") end
     empty[spot] = now + cfg.respawn
+    p.patrolTake = { id = id, spot = spot, till = empty[spot] }
     sync(id, place, now)
     CnR.send(p, "cnr:car:spawn", car.model, -1, "", -1, -1, -1, -1, -1, false, id, i)
     CnR.did(p, "car")
   end)
+
+-- Klient nie postawił auta (zajęte miejsce, śmierć, brak modelu): miejsce znów wolne, następna próba po chwili.
+CnR.on("cnr:patrol:failed", {}, {}, function(p)
+  local take, now = p.patrolTake, System.GetTime()
+  p.patrolTake = nil
+  if not take or empty[take.spot] ~= take.till then return end
+  empty[take.spot] = nil
+  p.cooldowns.car = now + cfg.retry
+  sync(take.id, Config.places[take.id], now)
+end)

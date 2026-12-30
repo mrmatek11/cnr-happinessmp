@@ -375,6 +375,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:nitro:use` | numerSieciowyAuta:int | alive | kierowca w aucie, nie w wyścigu, drifcie ani skoku, ma strzały i minął `Config.nitro.cooldown`; zdejmuje strzał i wysyła `cnr:nitro:start` do wszystkich |
 | `cnr:nitro:query` | numerSieciowyAuta:int | - | odczyt: odsyła `cnr:nitro:state` z liczbą strzałów (0 = brak) |
 | `cnr:patrol:take` | indeks Config.places, indeks patrol (od 1) | cop, alive | pieszo przy wolnym miejscu czynnego komisariatu, model i poziom w polu car miejsca (przydziela koniec config.lua z Config.serviceCars.cop), wspólny cooldown car. Serwer rezerwuje miejsce na Config.patrol.respawn przed wysłaniem auta |
+| `cnr:patrol:failed` | - | zalogowany | klient nie postawił auta z ostatniego `cnr:patrol:take`. Serwer zwalnia miejsce, a przerwę skraca do Config.patrol.retry |
 | `cnr:car:service` | model z serviceCars albo "best" | alive | rola; baza, a dla policji też "police", dla medyka "hospital", dla mechanika "garage"; cywil tylko na zmianie taksówkowej; cooldown |
 | `cnr:weapon:buy` | weaponKey | civ, alive | poziom i kasa; baza lub "guns" bez gwiazdek, albo dzisiejszy handlarz (tylko cywil do market.stars, zniżka) |
 | `cnr:redzone:info` | "menu" \| "chat" | - | stan ruchomej strefy, czas, odległości i pierwsza trójka; "chat" (/redzone) pisze wiersze, "menu" (otwarcie Rozrywki) odsyła `cnr:ui` `redzones` |

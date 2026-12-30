@@ -60,6 +60,7 @@ Każdy ma test, chyba że napisano inaczej. Żadnego nie sprawdzono jeszcze w gr
 - Nowe testy z ostatnich trzech rund poprawek uruchomiono też bez poprawek: wtedy nie przechodzą. Wyjątkiem są podpowiedzi, bo to nowa rzecz.
 - Kod przeszukał DeepSeek, częściami po kilka plików. Każde zgłoszenie sprawdzono w kodzie. Większość okazała się fałszywa albo zgodna z zasadami trybu.
 - Codex przejrzał całe 0.7.8: pięć błędów, wszystkie naprawione i z testami. Przejście bazy z 0.7.7 sprawdził na próbnych danych, bez problemów.
+- Codex przejrzał też 0.7.9: dwa błędy naprawione. Trzeci zostaje: kto oszukuje pozycję, może zabrać auto z parkingu z daleka, wraca ono po 2 minutach.
 - Czat, administracja, ekipa, zlot i radio: ostatnie szukanie nic nie znalazło. Misje, redzone i skrytki: jeden prawdziwy błąd, naprawiony.
 
 ## Znane i zostawione
