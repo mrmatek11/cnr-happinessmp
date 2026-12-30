@@ -20,6 +20,8 @@ n.GetCarCharIsUsing = function() return 51 end
 n.GetCarSpeed = function() return speed end
 n.GetCarModel = function() return carModel end
 n.GetAllObjects = function(t)
+  assert(#t > 0 and t[1] == 0, "Array with invalid size")
+  assert(#t <= 1024, "Array too large")
   local count = 0
   for h, o in pairs(alive) do
     if o.model == BOOTH_MODEL then
@@ -44,7 +46,7 @@ n.GetOffsetFromObjectInWorldCoords = function(h, x, y, z)
   local o = alive[h]
   return o.x + x, o.y + y, o.z + z
 end
-n.CreateObject = function(model, x, y, z, network)
+n.CreateObjectNoOffset = function(model, x, y, z, network)
   local handle = nextHandle
   nextHandle = nextHandle + 1
   alive[handle] = { model = model, x = x, y = y, z = z }

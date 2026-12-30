@@ -9,7 +9,10 @@ local actions, handlers, timers = {}, {}, {}
 local keys, pad = Config.keys, Config.pad
 
 function CnR.uiReady() return ready end
-CnR.onStop(function() ready = false end) -- strona znika pierwsza, a inni jeszcze sprzątają
+CnR.onStop(function()
+  ready = false -- strona znika pierwsza, a inni jeszcze sprzątają
+  if page and WebUI.GetFocus() == page then WebUI.SetFocus(-1) end -- otwarte menu nie zostawia przejętej myszy
+end)
 
 -- CnR.ui("job", { text = "..." }): dane dla strony; nazwy i kształt są w kontrakcie
 function CnR.ui(name, data)
