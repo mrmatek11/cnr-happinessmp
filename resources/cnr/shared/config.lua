@@ -1024,7 +1024,7 @@ Config.places = {
     { kind = "police",   x = 1231.6, y = -89, z = 28.0, noRace = true }, -- South Slopes, Broker
 }
 
--- Budki szlabanów na mapie (model 21350196). police = true: ramiona tylko dla policjanta albo radiowozu.
+-- Budki szlabanów (model 21350196). police = true: ramiona tylko dla policjanta albo radiowozu; own = true: budkę stawia klient.
 -- NIESPRAWDZONE w grze.
 Config.barriers = {
     places = {
@@ -1035,6 +1035,7 @@ Config.barriers = {
         { x = 2238.01, y = 181.36, z = 5.62 }, -- dla każdego auta
         { x = -1318.46, y = 533.19, z = 12.12 }, -- dla każdego auta
         { x = 266.91, y = -219.51, z = 6.35 }, -- dla każdego auta
+        { x = -250.7, y = -590.7, z = 4.55, heading = 101.6, own = true }, -- wjazd na spawn, budkę stawiamy sami
     },
 }
 

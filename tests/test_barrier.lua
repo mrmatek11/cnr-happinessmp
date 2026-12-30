@@ -1,4 +1,4 @@
--- Szlabany na mapie: lokalne ramiona, otwieranie policyjne i ogólne, dwie budki East Holland, sprzątanie.
+-- Szlabany: ramiona lokalne, otwieranie policyjne i ogólne, dwie budki East Holland, własna budka przy spawnie, sprzątanie.
 if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")
 Client.reset()
@@ -9,7 +9,7 @@ local BOOTH_MODEL = 21350196
 local me, inCar, speed, carModel, role = { x = 0.0, y = 0.0, z = 0.0 }, false, 0.0, 0, "civ"
 local alive, nextHandle, created = {}, 1000, {}
 for i, p in ipairs(places) do
-  alive[100 + i] = { model = BOOTH_MODEL, x = p.x, y = p.y, z = p.z }
+  if not p.own then alive[100 + i] = { model = BOOTH_MODEL, x = p.x, y = p.y, z = p.z } end
 end
 n.GetPlayerId = function() return 1 end
 n.GetPlayerChar = function() return 7 end
@@ -153,7 +153,7 @@ deletedFrom(policeFrom)
 -- dwie budki East Holland naraz: obie dostają ramiona, jeden GetAllObjects na skan
 local scansBefore = Client.count(Client.calls, "Game.GetAllObjects")
 local eastFrom = #created + 1
-at(2, 0)
+at(2, 9)
 Mock.run(1100)
 assert(Client.count(Client.calls, "Game.GetAllObjects") - scansBefore == 1, "jeden GetAllObjects dla wszystkich miejsc")
 assert(#created == eastFrom + 3, "ramiona obu budek East Holland")
@@ -167,6 +167,54 @@ at(3, 3)
 Mock.run(2200)
 assert(math.abs(rot(created[eastFrom].handle)[2]) < 1e-9, "pierwsza budka opada")
 assert(math.abs(rot(created[eastFrom + 2].handle)[2] - 84) < 1e-9, "druga budka East Holland")
+
+-- własna budka przy spawnie (ostatnie miejsce): nie ma jej na mapie, stawia ją klient
+local ownIdx = #places
+assert(places[ownIdx].own and not places[ownIdx].police and places[ownIdx].heading == 101.6)
+local ownScan = Client.count(Client.calls, "Game.GetAllObjects")
+local createdBefore = #created
+inCar = false
+at(ownIdx, 3)
+Mock.run(1100)
+assert(Client.count(Client.calls, "Game.GetAllObjects") == ownScan, "spawn: bez szukania w mapie")
+assert(#created == createdBefore, "bliżej niż 5 m: budka nie powstaje na graczu")
+for i = 1, 7 do assert(alive[100 + i], "budka z mapy " .. i .. " nie skasowana") end
+
+local ownFrom = #created + 1
+at(ownIdx, 20)
+Mock.run(1100)
+assert(#created == ownFrom + 2, "własna budka i dwoje ramion")
+local ownBooth = created[ownFrom]
+assert(ownBooth.model == BOOTH_MODEL and ownBooth.network == false, "budka lokalna")
+assert(math.abs(ownBooth.x - places[ownIdx].x) < 1e-6 and math.abs(ownBooth.y - places[ownIdx].y) < 1e-6)
+assert(math.abs(ownBooth.z - (places[ownIdx].z + 0.61)) < 1e-6, "grunt nieznany: z wpisu + 0.61")
+local frozen = false
+for _, c in ipairs(Client.calls) do
+  if c.name == "Game.FreezeObjectPosition" and c.args[1] == ownBooth.handle then frozen = true break end
+end
+assert(frozen, "budka zamrożona")
+
+-- cywil w aucie otwiera własne miejsce jak ogólne
+inCar, speed, carModel = true, 4.0, regular
+setRole("civ")
+at(ownIdx, 3)
+Mock.run(2200)
+local ra, rb = rot(created[ownFrom + 1].handle), rot(created[ownFrom + 2].handle)
+assert(math.abs(ra[2] - 84) < 1e-9 and math.abs(rb[2] + 84) < 1e-9, "cywil otwiera własne")
+
+-- ktoś usunął budkę: następny skan stawia ją znów, tym razem na gruncie
+Client.natives.GetGroundZFor3dCoord = function() return true, 4.1 end
+alive[ownBooth.handle] = nil
+at(ownIdx, 20)
+Mock.run(1100)
+assert(#created == ownFrom + 5, "budka odtworzona z ramionami")
+assert(math.abs(created[ownFrom + 3].z - 4.71) < 1e-6, "grunt + 0.61")
+
+-- odjazd: własna budka i ramiona znikają
+inCar = false
+me = { x = 0.0, y = 0.0, z = 0.0 }
+Mock.run(1200)
+assert(not alive[created[ownFrom + 3].handle], "własna budka znika po odjeździe")
 
 -- powrót: nowe ramiona, sprzątanie po odjechaniu i w CnR.onStop
 local returnFrom = #created + 1

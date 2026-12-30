@@ -14,6 +14,7 @@
 - NIESPRAWDZONE w grze. Nitro kupowane tylko w warsztacie (zakładka Warsztat i `/nitro`): 5 strzałów za $1500, pamiętane na serwerze dla auta. Klawisz X za kierownicą daje na 1 s lekkie przyspieszenie do 38 m/s i płomień z wydechu u wszystkich; nie działa w wyścigu, drifcie ani w skoku. HUD pokazuje strzały i klawisz X.
 - NIESPRAWDZONE w grze. Szlabany na wszystkich budkach z mapy (policyjne przy komisariatach i ogólne): lokalne ramiona unoszą się w 2 s do 84 stopni, gdy auto podjedzie na 6 m wolniej niż 5 m/s, i opadają po odjeździe dalej niż 10 m. Przy policyjnych otwierają się tylko dla policjanta albo radiowozu, przy ogólnych dla każdego auta. Dwie budki East Holland działają naraz, pozostałe tylko najbliższe.
 - NIESPRAWDZONE w grze. Strefa bezpieczna na spawnie: zielone koło na radarze. Bez gwiazdek nikt cię tu nie trafi, ale kto strzela albo jest poszukiwany, ochrony nie ma.
+- NIESPRAWDZONE w grze. Szlabany na budkach z mapy i na wjeździe na spawn, gdzie budkę stawia klient (policyjne przy komisariatach i ogólne): lokalne ramiona unoszą się w 2 s do 84 stopni, gdy auto podjedzie na 6 m wolniej niż 5 m/s, i opadają po odjeździe dalej niż 10 m. Przy policyjnych otwierają się tylko dla policjanta albo radiowozu, przy ogólnych dla każdego auta. Dwie budki East Holland działają naraz, pozostałe tylko najbliższe.
 
 ## 0.7.7
 
