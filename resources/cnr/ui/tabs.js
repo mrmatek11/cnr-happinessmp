@@ -121,12 +121,12 @@ function firstStep() {
   const job = filled(S.job);
   if (st().role !== "civ") return {};
   if (!job && (needs("truck") || needs("car"))) return {
-    text: t("ui_job_truck"), action: button(t("ui_first_start"), "trucker", "", { reason: needClean(), cls: "primary" }),
+    text: t("ui_job_truck"), action: button(t("ui_first_start"), "trucker", "", { reason: needClean() }),
   };
   if (["truck", "truckload"].includes(job?.kind)) return {
-    text: t(job.kind === "truck" ? "ui_first_drive" : "ui_first_load"), action: button(t("place_trucker"), "trucker", "", { cls: "primary" }),
+    text: t(job.kind === "truck" ? "ui_first_drive" : "ui_first_load"), action: button(t("place_trucker"), "trucker", ""),
   };
-  if (!job && needs("rob")) return { text: t("ui_first_rob"), action: button(t("ui_guide"), "guide", "", { cls: "primary" }) };
+  if (!job && needs("rob")) return { text: t("ui_first_rob"), action: button(t("ui_guide"), "guide", "") };
   return {};
 }
 
@@ -201,18 +201,19 @@ const VIEWS = {
     const s = st(), x = xpInfo(), all = unlocks(), step = firstStep(), job = filled(S.job);
     const next = Math.min(...all.filter(e => e.level > s.level).map(e => e.level));
     const action = job ? "work" : step.text ? "daily" : s.role === "cop" ? "wanted" : "work";
+    const location = !s.stars && S.catalog.useKey && S.texts.ui_base_use && t("ui_base_use", S.catalog.useKey).trim();
     const hint = step.text || job?.text || (JOBS[s.role] ? t("ui_job_" + JOBS[s.role]) : t("ui_need_role"));
     return [
       levelBlock(roleName(s.role), s.level, s.xp, x, "level"),
       s.rank && rankBlock(s),
       h("div.mission", { "data-k": "mission" },
-        glyph(job ? "pin" : "daily"),
-        h("div", null, h("h2", null, t(job ? "ui_job_now" : "ui_next_action")), h("p", null, rich(hint))),
-        step.action || button([t("ui_tab_" + action), glyph("arrow")], "tab", action, { cls: "primary" })),
+        h("h2", null, glyph(job ? "pin" : "daily"), t(job ? "ui_job_now" : "ui_next_action")),
+        h("p", null, rich(hint)),
+        step.action || button([t("ui_tab_" + action), glyph("arrow")], "tab", action)),
       h("div.line.disclosure", null, h("h2", null, t(S.expanded ? "ui_all_unlocks" : "ui_next_unlocks")),
         button(t(S.expanded ? "ui_next_unlocks" : "ui_all_unlocks"), "unlocks", "", { pressed: !!S.expanded })),
       S.expanded || !Number.isFinite(next) ? unlockList(all, s.level, "all") : unlockList(all.filter(e => e.level === next), s.level, "next"),
-      !s.stars && S.catalog.useKey && h("p.location", { "data-k": "base" }, glyph("pin"), t("ui_base_use", S.catalog.useKey)),
+      location && h("p.location", { "data-k": "base" }, glyph("pin"), location),
     ];
   },
 
