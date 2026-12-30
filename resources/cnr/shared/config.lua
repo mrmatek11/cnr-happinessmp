@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.7.4",
+    version = "0.7.5",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -668,9 +668,10 @@ Config = {
     },
 
     trucker = {
-        sprite = 33, talk = 3, heading = 270, full = 1000, rental = 30,
+        sprite = 58, talk = 3, heading = 270, full = 1000, rental = 30,
         lane = { { -291, -609 }, { -288.5, -617 }, { -285, -625 } }, z = 3.9, halfLength = 6.5, halfWidth = 2.8,
         yard = { lane = { { -2008, -451.4 }, { -2024, -451.4, 90 } }, z = 3.5 }, -- podjazd placu w Acter, przodem do wyjazdu
+        bay = 2.5,                  -- promień koła na stanowisku odbioru
         margin = 0.5, lease = 12000, retry = 1000, wait = 25000, replace = 10000,
         abandon = 120000, roll = 110, overturned = 8000, enter = 4, -- czasy w ms, wejście w metrach
         stops = { 18, 19, 20, 21, 23, 25, 28, 29, 37, 40, 45, 46, 47, 48 },
@@ -876,7 +877,7 @@ Config = {
         colours = {                 -- typ miejsca -> kolor koła; bez wpisu nie ma koła
             base = { 255, 170, 0 }, garage = { 0, 190, 255 }, dealer = { 170, 90, 255 }, guns = { 230, 50, 50 },
             bank = { 40, 170, 70 }, clothes = { 255, 110, 190 }, hospital = { 120, 235, 215 }, police = { 60, 110, 255 },
-            docks = { 255, 120, 60 }, yard = { 255, 170, 0 }, shop = { 240, 240, 240 }, food = { 240, 240, 240 }, bar = { 240, 240, 240 }, club = { 240, 240, 240 },
+            docks = { 255, 120, 60 }, shop = { 240, 240, 240 }, food = { 240, 240, 240 }, bar = { 240, 240, 240 }, club = { 240, 240, 240 },
         },
     },
     npc = {

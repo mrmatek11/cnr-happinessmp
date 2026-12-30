@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 0.7.5
+
+- NIESPRAWDZONE w grze. Miejsca odbioru towaru mają jedną ikonę ciężarówki na mapie zamiast znaku zapytania. Przy nowych bazach były dwie takie same naraz, a napisy nad dyspozytorem nachodziły na siebie.
+- Każde stanowisko odbioru ma żółte koło i napis na ziemi.
+
 ## 0.7.4
 
 - NIESPRAWDZONE w grze. Strzelaniny mają na mapie własną ikonę. Wcześniej wyglądały jak garaże.

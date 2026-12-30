@@ -340,6 +340,27 @@ n.GetDriverOfCar = function() return driver end
 n.WarpCharFromCarToCoord = function() driver = 0 end
 Mock.builtin("scriptInit")
 CnR.spawned = true
+do -- jedna własna ikona na bazę, a przy dyspozytorze koła na wszystkich stanowiskach, tylko dla cywila
+  local drawn, xyz, old, role = {}, n.GetCharCoordinates, n.DrawCheckpoint, CnR.state.role
+  n.DrawCheckpoint = function(x, y) drawn[x .. " " .. y] = true end
+  for id, site in ipairs(cfg.sites) do
+    local at = cfg.spots[id]
+    n.GetCharCoordinates = function() return at.x + 0.0, at.y + 0.0, at.z + 0.0 end
+    local function bays(want)
+      drawn = {}
+      Mock.run(1500)
+      for _, bay in ipairs(site.lane) do
+        assert((drawn[(bay[1] + 0.0) .. " " .. (bay[2] + 0.0)] or false) == want, "stanowisko w bazie " .. id)
+      end
+    end
+    CnR.state.role = "civ"; bays(true)
+    CnR.state.role = "cop"; bays(false)
+  end
+  local icons = 0
+  for _, c in ipairs(Client.calls) do if c.name == "Game.ChangeBlipSprite" and c.args[2] == cfg.sprite then icons = icons + 1 end end
+  assert(icons == #cfg.spots, "ikony baz")
+  n.GetCharCoordinates, n.DrawCheckpoint, CnR.state.role = xyz, old, role
+end
 Mock.fire(0, "cnr:trucker:spawn", 1, "BURRITO", 1, 1)
 Mock.run(500)
 assert(Client.count(Client.sent, "cnr:trucker:blocked") == 1 and Client.count(Client.calls, "Game.CreateCar") == 0)
