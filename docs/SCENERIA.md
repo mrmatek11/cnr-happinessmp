@@ -6,7 +6,7 @@ Układ jest w `Config.scenery` na końcu `shared/config.lua`. Każdy klient staw
 
 [Plan placu w skali](spawn-plan.svg) pokazuje strefy, stanowiska i osie dróg. Najedź na obiekt, aby odczytać nazwę i obrót.
 
-## Baza i salon w 0.6.8
+## Baza i salon w 0.6.9
 
 **NIESPRAWDZONE w grze.** Postać bazy stoi na wysepce przy latarni, 9,5 m od startu. Pozycję postaci, rozmowy, koła i ikony określa `Config.places[43].npc`. Współrzędne samego miejsca pozostają środkiem strefy zakupów i garażu oraz celem tras, dostaw i teleportu. Poprawka administratora przez `/place set` zastępuje obie pozycje.
 
