@@ -37,6 +37,8 @@ local function place(at, room)
     local interior = Game.GetInteriorAtCoords(at.x + 0.0, at.y + 0.0, at.z + 0.0)
     Game.LoadSceneForRoomByKey(interior, Game.GetHashKey(room))
     Game.SetRoomForCharByKey(char, Game.GetHashKey(room))
+  else
+    Game.ClearRoomForChar(char) -- NIESPRAWDZONE w grze: bez tego na ulicy zostaje pokój wnętrza
   end
 end
 

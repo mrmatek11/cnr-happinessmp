@@ -158,7 +158,7 @@ for _, c in ipairs(Client.calls) do
 end
 assert(count("SetRoomForCharByKey") == #spot.enemies + 1, "gracz i każdy przeciwnik ma pokój")
 Mock.fire(0, "cnr:mission:end", 3, true)
-assert(pos.x == spot.x and alive() == 0, "koniec sprząta żywych")
+assert(pos.x == spot.x and alive() == 0 and count("ClearRoomForChar") == 1, "koniec sprząta żywych i pokój")
 fresh(5)
 Mock.fire(0, "cnr:mission:go", 5, 1, 0, 1000)
 Mock.run(Config.tick * 2)

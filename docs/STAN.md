@@ -26,6 +26,7 @@ Nowszych zmian nikt jeszcze nie potwierdził w grze.
 | Strefa bezpieczna na spawnie, koło na radarze | tak | nie |
 | Kierunkowskazy, awaryjne, ręce do góry, kamera w pauzie | tak | nie, nie wiadomo też, czy widzą je inni gracze |
 | Podpowiedzi „Czy wiesz, że...” na czacie, `/tips` | tak | nie |
+| Nowy wygląd czatu (lekkie szkło) | tak, i obejrzany na zrzucie z gry | nie |
 | Policja z gry w pełnej liczbie | nie | nie |
 
 ## 0.7.8: naprawione błędy
@@ -38,7 +39,7 @@ Każdy ma test, chyba że napisano inaczej. Żadnego nie sprawdzono jeszcze w gr
 - **Auta:** karetka i auto mechanika znikają po zejściu ze służby. Ciężarówka przestaje być śledzona dopiero po schowaniu. Awaryjne gasną po jednym naciśnięciu także po powrocie do auta. Auto do naprawy ładuje się ponownie po nieudanej próbie (bez testu).
 - **Gangi:** zaproszenie wygasa, gdy zapraszający wyjdzie. Nazwa nie powtórzy się przez wielkość polskiej litery.
 - **Wzgórze i klub:** dwóch obcych nie zbiera naraz punktów przez wspólnego kolegę. Taniec nie przechodzi na następną noc.
-- **Misje:** gracz i przeciwnicy dostają właściwy pokój we wnętrzu.
+- **Misje:** gracz i przeciwnicy dostają właściwy pokój we wnętrzu, a po wyjściu gracz przestaje do niego należeć.
 - **Menu i HUD:** `/lang` zmienia też język strony. Przy otwartym kole broni nie działają E, M, F7 i Z (bez testu). Znacznik fal znika po zmianie roli (bez testu).
 - **Skok:** premia obejmuje też XP.
 - **Administracja:** nieudany zapis bana nie kasuje poprzedniego. Wyłączenie miejsca kasuje zadania graczy, których rozłączyło.
@@ -49,7 +50,7 @@ Każdy ma test, chyba że napisano inaczej. Żadnego nie sprawdzono jeszcze w gr
 - Pełny zestaw testów: wszystkie części przechodzą, testy Lua 79 z 79.
 - Nowe testy z ostatnich trzech rund poprawek uruchomiono też bez poprawek: wtedy nie przechodzą. Wyjątkiem są podpowiedzi, bo to nowa rzecz.
 - Kod przeszukał DeepSeek, częściami po kilka plików. Każde zgłoszenie sprawdzono w kodzie. Większość okazała się fałszywa albo zgodna z zasadami trybu.
-- Czat, administracja, ekipa, zlot i radio: ostatnie szukanie nic nie znalazło.
+- Czat, administracja, ekipa, zlot i radio: ostatnie szukanie nic nie znalazło. Misje, redzone i skrytki: jeden prawdziwy błąd, naprawiony.
 
 ## Znane i zostawione
 

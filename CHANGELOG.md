@@ -14,6 +14,8 @@
 - Nie da się założyć drugiego gangu o nazwie różniącej się tylko wielkością polskiej litery. Na wzgórzu dwóch obcych nie zbiera już naraz punktów przez wspólnego kolegę.
 - NIESPRAWDZONE w grze. Kto strzela ze strefy bezpiecznej, traci w niej ochronę także na serwerze. Karetka i auto mechanika znikają po zejściu ze służby, a policjant wracający do przerwanego zadania dostaje kamizelkę. Komenda `/lang` zmienia też język menu i HUD. Premia obejmuje XP za skok.
 - Co 6 minut na czacie pojawia się jedna podpowiedź „Czy wiesz, że...”: klawisze, komendy i sposoby na zarobek, dobrane do roli. `/tips` je wyłącza.
+- NIESPRAWDZONE w grze. Nowy wygląd czatu: wiadomości w półprzezroczystych dymkach jak lekkie szkło, kolorowe plakietki ról, a otwarty czat to jedna tafla z polem i podpowiedziami komend.
+- NIESPRAWDZONE w grze. Po wyjściu z misji we wnętrzu gracz nie zostaje przypisany do pokoju tego wnętrza.
 - Areszt rannego kierowcy kończy jego kurs ciężarówką. Wcześniej kurs zostawał i dało się go wznowić po wyjściu z więzienia. Ranny nie użyje też `/quit`.
 - Mniej wywołań gry na klatkę w pętlach klienta.
 - NIESPRAWDZONE w grze. Policja z gry przyjeżdża w takiej liczbie jak w trybie dla jednego gracza (`SetPoliceDispatchReduced(false)`), dotąd była połowa.
