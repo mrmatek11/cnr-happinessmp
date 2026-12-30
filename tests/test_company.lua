@@ -182,6 +182,7 @@ for i, cargo in ipairs(cfg.cargo) do
   start = start - spec.price
   assert(q.money == start and CnR.ownedCar(q, key))
   at(q, spot, true)
+  row = board(q, spot)[truck.orders + i] -- przez zakupy poprzednie zlecenie mogło wygasnąć
   fire(q, "own", row.id)
   local j = assert(q.job)
   arrive(q)

@@ -54,6 +54,12 @@
     "price": 4000
   },
   {
+    "name": "Rhapsody",
+    "group": "cars",
+    "level": 3,
+    "price": 4200
+  },
+  {
     "name": "Peyote",
     "group": "cars",
     "level": 3,
@@ -90,10 +96,22 @@
     "price": 7000
   },
   {
+    "name": "Regina",
+    "group": "cars",
+    "level": 4,
+    "price": 7000
+  },
+  {
     "name": "Ruiner",
     "group": "cars",
     "level": 4,
     "price": 7000
+  },
+  {
+    "name": "Gang Burrito",
+    "group": "cars",
+    "level": 4,
+    "price": 7500
   },
   {
     "name": "Buccaneer",
@@ -180,6 +198,12 @@
     "price": 16000
   },
   {
+    "name": "Prison Bus",
+    "group": "cars",
+    "level": 7,
+    "price": 16000
+  },
+  {
     "name": "Sentinel",
     "group": "sport",
     "level": 7,
@@ -252,6 +276,12 @@
     "price": 24000
   },
   {
+    "name": "Wayfarer",
+    "group": "bikes",
+    "level": 9,
+    "price": 24000
+  },
+  {
     "name": "Tampa",
     "group": "cars",
     "level": 10,
@@ -282,6 +312,12 @@
     "price": 28000
   },
   {
+    "name": "Angel",
+    "group": "bikes",
+    "level": 10,
+    "price": 30000
+  },
+  {
     "name": "Sabre GT Drift",
     "group": "drift",
     "level": 10,
@@ -292,6 +328,12 @@
     "group": "sport",
     "level": 10,
     "price": 30000
+  },
+  {
+    "name": "Bati 800",
+    "group": "bikes",
+    "level": 10,
+    "price": 32000
   },
   {
     "name": "Huntley Sport",
@@ -310,6 +352,12 @@
     "group": "suv",
     "level": 11,
     "price": 35000
+  },
+  {
+    "name": "Daemon",
+    "group": "bikes",
+    "level": 11,
+    "price": 36000
   },
   {
     "name": "Packer",
@@ -342,6 +390,12 @@
     "price": 40000
   },
   {
+    "name": "Innovation",
+    "group": "bikes",
+    "level": 12,
+    "price": 40000
+  },
+  {
     "name": "Hexer",
     "group": "bikes",
     "level": 12,
@@ -354,6 +408,18 @@
     "price": 43000
   },
   {
+    "name": "Diabolus",
+    "group": "bikes",
+    "level": 13,
+    "price": 44000
+  },
+  {
+    "name": "Lycan",
+    "group": "bikes",
+    "level": 13,
+    "price": 46000
+  },
+  {
     "name": "Serrano",
     "group": "suv",
     "level": 13,
@@ -363,6 +429,12 @@
     "name": "Buffalo Drift",
     "group": "drift",
     "level": 13,
+    "price": 50000
+  },
+  {
+    "name": "Nightblade",
+    "group": "bikes",
+    "level": 14,
     "price": 50000
   },
   {
@@ -390,8 +462,20 @@
     "price": 54000
   },
   {
+    "name": "Wolfsbane",
+    "group": "bikes",
+    "level": 15,
+    "price": 56000
+  },
+  {
     "name": "Banshee",
     "group": "sport",
+    "level": 15,
+    "price": 58000
+  },
+  {
+    "name": "Double T Custom",
+    "group": "bikes",
     "level": 15,
     "price": 58000
   },
@@ -412,6 +496,12 @@
     "group": "drift",
     "level": 15,
     "price": 62000
+  },
+  {
+    "name": "Revenant",
+    "group": "bikes",
+    "level": 16,
+    "price": 64000
   },
   {
     "name": "SuperGT",
@@ -436,6 +526,12 @@
     "group": "drift",
     "level": 17,
     "price": 74000
+  },
+  {
+    "name": "Hakuchou Custom",
+    "group": "bikes",
+    "level": 18,
+    "price": 76000
   },
   {
     "name": "Comet",

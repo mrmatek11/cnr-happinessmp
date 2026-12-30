@@ -87,6 +87,7 @@ CnR.on("cnr:car:park", { CnR.str(16) }, { role = "civ", alive = true }, function
   if player.stars > 0 or player.race or player.rob then return CnR.say(player, "not_now") end
   local pos = CnR.position(player)
   if not pos or not CnR.byGarage(pos) then return CnR.say(player, "garage_where") end
+  if player.garageTruck and player.garageTruck.car_key == key then player.garageTruck = nil end
   CnR.send(player, "cnr:car:park", key)
 end)
 

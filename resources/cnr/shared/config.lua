@@ -129,11 +129,15 @@ Config = {
         knife   = { id = 3,  ammo = 1,   price = 150,   level = 1 },
         pistol  = { id = 7,  ammo = 120, price = 600,   level = 2 },
         shotgun = { id = 11, ammo = 40,  price = 1500,  level = 4 },
+        sawnoff = { id = 26, ammo = 30,  price = 2000,  level = 5 },
         uzi     = { id = 12, ammo = 300, price = 2500,  level = 6 },
+        cz75    = { id = 27, ammo = 120, price = 2700,  level = 7 },
         deagle  = { id = 9,  ammo = 80,  price = 3000,  level = 8 },
         mp5     = { id = 13, ammo = 300, price = 4500,  level = 10 },
         molotov = { id = 5,  ammo = 5,   price = 5000,  level = 12 },
+        pipebomb = { id = 28, ammo = 5,  price = 5500,  level = 13 },
         ak47    = { id = 14, ammo = 240, price = 8000,  level = 14 },
+        sweeper = { id = 22, ammo = 40,  price = 9000,  level = 15 },
         m4      = { id = 15, ammo = 240, price = 10000, level = 16 },
         sniper  = { id = 17, ammo = 30,  price = 15000, level = 20 },
     },
@@ -606,6 +610,23 @@ Config = {
         double      = { group = "bikes", model = "DOUBLE",      price = 52000, level = 14 },
         hakuchou    = { group = "bikes", model = "HAKUCHOU",    price = 70000, level = 17 },
         hellfury    = { group = "bikes", model = "HELLFURY",    price = 90000, level = 19 },
+        -- z addonu tlad_vehicles; bez niego na serwerze te modele się nie pojawią
+        rhapsody    = { group = "cars",  model = "RHAPSODY",    price = 4200,  level = 3 },
+        regina      = { group = "cars",  model = "REGINA",      price = 7000,  level = 4 },
+        gburrito    = { group = "cars",  model = "GBURRITO",    price = 7500,  level = 4 },
+        pbus        = { group = "cars",  model = "PBUS",        price = 16000, level = 7 },
+        wayfarer    = { group = "bikes", model = "WAYFARER",    price = 24000, level = 9 },
+        angel       = { group = "bikes", model = "ANGEL",       price = 30000, level = 10 },
+        bati1       = { group = "bikes", model = "BATI",        price = 32000, level = 10 },
+        daemon      = { group = "bikes", model = "DAEMON",      price = 36000, level = 11 },
+        innovation  = { group = "bikes", model = "INNOVATION",  price = 40000, level = 12 },
+        diabolus    = { group = "bikes", model = "DIABOLUS",    price = 44000, level = 13 },
+        lycan       = { group = "bikes", model = "LYCAN",       price = 46000, level = 13 },
+        nightblade  = { group = "bikes", model = "NIGHTBLADE",  price = 50000, level = 14 },
+        wolfsbane   = { group = "bikes", model = "WOLFSBANE",   price = 56000, level = 15 },
+        double2     = { group = "bikes", model = "DOUBLE2",     price = 58000, level = 15 },
+        revenant    = { group = "bikes", model = "REVENANT",    price = 64000, level = 16 },
+        hakuchou2   = { group = "bikes", model = "HAKUCHOU2",   price = 76000, level = 18 },
     },
     -- Zaproszenie na Discorda: /discord i koło obok startu, 5 m od dyspozytora i od wjazdu aut.
     discord = { link = "discord.gg/H5VD23DQWa", kind = "discord", x = -281.5, y = -600.5, z = 5.2, colour = { 88, 101, 242 }, command = 8 }, -- command: z tylu metrów widać /rob na HUD-zie
@@ -628,7 +649,7 @@ Config = {
         cop = { { model = "POLICE", level = 1 }, { model = "POLICE3", level = 1 }, { model = "POLICEB", level = 3 }, { model = "POLICE2", level = 5 },
             { model = "POLICEW", level = 6 }, { model = "POLICE4", level = 8 }, { model = "POLPATRIOT", level = 10 }, { model = "FBI", level = 15 }, { model = "NOOSE", level = 20 } },
         med = { { model = "AMBULANCE", level = 1 } },
-        mech = { { model = "BOBCAT", level = 1 } }, -- TOWTRUCK jest tylko w epizodzie 1, a serwer ma 2
+        mech = { { model = "BOBCAT", level = 1 }, { model = "TOWTRUCK", level = 3 } }, -- TOWTRUCK z addonu tlad_vehicles
         taxi = { { model = "TAXI", level = 1 } },   -- cywil w czasie zmiany na taksówce
     },
     carCooldown = 60000,

@@ -33,6 +33,14 @@ assert(park(Config.base))
 Mock.fire(1, "cnr:car:call", "blista")
 assert(not Mock.last(1, "cnr:car:spawn"), "schowanie nie zeruje przerwy")
 
+-- schowanie ciężarówki czyści śledzone auto
+Mock.now = Mock.now + Config.carCooldown
+assert(CnR.addCar(p, "burrito", 27))
+Mock.fire(1, "cnr:car:call", "burrito")
+assert(p.garageTruck and p.garageTruck.car_key == "burrito")
+assert(park(Config.base, "burrito"))
+assert(not p.garageTruck, "schowana ciężarówka")
+
 if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")
 Client.reset()

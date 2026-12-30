@@ -86,7 +86,8 @@ CnR.on("cnr:med:up", {}, {}, function(player)
 
   if not reviver or not reviver.earns then return end
   local medic = reviver.medic
-  if CnR.players[medic.id] ~= medic or not CnR.pairReady("revive", medic, player) then return end
+  if CnR.players[medic.id] ~= medic or medic.role ~= "med" or not CnR.able(medic)
+    or not CnR.pairReady("revive", medic, player) then return end
   local bonus = CnR.bonus(medic, "revive")
   local money, xp = math.floor(Config.medic.reward * bonus), math.floor(Config.medic.xp * bonus)
   CnR.pay(medic, money)
