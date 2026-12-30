@@ -1,5 +1,5 @@
 -- Stan klienta po zdarzeniach z autem: śmierć poza autem i w aucie, wrak z ciałem, kradzież przez przechodnia,
--- a potem zwykłe wezwanie i auto z panelu admina. Zajęte blokuje tylko gracz w starym aucie.
+-- a potem zwykłe wezwanie i auto z panelu admina. Zajęte blokuje gracz w starym aucie (kierowca albo pasażer).
 if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")
 Client.reset()
@@ -14,7 +14,7 @@ Mock.builtin("scriptInit")
 CnR.spawned = true
 
 local nextHandle = 100
--- state: nil, "puste", "cialo", "wrak", "kradziez", "gracz". Zwraca numer starego auta.
+-- state: nil, "puste", "cialo", "wrak", "kradziez", "gracz", "kolega". Zwraca numer starego auta.
 local function spawn(state, ...)
   local h = nextHandle
   nextHandle = nextHandle + 1
@@ -24,9 +24,11 @@ local function spawn(state, ...)
   n.IsCarDead = function() return state == "wrak" end
   n.GetDriverOfCar = function()
     if state == "gracz" then return 1 end
-    if state == "kradziez" then return 7 end
+    if state == "kradziez" or state == "kolega" then return 7 end
     return 0
   end
+  n.DoesCharExist = function(ped) return ped > 0 end
+  n.IsThisPedAPlayer = function() return state == "kolega" end
   n.GetNumberOfPassengers = function() return state == "cialo" and 1 or 0 end
   if state then CnR.dispatchCar(h, "blista") end
   hear(...)
@@ -39,9 +41,13 @@ spawn("puste", "BLISTA", 27, "blista", -1, -1, -1, -1, -1, 44)
 assert(count("CreateCar") == 1 and Client.count(Client.sent, "cnr:car:failed") == 0, "puste auto: postawione")
 assert(Client.log[#Client.log]:find("car:spawn model=BLISTA ok ") and Client.log[#Client.log]:find("exists=yes"), "puste auto: log")
 
--- śmierć w aucie: ciało na miejscu pasażera, ale to nie gracz
+-- inny gracz prowadzi stare auto: nie wolno go skasować
+spawn("kolega", "BLISTA", 27, "blista", -1, -1, -1, -1, -1, 44)
+assert(count("CreateCar") == 0 and count("DeleteCar") == 0, "kolega za kierownicą: odmowa")
+
+-- ktoś na miejscu pasażera: gra nie mówi, czy to gracz, więc odmowa
 spawn("cialo", "BLISTA", 27, "blista", -1, -1, -1, -1, -1, 44)
-assert(count("CreateCar") == 1, "ciało w aucie: postawione")
+assert(count("CreateCar") == 0 and count("DeleteCar") == 0, "pasażer: odmowa")
 
 -- wrak z ciałem: nie blokuje nowego auta
 spawn("wrak", "BLISTA", 27, "blista", -1, -1, -1, -1, -1, 44)

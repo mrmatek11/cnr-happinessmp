@@ -405,10 +405,14 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
     end
     -- Wrak nie blokuje nowego auta, nawet z ciałem w środku albo gdy gra nie chce go skasować.
     local wreck = exists() and Game.IsCarDead(car)
-    -- Zajęte blokuje tylko, gdy gracz sam jest w starym aucie. Auto skradzione przez przechodnia (żywy
-    -- kierowca-ped) to już nie nasze: podstawiamy nowe, a stare kasujemy niżej albo gra je zabiera.
+    -- Gracz w starym aucie (kierowca albo pasażer) blokuje nowe. Przechodzień, który je ukradł, nie.
+    local stolen = false
+    if exists() and not Game.IsCharInCar(char, car) and Game.GetNumberOfPassengers(car) == 0 then
+      local driver = Game.GetDriverOfCar(car)
+      stolen = driver and driver > 0 and driver ~= char and Game.DoesCharExist(driver) and not Game.IsThisPedAPlayer(driver)
+    end
     if CnR.truckBusy and CnR.truckBusy() or next(pendingCars)
-        or exists() and not wreck and (Game.IsCharInCar(char, car) or Game.GetDriverOfCar(car) == char) then
+        or exists() and not wreck and not stolen and CnR.rideBusy(car) then
       Game.MarkModelAsNoLongerNeeded(model)
       return refuse("garage_busy")
     end

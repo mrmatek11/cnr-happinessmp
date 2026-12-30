@@ -253,9 +253,9 @@ assert(CnR.ownedCar(q, "flatbed").health == 740)
 -- klient odmówił wymiany: stara ciężarówka dalej zgłasza szkody
 local before = q.garageTruck
 q.garageTruck, q.carUndo = nil, { id = 9999, truck = before, issue = issued[9] }
-car("failed", 9998)
+car("failed", 9998, "garage_busy")
 assert(not q.garageTruck)
-car("failed", 9999)
+car("failed", 9999, "cancelled")
 assert(q.garageTruck == before and before.issue == issued[9])
 -- naprawa cofa szkody, ale nie podnosi wraka
 CnR.fixTruck(q)
