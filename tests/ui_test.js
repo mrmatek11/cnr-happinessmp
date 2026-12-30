@@ -623,6 +623,9 @@ const tests = {
     await tab(page, "mycars");
     await calls(page);
     eq(await page.locator("[data-act=park]").count(), 0, "bez auta w świecie");
+    await emit(page, "state", state({ stars: 3 }));
+    eq(await page.locator("[data-act=callcar]").first().getAttribute("aria-disabled"), null, "poszukiwany przywoła auto");
+    await emit(page, "state", state());
     await page.click("[data-act=garage]");
     eq(await calls(page), [["garage"]], "trasa do garażu");
     await emit(page, "garage", { active: "blista" });

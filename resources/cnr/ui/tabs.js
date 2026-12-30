@@ -419,7 +419,7 @@ const VIEWS = {
           h("div.acts", null, selling
             ? [button(t("ui_sell"), "sell", car.key, { cls: "danger" }), button(t("ui_cancel"), "unconfirm", "")]
             : [active && civ && button(t("ui_park"), "park", "", { reason: needClean(), cls: "primary" }),
-              button(t(active ? "ui_recall" : "ui_call"), "callcar", car.key, { reason: reason || needClean() }),
+              button(t(active ? "ui_recall" : "ui_call"), "callcar", car.key, { reason }),
               canSell && button(t("ui_sell"), "confirm", "sell:" + car.key, { reason })]));
       })),
       !canSell && owned.length ? note(t("ui_sell_where"), "where") : null,
