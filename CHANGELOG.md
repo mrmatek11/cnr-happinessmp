@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 0.7.14
+
+- Ekran logowania od nowa: formularz na ciemnym klinie z lewej, miasto na całym ekranie, na dole gracze, zdarzenie, nowości i Discord. Gdy kamera gry nie ruszy, tłem jest rysowana panorama z mostem.
+- Przy logowaniu nie ma już Esc. Bez konta nie było do czego wracać.
+
 ## 0.7.13
 
 - Nowy ekran logowania: widok miasta z kamery gry, obok formularza liczba graczy w rolach, zdarzenia, nowości i adres Discorda. NIESPRAWDZONE w grze.

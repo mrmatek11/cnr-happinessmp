@@ -2,9 +2,10 @@
 
 Stan na 30.12.2026. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
 
-- **Na serwerze publicznym** od 30.12.2026 20:18 jest 0.7.11.
-- **0.7.13 jest niewgrane.** Ekran logowania z widokiem miasta i zapamiętanie komputera. NIESPRAWDZONE w grze.
-- **0.7.12 jest niewgrane.** Pokoje przeciwników i NPC, przywołanie auta z gwiazdkami, czerwone redzone na mapie. NIESPRAWDZONE w grze.
+- **Na serwerze publicznym** od 30.12.2026 20:49 jest 0.7.13.
+- **0.7.14 jest niewgrane.** Nowy układ ekranu logowania, bez Esc.
+- **0.7.13** Widok miasta przy logowaniu i zapamiętanie komputera. NIESPRAWDZONE w grze.
+- **0.7.12** Pokoje przeciwników i NPC, przywołanie auta z gwiazdkami, czerwone redzone na mapie. NIESPRAWDZONE w grze.
 - W 0.7.11 do sprawdzenia pozostają przywołanie radiowozu, zajętość węzłów drogi, kasowanie auta i wykrycie wraku. Klient może przemilczeć zniszczenie. Sam raport nie skróci czasu serwera.
 
 „Testy” to testy automatyczne na atrapie gry. Nie pokazują, jak coś wygląda ani czy działa u innych graczy. Do tego jest kolumna „W grze”.

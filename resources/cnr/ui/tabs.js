@@ -761,32 +761,39 @@ function passwordField(name, label, auto) {
 const langSwitch = () => h("div.seg", { "data-k": "lang" },
   [["pl", "Polski"], ["en", "English"]].map(([id, name]) => button(name, "lang", id, { pressed: S.lang === id })));
 
+// Ekran wejścia: za nim miasto z kamery gry, a gdy kamera nie ruszy, rysowana panorama.
+function arrival() {
+  return h("div.arrival", { "data-k": "menu-login", class: S.city ? "live" : "" },
+    !S.city && skyline(),
+    h("section.panel.login", { role: "dialog", "aria-label": t("ui_login_title") },
+      h("h1", null, t("ui_login_title")), h("main", null, loginView()),
+      h("div.foot", null, langSwitch(), h("details.legal", { open: document.querySelector(".login details")?.open },
+        h("summary", null, t("ui_saved_data")), h("p", null, t("ui_data_info", S.catalog.keyDays))))),
+    lobbyView());
+}
+
 function lobbyView() {
   const d = S.lobby, n = d?.online, link = S.catalog.discord;
   const time = d?.ends > Date.now() ? clock(d.ends - Date.now()) : "";
+  const event = d?.kind ? [t("activity_" + d.kind), time] : time ? [t("ui_next_event"), time] : null;
   return h("aside.lobby", null,
-    h("h2", null, t("ui_lobby")),
-    n && h("div.population", null, t("ui_active_count"), h("strong", null, n.total)),
-    n && h("div.roles", null, ["civ", "cop", "med", "mech"].map(role =>
-      h("span", null, t("role_" + role), h("b", null, n[role])))),
-    d?.kind ? h("p.event", null, t("activity_" + d.kind), time && h("b", null, time))
-      : time && h("p.event", null, t("ui_next_event", time)),
-    d?.hour != null && d.bonus != null && h("p", null, t("ui_fun_hour", d.hour, d.bonus)),
-    h("h3", null, t("ui_news", S.catalog.version)),
-    h("ul", null, ["car", "zone", "key"].map(k => h("li", null, t("ui_news_" + k)))),
-    link && h("div.discord", null, h("h3", null, t("place_discord")),
-      h("div", null, h("bdi", null, link), button(t("ui_copy"), "copy", "")),
-      h("small", { role: "status" }, S.copy && t(S.copy))));
+    h("div.now", null,
+      n && h("div.online", null, h("strong", null, n.total), h("span", null, t("ui_active_count"),
+        n.total > 0 && h("small", null, ["civ", "cop", "med", "mech"].filter(role => n[role] > 0).map(role => `${t("role_" + role)} ${n[role]}`).join(" · ")))),
+      event && h("div.event", null, h("strong", null, event[1]), h("span", null, event[0],
+        d.hour != null && d.bonus != null && h("small", null, t("ui_fun_hour", d.hour, d.bonus))))),
+    h("div.news", null, h("div", null, h("small", null, t("ui_news", S.catalog.version)),
+      h("ul", null, ["car", "zone", "key"].map(k => h("li", null, t("ui_news_" + k))))),
+      link && h("div.discord", null, h("span", null, t("place_discord"), h("bdi", null, link)),
+        button(t(S.copy || "ui_copy"), "copy", ""))));
 }
 
 function loginView() {
   const acc = S.account;
   if (!acc) return [note(t("ui_connecting"))];
-  const mode = S.mode || (acc.exists ? "login" : "register");
+  const mode = S.mode || (acc.exists ? "login" : "register"), other = mode === "login" ? "register" : "login";
   return [
-    langSwitch(),
-    h("div.seg", null, ["login", "register"].map(m => button(t("ui_" + m), "mode", m, { pressed: mode === m }))),
-    h("div.who", null, h("small", null, t("ui_account")), h("bdi", null, acc.name)),
+    h("div.who", null, h("small", null, t("ui_play_as")), h("bdi", null, acc.name)),
     h("form", { "data-form": "auth", "data-mode": mode, novalidate: true },
       passwordField("p1", "ui_password", mode === "login" ? "current-password" : "new-password"),
       mode === "register" && note(t("ui_pass_length", S.catalog.passwordMin, S.catalog.passwordMax) + " " + t("ui_pass_spaces"), "rules"),
@@ -796,9 +803,8 @@ function loginView() {
         h("label.remember", { "data-k": "remember" }, h("input", { type: "checkbox", name: "remember", checked: true }), t("ui_remember")),
       h("p.error", { "data-k": "err", role: "alert" }, S.error),
       button(t(`ui_${mode}_go`), "none", "", { submit: true, k: "go", cls: "wide" })),
+    h("p.switch", { "data-k": "switch" }, t("ui_to_" + other), button(t(`ui_${other}_go`), "mode", other)),
     mode === "login" && h("p.legal", { "data-k": "forgot" }, t("ui_forgot")),
-    h("details.legal", { open: document.querySelector(".login details")?.open },
-      h("summary", null, t("ui_saved_data")), t("ui_data_info", S.catalog.keyDays)),
   ];
 }
 

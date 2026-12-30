@@ -180,7 +180,7 @@ async function noOverflow(page, where) {
     for (const el of document.querySelectorAll("#app main, #app nav, #app header, #app footer")) {
       if (el.scrollWidth > el.clientWidth + 1) out.push(`${el.tagName} ${el.scrollWidth}>${el.clientWidth}`);
     }
-    for (const el of document.querySelectorAll("#app *:not(.delta)")) {
+    for (const el of document.querySelectorAll("#app *:not(.delta, svg *)")) {
       const r = el.getBoundingClientRect();
       if (r.width && (r.left < -1 || r.right > innerWidth + 1)) out.push(el.tagName + "." + el.getAttribute("class"));
     }
@@ -290,6 +290,9 @@ const tests = {
     await emit(page, "account", { name: "Niko", exists: false });
     eq(await page.locator("input[type=password]").count(), 2, "nowe konto: dwa pola");
     eq(await page.evaluate(() => document.activeElement.name), "p1", "pierwsze pole zaznaczone, choć konto przyszło po otwarciu");
+    await page.keyboard.press("Escape");
+    eq(await page.locator(".panel.login").count(), 1, "Esc nie zamyka logowania");
+    eq(await calls(page), [], "Esc przy logowaniu nic nie wysyła");
     await page.click("[data-arg=login]");
     eq(await page.locator("input[type=password]").count(), 1, "przełącznik działa");
     await emit(page, "account", { name: "Niko", exists: true });
@@ -299,7 +302,7 @@ const tests = {
     await page.click(".login summary");
     ok((await text(page, ".login details")).includes("Rockstar ID"), "informacja o danych po kliknięciu");
     await emit(page, "lobby", { online: { civ: 2, cop: 1, med: 0, mech: 0, total: 3 }, ms: 90000, hour: 20, bonus: 50 });
-    ok((await text(page, ".lobby strong")).includes("3"), "aktywni gracze");
+    ok((await text(page, ".lobby .online strong")).includes("3"), "aktywni gracze");
     ok((await text(page, ".lobby .event")).includes("1:"), "czas do zdarzenia");
     eq(await page.locator("input[name=remember]").isChecked(), true, "zapamiętanie domyślnie zaznaczone");
     await page.uncheck("input[name=remember]");
