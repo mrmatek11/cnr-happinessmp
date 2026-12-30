@@ -2,7 +2,8 @@
 
 ## 0.7.14
 
-- Ekran logowania od nowa: formularz na ciemnym klinie z lewej, miasto na całym ekranie, na dole gracze, zdarzenie, nowości i Discord. Gdy kamera gry nie ruszy, tłem jest rysowana panorama z mostem.
+- Ekran logowania od nowa: formularz na ciemnym klinie z lewej, miasto na całym ekranie, na dole gracze, zdarzenie, nowości i Discord. Tłem jest zawsze obraz z gry.
+- Zamiast napisu „Liberty City” wszędzie jest logo CNR. Rysowana panorama zniknęła, a przez nagłówek menu widać grę.
 - Przy logowaniu nie ma już Esc. Bez konta nie było do czego wracać.
 
 ## 0.7.13

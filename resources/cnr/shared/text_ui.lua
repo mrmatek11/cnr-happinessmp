@@ -164,7 +164,6 @@ local texts = {
     pl = "Zapisujemy nick, Rockstar ID, skrót hasła, postęp, auta, daty wejść i bany. Gdy zapamiętasz komputer, gra zapisze klucz, a serwer na %d dni powiąże z kontem skrót klucza z IP i termin ważności.",
     en = "We store your nickname, Rockstar ID, password hash, progress, cars, login dates and bans. If you remember this computer, the game saves a key. The server links its hash with your IP and a %d-day expiry to your account.",
   },
-  ui_login_title = { pl = "Liberty City", en = "Liberty City" },
   ui_login_go = { pl = "Zaloguj się", en = "Log in" },
   ui_register_go = { pl = "Załóż konto", en = "Create account" },
   ui_access = { pl = "Hasło serwera", en = "Server password" },

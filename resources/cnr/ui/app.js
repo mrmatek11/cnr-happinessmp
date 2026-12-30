@@ -147,13 +147,13 @@ function menu() {
   if (S.menu === "login") return arrival();
   const tabs = tabsOf(S.menu);
   const main = S.menu === "main", root = main && !S.tab;
-  const title = root ? t("ui_login_title") : main ? t("ui_tab_" + S.tab) : t("place_" + S.menu);
+  const title = main ? t("ui_tab_" + S.tab) : t("place_" + S.menu);
   const body = root ? null : S.state ? [...VIEWS[S.tab](), robButton()] : [note(t("ui_loading"))];
   return h("div.backdrop", { "data-k": "menu-" + S.menu, class: "left" },
     h("div.panel", { role: "dialog", "aria-label": root ? t("ui_menu_main") : title, class: S.menu },
-      h("header", null, skyline(), h("div.identity", null, main && !root
-        ? h("button.back", { type: "button", "data-act": "back", "data-k": "back", "aria-label": t("ui_hint_back") }, glyph("back"))
-        : h("strong", null, "CnR"), h("h1", null, title)),
+      h("header", null, h("div.identity", null, main && !root
+        && h("button.back", { type: "button", "data-act": "back", "data-k": "back", "aria-label": t("ui_hint_back") }, glyph("back")),
+        logo(), !root && h("h1", null, title)),
         h("button.close", { type: "button", "data-act": "close", "aria-label": t("ui_close") }, h("kbd", null, "Esc"))),
       root ? rootView(tabs) : !main && tabs.length > 1 && h("nav", { "data-k": "nav", role: "tablist" }, tabs.map(tab => h("button", {
         type: "button", role: "tab", "data-act": "tab", "data-arg": tab, "data-k": tab, "aria-selected": String(tab === S.tab),
@@ -550,7 +550,6 @@ const RECEIVE = {
     } catch { /* Bez zapisu przy kolejnym wejściu będzie potrzebne hasło. */ }
   },
   adminPassword: () => { S.adminPassword = true; },
-  city: d => { S.city = d.live; },
   lobby: d => { S.lobby = { ...d, ends: Date.now() + num(d.ms) }; },
   state: d => {
     const old = S.state;

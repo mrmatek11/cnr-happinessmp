@@ -761,12 +761,11 @@ function passwordField(name, label, auto) {
 const langSwitch = () => h("div.seg", { "data-k": "lang" },
   [["pl", "Polski"], ["en", "English"]].map(([id, name]) => button(name, "lang", id, { pressed: S.lang === id })));
 
-// Ekran wejścia: za nim miasto z kamery gry, a gdy kamera nie ruszy, rysowana panorama.
+// Ekran wejścia: za nim obraz z gry, zwykle miasto z kamery CnR.cityView.
 function arrival() {
-  return h("div.arrival", { "data-k": "menu-login", class: S.city ? "live" : "" },
-    !S.city && skyline(),
-    h("section.panel.login", { role: "dialog", "aria-label": t("ui_login_title") },
-      h("h1", null, t("ui_login_title")), h("main", null, loginView()),
+  return h("div.arrival", { "data-k": "menu-login" },
+    h("section.panel.login", { role: "dialog", "aria-label": "CNR" },
+      logo(), h("main", null, loginView()),
       h("div.foot", null, langSwitch(), h("details.legal", { open: document.querySelector(".login details")?.open },
         h("summary", null, t("ui_saved_data")), h("p", null, t("ui_data_info", S.catalog.keyDays))))),
     lobbyView());

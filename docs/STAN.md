@@ -3,7 +3,7 @@
 Stan na 30.12.2026. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
 
 - **Na serwerze publicznym** od 30.12.2026 20:49 jest 0.7.13.
-- **0.7.14 jest niewgrane.** Nowy układ ekranu logowania, bez Esc.
+- **0.7.14 jest niewgrane.** Nowy ekran logowania bez Esc, logo CNR zamiast napisu Liberty City, przezroczysty nagłówek menu. NIESPRAWDZONE w grze.
 - **0.7.13** Widok miasta przy logowaniu i zapamiętanie komputera. NIESPRAWDZONE w grze.
 - **0.7.12** Pokoje przeciwników i NPC, przywołanie auta z gwiazdkami, czerwone redzone na mapie. NIESPRAWDZONE w grze.
 - W 0.7.11 do sprawdzenia pozostają przywołanie radiowozu, zajętość węzłów drogi, kasowanie auta i wykrycie wraku. Klient może przemilczeć zniszczenie. Sam raport nie skróci czasu serwera.
