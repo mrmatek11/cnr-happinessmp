@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.6.9",
+    version = "0.6.10",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -570,6 +570,23 @@ Config = {
         torero      = { group = "sport", model = "TORERO",      price = 95000, level = 19 },
         turismo2    = { group = "sport", model = "TURISMO2",    price = 115000, level = 21 },
         cheetah1    = { group = "sport", model = "CHEETAH1",    price = 135000, level = 23 },
+        panto       = { group = "cars",  model = "PANTO",        price = 2100, level = 1 },
+        asea        = { group = "cars",  model = "ASEA",         price = 3200, level = 2 },
+        tornado     = { group = "cars",  model = "TORNADO",      price = 5200, level = 3 },
+        picador     = { group = "cars",  model = "PICADOR",      price = 11500, level = 6 },
+        boor        = { group = "suv",   model = "BOOR",         price = 12500, level = 5 },
+        rocoto      = { group = "suv",   model = "ROCOTO",       price = 39000, level = 12 },
+        baller      = { group = "suv",   model = "BALLER",       price = 52000, level = 14 },
+        kanjo       = { group = "sport", model = "KANJO",        price = 13500, level = 6 },
+        kuruma      = { group = "sport", model = "KURUMA",       price = 27500, level = 10 },
+        elegy       = { group = "sport", model = "ELEGY",        price = 54000, level = 14 },
+        remus       = { group = "drift", model = "REMUS",        price = 27000, level = 9 },
+        z190        = { group = "drift", model = "Z190",         price = 37000, level = 11 },
+        rt3000      = { group = "drift", model = "RT3000",       price = 62000, level = 15 },
+        felon       = { group = "cars",  model = "FELON",        price = 85000, level = 19 },
+        vacca       = { group = "sport", model = "VACCA",        price = 165000, level = 26 },
+        adder       = { group = "sport", model = "ADDER",        price = 230000, level = 30 },
+        -- motocykle
         faggio      = { group = "bikes", model = "FAGGIO",      price = 800, level = 1 },
         faggio2     = { group = "bikes", model = "FAGGIO2",     price = 1500, level = 1 },
         sanchez     = { group = "bikes", model = "SANCHEZ",     price = 4000, level = 2 },
