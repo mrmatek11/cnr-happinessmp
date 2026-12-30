@@ -107,6 +107,7 @@ end)
 local function join(key, only)
   local list = { table.unpack(scenery[key], 1, not scenery.on and only or nil) }
   if scenery.on then
+    if key == "objects" then table.move(scenery.freight.objects, 1, #scenery.freight.objects, #list + 1, list) end
     for _, area in ipairs({ scenery.dealer, scenery.meet }) do
       table.move(area[key], 1, #area[key], #list + 1, list)
     end

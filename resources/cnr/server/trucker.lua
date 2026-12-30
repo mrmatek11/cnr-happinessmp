@@ -1,26 +1,30 @@
 -- NIESPRAWDZONE w grze: klient rozpoznaje kierowcę i stan ciężarówki.
 local cfg = Config.trucker
-local base, yard = cfg.spots[1], cfg.spots[2]
+local base = cfg.spots[1]
 local civ = { role = "civ", alive = true }
 local issue, leases = 0, {}
 -- Załadunek jest tam, gdzie auto się pojawia: środek stanowisk przy dyspozytorze. Bez dojazdu po towar.
 local depots = {}
-for spot, lane in pairs({ [base] = cfg.lane, [yard] = cfg.yard.lane }) do
+for id, spot in ipairs(cfg.spots) do
+  local lane = cfg.sites[id].lane
   local x, y = 0, 0
   for _, bay in ipairs(lane) do x, y = x + bay[1] / #lane, y + bay[2] / #lane end
-  depots[spot] = { x = x, y = y, z = spot.z }
+  depots[spot] = { id = id, x = x, y = y, z = spot.z }
 end
 
 -- dyspozytornia, przy której stoi gracz, albo nil
 local function desk(p)
-  return CnR.near(p, base, cfg.talk) and base or CnR.near(p, yard, cfg.talk) and yard or nil
+  for _, spot in ipairs(cfg.spots) do
+    if not spot.disabled and CnR.near(p, spot, cfg.talk) then return spot end
+  end
 end
 
 CnR.truckDesk = desk
 
 -- Rezerwacja dotyczy konkretnego stanowiska, także podczas ładowania modelu.
 local function reserve(p, j, now)
-  local lane = j.base == yard and cfg.yard.lane or cfg.lane
+  local id = depots[j.base].id
+  local lane = cfg.sites[id].lane
   for i = 1, #lane do
     local bay = lane[i]
     if now >= (leases[bay] or 0) then
@@ -31,10 +35,10 @@ local function reserve(p, j, now)
         local car = CnR.ownedCar(p, j.own)
         if not car or car.health == 0 then return CnR.endJob(p) end
         j.vehicle = car
-        return CnR.send(p, "cnr:trucker:spawn", i, j.cargo.model, j.base == yard and 2 or 1, issue,
+        return CnR.send(p, "cnr:trucker:spawn", i, j.cargo.model, id, issue,
           car.colour, j.own, car.health, car.colour2, car.gloss, car.livery, car.extras)
       end
-      return CnR.send(p, "cnr:trucker:spawn", i, j.cargo.model, j.base == yard and 2 or 1, issue, j.colour)
+      return CnR.send(p, "cnr:trucker:spawn", i, j.cargo.model, id, issue, j.colour)
     end
   end
   j.retry = now + cfg.retry
@@ -233,7 +237,7 @@ local function panel(p, open)
     for _, row in ipairs(board(from)) do
       if eligible(c, row) and (not j or fits(j, row)) then
       local pay, ownPay, _, limit = quote(p, row, j and j.count + 1 or 1, c, data.stats.runs == 0)
-      data.orders[#data.orders + 1] = { id = row.id, key = row.cargo.model:lower(), ownPay = ownPay, from = j and j.index or 0, to = row.index,
+      data.orders[#data.orders + 1] = { id = row.id, key = row.cargo.model:lower(), ownPay = ownPay, from = j and j.index or cfg.sites[depots[from].id].place or 0, to = row.index,
         cargo = row.cargo.key, model = row.cargo.tier and row.cargo.model, level = row.cargo.level, metres = math.ceil(row.distance), pay = pay,
         left = math.ceil((row.expires - now) / 1000), limit = limit and limit / 1000, van = row.cargo.van }
       end
