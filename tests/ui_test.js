@@ -1296,7 +1296,9 @@ const tests = {
     await emit(page, "timer", { key: "rob", ms: 1500 });
     ok((await text(page, ".strips")).includes("0:02"), "odliczanie");
     await page.waitForTimeout(8200);
-    eq(await page.locator(".self small:not(.cash), .todo, .flee").count(), 0, "XP, zadanie i rada znikają same");
+    eq(await page.locator(".flee").count(), 0, "rada znika sama");
+    eq(await page.locator(".self .xpline .bar, .todo").count(), 2, "XP z paskiem i zadanie zostają");
+    ok((await text(page, ".me .self .bonus")).length > 0, "bonus dnia");
     ok((await text(page, ".me .self")).includes("poz. "), "rola i poziom zostają");
     ok((await text(page, ".me")).includes("$1\u00a0280"), "gotówka zostaje");
     await emit(page, "timer", { key: "rob", ms: 1500 });

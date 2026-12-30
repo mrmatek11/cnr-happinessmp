@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 0.6.8
+
+- HUD przy radarze: XP z paskiem, bonus dnia i bieżące zadanie są znowu widoczne cały czas.
+- Napisy nad miejscami: gdy gra nie poda pozycji na ekranie, liczy ją kamera. NIESPRAWDZONE w grze.
+- `/respawn` działa także dla zdrowego gracza, na przykład gdy utknie: szpital, rachunek i utrata gotówki przy sobie. Z gwiazdkami, w areszcie i w więzieniu nie działa.
+
 ## 0.6.7
 
 - Tabela graczy pod Z: plakietki ról i administratora, gwiazdki, za wysoki ping na czerwono, mieści 32 graczy.

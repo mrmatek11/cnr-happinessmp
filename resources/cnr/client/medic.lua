@@ -51,6 +51,12 @@ CnR.hear("cnr:med:revived", function()
   CnR.raise(x, y, z, Game.GetCharHeading(char))
 end)
 
+-- /respawn zdrowego gracza; śmierć zgłasza pętla wyżej
+CnR.hear("cnr:med:fall", function()
+  local _, char = CnR.me()
+  Game.SetCharHealth(char, 99)
+end)
+
 CnR.hear("cnr:med:hospital", function(x, y, z, heading)
   down = true
   Game.RequestCollisionAtPosn(x + 0.0, y + 0.0, z + 0.0)

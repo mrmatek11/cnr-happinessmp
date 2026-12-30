@@ -155,7 +155,11 @@ assert(t.dead, "stary rozkaz")
 CnR.setDead(t, false)
 t.money, t.loot, t.stars = 30, 500, 2
 send(2, "cnr:med:respawn")
-assert(said(2, "med_you_not_down") == 1 and t.money == 30)
+assert(said(2, "med_respawn_wanted") == 1 and count(2, "cnr:med:fall") == 0 and t.money == 30, "z gwiazdkami nie wolno")
+t.stars = 0
+send(2, "cnr:med:respawn")
+assert(count(2, "cnr:med:fall") == 1 and not t.dead and t.money == 30 and t.loot == 500, "zdrowego kładzie gra, rachunek dopiero po śmierci")
+t.stars = 2
 send(2, "cnr:med:down")
 send(2, "cnr:med:respawn")
 assert(said(2, "med_respawn_wait", 29) == 1 and t.money == 30 and t.loot == 500, "za wcześnie")
