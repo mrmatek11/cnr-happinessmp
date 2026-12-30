@@ -337,7 +337,7 @@ local function carSpot(me, test, model, spot)
         if x then return x, y, z, heading end
       end
     end
-    return
+    -- parking bazy zajęty: spróbuj węzłów ulicy jak poza bazą. NIESPRAWDZONE w grze.
   end
   -- NIESPRAWDZONE w grze: kolejne węzły na ulicy, bez piętra nad graczem.
   for i = 1, cfg.nodes do
@@ -378,9 +378,11 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
   if issue and wreckIssue then wreckIssue = issue end
   -- auto spod komisariatu nie powstało: serwer oddaje miejsce i przerwę
   local function refuse(text)
-    if spot then Events.CallRemote("cnr:patrol:failed", {})
+    Console.Log("[cnr] car:refuse reason=" .. (text or "cancelled"))
+    if spot then
+      Events.CallRemote("cnr:patrol:failed", {})
     elseif issue then
-      Events.CallRemote("cnr:car:failed", { issue })
+      Events.CallRemote("cnr:car:failed", { issue, text or "cancelled" })
       if garageIssue then lastHealth = -1 end -- szkody z czasu ładowania zgłosi jeszcze raz
     end
     if text then CnR.show(text) end

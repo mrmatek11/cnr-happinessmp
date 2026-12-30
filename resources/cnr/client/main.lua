@@ -410,7 +410,11 @@ end
 
 function CnR.rideBusy(car)
   local _, char = CnR.me()
-  return Game.IsCharInCar(char, car) or Game.GetDriverOfCar(car) ~= 0 or Game.GetNumberOfPassengers(car) > 0
+  if Game.IsCharInCar(char, car) then return true end
+  local driver = Game.GetDriverOfCar(car)
+  -- GetDriverOfCar bywa -1 albo nil dla pustego auta; liczy się tylko istniejący, żywy kierowca
+  if driver and driver ~= 0 and Game.DoesCharExist(driver) and not Game.IsCharDead(driver) then return true end
+  return Game.GetNumberOfPassengers(car) > 0
 end
 
 -- Po wysadzeniu gra może jeszcze przez chwilę zgłaszać kierowcę.

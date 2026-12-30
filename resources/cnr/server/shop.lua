@@ -102,6 +102,7 @@ local function order(p, car, key)
   if reason then return CnR.say(p, reason) end
   local now = System.GetTime()
   if p.carCall then return CnR.say(p, "wait") end
+  p.carRetries = nil -- nowe zamówienie liczy ponowienia od zera
   local due = math.max(now + cfg.wait, p.cooldowns.carWreck or 0, p.cooldowns.car or 0)
   p.carCall = { role = p.role, car = car, key = key, due = due }
   CnR.send(p, "cnr:car:wait", due - now)
@@ -135,7 +136,8 @@ CnR.on("cnr:car:wreck", { CnR.int(1) }, {}, function(p, issue)
 end)
 
 -- Klient nie wystawił auta: poprzednia ciężarówka dalej stoi i dalej zgłasza szkody.
-CnR.on("cnr:car:failed", { CnR.int(1) }, {}, function(p, issue)
+-- Powód z zamkniętej listy idzie do logu (numer gracza, powód, zaokrąglona pozycja, bez nicku i IP).
+CnR.on("cnr:car:failed", { CnR.int(1), CnR.oneOf({ "garage_failed", "car_blocked", "garage_busy", "cancelled" }) }, {}, function(p, issue, reason)
   local undo = p.carUndo
   if not undo or undo.id ~= issue then return end
   p.carUndo = nil
@@ -143,6 +145,17 @@ CnR.on("cnr:car:failed", { CnR.int(1) }, {}, function(p, issue)
   if truck and p.role == "civ" and CnR.ownedCar(p, truck.car_key) then
     truck.issue, p.garageTruck = undo.issue, truck
   end
+  local pos = CnR.position(p)
+  local where = pos and ("%d,%d,%d"):format(math.floor(pos.x + 0.5), math.floor(pos.y + 0.5), math.floor(pos.z + 0.5)) or "-"
+  Console.Log(("[cnr] car:failed #%d reason=%s pos=%s tries=%d"):format(p.id, reason, where, p.carRetries or 0))
+  if reason == "cancelled" then return end -- wyparł je nowszy rozkaz, nie ponawiamy
+  if p.carCall then return end -- nowe wezwanie już czeka, nie psuć go
+  p.carRetries = (p.carRetries or 0) + 1
+  if p.carRetries > cfg.retries then
+    p.carRetries = nil
+    return CnR.say(p, reason)
+  end
+  p.carCall = { role = p.role, car = undo.car, key = undo.key, due = System.GetTime() + cfg.retryDelay }
 end)
 
 local function deliver(p, call)
@@ -154,7 +167,7 @@ local function deliver(p, call)
     if not owned then return CnR.say(p, "car_not_owned") end
     if owned.health == 0 then return CnR.say(p, "truck_wreck", key, car.recovery) end
     local old = p.garageTruck
-    local undo = { truck = old, issue = old and old.issue }
+    local undo = { truck = old, issue = old and old.issue, car = car, key = key }
     owned.issue = CnR.carIssue(p)
     undo.id, p.carUndo = owned.issue, undo
     p.garageTruck = car.group == "trucks" and owned or nil
