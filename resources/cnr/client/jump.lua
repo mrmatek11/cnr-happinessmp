@@ -19,8 +19,8 @@ end
 
 local function height(char) return Game.GetCharHeightAboveGround(char) end
 
-local function falling(char)
-  if Game.IsCharInAnyCar(char) or Game.IsCharInWater(char) or height(char) < cfg.open then return false end
+local function falling(char, h)
+  if Game.IsCharInAnyCar(char) or Game.IsCharInWater(char) or (h or height(char)) < cfg.open then return false end
   local _, _, z = Game.GetCharVelocity(char)
   return z < -3
 end
@@ -116,15 +116,16 @@ Events.Subscribe("scriptInit", function()
       local id, char = CnR.me()
       if chute then
         if Game.IsPlayerDead(id) then close() else fly(char, math.min(100, now - before) / 1000) end
-      elseif jumping and falling(char) and height(char) < cfg.auto then
-        open()
+      elseif jumping then
+        local h = height(char) -- raz na klatkę zamiast dwóch
+        if falling(char, h) and h < cfg.auto then open() end
       end
       before = now
       if jumping and not CnR.menu then
         local mark = cfg.spots[jumping].to
         Game.DrawCheckpoint(mark.x + 0.0, mark.y + 0.0, mark.z - 1.0, cfg.bull + 0.0, 230, 60, 160)
       end
-      local nearby = not jumping and drawStart()
+      local nearby = not jumping and drawStart(char, CnR.here(char), now)
       Thread.Pause((chute or jumping or nearby) and 0 or 250)
     end
   end)

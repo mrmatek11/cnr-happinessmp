@@ -4,6 +4,7 @@ local targets = {} -- "job" i "event" -> {kind, x, y, z, size, model}
 local exportCar, offered -- model na eksport; offered = serwer już wie, że w nim siedzimy
 local car, privateKey, loadingCar
 local garageRoute
+local hashes = setmetatable({}, { __index = function(t, name) local h = Game.GetHashKey(name) t[name] = h return h end })
 
 -- sortowane po cenie
 local function list(items, header, factor, group)
@@ -113,9 +114,8 @@ CnR.command("/export", function()
   CnR.show("export_car", exportCar, Config.export.reward)
 end)
 
-local function inModel(model)
-  local _, char = CnR.me()
-  return Game.IsCharInModel(char, Game.GetHashKey(model))
+local function inModel(model, char)
+  return Game.IsCharInModel(char, hashes[model])
 end
 
 -- serwer powtarza zdarzenie co kilka sekund; komunikat tylko przy pierwszym
@@ -185,7 +185,7 @@ end
 
 local function exists()
   return car and Game.DoesVehicleExist(car)
-    and (not privateKey or Game.IsCarModel(car, Game.GetHashKey(Config.cars[privateKey].model)))
+    and (not privateKey or Game.IsCarModel(car, hashes[Config.cars[privateKey].model]))
 end
 
 -- klucz prywatnego auta, jeśli to ono
@@ -365,13 +365,12 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
 end)
 
 -- Odebrane auto: ikona na mapie i znacznik nad nim, dopóki gracz w nim nie siedzi. NIESPRAWDZONE w grze.
-local function markCar()
-  local _, char = CnR.me()
+local function markCar(char)
   if not CnR.spawned or not exists() or Game.IsCharInCar(char, car) then CnR.unmark("car") return end
   local x, y, z = Game.GetCarCoordinates(car)
   CnR.marker("car", x, y, z, Config.garage.sprite, false, 5)
   local at = { x = x, y = y, z = z + 0.5 }
-  local d = CnR.distance(CnR.here(), at)
+  local d = CnR.distance(CnR.here(char), at)
   if d > Config.garage.carLabel then return end
   if d > 6.5 then Game.DrawCheckpoint(x, y, z - 1.0, 2.5, 255, 200, 0) end -- z bliska koło zalewa ekran
   CnR.placeLabel(at, "car", nil, { 255, 200, 0 })
@@ -382,7 +381,9 @@ Events.Subscribe("scriptInit", function()
   CnR.loop(function()
     local reportedAt, garageCheck = 0, 0
     while true do
-      local drawing = markCar()
+      local _, char
+      if CnR.spawned then _, char = CnR.me() end
+      local drawing = markCar(char)
       if System.GetTime() >= garageCheck then
         garageCheck = System.GetTime() + Config.pos.interval
         for handle in pairs(pendingCars) do CnR.removeRide(handle, pendingCars) end
@@ -397,17 +398,17 @@ Events.Subscribe("scriptInit", function()
         if car and not exists() then setCar(nil) end
         if garageRoute and CnR.spawned then
           if garageRoute.disabled then setGarageRoute(nil)
-          elseif CnR.byGarage(CnR.here()) then setGarageRoute(nil); CnR.show("garage_here")
+          elseif CnR.byGarage(CnR.here(char)) then setGarageRoute(nil); CnR.show("garage_here")
           else setGarageRoute(garageRoute) end
         end
       end
       if CnR.spawned and CnR.state.role == "civ" and exportCar and not targets.job then
-        local inside = inModel(exportCar)
+        local inside = inModel(exportCar, char)
         if inside and not offered then Events.CallRemote("cnr:export:start", {}) end
         offered = inside
       end
       if CnR.spawned and (targets.job or targets.event) then
-        local here = CnR.here()
+        local here = CnR.here(char)
         for key, t in pairs(targets) do
           local d = CnR.distance(here, t)
           if d < 100 and t.size then
@@ -416,7 +417,7 @@ Events.Subscribe("scriptInit", function()
             if d > t.size + 4 then Game.DrawCheckpoint(t.x, t.y, t.z - 1.0, t.size, 255, 200, 0) end
           end
           if key == "job" and not stage and not t.truck and d <= Config.job.radius and System.GetTime() - reportedAt >= 2000
-            and (not t.model or inModel(t.model)) then
+            and (not t.model or inModel(t.model, char)) then
             reportedAt = System.GetTime()
             Events.CallRemote("cnr:job:reach", {})
           end

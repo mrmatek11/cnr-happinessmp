@@ -19,13 +19,16 @@ Events.Subscribe("scriptInit", function()
   CnR.loop(function()
     while true do
       -- lot prosto do mety psułby wyścig i rekordy; przed startem można jeszcze przesiąść się do auta
-      local _, char = CnR.me()
-      if target and started and Game.IsCharInAnyHeli(char) then
-        target = nil -- raz; resztę sprząta odpowiedź serwera
-        CnR.show("race_no_heli")
-        Events.CallRemote("cnr:race:quit", {})
+      local _, char
+      if target and started then
+        _, char = CnR.me()
+        if Game.IsCharInAnyHeli(char) then
+          target = nil -- raz; resztę sprząta odpowiedź serwera
+          CnR.show("race_no_heli")
+          Events.CallRemote("cnr:race:quit", {})
+        end
       end
-      local drawing = CnR.spawned and target and CnR.distance(CnR.here(), target) < 100
+      local drawing = CnR.spawned and target and CnR.distance(CnR.here(char), target) < 100
       if drawing then Game.DrawCheckpoint(target.x, target.y, target.z - 1.0, 5.0, 255, 200, 0) end
       Thread.Pause(drawing and 0 or 500)
     end
