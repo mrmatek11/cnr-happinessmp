@@ -27,9 +27,19 @@ assert(ammo == 120)
 ammo = 152
 CnR.reportAmmo()
 assert(Client.count(Client.sent, "cnr:weapon:ammo") == 0 and CnR.inventoryState().weapons[1].ammo == 152)
-CnR.giveWeapon(7, 240, 1)
+CnR.giveWeapon(7, 240, 1, 120)
 Mock.run(200)
 assert(ammo == 272)
+-- strzały między zakupem a wydaniem nie wracają, serwer dostaje stan z nowym numerem
+ammo = 100
+CnR.giveWeapon(7, 220, 2, 120)
+ammo = 90
+Mock.run(200)
+assert(ammo == 210)
+CnR.reportAmmo()
+local _, fresh = Client.count(Client.sent, "cnr:weapon:ammo")
+assert(fresh.args[2] == 2 and fresh.args[3] == 210)
+Client.sent = {}
 id, ammo = 0, 0
 role("civ")
 CnR.giveWeapon(7, 120, 1)

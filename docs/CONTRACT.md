@@ -376,6 +376,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:nitro:use` | numerSieciowyAuta:int | alive | kierowca w aucie, nie w wyścigu, drifcie ani skoku, ma strzały i minął `Config.nitro.cooldown`; zdejmuje strzał i wysyła `cnr:nitro:start` do wszystkich |
 | `cnr:nitro:query` | numerSieciowyAuta:int | - | odczyt: odsyła `cnr:nitro:state` z liczbą strzałów (0 = brak) |
 | `cnr:patrol:take` | indeks Config.places, indeks patrol (od 1) | cop, alive | pieszo przy wolnym miejscu czynnego komisariatu, model i poziom w polu car miejsca (przydziela koniec config.lua z Config.serviceCars.cop), wspólny cooldown car. Serwer rezerwuje miejsce na Config.patrol.respawn przed wysłaniem auta |
+| `cnr:car:failed` | issue:int | konto | klient nie wystawił auta z tego wydania. Serwer wraca do śledzenia poprzedniej ciężarówki |
 | `cnr:patrol:failed` | - | zalogowany | klient nie postawił auta z ostatniego `cnr:patrol:take`. Serwer zwalnia miejsce, a przerwę skraca do Config.patrol.retry |
 | `cnr:car:service` | model z serviceCars albo "best" | alive | policja także na ulicy, bez testu gwiazdek, pozostałe służby w bazie lub dla medyka "hospital", dla mechanika "garage"; cywil tylko na zmianie taksówkowej; cooldown |
 | `cnr:weapon:buy` | weaponKey | civ, alive | poziom i kasa; baza lub "guns" bez gwiazdek, albo dzisiejszy handlarz (tylko cywil do market.stars, zniżka). Kolejny zakup według `CnR.weaponOffer` |
@@ -493,7 +494,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:car:park` | key | schowaj zgodne prywatne auto, jeśli jest puste i do 12 m od gracza przy garażu |
 | `cnr:car:sold` | key | anuluj ładowanie albo usuń puste sprzedane auto. Zajęte oddaj grze |
 | `cnr:goods:give` | goodsKey | dodaj zdrowie, pancerz albo napraw i umyj auto (używane, a pieszo to, którym gracz przyjechał do warsztatu) |
-| `cnr:weapon:give` | weaponId, ammo, issue? | liczba docelowa. Tylko prywatna broń cywila ma numer wydania. Broń służbowa, redzone i admin są poza rozliczeniem |
+| `cnr:weapon:give` | weaponId, ammo, issue?, count? | liczba docelowa. Tylko prywatna broń cywila ma numer wydania. Broń służbowa, redzone i admin są poza rozliczeniem |
 | `cnr:vest` | armour | kamizelka służbowa: dopełnia do tej wartości, 0 zdejmuje |
 | `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery, blooddrop, pickup, truck i smuggle także czas etapu, kind = "" usuwa |
 | `cnr:bike:route` | numer | GPS do toru |

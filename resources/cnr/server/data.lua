@@ -286,12 +286,12 @@ function CnR.addWeapon(player, key, ammo)
 end
 
 local serial = 0
-function CnR.issueWeapon(player, key, gun)
+function CnR.issueWeapon(player, key, gun, count)
   serial = serial + 1
   player.guns = player.guns or {}
   gun.issue = serial
   player.guns[key] = gun
-  CnR.send(player, "cnr:weapon:give", Config.weapons[key].id, gun.ammo, serial)
+  CnR.send(player, "cnr:weapon:give", Config.weapons[key].id, gun.ammo, serial, count)
 end
 
 -- Kilka broni może zgłosić zmianę w tym samym tyknięciu. Bez zapytań do bazy.

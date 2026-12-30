@@ -20,9 +20,7 @@ n.GetCarSpeedVector = function()
   return math.sin(math.rad(car.angle)) * car.speed, math.cos(math.rad(car.angle)) * car.speed, 0.0
 end
 n.IsCarModel = function(_, hash) return hash == Game.GetHashKey("FUTO") end
-n.CreateCar = function() spawned = 50 return spawned end
-n.DeleteCar = function() spawned = nil end
-n.DoesVehicleExist = function(id) return id ~= 50 or spawned ~= nil end
+n.CreateCar = function() spawned = (spawned or 48) + 1 return spawned end
 
 Mock.builtin("scriptInit")
 Client.ready()

@@ -387,7 +387,7 @@ end
 -- Po wysadzeniu gra może jeszcze przez chwilę zgłaszać kierowcę.
 function CnR.removeRide(car, pending, stopped)
   if not Game.DoesVehicleExist(car) then pending[car] = nil; return end
-  if CnR.rideBusy(car) then
+  if CnR.rideBusy(car) and not Game.IsCarDead(car) then
     if stopped then Game.MarkCarAsNoLongerNeeded(car) else pending[car] = true end
   else
     pending[car] = nil

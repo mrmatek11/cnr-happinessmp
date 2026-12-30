@@ -134,6 +134,17 @@ CnR.on("cnr:car:wreck", { CnR.int(1) }, {}, function(p, issue)
   end
 end)
 
+-- Klient nie wystawił auta: poprzednia ciężarówka dalej stoi i dalej zgłasza szkody.
+CnR.on("cnr:car:failed", { CnR.int(1) }, {}, function(p, issue)
+  local undo = p.carUndo
+  if not undo or undo.id ~= issue then return end
+  p.carUndo = nil
+  local truck = undo.truck
+  if truck and p.role == "civ" and CnR.ownedCar(p, truck.car_key) then
+    truck.issue, p.garageTruck = undo.issue, truck
+  end
+end)
+
 local function deliver(p, call)
   local car, key = call.car, call.key
   if not CnR.position(p) then return CnR.say(p, "work_no_pos") end
@@ -142,7 +153,10 @@ local function deliver(p, call)
     local owned = ownedCar(p, key)
     if not owned then return CnR.say(p, "car_not_owned") end
     if owned.health == 0 then return CnR.say(p, "truck_wreck", key, car.recovery) end
+    local old = p.garageTruck
+    local undo = { truck = old, issue = old and old.issue }
     owned.issue = CnR.carIssue(p)
+    undo.id, p.carUndo = owned.issue, undo
     p.garageTruck = car.group == "trucks" and owned or nil
     CnR.send(p, "cnr:car:spawn", car.model, owned.colour, key, owned.colour2, owned.gloss, owned.livery, owned.extras, owned.health, owned.issue)
   else
@@ -284,7 +298,7 @@ CnR.on("cnr:weapon:buy", { CnR.str(16) }, { role = "civ", alive = true }, functi
   if not CnR.addMoney(player, -price, function() return CnR.addWeapon(player, key, ammo) end) then
     return CnR.say(player, "payment_failed")
   end
-  CnR.issueWeapon(player, key, { ammo = ammo })
+  CnR.issueWeapon(player, key, { ammo = ammo }, gun and count)
   if gun then return CnR.say(player, "ammo_bought", count, price) end
   CnR.say(player, "weapon_bought", CnR.t(player.lang, "item_" .. key), price)
 end)

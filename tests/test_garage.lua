@@ -164,7 +164,14 @@ n.IsAreaOccupied = function() return false end
 n.DeleteCar = function() end
 n.IsCarDead = function() return false end
 street()
-assert(count("DeleteCar") == 1 and count("CreateCar") == 1, "sprawne stare auto nie zniknęło")
+local failed, id = Client.count(Client.sent, "cnr:car:failed")
+assert(count("CreateCar") == 2 and count("DeleteCar") == 2 and failed > 0 and id.args[1] == 44, "stare auto nie zniknęło: nowe wycofane")
+-- gra nie utworzyła nowego: stare zostaje
+local deleted, create = count("DeleteCar"), n.CreateCar
+n.CreateCar = function() return 0 end
+street()
+assert(count("DeleteCar") == deleted)
+n.CreateCar = create
 n.IsCarDead = function() return true end
 street()
-assert(count("CreateCar") == 2 and count("MarkCarAsNoLongerNeeded") == 1, "wrak nie blokuje nowego auta")
+assert(count("CreateCar") == 4 and count("MarkCarAsNoLongerNeeded") == 1, "wrak nie blokuje nowego auta")

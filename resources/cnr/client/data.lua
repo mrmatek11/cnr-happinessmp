@@ -194,14 +194,17 @@ local function equip(id, gun, hold)
     if loading[slot] == gun and not dressing and not restoring then
       if slots[slot] then CnR.reportAmmo() end
       local _, char = CnR.me()
-      -- naboje podniesione z ziemi: serwer ich nie liczy, ale dokupienie nie może ich zabrać
-      local old, extra = slots[slot], 0
-      if old and gun.issue and old.key == gun.key then extra = math.max(0, Game.GetAmmoInCharWeapon(char, id) - old.ammo) end
+      -- Dokupienie dodaje do tego, co jest w broni teraz: nie zabiera podniesionych i nie oddaje wystrzelonych.
+      local old, total = slots[slot], gun.ammo
+      if old and gun.count and old.key == gun.key and Game.GetCharWeaponInSlot(char, slot) == id then
+        total = Game.GetAmmoInCharWeapon(char, id) + gun.count
+      end
+      gun.count = nil
       -- Broń czasowa i służbowa nie zgłasza zużycia. GTA może sumować naboje w slocie.
       slots[slot] = nil
       Game.GiveWeaponToChar(char, id, gun.ammo, false)
       if gun.issue then
-        if not Config.weapons[gun.key].melee then Game.SetCharAmmo(char, id, gun.ammo + extra) end
+        if not Config.weapons[gun.key].melee then Game.SetCharAmmo(char, id, total) end
         slots[slot] = gun
       end
       if hold then
@@ -213,10 +216,10 @@ local function equip(id, gun, hold)
   end)
 end
 
-function CnR.giveWeapon(id, ammo, issue)
+function CnR.giveWeapon(id, ammo, issue, count)
   for key, w in pairs(Config.weapons) do
     if w.id == id then
-      local gun = { key = key, ammo = ammo, issue = issue }
+      local gun = { key = key, ammo = ammo, issue = issue, count = count }
       -- Wydanie bez numeru u cywila jest jednorazowe, nawet dla tego samego modelu.
       if issue or lastRole ~= "civ" or (dressing and not bought[id]) then bought[id] = gun end
       if issue then offers() end

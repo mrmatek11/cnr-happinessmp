@@ -167,8 +167,8 @@ CnR.hear("cnr:event", function(kind, x, y, z, msLeft, radius)
   CnR.marker("event", x, y, z, 1, size ~= nil)
 end)
 
-CnR.hear("cnr:weapon:give", function(id, ammo, issue)
-  CnR.giveWeapon(id, ammo, issue)
+CnR.hear("cnr:weapon:give", function(id, ammo, issue, count)
+  CnR.giveWeapon(id, ammo, issue, count)
 end)
 
 CnR.hear("cnr:goods:give", function(key)
@@ -287,6 +287,7 @@ CnR.hear("cnr:car:park", function(key)
     return CnR.show("garage_near", Config.garage.carDistance)
   end
   if CnR.rideBusy(car) then return CnR.show("garage_busy") end
+  loadingCar = nil -- zamówione w tej chwili też nie wyjeżdża
   Game.DeleteCar(car)
   if garageIssue and Game.DoesVehicleExist(car) then pendingCars[car] = true end
   setCar(nil)
@@ -377,7 +378,11 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
   if issue and wreckIssue then wreckIssue = issue end
   -- auto spod komisariatu nie powstało: serwer oddaje miejsce i przerwę
   local function refuse(text)
-    if spot then Events.CallRemote("cnr:patrol:failed", {}) end
+    if spot then Events.CallRemote("cnr:patrol:failed", {})
+    elseif issue then
+      Events.CallRemote("cnr:car:failed", { issue })
+      if garageIssue then lastHealth = -1 end -- szkody z czasu ładowania zgłosi jeszcze raz
+    end
     if text then CnR.show(text) end
   end
   CnR.thread(function()
@@ -403,16 +408,6 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
       return refuse("garage_busy")
     end
     local x, y, z, heading = carSpot(CnR.here(), colour == -2, model, spot)
-    if x and exists() then
-      Game.DeleteCar(car)
-      if Game.DoesVehicleExist(car) and wreck then
-        Game.MarkCarAsNoLongerNeeded(car)
-      elseif Game.DoesVehicleExist(car) then
-        Game.MarkModelAsNoLongerNeeded(model)
-        return refuse("garage_busy")
-      end
-      setCar(nil)
-    end
     -- nie oznaczamy auta jako niepotrzebnego, żeby gra go nie usunęła
     local handle = x and Game.CreateCar(model, x, y, z, true)
     if not handle or handle == 0 then
@@ -424,6 +419,16 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
       CnR.removeRide(handle, pendingCars)
       Game.MarkModelAsNoLongerNeeded(model)
       return refuse("garage_failed")
+    end
+    -- Stare auto znika dopiero, gdy nowe stoi. Nie da się go usunąć: wycofujemy nowe.
+    if exists() then
+      Game.DeleteCar(car)
+      if Game.DoesVehicleExist(car) and not wreck then
+        CnR.removeRide(handle, pendingCars)
+        Game.MarkModelAsNoLongerNeeded(model)
+        return refuse("garage_busy")
+      end
+      if Game.DoesVehicleExist(car) then Game.MarkCarAsNoLongerNeeded(car) end
     end
     setCar(handle, request.key, issue, health)
     if garageIssue and health > 0 then Game.SetCarHealth(handle, health) end -- NIESPRAWDZONE w grze
