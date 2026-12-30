@@ -1,4 +1,4 @@
--- Szlabany na budkach z mapy: lokalne ramiona, podnoszone dla aut. NIESPRAWDZONE w grze.
+-- Szlabany na budkach (z mapy albo stawiane przez klienta): lokalne ramiona, podnoszone dla aut. NIESPRAWDZONE w grze.
 -- Przy policyjnych tylko policjant albo radiowóz; wyjazdu od środka nie ustalamy (brak pewnego kierunku wnętrza).
 local BOOTH_MODEL = 21350196
 local ARMS = {
@@ -51,7 +51,9 @@ end
 
 local function clear(state)
   removeArms(state)
+  if state.own and state.booth and Game.DoesObjectExist(state.booth) then Game.DeleteObject(state.booth) end
   state.booth = nil
+  state.own = nil
 end
 
 local function findBooths(list)
@@ -108,6 +110,27 @@ local function createArms(state)
   pose(state)
 end
 
+-- Własna budka tam, gdzie nie ma jej na mapie (own = true). Środek modelu jest 0.61 m nad gruntem.
+local function createBooth(state, place)
+  if state.booth and Game.DoesObjectExist(state.booth) then return end
+  local found, ground = Game.GetGroundZFor3dCoord(place.x + 0.0, place.y + 0.0, place.z + 3.0)
+  local z = (found and ground or place.z) + 0.61
+  local model = CnR.loadModel("szlaban", BOOTH_MODEL)
+  if not model then return end
+  local booth = Game.CreateObject(model, place.x + 0.0, place.y + 0.0, z + 0.0, false)
+  Game.MarkModelAsNoLongerNeeded(model)
+  if booth and booth ~= 0 and Game.DoesObjectExist(booth) then
+    Game.SetObjectHeading(booth, place.heading + 0.0)
+    Game.FreezeObjectPosition(booth, true)
+    state.booth, state.own = booth, true -- przed createArms: czeka na modele, a onStop ma skasować budkę
+    createArms(state)
+    if state.booth ~= booth then
+      state.own = nil
+      if Game.DoesObjectExist(booth) then Game.DeleteObject(booth) end
+    end
+  end
+end
+
 local function pick(me)
   local nearest, nearestDist
   for i = 1, #places do
@@ -139,19 +162,21 @@ local function step(now, dt)
   for i, state in ipairs(states) do
     if not active[i] and (state.arms or state.booth) then clear(state) end
   end
-  if nearestDist <= NEAR and now >= nextScan then
-    nextScan = now + 1000
-    local found = findBooths(list)
-    for _, idx in ipairs(list) do
-      local state = states[idx]
-      local booth = found[idx] and found[idx].obj or nil
-      if booth ~= state.booth then
-        removeArms(state)
-        state.booth = booth
-        if booth then createArms(state) end
-      end
+
+  local id, char = CnR.me()
+  local car
+  if not Game.IsPlayerDead(id) and Game.IsCharInAnyCar(char) then car = Game.GetCarCharIsUsing(char) end
+  if car == 0 or car and not Game.DoesVehicleExist(car) then car = nil end
+  -- Budki i ramion nie stawiamy na graczu ani jego aucie (5 m od miejsca).
+  local function free(place)
+    if CnR.distance(me, place) <= 5 then return false end
+    if car then
+      local x, y, z = Game.GetCarCoordinates(car)
+      if math.sqrt((x - place.x)^2 + (y - place.y)^2 + (z - place.z)^2) <= 5 then return false end
     end
+    return true
   end
+
   for _, idx in ipairs(list) do
     local state = states[idx]
     if state.booth and not Game.DoesObjectExist(state.booth) then clear(state) end
@@ -164,11 +189,28 @@ local function step(now, dt)
       end
     end
   end
+  if nearestDist <= NEAR and now >= nextScan then
+    nextScan = now + 1000
+    local wantScan = false
+    for _, idx in ipairs(list) do
+      if not places[idx].own then wantScan = true break end
+    end
+    local found = wantScan and findBooths(list) or nil
+    for _, idx in ipairs(list) do
+      local state, place = states[idx], places[idx]
+      if place.own then
+        if free(place) then createBooth(state, place) end
+      else
+        local booth = found[idx] and found[idx].obj or nil
+        if booth ~= state.booth then
+          removeArms(state)
+          state.booth = booth
+        end
+        if state.booth and not state.arms and free(place) then createArms(state) end
+      end
+    end
+  end
 
-  local id, char = CnR.me()
-  local car
-  if not Game.IsPlayerDead(id) and Game.IsCharInAnyCar(char) then car = Game.GetCarCharIsUsing(char) end
-  if car == 0 or car and not Game.DoesVehicleExist(car) then car = nil end
   local role = CnR.state.role
   local policeCar = false
   if car and role ~= "cop" then
