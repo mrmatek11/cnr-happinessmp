@@ -219,7 +219,7 @@ for i = 1, #dealer.objects + #dealer.cars + #dealer.people do
   for j, other in ipairs(display) do assert(gap(b, other) > 0.1, "salon " .. i .. " i " .. j) end
   display[i] = b
 end
-assert(#display >= 15 and #display <= 25)
+assert(#display >= 12 and #display <= 25)
 
 local yardBoxes = {}
 for i = 1, #yard.objects + #yard.cars + #yard.people do

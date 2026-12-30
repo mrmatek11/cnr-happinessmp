@@ -162,7 +162,7 @@ do
   local n, shown = Client.natives, nil
   local old = n.GetViewportPositionOfCoord
   n.GetViewportPositionOfCoord = function() return false, -1.0, -1.0 end
-  n.GetCamPos = function() return base.x + 0.0, base.y - 10.0, base.z + Config.markers.height end
+  n.GetCamPos = function() return base.npc.x + 0.0, base.npc.y - 10.0, base.npc.z + Config.markers.height end
   n.GetCamFov = function() return 45.0 end
   n.DisplayText = function(x, y) shown = shown or { x, y } end
   n.GetCamRot = function() return 0.0, 0.0, 0.0 end

@@ -206,15 +206,13 @@ Obrys 13 × 5.6 m, zapas 0.5 m. Baza według skanu. Acter i osadzenie modeli NIE
 | `Config.scenery.dealer.cars[4]` | 77.4, 811.6, 13.66 | 90 |
 | `Config.scenery.dealer.lights[1]` | 46.8, 797, 16.5 |  |
 | `Config.scenery.dealer.lights[2]` | 70, 814.6, 16.5 |  |
-| `Config.scenery.dealer.objects[1]` | 46.8, 797, 13.66 | 90 |
-| `Config.scenery.dealer.objects[2]` | 70, 814.6, 13.66 |  |
-| `Config.scenery.dealer.objects[3]` | 58, 810.7, 13.66 |  |
-| `Config.scenery.dealer.objects[4]` | 49.5, 786.9, 13.66 | 90 |
-| `Config.scenery.dealer.objects[5]` | 49.5, 793.7, 13.66 | 90 |
-| `Config.scenery.dealer.objects[6]` | 49.5, 800.4, 13.66 | 90 |
-| `Config.scenery.dealer.objects[7]` | 58.9, 814.4, 13.66 |  |
-| `Config.scenery.dealer.objects[8]` | 74, 811.6, 13.66 |  |
-| `Config.scenery.dealer.objects[9]` | 80.9, 811.6, 13.66 |  |
+| `Config.scenery.dealer.objects[1]` | 58, 810.7, 13.66 |  |
+| `Config.scenery.dealer.objects[2]` | 49.5, 786.9, 13.66 | 90 |
+| `Config.scenery.dealer.objects[3]` | 49.5, 793.7, 13.66 | 90 |
+| `Config.scenery.dealer.objects[4]` | 49.5, 800.4, 13.66 | 90 |
+| `Config.scenery.dealer.objects[5]` | 58.9, 814.4, 13.66 |  |
+| `Config.scenery.dealer.objects[6]` | 74, 811.6, 13.66 |  |
+| `Config.scenery.dealer.objects[7]` | 80.9, 811.6, 13.66 |  |
 | `Config.scenery.dealer.people[1]` | 55.8, 811.3, 14.66 |  |
 | `Config.scenery.dealer.people[2]` | 55.8, 812.7, 14.66 | 180 |
 | `Config.scenery.lights[1]` | -310, -600, 7 |  |
@@ -344,15 +342,13 @@ Gra wybiera jeden model z listy, zawsze ten sam dla danego miejsca.
 | `Config.scenery.dealer.cars[2]` | `ISSI` ⚠ | `0x730CE01F` |
 | `Config.scenery.dealer.cars[3]` | `TURISMO` | `0x8EF34547` |
 | `Config.scenery.dealer.cars[4]` | `COMET2` ⚠ | `0xC1AE4D16` |
-| `Config.scenery.dealer.objects[1]` | `CJ_IND_LIGHT_4` ⚠ | `0x388E3D03` |
-| `Config.scenery.dealer.objects[2]` | `CJ_IND_LIGHT_4` ⚠ | `0x388E3D03` |
-| `Config.scenery.dealer.objects[3]` | `EC_hbr_bench_1` ⚠ | `0x383A7589` |
+| `Config.scenery.dealer.objects[1]` | `EC_hbr_bench_1` ⚠ | `0x383A7589` |
+| `Config.scenery.dealer.objects[2]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
+| `Config.scenery.dealer.objects[3]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
 | `Config.scenery.dealer.objects[4]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
 | `Config.scenery.dealer.objects[5]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
 | `Config.scenery.dealer.objects[6]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
 | `Config.scenery.dealer.objects[7]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
-| `Config.scenery.dealer.objects[8]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
-| `Config.scenery.dealer.objects[9]` | `GB_plantpotext01` ⚠ | `0xE2961248` |
 | `Config.scenery.dealer.people[1]` | `M_Y_BUSINESS_01` | `0x5B404032` |
 | `Config.scenery.dealer.people[2]` | `F_Y_BUSINESS_01` | `0x1B0DCC86` |
 | `Config.scenery.objects[1]` | `BM_cont_blue` ⚠ | `0x6005BC67` |
