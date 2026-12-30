@@ -3,10 +3,10 @@
 ## 0.7.18
 
 - NIESPRAWDZONE w grze. Przywołane auto czasem się nie pojawiało mimo końca odliczania.
-- Auto nie jest już „zajęte”, gdy `GetDriverOfCar` zwraca -1 albo nil dla pustego auta: liczy się tylko istniejący, żywy kierowca albo pasażer.
+- Auto nie jest już „zajęte” po śmierci, wybuchu ani kradzieży: blokuje tylko gracz, który sam siedzi w starym aucie (`IsCharInCar` albo on jako kierowca), nie żywy kierowca-ped ani pasażer.
 - Gdy parking bazy jest cały zajęty, klient szuka miejsca na węzłach ulicy, zamiast rezygnować.
 - Gdy klient odmówi podstawienia auta, serwer ponawia po 5 s, najwyżej 3 razy, a po wyczerpaniu prób gracz dostaje powód. Odmowa idzie też do logu serwera (numer gracza, powód, zaokrąglona pozycja).
-- Odmowa z panelu administratora zapisuje powód w logu klienta.
+- Każde podstawienie auta zostawia w logu klienta jeden wiersz: model, wynik (współrzędne albo powód z zamkniętej listy) i po 2 s, czy auto nadal istnieje.
 
 ## 0.7.17
 

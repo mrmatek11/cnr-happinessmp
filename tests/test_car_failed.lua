@@ -104,12 +104,13 @@ hear("spawn", "BLISTA", 27, "blista")
 Mock.run(500)
 assert(count("CreateCar") == 1, "zajęty parking: auto na ulicy")
 
--- odmowa zajętego auta: powód do serwera, bez powielenia auta
+-- odmowa zajętego auta (gracz siedzi w starym): powód do serwera, bez powielenia auta
 n.IsAreaOccupied = function() return false end
-n.GetDriverOfCar = function() return 7 end
-Client.sent = {}
+n.IsCharInCar = function() return true end
+Client.sent, Client.log = {}, {}
 hear("spawn", "BLISTA", 27, "blista", -1, -1, -1, -1, -1, 44)
 Mock.run(500)
 local failed, last = Client.count(Client.sent, "cnr:car:failed")
 assert(failed == 1 and last.args[1] == 44 and last.args[2] == "garage_busy", "odmowa z powodem")
 assert(count("CreateCar") == 1, "bez powielenia auta")
+assert(Client.log[#Client.log]:find("car:spawn model=BLISTA refuse=garage_busy"), "powód w logu klienta")

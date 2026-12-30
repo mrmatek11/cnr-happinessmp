@@ -378,7 +378,7 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
   if issue and wreckIssue then wreckIssue = issue end
   -- auto spod komisariatu nie powstało: serwer oddaje miejsce i przerwę
   local function refuse(text)
-    Console.Log("[cnr] car:refuse reason=" .. (text or "cancelled"))
+    Console.Log(("[cnr] car:spawn model=%s refuse=%s"):format(name, text or "cancelled"))
     if spot then
       Events.CallRemote("cnr:patrol:failed", {})
     elseif issue then
@@ -405,7 +405,10 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
     end
     -- Wrak nie blokuje nowego auta, nawet z ciałem w środku albo gdy gra nie chce go skasować.
     local wreck = exists() and Game.IsCarDead(car)
-    if CnR.truckBusy and CnR.truckBusy() or next(pendingCars) or not wreck and exists() and CnR.rideBusy(car) then
+    -- Zajęte blokuje tylko, gdy gracz sam jest w starym aucie. Auto skradzione przez przechodnia (żywy
+    -- kierowca-ped) to już nie nasze: podstawiamy nowe, a stare kasujemy niżej albo gra je zabiera.
+    if CnR.truckBusy and CnR.truckBusy() or next(pendingCars)
+        or exists() and not wreck and (Game.IsCharInCar(char, car) or Game.GetDriverOfCar(car) == char) then
       Game.MarkModelAsNoLongerNeeded(model)
       return refuse("garage_busy")
     end
@@ -436,6 +439,10 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
     if garageIssue and health > 0 then Game.SetCarHealth(handle, health) end -- NIESPRAWDZONE w grze
     if colour >= 0 then CnR.paint(car, colour, (colour2 or -1) >= 0 and colour2 or colour, gloss, livery, extras) end
     Game.MarkModelAsNoLongerNeeded(model)
+    Thread.Pause(2000)
+    Console.Log(("[cnr] car:spawn model=%s ok %d,%d,%d exists=%s"):format(
+      name, math.floor(x + 0.5), math.floor(y + 0.5), math.floor(z + 0.5),
+      Game.DoesVehicleExist(handle) and "yes" or "no"))
   end)
 end)
 
