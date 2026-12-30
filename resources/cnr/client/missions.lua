@@ -55,9 +55,7 @@ local function spawn(r, e)
   if not ped or ped == 0 or not Game.DoesCharExist(ped) then return end
   local weapon = Config.weapons[e.weapon]
   Game.SetCharHeading(ped, e.heading + 0.0)
-  if r.spot.room and not e.outside then -- magazyn nie ma znanej nazwy pokoju: tam pokój wybiera gra
-    Game.SetRoomForCharByKey(ped, Game.GetHashKey(r.spot.room))
-  end
+  -- Przeciwnicy stoją na różnych piętrach. Ich pokoje wybiera gra.
   Game.SetCharDefaultComponentVariation(ped)
   Game.SetBlockingOfNonTemporaryEvents(ped, true)
   Game.SetCharDropsWeaponsWhenDead(ped, false)
@@ -140,7 +138,11 @@ CnR.hear("cnr:mission:go", function(id, seat, mate, msLeft)
   run = r
   CnR.timer("mission", msLeft)
   CnR.thread(function()
-    if spot.inside then CnR.placeChar(spot.inside[seat], spot.room) end
+    local function cancelled()
+      return run ~= r or stopped or Game.IsPlayerDead(Game.GetPlayerId())
+    end
+    if cancelled() then return end
+    if spot.inside and not CnR.placeChar(spot.inside[seat], spot.room, cancelled, spot.name) then return end
     if r.leads and mate ~= 0 then Game.ReserveNetworkMissionPeds(#spot.enemies) end
     while run == r do
       if r.leads then lead(r) else follow(r) end
@@ -159,7 +161,11 @@ end)
 
 CnR.hear("cnr:mission:end", function(id, out)
   stop()
-  if out then CnR.placeChar(cfg.spots[id]) end
+  if out then
+    CnR.thread(function()
+      if not stopped and not run then CnR.placeChar(cfg.spots[id]) end
+    end)
+  end
 end)
 
 CnR.onStop(function()

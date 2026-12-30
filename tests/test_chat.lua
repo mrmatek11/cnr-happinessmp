@@ -93,3 +93,15 @@ end
 Events.Call("chatCommand", { "/discord" })
 assert(Client.chat[#Client.chat]:find(Config.discord.link, 1, true) and hints["/discord"], "zaproszenie na czacie")
 assert(hints["/ticket"] == "[ID]" and hints["/lang"] ~= "x")
+
+-- pod kołem broni T nie otwiera czatu
+CnR.menu, focus, CnR.wheelOpen = nil, -1, true
+press("chat")
+assert(not CnR.chatOpen())
+CnR.wheelOpen = false
+
+-- strona przeładowana w trakcie pisania oddaje klawiaturę
+press("chat")
+assert(CnR.chatOpen() and focus ~= -1)
+Events.Call("webUIReady", { focus })
+assert(not CnR.chatOpen() and focus == -1)

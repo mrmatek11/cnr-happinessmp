@@ -178,18 +178,38 @@ CnR.onStop(function()
   for key in pairs(markers) do CnR.unmark(key) end
 end)
 
-function CnR.placeChar(at, room)
+-- Tylko z wątku. Na ulicy czyścimy pokój bez czekania na wnętrze.
+function CnR.placeChar(at, room, cancelled, name)
+  if room and cancelled() then return false end
   local _, char = CnR.me()
   Game.RequestCollisionAtPosn(at.x + 0.0, at.y + 0.0, at.z + 0.0)
   Game.SetCharCoordinates(char, at.x + 0.0, at.y + 0.0, at.z + 0.0)
   if at.heading then Game.SetCharHeading(char, at.heading + 0.0) end
   if room then
-    local interior = Game.GetInteriorAtCoords(at.x + 0.0, at.y + 0.0, at.z + 0.0)
-    Game.LoadSceneForRoomByKey(interior, Game.GetHashKey(room))
-    Game.SetRoomForCharByKey(char, Game.GetHashKey(room))
+    -- W misji z oznacza posadzkę, w holu wysokość postaci.
+    local deadline = System.GetTime() + 3000
+    local interior
+    repeat
+      Thread.Pause(50)
+      if cancelled() then return false end
+      interior = Game.GetInteriorAtCoords(at.x + 0.0, at.y + 0.0, (at.floor or at.z) + 1.0)
+    until interior > 0 or System.GetTime() >= deadline
+    if interior > 0 then
+      local key = Game.GetHashKey(room)
+      Game.LoadSceneForRoomByKey(interior, key)
+      Game.SetRoomForCharByKey(char, key)
+      Thread.Pause(0)
+      if cancelled() then return false end
+    end
+    pcall(function() -- sama diagnostyka: jej błąd nie może zatrzymać przenoszenia
+      local view = Game.GetKeyForViewportInRoom(Game.GetGameViewportId())
+      Console.Log(("[cnr] %s interior=%s charInterior=%s room=%s viewport=%s scene=%s"):format(name or room, interior,
+        Game.GetInteriorFromChar(char), Game.GetKeyForCharInRoom(char), view, tostring(Game.IsInteriorScene())))
+    end)
   else
     Game.ClearRoomForChar(char) -- NIESPRAWDZONE w grze: bez tego na ulicy zostaje pokój wnętrza
   end
+  return true
 end
 
 -- Stawia gracza na nogi w podanym miejscu; działa dla żywego i dla martwego.
@@ -280,7 +300,10 @@ Events.Subscribe("scriptInit", function()
       if CnR.spawned then
         local _, char = CnR.me()
         local x, y, z = Game.GetCharCoordinates(char)
-        Events.CallRemote("cnr:pos", { x, y, z, not Game.IsCharInAnyCar(char) })
+        local foot = not Game.IsCharInAnyCar(char)
+        -- NIESPRAWDZONE w grze: poza wnętrzem indeks powinien być zerem.
+        if Game.GetInteriorFromChar(char) ~= 0 then foot = foot and "insideFoot" or "insideCar" end
+        Events.CallRemote("cnr:pos", { x, y, z, foot })
       end
       Thread.Pause(Config.pos.interval)
     end
@@ -398,7 +421,7 @@ end
 -- Po wysadzeniu gra może jeszcze przez chwilę zgłaszać kierowcę.
 function CnR.removeRide(car, pending, stopped)
   if not Game.DoesVehicleExist(car) then pending[car] = nil; return end
-  if CnR.rideBusy(car) then
+  if CnR.rideBusy(car) and not Game.IsCarDead(car) then
     if stopped then Game.MarkCarAsNoLongerNeeded(car) else pending[car] = true end
   else
     pending[car] = nil

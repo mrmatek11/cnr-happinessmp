@@ -9,7 +9,7 @@ n.GetCharCoordinates = function() return own.x + 20, own.y, own.z end
 n.GetAllObjects = function() return 0 end
 n.RequestModel = function() asked = asked + 1 end
 n.HasModelLoaded = function() return loaded end
-n.CreateObject = function() created = created + 1 return 500 + created end
+n.CreateObjectNoOffset = function() created = created + 1 return 500 + created end
 n.DoesObjectExist = function(h) return h > 500 end
 Mock.builtin("scriptInit")
 CnR.spawned = true
@@ -28,7 +28,7 @@ local alive, count, second = {}, 0, false
 n.GetCharCoordinates = function() return own.x + 20, own.y, own.z end
 n.GetAllObjects = function() return 0 end
 n.HasModelLoaded = function(hash) return hash ~= -869586478 or second end
-n.CreateObject = function() count = count + 1 alive[500 + count] = true return 500 + count end
+n.CreateObjectNoOffset = function() count = count + 1 alive[500 + count] = true return 500 + count end
 n.DoesObjectExist = function(h) return alive[h] == true end
 n.DeleteObject = function(h) alive[h] = nil end
 Mock.builtin("scriptInit")

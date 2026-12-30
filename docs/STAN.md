@@ -2,8 +2,10 @@
 
 Stan na 30.12.2026. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
 
-- **Na serwerze publicznym:** 0.7.9 z dodatkami TLAD, wgrane 30.12.2026 o 19:38. W grze jeszcze niesprawdzone.
-- **Gotowe na gałęzi:** 0.8.0, wejście do komisariatu. Czeka na zgodę.
+- **Na serwerze publicznym** od 30.12.2026 20:18 jest 0.7.11 z dodatkami TLAD.
+- **0.8.0 jest niewgrane.** Wejście do komisariatu czeka na zgodę.
+- **0.7.11** Przywołanie własnego auta i radiowozu na ulicy, licznik HUD i dłuższe czekanie za wrak. Pełny zestaw testów przechodzi, przegląd Codexa poprawiony. NIESPRAWDZONE w grze pozostają wnętrza, zajętość węzłów drogi, kasowanie auta i wykrycie wraku. Klient może przemilczeć zniszczenie. Sam raport nie skróci czasu serwera.
+- **0.7.10** Dokupowanie amunicji i zapas cywila, szlabany na spawnie i przy budkach z mapy, pokoje wnętrza w strzelaninach (Triada, klub Lost), oddawanie myszy przez menu i czat. Pełny zestaw testów przechodzi. NIESPRAWDZONE w grze.
 
 „Testy” to testy automatyczne na atrapie gry. Nie pokazują, jak coś wygląda ani czy działa u innych graczy. Do tego jest kolumna „W grze”.
 
@@ -77,13 +79,13 @@ Każdy ma test, chyba że napisano inaczej. Żadnego nie sprawdzono jeszcze w gr
 
 ## Znane i zostawione
 
-- Zmiana stroju, szpital i ponowne wejście oddają kupioną broń z pełną amunicją za darmo. Decyzja należy do właściciela.
 - Serwer nie widzi aut ani zdrowia graczy, więc w tych sprawach wierzy klientowi.
 - Gdy gra odmówi podstawienia ciężarówki, bo stara ma pasażera, serwer przestaje liczyć uszkodzenia starej.
 
 ## Do zrobienia
 
 1. Próba w grze tabeli z 0.7.8, najlepiej we dwóch.
-2. Próba radiowozów z 0.7.9 w grze.
-3. Wgranie 0.8.0 i próba wejścia do komisariatu.
-4. Później: policjanci i usługi w holu, ekran „Teraz” w menu.
+2. Próba w grze radiowozów z 0.7.9 oraz amunicji, szlabanów i wnętrza Triady z 0.7.10.
+3. Próba przywołania auta i radiowozu z 0.7.11.
+4. Wgranie 0.8.0 i próba wejścia do komisariatu.
+5. Później policjanci i usługi w holu oraz ekran „Teraz” w menu.

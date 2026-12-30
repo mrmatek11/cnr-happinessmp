@@ -31,6 +31,13 @@ Database.Execute([[CREATE TABLE IF NOT EXISTS weapons (
   account_id INTEGER NOT NULL, weapon TEXT NOT NULL,
   PRIMARY KEY (account_id, weapon)
 )]], {})
+-- NULL oznacza broń sprzed 0.7.10. Zera nie uzupełniamy przy restarcie.
+if #Database.Select("SELECT name FROM pragma_table_info('weapons') WHERE name = ?", { "ammo" }) == 0 then
+  Database.Execute("ALTER TABLE weapons ADD COLUMN ammo INTEGER", {})
+end
+for key, weapon in pairs(Config.weapons) do
+  Database.Execute("UPDATE weapons SET ammo = ? WHERE weapon = ? AND ammo IS NULL", { weapon.ammo, key })
+end
 -- XP zdobyte pracą w policji, u medyka i mechanika; liczy się osobno, obok XP konta
 Database.Execute([[CREATE TABLE IF NOT EXISTS role_xp (
   account_id INTEGER NOT NULL, role TEXT NOT NULL, xp INTEGER NOT NULL,
@@ -274,9 +281,38 @@ function CnR.removeCar(player, key)
 end
 
 -- REPLACE, bo ponowny zakup tej samej broni (amunicja) też musi się liczyć jako udany zapis
-function CnR.addWeapon(player, key)
-  return Database.Execute("INSERT OR REPLACE INTO weapons (account_id, weapon) VALUES (?, ?)", { player.account, key }) == 1
+function CnR.addWeapon(player, key, ammo)
+  return Database.Execute("INSERT OR REPLACE INTO weapons (account_id, weapon, ammo) VALUES (?, ?, ?)",
+    { player.account, key, ammo }) == 1
 end
+
+local serial = 0
+function CnR.issueWeapon(player, key, gun, count)
+  serial = serial + 1
+  player.guns = player.guns or {}
+  gun.issue = serial
+  player.guns[key] = gun
+  CnR.send(player, "cnr:weapon:give", Config.weapons[key].id, gun.ammo, serial, count)
+end
+
+-- Kilka broni może zgłosić zmianę w tym samym tyknięciu. Bez zapytań do bazy.
+CnR.on("cnr:weapon:ammo", { CnR.str(16), CnR.int(1), CnR.int(0) },
+  { role = "civ", alive = true, cooldown = 0 }, function(player, key, issue, ammo)
+    local gun = player.guns and player.guns[key]
+    if not gun or gun.issue ~= issue or Config.weapons[key].melee or ammo >= gun.ammo then return end
+    gun.ammo, gun.dirty = ammo, true
+  end)
+
+local function saveAmmo(player)
+  for key, gun in pairs(player.guns or {}) do
+    if gun.dirty and Database.Execute("UPDATE weapons SET ammo = ? WHERE account_id = ? AND weapon = ?",
+      { gun.ammo, player.account, key }) == 1 then gun.dirty = nil end
+  end
+end
+
+CnR.every(Config.ammo.save, function()
+  for _, player in pairs(CnR.players) do saveAmmo(player) end
+end)
 
 function CnR.carSlots(player)
   return Config.carSlots.base + player.level // Config.carSlots.every
@@ -302,6 +338,7 @@ end)
 
 local function save(player)
   if not player.account then return end
+  saveAmmo(player)
   -- wyjście rannego kosztuje tyle, co szpital
   if player.dead and not player.zoneDeath then player.loot = math.min(player.loot, player.keptLoot or 0) end
   -- z zaległą wypłatą (CnR.pay), której nie zdążyliśmy ponowić

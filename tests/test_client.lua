@@ -418,6 +418,7 @@ Mock.fire(0, "cnr:test:load", 1, 2, 3)
 Mock.run(100)
 assert(sent("cnr:test:ready") == 1)
 Mock.fire(0, "cnr:test:go", 1, 2, 3, 90)
+Mock.run(1) -- pierwszy przebieg wątku przeniesienia
 assert(called("SetCharCoordinates") == 1 and called("SetCharHeading") == 1)
 Client.natives.DoesBlipExist = function() return false end
 command("/test waypoint")

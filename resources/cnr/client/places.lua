@@ -35,7 +35,7 @@ local arrival
 local function move(p, entering)
   local station = entering ~= nil
   if CnR.closeMenu then CnR.closeMenu() end
-  local _, char = CnR.me()
+  local player, char = CnR.me()
   local car = not station and Game.IsCharInAnyCar(char) and Game.GetCarCharIsUsing(char)
   local function freeze(on)
     if car then
@@ -55,15 +55,24 @@ local function move(p, entering)
   if car then
     Game.SetCarCoordinates(car, p.x + 0.0, p.y + 0.0, p.z + 0.0)
     if p.heading then Game.SetCarHeading(car, p.heading + 0.0) end
-  else
-    CnR.placeChar(p, entering and "Coplobby")
+  end
+  local untilAt = System.GetTime() + Config.placeEdit.loadTime
+  local function cancelled()
+    if arrival ~= release then return true end
+    if entering and (not CnR.inStation or Game.IsPlayerDead(player)) then
+      release()
+      return true
+    end
+    return false
   end
   CnR.thread(function()
-    local untilAt, ground = System.GetTime() + Config.placeEdit.loadTime, false
+    if cancelled() then return end
+    if not car and not CnR.placeChar(p, entering and "Coplobby", cancelled) then return end
+    local ground
     repeat
       Game.RequestCollisionAtPosn(p.x + 0.0, p.y + 0.0, p.z + 0.0)
       Thread.Pause(100)
-      if arrival ~= release then return end
+      if cancelled() then return end
       local ok, z = Game.GetGroundZFor3dCoord(p.x + 0.0, p.y + 0.0, p.z + 1.0)
       -- Pod holem jest też ulica. Jej wysokość nie potwierdza wczytania podłogi.
       ground = ok and (not entering or math.abs(z - p.floor) <= p.tolerance)

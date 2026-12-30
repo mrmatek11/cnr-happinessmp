@@ -2,6 +2,8 @@
 
 Wartości bazowe pochodzą z [config.lua](../resources/cnr/shared/config.lua). [Pełny katalog](DANE-TRYBU.md) zawiera ceny modeli, strojów i broni oraz kwoty napadów dla każdego miejsca. Bank startowy wynosi $500.
 
+W 0.7.10 cywil płaci za broń z jednym kompletem. Następny komplet kosztuje 10% ceny broni, na czarnym rynku dodatkowo obowiązuje mnożnik 0,75. Limit wynosi dwa komplety. Gdy mieści się tylko część, cena maleje proporcjonalnie. Każdy etap zaokrąglamy w dół. Przykładowo pistolet kosztuje $600, 120 nabojów kosztuje $60 ($45 u handlarza), a ostatnie 60 miejsc kosztuje $30 ($22 u handlarza). Pełny zapas, drugi kij lub nóż oznaczają odmowę bez opłaty. Mołotow i bomba rurowa podlegają zasadom amunicji. NIESPRAWDZONE w grze.
+
 | Aktywność | Podstawa | Warunek |
 |---|---|---|
 | Pierwsze kroki | $300, $300, $400 i $1000 za komplet | raz na konto, łącznie 200 XP |

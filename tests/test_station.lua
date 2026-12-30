@@ -110,8 +110,13 @@ local n = Client.natives
 n.FreezeCharPosition = function(_, on) frozen = on end
 n.SetCharCoordinates = function(_, dest) x = dest end
 n.GetGroundZFor3dCoord = function() return ground ~= nil, ground or 0.0 end
+n.GetInteriorAtCoords = function(_, _, z)
+  assert(z == hall.floor + 1)
+  return 42
+end
 local function go(entering)
   Mock.fire(0, "cnr:station:go", id, entering)
+  Mock.run(1) -- pierwszy przebieg wątku przeniesienia
   assert(frozen and x == (entering and hall.x or outside.x))
 end
 go(true)
@@ -122,6 +127,7 @@ ground = hall.floor
 Mock.run(200)
 assert(not frozen)
 go(false)
+assert(Client.count(Client.calls, "Game.ClearRoomForChar") == 1)
 ground = outside.z - 1
 Mock.run(200)
 assert(not frozen and Client.count(Client.calls, "Game.ClearRoomForChar") == 1)
@@ -139,6 +145,15 @@ assert(frozen)
 ground = outside.z - 1
 Mock.run(200)
 assert(not frozen)
+go(true)
+go(false)
+Mock.run(200)
+assert(not frozen and Client.count(Client.calls, "Game.SetRoomForCharByKey") == 2)
+go(true)
+n.IsPlayerDead = function() return true end
+Mock.run(100)
+assert(not frozen and Client.count(Client.calls, "Game.SetRoomForCharByKey") == 2)
+n.IsPlayerDead = function() return false end
 go(true)
 Mock.builtin("resourceStop", "cnr")
 assert(not frozen)

@@ -211,7 +211,8 @@ assert(said(1, "not_in_base"))
 go(s)
 
 -- kupiona broń zostaje na koncie i działa tylko u cywila; policjant ma służbową według poziomu
-CnR.addWeapon(a, "uzi"); CnR.addWeapon(a, "uzi"); CnR.addWeapon(a, "nie-ma")
+CnR.addWeapon(a, "uzi", 30); CnR.addWeapon(a, "uzi", 30); CnR.addWeapon(a, "nie-ma", 1)
+a.guns = nil -- wczytanie stanu z bazy
 Mock.sent = {}
 skin(1)
 local function arms(rank)

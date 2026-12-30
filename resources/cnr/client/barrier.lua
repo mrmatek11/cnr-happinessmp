@@ -56,15 +56,22 @@ local function clear(state)
   state.own = nil
 end
 
+-- Klient wymaga tablicy liczb z gotowym rozmiarem (pusta: "Array with invalid size") i ma nieznany nam limit,
+-- więc bierzemy największą, jaką przyjmie. NIESPRAWDZONE w grze.
+local poolSize = 4096
+local function allObjects()
+  while poolSize >= 64 do
+    local objs = {}
+    for i = 1, poolSize do objs[i] = 0 end
+    if pcall(Game.GetAllObjects, objs) then return objs end
+    poolSize = poolSize // 2
+  end
+  return {}
+end
+
 local function findBooths(list)
   local found = {}
-  local objs = {}
-  local count = Game.GetAllObjects(objs) or 0
-  if #objs > count then count = #objs end
-  local from = objs[0] ~= nil and 0 or 1
-  local last = from == 0 and count - 1 or count
-  for i = from, last do
-    local obj = objs[i]
+  for _, obj in ipairs(allObjects()) do
     if obj and obj ~= 0 and Game.DoesObjectExist(obj) and Game.GetObjectModel(obj) == BOOTH_MODEL then
       local x, y, z = Game.GetObjectCoordinates(obj)
       for _, idx in ipairs(list) do
@@ -96,7 +103,8 @@ local function createArms(state)
       return
     end
     local ox, oy, oz = Game.GetOffsetFromObjectInWorldCoords(booth, def.x + 0.0, def.y + 0.0, def.z + 0.0)
-    local arm = Game.CreateObject(model, ox + 0.0, oy + 0.0, oz + 0.0, false)
+    -- NoOffset: punkt jest początkiem modelu, zwykłe CreateObject postawiłoby na nim spód i ramię wisiałoby
+    local arm = Game.CreateObjectNoOffset(model, ox + 0.0, oy + 0.0, oz + 0.0, false)
     if arm and arm ~= 0 and Game.DoesObjectExist(arm) then
       Game.SetObjectHeading(arm, heading + 0.0)
       created[#created + 1] = arm
@@ -118,7 +126,7 @@ local function createBooth(state, place)
   local z = (found and ground or place.z) + 0.61
   local model = CnR.loadModel("szlaban", BOOTH_MODEL)
   if not model or stopped then return end
-  local booth = Game.CreateObject(model, place.x + 0.0, place.y + 0.0, z + 0.0, false)
+  local booth = Game.CreateObjectNoOffset(model, place.x + 0.0, place.y + 0.0, z + 0.0, false)
   Game.MarkModelAsNoLongerNeeded(model)
   if booth and booth ~= 0 and Game.DoesObjectExist(booth) then
     Game.SetObjectHeading(booth, place.heading + 0.0)

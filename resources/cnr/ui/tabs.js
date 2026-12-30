@@ -82,9 +82,12 @@ function xpHint(items) {
 
 function shelf(things, kind, blocked) {
   return h("ul.items", { "data-k": kind }, things.map(thing => {
-    const reason = blocked || buyReason(thing);
-    return item(thing.key, kind, thing.key, t("item_" + thing.key),
-      [kind === "weapon" ? purchaseLock(thing.level) : num(st().level) < thing.level && lock(thing.level), h("b", null, money(thing.price))],
+    const pack = kind === "weapon" && obj(S.ammo)[thing.key];
+    if (pack) thing = { ...thing, price: S.menu === "market" ? pack.market : pack.price };
+    const reason = blocked || (pack && pack.reason && t(pack.reason)) || buyReason(thing);
+    const name = t("item_" + thing.key);
+    return item(thing.key, kind, thing.key, pack && !pack.reason ? t("ui_ammo_pack", name, pack.count) : name,
+      [kind === "weapon" ? purchaseLock(thing.level) : num(st().level) < thing.level && lock(thing.level), h("b", null, pack && pack.reason ? t(pack.reason) : money(thing.price))],
       { reason, desc: t("ui_hint_" + kind) });
   }));
 }
