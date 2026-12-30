@@ -1,12 +1,16 @@
--- Szlaban na komisariacie: lokalne ramiona, podnoszenie dla policji i radiowozu, sprzątanie.
+-- Szlabany na mapie: lokalne ramiona, otwieranie policyjne i ogólne, dwie budki East Holland, sprzątanie.
 if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")
 Client.reset()
 Mock.load("shared/config", "shared/util", "shared/locale", "client/main", "client/barrier")
 local n = Client.natives
-local BOOTH = { x = -935.48, y = 1329.53, z = 23.33 }
+local places = Config.barriers.places
+local BOOTH_MODEL = 21350196
 local me, inCar, speed, carModel, role = { x = 0.0, y = 0.0, z = 0.0 }, false, 0.0, 0, "civ"
-local alive, nextHandle, created = { [100] = true }, 200, {}
+local alive, nextHandle, created = {}, 1000, {}
+for i, p in ipairs(places) do
+  alive[100 + i] = { model = BOOTH_MODEL, x = p.x, y = p.y, z = p.z }
+end
 n.GetPlayerId = function() return 1 end
 n.GetPlayerChar = function() return 7 end
 n.GetCharCoordinates = function() return me.x, me.y, me.z end
@@ -16,21 +20,34 @@ n.GetCarCharIsUsing = function() return 51 end
 n.GetCarSpeed = function() return speed end
 n.GetCarModel = function() return carModel end
 n.GetAllObjects = function(t)
-  t[1] = 100
-  return 1
+  local count = 0
+  for h, o in pairs(alive) do
+    if o.model == BOOTH_MODEL then
+      count = count + 1
+      t[count] = h
+    end
+  end
+  return count
 end
 n.DoesObjectExist = function(h) return alive[h] ~= nil end
 n.GetObjectModel = function(h)
-  if h == 100 then return 21350196 end
-  return alive[h] and alive[h].model or 0
+  if alive[h] then return alive[h].model end
+  return 0
 end
-n.GetObjectCoordinates = function() return BOOTH.x, BOOTH.y, BOOTH.z end
+n.GetObjectCoordinates = function(h)
+  local o = alive[h]
+  if o then return o.x, o.y, o.z end
+  return 0.0, 0.0, 0.0
+end
 n.GetObjectHeading = function() return 90.0 end
-n.GetOffsetFromObjectInWorldCoords = function(_, x, y, z) return BOOTH.x + x, BOOTH.y + y, BOOTH.z + z end
+n.GetOffsetFromObjectInWorldCoords = function(h, x, y, z)
+  local o = alive[h]
+  return o.x + x, o.y + y, o.z + z
+end
 n.CreateObject = function(model, x, y, z, network)
   local handle = nextHandle
   nextHandle = nextHandle + 1
-  alive[handle] = { model = model }
+  alive[handle] = { model = model, x = x, y = y, z = z }
   created[#created + 1] = { handle = handle, model = model, x = x, y = y, z = z, network = network }
   return handle
 end
@@ -40,74 +57,124 @@ local regular = Game.GetHashKey("BLISTA")
 
 Mock.builtin("scriptInit")
 CnR.spawned = true
-CnR.state.role = role
+local function setRole(r)
+  role = r
+  CnR.state.role = r
+end
+setRole("civ")
 local function rot(handle)
   for i = #Client.calls, 1, -1 do
     local c = Client.calls[i]
     if c.name == "Game.SetObjectRotation" and c.args[1] == handle then return { select(2, table.unpack(c.args)) } end
   end
 end
-local function at(x)
-  me = { x = BOOTH.x + x, y = BOOTH.y, z = BOOTH.z }
+local function at(idx, dx, dy)
+  local p = places[idx]
+  me = { x = p.x + (dx or 0.0), y = p.y + (dy or 0.0), z = p.z }
+end
+local function deletedFrom(from, to)
+  for i = from, to or #created do
+    assert(not alive[created[i].handle], "ramię usunięte")
+  end
 end
 
 -- daleko: bez szukania budki
 Mock.run(1200)
 assert(Client.count(Client.calls, "Game.GetAllObjects") == 0)
-at(90)
-Mock.run(1200)
-assert(Client.count(Client.calls, "Game.GetAllObjects") == 0, "od 80 m bez szukania")
 
--- przy budce (50 m): ramiona lokalne, kierunek jak budka, przesunięcia
-at(50)
+-- przy ogólnym miejscu (50 m): ramiona lokalne, kierunek jak budka, przesunięcia
+at(4, 50)
 Mock.run(1100)
 assert(Client.count(Client.calls, "Game.GetAllObjects") >= 1)
 assert(#created == 2 and created[1].model == -1046467484 and created[2].model == -869586478)
 assert(created[1].network == false and created[2].network == false, "obiekty lokalne")
-assert(math.abs(created[1].x - (BOOTH.x + 3.97)) < 1e-6 and math.abs(created[2].x - (BOOTH.x - 3.97)) < 1e-6)
+local p4 = places[4]
+assert(math.abs(created[1].x - (p4.x + 3.97)) < 1e-6 and math.abs(created[2].x - (p4.x - 3.97)) < 1e-6)
 assert(Client.count(Client.calls, "Game.SetObjectHeading") == 2)
 assert(math.abs(rot(created[1].handle)[3] - 90.0) < 1e-9)
 
--- cywil w zwykłym aucie, za szybko, pieszo: ramiona zostają na dole
+-- cywil w zwykłym aucie przy ogólnym miejscu: ramiona w górę w 2 s do 84 stopni (pierwsze +, drugie -)
 inCar, speed, carModel, role = true, 4.0, regular, "civ"
-at(3)
-Mock.run(2200)
-assert(math.abs(rot(created[1].handle)[2]) < 1e-9, "cywil bez radiowozu")
-role, speed = "cop", 5.0
-CnR.state.role = role
-Mock.run(2200)
-assert(math.abs(rot(created[1].handle)[2]) < 1e-9, "za szybko")
-
--- policjant wolno przy budce: ramiona w górę w 2 s do 84 stopni (pierwsze +, drugie -)
-speed = 4.9
+setRole("civ")
+at(4, 3)
 Mock.run(2200)
 local a, b = rot(created[1].handle), rot(created[2].handle)
-assert(math.abs(a[2] - 84) < 1e-9 and math.abs(b[2] + 84) < 1e-9)
+assert(math.abs(a[2] - 84) < 1e-9 and math.abs(b[2] + 84) < 1e-9, "cywil przy ogólnym miejscu")
 
--- radiowóz też podnosi, nawet u cywila
-role, carModel, speed = "civ", regular, 4.9
-CnR.state.role = role
-at(11)
+-- odjazd ponad 10 m opuszcza ramiona
+at(4, 11)
 Mock.run(2200)
 assert(math.abs(rot(created[1].handle)[2]) < 1e-9, "odjazd ponad 10 m opuszcza")
-carModel, speed = police, 4.0
-at(3)
+
+-- policyjne miejsce: cywil bez radiowozu nie otwiera
+local policeFrom = #created + 1
+at(1, 50)
+Mock.run(1100)
+assert(#created == policeFrom + 1, "policyjne miejsce tworzy ramiona")
+deletedFrom(1, 2) -- ramiona ogólnego miejsca posprzątane po zmianie miejsca
+local pa, pb = created[policeFrom].handle, created[policeFrom + 1].handle
+inCar, speed, carModel = true, 4.0, regular
+setRole("civ")
+at(1, 3)
 Mock.run(2200)
-assert(math.abs(rot(created[1].handle)[2] - 84) < 1e-9, "radiowóz")
+assert(math.abs(rot(pa)[2]) < 1e-9, "cywil bez radiowozu")
+setRole("cop")
+speed = 5.0
+Mock.run(2200)
+assert(math.abs(rot(pa)[2]) < 1e-9, "za szybko")
+
+-- policjant wolno przy budce: ramiona w górę
+speed = 4.9
+Mock.run(2200)
+assert(math.abs(rot(pa)[2] - 84) < 1e-9 and math.abs(rot(pb)[2] + 84) < 1e-9, "policjant")
+
+-- radiowóz też podnosi, nawet u cywila
+setRole("civ")
+carModel, speed = police, 4.0
+at(1, 11)
+Mock.run(2200)
+assert(math.abs(rot(pa)[2]) < 1e-9, "odjazd ponad 10 m opuszcza")
+at(1, 3)
+Mock.run(2200)
+assert(math.abs(rot(pa)[2] - 84) < 1e-9, "radiowóz")
 
 -- pieszo opada
 inCar = false
 Mock.run(2200)
-assert(math.abs(rot(created[1].handle)[2]) < 1e-9)
+assert(math.abs(rot(pa)[2]) < 1e-9)
 
--- dalej niż 100 m: ramiona usunięte
-at(101)
-Mock.run(200)
-assert(#created == 2 and Client.count(Client.calls, "Game.DeleteObject") == 2)
+-- dalej niż 100 m: ramiona usunięte, następny skan od razu po powrocie
+local deleteBefore = Client.count(Client.calls, "Game.DeleteObject")
+me = { x = 0.0, y = 0.0, z = 0.0 }
+Mock.run(1200)
+assert(Client.count(Client.calls, "Game.DeleteObject") - deleteBefore == 2, "sprzątanie po odjechaniu")
+deletedFrom(policeFrom)
 
--- powrót: znowu tworzy ramiona; sprzątanie w CnR.onStop
-at(50)
+-- dwie budki East Holland naraz: obie dostają ramiona, jeden GetAllObjects na skan
+local scansBefore = Client.count(Client.calls, "Game.GetAllObjects")
+local eastFrom = #created + 1
+at(2, 0)
 Mock.run(1100)
-assert(#created == 4)
+assert(Client.count(Client.calls, "Game.GetAllObjects") - scansBefore == 1, "jeden GetAllObjects dla wszystkich miejsc")
+assert(#created == eastFrom + 3, "ramiona obu budek East Holland")
+setRole("cop")
+inCar, speed, carModel = true, 4.0, regular
+at(2, 3)
+Mock.run(2200)
+assert(math.abs(rot(created[eastFrom].handle)[2] - 84) < 1e-9, "pierwsza budka East Holland")
+assert(math.abs(rot(created[eastFrom + 2].handle)[2]) < 1e-9, "druga budka East Holland zamknięta")
+at(3, 3)
+Mock.run(2200)
+assert(math.abs(rot(created[eastFrom].handle)[2]) < 1e-9, "pierwsza budka opada")
+assert(math.abs(rot(created[eastFrom + 2].handle)[2] - 84) < 1e-9, "druga budka East Holland")
+
+-- powrót: nowe ramiona, sprzątanie po odjechaniu i w CnR.onStop
+local returnFrom = #created + 1
+at(4, 50)
+Mock.run(1100)
+assert(#created == returnFrom + 1, "powrót tworzy ramiona")
+deletedFrom(eastFrom, eastFrom + 3)
+local stopDeletes = Client.count(Client.calls, "Game.DeleteObject")
 Mock.builtin("resourceStop", "cnr")
-assert(Client.count(Client.calls, "Game.DeleteObject") == 4)
+assert(Client.count(Client.calls, "Game.DeleteObject") - stopDeletes == 2, "onStop usuwa ramiona")
+deletedFrom(returnFrom)
