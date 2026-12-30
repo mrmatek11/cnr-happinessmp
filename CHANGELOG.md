@@ -4,6 +4,7 @@
 
 - Każdy z 59 przeciwników w biurowcu Triady, klubie Lost i magazynie ma przypisany pokój. Obaj klienci ustawiają go po wczytaniu wnętrza. Ta sama funkcja obsługuje 17 NPC w lokalach. Po około 2 s konsola podaje liczbę przeciwników z pokojem i bez niego. NIESPRAWDZONE w grze.
 - Menu nie blokuje już przywołania auta przy gwiazdkach. Serwer pozwalał na to od 0.7.11, ale przycisk był wyłączony.
+- Redzone na mapie i radarze mają czerwone pole, tak jak tereny gangów mają pole w kolorze gangu. NIESPRAWDZONE w grze.
 
 ## 0.7.11
 
