@@ -56,6 +56,7 @@ local function native(stars)
     Game.SetCreateRandomCops(true)
     Game.AllowEmergencyServices(true)
     Game.SetPoliceRadarBlips(true)
+    Game.SetPoliceDispatchReduced(false) -- tyle policji co w trybie dla jednego gracza
   end
   if Game.IsWantedLevelGreater(id, stars) or not Game.IsWantedLevelGreater(id, stars - 1) then
     Game.AlterWantedLevel(id, stars)
