@@ -144,7 +144,9 @@ do
   loaded = false
   local drawn = {}
   Client.natives.DrawCheckpoint = function(x, y, _, _, r, g, b) drawn[x .. " " .. y] = r .. " " .. g .. " " .. b end
-  Client.natives.GetViewportPositionOfCoord = function() return true, 0.5, 0.5 end
+  Client.natives.GetCamPos = function() return Config.spawn.x, Config.spawn.y - 50.0, Config.spawn.z end
+  Client.natives.GetCamRot = function() return 0.0, 0.0, 0.0 end
+  Client.natives.GetCamFov = function() return 90.0 end
   local function texts() return Client.count(Client.calls, "Game.DisplayText") end
   local function circle(p) return drawn[(p.x + 0.0) .. " " .. (p.y + 0.0)] end
   local function look(p, dx) drawn = {} go(p, dx) drawn = {} Mock.run(300) end
@@ -155,13 +157,13 @@ do
   assert(not circle(base) and circle(base.npc) == table.concat(Config.markers.colours.base, " "), "koło bazy od razu")
   assert(circle(workshop) == table.concat(Config.markers.colours.garage, " ") and circle(workshop) ~= circle(base.npc))
   assert(circle(Config.discord) and count(drawn) == 3 and texts() > 0, "baza, warsztat i Discord")
+  assert(Client.count(Client.calls, "Game.GetViewportPositionOfCoord") == 0, "zbędna projekcja")
+  assert(Client.count(Client.sent, "cnr:error") == 0, "pomiar w logu błędów")
   local said = {}
   for _, c in ipairs(Client.calls) do if c.name == "Text.AddEntry" then said[c.args[2]] = true end end
   assert(said["base"] and said["E: talk"], "nazwa i klawisz nad bazą")
   -- gra nie podaje pozycji: liczy ją kamera (10 m na południe od bazy, patrzy na północ)
   local n, shown = Client.natives, nil
-  local old = n.GetViewportPositionOfCoord
-  n.GetViewportPositionOfCoord = function() return false, -1.0, -1.0 end
   n.GetCamPos = function() return base.npc.x + 0.0, base.npc.y - 10.0, base.npc.z + Config.markers.height end
   n.GetCamFov = function() return 45.0 end
   n.DisplayText = function(x, y) shown = shown or { x, y } end
@@ -176,7 +178,7 @@ do
   n.GetCamRot = function() return 0.0, 0.0, 180.0 end
   Mock.run(300)
   assert(not shown, "za kamerą bez napisu")
-  n.GetCamPos, n.GetCamFov, n.GetCamRot, n.DisplayText, n.GetViewportPositionOfCoord = nil, nil, nil, nil, old
+  n.GetCamPos, n.GetCamFov, n.GetCamRot, n.DisplayText = nil, nil, nil, nil
   -- od warsztatu w stronę przeciwną do bazy, żeby oba napisy były za daleko
   local away = (Config.markers.text + 2) / CnR.distance(base, workshop)
   look({ x = workshop.x + (workshop.x - base.x) * away, y = workshop.y + (workshop.y - base.y) * away, z = workshop.z })

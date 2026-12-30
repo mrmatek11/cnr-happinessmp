@@ -1,5 +1,12 @@
 # Historia zmian
 
+## 0.7.1
+
+- Śmierć w redzone i wyjście z gry nie zabierają już reszty gotówki.
+- Drugi medyk nie przejmie nagrody za rannego, którego ktoś już podnosi, a `/respawn` w tej samej chwili nie wyśle rannego do szpitala.
+- Serwer usuwa z pamięci zgubioną gotówkę i przerwane zadania graczy, którzy nie wrócili.
+- Napisy nad postaciami i miejscami liczy tylko kamera. Sprawdzone w grze.
+
 ## 0.7.0
 
 - NIESPRAWDZONE w grze. Nocny zlot w Alderney, zapisy własnych aut, głosowanie i trasa z Rozrywki. Limity scenerii obejmują jednocześnie obecne obiekty, auta i statystów.

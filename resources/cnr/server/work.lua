@@ -348,6 +348,9 @@ end
 
 CnR.every(Config.tick, function()
   local now, wanted = System.GetTime(), priority()
+  for account, old in pairs(paused) do
+    if now - old.at > Config.job.resume then paused[account] = nil end
+  end
   for _, player in pairs(CnR.players) do
     if player.role == "cop" or player.offer or player.job and player.job.kind == "patrol" then dispatch(player, now, wanted) end
     if player.firstTruck and player.role == "civ" and player.stars == 0 and CnR.free(player)
