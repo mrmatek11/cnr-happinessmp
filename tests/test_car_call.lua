@@ -43,7 +43,7 @@ Mock.run(Config.tick)
 assert(spawn()[9] ~= issue and #CnR.carsOf(p) == 2)
 
 for field, value in pairs({ dead = true, role = "cop", race = {}, mission = {}, waves = {}, rob = {},
-    bike = {}, job = { cargo = {}, own = "blista" }, drift = {} }) do
+    station = 1, bike = {}, job = { cargo = {}, own = "blista" }, drift = {} }) do
   call()
   local old = p[field]
   p[field] = value
@@ -56,6 +56,9 @@ Mock.fire(1, "cnr:pos", 0, 0, 0, "insideFoot")
 assert(p.interior and p.onFoot)
 Mock.waitCar(p)
 assert(not spawn())
+Mock.fire(1, "cnr:pos", 0, 0, 0, "insideCar")
+assert(p.interior and not p.onFoot)
+Mock.now = Mock.now + Config.pos.interval
 Mock.fire(1, "cnr:pos", 0, 0, 0, false)
 assert(not p.interior and not p.onFoot)
 call()
@@ -102,6 +105,11 @@ Mock.fire(1, "cnr:car:sell", "faggio")
 assert(p.money == cash + math.floor(Config.cars.faggio.price * Config.carSell))
 CnR.allowTeleport(p, 0, 0, 0)
 p.role, p.rank, p.stars = "cop", 1, 1
+p.station = 1 -- hol przed pierwszym raportem o wnętrzu
+Mock.fire(1, "cnr:car:service", "best")
+assert(not p.interior and not p.carCall)
+p.station = nil
+Mock.now = Mock.now + Config.defaultCooldown
 Mock.fire(1, "cnr:car:service", "best")
 Mock.waitCar(p)
 assert(spawn()[3] == "", "radiowóz poza bazą bez nowej blokady gwiazdek")

@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 0.8.0
+
+- Z menu policjanta można wejść do wspólnego holu i przy drzwiach wrócić do komisariatu, z którego się weszło. NIESPRAWDZONE w grze.
+- W holu nie można przywołać auta ani radiowozu.
+
 ## 0.7.11
 
 - Cywil zamawia własne auto przez M lub `/car KLUCZ`, policjant radiowóz przez M lub `/service` także poza bazą i komisariatem. Serwer odlicza co najmniej 15 s od zamówienia i 45 s od zgłoszenia wraku. Pozostały czas widać na HUD.

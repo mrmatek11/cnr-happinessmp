@@ -302,6 +302,7 @@ const ACTIONS = {
   },
   saveLook: () => call("look", "save"),
   deposit: () => send("cnr:bank"),
+  station: () => call("station"),
   role: arg => send("cnr:role:pick", arg),
   job: arg => send("cnr:job:start", arg),
   quit: () => send("cnr:job:quit"),

@@ -425,6 +425,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:gang:disband` | tag:string | - | szef; tag potwierdza zamiar |
 | `cnr:gang:chat` | tekst:string | cooldown 1000 | jak czat ekipy, do członków gangu |
 | `cnr:place` | akcja (go/next/prev/set/off/list), id:int, heading:num | alive, dev i administrator, wybór na serwerze, set włącza miejsce ze świeżą przyjętą pozycją |
+| `cnr:station` | id:int | czynny komisariat przy graczu, 0 oznacza wyjście przy drzwiach holu: do zapamiętanego miejsca, a z gwiazdkami, w trakcie zajęcia albo bez zapamiętanego wejścia do komisariatu w Westminster |
 | `cnr:place:ready` | id:int | alive, dev i administrator, jednorazowo po wczytaniu celu przed upływem limitu |
 | `cnr:test` | akcja, cel:int (ID gracza), wartość:string (do 240 bajtów, może być ""), heading:num | - | tylko administrator, co 100 ms; `/admin car NAZWA` wywołuje akcję `car` na sobie według klucza z `Config.cars`; każda akcja trafia do server.log z `[TEST]` |
 | `cnr:bike` | - | - | /bike lub kafelek Rozrywki, GPS do najbliższego startu |
@@ -452,6 +453,8 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 |---|---|---|
 | `cnr:place:update` | id, x, y, z, heading (-1 = brak), disabled | przy wejściu i po zmianie, stałe ID, przerwanie napadów, zadań i zdarzeń w tym miejscu |
 | `cnr:place:load`, `cnr:place:go` | id | wczytaj teren, potem przenieś po zgodzie serwera |
+| `cnr:station:go` | id, wejście:bool | cel z Config, przy braku podłogi klient prosi o zwykły powrót |
+| `cnr:station:clear` | — | zapomnij wejście i przerwij wczytywanie |
 | `cnr:place:line` | tekst | wiersz do logu i na czat administratora |
 | `cnr:test:load`, `cnr:test:go` | x, y, z[, heading (-1 = brak)] | jak `cnr:place:load` i `cnr:place:go`, dla dowolnego punktu |
 | `cnr:test:do` | co (heal/kill/god/free), włącz:bool | tylko z panelu testowego |

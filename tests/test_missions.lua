@@ -174,6 +174,7 @@ end
 assert(count("SetRoomForCharByKey") == 1 and count("LoadSceneForRoomByKey") == 1)
 assert(#Client.log == 1 and Client.log[1]:find("mission_dragon interior=42") and Client.log[1]:find("scene=true"))
 Mock.fire(0, "cnr:mission:end", 3, true)
+Mock.run(1) -- wyjście nie czeka na numer wnętrza
 assert(pos.x == spot.x and alive() == 0 and count("ClearRoomForChar") == 1, "koniec sprząta żywych i pokój")
 
 fresh(1)
@@ -196,6 +197,13 @@ fresh(3)
 Mock.fire(0, "cnr:mission:go", 3, 1, 2, 10000)
 Mock.run(50)
 Mock.fire(0, "cnr:mission:end", 3, true)
+Mock.run(500)
+assert(count("GetInteriorAtCoords") == 0 and count("ReserveNetworkMissionPeds") == 0 and alive() == 0)
+
+fresh(3)
+Mock.fire(0, "cnr:mission:go", 3, 1, 2, 10000)
+Mock.run(50)
+n.IsPlayerDead = function() return true end
 Mock.run(500)
 assert(count("GetInteriorAtCoords") == 0 and count("ReserveNetworkMissionPeds") == 0 and alive() == 0)
 

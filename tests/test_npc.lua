@@ -576,3 +576,16 @@ Mock.fire(0, "cnr:place:update", 1, other.x, other.y, other.z, 42, true)
 Mock.run(1000)
 assert(not pedAt(first) and Client.count(Client.calls, "Game.RemoveBlip") == 2)
 assert(Client.count(Client.calls, "Game.AddBlipForCoord") == shops + 1)
+
+-- Przy policjancie E nadal otwiera menu. W holu E od razu prosi o powrót.
+fresh()
+local stationId, station = placeOf("police")
+go(station)
+prompt().run()
+assert(CnR.menu == "police" and sent("cnr:station") == 0)
+pages.station()
+assert(Client.sent[#Client.sent].args[1] == stationId)
+CnR.menu, CnR.inStation = nil, true
+go(Config.station)
+prompt().run()
+assert(sent("cnr:station") == 2 and Client.sent[#Client.sent].args[1] == 0)

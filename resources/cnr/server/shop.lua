@@ -88,7 +88,7 @@ local cfg = Config.carCall
 
 local function blocked(p, role)
   -- Zwykłe zadanie nie blokuje, bo bez auta nie da się go skończyć. Kurs ciężarówką ma własny pojazd.
-  if p.role ~= role or not CnR.able(p) or p.bike or p.rob or p.race or p.mission or p.waves or p.drift or p.interior
+  if p.role ~= role or not CnR.able(p) or p.bike or p.rob or p.race or p.mission or p.waves or p.drift or p.interior or p.station
     or p.job and p.job.cargo then return "car_blocked" end
 end
 
