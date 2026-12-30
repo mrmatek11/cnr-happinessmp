@@ -14,6 +14,7 @@ Wartości bazowe pochodzą z [config.lua](../resources/cnr/shared/config.lua). [
 | Przechodzień | $40–120 do ręki i 5 XP | co 45 s, co najmniej 60 m dalej, 1 gwiazdka |
 | Skrytki dnia | 8 po $150 i 15 XP, komplet $1000 i 150 XP | raz na konto i dzień |
 | Drift | $0,05 za punkt, do $250 na combo, XP to 10% kwoty | od 250 pkt, wypłata co 10 s, do $1500 na godzinę na konto |
+| Zlot w Alderney (NIESPRAWDZONE w grze) | $250 do banku, bez XP | 4 min od pierwszego zgłoszenia, jeden zwycięzca z głosem, min. 3 różne IP wśród obecnych wystawców i ważnych głosujących. Przerwa konta 15 min, para z głosującym o najniższym ID 10 min, obowiązuje też rewardCooldown |
 | Konkurs driftu | $1200 i 120 XP dla najlepszego combo | 4 min, wynik musi mieć dwóch niepowiązanych graczy |
 | Aktywna gra | $300 i 40 XP co 15 min, policja i medyk o połowę więcej | liczą się minuty w ruchu |
 | Aktywna gra | $300 i 40 XP co 15 min, policja, medyk i mechanik o połowę więcej | liczą się minuty w ruchu |

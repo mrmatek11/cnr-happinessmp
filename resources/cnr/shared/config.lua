@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.6.8",
+    version = "0.7.0",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -949,8 +949,14 @@ Config.places = {
 }
 
 -- Obiekty z gry przy bazie. Każdy klient stawia je u siebie, serwer o nich nie wie. Modele i zasady: docs/SCENERIA.md
+-- Zlot w Alderney. NIESPRAWDZONE w grze.
+Config.meet = {
+    x = -1103, y = 651, z = 8.7, radius = 27, talk = 6, sprite = 79,
+    duration = 240000, tick = 1000, cooldown = 900000, money = 250, minimum = 3, capacity = 12,
+}
+
 Config.scenery = {
-    on = true,       -- wystrój bazy i salonu; plac ciężarówek stoi także przy false
+    on = true,       -- wystrój bazy, salonu i zlotu; plac ciężarówek stoi także przy false
     scan = { x1 = -360, x2 = -230, y1 = -670, y2 = -565, z = 5.1, near = 25, wait = 5000 }, -- mapa terenu do logu
     -- NIESPRAWDZONE w grze: układ, postacie, światła, kolizje i blokada aut
     limit = 100, crewLimit = 10, -- obiekty z autami i osobno ludzie
@@ -958,6 +964,30 @@ Config.scenery = {
     floor = 0.3, height = 2, radius = 0.45, lift = 1, poll = 500,
     bay = { x = 2, y = 6 }, -- półwymiary stanowiska; floor: pochyły grunt też liczy się jako przeszkoda
     lock = 2, moved = 1.5, probe = 3,
+    -- ET_carpark01. Dwa rzędy graczy, bez aut pokazowych. Wjazd od północnego zachodu.
+    meet = {
+        cars = {},
+        objects = {
+            { model = "NY_MAN_FD_LAMP1", x = -1109, y = 663, z = 7.8, heading = 0 },
+            { model = "NY_MAN_FD_LAMP1", x = -1096, y = 663, z = 7.5, heading = 0 },
+            { model = "NY_MAN_FD_LAMP1", x = -1112, y = 633, z = 7.88, heading = 0 },
+            { model = "NY_MAN_FD_LAMP1", x = -1096, y = 633, z = 7.5, heading = 0 },
+            { model = "EC_hbr_bench_1", x = -1108, y = 632, z = 7.77, heading = 180 },
+            { model = "EC_hbr_bench_1", x = -1110, y = 635, z = 7.82, heading = 90 },
+            { model = "CJ_BARRIER_8", x = -1112, y = 663, z = 7.88, heading = 0 },
+            { model = "CJ_BARRIER_8", x = -1095, y = 663, z = 7.5, heading = 0 },
+            { model = "GB_plantpotext01", x = -1110.5, y = 632, z = 7.84, heading = 0 },
+        },
+        people = {
+            { model = "M_M_LAWYER_01", x = -1106.8, y = 635, z = 8.74, heading = 340, idle = "male" },
+        },
+        lights = {
+            { x = -1109, y = 663, z = 12, rgb = { 192, 220, 255 }, range = 21 },
+            { x = -1096, y = 663, z = 12, rgb = { 192, 220, 255 }, range = 21 },
+            { x = -1112, y = 633, z = 12, rgb = { 255, 206, 145 }, range = 21 },
+            { x = -1096, y = 633, z = 12, rgb = { 255, 206, 145 }, range = 21 },
+        },
+    },
     -- Salon nr 18 (manhat08). Przy każdej witrynie jedno auto podstawowe i jedno z dodatku.
     dealer = {
         cars = {

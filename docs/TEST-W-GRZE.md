@@ -1,6 +1,12 @@
 # Test w grze
 
-Do pierwszych prób wystarczy jeden PC. Wypłaty zależne od IP sprawdź na dwóch różnych łączach. [Arkusz wyników](WYNIKI-TESTOW.md). `settings.example.xml` ma włączony tryb `developer`: połącz się, naciśnij F1 i wpisz `newinstance`, a otworzy się drugi klient z nickiem `Nick_2`. Komunikaty `[TEST]` trafiają też do logu gry (folder `logs`). Współrzędne sklepów pochodzą z internetu i mogą być nietrafione.
+Do pierwszych prób wystarczy jeden PC. Wypłaty zależne od IP sprawdź na dwóch różnych łączach, a zlot na trzech. [Arkusz wyników](WYNIKI-TESTOW.md). `settings.example.xml` ma włączony tryb `developer`: połącz się, naciśnij F1 i wpisz `newinstance`, a otworzy się drugi klient z nickiem `Nick_2`. Komunikaty `[TEST]` trafiają też do logu gry (folder `logs`). Współrzędne sklepów pochodzą z internetu i mogą być nietrafione.
+
+### 0.7.0 — zlot w Alderney (NIESPRAWDZONE w grze)
+
+1. W obu językach sprawdź Rozrywkę, ikonę, trasę i podpowiedź przy organizatorze. Wjedź od zachodu przy Y = 687. Ustaw po sześć aut w rzędach, zawróć i wyjedź. Sprawdź ruch uliczny, kolizje, spadek gruntu, ławki i światła przed i po 20 oraz 6. Odwiedź też bazę, salon i plac ciężarówek.
+2. Przy organizatorze wpisz `/enter comet` z własnym autem i bez niego. Sprawdź listę przez `/meet` i klawisz akcji, potem `/vote ID`. Spróbuj głosować na siebie, drugi raz, z tego samego IP i spoza parkingu.
+3. Porównaj rundy z dwoma i trzema adresami IP. Po 4 min sprawdź wynik, saldo i ponowną wygraną w ciągu 15 min. Powtórz z wyjazdem, śmiercią, aresztem i rozłączeniem lidera.
 
 ### 0.6.8 — baza i salon Grotti (NIESPRAWDZONE w grze)
 

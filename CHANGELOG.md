@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.7.0
+
+- NIESPRAWDZONE w grze. Nocny zlot w Alderney, zapisy własnych aut, głosowanie i trasa z Rozrywki. Limity scenerii obejmują jednocześnie obecne obiekty, auta i statystów.
+
 ## 0.6.8
 
 - NIESPRAWDZONE w grze. Postać bazy i jej znacznik stoją przy latarni poza trasą biegu. Start i granice bazy bez zmian.

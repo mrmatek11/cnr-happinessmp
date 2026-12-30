@@ -59,8 +59,10 @@ local spots = { Config.spawn, Config.jail, Config.hospital }
 for _, place in ipairs(Config.places) do spots[#spots + 1] = place end
 local dealer = scenery.dealer
 local all = #scenery.objects + #scenery.cars
-assert(#Config.parking > 0 and all + #scenery.yard.objects + #scenery.yard.cars + #dealer.objects + #dealer.cars <= scenery.limit)
-assert(#scenery.people + #scenery.yard.people + #dealer.people <= scenery.crewLimit and scenery.crewLimit <= 10)
+assert(#Config.parking > 0 and scenery.limit <= 100 and scenery.crewLimit <= 10)
+for _, area in ipairs({ scenery, scenery.yard, dealer, scenery.meet }) do
+  assert(#area.objects + #area.cars <= scenery.limit and #area.people <= scenery.crewLimit)
+end
 local function segment(x, y, u, v)
   local dx, dy = u - x, v - y
   return box(x + dx / 2, y + dy / 2, math.atan(dy, dx), math.sqrt(dx * dx + dy * dy) / 2, 0)
@@ -220,6 +222,24 @@ for i = 1, #dealer.objects + #dealer.cars + #dealer.people do
   display[i] = b
 end
 assert(#display >= 12 and #display <= 25)
+
+-- Zlot: wjazd od zachodu, skręt na południe i pas 7 m między rzędami.
+local meet, reserved = scenery.meet, {
+  box(-1122, 687, 0, 9, 4), box(-1115, 675, 0, 4, 10), box(-1107, 669, 0, 9, 4),
+  box(-1102.5, 650, 0, 3.5, 15),
+}
+for _, x in ipairs({ -1109, -1096 }) do
+  for y = 640, 660, 4 do
+    local bay = box(x, y, 0, 3, 1.5)
+    for _, b in ipairs(reserved) do assert(gap(b, bay) >= 0) end
+    reserved[#reserved + 1] = bay
+  end
+end
+for i = 1, #meet.objects + #meet.cars + #meet.people do
+  local b, o = footprint(meet, i)
+  for j, other in ipairs(reserved) do assert(gap(b, other) > 0, o.model .. " zlot " .. j) end
+  reserved[#reserved + 1] = b
+end
 
 local yardBoxes = {}
 for i = 1, #yard.objects + #yard.cars + #yard.people do
@@ -382,6 +402,10 @@ fresh(true)
 Config.scenery.limit = 2
 go(base.x, base.y)
 assert(count() == 2)
+Config.scenery.crewLimit = 1
+ground = 7.7
+go(Config.meet.x, Config.meet.y)
+assert(count() == 2 and next(crew), "odległe wpisy nie zużywają limitu zlotu")
 fresh(true)
 hasModel = false
 go(base.x, base.y)
@@ -436,6 +460,11 @@ Mock.run(500)
 assert(lights == 6)
 go(900, 0)
 assert(not next(crew))
+ground = 7.7
+go(Config.meet.x, Config.meet.y)
+assert(count() == #meet.objects and next(crew), "zlot z organizatorem")
+go(900, 0)
+assert(not next(crew) and count() == 0)
 ground = 13.66
 go(showroom.x, showroom.y)
 assert(count() == #dealer.objects + #dealer.cars and next(crew), "wystrój salonu")

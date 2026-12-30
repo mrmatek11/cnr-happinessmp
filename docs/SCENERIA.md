@@ -1,4 +1,4 @@
-# Sceneria: baza, salon i plac ciężarówek
+# Sceneria: baza, salon, plac ciężarówek i zlot
 
 Układ jest w `Config.scenery` na końcu `shared/config.lua`. Każdy klient stawia obiekty u siebie, gdy gracz jest bliżej niż `distance`, a usuwa je, gdy odejdzie 20 m dalej. Obiekty są zamrożone i nie są sieciowe, więc serwer ich nie zna.
 
@@ -6,13 +6,21 @@ Układ jest w `Config.scenery` na końcu `shared/config.lua`. Każdy klient staw
 
 [Plan placu w skali](spawn-plan.svg) pokazuje strefy, stanowiska i osie dróg. Najedź na obiekt, aby odczytać nazwę i obrót.
 
+## Zlot w Alderney w 0.7.0
+
+**NIESPRAWDZONE w grze.** W `nj_docks.img` i `nj_docks.wpl` parking `ET_carpark01` leży między naczepami i garażami. Wjazd od zachodu przy Y = 687, skręt na południe przed ogrodzeniem. Środki aut graczy przy X = −1109 i −1096, Y od 640 do 660 co 4 m. Dla stanowisk 6 × 3 m zostaje 7 m przejazdu. Grunt opada na wschód z 8 do 7,5 m.
+
+`Config.scenery.meet` ma cztery latarnie, dwa krótkie odcinki bariery, dwie ławki, donicę i organizatora w południowym rogu. Po zmroku chłodne światło przy wjeździe, ciepłe przy ławkach. Przy `on = false` pozostają ikona i akcja, znika wystrój z postacią.
+
+Limit 100 obiektów razem z autami oraz 10 statystów obowiązuje jednocześnie u klienta. Kolejka uwzględnia już wyświetlone elementy, także czekające na usunięcie, a wolne miejsca przydziela od najbliższych.
+
 ## Baza i salon w 0.6.8
 
 **NIESPRAWDZONE w grze.** Postać bazy stoi na wysepce przy latarni, 9,5 m od startu. Pozycję postaci, rozmowy, koła i ikony określa `Config.places[43].npc`. Współrzędne samego miejsca pozostają środkiem strefy zakupów i garażu oraz celem tras, dostaw i teleportu. Poprawka administratora przez `/place set` zastępuje obie pozycje.
 
 **NIESPRAWDZONE w grze.** Tylko salon nr 18 przy (51, 808) ma wystrój `Config.scenery.dealer`. W plikach manhat08.img i manhat08.wpl widać dwie witryny i skośne wejście. Chodnik na wysokości 13,66 m mieści rząd wzdłuż zachodniej witryny (Comet i Issi) oraz północnej (Turismo i Comet2). Bez dodatku `cnr_auta` zostaje po jednym aucie. Nocą dwa światła bez lamp budowlanych oświetlają auta, a przy ławce rozmawiają sprzedawca i klientka. Sześć donic rozdziela stanowiska i ozdabia otoczenie.
 
-Razem z bazą i placem wykorzystujemy 68 ze 100 miejsc na obiekty i auta oraz 10 z 10 miejsc na ludzi. Przy `on = false` znika też wystrój salonu. Plac ciężarówek i dyspozytor bazy pozostają.
+Przy `on = false` znika też wystrój salonu. Plac ciężarówek i dyspozytor bazy pozostają.
 
 ## Układ placu
 
@@ -27,9 +35,9 @@ Od 20 do 6 rano w promieniu 60 m klient rysuje do sześciu świateł. Informacja
 ## Zasady układu
 
 - Test sprawdza rozłączne obrysy, pas manewrowy, dojazdy, 4 m od osi dróg i 5 m od startu, miejsc z postaciami oraz stanowisk graczy. Statyści z `people` mogą stać przy swoich rekwizytach i rozmawiać z bliska. Każdy ma wolny kwadrat o boku 0,9 m.
-- Limit obejmuje 78 obiektów i pięć pojazdów. PHANTOM, MULE, BIFF, FLATBED i FORKLIFT są w `common/data/vehicles.ide`. Plik nie podaje obrysów. Rezerwa wynosi 4 × 12 m na ciężarówkę i 3,2 × 7 m na wózek. Klient sprawdza rozmiar, ustawia lakier, wyłącza silnik, blokuje drzwi, wyklucza wybór auta i zamraża je.
+- PHANTOM, MULE, BIFF, FLATBED i FORKLIFT są w `common/data/vehicles.ide`. Plik nie podaje obrysów. Rezerwa wynosi 4 × 12 m na ciężarówkę i 3,2 × 7 m na wózek. Klient sprawdza rozmiar, ustawia lakier, wyłącza silnik, blokuje drzwi, wyklucza wybór auta i zamraża je.
 - Wspólna kolejka scenerii zaczyna od najbliższych, najwyżej jeden model na klatkę. Statyści używają odległości NPC. Obiekty i pojazdy pojawiają się do 90 m i znikają powyżej 110 m.
-- Brak gruntu lub odchylenie większe od `drop` powoduje ponowienie próby. Przed ciężarówką klient sprawdza przez `IsAreaOccupied`, czy na stanowisku nie stoi inne auto lub człowiek. Budynków tak nie sprawdzamy: z ich flagą natyw zgłasza zajęte wszędzie i 29.12.2026 gra pominęła przez to całą scenerię. Po zwolnieniu miejsca klient ponawia próbę. Zniszczone lub przesunięte auto zastępuje dopiero po opróżnieniu i usunięciu poprzedniego. W dev lub po otwarciu panelu administratora w konsoli jest podsumowanie pominięć z kolejki (numery obiektów, dalej aut, osobno crew1–crew9).
+- Brak gruntu lub odchylenie większe od `drop` powoduje ponowienie próby. Przed ciężarówką klient sprawdza przez `IsAreaOccupied`, czy na stanowisku nie stoi inne auto lub człowiek. Budynków tak nie sprawdzamy: z ich flagą natyw zgłasza zajęte wszędzie i 29.12.2026 gra pominęła przez to całą scenerię. Po zwolnieniu miejsca klient ponawia próbę. Zniszczone lub przesunięte auto zastępuje dopiero po opróżnieniu i usunięciu poprzedniego. W dev lub po otwarciu panelu administratora w konsoli jest podsumowanie pominięć z kolejki (numery obiektów, dalej aut, osobno crew z numerem).
 - Czytelne IPL nie zawierają wpisów `inst`. Po zmianie przez `/place` sprawdź układ ręcznie.
 
 ## Modele

@@ -103,10 +103,14 @@ CnR.hear("cnr:ui", function(name)
   end)
 end)
 
--- Baza, salon i plac ciężarówek razem. Bez wystroju bazy zostaje jej dyspozytor, bo to stanowisko pracy.
+-- Baza, salon, zlot i plac ciężarówek razem. Bez wystroju bazy zostaje jej dyspozytor, bo to stanowisko pracy.
 local function join(key, only)
   local list = { table.unpack(scenery[key], 1, not scenery.on and only or nil) }
-  if scenery.on then table.move(scenery.dealer[key], 1, #scenery.dealer[key], #list + 1, list) end
+  if scenery.on then
+    for _, area in ipairs({ scenery.dealer, scenery.meet }) do
+      table.move(area[key], 1, #area[key], #list + 1, list)
+    end
+  end
   return table.move(scenery.yard[key], 1, #scenery.yard[key], #list + 1, list)
 end
 scenery = setmetatable({ objects = join("objects", 0), cars = join("cars", 0), lights = join("lights", 0),
@@ -138,7 +142,9 @@ local function stream()
       queue[#queue + 1] = { i = i, spot = spot, d = d, vehicle = vehicle, slot = slot }
     end
   end
-  for i = 1, math.min(#scenery.objects + #scenery.cars, scenery.limit) do
+  -- Liczymy także pozostawione w pasie histerezy i auta czekające na usunięcie.
+  local count, crew = 0, 0
+  for i = 1, #scenery.objects + #scenery.cars do
     local vehicle = i > #scenery.objects
     local spot = scenery.objects[i] or scenery.cars[i - #scenery.objects]
     local exists = vehicle and Game.DoesVehicleExist or Game.DoesObjectExist
@@ -146,22 +152,30 @@ local function stream()
     if placed[i] and (d > scenery.distance + scenery.hysteresis or not exists(placed[i])
       or vehicle and displaced(placed[i], spot)) then remove(i) end
     if d > scenery.distance + scenery.hysteresis then failed[i] = nil end
-    if not placed[i] and d <= scenery.distance and d > (vehicle and scenery.bay.x + scenery.bay.y or scenery.clear) then
+    if placed[i] then count = count + 1
+    elseif d <= scenery.distance and d > (vehicle and scenery.bay.x + scenery.bay.y or scenery.clear) then
       enqueue(i, spot, d, vehicle)
     end
   end
-  for i = 1, math.min(#scenery.people, scenery.crewLimit) do
+  for i = 1, #scenery.people do
     local slot, spot = "crew" .. i, scenery.people[i]
     local d = CnR.distance(me, spot)
     if d > Config.npc.distance then failed[slot] = nil end
-    if CnR.updateCrew and CnR.updateCrew(slot, spot, me) then enqueue(slot, spot, d, false, slot) end
+    if CnR.updateCrew then
+      local needed, present = CnR.updateCrew(slot, spot, me)
+      if present then crew = crew + 1 end
+      if needed then enqueue(slot, spot, d, false, slot) end
+    end
   end
   table.sort(queue, function(a, b) return a.d < b.d end)
   for _, item in ipairs(queue) do
     if stopped then return end
     local object, why
-    if CnR.distance(CnR.here(), item.spot) <= (item.slot and Config.npc.distance or scenery.distance) then
+    if (item.slot and crew < scenery.crewLimit or not item.slot and count < scenery.limit)
+      and CnR.distance(CnR.here(), item.spot) <= (item.slot and Config.npc.distance or scenery.distance) then
       object, why = CnR.putObject(item.spot, item.vehicle, item.slot)
+      if object then count = count + 1
+      elseif item.slot and not why then crew = crew + 1 end
     end
     if object then placed[item.i] = object end
     if why == "model" then
