@@ -152,8 +152,9 @@ CnR.on("cnr:gang:create", { CnR.str(80), CnR.str(8), CnR.oneOf(keys) }, {}, func
   if #tag < 2 or #tag > 4 or tag:find("[^A-Za-z0-9]") then return CnR.say(player, "gang_bad_tag") end
   tag = tag:upper()
   if player.money < cfg.cost then return CnR.say(player, "no_money") end
-  if Database.Select("SELECT 1 AS hit FROM gangs WHERE name = ? OR tag = ?", { name, tag })[1] then
-    return CnR.say(player, "gang_taken")
+  local key = CnR.fold(name)
+  for _, row in ipairs(Database.Select("SELECT name, tag FROM gangs", {})) do
+    if row.tag == tag or CnR.fold(row.name) == key then return CnR.say(player, "gang_taken") end
   end
   if not CnR.addMoney(player, -cfg.cost, function()
     return Database.Execute("INSERT OR IGNORE INTO gangs (name, tag, colour, created) VALUES (?, ?, ?, ?)",

@@ -96,6 +96,15 @@ a.party, b.party = nil, nil
 finish()
 assert(a.loot == 0 and b.loot == 0, "farma i wyjście z ekipy")
 
+-- A w ekipie z B i w gangu z C, a B i C obcy: sekundy są sporne
+a.party, b.party = party, party
+function CnR.sameGang(x, y) return x == a and y == c or x == c and y == a end
+start(); reset()
+play(cfg.minScore + 10, a, b, c)
+finish()
+assert(a.loot == 0 and b.loot == 0 and c.loot == 0, "wspólny kolega nie łączy obcych")
+a.party, b.party, CnR.sameGang = nil, nil, nil
+
 -- ranny, więzień i policjant nie zbierają ani nie blokują; /hill
 start(); reset()
 b.dead = true

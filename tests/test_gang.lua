@@ -51,9 +51,16 @@ assert(ui.colour == "B41D00" and ui.level == 1 and ui.members[1].name == "nick1"
 create(1, "Drugi", "DR"); assert(said(1, "gang_already") == 1)
 create(2, "Inni", "WLK"); create(2, "Żółte wilki", "INN")
 assert(said(2, "gang_taken") == 2 and money(2) == 20000, "duplikat tagu i nazwy")
+do -- NOCASE w SQLite nie łączy Ł z ł
+  Database.Execute("INSERT INTO gangs (name, tag, colour, created) VALUES (?, ?, ?, ?)", { "Łódź", "LDZ", "red", 0 })
+  local before = said(2, "gang_taken")
+  create(2, "łÓDŹ", "LDX")
+  assert(said(2, "gang_taken") == before + 1 and money(2) == 20000, "polska wielkość liter")
+  Database.Execute("DELETE FROM gangs WHERE tag = ?", { "LDZ" })
+end
 -- duplikat dopiero w zapisie: pieniądze zostają
 local real = Database.Select
-Database.Select = function(sql, params) return sql:find("^SELECT 1 AS hit") and {} or real(sql, params) end
+Database.Select = function(sql, params) return sql:find("^SELECT name, tag FROM gangs") and {} or real(sql, params) end
 create(2, "Inni", "WLK")
 Database.Select = real
 assert(said(2, "payment_failed") == 1 and money(2) == 20000 and p[2].money == 20000 and not p[2].gang)

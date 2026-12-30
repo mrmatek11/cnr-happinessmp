@@ -11,6 +11,7 @@
 - NIESPRAWDZONE w grze. W misjach we wnętrzach gracz i przeciwnicy dostają właściwy pokój. Wcześniej gra dostawała numer wnętrza zamiast klucza pokoju, przez co postacie mogły być niewidoczne.
 - Nieudany zapis bana zostawia poprzedni ban i pokazuje administratorowi błąd. Wyłączenie albo przeniesienie miejsca kasuje też zadania graczy, których rozłączyło.
 - NIESPRAWDZONE w grze. Zmiana munduru nie zdejmuje kamizelki, a podniesienie przez medyka oddaje broń. Przy otwartym kole broni nie działają E, M, F7 i Z. Znacznik fal znika po zmianie roli, klub nie liczy tańca z poprzedniej nocy, a auto dla mechanika ładuje się ponownie po nieudanej próbie.
+- Nie da się założyć drugiego gangu o nazwie różniącej się tylko wielkością polskiej litery. Na wzgórzu dwóch obcych nie zbiera już naraz punktów przez wspólnego kolegę.
 - Areszt rannego kierowcy kończy jego kurs ciężarówką. Wcześniej kurs zostawał i dało się go wznowić po wyjściu z więzienia. Ranny nie użyje też `/quit`.
 - Mniej wywołań gry na klatkę w pętlach klienta.
 - NIESPRAWDZONE w grze. Policja z gry przyjeżdża w takiej liczbie jak w trybie dla jednego gracza (`SetPoliceDispatchReduced(false)`), dotąd była połowa.
