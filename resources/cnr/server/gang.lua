@@ -189,8 +189,8 @@ CnR.on("cnr:gang:accept", {}, {}, function(player)
   if player.gang then return CnR.say(player, "gang_already") end
   local invite = invites[player]
   dropInvite(player)
-  -- zapraszający mógł w międzyczasie wylecieć z gangu albo go rozwiązać
-  if not invite or System.GetTime() >= invite.endsAt or invite.from.gang ~= invite.gang then
+  -- zapraszający mógł w międzyczasie wyjść z gry, wylecieć z gangu albo go rozwiązać
+  if not invite or System.GetTime() >= invite.endsAt or CnR.players[invite.from.id] ~= invite.from or invite.from.gang ~= invite.gang then
     return CnR.say(player, "gang_no_invite")
   end
   local gang = invite.gang

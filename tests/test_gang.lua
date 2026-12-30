@@ -96,6 +96,11 @@ member(3, "nick1", "kick"); member(3, "nick4", "promote"); assert(rank(1) == 3 a
 member(1, "nick4", "promote"); member(3, "nick4", "kick"); assert(rank(4) == 2, "oficer nie wyrzuca oficera")
 member(1, "nick4", "demote"); member(3, "nick4", "kick")
 assert(not rank(4) and not p[4].gang and next(Mock.ui(4, "gang")) == nil and said(4, "gang_you_kicked", "Żółte Wilki") == 1)
+-- zaproszenie nie przeżywa wyjścia zapraszającego, bo gang mógł w tym czasie zniknąć
+wait(cfg.inviteTime); send(3, "cnr:gang:invite", 6)
+CnR.players[3] = nil
+send(6, "cnr:gang:accept"); assert(said(6, "gang_no_invite") == 1 and not p[6].gang and not rank(6), "zapraszający wyszedł")
+CnR.players[3] = p[3]
 wait(cfg.inviteTime); join(3, 4)
 
 -- członek poza grą
