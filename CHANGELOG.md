@@ -1,5 +1,12 @@
 # Historia zmian
 
+## 0.7.7
+
+- NIESPRAWDZONE w grze. Po auto do kursu idziesz pieszo. Po przyjęciu zlecenia dostajesz własne stanowisko (zielone koło), a auto wyjeżdża, gdy do niego podejdziesz. Masz 30 sekund.
+- Nie zdążysz: stanowisko się zwalnia, a auto odbierzesz ponownie u dyspozytora, bez kary.
+- Gdy wszystkie stanowiska są zajęte, czekasz w kolejce przy dyspozytorze. Numer widzisz na ekranie i zmienia się, gdy ktoś przed tobą odchodzi.
+- Załadunek, wypłaty, XP i przerwy bez zmian.
+
 ## 0.7.6
 
 - Naprawiony crash gry przy zabijaniu uzbrojonych postaci (strzelaniny, fale, sprzedawca z bronią). Gra hosta wywalała się na broni upuszczanej po śmierci (`GTAIV.exe+0x8D7B0`). Zabici nie zostawiają już broni. NIESPRAWDZONE w grze.
