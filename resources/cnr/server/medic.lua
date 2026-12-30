@@ -134,8 +134,12 @@ local function toHospital(player)
 end
 
 CnR.on("cnr:med:respawn", {}, {}, function(player)
-  if not player.dead then return CnR.say(player, "med_you_not_down") end
   if CnR.arrested(player) then return CnR.say(player, "not_now") end
+  if not player.dead then -- zdrowy, np. utknął: gra go kładzie, dalej zwykła droga do szpitala z rachunkiem i stratą gotówki
+    if player.stars > 0 then return CnR.say(player, "med_respawn_wanted") end -- nie ucieczka przed policją
+    if not CnR.able(player) then return CnR.say(player, "not_now") end
+    return CnR.send(player, "cnr:med:fall")
+  end
   local left = player.deadAt + Config.medic.respawnAfter - System.GetTime()
   if left > 0 then return CnR.say(player, "med_respawn_wait", math.ceil(left / 1000)) end
   toHospital(player)

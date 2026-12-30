@@ -4,6 +4,9 @@
 
 - NIESPRAWDZONE w grze. Postać bazy i jej znacznik stoją przy latarni poza trasą biegu. Start i granice bazy bez zmian.
 - NIESPRAWDZONE w grze. Salon Grotti ma dwa rzędy aut, oświetlenie i miejsce rozmowy z klientką (zgłoszenie 19).
+- HUD przy radarze: XP z paskiem, bonus dnia i bieżące zadanie są znowu widoczne cały czas.
+- Napisy nad miejscami: gdy gra nie poda pozycji na ekranie, liczy ją kamera. NIESPRAWDZONE w grze.
+- `/respawn` działa także dla zdrowego gracza, na przykład gdy utknie: szpital, rachunek i utrata gotówki przy sobie. Z gwiazdkami, w areszcie i w więzieniu nie działa.
 
 ## 0.6.7
 

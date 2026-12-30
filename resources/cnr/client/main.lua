@@ -85,6 +85,21 @@ end
 
 -- Napis nad punktem na mapie, na jedną klatkę. key = wpis z Text.AddEntry, offset = ułamek ekranu w górę.
 local measured
+-- Własna projekcja z kamery, gdy gra nie poda pozycji: ułamek ekranu albo nil za kamerą. NIESPRAWDZONE w grze.
+local function project(x, y, z)
+  local cam = Game.GetGameCam()
+  local cx, cy, cz = Game.GetCamPos(cam)
+  local rx, _, rz = Game.GetCamRot(cam)
+  local width, height = Game.GetScreenResolution()
+  local pitch, yaw, dx, dy, dz = math.rad(rx), math.rad(rz), x - cx, y - cy, z - cz
+  local ahead = dy * math.cos(yaw) - dx * math.sin(yaw)
+  local depth = ahead * math.cos(pitch) + dz * math.sin(pitch)
+  if depth < 0.1 then return end
+  local half = depth * math.tan(math.rad(Game.GetCamFov(cam)) / 2) -- fov w pionie
+  local side, up = dx * math.cos(yaw) + dy * math.sin(yaw), dz * math.cos(pitch) - ahead * math.sin(pitch)
+  return 0.5 + side / (2 * half * width / height), 0.5 - up / (2 * half)
+end
+
 function CnR.worldText(key, x, y, z, colour, alpha, scale, offset, log)
   local viewport = Game.GetGameViewportId()
   local ok, sx, sy = Game.GetViewportPositionOfCoord(x, y, z, viewport)
@@ -95,11 +110,17 @@ function CnR.worldText(key, x, y, z, colour, alpha, scale, offset, log)
     if log then log("tag x=%s y=%s viewport=%d ekran=%dx%d", sx, sy, viewport, width, height) end
     if pixels then sx, sy = sx / width, sy / height end
   end
-  if ok and not measured then -- raz na sesję do logu serwera: gracze nie widzą napisów, a z testów nie wiadomo czemu
+  local px, py
+  if not ok or not measured then px, py = project(x, y, z) end
+  if not measured then -- raz na sesję do logu serwera: gracze nie widzieli napisów, bo gra nie podawała pozycji
     measured = true
-    Events.CallRemote("cnr:error", { ("pomiar napisu, nie blad: x=%s y=%s ekran=%dx%d"):format(sx, sy, Game.GetScreenResolution()) })
+    local cam = Game.GetGameCam()
+    local rx, ry, rz = Game.GetCamRot(cam)
+    Events.CallRemote("cnr:error", { ("pomiar napisu, nie blad: gra=%s %s %s wlasne=%s %s obrot=%.1f %.1f %.1f fov=%.1f"):format(
+      ok, sx, sy, px, py, rx, ry, rz, Game.GetCamFov(cam)) })
   end
-  if not ok then return end
+  if not ok then sx, sy = px, py end
+  if not sx then return end
   sy = sy - offset
   if sx < 0 or sx > 1 or sy < 0 or sy > 1 then return end
   Game.SetTextCentre(true)

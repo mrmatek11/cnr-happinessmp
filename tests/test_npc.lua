@@ -158,6 +158,25 @@ do
   local said = {}
   for _, c in ipairs(Client.calls) do if c.name == "Text.AddEntry" then said[c.args[2]] = true end end
   assert(said["base"] and said["E: talk"], "nazwa i klawisz nad bazą")
+  -- gra nie podaje pozycji: liczy ją kamera (10 m na południe od bazy, patrzy na północ)
+  local n, shown = Client.natives, nil
+  local old = n.GetViewportPositionOfCoord
+  n.GetViewportPositionOfCoord = function() return false, -1.0, -1.0 end
+  n.GetCamPos = function() return base.x + 0.0, base.y - 10.0, base.z + Config.markers.height end
+  n.GetCamFov = function() return 45.0 end
+  n.DisplayText = function(x, y) shown = shown or { x, y } end
+  n.GetCamRot = function() return 0.0, 0.0, 0.0 end
+  Mock.run(300)
+  assert(shown and math.abs(shown[1] - 0.5) < 0.01 and math.abs(shown[2] - 0.5) < 0.1, "napis na środku ekranu")
+  shown = nil
+  n.GetCamRot = function() return 0.0, 0.0, 10.0 end
+  Mock.run(300)
+  assert(shown[1] > 0.55, "kamera w lewo, napis w prawo")
+  shown = nil
+  n.GetCamRot = function() return 0.0, 0.0, 180.0 end
+  Mock.run(300)
+  assert(not shown, "za kamerą bez napisu")
+  n.GetCamPos, n.GetCamFov, n.GetCamRot, n.DisplayText, n.GetViewportPositionOfCoord = nil, nil, nil, nil, old
   -- od warsztatu w stronę przeciwną do bazy, żeby oba napisy były za daleko
   local away = (Config.markers.text + 2) / CnR.distance(base, workshop)
   look({ x = workshop.x + (workshop.x - base.x) * away, y = workshop.y + (workshop.y - base.y) * away, z = workshop.z })
