@@ -2,12 +2,13 @@
 -- autor Cowboy69 (libertycity.net, plik 242522). Przebieg i zasady są nasze.
 -- z przeciwnika i `inside` = grunt, z startu = pozycja postaci. NIESPRAWDZONE w grze.
 Config.missions = {
-    sprite = 75, talk = 3, size = 2,    -- size = najwięcej graczy w jednej misji
+    sprite = 76, talk = 3, size = 2,    -- size = najwięcej graczy w jednej misji
     gather = 25,                        -- partner z ekipy musi stać tak blisko startu
     time = 900000, perEnemy = 2000,     -- limit czasu; najszybciej 2 s na przeciwnika
     move = 30,                          -- tyle metrów pieszo, inaczej bez zapłaty
     pay = 40, xp = 4,                   -- za każdego przeciwnika, dla każdego gracza, do ręki
     cooldown = 600000, retry = 30000,   -- przerwa po wygranej i po przegranej
+    police = 60,                        -- policjant tak blisko gracza daje mu gwiazdki
     renew = 2000, ids = 300,            -- co ile ponawiać zgłoszenia; najdłuższa lista numerów sieciowych
     stream = 80, wake = 12, floor = 3, hear = 35, -- metry: wczytanie, zauważenie, ta sama wysokość, usłyszenie strzału
     health = 140, accuracy = 18, charType = 1,

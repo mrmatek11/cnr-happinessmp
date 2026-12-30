@@ -584,6 +584,17 @@ assert(routes() == routeCount + 4, "koniec pościgu wyłącza trasę")
 Client.fromPage("track", 6)
 assert(routes() == routeCount + 4)
 remote("cnr:alarm", 4, false)
+do -- strzelanina na mapie policjanta
+  local old = Config.missions
+  Config.missions = { spots = { { x = 1, y = 2, z = 3 } } }
+  local function calls(name) return Client.count(Client.calls, "Game." .. name) end
+  local added, removed = calls("AddBlipForCoord"), calls("RemoveBlip")
+  remote("cnr:mission:alarm", 1, true)
+  assert(calls("AddBlipForCoord") == added + 1)
+  remote("cnr:mission:alarm", 1, false)
+  assert(calls("RemoveBlip") == removed + 1)
+  Config.missions = old
+end
 assert(colours[6] == 78, "dawny kolor nicku")
 for _ = 1, 5 do show5(); Mock.run(2000) end
 assert(colours[5] == levels[2].colour)

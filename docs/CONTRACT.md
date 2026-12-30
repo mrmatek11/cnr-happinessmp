@@ -485,6 +485,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:bike:route` | numer | GPS do toru |
 | `cnr:bike:go` | numer | Sanchez, odliczanie, lokalne przeszkody i timery gold, silver, bronze |
 | `cnr:bike:stop` | - | sprzątanie po zakończeniu lub przerwaniu próby |
+| `cnr:mission:alarm` | numer, active | do policji: strzelanina trwa albo się skończyła |
 | `cnr:mission:route` | numer | trasa do startu strzelaniny |
 | `cnr:mission:go` | numer, miejsce 1-2, ID partnera albo 0, msLeft | początek; miejsce 1 prowadzi przeciwników |
 | `cnr:mission:peds` | numery po przecinku | do partnera: kropki na mapie |
