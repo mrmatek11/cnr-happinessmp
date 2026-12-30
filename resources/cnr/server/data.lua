@@ -302,7 +302,7 @@ end)
 local function save(player)
   if not player.account then return end
   -- wyjście rannego kosztuje tyle, co szpital
-  if player.dead then player.loot = math.min(player.loot, player.keptLoot or 0) end
+  if player.dead and not player.zoneDeath then player.loot = math.min(player.loot, player.keptLoot or 0) end
   -- z zaległą wypłatą (CnR.pay), której nie zdążyliśmy ponowić
   Database.Execute("UPDATE accounts SET stars = ?, bounty = ?, cash = ?, money = money + ?, seen_at = ? WHERE id = ?",
     { player.stars, player.bounty, player.loot, player.unpaid or 0, os.time(), player.account })

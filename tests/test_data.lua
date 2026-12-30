@@ -337,6 +337,13 @@ d.loot, d.dead = 400, true
 leave(4)
 assert(row("Ala").cash == 0)
 
+-- Rozłączenie po rozliczeniu śmierci w strefie nie zabiera pozostałej gotówki.
+d = join(4, "Ala")
+auth(4, "login", "secret1")
+d.loot, d.dead, d.zoneDeath = 400, true, Config.redzone.always[1]
+leave(4)
+assert(row("Ala").cash == 400, "druga strata po śmierci w strefie")
+
 -- nowe konta z jednego IP: najwyżej newPerIp
 Player.GetIP = function() return "10.9.9.9" end
 for i = 1, Config.account.newPerIp + 1 do

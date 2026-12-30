@@ -82,6 +82,19 @@ at[1] = 0.0
 run(2000)
 assert(owner.loot == 0, "po czasie nie ma czego podnieść")
 
+-- Po upływie czasu serwer nie trzyma sesji nieobecnego właściciela.
+do
+  die(120)
+  run(2000)
+  local weak = setmetatable({ owner }, { __mode = "v" })
+  Mock.builtin("playerDisconnect", 1)
+  owner, at[1] = nil, nil
+  Mock.run(Config.medic.dropTime + Config.tick)
+  collectgarbage()
+  assert(not weak[1], "stara sesja")
+  owner, at[1] = Mock.join(1, "civ", 0.0), 0.0
+end
+
 -- zabity za gwiazdki: nie ma ani zapowiedzi, ani kupki
 owner.gunned, Mock.chat = true, {}
 die(300)

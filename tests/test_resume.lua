@@ -179,3 +179,12 @@ assert(not rookie.job)
 rookie = back(3)
 tick()
 assert(not rookie.job, "po ukończeniu na koncie")
+
+-- Po terminie serwer zwalnia zadanie także bez ponownego logowania.
+rookie.job = { kind = "export" }
+local weak = setmetatable({ rookie.job }, { __mode = "v" })
+leave(3)
+Mock.now = Mock.now + Config.job.resume
+Mock.run(Config.tick)
+collectgarbage()
+assert(not weak[1], "przeterminowane zadanie")
