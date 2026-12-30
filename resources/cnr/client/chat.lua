@@ -52,6 +52,7 @@ end)
 Events.Subscribe("webUIReady", function(id)
   if id ~= page then return end
   ready = true
+  close() -- przeładowana strona nie wie, że czat był otwarty, i nie oddałaby klawiatury
   for _, data in ipairs(waiting) do line(data) end
   waiting = {}
 end)
@@ -66,7 +67,7 @@ Events.Subscribe("scriptInit", function()
       local now = System.GetTime()
       if open then
         if CnR.menu or WebUI.GetFocus() ~= page then close() end -- menu otwarte przez serwer, np. areszt
-      elseif ready and CnR.logged and not CnR.menu and not Game.IsPauseMenuActive() then
+      elseif ready and CnR.logged and not CnR.menu and not CnR.wheelOpen and not Game.IsPauseMenuActive() then
         if Game.IsGameKeyboardKeyJustPressed(Config.keys.chat.id) then show("")
         elseif Game.IsGameKeyboardKeyJustPressed(Config.keys.command.id) then show("/") end
       end
