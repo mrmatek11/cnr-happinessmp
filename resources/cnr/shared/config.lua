@@ -665,6 +665,8 @@ Config = {
         mech = { { model = "BOBCAT", level = 1 }, { model = "TOWTRUCK", level = 3 } }, -- TOWTRUCK z addonu tlad_vehicles
         taxi = { { model = "TAXI", level = 1 } },   -- cywil w czasie zmiany na taksówce
     },
+    -- Miejsca patrol w Config.places z generatorów WPL. Indeksy w serviceCars.cop. NIESPRAWDZONE w grze.
+    patrol = { cars = { 2, 4 }, respawn = 120000, distance = 55, sync = 125, take = 3, tick = 500 },
     carCooldown = 60000,
     garage = { places = { base = true, garage = true, dealer = true }, carDistance = 12, sprite = 79, carLabel = 80 },
     -- Lakiernia w miejscach typu garage. Płaci się za każdą zmienioną rzecz, prywatne auto zapamiętuje wygląd.
@@ -991,7 +993,10 @@ Config.places = {
     { kind = "bank",     x = -8.4, y = -464.7, z = 15.4, heading = 124, inside = true }, -- bank ze skarbcem, kasa w środku (lev4_bank3_tills); wejście: -29.9, -468.4, 15.4
     { kind = "hospital", x = 1249.4, y = 173.1, z = 33.0 }, -- Schottler
     { kind = "hospital", x = -1372.7, y = 1262.5, z = 23.0 }, -- szpital w Alderney
-    { kind = "police",   x = -417.0, y = 1102.0, z = 11.7 }, -- Varsity Heights, wjazd na parking policji
+    { kind = "police",   x = -417.0, y = 1102.0, z = 11.7, patrol = { -- Varsity Heights, wjazd na parking policji
+        { x = -437.352, y = 1111.23, z = 13.629, heading = 89.66 },
+        { x = -436.035, y = 1123.26, z = 14.398, heading = 89.66 },
+    } },
     { kind = "point",    x = -220.3, y = 217.9, z = 14.7 }, -- bankomat
     { kind = "point",    x = 50.0, y = 1110.1, z = 14.7 }, -- bankomat
     { kind = "point",    x = 573.8, y = 1399.5, z = 11.0 }, -- bankomat
@@ -1017,18 +1022,51 @@ Config.places = {
     { kind = "yard",     x = 2318, y = 83, z = 5.9, heading = 270 }, -- magazyn na południu lotniska Francis
     { kind = "yard",     x = -925, y = 302, z = 4.5, heading = 90 }, -- nabrzeże Alderney
     -- Komisariaty: miejsca przed budynkami, wysokość z modeli ulic. noRace: trasy wyścigów i ich rekordy zostają te same.
-    { kind = "police",   x = 93.5, y = 1212, z = 14.7, noRace = true }, -- East Holland
-    { kind = "police",   x = 48.5, y = 680, z = 14.7, noRace = true }, -- Star Junction
-    { kind = "police",   x = 212.1, y = -208, z = 10.7, noRace = true }, -- Lower Easton
-    { kind = "police",   x = 992, y = 1876, z = 23.9, noRace = true }, -- Northern Gardens, Bohan
-    { kind = "police",   x = -407, y = 281, z = 13.1, noRace = true }, -- Westminster
-    { kind = "police",   x = 435, y = 1595, z = 16.3, noRace = true }, -- Fortside, Bohan
+    { kind = "police",   x = 93.5, y = 1212, z = 14.7, noRace = true, patrol = { -- East Holland
+        { x = 100.872, y = 1224.45, z = 14.928, heading = 268.74 },
+        { x = 96.614, y = 1237.36, z = 15.243, heading = 122.63 },
+    } },
+    { kind = "police",   x = 48.5, y = 680, z = 14.7, noRace = true, patrol = { -- Star Junction
+        { x = 95.088, y = 683.088, z = 13.803, heading = 0 },
+        { x = 102.927, y = 683.088, z = 13.803, heading = 0 },
+    } },
+    { kind = "police",   x = 212.1, y = -208, z = 10.7, noRace = true, patrol = { -- Lower Easton
+        { x = 161.479, y = -209.615, z = 14.07, heading = 295 },
+        { x = 157.562, y = -204.129, z = 14.07, heading = 115 },
+    } },
+    { kind = "police",   x = 992, y = 1876, z = 23.9, noRace = true, patrol = { -- Northern Gardens, Bohan
+        { x = 982.155, y = 1893.37, z = 24.334, heading = 0 },
+        { x = 990.425, y = 1893.58, z = 24.392, heading = 6.6 },
+    } },
+    { kind = "police",   x = -407, y = 281, z = 13.1, noRace = true, patrol = { -- Westminster
+        { x = -402.602, y = 275.617, z = 15.839, heading = 65 },
+        { x = -412.365, y = 274.696, z = 15.041, heading = 120 },
+    } },
+    { kind = "police",   x = 435, y = 1595, z = 16.3, noRace = true, patrol = { -- Fortside, Bohan
+        { x = 440.237, y = 1593.6, z = 17.447, heading = 186 },
+        { x = 445.363, y = 1593.56, z = 17.641, heading = 186 },
+    } },
     { kind = "police",   x = 899, y = -355, z = 17.7, noRace = true }, -- Hove Beach, Broker
-    { kind = "police",   x = 1235, y = 576, z = 38.5, noRace = true }, -- East Island City, Dukes
-    { kind = "police",   x = -928, y = 1293, z = 24.6, noRace = true }, -- Leftwood, Alderney
-    { kind = "police",   x = -1224, y = -234, z = 3.0, noRace = true }, -- Acter Industrial Park, Alderney
-    { kind = "police",   x = 2170, y = 449, z = 6.1, noRace = true }, -- lotnisko Francis, Dukes
-    { kind = "police",   x = -379, y = -265, z = 10.9, noRace = true }, -- Suffolk
+    { kind = "police",   x = 1235, y = 576, z = 38.5, noRace = true, patrol = { -- East Island City, Dukes
+        { x = 1233.63, y = 579.069, z = 39.314, heading = 279 },
+        { x = 1233.74, y = 584.977, z = 39.339, heading = 234 },
+    } },
+    { kind = "police",   x = -928, y = 1293, z = 24.6, noRace = true, patrol = { -- Leftwood, Alderney
+        { x = -922.281, y = 1303.14, z = 24.504, heading = 67.5 },
+        { x = -921.002, y = 1313.45, z = 24.504, heading = 245.84 },
+    } },
+    { kind = "police",   x = -1224, y = -234, z = 3.0, noRace = true, patrol = { -- Acter Industrial Park, Alderney
+        { x = -1267.3, y = -238.479, z = 2.911, heading = 46.29 },
+        { x = -1254.7, y = -267.338, z = 2.911, heading = 242.45 },
+    } },
+    { kind = "police",   x = 2170, y = 449, z = 6.1, noRace = true, patrol = { -- lotnisko Francis, Dukes
+        { x = 2200.01, y = 417.53, z = 6.482, heading = 90 },
+        { x = 2200.01, y = 411.032, z = 6.482, heading = 270 },
+    } },
+    { kind = "police",   x = -379, y = -265, z = 10.9, noRace = true, patrol = { -- Suffolk
+        { x = -401.704, y = -266.277, z = 12.784, heading = 89.92 },
+        { x = -401.704, y = -272.856, z = 12.784, heading = 89.92 },
+    } },
     { kind = "police",   x = -1717, y = 277.2, z = 22.2, noRace = true }, -- Acter, Alderney
     { kind = "police",   x = 1231.6, y = -89, z = 28.0, noRace = true }, -- South Slopes, Broker
 }

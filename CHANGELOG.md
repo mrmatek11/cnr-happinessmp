@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.7.9
+
+- NIESPRAWDZONE w grze. Przy 12 komisariatach stoją po dwa zamknięte radiowozy. Policjant pieszo odbiera auto klawiszem E. Obowiązują poziomy służby i wspólna przerwa z `/service`. Po dwóch minutach radiowóz wraca na wolne miejsce.
+
 ## 0.7.8
 
 - NIESPRAWDZONE w grze. Koło broni pod TAB na HUD: trzymanie pokazuje posiadaną broń na kole, nazwę, ikonę i amunicję wybranej w środku; puszczenie bierze broń pod kursorem, a bez wyboru nic się nie zmienia. Nie działa w aucie, w menu, w czacie, w pauzie, po śmierci i w areszcie. Fokus wraca do gry po puszczeniu, utracie fokusu, śmierci, areszcie, wejściu do auta, zatrzymaniu zasobu i po 10 s.

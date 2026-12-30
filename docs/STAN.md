@@ -2,6 +2,7 @@
 
 Stan na 30.12.2026, 16:40. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
 
+- **0.7.9 lokalnie, NIESPRAWDZONE w grze.** Radiowozy przy 12 komisariatach. Do sprawdzenia ustawienie, odbiór przez E i odnowienie przy dwóch graczach. Bez pewnej pary miejsc pozostały Hove Beach, Acter i South Slopes.
 - **Na serwerze publicznym:** 0.7.7.
 - **Gotowe do wgrania:** 0.7.8 (PR #58). Czeka na końcowy przegląd Codexa i chwilę bez innych graczy.
 - **Zaplanowane:** 0.7.9, radiowozy pod komisariatami.

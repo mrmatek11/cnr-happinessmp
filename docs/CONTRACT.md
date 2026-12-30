@@ -374,6 +374,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:nitro:buy` | numerSieciowyAuta:int | alive | warsztat (`CnR.atWorkshop`), kierowca w aucie (`onFoot`), kasa i pełne strzały: pełne odrzuca bez opłaty. Ustawia `Config.nitro.shots` strzałów dla auta i wysyła `cnr:nitro:state` |
 | `cnr:nitro:use` | numerSieciowyAuta:int | alive | kierowca w aucie, nie w wyścigu, drifcie ani skoku, ma strzały i minął `Config.nitro.cooldown`; zdejmuje strzał i wysyła `cnr:nitro:start` do wszystkich |
 | `cnr:nitro:query` | numerSieciowyAuta:int | - | odczyt: odsyła `cnr:nitro:state` z liczbą strzałów (0 = brak) |
+| `cnr:patrol:take` | indeks Config.places, indeks patrol (od 1) | cop, alive | pieszo przy wolnym miejscu czynnego komisariatu, poziom z Config.serviceCars.cop przez Config.patrol.cars, wspólny cooldown car. Serwer rezerwuje miejsce na Config.patrol.respawn przed wysłaniem auta |
 | `cnr:car:service` | model z serviceCars albo "best" | alive | rola; baza, a dla policji też "police", dla medyka "hospital", dla mechanika "garage"; cywil tylko na zmianie taksówkowej; cooldown |
 | `cnr:weapon:buy` | weaponKey | civ, alive | poziom i kasa; baza lub "guns" bez gwiazdek, albo dzisiejszy handlarz (tylko cywil do market.stars, zniżka) |
 | `cnr:redzone:info` | "menu" \| "chat" | - | stan ruchomej strefy, czas, odległości i pierwsza trójka; "chat" (/redzone) pisze wiersze, "menu" (otwarcie Rozrywki) odsyła `cnr:ui` `redzones` |
@@ -480,7 +481,8 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:med:fall` | - | `/respawn` zdrowego gracza: gra go zabija, dalej zwykła śmierć i szpital |
 | `cnr:mech:calls` | lista {id, x, y, z, called} | do mechanika, co 2 s i po zmianie, zawsze cała: wezwania (called, znacznik na mapie) i uszkodzone auta do `mech.nearDistance` |
 | `cnr:mech:fix` | - | do właściciela: napraw swoje auto i odpowiedz `cnr:mech:fixed` |
-| `cnr:car:spawn` | model, colour, key, colour2?, gloss?, livery?, extras?, health?, issue? | klucz prywatnego auta albo pusty tekst dla służbowego. Postaw auto na najbliższej drodze, a w bazie na wolnym miejscu z `Config.parking`; poprzednie usuń, chyba że ktoś w nim siedzi. Przy colour = -1 zostaw fabryczny, przy colour2 = -1 daj drugi kolor taki jak pierwszy, pozostałe -1 = bez zmian. extras: bit i-1 = dodatek i |
+| `cnr:patrol:empty` | indeks Config.places, maska pustych miejsc | bit i−1 oznacza zabrane auto. Stan początkowy i zmiany dla policjantów oraz graczy w zasięgu Config.patrol.sync. Klient stawia zamknięte lokalne auta tylko przy wolnym obrysie. NIESPRAWDZONE w grze |
+| `cnr:car:spawn` | model, colour, key, colour2?, gloss?, livery?, extras?, health?, issue?, station?, bay? | Przy station i bay użyj pozycji i kierunku Config.places[station].patrol[bay]. W pozostałych przypadkach obowiązuje zwykły wybór miejsca. Klucz prywatnego auta albo pusty tekst dla służbowego. Postaw auto na najbliższej drodze, a w bazie na wolnym miejscu z `Config.parking`; poprzednie usuń, chyba że ktoś w nim siedzi. Przy colour = -1 zostaw fabryczny, przy colour2 = -1 daj drugi kolor taki jak pierwszy, pozostałe -1 = bez zmian. extras: bit i-1 = dodatek i |
 | `cnr:car:paint` | colour, colour2, gloss, livery, extras | opłacony wygląd auta z ostatniego zamówienia; -1 = bez zmian |
 | `cnr:nitro:state` | numerSieciowyAuta, strzały | znana liczba strzałów auta (0 = brak) |
 | `cnr:nitro:start` | numerSieciowyAuta, pozostałeStrzały | do wszystkich: płomień z wydechu, kierowca przyspiesza auto przez `Config.nitro.burst` ms |

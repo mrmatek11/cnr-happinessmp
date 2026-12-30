@@ -285,30 +285,31 @@ CnR.hear("cnr:car:sold", function(key)
   if key == privateKey then dropCar() end
 end)
 
--- na parkingu bazy pierwsze wolne miejsce, gdzie indziej najbliższa droga
--- NIESPRAWDZONE w grze: także dla długich aut sprawdzamy pełny obrys.
-local function carSpot(me, test, model)
+-- Wspólny obrys auta służbowego, wystawowego i prywatnego. NIESPRAWDZONE w grze.
+function CnR.freeCarSpot(p, model, ground)
   local a, b, low, c, d, high = Game.GetModelDimensions(model)
   local margin = Config.trucker.margin
-  local function free(p, ground)
-    if not CnR.carBlocked(p, ground or p.z, a-margin, b-margin, c+margin, d+margin, high-low) then
-      return p.x+0.0, p.y+0.0, p.z+0.0, p.heading+0.0
-    end
+  if not CnR.carBlocked(p, ground or p.z, a-margin, b-margin, c+margin, d+margin, high-low) then
+    return p.x+0.0, p.y+0.0, p.z+0.0, p.heading+0.0
   end
+end
+
+local function carSpot(me, test, model, spot)
+  if spot then return CnR.freeCarSpot(spot, model) end
   if test then -- auto z panelu testowego staje przed graczem
     local _, char = CnR.me()
     local x, y, z = Game.GetOffsetFromCharInWorldCoords(char, 0.0, 5.0, 0.0)
-    return free({ x = x, y = y, z = z, heading = Game.GetCharHeading(char) })
+    return CnR.freeCarSpot({ x = x, y = y, z = z, heading = Game.GetCharHeading(char) }, model)
   end
   if CnR.distance(me, Config.spawn) <= Config.baseRadius then
     for _, p in ipairs(Config.parking) do
-      local x, y, z, heading = free(p, Config.trucker.z)
+      local x, y, z, heading = CnR.freeCarSpot(p, model, Config.trucker.z)
       if x then return x, y, z, heading end
     end
     return
   end
   local found, x, y, z, heading = Game.GetClosestCarNodeWithHeading(me.x, me.y, me.z)
-  if found then return free({ x = x, y = y, z = z, heading = heading }) end
+  if found then return CnR.freeCarSpot({ x = x, y = y, z = z, heading = heading }, model) end
 end
 
 -- wygląd auta; nil albo -1 = ta rzecz bez zmian
@@ -329,11 +330,14 @@ function CnR.paint(handle, colour, colour2, gloss, livery, extras)
   end
 end
 
-CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, extras, health, issue)
+CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, extras, health, issue, station, bay)
+  local spot = station and Config.places[station].patrol[bay]
   local request = { key = key ~= "" and key or nil }
   loadingCar = request
   CnR.thread(function()
     local model = CnR.loadModel(name)
+    if loadingCar == request and spot and (not CnR.spawned or Config.places[station].disabled
+        or CnR.distance(CnR.here(), spot) > Config.patrol.distance) then loadingCar = nil end
     if loadingCar ~= request then
       if model then Game.MarkModelAsNoLongerNeeded(model) end
       return
@@ -344,7 +348,7 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
       Game.MarkModelAsNoLongerNeeded(model)
       return CnR.show("garage_busy")
     end
-    local x, y, z, heading = carSpot(CnR.here(), colour == -2, model)
+    local x, y, z, heading = carSpot(CnR.here(), colour == -2, model, spot)
     -- nie oznaczamy auta jako niepotrzebnego, żeby gra go nie usunęła
     local handle = x and Game.CreateCar(model, x, y, z, true)
     if not handle or handle == 0 then
