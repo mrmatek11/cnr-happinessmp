@@ -5,7 +5,7 @@ Client.reset()
 Mock.load("shared/config", "shared/util", "shared/locale", "client/main", "client/barrier")
 local n, own, created, asked, loaded = Client.natives, nil, 0, 0, false
 for _, place in ipairs(Config.barriers.places) do if place.own then own = own or place end end
-n.GetCharCoordinates = function() return own.x + 20, own.y, own.z end
+n.GetCharCoordinates = function() return own.x + 20, own.y, own.z end n.GetGroundZFor3dCoord = function() return true, 3.8 end
 n.GetAllObjects = function() return 0 end
 n.RequestModel = function() asked = asked + 1 end
 n.HasModelLoaded = function() return loaded end
@@ -25,7 +25,7 @@ Client.reset()
 Mock.load("shared/config", "shared/util", "shared/locale", "client/main", "client/barrier")
 n = Client.natives
 local alive, count, second = {}, 0, false
-n.GetCharCoordinates = function() return own.x + 20, own.y, own.z end
+n.GetCharCoordinates = function() return own.x + 20, own.y, own.z end n.GetGroundZFor3dCoord = function() return true, 3.8 end
 n.GetAllObjects = function() return 0 end
 n.HasModelLoaded = function(hash) return hash ~= -869586478 or second end
 n.CreateObjectNoOffset = function() count = count + 1 alive[500 + count] = true return 500 + count end

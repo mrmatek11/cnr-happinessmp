@@ -182,14 +182,19 @@ assert(Client.count(Client.calls, "Game.GetAllObjects") == ownScan, "spawn: bez 
 assert(#created == createdBefore, "bliżej niż 5 m: budka nie powstaje na graczu")
 for i = 1, 7 do assert(alive[100 + i], "budka z mapy " .. i .. " nie skasowana") end
 
+-- teren wyładowany (kamera przy logowaniu): bez gruntu nic nie wisi w powietrzu
 local ownFrom = #created + 1
+Client.natives.GetGroundZFor3dCoord = function() return false, 0.0 end
 at(ownIdx, 20)
+Mock.run(2200)
+assert(#created == ownFrom - 1, "bez gruntu budka czeka")
+Client.natives.GetGroundZFor3dCoord = function() return true, 3.8 end
 Mock.run(1100)
 assert(#created == ownFrom + 2, "własna budka i dwoje ramion")
 local ownBooth = created[ownFrom]
 assert(ownBooth.model == BOOTH_MODEL and ownBooth.network == false, "budka lokalna")
 assert(math.abs(ownBooth.x - places[ownIdx].x) < 1e-6 and math.abs(ownBooth.y - places[ownIdx].y) < 1e-6)
-assert(math.abs(ownBooth.z - (places[ownIdx].z + 0.61)) < 1e-6, "grunt nieznany: z wpisu + 0.61")
+assert(math.abs(ownBooth.z - 4.41) < 1e-6, "zmierzony grunt + 0.61")
 local frozen = false
 for _, c in ipairs(Client.calls) do
   if c.name == "Game.FreezeObjectPosition" and c.args[1] == ownBooth.handle then frozen = true break end

@@ -66,7 +66,7 @@ local function fresh()
   CnR.ui = CnR.ui or function() end
   Mock.load("client/preview", "client/npc")
   Mock.builtin("scriptInit")
-  CnR.spawned = true
+  CnR.spawned, CnR.logged = true, true
   Mock.run(1000)
 end
 
@@ -103,6 +103,13 @@ do
   end
   local barId, bar = placeOf("bar")
   Client.natives.HaveAnimsLoaded = function() return true end
+  CnR.logged = false
+  go(bar)
+  assert(count(peds) == 0, "przed zalogowaniem teren bywa wyładowany: bez postaci")
+  CnR.logged, CnR.menu = true, "login"
+  Mock.run(600)
+  assert(count(peds) == 0, "kamera miasta jeszcze trwa")
+  CnR.menu = nil
   go(bar)
   local n, call = Client.count(Client.calls, "Game.TaskPlayAnim")
   assert(barId and n == 1, "od razu jedna animacja")

@@ -123,7 +123,8 @@ end
 local function createBooth(state, place)
   if state.booth and Game.DoesObjectExist(state.booth) then return end
   local found, ground = Game.GetGroundZFor3dCoord(place.x + 0.0, place.y + 0.0, place.z + 3.0)
-  local z = (found and ground or place.z) + 0.61
+  if not found then return end -- kamera przy logowaniu wyładowuje teren: czekamy, następny skan za sekundę
+  local z = ground + 0.61
   local model = CnR.loadModel("szlaban", BOOTH_MODEL)
   if not model or stopped then return end
   local booth = Game.CreateObjectNoOffset(model, place.x + 0.0, place.y + 0.0, z + 0.0, false)

@@ -1341,13 +1341,20 @@ const tests = {
     eq(await goals(), 1, "włączony z ustawień");
 
     for (const [name, on, off] of [["race", { place: 1, of: 2, cp: 0, cps: 3, ms: 0 }, {}], ["rob", { cash: 50 }, {}],
-      ["timer", { key: "ticket", ms: 9000 }, { key: "ticket", ms: 0 }], ["dead", { text: "x", ms: 9000 }, {}]]) {
+      ["dead", { text: "x", ms: 9000 }, {}]]) {
       await emit(page, name, on);
       eq(await goals(), 0, "ukryty: " + name);
       await emit(page, "tasks", {});
       await emit(page, name, off);
       eq(await goals(), 1, "wraca, klawisz w tym czasie nic nie zmienił: " + name);
     }
+    await emit(page, "timer", { key: "hill", ms: 240000 });
+    eq(await goals(), 1, "zdarzenie z zegarem nie chowa zadań");
+    await emit(page, "tasks", {});
+    eq(await goals(), 0, "F7 działa w trakcie zdarzenia");
+    await emit(page, "tasks", {});
+    eq(await goals(), 1, "i pokazuje z powrotem");
+    await emit(page, "timer", { key: "hill", ms: 0 });
     await page.evaluate(() => { setHud("detail:minimal"); render(); });
     eq([await goals(), await page.locator(".hotkeys").count()], [0, 0], "minimalny HUD");
     await page.evaluate(() => { setHud("detail:full"); render(); });
