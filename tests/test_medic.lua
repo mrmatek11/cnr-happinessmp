@@ -123,6 +123,9 @@ assert(Mock.last(3, "cnr:med:call")[3] == 2.0 and m2)
 -- wypłata dopiero po potwierdzeniu
 here(1, 0.0); here(2, 1.0)
 send(1, "cnr:med:revive", 2)
+here(3, 0.0)
+Mock.fire(3, "cnr:med:revive", 2)
+assert(count(2, "cnr:med:revived") == 1, "drugi medyk przejął wezwanie")
 assert(Mock.last(2, "cnr:med:revived") and t.dead and m.money == 0, "przed potwierdzeniem")
 send(2, "cnr:med:up")
 assert(not t.dead and m.money == 200 and m.xp == 40 and did["1revive"] == 1)
@@ -172,6 +175,15 @@ send(2, "cnr:med:respawn")
 assert(t.money == 500 and count(2, "cnr:med:hospital") == 2, "drugi rachunek")
 send(2, "cnr:med:up")
 assert(not t.dead)
+
+-- /respawn wysłany w tej samej chwili nie nadpisuje podnoszenia.
+send(2, "cnr:med:down")
+wait(Config.medic.respawnAfter)
+here(3, 0.0); here(2, 1.0)
+send(3, "cnr:med:revive", 2)
+Mock.fire(2, "cnr:med:respawn")
+send(2, "cnr:med:up")
+assert(not t.dead and m2.money == Config.medic.reward and t.money == 500, "szpital w trakcie podnoszenia")
 
 -- wyjście rannego zdejmuje wezwanie
 places = { [1] = 0.0, [2] = 1.0 }

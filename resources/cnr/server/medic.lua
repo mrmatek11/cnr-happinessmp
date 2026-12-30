@@ -101,6 +101,8 @@ CnR.on("cnr:med:revive", { CnR.int(0) }, { role = "med", alive = true }, functio
   if not target.dead then return CnR.say(player, "med_not_down") end
   if not CnR.near(player, target, Config.medic.reviveDistance) then return CnR.say(player, "too_far") end
 
+  -- Do potwierdzenia albo wygaśnięcia rozkazu nie zmieniamy medyka ani miejsca odrodzenia.
+  if target.orderedAt and System.GetTime() - target.orderedAt < ORDER_VALID then return end
   CnR.revive(target)
   -- wypłata dopiero po potwierdzeniu od rannego (cnr:med:up)
   target.reviver = { medic = player, earns = System.GetTime() - target.deadAt >= Config.medic.minDown }
@@ -142,6 +144,7 @@ CnR.on("cnr:med:respawn", {}, {}, function(player)
   end
   local left = player.deadAt + Config.medic.respawnAfter - System.GetTime()
   if left > 0 then return CnR.say(player, "med_respawn_wait", math.ceil(left / 1000)) end
+  if player.reviver and System.GetTime() - player.orderedAt < ORDER_VALID then return end
   toHospital(player)
 end)
 
@@ -188,6 +191,10 @@ CnR.every(Config.tick, function()
         drop.told = near
       end
     end
+  end
+  -- Właściciel mógł nie wrócić przed końcem czasu.
+  for account, drop in pairs(drops) do
+    if now >= drop.ends then drops[account] = nil end
   end
 end)
 

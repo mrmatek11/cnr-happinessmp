@@ -84,8 +84,6 @@ function CnR.onStop(fn)
 end
 
 -- Napis nad punktem na mapie, na jedną klatkę. key = wpis z Text.AddEntry, offset = ułamek ekranu w górę.
-local measured
--- Własna projekcja z kamery, gdy gra nie poda pozycji: ułamek ekranu albo nil za kamerą. NIESPRAWDZONE w grze.
 local function project(x, y, z)
   local cam = Game.GetGameCam()
   local cx, cy, cz = Game.GetCamPos(cam)
@@ -101,26 +99,12 @@ local function project(x, y, z)
 end
 
 function CnR.worldText(key, x, y, z, colour, alpha, scale, offset, log)
-  local viewport = Game.GetGameViewportId()
-  local ok, sx, sy = Game.GetViewportPositionOfCoord(x, y, z, viewport)
-  -- Jednostki projekcji do potwierdzenia w grze.
-  local pixels = ok and (sx > 1 or sy > 1)
-  if pixels or log then
-    local width, height = Game.GetScreenResolution()
-    if log then log("tag x=%s y=%s viewport=%d ekran=%dx%d", sx, sy, viewport, width, height) end
-    if pixels then sx, sy = sx / width, sy / height end
-  end
-  local px, py
-  if not ok or not measured then px, py = project(x, y, z) end
-  if not measured then -- raz na sesję do logu serwera: gracze nie widzieli napisów, bo gra nie podawała pozycji
-    measured = true
-    local cam = Game.GetGameCam()
-    local rx, ry, rz = Game.GetCamRot(cam)
-    Events.CallRemote("cnr:error", { ("pomiar napisu, nie blad: gra=%s %s %s wlasne=%s %s obrot=%.1f %.1f %.1f fov=%.1f"):format(
-      ok, sx, sy, px, py, rx, ry, rz, Game.GetCamFov(cam)) })
-  end
-  if not ok then sx, sy = px, py end
+  local sx, sy = project(x, y, z)
   if not sx then return end
+  if log then
+    local width, height = Game.GetScreenResolution()
+    log("tag x=%.1f y=%.1f ekran=%dx%d", sx * width, sy * height, width, height)
+  end
   sy = sy - offset
   if sx < 0 or sx > 1 or sy < 0 or sy > 1 then return end
   Game.SetTextCentre(true)

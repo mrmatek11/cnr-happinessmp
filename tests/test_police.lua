@@ -614,11 +614,13 @@ Client.natives.IsNetworkPlayerVisible = function() return visible end
 Client.natives.GetCharCoordinates = function(ped)
   return me.x + (ped == 1 and 0 or distance), me.y, me.z
 end
-Client.natives.GetViewportPositionOfCoord = function() return true, 0.4, 0.5 end
+Client.natives.GetCamPos = function() return me.x + 10 + 16, me.y - 45, me.z + Config.wanted.tag.height end
+Client.natives.GetCamRot = function() return 0.0, 0.0, 0.0 end
+Client.natives.GetCamFov = function() return 90.0 end
 local function draws() return Client.count(Client.calls, "Game.DisplayText") end
 Mock.run(600)
 local count, draw = draws()
-assert(count > 0 and draw.args[1] == 0.4 and draw.args[2] == 0.5 - Config.wanted.tag.offset)
+assert(count > 0 and math.abs(draw.args[1] - 0.4) < 1e-9 and math.abs(draw.args[2] - (0.5 - Config.wanted.tag.offset)) < 1e-9)
 assert(select(2, Client.count(Client.calls, "Text.AddEntry")).args[2] == "3/6")
 distance = Config.wanted.tag.distance + 1
 Mock.run(600)
@@ -653,19 +655,15 @@ assert(draws() == count, "bez gwiazdek")
 -- Podgląd na sobie: współrzędne w pikselach, jeden wpis w logu.
 Config.dev = true
 Mock.load("client/dev")
-Client.natives.GetGameViewportId = function() return 7 end
-Client.natives.GetViewportPositionOfCoord = function(x, y, z, viewport)
-  assert(x == me.x and y == me.y and z == me.z + Config.wanted.tag.height and viewport == 7)
-  return true, 768.0, 540.0
-end
+Client.natives.GetCamPos = function() return me.x + 16, me.y - 45, me.z + Config.wanted.tag.height end
 local logs, sent, stars = #Client.log, #Client.sent, CnR.state.stars
 command("/tag 6")
 assert(#Client.sent == sent)
 Mock.run(600)
 local total, preview = draws()
 assert(total > count + 1 and preview.args[3] == "CNRWpl6_600" and CnR.state.stars == stars)
-assert(preview.args[1] == 0.4 and preview.args[2] == 0.5 - Config.wanted.tag.offset)
-assert(#Client.log == logs + 1 and Client.said("[TEST] tag x=768.0 y=540.0 viewport=7 ekran=1920x1080"))
+assert(math.abs(preview.args[1] - 0.4) < 1e-9 and math.abs(preview.args[2] - (0.5 - Config.wanted.tag.offset)) < 1e-9)
+assert(#Client.log == logs + 1 and Client.said("[TEST] tag x=768.0 y=540.0 ekran=1920x1080"))
 command("/tag 0")
 Mock.run(600)
 assert(draws() == total)
