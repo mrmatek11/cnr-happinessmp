@@ -2,6 +2,8 @@
 
 ## 0.7.8
 
+- NIESPRAWDZONE w grze. Koło broni pod TAB na HUD: trzymanie pokazuje posiadaną broń na kole, nazwę, ikonę i amunicję wybranej w środku; puszczenie bierze broń pod kursorem, a bez wyboru nic się nie zmienia. Nie działa w aucie, w menu, w czacie, w pauzie, po śmierci i w areszcie. Fokus wraca do gry po puszczeniu, utracie fokusu, śmierci, areszcie, wejściu do auta, zatrzymaniu zasobu i po 10 s.
+- NIESPRAWDZONE w grze. Ikony broni w kole i przy liście broni w zakładce Ekwipunek (`ui/img/weapons/<klucz>.png`); bez pliku widać nazwę.
 - NIESPRAWDZONE w grze. Zakładka „Ekwipunek” w menu pod M (po Profilu i na końcu komisariatu): kamizelka z paskiem, posiadana broń z amunicją, wybór broni w ręku i broń służbowa z blokadą według poziomu służby.
 - NIESPRAWDZONE w grze. Treści z The Lost and Damned: dodatki `tlad_vehicles` i `tlad_weapons` (modele na serwerze, nie w repozytorium). Nowe bronie: sweeper, sawnoff, cz75 i pipebomb. W salonie auta gburrito, rhapsody, regina, pbus i motocykle z TLAD, a mechanik od 3. poziomu służby dostaje TOWTRUCK.
 - NIESPRAWDZONE w grze. Zatrzymanie zasobu w trakcie odsiadki przywraca sterowanie. Medyk nie dostaje nagrody po zmianie roli, gdy leży albo siedzi w areszcie. Schowanie ciężarówki czyści śledzone auto w garażu.

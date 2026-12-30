@@ -4,7 +4,7 @@ CnR.menu = nil          -- nazwa otwartego menu albo nil
 
 local page, ready, account, greeted
 local kept = {}         -- ostatnie dane dla strony: po jej przeładowaniu idą jeszcze raz
-local once = { toast = true, levelup = true, pad = true, tasks = true, driftEnd = true }
+local once = { toast = true, levelup = true, pad = true, tasks = true, driftEnd = true, wheel = true }
 local actions, handlers, timers = {}, {}, {}
 local keys, pad = Config.keys, Config.pad
 
@@ -24,6 +24,17 @@ function CnR.onPage(name, fn) handlers[name] = fn end
 -- Pierwsza niepusta wygrywa, więc liczy się kolejność ładowania plików.
 function CnR.addAction(fn) actions[#actions + 1] = fn end
 
+-- Fokus strony: menu i koło broni (client/wheel.lua). gameKeys = gra nadal widzi klawisze.
+function CnR.focusPage(on, gameKeys)
+  if on then
+    WebUI.SetFocus(page, gameKeys == true)
+    WebUI.SetZIndex(page, 1) -- menu i koło nad czatem
+  else
+    if WebUI.GetFocus() == page then WebUI.SetFocus(-1) end
+    WebUI.SetZIndex(page, -1)
+  end
+end
+
 function CnR.openMenu(name)
   if not ready then return CnR.show("ui_missing") end
   if not CnR.logged then name = "login" end
@@ -31,8 +42,7 @@ function CnR.openMenu(name)
   if CnR.menu and CnR.menu ~= name and CnR.cancelLook then CnR.cancelLook() end
   if CnR.menu ~= name and CnR.cancelPaint then CnR.cancelPaint() end
   CnR.menu = name
-  WebUI.SetFocus(page)
-  WebUI.SetZIndex(page, 1) -- menu nad czatem
+  CnR.focusPage(true)
   -- Fokus strony zabiera grze klawiaturę i mysz, pad steruje postacią dalej.
   -- Nie wołać tu SetPlayerControlForTextChat: po nim gracz w 0.2 zostawał bez sterowania.
   CnR.ui("open", { menu = name, pad = Game.IsUsingController() })
@@ -45,8 +55,7 @@ function CnR.closeMenu()
   if CnR.cancelPaint then CnR.cancelPaint() end
   CnR.menu = nil
   CnR.ui("open", {})
-  WebUI.SetZIndex(page, -1)
-  if WebUI.GetFocus() == page then WebUI.SetFocus(-1) end
+  CnR.focusPage(false)
 end
 
 function CnR.menuFocused()
@@ -103,7 +112,8 @@ local function catalog()
     workshop = Config.workshop,
     police = { arms = Config.police.arms, vests = Config.police.vests },
     version = Config.version, menuKey = keys.menu.name, useKey = keys.use.name,
-    padMenuKey = pad.menuName, tasksKey = keys.tasks.name, boardKey = keys.board.name, chatKey = keys.chat.name, robKinds = robKinds,
+    padMenuKey = pad.menuName, tasksKey = keys.tasks.name, boardKey = keys.board.name, chatKey = keys.chat.name,
+    wheelKey = keys.wheel.name, robKinds = robKinds,
   }
 end
 
@@ -122,17 +132,22 @@ local function inventoryState()
   return { armour = Game.GetCharArmour(char), weapons = weapons }
 end
 
+CnR.inventoryState = inventoryState
+
 local function sendInventory() CnR.ui("inventory", inventoryState()) end
 CnR.onPage("inventory", sendInventory)
-CnR.onPage("hold", function(key)
+local function holdWeapon(key)
   local weapon = Config.weapons[key]
-  if not weapon then return end
+  if not weapon then return false end
   local _, char = CnR.me()
-  if not Game.HasCharGotWeapon(char, weapon.id) then return end
-  -- NIESPRAWDZONE w grze: przełączenie broni w ręku z menu.
+  if not Game.HasCharGotWeapon(char, weapon.id) then return false end
+  -- NIESPRAWDZONE w grze: przełączenie broni w ręku z menu i koła.
   Game.SetCurrentCharWeapon(char, weapon.id, true)
   sendInventory()
-end)
+  return true
+end
+CnR.holdWeapon = holdWeapon
+CnR.onPage("hold", holdWeapon)
 
 local function sendTexts()
   CnR.ui("texts", { lang = CnR.lang, list = CnR.allTexts(CnR.lang) })

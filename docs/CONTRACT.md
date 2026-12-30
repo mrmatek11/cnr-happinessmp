@@ -67,7 +67,8 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/admin.lua, client/admin.lua, shared/text_admin.lua | administracja: wyrzucenie, ban, wyciszenie, reset hasła; komenda zmiany hasła | 9. Administracja |
 | client/npc.lua | ludzie w miejscach i przy celach zadań, znaczniki miejsc, napad przez celowanie | 7. Pedy |
 | client/preview.lua | podgląd auta w salonie i kamera na postać | 7. Pedy |
-| ui/index.html, ui/style.css, ui/base.js, ui/tabs.js, ui/app.js, shared/text_ui.lua | strona GUI i jej teksty: base.js stan i klocki, tabs.js zakładki, app.js HUD, sterowanie i dane | 8. GUI |
+| client/wheel.lua | koło broni pod `Config.keys.wheel` (TAB): fokus strony HUD i wybór broni przez `CnR.holdWeapon` | 8. GUI |
+| ui/index.html, ui/style.css, ui/base.js, ui/tabs.js, ui/app.js, ui/wheel.js, shared/text_ui.lua | strona GUI i jej teksty: base.js stan i klocki, tabs.js zakładki, app.js HUD, wheel.js koło broni, sterowanie i dane | 8. GUI |
 
 Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` (liczby: `Config`). Funkcje z innych plików wołać dopiero w trakcie działania, nie przy ładowaniu.
 
@@ -518,7 +519,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `texts` | {lang, list = {klucz: tekst}}; w tekstach `%s` i `%d` po kolei, `%%` = %, `{RRGGBB}` = kolor dalszej części | ui.lua |
 | `catalog` | {cars, weapons, goods: [{key, kind, price, level, group?, places?: {typ: true}}], carGroups, skins: {civ, cop, med: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, passwordMin, passwordMax, menuKey, useKey} | ui.lua |
 | `account` | {name, exists, access: czy rejestracja wymaga hasła serwera} | serwer data |
-| `catalog` | {cars, weapons, goods: [{key, kind, price, level, group?, places?: {typ: true}}], carGroups, skins: {civ, cop, med: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, passwordMin, passwordMax, menuKey, useKey, padMenuKey, tasksKey} (nazwy klawiszy z configu) | ui.lua |
+| `catalog` | {cars, weapons, goods: [{key, kind, price, level, group?, places?: {typ: true}}], carGroups, skins: {civ, cop, med: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, passwordMin, passwordMax, menuKey, useKey, padMenuKey, tasksKey, wheelKey} (nazwy klawiszy z configu) | ui.lua |
 | `catalog` | {cars, weapons, goods: [{key, kind, price, level, group?, places?: {typ: true}}], carGroups, skins: {civ, cop, med, mech: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, passwordMin, passwordMax, menuKey, useKey} | ui.lua |
 | `catalog` | {cars, weapons, goods: [{key, kind, price, level, group?, places?: {typ: true}}], carGroups, skins: {civ, cop, med: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, gang: {cost, size, nameMax, colours: [{key, hex}], bonus, hold, pay, payMinutes}, passwordMin, passwordMax, menuKey, useKey} | ui.lua |
 | `account` | {name, exists} | serwer data |
@@ -539,6 +540,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `ganginvite` | {from, name, tag, ms}; {} = koniec | serwer gang |
 | `invite` | {id, name, ms}; {} = koniec | serwer party |
 | `board` | {on: bool} = tabela graczy, dopóki trzymany jest `Config.keys.board` | ui.lua |
+| `wheel` | {on: true, weapons: [{key, ammo, held}]} = koło broni pod TAB; {release: true} = strona ma wybrać broń pod kursorem; {} = koniec | klient wheel |
 | `players` | [{id, name, role, level, party: bool, gang: bool, tag?, stars, kills, deaths, runs, ping}] wszyscy zalogowani, co 5 s | serwer party |
 | `admin` | {players: [{id, name, guest, muted}], bans: [{name, reason, left: sekundy, 0 = na zawsze}]} tylko do administratorów, co 5 s; odsłania zakładkę Admin | serwer admin |
 | `wanted` | [{id, name, stars, colour: "RRGGBB", text, distance?, bounty?, huntPrize?, tracked}] | police.lua |
@@ -566,6 +568,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `levelup` | {level, reward, new: [{key, kind}]}; kind: car, weapon, goods, skin | ui.lua |
 
 Ze strony: `["send", zdarzenie, argumenty...]` = zdarzenie do serwera z punktu 5, `["close"]`, `["lang", "pl"|"en"]`, `["preview", carKey, colour]` i `["preview"]` = pokaż lub schowaj auto w salonie.
+Ze strony: `["wheel", key]` = wybór broni z koła pod TAB (pusty tekst = bez wyboru, tylko zamknij). Koło otwiera i zamyka `client/wheel.lua` przez ten sam fokus strony HUD co menu (`CnR.focusPage`), bez ustawiania `CnR.menu`. Fokus wraca do gry po puszczeniu TAB, utracie fokusu strony, śmierci, areszcie, wejściu do auta, zatrzymaniu zasobu i po 10 s.
 
 Ze strony: `["look", "drawable"|"texture", część, krok]` (krok ±1), `["look", "save"|"cancel"]`. Komendy: `/look C D T`, `/look save`. Przy zamknięciu menu klient woła `CnR.cancelLook()`.
 
@@ -718,6 +721,7 @@ Poziom wynika z XP. Gwiazdki, bounty i gotówka z ręki (`cash`) zapisują się 
 | Czy czat i napis na ekranie pokazują polskie znaki? | teksty |
 | Co robi etykieta "STRING" i flaga 1 w `PrintStringWithLiteralStringNow`? | HUD |
 | Czy strona GUI się wczytuje, a klawisze E i M działają przez `IsGameKeyboardKeyJustPressed`? | całe GUI; zapas: komendy |
+| Czy gra widzi TAB (`IsGameKeyboardKeyPressed`) przy fokusie strony HUD i czy `SetFocus(-1)` oddaje klawiaturę grze? | koło broni pod TAB; zapas: keyup strony i bezpiecznik 10 s |
 | Czy `IsButtonPressed(0, ...)` widzi pada przy otwartym menu i czy krzyżak nie otwiera wtedy telefonu? | menu na padzie; zapas: klawiatura |
 | Czy ped z `CreateChar(1, ..., false)` stoi na ziemi i we właściwym miejscu? | ludzie za ladą |
 | Czy `IsPlayerFreeAimingAtChar` i `IsPlayerTargettingChar` widzą celowanie w peda? | napad przez celowanie; zapas: /rob |

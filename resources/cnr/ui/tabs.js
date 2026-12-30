@@ -218,10 +218,12 @@ const VIEWS = {
       h("div.line", { "data-k": "armour" }, h("span", null, t("ui_armour")), h("b", null, `${armour}%`)),
       bar(armour / 100),
       !weapons.length && note(t("ui_no_weapons"), "none"),
-      weapons.length > 0 && h("ul.items", { "data-k": "weapons" }, weapons.map(w =>
-        item(w.key, "hold", w.key, t("item_" + w.key),
+      weapons.length > 0 && h("ul.items", { "data-k": "weapons" }, weapons.map(w => {
+        const icon = weaponIcon(w.key);
+        return item(w.key, "hold", w.key, [icon, icon && " ", t("item_" + w.key)],
           [w.held && h("em.own", null, t("ui_weapon_held")), w.key !== "bat" && w.key !== "knife" && h("b", null, num(w.ammo))],
-          { pressed: !!w.held, desc: t("ui_hint_hold") }))),
+          { pressed: !!w.held, desc: t("ui_hint_hold") });
+      })),
       cop && [
         head(t("ui_police_arms")),
         h("ul.items", { "data-k": "arms" }, [

@@ -114,7 +114,14 @@ async function open(width = 1280, height = 720, lang = "pl", file = "index.html"
   const page = await browser.newPage({ viewport: { width, height } });
   page.errors = [];
   page.on("pageerror", e => page.errors.push(String(e)));
-  page.on("console", m => { if (m.type() === "error" || m.type() === "warning") page.errors.push(m.text()); });
+  page.on("console", m => {
+    if (m.type() !== "error" && m.type() !== "warning") return;
+    // ikony broni dokłada ktoś inny; w testach brak plików to normalny fallback na nazwę
+    const where = m.location()?.url || "";
+    if (/img\/weapons\//.test(where)) return;
+    if (/Failed to load resource/.test(m.text()) && !where) return;
+    page.errors.push(m.text());
+  });
   page.on("dialog", d => { page.errors.push("dialog: " + d.message()); d.dismiss(); });
   await page.addInitScript(() => {
     window.__calls = [];
@@ -669,6 +676,79 @@ const tests = {
     await page.close();
   },
 
+  async "koło broni: pola, podświetlenie, środek i wybór"() {
+    const page = await open(1280, 720, "pl");
+    await fill(page);
+    const weapons = [{ key: "bat", ammo: 1, held: false }, { key: "pistol", ammo: 34, held: true },
+      { key: "shotgun", ammo: 12, held: false }, { key: "sniper", ammo: 5, held: false }];
+    await calls(page);
+    await emit(page, "wheel", { on: true, weapons });
+    eq(await page.locator(".wheel .field").count(), 4, "broń jako pola");
+    eq(await page.locator(".wheel .field.on").count(), 0, "bez kursora nic nie wybrane");
+    let center = await text(page, ".wheel .center");
+    ok(center.includes(lua.pl.item_pistol) && center.includes("34"), "środek: broń w ręku");
+    const box = await page.locator(".wheel .dial").boundingBox();
+    const cx = box.x + box.width / 2, cy = box.y + box.height / 2, r = box.width * .35;
+    await page.mouse.move(cx, cy - r);
+    eq(await page.locator(".wheel .field").first().evaluate(el => el.classList.contains("on")), true, "górne pole pod kursorem");
+    center = await text(page, ".wheel .center");
+    ok(center.includes(lua.pl.item_bat), "środek: wybrana broń");
+    await page.mouse.move(cx + r, cy);
+    eq(await page.locator(".wheel .field").nth(1).evaluate(el => el.classList.contains("on")), true, "prawe pole pod kursorem");
+    center = await text(page, ".wheel .center");
+    ok(center.includes(lua.pl.item_pistol) && center.includes("34"), "środek: nazwa i amunicja");
+    await calls(page);
+    await page.keyboard.press("Tab");
+    eq(await calls(page), [["wheel", "pistol"]], "puszczenie TAB wybiera pole pod kursorem");
+    eq(await page.locator(".wheel").count(), 0, "koło znika");
+
+    await emit(page, "wheel", { on: true, weapons });
+    const box2 = await page.locator(".wheel .dial").boundingBox();
+    await page.mouse.move(box2.x + box2.width / 2, box2.y + box2.height / 2 - box2.width * .35);
+    await calls(page);
+    await emit(page, "wheel", { release: true });
+    eq(await calls(page), [["wheel", "bat"]], "puszczenie widziane przez klienta też wybiera");
+    eq(await page.locator(".wheel").count(), 0, "koło znika po release");
+
+    await emit(page, "wheel", { on: true, weapons });
+    await page.mouse.move(cx, cy);
+    await calls(page);
+    await emit(page, "wheel", { release: true });
+    eq(await calls(page), [["wheel", ""]], "bez wyboru puste");
+    eq(await page.locator(".wheel").count(), 0, "koło znika bez wyboru");
+
+    await emit(page, "wheel", { on: true, weapons });
+    await page.mouse.move(cx, cy - r);
+    await calls(page);
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    eq(await calls(page), [["wheel", ""]], "blur zamyka bez wyboru");
+    eq(await page.locator(".wheel").count(), 0, "koło znika po blur");
+    await emit(page, "wheel", {});
+    eq(page.errors, [], "błędy JS");
+    await page.close();
+  },
+
+  async "koło broni: więcej niż 8 pól i brak ikony"() {
+    const page = await open(1440, 900, "en");
+    await fill(page);
+    const weapons = ["bat", "knife", "pistol", "shotgun", "uzi", "deagle", "mp5", "molotov", "ak47", "m4", "sniper"]
+      .map((key, i) => ({ key, ammo: i + 1, held: i === 0 }));
+    await emit(page, "wheel", { on: true, weapons });
+    eq(await page.locator(".wheel .field").count(), 11, "wszystkie bronie jako pola");
+    eq(await page.locator(".wheel .dial.many").count(), 1, "więcej niż 8 = węższe pola");
+    eq(await page.evaluate(() => weaponIcon("nowa").getAttribute("src")), "img/weapons/nowa.png", "ścieżka ikony");
+    const narrow = await page.locator(".wheel .field").first().evaluate(el => el.getBoundingClientRect().width);
+    await emit(page, "wheel", { on: true, weapons: weapons.slice(0, 8) });
+    const wide = await page.locator(".wheel .field").first().evaluate(el => el.getBoundingClientRect().width);
+    ok(narrow < wide, "węższe pola");
+    const first = page.locator(".wheel .field").first();
+    if (await first.locator("img.weapon-icon").count()) await first.locator("img.weapon-icon").dispatchEvent("error");
+    ok((await first.innerText()).includes(lua.en.item_bat), "bez ikony widać nazwę");
+    await emit(page, "wheel", {});
+    eq(page.errors, [], "błędy JS");
+    await page.close();
+  },
+
   async "sprzedaż, sklepy, stroje, bank, rola, praca, ekipa"() {
     const page = await open();
     await fill(page);
@@ -1179,7 +1259,7 @@ const tests = {
     await fill(page, { job: {} });
     const goals = () => page.locator(".goals").count();
     ok(await goals() === 0 && (await text(page, ".me .todo")).includes("0/1") && (await text(page, ".me .todo kbd")) === catalog.tasksKey, "domyślnie jedna linijka obok radaru");
-    eq(await page.locator(".keyline kbd").allInnerTexts(), [catalog.menuKey, catalog.useKey, catalog.chatKey, catalog.boardKey, catalog.tasksKey], "po wejściu lista klawiszy");
+    eq(await page.locator(".keyline kbd").allInnerTexts(), [catalog.menuKey, catalog.useKey, catalog.chatKey, catalog.boardKey, catalog.tasksKey, catalog.wheelKey], "po wejściu lista klawiszy");
     ok((await text(page, ".keyline")).includes("/discord"), "komendy na stałe");
     await emit(page, "command", { text: "/rob: napad" });
     ok((await text(page, ".bottom .command")).includes("/rob"), "komenda tego miejsca");
