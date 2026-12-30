@@ -100,7 +100,11 @@ function serviceBlock() {
   const reason = !role ? t("ui_need_role") : role === "civ" && !["taxi", "taxidrop"].includes(obj(S.job).kind) ? t("ui_service_note") : null;
   return h("ul.items", { "data-k": "service" },
     role === "cop" && (S.menu === "police" || S.menu === "base") && item("gear", "gear", "", t("ui_gear"), null, { desc: t("ui_gear_note") }),
-    item("service", "service", "", t("ui_service"), null, { reason, desc: t("ui_service_note") }));
+    list(obj(S.catalog.serviceCars)[role === "civ" ? "taxi" : role]).map(car => {
+      const locked = role !== "civ" && num(st().rank) < car.level;
+      return item("s:" + car.model, "service", car.model, t("service_" + car.model), locked && lock(car.level),
+        { reason: reason || (locked ? t("ui_need_rank", car.level) : null), desc: t("ui_service_note") });
+    }));
 }
 
 // Podpowiedź wynika z tego samego postępu, który serwer wysyła do Wyzwań.
@@ -414,7 +418,7 @@ const VIEWS = {
       S.menu === "market"
         ? shelf(list(S.catalog.weapons).map(w => ({ ...w, price: Math.floor(w.price * S.catalog.market.price) })), "weapon",
           st().stars > S.catalog.market.stars ? t("ui_need_market", S.catalog.market.stars) : null)
-        : shelf(list(S.catalog.weapons), "weapon", needClean())];
+        : shelf(list(S.catalog.weapons), "weapon", st().role === "civ" ? needClean() : t("ui_need_civ"))];
   },
 
   goods() {

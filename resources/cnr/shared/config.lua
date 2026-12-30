@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.7.6",
+    version = "0.7.7",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     placeEdit = { loadTime = 10000, headingMax = 360 },
@@ -73,7 +73,7 @@ Config = {
     levelBonus = 0.01,              -- każdy poziom powyżej 1 podnosi wypłaty i XP o tyle
     carSlots = { base = 1, every = 3 }, -- miejsca na auta: base + poziom // every
 
-    roles = {                       -- weapons = broń za darmo; lepszą kupuje się z Config.weapons
+    roles = {                       -- weapons = broń za darmo; mocniejszą policja dostaje w police.arms, a cywil kupuje
         civ = { weapons = {} },
         cop = { weapons = { { id = 3, ammo = 1 }, { id = 7, ammo = 120 } } },
         med = { weapons = {} },
@@ -207,6 +207,9 @@ Config = {
         arrestStars = 2, lethalStars = 3,
         ticketTime = 15000, fine = 150, ticketXp = 20,
         gearCooldown = 60000,       -- co tyle wolno dobrać broń służbową
+        -- broń służbowa oprócz roles.cop.weapons: klucz z weapons i poziom służby. Kupiona zostaje u cywila.
+        arms = { { key = "shotgun", rank = 3 }, { key = "mp5", rank = 7 }, { key = "m4", rank = 12 }, { key = "sniper", rank = 18 } },
+        vests = { { armour = 50, rank = 1 }, { armour = 100, rank = 5 } }, -- kamizelka z rolą i z bronią służbową, rosnąco
         arrestTime = 3000,
         arrestDistance = 3,
         footSpeed = 8,              -- m/s; szybszy cel w aucie nie daje się aresztować
@@ -620,8 +623,10 @@ Config = {
         { 51, "2E5B20" }, { 53, "304F45" }, { 118, "0F6A89" }, { 128, "2A77A1" }, { 63, "4C75B7" }, { 74, "0E316D" },
         { 124, "86446E" }, { 101, "7C1B44" }, { 90, "917347" }, { 106, "624428" },
     },
-    serviceCars = {                 -- darmowe auta służbowe; najwyższe dostępne na danym poziomie
-        cop = { { model = "POLICE", level = 1 }, { model = "POLICE2", level = 5 }, { model = "POLPATRIOT", level = 10 }, { model = "FBI", level = 15 }, { model = "NOOSE", level = 20 } },
+    serviceCars = {                 -- darmowe auta służbowe do wyboru; bez wyboru najwyższe na danym poziomie
+        -- POLICE3, POLICE4, POLICEB i POLICEW są z TBoGT. NIESPRAWDZONE w grze.
+        cop = { { model = "POLICE", level = 1 }, { model = "POLICE3", level = 1 }, { model = "POLICEB", level = 3 }, { model = "POLICE2", level = 5 },
+            { model = "POLICEW", level = 6 }, { model = "POLICE4", level = 8 }, { model = "POLPATRIOT", level = 10 }, { model = "FBI", level = 15 }, { model = "NOOSE", level = 20 } },
         med = { { model = "AMBULANCE", level = 1 } },
         mech = { { model = "BOBCAT", level = 1 } }, -- TOWTRUCK jest tylko w epizodzie 1, a serwer ma 2
         taxi = { { model = "TAXI", level = 1 } },   -- cywil w czasie zmiany na taksówce

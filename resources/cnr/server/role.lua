@@ -15,7 +15,13 @@ function CnR.dress(player)
     { player.account, player.skin })[1]
   CnR.send(player, "cnr:role", player.role, skins[player.skin].model, look and look.parts or "")
   CnR.sendUi(player, "skin", { role = player.role, id = player.skin })
-  if player.role == "med" or player.role == "mech" then return end -- medyk i mechanik nie noszą broni
+  if player.role == "cop" then -- nóż i pistolet daje klient z Config.roles
+    for _, arm in ipairs(Config.police.arms) do
+      local weapon = Config.weapons[arm.key]
+      if CnR.rankOf(player) >= arm.rank then CnR.send(player, "cnr:weapon:give", weapon.id, weapon.ammo) end
+    end
+  end
+  if player.role ~= "civ" then return end -- kupiona broń jest prywatna i czeka na powrót do cywila
   for _, owned in ipairs(Database.Select("SELECT weapon FROM weapons WHERE account_id = ?", { player.account })) do
     local weapon = Config.weapons[owned.weapon] -- nil, gdy broń zniknęła z configu
     if weapon then CnR.send(player, "cnr:weapon:give", weapon.id, weapon.ammo) end
@@ -59,11 +65,22 @@ CnR.on("cnr:skin", { CnR.int(1) }, { alive = true }, function(player, id)
   CnR.say(player, "skin_done", skin.price)
 end)
 
+-- kamizelka służbowa; osobno od stroju, żeby przebieranie jej nie odnawiało
+local function vest(player)
+  local armour = 0
+  for _, v in ipairs(Config.police.vests) do
+    if CnR.rankOf(player) >= v.rank then armour = v.armour end
+  end
+  CnR.send(player, "cnr:vest", armour)
+end
+
 function CnR.setRole(player, role)
+  local wasCop = player.role == "cop"
   CnR.reset(player)
   player.role = role
   CnR.loadRank(player)
   CnR.dress(player)
+  if role == "cop" then vest(player) elseif wasCop then CnR.send(player, "cnr:vest", 0) end
   CnR.sendState(player)
   CnR.say(player, "role_now", CnR.t(player.lang, "role_" .. role))
 end
@@ -97,5 +114,6 @@ CnR.on("cnr:gear", {}, { role = "cop", alive = true }, function(player)
   if not atStation(player, "cop") then return CnR.say(player, "not_in_base") end
   if not CnR.ready(player, "gear", Config.police.gearCooldown) then return CnR.say(player, "wait") end
   CnR.dress(player)
+  vest(player)
   CnR.say(player, "gear_done")
 end)

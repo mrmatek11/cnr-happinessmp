@@ -89,16 +89,24 @@ assert(not spawned(1), "w pościgu")
 civ.chase = false
 fire(1, "cnr:car:call", "faggio")
 assert(spawned(1) == "FAGGIO" and Mock.last(1, "cnr:car:spawn")[2] == Config.carColours[2][1])
-fire(1, "cnr:car:service")
+fire(1, "cnr:car:service", "best")
 assert(spawned(1) == "FAGGIO", "cywil bez kursu nie ma auta służbowego")
 
 local cop = Mock.join(2, "cop", 0.0)
 cop.base, cop.level, cop.rank = true, 1, 12
-fire(2, "cnr:car:service")
+fire(2, "cnr:car:service", "best")
 assert(spawned(2) == "POLPATRIOT", "najlepsze auto na poziom")
 Mock.sent = {}
-fire(2, "cnr:car:service")
+fire(2, "cnr:car:service", "best")
 assert(not spawned(2), "cooldown auta")
+cop.cooldowns = {}
+Mock.now = Mock.now + Config.carCooldown
+fire(2, "cnr:car:service", "NOOSE")
+assert(not spawned(2), "za niski poziom służby")
+fire(2, "cnr:car:service", "COMET")
+assert(not spawned(2), "tylko auta z listy")
+fire(2, "cnr:car:service", "POLICEB")
+assert(spawned(2) == "POLICEB", "wybór radiowozu")
 
 -- broń
 civ.base, civ.money = false, 1000

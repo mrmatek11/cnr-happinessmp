@@ -635,7 +635,11 @@ Najem od drugiej dostawy kosztuje 30% stawki przed premią firmy. Odzyskanie wra
 | Rola | Model | Numer | Od poziomu |
 |---|---|---|---|
 | cop | `POLICE` | `0x79FBB0C5` | 1 |
+| cop | `POLICE3` | `0x71FA16EA` | 1 |
+| cop | `POLICEB` | `0xFDEFAEC3` | 3 |
 | cop | `POLICE2` | `0x9F05F101` | 5 |
+| cop | `POLICEW` | `0x36299F36` | 6 |
+| cop | `POLICE4` | `0x8A63C7B9` | 8 |
 | cop | `POLPATRIOT` | `0xEB221FC2` | 10 |
 | cop | `FBI` | `0x432EA949` | 15 |
 | cop | `NOOSE` | `0x08DE2A8B` | 20 |

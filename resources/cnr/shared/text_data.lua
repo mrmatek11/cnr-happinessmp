@@ -23,7 +23,7 @@ CnR.addTexts({
     pl = "{33CCFF}Grasz jako cywil. Na policjanta, medyka albo mechanika przejdziesz u pracownika bazy (E). Poziom i kasa zostają.",
     en = "{33CCFF}You play as a civilian. Switch to police, medic or mechanic with the base attendant (E). Level and money stay.",
   },
-  gear_done = { pl = "{55FF55}Pobrano broń służbową.", en = "{55FF55}Service weapons collected." },
+  gear_done = { pl = "{55FF55}Pobrano broń służbową i kamizelkę.", en = "{55FF55}Service weapons and vest collected." },
   role_usage = { pl = "Użycie: /role civ|cop|med|mech", en = "Usage: /role civ|cop|med|mech" },
   rank_up = { pl = "{55FF55}Poziom służby %d! Sprawdź nowe mundury i auto służbowe.", en = "{55FF55}Service level %d! Check new uniforms and service cars." },
   low_rank = { pl = "{FF5555}Potrzebny poziom służby %d. Rośnie za pracę w tej roli.", en = "{FF5555}Service level %d required. It grows with work in this role." },

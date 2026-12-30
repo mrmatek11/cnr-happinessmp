@@ -29,7 +29,8 @@ function hud() {
       h("div.self", { "data-k": "self", class: s.role }, tile(ROLE_GLYPHS[s.role] || "profile"), h("div", null, `${roleName(s.role)}, ${t("ui_level_short", s.level)}`,
         h("small.xpline", { "data-k": "xp" }, x.max ? t("ui_max_level") : `${num(s.xp)} / ${num(s.nextXp)} XP`, bar(x.ratio)),
         day.key && h("small.bonus", { "data-k": "bonus" }, `${t("day_" + day.key)} x${dec(day.bonus)}`),
-        s.cash > 0 && h("small.cash", { "data-k": "cash" }, h("b", null, money(s.cash)), " " + t("ui_at_risk"))))),
+        h("small.saved", { "data-k": "saved" }, t("ui_bank") + " ", h("b", null, money(s.money))),
+        h("small.cash", { "data-k": "cash", class: s.cash > 0 && "risk" }, t("ui_cash") + " ", h("b", null, money(s.cash)), s.cash > 0 && " " + t("ui_at_risk"))))),
     mates.length ? h("ul.mates", { "data-k": "mates" }, mates.map(m => h("li", { "data-k": "m" + m.id, class: m.dead ? "hurt" : "" },
       h("bdi", null, m.name),
       h("small", null, m.dead ? t("ui_dead_short") + " " : m.stars > 0 ? `${t("ui_wanted_short")} ${m.stars} ` : "", distance(m.distance))))) : null,
@@ -114,8 +115,8 @@ function bottom() {
       job && h("p.objective", { "data-k": "job" }, h("span", null, rich(job.text))),
       prompt.text && h("div.prompt", { "data-k": "prompt" }, h("kbd", null, prompt.key), h("span", null, rich(prompt.text))),
       S.command && h("p.command", { "data-k": "command" }, S.command),
-      // jedna linia na dole, stale; z otwartym panelem zadań klawisze są w nim
-      h("p.keyline", { "data-k": "keys" }, hudPrefs.tasks !== "show" &&
+      // jedna linia na dole, zawsze: panel zadań z klawiszami znika przy napadzie i po zrobieniu zadań
+      h("p.keyline", { "data-k": "keys" },
         [[menuKey(), "ui_key_menu"], [S.catalog.useKey, "ui_key_act"], [S.catalog.chatKey, "ui_key_chat"], [S.catalog.boardKey, "ui_players"], [S.catalog.tasksKey, "ui_key_tasks"]]
           .map(([key, label]) => h("span", { "data-k": label }, h("kbd", null, key), " " + t(label))),
         h("span", { "data-k": "help" }, "/help"), h("span", { "data-k": "discord" }, "/discord"))),
@@ -317,7 +318,7 @@ const ACTIONS = {
   truckBack: () => close(),
   smuggle: () => send("cnr:smuggle"),
   fun: arg => send(arg),
-  service: () => send("cnr:car:service"),
+  service: arg => send("cnr:car:service", arg),
   gear: () => send("cnr:gear"),
   invite: arg => send("cnr:party:invite", Number(arg)),
   accept: () => send("cnr:party:accept"),
