@@ -164,8 +164,19 @@ assert(not rookie.job)
 rookie.dead, rookie.stars = false, 1
 tick()
 assert(not rookie.job)
+fire(3, "cnr:trucker:first")
+assert(not rookie.job, "bez propozycji nic nie rusza")
 rookie.stars = 0
 tick()
+assert(not rookie.job and rookie.firstOffer and Mock.last(3, "cnr:trucker:first")[1] == Config.trucker.firstWait, "sama propozycja")
+local offers = rookie.firstOffer
+tick()
+assert(not rookie.job and rookie.firstOffer == offers, "propozycja raz")
+rookie.stars = 1
+fire(3, "cnr:trucker:first")
+assert(not rookie.job, "z gwiazdkami nie")
+rookie.stars = 0
+fire(3, "cnr:trucker:first")
 job = assert(rookie.job)
 assert(job.kind == "truckload" and Mock.last(3, "cnr:job")[2] == job.x)
 assert(Mock.chat[#Mock.chat].text == CnR.t("pl", "first_truck_chat", job.pay, job.xp))
@@ -183,6 +194,13 @@ tick()
 assert(not rookie.job, "po /quit")
 rookie = back(3)
 tick()
+Mock.now = Mock.now + Config.trucker.firstWait
+at(rookie, base)
+fire(3, "cnr:trucker:first")
+assert(not rookie.job, "propozycja wygasła")
+rookie = back(3)
+tick()
+fire(3, "cnr:trucker:first")
 assert(rookie.job)
 CnR.reset(rookie)
 Mock.now = Mock.now + Config.job.cooldown

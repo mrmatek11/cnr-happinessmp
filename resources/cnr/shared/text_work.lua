@@ -34,6 +34,8 @@ CnR.addTexts({
   ui_tab_trucker = { pl = "Transport", en = "Trucking" },
   trucker_action = { pl = "Wybierz ładunek", en = "Choose freight" },
   trucker_route = { pl = "Dyspozytor jest %d m stąd. Podejdź pieszo do stanowiska.", en = "Dispatcher is %d m away. Approach on foot." },
+  first_truck_offer = { pl = "Chcesz zrobić pierwszy kurs busem? Do $%d i %d XP. Przy bazie wciśnij %s. Nie chcesz? Graj dalej, nic się nie włączy.", en = "Want to do your first van run? Up to $%d and %d XP. Press %s near the base. Not interested? Just play on, nothing will start." },
+  first_truck_action = { pl = "Zacznij pierwszy kurs busem: do $%d", en = "Start your first van run: up to $%d" },
   first_truck_chat = { pl = "Pierwszy kurs busem! Zatrzymaj się przy celu. Do $%d i %d XP. Rezygnacja /quit.", en = "First van run! Stop at the destination. Up to $%d and %d XP. Cancel with /quit." },
   job_short_truck = { pl = "Zatrzymaj auto z ładunkiem w punkcie dostawy", en = "Stop the loaded vehicle at the delivery point" },
   job_short_truckload = { pl = "Odbierz auto ze stanowiska i stój przy dyspozytorze do końca załadunku", en = "Collect the truck at your bay and stay by dispatch while it loads" },

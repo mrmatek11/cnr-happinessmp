@@ -196,3 +196,14 @@ Events.Subscribe("scriptInit", function()
     end
   end)
 end)
+
+-- Propozycja pierwszego kursu; brak reakcji znaczy "nie". Na końcu pliku, więc inne podpowiedzi mają pierwszeństwo.
+local offerEnds, offerPay = 0, 0
+CnR.hear("cnr:trucker:first", function(ms, pay) offerEnds, offerPay = System.GetTime() + ms, pay end)
+CnR.hear("cnr:job", function() offerEnds = 0 end)
+CnR.addAction(function()
+  if System.GetTime() >= offerEnds or CnR.state.role ~= "civ" then return end
+  local id, char = CnR.me()
+  if Game.IsPlayerDead(id) or Game.IsCharInAnyCar(char) or CnR.distance(CnR.here(), cfg.spots[1]) > cfg.startRadius then return end
+  return { text = CnR.t(CnR.lang, "first_truck_action", offerPay), run = function() Events.CallRemote("cnr:trucker:first", {}) end }
+end)

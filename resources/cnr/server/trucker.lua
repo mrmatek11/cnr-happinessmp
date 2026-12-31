@@ -370,15 +370,27 @@ local function take(p, rows, i, own)
   CnR.say(p, "truck_load", CnR.t(p.lang, "cargo_" .. cargo.key), count, streak(count), j.pay)
 end
 
-function CnR.firstTruck(p)
+-- Pierwszy kurs tylko za zgodą gracza: najpierw propozycja, kurs po "cnr:trucker:first".
+function CnR.firstTruck(p, agreed)
   if p.onFoot and CnR.near(p, base, cfg.startRadius) then
     local rows, best = board(base)
     for i, row in ipairs(rows) do
       if row.cargo == cfg.cargo[1] and (not best or row.distance < rows[best].distance) then best = i end
     end
-    if best then take(p, rows, best) end
+    if not best then return end
+    if agreed then return take(p, rows, best) end
+    local rent, _, xp = quote(p, rows[best], 1, nil, true)
+    p.firstOffer = System.GetTime() + cfg.firstWait
+    CnR.send(p, "cnr:trucker:first", cfg.firstWait, rent)
+    CnR.say(p, "first_truck_offer", rent, xp, Config.keys.use.name)
   end
 end
+
+CnR.on("cnr:trucker:first", {}, civ, function(p)
+  if not p.firstTruck or System.GetTime() >= (p.firstOffer or 0) or p.stars > 0 or not CnR.free(p) then return end
+  CnR.firstTruck(p, true)
+  if p.job then CnR.say(p, "first_truck_chat", p.job.pay, p.job.xp) end
+end)
 
 local function accept(p, id, own)
   local from, ready = origin(p)

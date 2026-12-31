@@ -303,7 +303,7 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 
 ## 5. Zdarzenia klient -> serwer
 
-Serwer co `Config.tick` sprawdza, czy może uruchomić pierwszy kurs przez `CnR.firstTruck`. Kurs rusza, gdy cywil spełnia `CnR.free`, ma świeżą pozycję, nie ma gwiazdek i minęła przerwa. Czat podaje zapłatę, XP i `/quit`. Po rezygnacji lub porażce kolejny kurs w tej sesji tylko na żądanie.
+Serwer co `Config.tick` sprawdza, czy może zaproponować pierwszy kurs przez `CnR.firstTruck`: raz na połączenie, zdarzeniem `cnr:trucker:first` (ms, zapłata) do klienta. Kurs rusza dopiero po odpowiedzi `cnr:trucker:first` (bez argumentów) przed upływem `Config.trucker.firstWait`, a brak odpowiedzi znaczy "nie". Propozycja wychodzi, gdy cywil spełnia `CnR.free`, ma świeżą pozycję, nie ma gwiazdek i minęła przerwa. Czat podaje zapłatę, XP i `/quit`. Po rezygnacji lub porażce kolejny kurs w tej sesji tylko na żądanie.
 
 CnR.ownedCar(p, key) zwraca wiersz lub nil. CnR.damageTruck(p, car, value) obniża stan (tylko w dół), CnR.fixTruck(p, issue) cofa szkody właściwego auta po naprawie, CnR.restoreTruck(p, key) przywraca tylko wrak ciężarówki. Stan zwykłych aut: `Config.carHealth` (`full`, `wreckBelow`, `insuranceRate`, `insuranceMin`, `insuranceMax`, `limp`); `CnR.carWrecked(health)`, `CnR.insuranceFee(key)`, `CnR.insureCar(p, key)`. Uszkodzenie silnika jest liczbowo tym samym stanem co karoseria (klient bierze mniejsze z obu). CnR.truckDesk(p) zwraca pobliski punkt.
 

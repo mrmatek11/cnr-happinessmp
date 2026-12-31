@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.7.22",
+    version = "0.7.23",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     playerMap = true,               -- każdy gracz na radarze i dużej mapie; NIESPRAWDZONE w grze
@@ -790,7 +790,7 @@ Config = {
         yard = { lane = { { -2008, -451.4 }, { -2024, -451.4, 90 } }, z = 3.5 }, -- podjazd placu w Acter, przodem do wyjazdu
         bay = 2.5,                  -- promień koła na stanowisku odbioru
         margin = 0.5, lease = 12000, retry = 1000, wait = 30000, replace = 10000,
-        firstWait = 120000,         -- zamiast wait przy pierwszym kursie: startuje sam po wejściu, a nowy dopiero się rozgląda
+        firstWait = 120000,         -- zamiast wait przy pierwszym kursie: nowy dopiero się rozgląda; tyle samo trwa propozycja
         arrive = 12,                -- z tylu metrów od środka stanowiska wyjeżdża auto; musi być poza halfLength
         abandon = 120000, roll = 110, overturned = 8000, enter = 4, -- czasy w ms, wejście w metrach
         stops = { 18, 19, 20, 21, 23, 25, 28, 29, 37, 40, 45, 46, 47, 48 },

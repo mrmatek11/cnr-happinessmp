@@ -356,10 +356,9 @@ CnR.every(Config.tick, function()
   end
   for _, player in pairs(CnR.players) do
     if player.role == "cop" or player.offer or player.job and player.job.kind == "patrol" then dispatch(player, now, wanted) end
-    if player.firstTruck and player.role == "civ" and player.stars == 0 and CnR.free(player)
+    if player.firstTruck and not player.firstOffer and player.role == "civ" and player.stars == 0 and CnR.free(player)
       and CnR.position(player) and now >= (player.cooldowns.job or 0) then
       CnR.firstTruck(player)
-      if player.job then CnR.say(player, "first_truck_chat", player.job.pay, player.job.xp) end
     end
     local job = player.job
     -- NIESPRAWDZONE w grze: ruch między raportami auta przerywa rozładunek.

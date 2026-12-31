@@ -444,7 +444,8 @@ Client.reset()
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work",
   "client/main", "client/ui", "client/work")
 local action
-function CnR.addAction(fn) action = fn end
+local offer
+function CnR.addAction(fn) if action then offer = fn else action = fn end end -- wejście do auta, potem propozycja kursu
 Mock.load("client/trucker")
 function CnR.npcAt() end
 local n, driver = Client.natives, 0
@@ -508,6 +509,20 @@ assert(Client.count(Client.sent, "cnr:trucker:state") > 0)
 driver = 0
 action().run()
 assert(driver == 1, "właściciel wraca przez E")
+do
+  local xyz, role, char = n.GetCharCoordinates, CnR.state.role, n.IsCharInAnyCar
+  local base = cfg.spots[1]
+  n.GetCharCoordinates = function() return base.x + 0.0, base.y + 0.0, base.z + 0.0 end
+  n.IsCharInAnyCar = function() return false end
+  CnR.state.role = "civ"
+  assert(not offer(), "bez propozycji")
+  Mock.fire(0, "cnr:trucker:first", 60000, 300)
+  offer().run()
+  assert(Client.count(Client.sent, "cnr:trucker:first") == 1)
+  Mock.now = Mock.now + 60000
+  assert(not offer(), "propozycja znika sama")
+  n.GetCharCoordinates, n.IsCharInAnyCar, CnR.state.role = xyz, char, role
+end
 driver = 9
 Mock.run(Config.pos.interval + 500)
 assert(not select(2, Client.count(Client.sent, "cnr:trucker:state")).args[1])

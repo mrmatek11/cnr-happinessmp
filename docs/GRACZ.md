@@ -4,7 +4,7 @@ Dołącz przez klienta HappinessMP. Zmień język poleceniem `/lang pl`, załó�
 
 ## Pierwsze trzy zadania
 
-1. Po założeniu konta grasz od razu jako cywil. Pierwszy kurs busem z żywnością ruszy sam, gdy jesteś pieszo przy bazie startowej, bez gwiazdek i wolny od innych zajęć. Na czacie zobaczysz zapłatę i XP. Postęp sprawdzisz w **M → Wyzwania**. Po `/quit` lub nieudanej próbie do końca sesji zaczynasz kurs ręcznie przez `/job`.
+1. Po założeniu konta grasz od razu jako cywil. Przy bazie startowej dostaniesz propozycję pierwszego kursu busem z żywnością, z zapłatą i XP. Wciśnij **E**, jeśli chcesz. Bez tego nic się nie włączy, a propozycja zniknie po 2 minutach. Postęp sprawdzisz w **M → Wyzwania**. Po `/quit` lub nieudanej próbie do końca sesji zaczynasz kurs ręcznie przez `/job`.
 2. Dostaniesz busa na pasie obok dyspozytora. Zostań w nim 5 sekund, aż się załaduje, a potem zatrzymaj się tak samo w punkcie dostawy. Ukończenie kursu zalicza też odbiór auta. Zakończ pracę przed napadem.
 3. Podejdź do sprzedawcy w sklepie i wpisz `/rob`. Wytrzymaj przynajmniej połowę odliczania, żeby zaliczyć zadanie. Uciekaj z łupem. Oddal się ponad 200 m od miejsca przestępstwa, unikaj policji i poczekaj na zniknięcie gwiazdek. W banku lub bazie użyj `/bank`.
 

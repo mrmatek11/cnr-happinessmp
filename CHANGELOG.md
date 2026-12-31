@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.7.23
+
+- Pierwszy kurs busem nie włącza się już sam. Nowy gracz dostaje przy bazie propozycję i zaczyna go klawiszem E, jeśli chce. NIESPRAWDZONE w grze.
+
 ## 0.7.22
 
 - Redzone na mapie są czerwone, bezpieczna strefa zielona, a tereny gangów i poszukiwani mają kolory z menu. Wcześniej numery kolorów były z innej tabeli gry. NIESPRAWDZONE w grze.
