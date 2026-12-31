@@ -171,9 +171,10 @@ do
   local baseId, base = placeOf("base")
   local workshop
   for _, p in ipairs(Config.places) do if p.atBase then workshop = p end end
+  local workshopNpc = workshop.npc or workshop
   look(Config.spawn)
   assert(not circle(base) and circle(base.npc) == table.concat(Config.markers.colours.base, " "), "koło bazy od razu")
-  assert(circle(workshop) == table.concat(Config.markers.colours.garage, " ") and circle(workshop) ~= circle(base.npc))
+  assert(circle(workshopNpc) == table.concat(Config.markers.colours.garage, " ") and circle(workshopNpc) ~= circle(base.npc))
   assert(circle(Config.discord) and count(drawn) == 3 and texts() > 0, "baza, warsztat i Discord")
   assert(Client.count(Client.calls, "Game.GetViewportPositionOfCoord") == 0, "zbędna projekcja")
   assert(Client.count(Client.sent, "cnr:error") == 0, "pomiar w logu błędów")
@@ -198,15 +199,15 @@ do
   assert(not shown, "za kamerą bez napisu")
   n.GetCamPos, n.GetCamFov, n.GetCamRot, n.DisplayText = nil, nil, nil, nil
   -- od warsztatu w stronę przeciwną do bazy, żeby oba napisy były za daleko
-  local away = (Config.markers.text + 2) / CnR.distance(base, workshop)
-  look({ x = workshop.x + (workshop.x - base.x) * away, y = workshop.y + (workshop.y - base.y) * away, z = workshop.z })
+  local away = (Config.markers.text + 2) / CnR.distance(base, workshopNpc)
+  look({ x = workshopNpc.x + (workshopNpc.x - base.x) * away, y = workshopNpc.y + (workshopNpc.y - base.y) * away, z = workshopNpc.z })
   local seen = texts()
   Mock.run(300)
-  assert(circle(workshop) and texts() == seen, "napis tylko z bliska")
+  assert(circle(workshopNpc) and texts() == seen, "napis tylko z bliska")
   base.disabled = true
   CnR.refreshPlace(baseId)
   look(Config.spawn)
-  assert(not circle(base.npc) and circle(workshop), "wyłączone miejsce bez koła")
+  assert(not circle(base.npc) and circle(workshopNpc), "wyłączone miejsce bez koła")
   base.disabled = nil
   look({ x = 5000.0, y = 0.0, z = 0.0 })
   assert(not next(drawn))

@@ -1076,7 +1076,8 @@ Config.places = {
     { kind = "guns",     x = 71.0, y = -343.1, z = 11.2 }, -- sklep z bronią, Chinatown
     { kind = "base",     x = -278.9, y = -604.8, z = 5.2, -- środek strefy i cel dostaw bez zmian
       npc = { kind = "base", x = -271.3, y = -611.2, z = 5.0, heading = 30 } }, -- wysepka przy latarni
-    { kind = "garage",   x = -263.0, y = -627.0, z = 5.2, atBase = true }, -- warsztat przy bazie, przed stanowiskiem z autem
+    { kind = "garage",   x = -263.0, y = -627.0, z = 5.2, atBase = true, -- warsztat przy bazie, przed stanowiskiem z autem
+      npc = { kind = "garage", x = -257.5, y = -629.5, z = 4.9, heading = 90 } }, -- mechanik przy stanowisku, z dala od jezdni
     { kind = "yard",     x = -2010.5, y = -444.0, z = 4.5 }, -- plac ciężarówek w Acter, Alderney
     { kind = "yard",     x = -595, y = 267, z = 4.7, heading = 180 }, -- zachodnie nabrzeże Algonquin
     { kind = "yard",     x = 2318, y = 83, z = 5.9, heading = 270 }, -- magazyn na południu lotniska Francis
@@ -1290,6 +1291,23 @@ Config.scenery = {
         { model = "CJ_IND_LIGHT_4", x = -255.3, y = -623.5, z = 3.9, heading = 0 },
         { model = "BM_CONE_1", x = -255.7, y = -624.8, z = 3.9, heading = 0 },
         { model = "BM_CONE_1", x = -256.2, y = -631, z = 3.9, heading = 0 },
+        -- Rozbudowa warsztatu: części i opony na chodniku za stanowiskiem, lampa i pachołki na linii miejsc
+        -- NIESPRAWDZONE w grze: koordynaty z istniejących punktów wyspy
+        { model = "CJ_IND_CRATE_2", x = -248.3, y = -624.0, z = 4, heading = 0 },
+        { model = "BM_cratepallate", x = -248.8, y = -625.7, z = 4, heading = 0 },
+        { model = "BM_drum_1", x = -247.0, y = -625.7, z = 4, heading = 0 },
+        { model = "BM_drum_10", x = -246.9, y = -623.5, z = 4, heading = 0 },
+        { model = "EC_hbr_trucktyre", x = -246.75, y = -624.6, z = 4, heading = 0 },
+        { model = "BM_drum_10", x = -249.0, y = -628.6, z = 4, heading = 0 },
+        { model = "BM_drum_1", x = -249.0, y = -629.7, z = 4, heading = 0 },
+        { model = "EC_hbr_trucktyre", x = -247.9, y = -629.1, z = 4, heading = 0 },
+        { model = "BM_IND_CRATE_03", x = -246.55, y = -628.4, z = 4, heading = 0 },
+        { model = "BM_CONE_1", x = -246.9, y = -629.8, z = 4, heading = 0 },
+        { model = "CJ_IND_LIGHT_1", x = -254.0, y = -631.2, z = 3.9, heading = 0 },
+        { model = "BM_CONE_1", x = -252.0, y = -631.2, z = 3.9, heading = 0 },
+        { model = "EC_hbr_trucktyre", x = -257.5, y = -631.2, z = 3.9, heading = 0 },
+        { model = "BM_drum_1", x = -255.7, y = -622.3, z = 3.9, heading = 0 },
+        { model = "BM_drum_10", x = -249.2, y = -626.8, z = 4, heading = 0 },
         -- Dwa stoliki przy stoiskach
         { model = "BM_newskiosk", x = -314.8, y = -601.7, z = 4, heading = 0 },
         { model = "GB_hotdogstand01", x = -309.5, y = -600, z = 4, heading = 90 },

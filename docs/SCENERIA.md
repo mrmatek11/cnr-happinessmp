@@ -35,9 +35,25 @@ Limit 100 obiektów razem z autami oraz 10 statystów obowiązuje jednocześnie 
 
 Przy `on = false` znika też wystrój salonu. Plac ciężarówek i dyspozytor bazy pozostają.
 
+## Warsztat mechanika przy bazie
+
+**NIESPRAWDZONE w grze.** Warsztat to miejsce `Config.places[44]` (`kind = "garage"`, `atBase = true`, -263, -627). Jego postać stoi osobno w `Config.places[44].npc` (-257.5, -629.5, z 4.9), przy stanowisku z autem i poza pasem jezdni; koło, napis i rozmowa idą za postacią, a sama współrzędna miejsca zostaje celem `/place` i tras. Postać ma model `M_Y_MECHANIC_02` z `Config.npc.models.garage`.
+
+Na wyspie jest miejsce na drobny sprzęt wokół dotychczasowego stanowiska, ale nie na nowy budynek, podnośnik ani kontener. W `pc/data/maps/props` nie ma podnośnika, narzędzi, regału ani tablicy warsztatowej; są tylko modele z tabeli niżej, więc ich nie stawiamy. Stanowisko z autem to istniejący `RUINER` z otwartą maską (`bonnet = 4`), a sprzęt i oznakowanie to 15 nowych obiektów w `Config.scenery.objects` (z 26 starymi daje 41 obiektów bazy; statystów nadal 6, razem z innymi obszarami nadal w limicie 100 obiektów i 10 osób):
+
+| Model | Ile | Gdzie |
+| --- | --- | --- |
+| `CJ_IND_CRATE_2`, `BM_cratepallate`, `BM_IND_CRATE_03` | 3 | skrzynie i paleta z częściami na chodniku za stanowiskiem |
+| `BM_drum_1`, `BM_drum_10` | 6 | beczki: po dwie na chodniku na północ i południe od stanowiska, jedna między nimi, jedna przy północnym narożniku stanowiska |
+| `EC_hbr_trucktyre` | 3 | opony: dwie na chodniku, jedna na linii między miejscami |
+| `CJ_IND_LIGHT_1` | 1 | długa lampa robocza na linii między miejscami, obok auta z maską |
+| `BM_CONE_1` | 2 | pachołki: jeden na linii między miejscami, jeden na chodniku |
+
+Nowe obiekty stoją na asfalcie (z 3.9) albo na chodniku (z 4), poza pasem manewrowym, miejscami postojowymi i drogą. Współrzędne policzono od istniejących punktów wyspy, nie z powietrza.
+
 ## Układ placu
 
-**NIESPRAWDZONE w grze.** Wschodnia brama ma po obu stronach lampę, barierę i pachołek. Na zachód od parkingu są budka informacji, automaty, ławki, donice, kiosk i stoisko z hot dogami. Warsztat pozostaje na wyspie.
+**NIESPRAWDZONE w grze.** Wschodnia brama ma po obu stronach lampę, barierę i pachołek. Na zachód od parkingu są budka informacji, automaty, ławki, donice, kiosk i stoisko z hot dogami. Warsztat stoi przy wschodnim krawężniku parkingu (miejsce 44, przy stanowisku z autem z otwartą maską).
 
 Od zachodniego zakrętu pętli pas szerokości 6 m prowadzi między znakami do bazy. Jedź na zachód wzdłuż ciężarówek, za skrzyniami skręć w prawo i wróć łukiem na ten sam pas. Promień obu łuków osi wynosi 10 m. To rezerwa geometryczna. Promień skrętu konkretnego auta i przejazd między elementami oryginalnej mapy trzeba potwierdzić w grze.
 
@@ -108,7 +124,7 @@ Lokalne granice podstawy w metrach względem początku modelu z `pc/data/maps/pr
 | `GB_plantpotext12` | `ext_veg.ide` | -0.6284 | -0.5976 | 0.6284 | 0.5976 | 40 |
 | `GB_plantpotext13` | `ext_veg.ide` | -0.9022 | -1.0031 | 0.9172 | 0.8175 | 40 |
 
-W tych plikach nie ma samodzielnego budynku garażu ani narzędzi warsztatowych. Są tylko same bramy (`Garage_Door_1`) i kontenery biurowe (`CJ_PORTA_CABIN_1`, 4,6 × 4,6 m). Dlatego warsztat oznaczają budka, agregat, beczki, opona i pachołki.
+W tych plikach nie ma samodzielnego budynku garażu, podnośnika, narzędzi, regału ani tablicy warsztatowej. Są tylko same bramy (`Garage_Door_1`) i kontenery biurowe (`CJ_PORTA_CABIN_1`, 4,6 × 4,6 m), które nie mieszczą się na wolnym pasie wyspy. Dlatego warsztat oznaczają stanowisko z autem, skrzynie, beczki, opony, lampa i pachołki.
 
 Przy bazie nie ma osobnego salonu, sklepu z bronią ani baru: auta i broń sprzedaje menu bazy, więc nic ich nie oznacza.
 

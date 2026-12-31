@@ -98,6 +98,16 @@ assert(terrain[math.floor(npc.y + 0.5)]:sub(cell, cell) == "0")
 assert(distance(lane, npc) > 4 and distance(walk[1], npc) > 4)
 for _, p in ipairs(Config.parking) do assert(distance(box(p.x, p.y, math.rad(p.heading), 1.5, 3.5), npc) > 0.5) end
 for _, g in ipairs(greens) do assert((npc.x - g[1])^2 + (npc.y - g[2])^2 > g[3]^2) end
+-- Warsztat mechanika: postać przy stanowisku z autem, z dala od jezdni, i najwyżej 15 nowych obiektów.
+local workshop = Config.places[44]
+assert(workshop.kind == "garage" and workshop.atBase and workshop.npc and workshop.npc.kind == "garage")
+assert(distance(lane, workshop.npc) > 3 and CnR.distance(workshop.npc, workshop) <= Config.robbery.radius)
+local wsCell = math.floor(workshop.npc.x + 0.5) + 361
+assert(terrain[math.floor(workshop.npc.y + 0.5)]:sub(wsCell, wsCell) == "-", "mechanik na asfalcie")
+local wsModels = {}
+for _, o in ipairs(scenery.objects) do wsModels[o.model] = (wsModels[o.model] or 0) + 1 end
+assert(#scenery.objects == 41 and wsModels.CJ_IND_LIGHT_1 == 1 and wsModels.EC_hbr_trucktyre >= 3 and wsModels.BM_drum_1 >= 3,
+  "warsztat: 26 starych i 15 nowych obiektów")
 local boxes = {}
 for i = 1, all + #scenery.people do
   local o = scenery.objects[i] or scenery.cars[i - #scenery.objects] or scenery.people[i - all]

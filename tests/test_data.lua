@@ -249,6 +249,16 @@ assert(a.role == "med" and not Mock.last(1, "cnr:weapon:give"), "medyk bez broni
 pick(1, "mech")
 assert(a.role == "mech" and a.skin == 1 and Mock.last(1, "cnr:role")[2] == Config.skins.mech[1].model)
 assert(not Mock.last(1, "cnr:weapon:give"), "mechanik bez broni")
+do -- w warsztacie poza bazą też zostaje się mechanikiem, ale nie medykiem
+  local garage
+  for _, place in ipairs(Config.places) do if place.kind == "garage" and not place.atBase then garage = place end end
+  wait() CnR.allowTeleport(a, garage.x, garage.y, garage.z)
+  Mock.fire(1, "cnr:pos", garage.x, garage.y, garage.z, true)
+  pick(1, "med") assert(a.role == "mech")
+  a.role = "civ" pick(1, "mech") assert(a.role == "mech")
+  wait() CnR.allowTeleport(a, s.x, s.y, s.z)
+  Mock.fire(1, "cnr:pos", s.x, s.y, s.z, true)
+end
 pick(1, "cop")
 assert(#Config.roles.cop.weapons == 2, "za darmo tylko nóż i pistolet")
 

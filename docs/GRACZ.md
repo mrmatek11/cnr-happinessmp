@@ -26,7 +26,7 @@ Pistolet odblokujesz na poziomie 2 (100 XP). Pracuj, wykonuj wyzwania dnia lub r
 
 ## Role i poziom służby
 
-Rolę zmieniasz u pracownika bazy (E). Policjantem zostaniesz też na komisariacie. Nie możesz mieć gwiazdek ani trwającego zlecenia. Kasa, XP i poziom konta zostają bez względu na rolę.
+Rolę zmieniasz u pracownika bazy (E). Policjantem zostaniesz też na komisariacie, a mechanikiem w każdym warsztacie (`/role mech`). Nie możesz mieć gwiazdek ani trwającego zlecenia. Kasa, XP i poziom konta zostają bez względu na rolę.
 
 Policjant, medyk i mechanik mają obok osobny **poziom służby**. Rośnie tylko za pracę w tej roli i odblokowuje mundury oraz auta służbowe: policjant dostaje Police Patrol na 5, Police Patriot na 10, FIB Buffalo na 15 i NOOSE Cruiser na 20 poziomie służby. Po powrocie do roli poziom służby jest ten sam. Postęp widać w **M → Profil**.
 
@@ -71,6 +71,8 @@ Gdy auto jest uszkodzone, wybierz **M → Moje auta → Wezwij mechanika** albo 
 
 Jeden warsztat stoi przy bazie, drugi w Broker. Poznasz je po niebieskim kole i napisie. Podjedź autem jako kierowca i naciśnij **E**, w aucie albo pieszo przy mechaniku. Auto od razu pokazuje wybrany wygląd, a zamknięcie menu bez zakupu wszystko cofa.
 
+Warsztat przy bazie (ID 44) ma osobne stanowisko z autem (RUINER z otwartą maską), opony, beczki, skrzynie, lampę i pachołki. Mechanik stoi przy nim, a nie na jezdni. Tam zaczniesz służbę mechanika, odbierzesz auto służbowe i kupisz naprawę. Podnośnika, narzędzi ani regału nie ma wśród potwierdzonych modeli gry.
+
 - Naprawa z myciem kosztuje $250, nowy lakier (oba kolory) $400, połysk $150, malowanie $500, dodatki $200. Malowanie i dodatki widać tylko przy modelach, które je mają.
 - Prywatne auto zapamiętuje wygląd i wraca w nim z garażu. Obce i służbowe też pomalujesz, ale bez zapisu.
 - **Zamów i zgub policję** zdejmuje najwyżej 3 gwiazdki: cena lakieru i $500 za każdą. Musisz siedzieć w aucie i mieć nowy kolor, a żaden policjant nie może być w promieniu 150 m. Działa raz na 10 minut. Łup zostaje w ręku.
@@ -82,7 +84,7 @@ Jeden warsztat stoi przy bazie, drugi w Broker. Poznasz je po niebieskim kole i 
 |---|---|
 | Policjant | W bazie lub na komisariacie wybierz `/role cop`. Sprawdź `/wanted`, wystaw mandat przez `/ticket` albo zatrzymaj poszukiwanego przez `/arrest`. Stojące auto z ładunkiem skontrolujesz przez `/inspect`. Wezwij wsparcie komendą `/backup`. |
 | Medyk | W bazie wybierz `/role med`. Podejdź na 3 m do rannego i użyj E lub `/revive`. Gdy nie ma wezwań, spróbuj `/blood` albo `/job`. |
-| Mechanik | W bazie wybierz `/role mech`. Podejdź pieszo na 6 m do uszkodzonego auta innego gracza i użyj E lub `/repair`. Wezwania widać na mapie. Gdy ich nie ma, `/job` prowadzi do awarii na mieście. Auto służbowe dostaniesz w bazie i w warsztacie. |
+| Mechanik | W bazie albo w warsztacie wybierz `/role mech`. Podejdź pieszo na 6 m do uszkodzonego auta innego gracza i użyj E lub `/repair`. Wezwania widać na mapie. Gdy ich nie ma, `/job` prowadzi do awarii na mieście. Auto służbowe dostaniesz w bazie i w warsztacie (`/service`). |
 | Cywil | Wybierz `/role civ`. Zagraj w `/waves`, weź udział w `/race` albo z ekipą spróbuj `/heist`. |
 
 Cywil zarobi też tak:
