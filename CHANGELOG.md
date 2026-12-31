@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 0.7.20
+
+- Każde kupione auto pamięta uszkodzenia, także po wyjściu z serwera. Stan w procentach widać w M → Moje auta. NIESPRAWDZONE w grze.
+- Auto poniżej 10% naprawi ubezpieczalnia w M → Moje auta za 10% ceny, od $200 do $2000. Bez pieniędzy rozbite auto też przyjeżdża, ale ledwo jeździ. NIESPRAWDZONE w grze.
+- Warsztat przy bazie ma 15 nowych obiektów, a mechanik stoi przy stanowisku. Służbę mechanika zaczniesz w bazie i w każdym warsztacie. NIESPRAWDZONE w grze.
+
 ## 0.7.19
 
 - Wygląd menu i HUD-u — NIESPRAWDZONE w grze.
