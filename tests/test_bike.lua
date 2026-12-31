@@ -129,7 +129,8 @@ n.WarpCharIntoCar = function(char) driver = char end
 n.IsCharInCar = function(char) return char == driver end
 n.GetDriverOfCar = function() return driver end
 n.WarpCharFromCarToCoord = function() driver = 0 end
-n.DeleteCar = function() assert(driver == 0) end
+local delete = n.DeleteCar
+n.DeleteCar = function(car) assert(driver == 0); delete(car) end
 function CnR.addAction(fn) action = fn end
 function CnR.timer(key, ms) medal = ms > 0 and key or nil end
 Config.scenery.on = false

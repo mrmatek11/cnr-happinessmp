@@ -27,6 +27,7 @@ local issue = assert(spawn())[9]
 fail("garage_busy", issue)
 assert(p.carCall and p.carCall.due == Mock.now + cfg.retryDelay, "zaplanowano ponowienie")
 assert(p.carRetries == 1)
+assert(Mock.last(1, "cnr:car:wait")[1] == cfg.retryDelay)
 assert(Mock.log:find("car:failed #1 reason=garage_busy"), Mock.log)
 assert(Mock.log:find("pos=0,0,0"), Mock.log)
 
@@ -106,7 +107,30 @@ assert(spawn() and did == 1, "wysłane to jeszcze nie odebrane")
 ready(0)
 ready(0)
 assert(did == 2, "karetka raz")
-p.role = "civ"
+p.role, p.cooldowns.car = "civ", nil
+Mock.now = Mock.now + Config.defaultCooldown
+p.pos.at = Mock.now
+Mock.fire(1, "cnr:car:call", "blista")
+Mock.waitCar(p)
+local private = spawn()[9]
+CnR.reset(p)
+p.role, p.rank = "cop", 1
+fail("garage_busy", private)
+assert(not p.carUndo and not p.carCall, "zmiana roli unieważnia wydanie")
+
+Mock.now = Mock.now + Config.defaultCooldown
+p.pos.at = Mock.now
+Mock.fire(1, "cnr:car:service", "best")
+Mock.waitCar(p)
+local patrol = spawn()
+assert(patrol[3] == "" and patrol[9] ~= private)
+fail("garage_failed")
+assert(p.carCall.role == "cop" and Mock.last(1, "cnr:car:wait")[1] == cfg.retryDelay)
+Mock.waitCar(p)
+assert(spawn()[1] == patrol[1] and spawn()[9] ~= patrol[9])
+CnR.reset(p)
+fail("garage_busy")
+assert(not p.carCall, "reset bez zmiany roli też kończy ponowienia")
 
 if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")
@@ -135,9 +159,15 @@ assert(count("CreateCar") == 1, "zajęty parking: auto na ulicy")
 n.IsAreaOccupied = function() return false end
 n.IsCharInCar = function() return true end
 Client.sent, Client.log = {}, {}
+local shown
+CnR.show = function(key) shown = key end
 hear("spawn", "BLISTA", 27, "blista", -1, -1, -1, -1, -1, 44)
 Mock.run(500)
 local failed, last = Client.count(Client.sent, "cnr:car:failed")
 assert(failed == 1 and last.args[1] == 44 and last.args[2] == "garage_busy", "odmowa z powodem")
 assert(count("CreateCar") == 1, "bez powielenia auta")
 assert(Client.log[#Client.log]:find("car:spawn model=BLISTA refuse=garage_busy"), "powód w logu klienta")
+assert(not shown, "o końcu prób decyduje serwer")
+hear("spawn", "BLISTA", -2, "")
+Mock.run(500)
+assert(shown == "garage_busy", "bez kolejki zostaje lokalny powód")

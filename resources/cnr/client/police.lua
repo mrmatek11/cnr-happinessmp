@@ -241,6 +241,11 @@ CnR.hear("cnr:jailed", function(x, y, z, heading, ms)
   CnR.timer("jail", ms)
   CnR.thread(function()
     while not CnR.spawned do Thread.Pause(0) end -- spawn przenosi na start i oddaje sterowanie
+    if mine ~= sentence then return end
+    if System.GetTime() >= endsAt then
+      jailed = false
+      return
+    end
     Game.RequestCollisionAtPosn(x + 0.0, y + 0.0, z + 0.0)
     CnR.raise(x, y, z, heading)
     local id = Game.GetPlayerId()

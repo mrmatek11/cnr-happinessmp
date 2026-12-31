@@ -715,8 +715,21 @@ Mock.builtin("sessionInit")
 Mock.run(1000)
 assert(CnR.spawned and locked == true, "spawn oddał sterowanie w trakcie kary")
 assert(select(2, Client.count(Client.calls, "Game.ResurrectNetworkPlayer")).args[2] == -222.0, "spawn przeniósł z więzienia")
-Mock.run(2000)
+Mock.run(1400)
+assert(locked == true)
+Mock.run(200)
 assert(locked == false, "kara liczona od wyroku, nie od spawnu")
+
+CnR.spawned = false
+local moves = Client.count(Client.calls, "Game.ResurrectNetworkPlayer")
+local controls = Client.count(Client.calls, "Game.SetPlayerControlForNetwork")
+remote("cnr:jailed", -222, 430, 14, 122, 3000)
+remote("cnr:jailed", -222, 430, 14, 122, 500)
+Mock.run(1000)
+CnR.spawned = true
+Mock.run(100)
+assert(Client.count(Client.calls, "Game.ResurrectNetworkPlayer") == moves, "stara i zakończona kara bez przeniesienia")
+assert(Client.count(Client.calls, "Game.SetPlayerControlForNetwork") == controls)
 
 colours[5] = 77
 remote("cnr:wanted", 5, "a", 0, false, 0, 0, 0, 0)

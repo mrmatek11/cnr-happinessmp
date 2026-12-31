@@ -64,7 +64,7 @@ svg.glyph { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; str
 #app.minimal .me :is(.todo, .xpline, .bonus), #app.minimal .keyline > :not([data-k=ui_key_menu]), #app.minimal .mates { display: none; }
 #app.in-menu :is(.mates, .me) { visibility: hidden; }
 .strips { transform-origin: right bottom; }
-.bottom { transform-origin: left bottom; }
+.bottom { transform-origin: center bottom; }
 .items + .btn { margin-top: var(--space); }
 
 .stars { display: inline-flex; gap: .15rem; flex: none; }
@@ -157,17 +157,17 @@ em.hot { color: var(--accent); }
 .goals.tight :is(li:not(.now), .line) { display: none; }
 .goals.away { display: none; }
 
-.bottom { position: absolute; left: 50%; bottom: .65rem; transform: translateX(-50%); width: max-content; display: flex; flex-direction: column; align-items: center; gap: .5rem; text-align: center; }
-/* Między kartą przy radarze a zadaniami, z zapasem po obu stronach. */
+.bottom { position: absolute; left: 0; right: 0; margin: auto; bottom: .65rem; width: max-content; display: flex; flex-direction: column; align-items: center; gap: .5rem; text-align: center; }
+/* Symetryczny zapas zachowuje wspólną oś z klawiszami. */
 .bottom > :not(.keyline) {
   --left: calc(var(--radar) / var(--hud-scale) + var(--player-width));
   --right: calc(var(--side) / var(--hud-scale) + var(--tasks-width));
-  position: relative; left: calc((var(--left) - var(--right)) / 2);
-  max-width: min(44rem, calc(100vw / var(--hud-scale) - var(--left) - var(--right) - 1rem));
+  max-width: min(44rem, calc(100vw / var(--hud-scale) - 2 * max(var(--left), var(--right)) - 1rem));
+  overflow-wrap: anywhere;
 }
 .objective { display: flex; align-items: center; gap: .55rem; font-size: 1.35rem; font-weight: 500; }
 .objective .glyph { color: var(--accent); }
-.prompt { display: flex; align-items: center; gap: .65rem; max-width: 100%; font-weight: 500; font-size: 1.1rem; line-height: 1.25; }
+.prompt { display: flex; align-items: center; gap: .65rem; max-width: 100%; font-weight: 500; font-size: 1rem; line-height: 1.25; }
 .command { font-size: 1.1rem; font-weight: 600; color: var(--accent); }
 .keyline { display: flex; white-space: nowrap; gap: .5rem; font-size: .95rem; font-weight: 500; color: #d8dbe0; }
 kbd { font-family: var(--body); display: inline-block; min-width: 1.7rem; padding: 0 .4rem; text-align: center; font-size: .95rem; font-weight: 700;
@@ -325,6 +325,11 @@ nav button:focus-visible, .item:focus-visible, .backdrop .btn:focus-visible { ou
 .backdrop :is(.acts, .disclosure, .chat, .sure, .invited) .btn { width: auto; padding: .28rem .5rem; white-space: nowrap; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: var(--space) 0; }
 
+.backdrop [data-act=buycar].btn:not(:hover, :focus) { background: var(--accent); color: #000; justify-content: center; font-weight: 700; }
+.backdrop :is([data-k=body-admin], [data-k=body-party], [data-k=body-gang]) .btn {
+  width: auto; padding: .2rem .45rem; border: 1px solid #5b616d; border-radius: .18rem; white-space: nowrap;
+}
+[data-k=body-admin] .actions { gap: .35rem; font-size: .9rem; }
 .actions.tight { gap: .35rem; margin: .3rem 0; }
 
 .head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: var(--space) 0; }
@@ -346,7 +351,7 @@ h2 { font-size: 1.05rem; font-weight: 700; text-transform: uppercase; letter-spa
 :is([data-k=body-party], [data-k=body-gang]) .row .main { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5rem; }
 :is([data-k=body-party], [data-k=body-gang]) .row .main > div { max-width: 100%; flex-wrap: wrap; }
 :is([data-k=body-party], [data-k=body-gang]) bdi { white-space: normal; overflow-wrap: anywhere; }
-[data-k=body-gang] .acts { flex-wrap: wrap; justify-content: flex-end; max-width: 60%; gap: .2rem; }
+[data-k=body-gang] .acts { flex-wrap: wrap; justify-content: flex-end; max-width: 72%; gap: .2rem; font-size: .92rem; }
 .row .main { min-width: 0; flex: 1; }
 .row .main > div { display: flex; align-items: center; gap: .45rem; }
 .row .main small { display: block; }
