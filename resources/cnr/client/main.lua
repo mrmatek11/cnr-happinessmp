@@ -140,12 +140,12 @@ function CnR.keyHint(text)
   return (Game.IsUsingController() and Config.pad.use.name or Config.keys.use.name) .. ": " .. CnR.t(CnR.lang, text)
 end
 
--- Stała ikona miejsca. Legenda mapy bierze tekst ASCII, więc bez polskich liter.
+-- Stała ikona miejsca. Legenda mapy bierze tekst ASCII, więc bez polskich liter. text = gotowa nazwa zamiast place_kind.
 local ascii = { ["ą"] = "a", ["ć"] = "c", ["ę"] = "e", ["ł"] = "l", ["ń"] = "n", ["ó"] = "o", ["ś"] = "s", ["ź"] = "z", ["ż"] = "z", ["Ś"] = "S", ["Ż"] = "Z" }
-function CnR.placeBlip(place, sprite, kind)
+function CnR.placeBlip(place, sprite, kind, text)
   local blip = Game.AddBlipForCoord(place.x + 0.0, place.y + 0.0, place.z + 0.0)
   Game.ChangeBlipSprite(blip, sprite)
-  Game.ChangeBlipNameFromAscii(blip, (CnR.t(CnR.lang, "place_" .. kind):gsub(utf8.charpattern, ascii)))
+  Game.ChangeBlipNameFromAscii(blip, ((text or CnR.t(CnR.lang, "place_" .. kind)):gsub(utf8.charpattern, ascii)))
   Game.SetBlipAsShortRange(blip, true)
   return blip
 end

@@ -304,3 +304,21 @@ do
   end
   assert(spot, "wstanie na punkcie strefy")
 end
+
+-- stałe strefy nie nachodzą na strefę bezpieczną, bazę, szpitale ani tereny gangów
+do
+  local base, hospitals = nil, {}
+  for _, place in ipairs(Config.places) do
+    if place.kind == "base" then base = place end
+    if place.kind == "hospital" then hospitals[#hospitals + 1] = place end
+  end
+  for _, z in ipairs(cfg.always) do
+    assert(CnR.distance(z, Config.safezone) > z.radius + Config.safezone.radius, z.key)
+    assert(CnR.distance(z, base) > z.radius + Config.baseRadius, z.key)
+    assert(CnR.distance(z, Config.hospital) > z.radius, z.key)
+    for _, h in ipairs(hospitals) do assert(CnR.distance(z, h) > z.radius, z.key) end
+    for _, id in ipairs(Config.gang.turf.places) do
+      assert(CnR.distance(z, Config.places[id]) > z.radius + Config.gang.turf.radius, z.key)
+    end
+  end
+end

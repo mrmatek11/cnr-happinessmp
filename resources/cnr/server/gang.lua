@@ -19,6 +19,7 @@ Database.Execute("CREATE TABLE IF NOT EXISTS turfs (place INTEGER PRIMARY KEY, g
 
 local gangs = {}   -- id -> wiersz z bazy + level
 local turfs = {}   -- numer miejsca -> { owner, by, ms, hotUntil, sent }
+local sendTurf    -- wyżej, bo join i drop wysyłają tereny po zmianie składu
 local invites = {} -- zapraszany -> { from, gang, endsAt }
 local colours, keys = {}, {}
 for i, c in ipairs(cfg.colours) do colours[c.key], keys[i] = c, c.key end
@@ -126,6 +127,7 @@ end
 
 local function join(player, gang, rank)
   player.gang, player.gangRank = gang, rank
+  for id in pairs(turfs) do sendTurf(player, id) end
 end
 
 -- po odejściu, wyrzuceniu i rozwiązaniu
@@ -302,11 +304,14 @@ end
 
 local turfCfg = cfg.turf
 
--- pole na mapie; promień 0 = miejsce wyłączone przez /place
-local function sendTurf(player, id)
+-- pole na mapie; promień 0 = miejsce wyłączone przez /place; tryb: 0 bez gangu, 1 cudzy albo niczyj, 2 własny
+sendTurf = function(player, id)
+  if player.leaving then return end
   local p, owner = Config.places[id], turfs[id].owner
+  local mode = 0
+  if player.gang then mode = owner == player.gang and 2 or 1 end
   CnR.send(player, "cnr:turf", id, p.x, p.y, p.z, p.disabled and 0 or turfCfg.radius,
-    owner and colours[owner.colour] and colours[owner.colour].blip or turfCfg.freeColour)
+    owner and colours[owner.colour] and colours[owner.colour].blip or turfCfg.freeColour, mode)
 end
 
 local function announce(id)
@@ -452,7 +457,6 @@ function CnR.enterProgress(player)
   else
     drop(player)
   end
-  for id in pairs(turfs) do sendTurf(player, id) end
 end
 
 CnR.onLeave(function(player)

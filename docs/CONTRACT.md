@@ -273,7 +273,7 @@ Ranny leży `respawnDelay`, a potem serwer sam odsyła go do szpitala. Wyjątek:
 
 ### Redzone
 
-Stałe strefy (`redzone.always`: kasyno, fabryka Sprunka, lotnisko, huśtawki, wesołe miasteczko) działają zawsze, także przy policji, z tymi samymi zasadami; wstaje się na punktach `up`. Klient rysuje je z configu. Reszta akapitu o starcie i zamykaniu dotyczy strefy ruchomej.
+Stałe strefy (`redzone.always`: kasyno, fabryka Sprunka, lotnisko, huśtawki, wesołe miasteczko, Castle Gardens, Fishmarket South, The Meat Quarter) działają zawsze, także przy policji, z tymi samymi zasadami; wstaje się na punktach `up`. Klient rysuje je z configu. Nowe strefy na Algonquin nie nachodzą na strefę bezpieczną, bazę, szpitale ani tereny gangów. Reszta akapitu o starcie i zamykaniu dotyczy strefy ruchomej.
 
 Startuje sama, gdy `redzone.quiet` nie ma policji (wg `CnR.online()`) i jest co najmniej `redzone.civs` cywilów. Środek to miejsce z `redzone.places`, promień `redzone.radius`, nowe co `redzone.move`. Policjant na służbie albo za mało cywilów: ostrzeżenie i zamknięcie po `redzone.closing`.
 
@@ -294,7 +294,7 @@ Gang jest w bazie i trwa po wyjściu z gry; ekipa (niżej) żyje tylko w pamięc
 - `player.gang` to wspólny wpis w pamięci; zmienia się dopiero po udanym zapisie.
 - XP gangu to XP zdobyte przez członków w czasie członkostwa. Każdy poziom ponad pierwszy mnoży `CnR.bonus` o `gang.levelBonus`.
 - Swoi (`CnR.allies`, ekipa albo gang) nie ranią się nawzajem i nie są sobie obcymi na wzgórzu. Policjant z gangu nie jest swój: zatrzymuje i strzela jak każdy.
-- Tereny: stała lista `gang.turf.places`. Cywile z gangu pieszo w promieniu `radius` przez `time` ms przejmują teren; obecność innego gangu wstrzymuje odliczanie. Co `payEvery` każdy teren wpłaca `pay` do banku gangu, jeśli ktoś z niego gra i nie stoi bez ruchu dłużej niż `police.afk`.
+- Tereny: stała lista `gang.turf.places`. Cywile z gangu pieszo w promieniu `radius` przez `time` ms przejmują teren; obecność innego gangu wstrzymuje odliczanie. Co `payEvery` każdy teren wpłaca `pay` do banku gangu, jeśli ktoś z niego gra i nie stoi bez ruchu dłużej niż `police.afk`. Członek gangu widzi każdy teren na mapie: koło, pole w kolorze właściciela albo `gang.turf.freeColour` (promień pola co najmniej `gang.turf.mapRadius`) i ikonę `gang.turf.sprite` z nazwą (`turf_blip_own` na własnym, `turf_blip_take` na cudzym i niczyim). Bez gangu zostaje samo koło.
 - Walka cywilów z różnych gangów na tym samym terenie (`CnR.turfFight`) ma zasady wzgórza: bez gwiazdek, bez nagród. Zgłoszone strzały i bicie nie liczą się, dopóki teren jest sporny i jeszcze `hot` ms po tym. Atak na osobę bez gangu jest zwykłym przestępstwem.
 - Nazwa: 3-20 znaków, litery łacińskie (także z ogonkami), cyfry, spacje i `- ' . ! &`. Tag: 2-4 litery ASCII lub cyfry, zapisany wielkimi literami. Obie wartości są niepowtarzalne. Wyciszony gracz nie założy gangu.
 
@@ -488,7 +488,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:look:saved` | look | potwierdzenie zakupu. Klient cofa podgląd przy wysłaniu, zakłada dopiero potwierdzone ubrania |
 | `cnr:levelup` | level, reward | awans: klient sam wylicza z configu, co się odblokowało |
 | `cnr:party` | id, name, x, y, z, active | pozycja członka ekipy na mapę; active = false usuwa |
-| `cnr:turf` | id, x, y, z, promień, kolor | pole terenu na mapie w kolorze gangu; po wejściu na konto i po zmianie; promień 0 usuwa |
+| `cnr:turf` | id, x, y, z, promień, kolor, tryb | teren na mapie; tryb 0 = bez gangu (tylko koło), 1 = członek gangu, teren cudzy albo niczyj (koło, pole i ikona „Do przejęcia”), 2 = własny teren gangu (koło, pole i ikona „Nasz teren”); po wejściu na konto i po każdej zmianie składu gangu; promień 0 usuwa |
 | `cnr:turf:timer` | msLeft | odliczanie przejęcia (`timer_turf`); 0 kończy |
 | `cnr:wanted` | target, name, stars, visible, x, y, z, bounty, [huntPrize], [colour] | Przy `Config.playerMap` co 2 s o każdym graczu do każdego: colour = kolor znacznika na radarze i dużej mapie (kolor gwiazdek albo `Config.playerColours` roli), nie zmienia `visible`. Bez colour (ranny u medyka, wezwanie u mechanika, ekipa) działają ich własne znaczniki. huntPrize to nagroda za głowę niezależna od kwoty za areszt. Do wszystkich (kolor nicku i poziom nad nim dla widocznych, żywych graczy w zasięgu `Config.wanted.tag.distance`, bez siebie; od `hunt.stars` czerwony napis z nagrodą); visible i pozycja tylko dla policji, a od `hunt.stars` dla każdego; bez świeżej pozycji (`pos.maxAge`) visible = false i zera; stars = 0 bez colour usuwa |
 | `cnr:ticket` | msLeft | mandat do zapłaty; 0 = koniec |
