@@ -6,7 +6,8 @@ local fixed = {} -- pola i ikony stałych stref z configu
 local function area(x, y, z, radius)
   local r = radius + 0.0
   -- Koła nie widać na dużej mapie (gra właściciela, 31.12), więc jest też pole terenu z trybów sieciowych gry.
-  local ids = { Game.AddBlipForRadius(x + 0.0, y + 0.0, z + 0.0, radius), Game.AddBlipForGangTerritory(x - r, y - r, x + r, y + r, RED) }
+  -- Gra bierze lewy górny róg, szerokość i wysokość, nie dwa narożniki z definicji (zrzut mapy, 31.12).
+  local ids = { Game.AddBlipForRadius(x + 0.0, y + 0.0, z + 0.0, radius), Game.AddBlipForGangTerritory(x - r, y + r, 2 * r, 2 * r, RED) }
   for _, id in ipairs(ids) do
     Game.ChangeBlipColour(id, RED)
     Game.ChangeBlipAlpha(id, ALPHA)

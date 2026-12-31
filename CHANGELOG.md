@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 0.7.21
+
+- Czerwone pola redzone na dużej mapie mają rozmiar strefy. Wcześniej były to prostokąty na pół mapy. NIESPRAWDZONE w grze.
+- Auto z zakładki Test szuka wolnego miejsca wokół gracza, a potem na najbliższej ulicy. Wcześniej odmawiało, gdy coś stało 5 m przed graczem. NIESPRAWDZONE w grze.
+
 ## 0.7.20
 
 - Każde kupione auto pamięta uszkodzenia, także po wyjściu z serwera. Stan w procentach widać w M → Moje auta. NIESPRAWDZONE w grze.

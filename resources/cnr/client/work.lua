@@ -325,12 +325,18 @@ function CnR.baySpot(p, model)
   return CnR.freeCarSpot({ x = p.x, y = p.y, z = ground + 1.0, heading = p.heading }, model, ground)
 end
 
+-- Auto z panelu testowego: przed graczem, a gdy tam stoi przeszkoda albo poprzednie auto, dalej, z boku lub z tyłu.
+local testSpots = { { 0.0, 5.0 }, { 0.0, 9.0 }, { 5.0, 0.0 }, { -5.0, 0.0 }, { 0.0, -7.0 }, { 5.0, 7.0 }, { -5.0, 7.0 }, { 0.0, 14.0 } }
+
 local function carSpot(me, test, model, spot)
   if spot then return CnR.baySpot(spot, model) end
-  if test then -- auto z panelu testowego staje przed graczem
+  if test then
     local _, char = CnR.me()
-    local x, y, z = Game.GetOffsetFromCharInWorldCoords(char, 0.0, 5.0, 0.0)
-    return CnR.freeCarSpot({ x = x, y = y, z = z, heading = Game.GetCharHeading(char) }, model)
+    for _, at in ipairs(testSpots) do
+      local x, y, z = Game.GetOffsetFromCharInWorldCoords(char, at[1], at[2], 0.0)
+      local sx, sy, sz, heading = CnR.freeCarSpot({ x = x, y = y, z = z, heading = Game.GetCharHeading(char) }, model)
+      if sx then return sx, sy, sz, heading end
+    end
   end
   local cfg = Config.carCall
   local a, b, _, c, d = Game.GetModelDimensions(model)

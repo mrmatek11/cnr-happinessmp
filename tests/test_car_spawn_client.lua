@@ -89,6 +89,13 @@ assert(count("CreateCar") == 1 and Client.log[#Client.log]:find("exists=yes"), "
 -- auto z panelu admina: pusty klucz, kolor -2 (miejsce testowe)
 spawn(nil, "BLISTA", -2, "")
 assert(count("CreateCar") == 1 and Client.log[#Client.log]:find("car:spawn model=BLISTA ok "), "admin: postawione")
+do -- przeszkoda przed graczem: następne miejsce zamiast odmowy
+  local free, tries = n.IsAreaOccupied, 0
+  n.IsAreaOccupied = function() tries = tries + 1 return tries <= 3 end
+  spawn(nil, "BLISTA", -2, "")
+  assert(tries == 4 and count("CreateCar") == 1 and Client.log[#Client.log]:find("car:spawn model=BLISTA ok "), "admin: wolne miejsce obok")
+  n.IsAreaOccupied = free
+end
 
 -- naprawa podaje numer tylko własnej ciężarówki, z garażu i z kursu; każde inne auto to 0
 local function repaired(used)

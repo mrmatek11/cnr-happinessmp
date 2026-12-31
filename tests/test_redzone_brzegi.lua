@@ -31,4 +31,14 @@ Mock.fire(0, "cnr:redzone", c.x, c.y, c.z, cfg.radius, left, true)
 Mock.builtin("resourceStop", "cnr")
 assert(count("RemoveBlip") == 6 + 3 * #cfg.always and count("AddBlipForRadius") == #cfg.always + 3)
 assert(count("AddBlipForGangTerritory") == count("AddBlipForRadius"), "pole także na dużą mapę")
+do -- gra chce lewego górnego rogu, szerokości i wysokości; dwa narożniki dawały prostokąt na pół mapy
+  local p, found = cfg.always[1], false
+  for _, call in ipairs(Client.calls) do
+    local a = call.args
+    if call.name == "Game.AddBlipForGangTerritory" and a[1] == p.x - p.radius then
+      found = a[2] == p.y + p.radius and a[3] == 2 * p.radius and a[4] == 2 * p.radius
+    end
+  end
+  assert(found, "pole ma rozmiar strefy")
+end
 assert(count("ChangeBlipColour") == 2 * count("AddBlipForRadius"), "każde pole strefy ma kolor")

@@ -180,6 +180,26 @@ CnR.command("/colour", function(word)
   log("kolor %d: znacznik na mapie i nick (nick widzi drugi klient tylko po swojej komendzie)", n)
 end)
 
+-- Tablica kolorów pól na dużej mapie: numery 0-72 po 9 w wierszu, od lewego górnego rogu.
+-- Lewa tablica: kolor z ChangeBlipColour, prawa: tylko z argumentu pola. Drugie /palette sprząta.
+local palette
+CnR.command("/palette", function()
+  if palette then
+    for _, id in ipairs(palette) do Game.RemoveBlip(id) end
+    palette = nil
+    return
+  end
+  palette = {}
+  for n = 0, 72 do
+    local x, y = n % 9 * 130.0, 1500.0 - n // 9 * 130.0
+    local left = Game.AddBlipForGangTerritory(x - 3550.0, y, 110.0, 110.0, n)
+    Game.ChangeBlipColour(left, n)
+    palette[#palette + 1] = left
+    palette[#palette + 1] = Game.AddBlipForGangTerritory(x + 3000.0, y, 110.0, 110.0, n)
+  end
+  log("%s", "tablica kolorów jest na dużej mapie, /palette jeszcze raz ją usuwa")
+end)
+
 -- Strojenie Config.drift.traction: działa od razu na auto, w którym siedzisz, i na własny driftowóz do wyjścia z gry.
 -- Jeden obiekt przed graczem i gotowa linia do Config.scenery.objects. Samo /obj go usuwa.
 local sample
