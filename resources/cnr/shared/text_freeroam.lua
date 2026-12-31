@@ -38,7 +38,7 @@ CnR.addTexts({
   ach_stash = { pl = "Znalezione skrytki", en = "Stashes found" },
   ui_job_taxi = { pl = "Taksówka", en = "Taxi" },
   ui_fun_stash = { pl = "Skrytki dnia: jak daleko", en = "Stashes of the day: how far" },
-  ui_fun_stash_note = { pl = "Codziennie nowe miejsca. Szukaj po odległości, z bliska pojawi się znacznik.", en = "New places every day. Follow the distance, a marker shows up when you are close." },
+  ui_fun_stash_note = { pl = "Co dzień nowe miejsca. Śledź dystans, z bliska widać znacznik.", en = "New spots daily. Follow the distance. A marker appears up close." },
   ui_race_points = { pl = "Punkty", en = "Points" },
   ui_race_time = { pl = "Czas", en = "Time" },
   ui_version = { pl = "CnR %s, wersja testowa", en = "CnR %s, test version" },

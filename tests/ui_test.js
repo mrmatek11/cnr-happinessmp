@@ -201,6 +201,48 @@ async function shoot(page, name) {
 }
 
 const tests = {
+  async "wysokość menu i jeden wiersz klawiszy przy 1280 px"() {
+    for (const lang of ["pl", "en"]) {
+      const page = await open(1280, 720, lang);
+      await fill(page, { job: {} });
+      for (const size of ["85", "100", "115"]) {
+        for (const tasks of ["hide", "show"]) {
+          await page.evaluate(([size, tasks]) => { setHud("size:" + size); setHud("tasks:" + tasks); render(); }, [size, tasks]);
+          const where = `${lang} ${size}% ${tasks}`;
+          ok(await page.locator(".keyline").evaluate(el => {
+            const r = el.getBoundingClientRect();
+            return el.children.length === 8 && r.left >= 0 && r.right <= innerWidth &&
+              el.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)) &&
+              [...el.children].every(e => e.offsetWidth && e.offsetTop === el.firstElementChild.offsetTop);
+          }), "klawisze w jednym wierszu " + where);
+          for (const cmd of ["/help", "/discord"]) ok((await text(page, ".keyline")).includes(cmd), cmd + " " + where);
+        }
+      }
+      await menu(page, "main");
+      for (const [name, limit] of [["settings", 960], ["daily", 550]]) {
+        await tab(page, name);
+        await page.evaluate(() => document.fonts.ready.then(() => true));
+        eq(await page.locator(name === "settings" ? ".setting" : ".tasks li").count(), name === "settings" ? 5 : 6, name);
+        const height = await page.locator("main").evaluate(el => el.scrollHeight);
+        ok(height <= limit, `${name} ${lang}: ${height} px, limit ${limit} px`);
+        ok(await page.locator(".controls").evaluate(el => !el.querySelector("footer") &&
+          el.offsetHeight <= 30 && [...el.querySelectorAll(".hints span")].every(e => e.offsetTop === el.querySelector(".hints span").offsetTop)),
+          "bez opisu jeden wiersz " + name + " " + lang);
+      }
+      await tab(page, "fun");
+      const heights = await page.evaluate(() => {
+        const panel = document.querySelector(".panel");
+        return [...document.querySelectorAll("main .item, .back")].map(el => {
+          el.focus();
+          return [panel.offsetHeight, document.querySelector("footer").offsetHeight];
+        });
+      });
+      ok(heights.length > 1 && heights.every(([panel, foot]) =>
+        panel === heights[0][0] && foot === heights[0][1] && foot > 0 && foot <= 18), "stały wiersz opisu " + lang);
+      await page.close();
+    }
+  },
+
   async "warsztat: podgląd, zakup i zgubienie policji"() {
     const page = await open();
     await fill(page, { job: {} });
@@ -253,6 +295,8 @@ const tests = {
     eq(row.slice(0, 3), ["rgb(241, 242, 244)", "rgb(0, 0, 0)", "0px"], "biały pasek w Pracy");
     await tab(page, "profile");
     eq(await focusStyle(".mission button"), row, "akcja jak w Pracy");
+    ok(await page.locator(".disclosure button").evaluate(el => getComputedStyle(el).outlineStyle === "solid"),
+      "przycisk odblokowań ma obrys przed zaznaczeniem");
     eq(await focusStyle(".disclosure button"), row, "mały przycisk tak samo wyróżniony");
     ok(await page.locator(".mission button").evaluate(el => el.offsetWidth === el.parentElement.clientWidth), "cała szerokość");
     const font = sel => page.locator(sel).first().evaluate(el => getComputedStyle(el).fontFamily);
@@ -279,6 +323,10 @@ const tests = {
     eq(await page.locator("main .head h2").count(), 0, "bez powtórki nazwy");
     eq(await text(page, ".head .side"), "$24\u00a0350", "stan konta");
     eq(await text(page, "main [data-k=xp]"), lua.pl.ui_xp_hint, "opis");
+    ok(await page.locator(".head").evaluate(el => {
+      const info = el.querySelector("[data-k=xp]").getBoundingClientRect(), side = el.querySelector(".side").getBoundingClientRect();
+      return info.right < side.left && info.top < side.bottom && side.top < info.bottom;
+    }), "opis obok salda");
     await menu(page, "market");
     eq(await page.locator("main .head h2").textContent(), lua.pl.ui_tab_weapons, "bez zakładek zostaje nagłówek");
     eq(page.errors, [], "błędy JS");

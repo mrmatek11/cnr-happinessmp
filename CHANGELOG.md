@@ -1,5 +1,14 @@
 # Historia zmian
 
+## 0.7.19
+
+- Wygląd menu i HUD-u — NIESPRAWDZONE w grze.
+- Menu ma mniejsze odstępy. Stopka zostawia miejsce na opis tylko w zakładkach, które mają opisy.
+- W ustawieniach opcje są obok nazwy. W wyzwaniach nagroda jest obok paska postępu.
+- Listy ekipy i gangu zajmują mniej miejsca. Przycisk opuszczenia ekipy jest obok przycisku wysyłania wiadomości.
+- W sklepie z bronią saldo jest obok opisu. W profilu widać ramkę przycisku „Wszystkie odblokowania”.
+- Na HUD-zie karta gracza jest szersza, panel zadań niższy, a klawisze na dole są w jednym wierszu.
+
 ## 0.7.18
 
 - NIESPRAWDZONE w grze. Przywołane auto czasem się nie pojawiało mimo końca odliczania.

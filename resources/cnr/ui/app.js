@@ -63,8 +63,8 @@ function goals(g) {
     h("ul", null, g.tasks.map(task => h("li", { "data-k": task.key, class: task === g.now ? "now" : task.progress >= task.goal ? "done" : "" },
       h("i.check", null, task.progress >= task.goal && glyph("ok")),
       h("div", null, taskName(task),
-        task === g.now && g.hint && h("small", null, g.hint),
-        task === g.now && g.tab && h("small.key", null, t("ui_key_menu") + " · " + t("ui_tab_" + g.tab))),
+        task === g.now && (g.hint || g.tab) && h("small", null, g.hint,
+          g.tab && h("span.key", null, t("ui_key_menu") + " · " + t("ui_tab_" + g.tab)))),
       h("b", null, `${num(task.progress)}/${num(task.goal)}`)))),
     h("div.line", null, h("small", null, g.note), h("b", null, `${money(g.reward.money)} · ${num(g.reward.xp)} XP`)));
 }
@@ -126,12 +126,13 @@ function rootView(tabs) {
   }, glyph(tab), h("span.name", null, t("ui_tab_" + tab)), counts[tab] > 0 && h("b.count", null, counts[tab]))));
 }
 
-function controls() {
+function controls(content) {
   const arrows = keys => keys.map(([label, angle]) => h("kbd", { "aria-label": label, style: "--angle:" + angle + "deg" }, glyph("arrow")));
   const vertical = [["↑", -90], ["↓", 90]], horizontal = [["←", 180], ["→", 0]];
   const keys = { move: S.menu === "main" && !S.tab ? arrows([horizontal[0], ...vertical, horizontal[1]]) : arrows(vertical),
     tab: S.menu !== "main" && tabsOf(S.menu).length > 1 && arrows(horizontal), ok: S.pad ? "A" : "Enter", back: S.pad ? "B" : "Backspace" };
   return h("div.controls", null,
+    content && content.querySelector("[data-desc]:not([data-desc=''])") && h("footer", { "data-k": "foot" }),
     h("div.hints", null, Object.entries(keys).map(([k, key]) => key && h("span", null, Array.isArray(key) ? key : h("kbd", null, key), t("ui_hint_" + k)))),
     characterTab() && h("div", null, t(S.pad ? "ui_camera_pad" : "ui_camera_keys")));
 }
@@ -143,6 +144,7 @@ function menu() {
   const main = S.menu === "main", root = main && !S.tab;
   const title = main ? t("ui_tab_" + S.tab) : t("place_" + S.menu);
   const body = root ? null : S.state ? [...VIEWS[S.tab](), robButton()] : [note(t("ui_loading"))];
+  const content = !root && h("main", { "data-k": "body-" + S.tab }, body);
   return h("div.backdrop", { "data-k": "menu-" + S.menu, class: "left" },
     h("div.panel", { role: "dialog", "aria-label": root ? t("ui_menu_main") : title, class: S.menu },
       h("header", null, h("div.identity", null, main && !root
@@ -152,9 +154,7 @@ function menu() {
       root ? rootView(tabs) : !main && tabs.length > 1 && h("nav", { "data-k": "nav", role: "tablist" }, tabs.map(tab => h("button", {
         type: "button", role: "tab", "data-act": "tab", "data-arg": tab, "data-k": tab, "aria-selected": String(tab === S.tab),
       }, t("ui_tab_" + tab)))),
-      !root && h("main", { "data-k": "body-" + S.tab }, body),
-      !root && h("footer", { "data-k": "foot" }),
-      controls()));
+      content, controls(content)));
 }
 
 function view() {

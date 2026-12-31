@@ -23,5 +23,5 @@ CnR.addTexts({
   mission_police = { pl = "{FF5555}Policja jest na miejscu. Jesteś poszukiwany.", en = "{FF5555}The police are here. You are wanted." },
   timer_mission = { pl = "Strzelanina", en = "Shootout" },
   ui_fun_mission = { pl = "Strzelanina dla 1-2 osób", en = "Shootout for 1-2 players" },
-  ui_fun_mission_note = { pl = "Trasa do najbliższej z pięciu misji. Weź broń, partner musi być w ekipie. Policja dostaje zgłoszenie.", en = "Route to the nearest of five missions. Bring a gun; a partner must be in your party. Police get an alert." },
+  ui_fun_mission_note = { pl = "GPS do najbliższej z 5. Weź broń. Partner z ekipy. Alarm dla policji.", en = "GPS to nearest of 5. Bring a gun. Party mates only. Police alerted." },
 })

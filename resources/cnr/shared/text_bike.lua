@@ -2,7 +2,7 @@ CnR.addTexts({
   place_bike = { pl = "Tor motocyklowy", en = "Motorcycle course" },
   place_rally = { pl = "Rajd wokół lotniska", en = "Airport rally" },
   ui_fun_bike = { pl = "Tory: motocykl i rajd", en = "Courses: bike and rally" },
-  ui_fun_bike_note = { pl = "Wyznacz trasę do najbliższego toru. Slalom motocyklem albo rajd autem, na czas.", en = "Route to the nearest course. Bike slalom or car rally, against the clock." },
+  ui_fun_bike_note = { pl = "GPS do najbliższego toru. Slalom moto lub rajd autem na czas.", en = "GPS to nearest track. Timed motorbike slalom or car rally." },
   bike_action = { pl = "Rozpocznij przejazd", en = "Start run" },
   bike_route = { pl = "Najbliższy tor jest %d m stąd. Trasa jest na mapie.", en = "Nearest course: %d m away. Check your map." },
   bike_no = { pl = "Zgub gwiazdki i zakończ inne zajęcia przed startem.", en = "Lose your stars and finish other activities before starting." },

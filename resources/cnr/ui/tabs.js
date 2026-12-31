@@ -95,8 +95,7 @@ function shelf(things, kind, blocked) {
 // wiersz wyzwania albo osiągnięcia z paskiem postępu
 const taskRow = (task, label) => h("li.task", { "data-k": task.key, class: task.progress >= task.goal ? "done" : "" },
   h("div.line", null, h("span", null, label), h("b", null, t("ui_progress", task.progress, task.goal))),
-  bar(task.progress / task.goal),
-  h("small", null, `${money(task.money)} · ${task.xp} XP`));
+  h("div.line", null, bar(task.progress / task.goal), h("small", null, `${money(task.money)} · ${task.xp} XP`)));
 
 function gearItem() {
   return item("gear", "gear", "", t("ui_gear"), null, { desc: t("ui_gear_note") });
@@ -147,9 +146,9 @@ function hudTasks() {
 }
 
 function hudSettings(key) {
-  return [head(t("ui_hud_" + key)), h("div.seg", { "data-k": "hud-" + key },
+  return h("div.setting", { "data-k": key }, head(t("ui_hud_" + key)), h("div.seg", { "data-k": "hud-" + key },
     HUD_OPTIONS[key].map(v => button(key === "size" ? v + "%" : t("ui_hud_" + v), "hud", key + ":" + v,
-      { pressed: hudPrefs[key] === v })))];
+      { pressed: hudPrefs[key] === v }))));
 }
 
 // warsztat: S.paint = wybór (-1 = bez zmian), look z gry = to, co auto ma teraz
@@ -451,8 +450,7 @@ const VIEWS = {
   },
 
   weapons() {
-    return [head(t("ui_tab_weapons"), money(st().money)),
-      xpHint(list(S.catalog.weapons)),
+    return [head(t("ui_tab_weapons"), money(st().money), xpHint(list(S.catalog.weapons))),
       S.menu === "market"
         ? shelf(list(S.catalog.weapons).map(w => ({ ...w, price: Math.floor(w.price * S.catalog.market.price) })), "weapon",
           st().stars > S.catalog.market.stars ? t("ui_need_market", S.catalog.market.stars) : null)
@@ -555,10 +553,10 @@ const VIEWS = {
       inParty && note(t("ui_party_driver"), "driver"),
       inParty && h("form.chat", { "data-form": "chat", "data-k": "chat", autocomplete: "off" },
         h("input", { name: "chat", maxlength: 120, placeholder: t("ui_chat"), "aria-label": t("ui_chat") }),
-        button(t("ui_send"), "none", "", { submit: true })),
-      inParty && h("div.actions", { "data-k": "leave" }, S.confirm === "leave"
-        ? [h("span", null, t("ui_leave_confirm")), button(t("ui_leave"), "leave", "", { cls: "danger" }), button(t("ui_cancel"), "unconfirm", "")]
-        : button(t("ui_leave"), "confirm", "leave")),
+        button(t("ui_send"), "none", "", { submit: true }),
+        S.confirm !== "leave" && button(t("ui_leave"), "confirm", "leave")),
+      inParty && S.confirm === "leave" && h("div.actions.sure", { "data-k": "leave" },
+        h("p", null, t("ui_leave_confirm")), button(t("ui_leave"), "leave", "", { cls: "danger" }), button(t("ui_cancel"), "unconfirm", "")),
       head(t("ui_players")),
       !others.length && note(t("ui_no_players"), "nobody"),
       h("ul.rows", { "data-k": "players" }, others.map(q => row("p" + q.id, h("bdi", null, q.name),
@@ -702,8 +700,7 @@ const VIEWS = {
 
   settings() {
     return [
-      head(t("ui_language")),
-      langSwitch(),
+      h("div.setting", { "data-k": "language" }, head(t("ui_language")), langSwitch()),
       Object.keys(HUD_OPTIONS).map(hudSettings),
       head(t("ui_keys")),
       h("dl.keys", null, [[S.catalog.menuKey, "ui_key_menu"], [S.catalog.useKey, "ui_key_use"],
