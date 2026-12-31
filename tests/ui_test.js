@@ -1359,9 +1359,11 @@ const tests = {
     const page = await open();
     await fill(page, { job: {} });
     const goals = () => page.locator(".goals").count();
-    ok(await goals() === 0 && (await text(page, ".me .todo")).includes("0/1") && (await text(page, ".me .todo kbd")) === catalog.tasksKey, "domyślnie jedna linijka obok radaru");
+    ok(await goals() === 0 && (await text(page, ".me .todo")).includes("0/1") && (await text(page, ".me .todo kbd")) === catalog.tasksKey, "domyślnie jeden cel obok radaru");
+    const edges = await page.locator(".todo b, .saved b, .cash b").evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().right));
+    ok(edges.length === 3 && Math.max(...edges) - Math.min(...edges) < 1, "licznik i kwoty wyrównane do prawej");
     eq(await page.locator(".keyline kbd").allInnerTexts(), [catalog.menuKey, catalog.useKey, catalog.chatKey, catalog.boardKey, catalog.tasksKey, catalog.wheelKey], "po wejściu lista klawiszy");
-    ok((await text(page, ".keyline")).includes("/discord"), "komendy na stałe");
+    ok((await text(page, ".keyline")).includes("/help"), "pomoc pod ręką");
     await emit(page, "command", { text: "/rob: napad" });
     ok((await text(page, ".bottom .command")).includes("/rob"), "komenda tego miejsca");
     await emit(page, "command", {});

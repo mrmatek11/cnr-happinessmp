@@ -8,8 +8,6 @@ function liveInvite() {
   return i && Date.now() < S.inviteEnds ? i : null;
 }
 
-// Radar, kasę, gwiazdki, broń i ulicę rysuje gra. Obok radaru na stałe są rola, poziom, XP z paskiem, bonus dnia,
-// bieżące zadanie i gotówka do stracenia. Tylko rada o gwiazdkach znika sama.
 const SHOW_MS = 8000;
 function show(part) {
   S.show[part] = true;
@@ -25,18 +23,22 @@ function hud() {
     h("div.me", { "data-k": "me" },
       S.delta.map(d => h("b.delta", { "data-k": "d" + d.id, class: d.value < 0 ? "down" : "up" }, (d.value > 0 ? "+" : "") + money(d.value))),
       S.show.flee && s.stars > 0 && s.role === "civ" && h("p.flee", { "data-k": "flee" }, t("ui_flee")),
-      tasks && h("p.todo", { "data-k": "todo" }, h("kbd", null, S.catalog.tasksKey), " ", taskName(tasks.now), ` ${num(tasks.now.progress)}/${num(tasks.now.goal)}`),
-      h("div.self", { "data-k": "self", class: s.role }, `${roleName(s.role)}, ${t("ui_level_short", s.level)}`,
+      tasks && h("div.todo", { "data-k": "todo" },
+        h("strong", null, h("kbd", null, S.catalog.tasksKey), tasks.title, h("b", null, taskProgress(tasks.now))),
+        taskName(tasks.now)),
+      h("div.self", { "data-k": "self", class: s.role },
+        h("div.rank", null, roleName(s.role), h("span", null, t("ui_level_short", s.level))),
         h("small.xpline", { "data-k": "xp" }, x.max ? t("ui_max_level") : `${num(s.xp)} / ${num(s.nextXp)} XP`, bar(x.ratio)),
         day.key && h("small.bonus", { "data-k": "bonus" }, `${t("day_" + day.key)} x${dec(day.bonus)}`),
-        h("small.saved", { "data-k": "saved" }, t("ui_bank") + " ", h("b", null, money(s.money))),
-        h("small.cash", { "data-k": "cash", class: s.cash > 0 && "risk" }, t("ui_cash") + " ", h("b", null, money(s.cash)), s.cash > 0 && " " + t("ui_at_risk")))),
+        h("div.saved", null, t("ui_bank"), h("b", null, money(s.money))),
+        h("div.cash", { class: s.cash > 0 && "risk" }, t(s.cash > 0 ? "ui_at_risk" : "ui_cash"), h("b", null, money(s.cash))))),
     mates.length ? h("ul.mates", { "data-k": "mates" }, mates.map(m => h("li", { "data-k": "m" + m.id, class: m.dead ? "hurt" : "" },
       h("bdi", null, m.name),
       h("small", null, m.dead ? t("ui_dead_short") + " " : m.stars > 0 ? `${t("ui_wanted_short")} ${m.stars} ` : "", distance(m.distance))))) : null,
   ];
 }
 
+const taskProgress = task => `${num(task.progress)}/${num(task.goal)}`;
 const taskName = task => t("daily_" + task.key, task.goal).replace(/: \d+$/, ""); // liczbę pokazuje postęp obok
 
 // Tabela graczy, dopóki trzymany jest klawisz. Najwyższy poziom na górze.
@@ -58,7 +60,7 @@ function board() {
 // Jeden odcinek paska na zadanie. Wskazówka: gdzie to zacząć albo co zrobić.
 function goals(g) {
   return h("div.goals", { "data-k": "goals" },
-    h("h2", null, tile("daily"), h("span", null, g.title)),
+    h("h2", null, g.title),
     h("div.segs", null, g.tasks.map(task => bar(task.progress / task.goal))),
     h("ul", null, g.tasks.map(task => h("li", { "data-k": task.key, class: task === g.now ? "now" : task.progress >= task.goal ? "done" : "" },
       h("i.check", null, task.progress >= task.goal && glyph("ok")),
@@ -66,7 +68,7 @@ function goals(g) {
         task === g.now && task.money != null && h("small.payout", null, rewardText(task)),
         task === g.now && g.hint && h("small", null, g.hint),
         task === g.now && g.tab && h("small.key", null, t("ui_key_menu") + " · " + t("ui_tab_" + g.tab))),
-      h("b", null, `${num(task.progress)}/${num(task.goal)}`)))),
+      h("b", null, taskProgress(task))))),
     h("div.line", null, h("small", null, g.note), h("b", null, rewardText(g.reward))));
 }
 
@@ -112,7 +114,7 @@ function bottom() {
         keyHint(prompt.pad ? c.padMenuKey : c.menuKey, prompt.pad ? "ui_key_menu_pad" : "ui_key_menu", "ui_key_menu"),
         keyHint(c.useKey, "ui_key_act"), keyHint(c.chatKey, "ui_key_chat"), keyHint(c.boardKey, "ui_key_board"),
         keyHint(c.tasksKey, tasks ? "ui_key_tasks_hide" : "ui_key_tasks", "ui_key_tasks"), keyHint(c.wheelKey, "ui_key_wheel"),
-        h("span", { "data-k": "help" }, "/help"), h("span", { "data-k": "discord" }, "/discord"))),
+        h("span", { "data-k": "help" }, "/help"))),
   ];
 }
 
