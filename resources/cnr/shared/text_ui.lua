@@ -60,6 +60,7 @@ local texts = {
   ui_rob_wanted = { pl = "Obrabuj: %s (poszukiwanych nie obsługują)", en = "Rob: %s (they don't serve wanted players)" },
   ui_camera_keys = { pl = "J/L lub przeciągnij: obrót · I/K: zoom", en = "J/L or drag: rotate · I/K: zoom" },
   ui_camera_pad = { pl = "LB/RB: obrót", en = "LB/RB: rotate" },
+  ui_hint_shortcuts = { pl = "Skróty", en = "Shortcuts" },
   ui_hint_move = { pl = "Wybór", en = "Move" },
   ui_hint_tab = { pl = "Zakładka", en = "Tab" },
   ui_hint_ok = { pl = "OK", en = "OK" },

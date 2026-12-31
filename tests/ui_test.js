@@ -1260,17 +1260,17 @@ const tests = {
     await page.close();
   },
 
-  async "menu główne: kafelki działów, Backspace i pad"() {
+  async "menu główne: lista, skróty, Backspace i pad"() {
     const page = await open();
     await fill(page);
     const pad = key => emit(page, "pad", { key });
     const focused = () => page.evaluate(() => document.activeElement.dataset.arg);
     await pad("ArrowDown"); // bez menu nic nie robi
     await emit(page, "open", { menu: "main", pad: true });
-    eq([await focused(), await page.locator("main").count()], ["profile", 0], "same kafelki działów");
+    eq([await focused(), await page.locator("main").count()], ["profile", 0], "lista działów");
     ok(!(await text(page, ".hints")).includes("Enter"), "podpowiedzi pada");
     eq(await page.locator(".hints kbd svg.glyph").evaluateAll(icons => icons.map(i => i.parentElement.getAttribute("aria-label"))),
-      ["←", "↑", "↓", "→"], "kierunki siatki jako SVG");
+      ["↑", "↓"], "kierunki listy jako SVG");
     ok(await page.locator(".hints").evaluate(el => {
       const key = el.querySelector("kbd:not([aria-label])");
       return [...el.querySelectorAll("svg")].every(icon => {
@@ -1283,14 +1283,11 @@ const tests = {
     await emit(page, "state", state({ money: 5 }));
     await pad("ArrowDown");
     await emit(page, "state", state());
-    eq(await focused(), "achievements", "w dół o rząd, nowe dane nie ruszają zaznaczenia");
+    eq(await focused(), "gear", "w dół o jeden, nowe dane nie ruszają zaznaczenia");
     const walk = async (...keys) => { for (const k of keys) await pad("Arrow" + k); return focused(); };
-    eq(await walk("Left"), "daily", "w lewo o jeden, także do poprzedniego rzędu");
-    eq(await walk("Right", "Up"), "profile", "w górę o rząd");
-    eq(await walk("Up"), "test", "z góry na dół");
-    eq(await walk("Right"), "profile", "za ostatnim jest pierwszy");
-    eq(await walk("Right", "Right", "Up"), "test", "w niepełnym rzędzie ostatni kafelek");
-    eq(await walk("Down", "Down", "Down", "Down", "Right"), "settings", "krzyżakiem do ustawień");
+    eq(await walk("Up", "Up"), "test", "z góry na dół");
+    eq(await walk("Down"), "profile", "za ostatnim jest pierwszy");
+    eq(await walk("Up", "Up", "Up"), "settings", "krzyżakiem do ustawień");
     await pad("Enter");
     eq(await text(page, "h1"), lua.pl.ui_tab_settings, "A otwiera dział");
     ok(await page.evaluate(() => !!document.activeElement.closest("main")), "fokus w dziale");
@@ -1299,12 +1296,16 @@ const tests = {
     eq(await page.locator("[name=p0]").inputValue(), "a", "Backspace w polu kasuje literę");
     ok((await text(page, ".hints")).includes("Backspace"), "klawiatura zmienia podpowiedzi");
     await pad("Backspace");
-    eq([await focused(), await page.locator("main").count()], ["settings", 0], "B wraca na ten sam kafelek");
+    eq([await focused(), await page.locator("main").count()], ["settings", 0], "B wraca na ten sam wiersz");
     await calls(page);
     await page.keyboard.press("Backspace");
     eq([await calls(page), await page.locator(".panel").count()], [[["close"]], 0], "z listy zamyka");
 
     await emit(page, "open", { menu: "main" });
+    await page.keyboard.press("7");
+    eq(await text(page, "h1"), lua.pl.ui_classic_garage, "7 otwiera garaż");
+    await page.keyboard.press("Backspace");
+    eq(await focused(), "mycars", "powrót na garaż");
     await page.hover(".root [data-arg=party]");
     await page.mouse.move(300, 300);
     await page.hover(".root [data-arg=party]");
@@ -1315,11 +1316,10 @@ const tests = {
         render();
       }, n);
       eq(await page.evaluate(() => {
-        const nav = document.querySelector(".root"), box = nav.getBoundingClientRect(), rows = {};
-        for (const b of nav.children) { const r = b.getBoundingClientRect(); (rows[Math.round(r.top)] ??= []).push(r); }
-        return [Object.keys(rows).length, nav.scrollHeight <= nav.clientHeight,
-          Object.values(rows).every(r => r[0].left - box.left < 4 && box.right - r.at(-1).right < 4)];
-      }), [Math.ceil(n / 3), true, true], "siatka bez dziur i przewijania: " + n);
+        const nav = document.querySelector(".root");
+        return [nav.children.length, nav.scrollHeight <= nav.clientHeight,
+          [...nav.children].every(b => b.scrollWidth <= b.clientWidth)];
+      }), [n, true, true], "lista bez przewijania i przycięć: " + n);
       if (shots) await page.screenshot({ path: path.join(shots, `root-${n}.png`), animations: "disabled" });
     }
     await menu(page);

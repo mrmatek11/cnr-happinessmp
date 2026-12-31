@@ -118,22 +118,31 @@ function bottom() {
 
 // ---------- menu ----------
 
-// Kafelki działów menu głównego, po trzy w rzędzie. W rogu liczba, jeśli dział ma co pokazać.
-const COLUMNS = 3; // tak samo w .root w style.css
+// Lista pod M używa wyłącznie danych, które HUD już otrzymał.
 function rootView(tabs) {
-  const counts = { mycars: list(S.cars?.list).length, party: list(S.party?.members).length, gang: list(S.gang?.members).length, wanted: list(S.wanted).length };
-  return h("nav.root", { "data-k": "root" }, tabs.map(tab => h("button.item", {
+  const s = st(), cars = carInfo(), tasks = list(S.daily?.tasks);
+  const info = {
+    profile: s.level && t("ui_level", s.level),
+    daily: tasks.length && tasks.filter(task => !unfinished(task)).length + " / " + tasks.length,
+    work: s.role && roleName(s.role),
+    mycars: S.cars && cars.owned.length + " / " + cars.slots,
+    party: list(S.party?.members).length, gang: S.gang?.tag,
+    wanted: list(S.wanted).length,
+  };
+  return h("nav.root", { "data-k": "root" }, tabs.map((tab, i) => h("button.item", {
     type: "button", "data-act": "tab", "data-arg": tab, "data-k": tab,
-  }, glyph(tab), h("span.name", null, t("ui_tab_" + tab)), counts[tab] > 0 && h("b.count", null, counts[tab]))));
+    "aria-keyshortcuts": i < 9 ? String(i + 1) : null,
+  }, h("span.idx", null, String(i + 1).padStart(2, "0")), glyph(tab),
+    h("span.name", null, t("ui_tab_" + tab)), h("span.count", null, info[tab] || ""), h("span.next", null, "›"))));
 }
 
-function controls() {
+function controls(root) {
   const arrows = keys => keys.map(([label, angle]) => h("kbd", { "aria-label": label, style: "--angle:" + angle + "deg" }, glyph("arrow")));
   const vertical = [["↑", -90], ["↓", 90]], horizontal = [["←", 180], ["→", 0]];
-  const keys = { move: S.menu === "main" && !S.tab ? arrows([horizontal[0], ...vertical, horizontal[1]]) : arrows(vertical),
-    tab: S.menu !== "main" && tabsOf(S.menu).length > 1 && arrows(horizontal), ok: S.pad ? "A" : "Enter", back: S.pad ? "B" : "Backspace" };
+  const keys = { move: arrows(vertical), shortcuts: root && !S.pad && "1–9",
+    tab: S.menu !== "main" && tabsOf(S.menu).length > 1 && arrows(horizontal), ok: S.pad ? "A" : "Enter", back: S.pad ? "B" : root ? "Esc" : "Backspace" };
   return h("div.controls", null,
-    h("div.hints", null, Object.entries(keys).map(([k, key]) => key && h("span", null, Array.isArray(key) ? key : h("kbd", null, key), t("ui_hint_" + k)))),
+    h("div.hints", null, Object.entries(keys).map(([k, key]) => key && h("span", null, Array.isArray(key) ? key : h("kbd", null, key), t(k === "back" && root ? "ui_close" : "ui_hint_" + k)))),
     characterTab() && h("div", null, t(S.pad ? "ui_camera_pad" : "ui_camera_keys")));
 }
 
@@ -145,11 +154,13 @@ function menu() {
   const classic = main && S.tab === "mycars" && carInfo();
   const title = main ? t("ui_tab_" + S.tab) : t("place_" + S.menu);
   const body = root ? null : S.state ? [...VIEWS[S.tab](), robButton()] : [note(t("ui_loading"))];
-  return h("div.backdrop", { "data-k": "menu-" + S.menu, class: classic ? "classic" : "left" },
+  return h("div.backdrop", { "data-k": "menu-" + S.menu, class: root ? "classic directory" : classic ? "classic" : "left" },
     h("div.panel", { role: "dialog", "aria-label": root ? t("ui_menu_main") : title, class: S.menu },
       h("header", null, h("div.identity", null, main && !root
         && h("button.back", { type: "button", "data-act": "back", "data-k": "back", "aria-label": t("ui_hint_back") }, glyph("back")),
-        logo(), !root && h("h1", null, classic ? t("ui_classic_garage") : title)),
+        logo(), h("h1", null, root ? t("ui_menu_main") : classic ? t("ui_classic_garage") : title)),
+        root && S.account?.name && h("bdi.nick", null, S.account.name),
+        root && S.state && h("span.balance", null, money(S.state.money)),
         classic && h("span.capacity", null, classic.owned.length + " / " + classic.slots),
         h("button.close", { type: "button", "data-act": "close", "aria-label": t("ui_close") }, h("kbd", null, "Esc"))),
       root ? rootView(tabs) : !main && tabs.length > 1 && h("nav", { "data-k": "nav", role: "tablist" }, tabs.map(tab => h("button", {
@@ -157,7 +168,7 @@ function menu() {
       }, t("ui_tab_" + tab)))),
       !root && h("main", { "data-k": "body-" + S.tab }, body),
       !root && h("footer", { "data-k": "foot" }),
-      controls()));
+      controls(root)));
 }
 
 function view() {
@@ -425,7 +436,7 @@ document.addEventListener("mousedown", e => {
 });
 document.addEventListener("mouseup", () => { dragX = null; });
 
-// strzałki: po kafelkach menu głównego; poza nim góra/dół po rzeczach w menu, lewo/prawo po zakładkach (w kolorach i przełącznikach: po nich)
+// strzałki: po liście menu głównego; poza nim góra/dół po rzeczach w menu, lewo/prawo po zakładkach (w kolorach i przełącznikach: po nich)
 // Pad przysyła te same klawisze jako zdarzenia bez isTrusted (RECEIVE.pad).
 document.addEventListener("keydown", e => {
   if (!S.menu) return;
@@ -447,18 +458,16 @@ document.addEventListener("keydown", e => {
       return call("camera", action);
     }
   }
+  if (S.menu === "main" && !S.tab && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey && /^[1-9]$/.test(e.key)) {
+    e.preventDefault();
+    return document.querySelectorAll("#app .root button")[Number(e.key) - 1]?.click();
+  }
   const dir = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
   if (!dir) return;
   const horizontal = e.key === "ArrowLeft" || e.key === "ArrowRight";
   if (horizontal && at.tagName === "INPUT") return;
   e.preventDefault();
   const step = (all, from) => all[(from + dir + all.length) % all.length];
-  const tiles = [...document.querySelectorAll("#app .root button")];
-  if (tiles.length) {
-    const i = Math.max(0, tiles.indexOf(at)), rows = Math.ceil(tiles.length / COLUMNS);
-    const row = (Math.floor(i / COLUMNS) + dir + rows) % rows;
-    return (horizontal ? step(tiles, i) : tiles[Math.min(row * COLUMNS + i % COLUMNS, tiles.length - 1)]).focus();
-  }
   if (horizontal) {
     const group = at.closest(".swatches, .seg, .acts, .actions");
     if (group) return step([...group.querySelectorAll("button")], [...group.querySelectorAll("button")].indexOf(at)).focus();
