@@ -110,9 +110,11 @@ CnR.onPage("track", function(id)
   if tracked == id then track(nil) else track(id) end
 end)
 
+CnR.playerMap = Config.playerMap
+local mapped = {}
 local function forget(target)
   if tracked == target then track(nil) end
-  wantedPlayers[target] = nil
+  mapped[target], wantedPlayers[target] = nil, nil
   CnR.unmark("wanted:" .. target)
   paint(target, 0)
 end
@@ -185,14 +187,22 @@ CnR.command("/wanted", function()
   end
 end)
 
-CnR.hear("cnr:wanted", function(target, name, stars, visible, x, y, z, bounty, huntPrize)
-  if stars == 0 then return forget(target) end
-  wantedPlayers[target] = { name = name, stars = stars, visible = visible, x = x, y = y, z = z, bounty = bounty or 0, huntPrize = huntPrize or bounty or 0, at = System.GetTime() }
-  paint(target, stars)
-  if visible then
-    CnR.marker("wanted:" .. target, x, y, z, 6, false, Config.wanted.levels[stars].colour)
+CnR.hear("cnr:wanted", function(target, name, stars, visible, x, y, z, bounty, huntPrize, colour)
+  local now = System.GetTime()
+  if stars == 0 then
+    wantedPlayers[target] = nil
+    paint(target, 0)
   else
-    if tracked == target then track(nil) end
+    wantedPlayers[target] = { name = name, stars = stars, visible = visible, x = x, y = y, z = z, bounty = bounty or 0, huntPrize = huntPrize or bounty or 0, at = now }
+    paint(target, stars)
+  end
+  if tracked == target and not visible then track(nil) end
+  if not Config.playerMap or colour == nil then colour = visible and stars > 0 and Config.wanted.levels[stars].colour end
+  if colour and CnR.spawned then
+    mapped[target] = now
+    CnR.marker("wanted:" .. target, x, y, z, 6, false, colour, true)
+  else
+    mapped[target] = nil
     CnR.unmark("wanted:" .. target)
   end
 end)
@@ -289,6 +299,9 @@ CnR.loop(function()
       nextSlow = now + 500
       if not CnR.nativeCops then Game.SetMaxWantedLevel(0) end -- liczą się tylko nasze gwiazdki (client/bots.lua)
       if CnR.state.role ~= "cop" then forgetAlarms(); track(nil) end
+      for target, at in pairs(mapped) do
+        if not CnR.spawned or now - at > 3 * Config.wanted.broadcast then forget(target) end
+      end
       for target, w in pairs(wantedPlayers) do -- serwer powtarza co wanted.broadcast; cisza = już go nie ma
         if now - w.at > 3 * Config.wanted.broadcast then forget(target) end
       end

@@ -4,6 +4,8 @@ Config = {
     version = "0.7.19",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
+    playerMap = true,               -- radar i mapa pauzy, NIESPRAWDZONE w grze
+    playerColours = { civ = 1, cop = 3, med = 4, mech = 5, party = 2, wounded = 7, repair = 8 },
     placeEdit = { loadTime = 10000, headingMax = 360 },
     defaultCooldown = 500,          -- między tymi samymi zgłoszeniami jednego gracza
     tick = 250,                     -- co ile serwer sprawdza napady, areszty i zadania

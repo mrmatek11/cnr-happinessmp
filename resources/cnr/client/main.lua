@@ -151,7 +151,7 @@ function CnR.placeBlip(place, sprite, kind)
 end
 
 -- Znacznik na mapie; ten sam klucz przesuwa istniejący. sprite: https://happinessmp.net/docs/game/blips
-function CnR.marker(key, x, y, z, sprite, route, colour)
+function CnR.marker(key, x, y, z, sprite, route, colour, global)
   local blip = markers[key]
   if blip then
     Game.SetBlipCoordinates(blip, x + 0.0, y + 0.0, z + 0.0)
@@ -160,6 +160,7 @@ function CnR.marker(key, x, y, z, sprite, route, colour)
   end
   blip = Game.AddBlipForCoord(x + 0.0, y + 0.0, z + 0.0)
   Game.ChangeBlipSprite(blip, sprite)
+  if global then Game.SetBlipAsShortRange(blip, false) end
   if route then Game.SetRoute(blip, true) end
   if colour then Game.ChangeBlipColour(blip, colour) end
   markers[key] = blip

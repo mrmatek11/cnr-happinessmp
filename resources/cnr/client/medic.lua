@@ -71,7 +71,7 @@ end
 CnR.hear("cnr:med:call", function(target, _, x, y, z, active)
   if not active then return drop(target) end
   calls[target] = { x = x, y = y, z = z }
-  CnR.marker("med" .. target, x, y, z, SPRITE)
+  if not CnR.playerMap then CnR.marker("med" .. target, x, y, z, SPRITE) end
 end)
 
 CnR.hear("cnr:role", function(role)

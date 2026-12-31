@@ -3,20 +3,36 @@ local arrests = {}   -- policjant -> { target, endsAt }
 
 -- gwiazdki --------------------------------------------------------------
 
--- Liczbę gwiazdek (kolor nicku) znają wszyscy, pozycję tylko policja, a od hunt.stars każdy.
+-- Widok mapy jest niezależny od policyjnego GPS i nagród.
+local function onMap(p)
+  return p.account and p.role and not p.leaving
+    and not (p.loadingPlace and System.GetTime() <= p.loadUntil)
+end
+
+local function mapColour(p, viewer)
+  local colours = Config.playerColours
+  if viewer.role == "med" and p.dead then return colours.wounded end
+  if viewer.role == "mech" and p.wreck and p.wreck.called then return colours.repair end
+  if p.stars > 0 then return wanted.levels[p.stars].colour end
+  if CnR.sameParty and CnR.sameParty(p, viewer) then return colours.party end
+  return colours[p.role]
+end
+
 local function showWanted(player)
   local pos = CnR.position(player) -- stara pozycja gubi trop, zamiast udawać aktualną
   for _, other in pairs(CnR.players) do
     local visible = pos ~= nil and player.stars > 0 and other ~= player
       and (other.role == "cop" or player.stars >= hunt.stars)
     local x, y, z = 0, 0, 0
-    if visible then x, y, z = pos.x, pos.y, pos.z end
+    local colour = Config.playerMap and pos and other ~= player and onMap(player) and onMap(other)
+      and mapColour(player, other) or false
+    if visible or colour then x, y, z = pos.x, pos.y, pos.z end
     -- tyle dostanie ten, kto patrzy: policjant za areszt, reszta za zabicie
     local prize = 0
     if visible and other.role ~= "cop" then prize = player.bounty * hunt.bounty
     elseif visible and player.stars >= police.arrestStars then prize = player.bounty * police.bounty end
     CnR.send(other, "cnr:wanted", player.id, player.name, player.stars, visible, x, y, z, prize,
-      visible and player.stars >= hunt.stars and player.bounty * hunt.bounty or 0)
+      visible and player.stars >= hunt.stars and player.bounty * hunt.bounty or 0, colour)
   end
 end
 
@@ -311,7 +327,7 @@ CnR.onReset(function(player)
 end)
 
 CnR.onLeave(function(player)
-  if player.stars == 0 then return end
+  if player.stars == 0 and not Config.playerMap then return end
   for _, other in pairs(CnR.players) do
     CnR.send(other, "cnr:wanted", player.id, player.name, 0, false, 0, 0, 0, 0)
   end
@@ -344,6 +360,11 @@ end)
 
 CnR.every(wanted.broadcast, function()
   local now = System.GetTime()
+  if Config.playerMap then
+    for _, player in pairs(CnR.players) do
+      if player.stars == 0 and player.account and player.role then showWanted(player) end
+    end
+  end
   for _, player in pairs(CnR.players) do
     if player.stars > 0 then
       if now - (player.pos and player.pos.at or player.lastCrimeAt) >= wanted.silentKick then
