@@ -36,6 +36,7 @@ local function paint(...)
 end
 local function said(key, ...) assert(Mock.chat[#Mock.chat].text == CnR.t("pl", key, ...), key .. ": " .. Mock.chat[#Mock.chat].text) end
 local function row() return CnR.carsOf(p)[1] end
+assert(row().health == -1, "stare auto bez zapisanego stanu jest sprawne")
 local function look(c1, c2, gloss, livery, extras)
   local car = row()
   assert(car.colour == c1 and car.colour2 == c2 and car.gloss == gloss and car.livery == livery and car.extras == extras, "zapis")

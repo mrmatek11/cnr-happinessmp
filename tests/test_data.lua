@@ -3,7 +3,11 @@ Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "
 -- baza z pierwszej paczki: bez koloru auta
 Database.Execute([[CREATE TABLE cars (id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL, car_key TEXT NOT NULL,
   UNIQUE (account_id, car_key))]], {})
+Database.Execute("INSERT INTO cars (account_id, car_key) VALUES (999, 'blista')", {})
 Mock.load("server/data", "server/role", "server/account")
+assert(Database.Select("SELECT health FROM cars WHERE account_id = 999 AND car_key = 'blista'", {})[1].health == -1,
+  "stara baza: kolumna stanu dodana, auto sprawne")
+Database.Execute("DELETE FROM cars WHERE account_id = 999", {})
 
 local mates, ups = {}, {}
 CnR.mates = function() return mates end
@@ -490,3 +494,20 @@ assert(two.xp == xpBefore and two.level == CnR.levelFor(xpBefore) and #ups == aw
 Database.Execute = execute
 CnR.addXp(two, 100, true)
 assert(two.xp == xpBefore + 100 and row("Zapis2").xp == two.xp and #ups == awards + 1)
+
+-- Stan prywatnego auta zostaje po wyjściu i powrocie na serwer.
+local hp = join(70, "Auta")
+auth(70, "register", "secret9")
+assert(hp.account and CnR.addCar(hp, "blista", 27))
+CnR.damageTruck(hp, CnR.ownedCar(hp, "blista"), 420)
+assert(CnR.ownedCar(hp, "blista").health == 420)
+assert(Mock.ui(70, "cars").list[1].health == 42 and not Mock.ui(70, "cars").list[1].insurance)
+leave(70)
+local back = join(71, "Auta")
+auth(71, "login", "secret9")
+assert(back.account and CnR.ownedCar(back, "blista").health == 420, "stan auta po powrocie")
+assert(Mock.ui(71, "cars").list[1].health == 42 and not Mock.ui(71, "cars").list[1].insurance)
+CnR.damageTruck(back, CnR.ownedCar(back, "blista"), 0)
+local fee = math.max(Config.carHealth.insuranceMin,
+  math.min(Config.carHealth.insuranceMax, math.floor(Config.cars.blista.price * Config.carHealth.insuranceRate)))
+assert(Mock.ui(71, "cars").list[1].health == 0 and Mock.ui(71, "cars").list[1].insurance == fee, "wrak w panelu")

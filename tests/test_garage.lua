@@ -1,4 +1,4 @@
-Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "server/core", "server/data", "server/shop")
+Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "shared/text_work", "server/core", "server/data", "server/shop")
 local p = Mock.join(1, "civ", 0.0)
 assert(CnR.addCar(p, "blista", 27))
 function CnR.inChase(player) return player.stars > 0 end
@@ -47,6 +47,145 @@ assert(park(Config.base, "burrito"))
 assert(p.garageTruck, "klient mógł odmówić schowania")
 Mock.fire(1, "cnr:car:parked", "burrito")
 assert(not p.garageTruck, "schowana ciężarówka")
+
+-- Stan zwykłych aut, kłamliwy klient, ubezpieczalnia, brak kasy i naprawa właściwego auta.
+Database.Execute([[INSERT OR IGNORE INTO accounts (id, name, rockstar_id, salt, hash, money, created_at, seen_at)
+  VALUES (1, 'nick1', 'rs1', '', '', 5000, 0, 0)]], {})
+p.account, p.money, p.role, p.dead, p.stars, p.cooldowns = 1, 5000, "civ", false, 0, {}
+assert(CnR.addCar(p, "faggio", 1))
+local function step(ms) Mock.now = Mock.now + (ms or 1000) end
+local function fire(name, ...)
+  step(Config.defaultCooldown + 1)
+  Mock.fire(p.id, name, ...)
+end
+local function callCar(key)
+  p.cooldowns.car, p.cooldowns.carWreck = nil, nil
+  step(1000)
+  CnR.allowTeleport(p, Config.base.x, Config.base.y, Config.base.z)
+  p.pos.at = Mock.now
+  Mock.sent = {}
+  Mock.fire(p.id, "cnr:car:call", key)
+  Mock.waitCar(p)
+  return assert(Mock.last(p.id, "cnr:car:spawn"))
+end
+local function entry(key)
+  for _, car in ipairs(Mock.ui(p.id, "cars").list) do if car.key == key then return car end end
+end
+local function damage(issue, value) fire("cnr:car:health", issue, value) end
+local function lastSaid(key, ...) return Mock.chat[#Mock.chat].text == CnR.t("pl", key, ...) end
+
+local first = callCar("blista")
+local issue = first[9]
+assert(first[8] == -1 and p.garageTruck and p.garageTruck.car_key == "blista", "stare auto sprawne")
+damage(issue + 1, 100)
+assert(CnR.ownedCar(p, "blista").health == -1, "obcy numer wydania")
+damage(issue, 700)
+assert(CnR.ownedCar(p, "blista").health == 700)
+damage(issue, 900)
+assert(CnR.ownedCar(p, "blista").health == 700, "kłamliwy wzrost")
+assert(entry("blista").health == 70 and not entry("blista").insurance)
+local truck = callCar("burrito")
+assert(truck[8] == -1 and CnR.ownedCar(p, "blista").health == 700, "zamiana auta")
+local second = callCar("blista")
+assert(second[8] == 700 and second[9] ~= issue, "rozbite przyjeżdża z zapisanym stanem")
+damage(issue, 100)
+assert(CnR.ownedCar(p, "blista").health == 700, "stary numer po nowym wezwaniu")
+damage(second[9], 600)
+assert(CnR.ownedCar(p, "blista").health == 600)
+step(1000)
+CnR.allowTeleport(p, Config.base.x, Config.base.y, Config.base.z)
+p.pos.at = Mock.now
+Mock.fire(p.id, "cnr:car:park", "blista")
+Mock.fire(p.id, "cnr:car:parked", "blista")
+p.dead = true
+CnR.reset(p)
+p.dead = false
+assert(CnR.ownedCar(p, "blista").health == 600, "schowanie i śmierć nie naprawiają")
+local third = callCar("blista")
+assert(third[8] == 600)
+damage(third[9], 0)
+assert(CnR.ownedCar(p, "blista").health == 0)
+local blistaFee = math.max(Config.carHealth.insuranceMin,
+  math.min(Config.carHealth.insuranceMax, math.floor(Config.cars.blista.price * Config.carHealth.insuranceRate)))
+assert(entry("blista").health == 0 and entry("blista").insurance == blistaFee, "panel z zniszczonym autem")
+assert(CnR.insuranceFee("faggio") == Config.carHealth.insuranceMin and CnR.insuranceFee("superd2") == Config.carHealth.insuranceMax)
+
+-- Ubezpieczalnia odmawia dla dobrego stanu i dla ciężarówki.
+local money = p.money
+fire("cnr:car:insure", "faggio")
+assert(lastSaid("car_insure_good") and p.money == money and CnR.ownedCar(p, "faggio").health == -1)
+fire("cnr:car:insure", "burrito")
+assert(lastSaid("car_insure_truck") and p.money == money)
+
+-- Brak kasy: zniszczone zwykłe auto i tak da się wezwać, ledwo jeżdżące.
+p.money = 0
+Database.Execute("UPDATE accounts SET money = 0 WHERE id = 1", {})
+fire("cnr:car:insure", "blista")
+assert(lastSaid("no_money") and CnR.ownedCar(p, "blista").health == 0)
+local limp = callCar("blista")
+assert(limp[8] == Config.carHealth.limp and limp[9] ~= third[9], "ledwo jeżdżące bez kasy")
+assert(CnR.ownedCar(p, "blista").health == 0, "zapis dalej zniszczony")
+damage(third[9], 500)
+assert(CnR.ownedCar(p, "blista").health == 0, "stary wrak nie zgłasza stanu")
+
+-- Opłata cofa zniszczenie, a stary wrak przestaje być śledzony.
+p.money = 1000
+Database.Execute("UPDATE accounts SET money = 1000 WHERE id = 1", {})
+fire("cnr:car:insure", "blista")
+assert(p.money == 1000 - blistaFee and Database.Select("SELECT money FROM accounts WHERE id = 1", {})[1].money == 1000 - blistaFee)
+assert(CnR.ownedCar(p, "blista").health == Config.carHealth.full and lastSaid("car_insured", CnR.t("pl", "item_blista"), blistaFee))
+assert(not p.garageTruck, "stary wrak nie jest śledzony")
+assert(entry("blista").health == 100 and not entry("blista").insurance)
+fire("cnr:car:health", limp[9], 0)
+assert(CnR.ownedCar(p, "blista").health == Config.carHealth.full and not p.garageTruck)
+local full = callCar("blista")
+assert(full[8] == Config.carHealth.full and full[9] ~= limp[9], "po ubezpieczeniu zwykłe wezwanie")
+money = p.money
+fire("cnr:car:insure", "blista")
+assert(lastSaid("car_insure_good") and p.money == money)
+
+-- Błąd bazy przy płatności: bez potrącenia i bez naprawy.
+local fullIssue = full[9]
+damage(fullIssue, 0)
+assert(CnR.ownedCar(p, "blista").health == 0)
+p.money = 1000
+Database.Execute("UPDATE accounts SET money = 1000 WHERE id = 1", {})
+Database.Execute("CREATE TRIGGER reject_health BEFORE UPDATE OF health ON cars BEGIN SELECT RAISE(ABORT,'test'); END", {})
+fire("cnr:car:insure", "blista")
+assert(CnR.ownedCar(p, "blista").health == 0 and p.money == 1000
+  and Database.Select("SELECT money FROM accounts WHERE id = 1", {})[1].money == 1000, "błąd bazy przy płatności")
+assert(lastSaid("payment_failed"))
+Database.Execute("DROP TRIGGER reject_health", {})
+
+-- Dwa auta: warsztat i mechanik naprawiają stan właściwego auta, nie innego.
+local fag = callCar("faggio")
+assert(fag[8] == -1)
+damage(fag[9], 800)
+assert(CnR.ownedCar(p, "faggio").health == 800 and CnR.ownedCar(p, "blista").health == 0)
+local garage
+for _, place in ipairs(Config.places) do
+  if place.kind == "garage" and not place.disabled then garage = place break end
+end
+step(1000)
+CnR.allowTeleport(p, garage.x, garage.y, garage.z)
+p.pos.at = Mock.now
+p.money = 2000
+Database.Execute("UPDATE accounts SET money = 2000 WHERE id = 1", {})
+Mock.fire(p.id, "cnr:goods:buy", "repair")
+assert(p.repairPaid and p.money == 2000 - Config.goods.repair.price)
+Mock.fire(p.id, "cnr:car:repaired", fullIssue)
+assert(CnR.ownedCar(p, "faggio").health == 800, "opłacona naprawa innego auta")
+step(1000)
+Mock.fire(p.id, "cnr:goods:buy", "repair")
+Mock.fire(p.id, "cnr:car:repaired", fag[9])
+assert(CnR.ownedCar(p, "faggio").health == Config.carHealth.full and CnR.ownedCar(p, "blista").health == 0,
+  "warsztat naprawia właściwe auto")
+damage(fag[9], 600)
+CnR.fixTruck(p, fullIssue)
+assert(CnR.ownedCar(p, "faggio").health == 600, "mechanik z obcym numerem")
+CnR.fixTruck(p, fag[9])
+assert(CnR.ownedCar(p, "faggio").health == Config.carHealth.full and CnR.ownedCar(p, "blista").health == 0,
+  "mechanik naprawia właściwe auto")
 
 if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")

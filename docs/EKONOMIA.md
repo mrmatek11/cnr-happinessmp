@@ -41,6 +41,8 @@ Szpital pobiera raz 2% sumy banku i zachowanej gotówki, zaokrąglone w dół do
 
 Naprawa kosztuje $250. W warsztacie lakier kosztuje $400, połysk $150, malowanie $500, dodatki $200, a zgubienie policji dodatkowo $500 za gwiazdkę (do 3, raz na 10 min). Za sprzedaż auta wraca połowa ceny zaokrąglona w dół. Garaż ma jedno miejsce na starcie i kolejne co trzy poziomy. Parkowanie nic nie kosztuje.
 
+Ubezpieczalnia w M → Moje auta naprawia zniszczone zwykłe auto (stan 0 albo poniżej 10% pełnego, `Config.carHealth.wreckBelow`) do pełna za 10% ceny auta, najmniej $200 i najwięcej $2000 (`Config.carHealth.insuranceRate`, `insuranceMin`, `insuranceMax`). Przykładowo Blista $250, Faggio $200, drogie auto $2000. Ciężarówki nadal odzyskuje się u dyspozytora za `recovery` ze swojej ceny. Zniszczone zwykłe auto bez opłaty można wezwać: przyjeżdża z `Config.carHealth.limp` (NIESPRAWDZONE w grze). Mechanik i warsztat naprawiają zapisany stan właściwego auta.
+
 ## Powtarzanie aresztu
 
 Pierwsza wypłata otwiera okno dla obu kont, także po zmianie ról lub ponownym wejściu. Pieniądze i XP maleją razem. Przy sześciu potwierdzonych gwiazdkach bez premii kolejne wypłaty to $1350, $675, $337 i $337 oraz 240, 120, 60 i 60 XP. Potem do końca okna para dostaje zero. Zabicie przez gracza zachowuje dotychczasową blokadę wspólną z aresztem. Swoja ekipa i niepotwierdzone gwiazdki nie dają wypłaty.

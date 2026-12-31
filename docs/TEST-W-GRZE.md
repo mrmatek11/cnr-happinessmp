@@ -16,6 +16,14 @@ Do pierwszych prób wystarczy jeden PC. Wypłaty zależne od IP sprawdź na dwó
 2. Około 2 s po pojawieniu się pierwszych przeciwników sprawdź pojedynczy wpis `[cnr] mission_dragon roomZero=0 roomNonzero=24` i analogicznie Lost (0 i 18). Liczby dotyczą aktualnie widocznych dla skryptu postaci. W magazynie przy pełnej obsadzie oczekuj 1 i 17. Sprawdź nr 2 na zewnątrz oraz 6 i 7 przy bocznej sali. W ruinach szpitala i na budowie brak klucza jest oczekiwany.
 3. Podejdź do sprzedawców w sklepach, Burger Shot, barach, klubach i banku. Sprawdź widoczność i rozmowę również po odejściu i powrocie.
 
+### Auta, stan i ubezpieczalnia (NIESPRAWDZONE w grze)
+
+1. Uszkodź zwykłe prywatne auto (karoseria i osobno silnik). Sprawdź stan w procentach w **M → Moje auta**. Schowaj, wyjdź z serwera i wróć, przywołaj auto: przyjeżdża w tym samym stanie (karoseria i silnik z tym samym zapisanym stanem). Ponów wezwanie, zamień na inne auto, wpisz `/quit`, zgiń i wyjdź: stan się nie podnosi.
+2. Zniszcz zwykłe auto albo zostaw je poniżej 10%. W Moich autach pojawia się przycisk **Ubezpieczalnia: $X** (10% ceny, najmniej $200, najwięcej $2000). Zapłać: stan wraca do 100%, przycisk znika, zwykłe wezwanie podstawia pełne auto. Powtórz, gdy wrak stoi jeszcze w świecie: ma zniknąć, a nie zostać drugim sprawnym autem. Spróbuj ubezpieczyć auto w dobrym stanie i ciężarówkę: odmowa bez opłaty.
+3. Bez pieniędzy na ubezpieczenie wezwij zniszczone zwykłe auto: przyjeżdża ledwo jeżdżące (`Config.carHealth.limp`, NIESPRAWDZONE: sprawdź, czy nie płonie i da się jeździć). Ciężarówka nadal wymaga `/recover` u dyspozytora.
+4. Z dwoma autami w garażu uszkodź oba. Napraw jedno u mechanika, potem drugie w warsztacie: zapis zmienia się tylko we właściwym aucie (po numerze wydania). Sprawdź, że zapłata za naprawę innego auta niczego nie podnosi.
+5. Sprawdź PL i EN: stan przy aucie, przycisk ubezpieczalni, listę z kluczami strzałek, wszystkie dzisiejsze akcje oraz kafelki M po trzy w rzędzie. Sprawdź kłamliwy klient: starszy numer wydania i wzrost stanu są odrzucane.
+
 ### 0.7.11 — przywołanie (dojazd własnego auta potwierdzony)
 
 1. Daleko od bazy zamów aktywne auto przez M → Moje auta i od razu ponów przez `/car KLUCZ`. Sprawdź jeden licznik, co najmniej 15 s, jeden pojazd, wygląd i ikonę. Powtórz dla policjanta przez menu pracy i `/service`. Sprawdź PL i EN oraz trzy kafelki w rzędzie.

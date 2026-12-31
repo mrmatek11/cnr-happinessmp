@@ -51,7 +51,7 @@ const { catalog } = lua;
 const ARGS = {
   "cnr:achievements": 1,
   "cnr:auth": 2, "cnr:access": 1, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:starter": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
-  "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 1, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
+  "cnr:car:call": 1, "cnr:car:insure": 1, "cnr:goods:buy": 1, "cnr:car:service": 1, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
   "cnr:company": 2, "cnr:trucker": 0, "cnr:trucker:load": 1, "cnr:trucker:own": 1, "cnr:trucker:recover": 1, "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:meet": 0, "cnr:club": 0, "cnr:jump": 0, "cnr:mission": 0, "cnr:bike": 0, "cnr:dance": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:mech:request": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
   "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4, "cnr:forget": 0,
   "cnr:gang": 1, "cnr:gang:create": 3, "cnr:gang:invite": 1, "cnr:gang:accept": 0, "cnr:gang:leave": 0, "cnr:gang:member": 2,
@@ -824,6 +824,37 @@ const tests = {
     eq(await page.locator("[data-act=park]").count(), 0, "schowane");
     eq(page.errors, [], "błędy JS");
     await page.close();
+  },
+
+  async "moje auta: stan procent i ubezpieczalnia"() {
+    for (const lang of ["pl", "en"]) {
+      const page = await open(1280, 720, lang);
+      await fill(page, { job: {}, cars: { list: [
+        { key: "blista", colour: 133, health: 43 },
+        { key: "faggio", colour: 27, health: 0, insurance: 200 }], slots: 3 } });
+      await menu(page, "main");
+      await tab(page, "mycars");
+      await noMissing(page, "moje auta " + lang);
+      await noOverflow(page, "moje auta " + lang);
+      const body = await text(page, "main");
+      const stateText = n => lua[lang].ui_car_state.replace("%d", String(n)).replace("%%", "%");
+      ok(body.includes(stateText(43)), "stan w procentach");
+      ok(body.includes(stateText(0)), "stan wraka");
+      eq(await page.locator("[data-act=callcar]").count(), 2, "oba auta można wezwać");
+      eq(await page.locator("[data-act=insurecar]").count(), 1, "ubezpieczalnia tylko przy zniszczonym");
+      eq(await text(page, "[data-act=insurecar]"), lua[lang].ui_insurance.replace("%s", "$200"), "przycisk ubezpieczalni");
+      await page.locator("[data-act=callcar][data-arg=faggio]").focus();
+      await page.keyboard.press("ArrowDown");
+      eq(await page.evaluate(() => document.activeElement.dataset.act), "insurecar", "strzałki dochodzą do ubezpieczalni");
+      await page.keyboard.press("Enter");
+      eq(await sends(page), [["cnr:car:insure", "faggio"]], "zamówienie ubezpieczalni");
+      await page.click("[data-act=callcar][data-arg=faggio]");
+      eq(await sends(page), [["cnr:car:call", "faggio"]], "wezwanie zniszczonego auta");
+      await emit(page, "state", state({ role: "cop" }));
+      eq(await page.locator("[data-act=insurecar]").getAttribute("aria-disabled"), "true", "tylko cywil");
+      eq(page.errors, [], "błędy JS");
+      await page.close();
+    }
   },
 
   async "ekwipunek: stan, wybór broni i broń służbowa"() {

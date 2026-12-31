@@ -120,7 +120,11 @@ CnR.hear("cnr:trucker:spawn", function(slot, name, base, id, colour, key, health
       private = key
       CnR.dispatchCar(truck, key, id)
       CnR.paint(truck, colour, second >= 0 and second or colour, gloss, livery, extras)
-      if health > 0 then Game.SetCarHealth(truck, health) end -- NIESPRAWDZONE w grze
+      if health > 0 then -- NIESPRAWDZONE w grze
+        local saved = math.floor(health)
+        Game.SetCarHealth(truck, saved)
+        Game.SetEngineHealth(truck, saved + 0.0) -- uszkodzenie silnika idzie za ogólnym stanem auta
+      end
     elseif colour then Game.ChangeCarColour(truck, colour, colour) end -- NIESPRAWDZONE w grze
     local _, char = CnR.me()
     Game.WarpCharIntoCar(char, truck)
@@ -177,7 +181,8 @@ Events.Subscribe("scriptInit", function()
           local _, char = CnR.me()
           local driver = Game.GetDriverOfCar(truck) == char
           Game.FreezeCarPosition(truck, not driver)
-          Events.CallRemote("cnr:trucker:state", { driver, Game.GetCarHealth(truck), issue })
+          local health = math.min(Game.GetCarHealth(truck), math.floor(Game.GetEngineHealth(truck)))
+          Events.CallRemote("cnr:trucker:state", { driver, health, issue })
         end
       end
       local near

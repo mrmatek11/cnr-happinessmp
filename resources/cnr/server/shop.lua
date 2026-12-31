@@ -42,17 +42,41 @@ CnR.onReset(function(p)
   if p.carUndo then p.carUndo.stale = true end -- odmowa odda jeszcze starą ciężarówkę, ale nie ponowi wydania
 end)
 
--- Bez warunku roli: prywatna ciężarówka stoi w świecie także wtedy, gdy właściciel jest na służbie.
+-- Bez warunku roli: prywatne auto stoi w świecie także wtedy, gdy właściciel jest na służbie.
 CnR.on("cnr:car:health", { CnR.int(1), CnR.num() }, {}, function(p, id, health)
   local car = p.garageTruck
   if car and car.issue == id then CnR.damageTruck(p, car, health) end
 end)
 
--- Klient naprawił auto z opłaconej naprawy; 0 = to nie śledzona ciężarówka. Jedna opłata, jedno potwierdzenie.
+-- Klient naprawił auto z opłaconej naprawy; 0 = to nie śledzone auto. Jedna opłata, jedno potwierdzenie.
 CnR.on("cnr:car:repaired", { CnR.int(0) }, { cooldown = 0 }, function(p, issue)
   if not p.repairPaid then return end
   p.repairPaid = nil
   CnR.fixTruck(p, issue)
+end)
+
+-- Ubezpieczalnia zwykłego auta w M > Moje auta. Ciężarówki zostają przy /recover.
+CnR.on("cnr:car:insure", { CnR.str(16) }, { role = "civ", alive = true }, function(player, key)
+  local car = Config.cars[key]
+  if not car then return end
+  if car.group == "trucks" then return CnR.say(player, "car_insure_truck") end
+  local owned = ownedCar(player, key)
+  if not owned then return CnR.say(player, "car_not_owned") end
+  if not CnR.carWrecked(owned.health) then return CnR.say(player, "car_insure_good") end
+  local fee = CnR.insuranceFee(key)
+  if not fee or fee <= 0 or fee >= car.price then return end
+  if player.money < fee then return CnR.say(player, "no_money") end
+  if not CnR.addMoney(player, -fee, function() return CnR.insureCar(player, key) end) then
+    return CnR.say(player, "payment_failed")
+  end
+  -- Stary wrak w świecie nie może dalej zgłaszać szkód ani stać się drugim autem po wezwaniu.
+  local tracked = player.garageTruck
+  if tracked and tracked.car_key == key then
+    player.garageTruck = nil
+    if player.carIssue == tracked.issue then player.carIssue = nil end
+  end
+  CnR.sendCars(player)
+  CnR.say(player, "car_insured", CnR.t(player.lang, "item_" .. key), fee)
 end)
 
 -- Auto naprawdę stoi; 0 = wydanie bez numeru. Dopiero teraz liczy się do wyzwań.
@@ -152,7 +176,8 @@ CnR.on("cnr:car:call", { CnR.str(16) }, { role = "civ", alive = true }, function
   if not car then return end
   local owned = ownedCar(p, key)
   if not owned then return CnR.say(p, "car_not_owned") end
-  if owned.health == 0 then return CnR.say(p, "truck_wreck", key, car.recovery) end
+  -- Zwykłe zniszczone auto można wezwać (przyjedzie ledwo jeżdżące); ciężarówka wraca przez /recover.
+  if car.group == "trucks" and owned.health == 0 then return CnR.say(p, "truck_wreck", key, car.recovery) end
   order(p, car, key)
 end)
 
@@ -207,13 +232,15 @@ local function deliver(p, call)
     if p.role ~= "civ" then return CnR.say(p, "car_blocked") end
     local owned = ownedCar(p, key)
     if not owned then return CnR.say(p, "car_not_owned") end
-    if owned.health == 0 then return CnR.say(p, "truck_wreck", key, car.recovery) end
+    if car.group == "trucks" and owned.health == 0 then return CnR.say(p, "truck_wreck", key, car.recovery) end
     local old = p.garageTruck
     local undo = { role = call.role, truck = old, issue = old and old.issue, car = car, key = key }
     owned.issue = CnR.carIssue(p)
     undo.id, p.carUndo = owned.issue, undo
-    p.garageTruck = car.group == "trucks" and owned or nil
-    CnR.send(p, "cnr:car:spawn", car.model, owned.colour, key, owned.colour2, owned.gloss, owned.livery, owned.extras, owned.health, owned.issue)
+    p.garageTruck = owned
+    local health = owned.health
+    if car.group ~= "trucks" and CnR.carWrecked(health) then health = Config.carHealth.limp end
+    CnR.send(p, "cnr:car:spawn", car.model, owned.colour, key, owned.colour2, owned.gloss, owned.livery, owned.extras, health, owned.issue)
   else
     if CnR.rankOf(p) < car.level then return CnR.say(p, "low_rank", car.level) end
     local issue = CnR.carIssue(p)

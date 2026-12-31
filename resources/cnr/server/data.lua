@@ -244,29 +244,67 @@ function CnR.ownedCar(player, key)
   end
 end
 
+local function fullHealth(key)
+  local spec = Config.cars[key]
+  return spec and spec.group == "trucks" and Config.trucker.full or Config.carHealth.full
+end
+
+function CnR.carFull(key)
+  return fullHealth(key)
+end
+
+-- -1 = auto sprzed zapisu stanu, czyli pełne. 0 = wrak. Poniżej progu z configu też jest zniszczone.
+function CnR.carWrecked(health)
+  return type(health) == "number" and health >= 0 and health < Config.carHealth.wreckBelow
+end
+
+-- Zwykłe auta płacą ubezpieczenie; ciężarówki zostają przy swoim recovery.
+function CnR.insuranceFee(key)
+  local car = Config.cars[key]
+  if not car or car.group == "trucks" then return end
+  local cfg = Config.carHealth
+  return math.max(cfg.insuranceMin, math.min(cfg.insuranceMax, math.floor(car.price * cfg.insuranceRate)))
+end
+
 function CnR.damageTruck(p, car, value)
   local health = math.max(0, math.floor(value))
-  if health >= (car.health < 0 and Config.trucker.full or car.health) then return end
+  local full = fullHealth(car.car_key)
+  if health >= (car.health < 0 and full or car.health) then return end
   if Database.Execute([[UPDATE cars SET health = ? WHERE account_id = ? AND car_key = ?
     AND (health < 0 OR health > ?)]], { health, p.account, car.car_key, health }) == 1 then
     car.health = health
+    CnR.sendCars(p)
   end
 end
 
--- Naprawa w warsztacie albo u mechanika cofa zapisane szkody. Wraka nie rusza: ten wraca przez /recover.
+-- Naprawa w warsztacie albo u mechanika cofa zapisane szkody. Wraka nie rusza: zwykłe auta mają ubezpieczalnię, ciężarówki /recover.
 -- issue = numer wydania naprawionego auta; inne auto (0) niczego nie zmienia.
 function CnR.fixTruck(p, issue)
   local car, j = p.garageTruck, p.job
   if not car or car.issue ~= issue then car = j and j.own and j.issue == issue and j.vehicle end
-  if car and Database.Execute("UPDATE cars SET health = ? WHERE account_id = ? AND car_key = ? AND health > 0",
-    { Config.trucker.full, p.account, car.car_key }) == 1 then
-    car.health = Config.trucker.full
+  if car then
+    local full = fullHealth(car.car_key)
+    if Database.Execute("UPDATE cars SET health = ? WHERE account_id = ? AND car_key = ? AND health > 0",
+      { full, p.account, car.car_key }) == 1 then
+      car.health = full
+      CnR.sendCars(p)
+    end
   end
 end
 
 function CnR.restoreTruck(p, key)
-  return Database.Execute("UPDATE cars SET health = ? WHERE account_id = ? AND car_key = ? AND health = 0",
+  local ok = Database.Execute("UPDATE cars SET health = ? WHERE account_id = ? AND car_key = ? AND health = 0",
     { Config.trucker.full, p.account, key }) == 1
+  if ok then CnR.sendCars(p) end
+  return ok
+end
+
+-- Ubezpieczalnia zwykłego auta: pełny stan tylko dla zniszczonego (wrak albo poniżej progu).
+function CnR.insureCar(p, key)
+  local spec = Config.cars[key]
+  if not spec or spec.group == "trucks" then return false end
+  return Database.Execute([[UPDATE cars SET health = ? WHERE account_id = ? AND car_key = ?
+    AND health >= 0 AND health < ?]], { fullHealth(key), p.account, key, Config.carHealth.wreckBelow }) == 1
 end
 
 function CnR.addCar(player, key, colour)
@@ -349,7 +387,13 @@ end
 
 function CnR.sendCars(player)
   local list = {}
-  for i, car in ipairs(CnR.carsOf(player)) do list[i] = { key = car.car_key, colour = car.colour } end
+  for i, car in ipairs(CnR.carsOf(player)) do
+    local full = fullHealth(car.car_key)
+    local health = car.health < 0 and full or math.max(0, math.min(full, car.health))
+    local entry = { key = car.car_key, colour = car.colour, health = math.floor(health * 100 / full) }
+    if CnR.carWrecked(car.health) then entry.insurance = CnR.insuranceFee(car.car_key) end
+    list[i] = entry
+  end
   CnR.sendUi(player, "cars", { list = list, slots = CnR.carSlots(player), starter = CnR.starterKey(player) })
 end
 

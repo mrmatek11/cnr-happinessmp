@@ -415,11 +415,16 @@ const VIEWS = {
       head(t("ui_tab_mycars"), t("ui_slots", free, slots)),
       !civ && note(reason, "civ"),
       starterChoice() || (!owned.length && note(t("ui_no_cars"), "none")),
-      owned.length > 0 && h("ul.items.fleet", { "data-k": "fleet" }, owned.map(car => {
+      owned.length > 0 && h("ul.items.fleet", { "data-k": "fleet" }, owned.flatMap(car => {
         const active = S.activeCar === car.key, group = model(car)?.group;
-        return item(car.key, "callcar", car.key, [h("i.dot", { style: "background:" + colourHex(car.colour) }), carName(model(car) || car)],
-          [group && h("small", null, t("ui_" + group)), h("span.status", null, t(active ? "ui_out" : "ui_parked"))],
+        const state = car.health === undefined ? 100 : Math.max(0, Math.min(100, Math.round(num(car.health))));
+        const row = item(car.key, "callcar", car.key, [h("i.dot", { style: "background:" + colourHex(car.colour) }), carName(model(car) || car)],
+          [group && h("small", null, t("ui_" + group)), h("small", { "data-k": "state-" + car.key }, t("ui_car_state", state)),
+            h("span.status", null, t(active ? "ui_out" : "ui_parked"))],
           { reason, desc: t(active ? "ui_recall" : "ui_call"), cls: active ? "outside" : "" });
+        const insure = num(car.insurance) > 0 && item("insure-" + car.key, "insurecar", car.key,
+          t("ui_insurance", money(car.insurance)), null, { reason, desc: t("ui_insurance_note") });
+        return insure ? [row, insure] : [row];
       })),
       h("ul.items", { "data-k": "carhelp" },
         out && civ && item("park", "park", "", t("ui_park"), null, { reason: needClean() }),

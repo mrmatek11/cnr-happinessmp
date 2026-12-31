@@ -192,7 +192,7 @@ local garageIssue, lastHealth, wreckIssue, truckIssue
 CnR.hear("cnr:car:wait", function(ms) CnR.timer("car", ms) end)
 local function setCar(handle, key, issue, health)
   wreckIssue = issue
-  garageIssue = key and Config.cars[key].group == "trucks" and issue or nil
+  garageIssue = key and issue or nil
   lastHealth, truckIssue = health, garageIssue
   car, privateKey = handle, key
   if CnR.ui then CnR.ui("garage", { active = key }) end
@@ -208,7 +208,7 @@ function CnR.privateKey(handle)
   if handle == car and exists() then return privateKey end
 end
 
--- numer wydania własnej ciężarówki (z garażu albo z kursu), 0 = to inne auto
+-- numer wydania prywatnego auta (zwykłego z garażu albo ciężarówki z kursu), 0 = to inne auto
 function CnR.truckIssue(handle)
   return handle == car and exists() and truckIssue or 0
 end
@@ -449,7 +449,11 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
     end
     setCar(handle, request.key, issue, health)
     Events.CallRemote("cnr:car:ready", { issue or 0 })
-    if garageIssue and health > 0 then Game.SetCarHealth(handle, health) end -- NIESPRAWDZONE w grze
+    if garageIssue and health and health > 0 then -- NIESPRAWDZONE w grze
+      local saved = math.floor(health)
+      Game.SetCarHealth(handle, saved)
+      Game.SetEngineHealth(handle, saved + 0.0) -- uszkodzenie silnika idzie za ogólnym stanem auta
+    end
     if colour >= 0 then CnR.paint(car, colour, (colour2 or -1) >= 0 and colour2 or colour, gloss, livery, extras) end
     Game.MarkModelAsNoLongerNeeded(model)
     Thread.Pause(2000)
@@ -487,9 +491,12 @@ Events.Subscribe("scriptInit", function()
           wreckIssue = nil
         end
         if garageIssue and exists() then -- auto, które samo zniknęło, to nie wrak
-          -- NIESPRAWDZONE w grze: stan prywatnej ciężarówki poza kursem.
-          local health = not Game.IsCarDead(car) and Game.GetCarHealth(car) or 0
-          if health < (lastHealth < 0 and Config.trucker.full or lastHealth) then
+          -- NIESPRAWDZONE w grze: zapisany stan prywatnego auta; silnik liczy się jak karoseria.
+          local health = 0
+          if not Game.IsCarDead(car) then
+            health = math.min(Game.GetCarHealth(car), math.floor(Game.GetEngineHealth(car)))
+          end
+          if health < (lastHealth < 0 and Config.carHealth.full or lastHealth) then
             Events.CallRemote("cnr:car:health", { garageIssue, health })
           end
           lastHealth = health -- rośnie po naprawie

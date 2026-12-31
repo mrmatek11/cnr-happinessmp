@@ -729,6 +729,16 @@ Config = {
     patrol = { respawn = 120000, retry = 5000, distance = 55, sync = 125, take = 3, height = 6, tick = 500 },
     carCall = { wait = 15000, wreck = 45000, combat = 10000, nodes = 12, radius = 40, height = 4, clearance = 5, retryDelay = 5000, retries = 3, giveUp = 10000 },
     carCooldown = 60000,
+    -- Stan prywatnych aut (zwykłych i ciężarówek). Pełne zdrowie = 1000, jak Config.trucker.full.
+    -- -1 w bazie to auto sprzed zapisu stanu i znaczy pełne; uszkodzenie silnika idzie za tym samym stanem (min).
+    carHealth = {
+        full = 1000,
+        wreckBelow = 100,        -- poniżej 10% (także wrak 0) zwykłe auto jest zniszczone i ma ubezpieczalnię
+        insuranceRate = 0.10,    -- część ceny auta
+        insuranceMin = 200,
+        insuranceMax = 2000,
+        limp = 300,              -- zniszczone zwykłe auto bez naprawy przyjeżdża ledwo jeżdżące; NIESPRAWDZONE w grze
+    },
     garage = { places = { base = true, garage = true, dealer = true }, carDistance = 12, sprite = 79, carLabel = 80 },
     -- Lakiernia w miejscach typu garage. Płaci się za każdą zmienioną rzecz, prywatne auto zapamiętuje wygląd.
     workshop = {

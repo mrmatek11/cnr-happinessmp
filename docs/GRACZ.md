@@ -62,10 +62,12 @@ W salonie lub bazie kup auto i wybierz kolor. W **M → Moje auta** przywołaj j
 
 - **GPS do garażu** albo `/garage` prowadzi do najbliższego czynnego punktu. Powtórzenie wyłącza trasę. Dostępne są baza, trzy salony i dwa warsztaty.
 - **Schowaj** albo `/park` działa przy garażu. Wyjdź z pojazdu, poczekaj na pasażerów i stań do 12 m od auta. Nie możesz mieć gwiazdek ani uczestniczyć w napadzie lub wyścigu.
-- Auto służbowe i pojazdy z ulicy nie trafiają do prywatnego garażu. Parkowanie jest darmowe. Przywołania dzieli minuta, także po schowaniu.
-- Po zalogowaniu możesz ponownie przywołać swoje auta z zapisanym kolorem. Sprzedaż kupionego auta w salonie lub bazie zwraca połowę ceny. Stan uszkodzeń i dokładne miejsce postoju nie są zapisywane.
+- Auto służbowe i pojazdy z ulicy nie trafiają do prywatnego garażu. Parkowanie jest darmowe. Przywołania dzieli minuta, także po schowaniu. Przywołanie, zamiana auta, `/quit`, wyjście i śmierć nie naprawiają go za darmo; stan rośnie tylko po naprawie w warsztacie, u mechanika albo w ubezpieczalni.
+- Po zalogowaniu możesz ponownie przywołać swoje auta z zapisanym kolorem. Sprzedaż kupionego auta w salonie lub bazie zwraca połowę ceny. Stan uszkodzeń (karoseria i silnik) jest zapisywany także po wyjściu z gry i restarcie; dokładne miejsce postoju nie. W **M → Moje auta** przy każdym aucie widać stan w procentach.
+- **Zniszczone auto (0% albo poniżej 10%)** ma przycisk **Ubezpieczalnia: $X**. Koszt to 10% ceny auta, najmniej $200 i najwięcej $2000. Po zapłacie stan wraca do pełna i auto wzywa się zwykłym przyciskiem. Dotyczy to zwykłych aut; ciężarówki odzyskujesz u dyspozytora za swoje `recovery` (`/recover KLUCZ`). NIESPRAWDZONE w grze.
+- Zniszczone zwykłe auto można też wezwać bez ubezpieczenia: przyjeżdża ledwo jeżdżące z zapisanym stanem z `Config.carHealth.limp` (powyżej progu podpalenia; NIESPRAWDZONE w grze). Nie zastępuje to naprawy — zapisany stan dalej jest zniszczony. Stary wrak w świecie znika przy nowym aucie. Nikt nie zostaje bez auta.
 
-Gdy auto jest uszkodzone, wybierz **M → Moje auta → Wezwij mechanika** albo wpisz `/mechanic` i zostań przy aucie. Naprawa nic Cię nie kosztuje. Bez mechanika w grze kupisz ją w warsztacie za $250.
+Gdy auto jest uszkodzone, wybierz **M → Moje auta → Wezwij mechanika** albo wpisz `/mechanic` i zostań przy aucie. Naprawa nic Cię nie kosztuje. Bez mechanika w grze kupisz ją w warsztacie za $250. Mechanik i warsztat naprawiają zapisany stan właściwego auta (po numerze wydania), nie innego z garażu, i nie podnoszą wraku.
 
 ## Warsztat
 

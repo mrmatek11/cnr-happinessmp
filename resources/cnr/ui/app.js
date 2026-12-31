@@ -324,6 +324,7 @@ const ACTIONS = {
   guide: () => call("guide"),
   park: () => call("park"),
   callcar: arg => send("cnr:car:call", arg),
+  insurecar: arg => send("cnr:car:insure", arg),
   weapon: arg => send("cnr:weapon:buy", arg),
   goods: arg => send("cnr:goods:buy", arg),
   outfit: arg => { S.outfit = Number(arg); },
