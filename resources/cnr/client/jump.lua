@@ -32,7 +32,8 @@ local function open()
     local model = CnR.loadModel(cfg.model)
     local id, char = CnR.me()
     opening = false
-    if stopped or not model or Game.IsPlayerDead(id) or not falling(char) then return end
+    if not model then return end
+    if stopped or Game.IsPlayerDead(id) or not falling(char) then return Game.MarkModelAsNoLongerNeeded(model) end
     local x, y, z = Game.GetCharCoordinates(char)
     -- true: obiekt sieciowy, żeby czaszę widzieli inni; NIESPRAWDZONE
     local object = Game.CreateObject(model, x, y, z + cfg.canopy, true)

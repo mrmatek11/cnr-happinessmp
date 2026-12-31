@@ -302,8 +302,8 @@ local function aim(me)
   local id, char = CnR.me()
   if Game.IsPlayerDead(id) or not armed(char) then return end
   for slot, entry in pairs(peds) do
-    -- z daleka serwer i tak odmówi, więc nie zasypujemy gracza odmowami
-    if robbable(slot) and CnR.distance(me, entry.place) <= Config.robbery.radius and exists(entry)
+    -- z daleka i w banku poza zdarzeniem serwer i tak odmówi, więc nie zasypujemy gracza odmowami
+    if robNow(slot) and CnR.distance(me, entry.place) <= Config.robbery.radius and exists(entry)
       and (Game.IsPlayerFreeAimingAtChar(id, entry.ped) or Game.IsPlayerTargettingChar(id, entry.ped)) then
       nextRob = now + aimPause
       return Events.CallRemote("cnr:rob:start", { slot })

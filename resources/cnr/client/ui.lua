@@ -236,6 +236,7 @@ Events.Subscribe("webUIReady", function(id)
     if name ~= "catalog" and name ~= "texts" and name ~= "timer" then CnR.ui(name, data) end
   end
   for key, endsAt in pairs(timers) do CnR.ui("timer", { key = key, ms = math.max(0, endsAt - System.GetTime()) }) end
+  if CnR.menu then CnR.focusPage(true) end -- NIESPRAWDZONE w grze: przeładowana strona mogła stracić fokus
 end)
 
 local function pressed(key) return Game.IsGameKeyboardKeyJustPressed(key.id) end

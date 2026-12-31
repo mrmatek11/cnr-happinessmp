@@ -19,6 +19,10 @@ Mock.builtin("resourceStop", "cnr")
 loaded = true
 Mock.run(2000)
 assert(created == 0, "budka po zatrzymaniu")
+local function released()
+  return Client.count(Client.calls, "Game.MarkModelAsNoLongerNeeded") == Client.count(Client.calls, "Game.RequestModel")
+end
+assert(released(), "model budki zwolniony po zatrzymaniu")
 
 -- zatrzymanie, gdy pierwsze ramię stoi, a drugie dopiero się ładuje
 Client.reset()
@@ -40,3 +44,4 @@ assert(not next(alive), "zatrzymanie sprząta też pierwsze ramię")
 second = true
 Mock.run(2000)
 assert(not next(alive), "nic nie dochodzi po zatrzymaniu")
+assert(released(), "model ramienia zwolniony po zatrzymaniu")

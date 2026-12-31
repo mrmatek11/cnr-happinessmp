@@ -700,6 +700,17 @@ assert(locked == true)
 Mock.run(2000)
 assert(locked == false)
 
+-- logowanie z zapamiętanego komputera przed spawnem: spawn nie zabiera z więzienia, a kara się nie wydłuża
+CnR.spawned = false
+remote("cnr:jailed", -222, 430, 14, 122, 3000)
+Mock.run(500)
+Mock.builtin("sessionInit")
+Mock.run(1000)
+assert(CnR.spawned and locked == true, "spawn oddał sterowanie w trakcie kary")
+assert(select(2, Client.count(Client.calls, "Game.ResurrectNetworkPlayer")).args[2] == -222.0, "spawn przeniósł z więzienia")
+Mock.run(2000)
+assert(locked == false, "kara liczona od wyroku, nie od spawnu")
+
 colours[5] = 77
 remote("cnr:wanted", 5, "a", 0, false, 0, 0, 0, 0)
 colours[5] = 77
