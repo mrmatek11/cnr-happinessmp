@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.7.24",
+    version = "0.7.25",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     playerMap = true,               -- każdy gracz na radarze i dużej mapie; NIESPRAWDZONE w grze
@@ -55,6 +55,8 @@ Config = {
         board = { id = 44, name = "Z" }, chat = { id = 20, name = "T" }, command = { id = 53, name = "/" },
         signalLeft = { id = 203, name = "LEFT" }, signalRight = { id = 205, name = "RIGHT" }, hazards = { id = 208, name = "DOWN" },
         hands = { id = 45, name = "X" },  -- pieszo; za kierownicą X to nitro
+        -- NIESPRAWDZONE w grze: numery klawiszy i skróty J (apteczka), K (kamizelka)
+        medkit = { id = 36, name = "J" }, vest = { id = 37, name = "K" },
         wheel = { id = 15, name = "TAB" } }, -- board i wheel: trzymany pokazuje tabelę graczy albo koło broni,
     -- Pad; numery przycisków w docs/NUMERY.md. Menu po przytrzymaniu, bo krótkie Select zmienia kamerę.
     pad = {
@@ -155,9 +157,12 @@ Config = {
     },
     vestLimit = 3,                  -- tyle kamizelek razem w ekwipunku
     kitLimit = 2,                   -- tyle zestawów naprawczych razem w ekwipunku
+    medkitLimit = 3,                -- tyle apteczek razem w ekwipunku
+    medkitCooldown = 30000,         -- przerwa między użyciami apteczki w ms
     goods = {                       -- drobne zakupy; places = typy miejsc, w których są w ofercie
         snack  = { places = { food = true, bar = true, club = true }, price = 30, level = 1, health = 60 },
-        medkit = { places = { shop = true, hospital = true }, price = 120, level = 1, health = 200 },
+        -- apteczka: kupno w sklepie i szpitalu, limit Config.medkitLimit; użycie z M > Ekwipunek albo klawiszem (server/shop.lua)
+        medkit = { places = { shop = true, hospital = true }, price = 120, level = 1, health = 200, medkit = true },
         light  = { places = { guns = true, police = true }, price = 400,  level = 3, armour = 50 },
         heavy  = { places = { guns = true, police = true }, price = 1000, level = 7, armour = 100 },
         repair = { places = { garage = true }, price = 250, level = 1, repair = true },

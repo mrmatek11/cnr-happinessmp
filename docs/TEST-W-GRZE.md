@@ -223,3 +223,10 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 1. Otwórz dużą mapę. Każdy zalogowany gracz ma znacznik, także z drugiego końca miasta: cywil, policjant, medyk i mechanik mają różne kolory, poszukiwany kolor gwiazdek. Po wyjściu gracza znacznik znika.
 2. Na dużej mapie i na radarze sprawdź czerwone pola pięciu stałych redzone. Zanotuj, co widać: koło, prostokąt czy oba.
 3. Kup trzy kamizelki, czwartej sklep nie sprzeda. W M, Ekwipunek załóż jedną i sprawdź pasek pancerza. Po ponownym wejściu zapas zostaje.
+
+### Apteczki i klawisze — NIESPRAWDZONE w grze
+
+1. Kup trzy apteczki w sklepie i szpitalu (czwartej nie sprzeda), a przekąskę sprawdź osobno: nadal leczy od razu. Apteczka nie leczy przy zakupie, widać ją w **M → Ekwipunek** w sekcji Apteczki (`n / 3`). Z 3 apteczkami kup 2 zestawy naprawcze, trzeci odmówi; z 2 zestawami kup 3 apteczki.
+2. Klawisz **J** przy niepełnym zdrowiu zużywa sztukę i leczy; przy pełnym zdrowiu pokazuje komunikat, a sztuka zostaje. Druga próba przed 30 s daje komunikat „za wcześnie”. J działa pieszo i w aucie, milczy w menu, na czacie, w kole broni, w pauzie i przy aresztowaniu.
+3. Klawisz **K**: z lekką i ciężką kamizelką w zapasie zakłada ciężką, gdy obecna jest słabsza; z równie dobrą na sobie i bez zapasu pokazuje komunikat. K działa i milczy w tych samych miejscach co J. Sprawdź PL/EN, listę klawiszy w **M → Ustawienia** oraz „Użyj” przy apteczce w Ekwipunku (ta sama przerwa 30 s).
+4. Zestaw naprawczy z warsztatu nadal używa się przy aucie, a jego sztuka nie jest zabierana przez apteczkę.

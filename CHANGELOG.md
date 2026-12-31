@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 0.7.25
+
+- Apteczka ze szpitala i sklepu trafia do Ekwipunku, najwyżej 3 sztuki. Używasz jej klawiszem J albo w M, zakładka Ekwipunek, raz na 30 s. NIESPRAWDZONE w grze.
+- Klawisz K zakłada najlepszą kamizelkę z zapasu. NIESPRAWDZONE w grze.
+
 ## 0.7.24
 
 - Nowy towar w warsztacie: zestaw naprawczy za $300, najwyżej 2 sztuki. Używasz go w M, zakładka Ekwipunek, stojąc przy swoim aucie. Po 8 s stan auta rośnie do 60%. NIESPRAWDZONE w grze.

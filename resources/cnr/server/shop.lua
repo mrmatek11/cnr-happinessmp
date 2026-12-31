@@ -147,10 +147,15 @@ CnR.on("cnr:goods:buy", { CnR.str(16) }, { alive = true }, function(player, key)
     CnR.sendVests(player)
     CnR.say(player, "vest_bought", name, goods.price)
   elseif goods.kit then -- zestaw naprawczy także idzie do ekwipunku, użycie z M > Ekwipunek
-    if select(2, CnR.kitsOf(player)) >= Config.kitLimit then return CnR.say(player, "kit_full", Config.kitLimit) end
+    if (CnR.kitsOf(player).repairkit or 0) >= Config.kitLimit then return CnR.say(player, "kit_full", Config.kitLimit) end
     if not CnR.addMoney(player, -goods.price, function() return CnR.addKit(player, key) end) then return CnR.say(player, "payment_failed") end
     CnR.sendKits(player)
     CnR.say(player, "kit_bought", name, goods.price)
+  elseif goods.medkit then -- apteczka idzie do ekwipunku, użycie z M > Ekwipunek albo klawiszem
+    if (CnR.kitsOf(player).medkit or 0) >= Config.medkitLimit then return CnR.say(player, "medkit_full", Config.medkitLimit) end
+    if not CnR.addMoney(player, -goods.price, function() return CnR.addKit(player, key) end) then return CnR.say(player, "payment_failed") end
+    CnR.sendKits(player)
+    CnR.say(player, "medkit_bought", name, goods.price, Config.keys.medkit.name)
   else
     if not CnR.addMoney(player, -goods.price) then return CnR.say(player, "payment_failed") end
     if goods.repair then player.repairPaid = true end -- które auto, powie klient w cnr:car:repaired
@@ -165,6 +170,16 @@ CnR.on("cnr:vest:wear", { CnR.str(16) }, { alive = true, cooldown = 2000 }, func
   if not goods or not goods.armour or not CnR.useVest(player, key) then return CnR.say(player, "not_available") end
   CnR.send(player, "cnr:goods:give", key)
   CnR.sendVests(player)
+end)
+
+-- Apteczka z ekwipunku: sztuka schodzi w jednym zapytaniu, potem klient leczy jak po zakupie.
+CnR.on("cnr:medkit:use", {}, { alive = true }, function(player)
+  if CnR.arrested and CnR.arrested(player) then return CnR.say(player, "not_now") end
+  if (CnR.kitsOf(player).medkit or 0) <= 0 then return CnR.say(player, "not_available") end
+  if not CnR.ready(player, "medkit", Config.medkitCooldown) then return CnR.say(player, "wait") end
+  if not CnR.takeKit(player, "medkit") then return CnR.say(player, "not_available") end
+  CnR.send(player, "cnr:goods:give", "medkit")
+  CnR.sendKits(player)
 end)
 
 local kitCfg = Config.carHealth
@@ -187,7 +202,7 @@ end
 
 CnR.on("cnr:kit:use", { CnR.int(1), coord, coord, coord }, { alive = true }, function(player, issue, x, y, z)
   if player.kit then return end
-  if select(2, CnR.kitsOf(player)) <= 0 then return CnR.say(player, "not_available") end
+  if (CnR.kitsOf(player).repairkit or 0) <= 0 then return CnR.say(player, "not_available") end
   if not player.onFoot then return CnR.say(player, "kit_no_car") end
   if (CnR.arrested and CnR.arrested(player)) or (CnR.inRedzone and CnR.inRedzone(player)) then return CnR.say(player, "not_now") end
   local car = player.garageTruck

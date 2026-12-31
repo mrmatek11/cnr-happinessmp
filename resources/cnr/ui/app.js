@@ -358,6 +358,7 @@ const ACTIONS = {
   service: arg => send("cnr:car:service", arg),
   vest: arg => { send("cnr:vest:wear", arg); setTimeout(() => S.tab === "gear" && call("inventory"), 1000); },
   kit: arg => send("cnr:kit:use", arg),
+  medkit: () => send("cnr:medkit:use"),
   gear: () => { send("cnr:gear"); setTimeout(() => S.tab === "gear" && call("inventory"), 1000); }, // sprzęt przychodzi z serwera po chwili
   hold: arg => call("hold", arg),
   invite: arg => send("cnr:party:invite", Number(arg)),

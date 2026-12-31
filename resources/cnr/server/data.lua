@@ -429,6 +429,12 @@ function CnR.addKit(player, key)
     ON CONFLICT (account_id, kit) DO UPDATE SET count = count + 1]], { player.account, key }) == 1
 end
 
+-- Apteczka: jedna sztuka schodzi jednym zapytaniem.
+function CnR.takeKit(player, key)
+  return Database.Execute("UPDATE kits SET count = count - 1 WHERE account_id = ? AND kit = ? AND count > 0",
+    { player.account, key }) == 1
+end
+
 -- Zestaw znika i auto rośnie w jednej transakcji; wraka i auta z >= progiem nie rusza.
 function CnR.useKit(player, key, carKey, health)
   return transaction(function()

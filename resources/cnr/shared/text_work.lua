@@ -144,6 +144,8 @@ CnR.addTexts({
   vest_full = { pl = "Masz już %d kamizelki. Załóż jedną, zanim kupisz następną.", en = "You already carry %d vests. Put one on before you buy another." },
   kit_bought = { pl = "Kupione: %s za $%d. Użyjesz w M, zakładka Ekwipunek.", en = "Bought: %s for $%d. Use it in M, Equipment tab." },
   kit_full = { pl = "Limit zestawów naprawczych to %d. Zużyj jeden, zanim kupisz następny.", en = "The repair kit limit is %d. Use one before buying another." },
+  medkit_bought = { pl = "Kupione: %s za $%d. Użyjesz klawiszem %s albo w M, zakładka Ekwipunek.", en = "Bought: %s for $%d. Use it with %s or in M, Equipment tab." },
+  medkit_full = { pl = "Limit apteczek to %d. Użyj jednej, zanim kupisz następną.", en = "The first aid kit limit is %d. Use one before buying another." },
   kit_no_car = { pl = "{FF5555}Podejdź pieszo do swojego przywołanego auta z garażu.", en = "{FF5555}Walk up to your own summoned garage car." },
   kit_wreck = { pl = "{FF5555}To wrak. Potrzebna ubezpieczalnia.", en = "{FF5555}This car is a wreck. Insurance is needed." },
   kit_good = { pl = "{FF5555}Auto ma już co najmniej %d%% stanu. Pełną naprawę zrobi mechanik albo warsztat.", en = "{FF5555}The car already has at least %d%% condition. A mechanic or workshop does full repairs." },

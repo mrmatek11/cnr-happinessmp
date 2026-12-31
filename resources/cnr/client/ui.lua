@@ -8,6 +8,15 @@ local once = { loginKey = true, adminPassword = true, toast = true, levelup = tr
 local actions, handlers, timers = {}, {}, {}
 local keys, pad = Config.keys, Config.pad
 local arresting = false
+local vests = {} -- zapas kamizelek z cnr:ui "vests"
+
+-- klawisz i "Użyj" w Ekwipunku; przy pełnym zdrowiu sztuka zostaje
+local function useMedkit()
+  local _, char = CnR.me()
+  if Game.GetCharHealth(char) >= Config.medic.health then return CnR.show("ui_medkit_full") end
+  Events.CallRemote("cnr:medkit:use", {})
+end
+
 local function blocked()
   return arresting or CnR.spawned and Game.IsPlayerDead(Game.GetPlayerId())
 end
@@ -92,7 +101,7 @@ local function sorted(items, kind)
   local list = {}
   for key, item in pairs(items) do
     list[#list + 1] = { key = key, kind = kind, price = item.price, level = item.level, group = item.group,
-      places = item.places, episode = item.episode, armour = item.armour, kit = item.kit }
+      places = item.places, episode = item.episode, armour = item.armour, kit = item.kit, medkit = item.medkit }
   end
   table.sort(list, function(a, b)
     if a.level ~= b.level then return a.level < b.level end
@@ -116,7 +125,7 @@ local function catalog()
   end
   return {
     cars = sorted(Config.cars, "car"), weapons = sorted(Config.weapons, "weapon"), goods = sorted(Config.goods, "goods"),
-    starterCars = Config.starterCars, carGroups = Config.carGroups, skins = skins, serviceCars = Config.serviceCars, colours = Config.carColours, sell = Config.carSell, slots = Config.carSlots, vestLimit = Config.vestLimit, kitLimit = Config.kitLimit,
+    starterCars = Config.starterCars, carGroups = Config.carGroups, skins = skins, serviceCars = Config.serviceCars, colours = Config.carColours, sell = Config.carSell, slots = Config.carSlots, vestLimit = Config.vestLimit, kitLimit = Config.kitLimit, medkitLimit = Config.medkitLimit,
     maxLevel = Config.maxLevel, maxStars = #Config.wanted.levels, partySize = Config.party.size,
     passwordMin = Config.account.minPassword, passwordMax = Config.account.maxPassword,
     market = { stars = Config.market.stars, price = Config.market.price },
@@ -130,6 +139,7 @@ local function catalog()
     discord = Config.discord.link, keyDays = Config.account.keyDays,
     version = Config.version, menuKey = keys.menu.name, useKey = keys.use.name,
     padMenuKey = pad.menuName, tasksKey = keys.tasks.name, boardKey = keys.board.name, chatKey = keys.chat.name,
+    medkitKey = keys.medkit.name, vestKey = keys.vest.name,
     wheelKey = keys.wheel.name, robKinds = robKinds,
   }
 end
@@ -187,6 +197,7 @@ end)
 CnR.hear("cnr:ui", function(name, data)
   if name == "loginKey" then pcall(CnR.ui, name, data); return end
   if name == "account" then account = data end
+  if name == "vests" then vests = data.list or {} end
   if name == "invite" and (not ready or CnR.menu) and data.name then CnR.show("party_invited", data.name, data.ms // 1000) end
   CnR.ui(name, data)
   if name == "trucker" and data.open then
@@ -230,6 +241,7 @@ CnR.onPage("send", function(event, ...)
     end
     return
   end
+  if event == "cnr:medkit:use" then return useMedkit() end
   if event == "cnr:kit:use" then
     if CnR.useKit then CnR.useKit(...) end
     return
@@ -255,6 +267,20 @@ Events.Subscribe("webUIReady", function(id)
 end)
 
 local function pressed(key) return Game.IsGameKeyboardKeyJustPressed(key.id) end
+
+-- klawisz kamizelki (NIESPRAWDZONE w grze)
+local function useVest()
+  local _, char = CnR.me()
+  local best, bestArmour, spare = nil, Game.GetCharArmour(char), false
+  for key, goods in pairs(Config.goods) do
+    if goods.armour and (vests[key] or 0) > 0 then
+      spare = true
+      if goods.armour > bestArmour then best, bestArmour = key, goods.armour end
+    end
+  end
+  if best then return Events.CallRemote("cnr:vest:wear", { best }) end
+  CnR.show(spare and "ui_vest_worn" or "ui_vest_none")
+end
 
 -- Przyciski pada idą do otwartego menu jako klawisze; przytrzymany krzyżak powtarza.
 local held = {}
@@ -333,7 +359,9 @@ Events.Subscribe("scriptInit", function()
               CnR.try(action.run)
               chat = CnR.chatOpen() -- akcja mogła otworzyć czat
             elseif wantsMenu or pressed(keys.menu) then CnR.openMenu("main")
-            elseif pressed(keys.tasks) then CnR.ui("tasks", {}) end
+            elseif pressed(keys.tasks) then CnR.ui("tasks", {})
+            elseif CnR.logged and not locked and pressed(keys.medkit) then CnR.try(useMedkit)
+            elseif CnR.logged and not locked and pressed(keys.vest) then CnR.try(useVest) end
           end
         end
         local wantsBoard = CnR.logged and not CnR.menu and not chat and not paused
