@@ -1160,7 +1160,8 @@ const tests = {
     await emit(page, "events", { kind: "hill", ms: 240000, hour: 20, bonus: 50, record: { name: XSS, time: "81.4" },
       drift: { best: 12840, top: { 1: { name: XSS, score: 28500 }, 2: { name: "Niko", score: 12840 } } } });
     await emit(page, "redzones", { ms: 90000, closing: false, metres: 320,
-      always: { 1: { key: "casino", metres: 1500 }, 2: { key: "airport", metres: "?" }, 3: { key: "sprunk", metres: 800 }, 4: { key: "swings", metres: 2100 }, 5: { key: "funfair", metres: 2500 } },
+      always: { 1: { key: "casino", metres: 1500 }, 2: { key: "airport", metres: "?" }, 3: { key: "sprunk", metres: 800 }, 4: { key: "swings", metres: 2100 }, 5: { key: "funfair", metres: 2500 },
+        6: { key: "castle", metres: 300 }, 7: { key: "fish", metres: 900 }, 8: { key: "meat", metres: 250 } },
       top: { 1: { name: XSS, kills: 7 }, 2: { name: "Vlad", kills: 4 }, 3: { name: "Niko", kills: 1 } } });
     const fun = await text(page, "main");
     for (const part of [lua.pl.activity_hill, "4 min", "20:00", "+50%", "81.4 s", "90 s", "320 m", "1500 m", XSS, "7", "3. Niko", "28\u00a0500", "2. Niko", lua.pl.ui_fun_drift_mine]) ok(fun.includes(part), part);

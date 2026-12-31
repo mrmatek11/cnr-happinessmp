@@ -1,20 +1,33 @@
 -- Tereny gangów na mapie i komendy gangu. O wszystkim decyduje serwer.
-local ALPHA = 110 -- przezroczystość pola na mapie; NIESPRAWDZONA w grze
+local ALPHA = 110 -- przezroczystość koła; NIESPRAWDZONA w grze
+local MAP_ALPHA = 150 -- koło i pole członka gangu jak w redzone.lua; NIESPRAWDZONE w grze
 
-local blips = {} -- numer miejsca -> blip
+local blips = {} -- numer miejsca -> lista blipów (koło, pole, ikona)
 
 local function drop(id)
-  if blips[id] then Game.RemoveBlip(blips[id]) end
+  for _, blip in ipairs(blips[id] or {}) do Game.RemoveBlip(blip) end
   blips[id] = nil
 end
 
-CnR.hear("cnr:turf", function(id, x, y, z, radius, colour)
+CnR.hear("cnr:turf", function(id, x, y, z, radius, colour, mode)
   drop(id)
   if radius <= 0 then return end
-  local blip = Game.AddBlipForRadius(x + 0.0, y + 0.0, z + 0.0, radius)
-  Game.ChangeBlipColour(blip, colour)
-  Game.ChangeBlipAlpha(blip, ALPHA)
-  blips[id] = blip
+  local member = mode and mode > 0
+  local ids = { Game.AddBlipForRadius(x + 0.0, y + 0.0, z + 0.0, radius) }
+  if member then
+    local r = math.max(radius, Config.gang.turf.mapRadius) + 0.0
+    ids[#ids + 1] = Game.AddBlipForGangTerritory(x - r, y + r, 2 * r, 2 * r, colour)
+  end
+  for _, blip in ipairs(ids) do
+    Game.ChangeBlipColour(blip, colour)
+    Game.ChangeBlipAlpha(blip, member and MAP_ALPHA or ALPHA)
+  end
+  if member then
+    local key = mode == 2 and "turf_blip_own" or "turf_blip_take"
+    local text = CnR.t(CnR.lang, key, CnR.t(CnR.lang, "turf_" .. id))
+    ids[#ids + 1] = CnR.placeBlip({ x = x, y = y, z = z }, Config.gang.turf.sprite, nil, text)
+  end
+  blips[id] = ids
 end)
 
 CnR.hear("cnr:turf:timer", function(msLeft) CnR.timer("turf", msLeft) end)

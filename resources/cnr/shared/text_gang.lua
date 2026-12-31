@@ -45,6 +45,8 @@ CnR.addTexts({
 
   timer_turf = { pl = "Przejmowanie terenu", en = "Taking the turf" },
   turf_free = { pl = "niczyje", en = "unclaimed" },
+  turf_blip_take = { pl = "Do przejęcia: %s", en = "To take: %s" },
+  turf_blip_own = { pl = "Nasz teren: %s", en = "Our turf: %s" },
   turf_taken = { pl = "{FFCC00}%s przejmuje teren: %s.", en = "{FFCC00}%s took over: %s." },
   turf_attack = { pl = "{FF5555}%s wchodzi na wasz teren: %s.", en = "{FF5555}%s is moving in on your turf: %s." },
   turf_contested = { pl = "{FF9933}Sporny teren: jest tu inny gang. Walka między wami bez gwiazdek.", en = "{FF9933}Contested turf: another gang is here. Fighting them gives no stars." },

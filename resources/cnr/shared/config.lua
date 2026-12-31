@@ -375,6 +375,12 @@ Config = {
                 { x = 1280.1, y = -456.9, z = 15.1 }, { x = 1183.2, y = -461.6, z = 14.0 }, { x = 1201.1, y = -553.5, z = 14.0 } } },
             { key = "funfair", x = 1015.0, y = -660.0, z = 14.2, radius = 100, up = { -- wesołe miasteczko, Firefly Island
                 { x = 1087.8, y = -616.5, z = 13.5 }, { x = 954.4, y = -622.3, z = 14.3 }, { x = 1083.2, y = -642.9, z = 13.4 } } },
+            { key = "castle", x = 20.0, y = -880.0, z = 4.2, radius = 80, up = { -- Castle Gardens, południowy cypel; NIESPRAWDZONE w grze
+                { x = 92.5, y = -845.0, z = 4.0 }, { x = -5.6, y = -804.1, z = 4.2 }, { x = -53.6, y = -912.1, z = 4.0 } } },
+            { key = "fish", x = 345.0, y = -700.0, z = 4.2, radius = 80, up = { -- Fishmarket South, wschodni brzeg
+                { x = 345.9, y = -597.7, z = 3.7 }, { x = 273.4, y = -658.2, z = 4.0 }, { x = 259.6, y = -700.5, z = 4.2 } } },
+            { key = "meat", x = -633.0, y = 4.0, z = 4.5, radius = 90, up = { -- The Meat Quarter, zachodni brzeg
+                { x = -564.2, y = 27.0, z = 3.7 }, { x = -602.0, y = -103.6, z = 5.4 }, { x = -554.0, y = -41.0, z = 3.7 } } },
         },
         quiet = 120000, civs = 2,   -- tyle bez policji i tylu cywilów, żeby ruszyła
         closing = 60000,
@@ -949,7 +955,9 @@ Config = {
         },
         turf = {
             places = { 1, 2, 19, 20, 21, 22, 36, 41, 42 }, -- ID miejsc na dworze; nazwy to teksty turf_ID
-            radius = 40, freeColour = 1, -- kolor niczyjego terenu
+            radius = 40, freeColour = 13, -- kolor niczyjego terenu: jasny błękit (docs/NUMERY.md)
+            mapRadius = 70,             -- pole na mapie ma co najmniej tyle metrów; przejmowanie nadal liczy radius; NIESPRAWDZONE w grze
+            sprite = 114,               -- ikona terenu z nazwą dla członków gangu: Gang War (docs/NUMERY.md); NIESPRAWDZONE w grze
             tick = 1000, time = 60000, -- tyle trzeba stać bez innego gangu
             hot = 10000,            -- tyle po walce teren jest jeszcze sporny, więc strzały nie dają gwiazdek
             payEvery = 600000, pay = 75, -- do banku gangu za każdy teren

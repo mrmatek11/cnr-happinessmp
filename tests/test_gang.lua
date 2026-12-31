@@ -155,6 +155,7 @@ assert(math.abs(CnR.bonus(p[1], "rob") / before - (1 + cfg.levelBonus)) < 1e-9, 
 CnR.addXp(p[6], 500); assert(gang.xp == cfg.levelXp, "obcy nie dodaje")
 
 -- tereny
+assert(count(6, "cnr:turf") == #turf.places and Mock.last(6, "cnr:turf")[7] == 0, "tereny raz na wejściu, bez gangu")
 clear()
 local id = turf.places[1]
 local spot = Config.places[id]
@@ -177,7 +178,8 @@ put(1); stay(turf.time - 5000, 1); assert(not owner(), "liczy od nowa")
 stay(8000, 1)
 assert(owner() == gang.id and said(5, "turf_taken", "Żółte Wilki", CnR.t("pl", "turf_" .. id)) == 1)
 local field = Mock.last(6, "cnr:turf")
-assert(field[1] == id and field[5] == turf.radius and field[6] == cfg.colours[1].blip, "kolor widzą wszyscy")
+assert(field[1] == id and field[5] == turf.radius and field[6] == cfg.colours[1].blip and field[7] == 0, "kolor i tryb widzą wszyscy")
+assert(Mock.last(1, "cnr:turf")[7] == 2 and Mock.last(2, "cnr:turf")[7] == 1, "własny i cudzy teren")
 
 -- sporny: nikt nie zyskuje, a różne gangi walczą bez gwiazdek
 clear()
@@ -259,8 +261,30 @@ assert(money(2) == cash and rank(2) == 3 and owner() == mew.id and p[2].gang, "n
 mew.bank = bankBefore
 send(2, "cnr:gang:disband", "mew")
 assert(money(2) == cash + bankBefore and not p[2].gang and not rank(2) and not owner())
-assert(count("SELECT COUNT(*) AS n FROM gangs") == 1 and Mock.last(6, "cnr:turf")[6] == turf.freeColour)
+assert(count("SELECT COUNT(*) AS n FROM gangs") == 1 and Mock.last(6, "cnr:turf")[6] == turf.freeColour
+  and Mock.last(6, "cnr:turf")[7] == 0)
 create(2, "Mewy", "MEW"); assert(p[2].gang and p[2].gang.id ~= mew.id, "nazwa znów wolna")
+
+-- ponowna wysyłka po zmianie składu: dołączenie, wyjście, wyrzucenie; bez wysyłki przy wyjściu z gry
+local function turfSends(id)
+  local n = 0
+  for _, e in ipairs(Mock.sent) do
+    if e.id == id and e.name == "cnr:turf" then n = n + 1 end
+  end
+  return n
+end
+clear()
+join(2, 6)
+assert(turfSends(6) == #turf.places and Mock.last(6, "cnr:turf")[7] == 1, "dołączenie: wszystkie tereny, cudzy")
+local beforeSends = turfSends(6)
+send(6, "cnr:gang:leave")
+assert(turfSends(6) == beforeSends + #turf.places and Mock.last(6, "cnr:turf")[7] == 0, "wyjście: wszystkie tereny, bez gangu")
+wait(cfg.inviteTime); join(2, 6)
+p[6].leaving = true
+beforeSends = turfSends(6)
+send(2, "cnr:gang:member", "nick6", "kick")
+assert(turfSends(6) == beforeSends and not p[6].gang, "wychodzącemu nic nie wysyłamy")
+p[6].leaving = nil
 
 -- każdy teren jest na dworze (albo za drzwiami od ulicy, jak Perseus z ID 1 i bank z ID 22), ma nazwę w obu językach i nie nachodzi na inny
 for i, a in ipairs(turf.places) do
@@ -277,11 +301,40 @@ Mock.load(table.unpack(base))
 Mock.load("client/main", "client/ui", "client/gang")
 Mock.builtin("scriptInit")
 local function called(name) return Client.count(Client.calls, "Game." .. name) end
-Mock.fire(0, "cnr:turf", 1, 1, 2, 3, 40, 29)
-Mock.fire(0, "cnr:turf", 1, 1, 2, 3, 40, 47)
+Mock.fire(0, "cnr:turf", 1, 1, 2, 3, 40, 29, 0)
+Mock.fire(0, "cnr:turf", 1, 1, 2, 3, 40, 47, 0)
 assert(called("AddBlipForRadius") == 2 and called("RemoveBlip") == 1 and called("ChangeBlipColour") == 2)
-Mock.fire(0, "cnr:turf", 1, 1, 2, 3, 0, 1); assert(called("RemoveBlip") == 2 and called("AddBlipForRadius") == 2)
+assert(called("AddBlipForGangTerritory") == 0 and called("AddBlipForCoord") == 0, "bez gangu tylko koło")
+Mock.fire(0, "cnr:turf", 1, 1, 2, 3, 0, 1, 0); assert(called("RemoveBlip") == 2 and called("AddBlipForRadius") == 2)
 Mock.fire(0, "cnr:turf:timer", 5000)
+
+-- członek gangu: koło, pole na mapie i ikona z nazwą dla cudzego i własnego terenu
+local function lastCall(name) return select(2, Client.count(Client.calls, "Game." .. name)).args end
+local function ascii(s)
+  local map = { ["ą"] = "a", ["ć"] = "c", ["ę"] = "e", ["ł"] = "l", ["ń"] = "n", ["ó"] = "o", ["ś"] = "s", ["ź"] = "z", ["ż"] = "z" }
+  return (s:gsub("[ąćęłńóśźż]", map))
+end
+Client.calls = {}
+Mock.fire(0, "cnr:turf", 1, 100, 200, 3, 40, 29, 1)
+assert(called("AddBlipForRadius") == 1 and called("AddBlipForGangTerritory") == 1 and called("AddBlipForCoord") == 1)
+local fa = lastCall("AddBlipForGangTerritory")
+assert(fa[1] == 30.0 and fa[2] == 270.0 and fa[3] == 140.0 and fa[4] == 140.0 and fa[5] == 29, "pole: lewy górny róg i promień")
+assert(lastCall("ChangeBlipAlpha")[2] == 150, "alpha pola")
+assert(lastCall("ChangeBlipSprite")[2] == turf.sprite, "ikona terenu")
+assert(lastCall("ChangeBlipNameFromAscii")[2] == ascii(CnR.t(CnR.lang, "turf_blip_take", CnR.t(CnR.lang, "turf_1"))), "nazwa cudzego")
+local removes = called("RemoveBlip")
+Mock.fire(0, "cnr:turf", 1, 100, 200, 3, 40, 47, 2)
+assert(called("RemoveBlip") == removes + 3 and called("AddBlipForGangTerritory") == 2 and called("AddBlipForCoord") == 2, "odtworzenie kompletu")
+assert(lastCall("ChangeBlipNameFromAscii")[2] == ascii(CnR.t(CnR.lang, "turf_blip_own", CnR.t(CnR.lang, "turf_1"))), "nazwa własnego")
+assert(lastCall("ChangeBlipColour")[2] == 47, "kolor gangu")
+removes = called("RemoveBlip")
+Mock.fire(0, "cnr:turf", 1, 100, 200, 3, 0, 47, 2)
+assert(called("RemoveBlip") == removes + 3 and called("AddBlipForRadius") == 2, "promień 0 sprząta komplet")
+Mock.fire(0, "cnr:turf", 1, 100, 200, 3, 40, 47, 2)
+Mock.fire(0, "cnr:turf", 2, 300, 400, 3, 40, 13, 1)
+removes = called("RemoveBlip")
+Mock.builtin("resourceStop", "cnr")
+assert(called("RemoveBlip") == removes + 6, "onStop sprząta tereny")
 
 local function command(text) Mock.builtin("chatCommand", text) end
 local function lastSent(name) return select(2, Client.count(Client.sent, name)).args end
