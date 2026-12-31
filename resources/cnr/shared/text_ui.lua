@@ -249,6 +249,7 @@ local texts = {
   ui_slot_unlock = { pl = "Dodatkowe miejsce na auto", en = "Extra car slot" },
 
   ui_progress = { pl = "%d z %d", en = "%d of %d" },
+  ui_remaining_daily = { pl = "Do zdobycia dziś z premią", en = "Still available today incl. bonus" },
   ui_set_bonus = { pl = "Premia za komplet", en = "Bonus for all three" },
   ui_set_done = { pl = "Odebrana", en = "Collected" },
   ui_streak = { pl = "Dni z rzędu: %d", en = "Days in a row: %d" },

@@ -15,17 +15,16 @@ local function monday()
 end
 
 local function advance(player, key, field)
-  local args = { player.account, CnR.progressKey(key) }
-  Database.Execute("INSERT OR IGNORE INTO achievements (account_id, key, progress) VALUES (?, ?, 0)", args)
-  -- Tylko udana zmiana licznika na wartość progu daje nagrodę.
-  if Database.Execute([[UPDATE achievements SET progress = progress + 1
-    WHERE account_id = ? AND key = ? AND progress < ?]],
-    { player.account, CnR.progressKey(key), cfg.tiers[#cfg.tiers][field] }) ~= 1 then return end
-  local progress = Database.Select("SELECT progress FROM achievements WHERE account_id = ? AND key = ?", args)[1].progress
+  local storedKey = CnR.progressKey(key)
+  -- Pierwsza akcja zakłada licznik. Po ostatnim progu ranking wciąż działa.
+  if Database.Execute([[INSERT INTO achievements (account_id, key, progress) VALUES (?, ?, 1)
+    ON CONFLICT(account_id, key) DO UPDATE SET progress = progress + 1 WHERE progress < ?]],
+    { player.account, storedKey, cfg.tiers[#cfg.tiers][field] }) ~= 1 then return end
+  local progress = Database.Select("SELECT progress FROM achievements WHERE account_id = ? AND key = ?",
+    { player.account, storedKey })[1].progress
   for i, tier in ipairs(cfg.tiers) do
     if progress == tier[field] then
-      CnR.pay(player, tier.money)
-      CnR.addXp(player, tier.xp, true)
+      CnR.personalReward(player, tier.money, tier.xp)
       CnR.say(player, "ach_unlock", CnR.t(player.lang, "ach_" .. key), i, tier.money, tier.xp)
       return
     end

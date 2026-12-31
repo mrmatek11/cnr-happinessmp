@@ -1,5 +1,12 @@
 # Historia zmian
 
+## 0.7.21
+
+- F7 pokazuje pieniądze i XP za wyróżnione zadanie. Policjant, medyk i mechanik widzą w pierwszej kolejności otwarte wyzwanie swojej roli.
+- M → Wyzwania sumuje pozostałe nagrody dnia z premią za komplet. Interfejs korzysta z danych, które już otrzymuje.
+- Pierwsze zwiększenie licznika osiągnięcia wymaga jednego zapisu SQLite. Osiągnięcia, zadania i premie za aktywność korzystają ze wspólnej funkcji przyznawania nagród osobistych.
+- Do sprawdzenia w GTA IV na Windows.
+
 ## 0.7.20
 
 - Płatna naprawa śledzonej ciężarówki zapisuje stan auta i opłatę w jednej transakcji. Przy błędzie serwer nie wysyła polecenia naprawy. Odzyskanie wraku nadal wymaga osobnej opłaty.

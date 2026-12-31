@@ -1387,6 +1387,20 @@ const tests = {
     await emit(page, "daily", daily);
     ok((await text(page, ".goals h2")).toLowerCase() === lua.pl.ui_tab_daily.toLowerCase() && (await text(page, ".goals .line")).includes("180 XP"), "po pierwszych krokach wyzwania dnia");
     ok((await now()).includes("1/2"), "postęp");
+    eq(await text(page, ".goals .payout"), "$700 · 100 XP", "nagroda bieżącego zadania");
+    await emit(page, "daily", sample.daily);
+    await emit(page, "state", state({ role: "med" }));
+    eq(await page.locator(".goals .now").getAttribute("data-k"), "patient", "służba ma priorytet przed pierwszymi krokami");
+    await emit(page, "state", state());
+    eq(await page.locator(".goals .now").getAttribute("data-k"), "car", "powrót do pierwszych kroków");
+    await emit(page, "daily", daily);
+    await menu(page, "main");
+    await tab(page, "daily");
+    eq(await text(page, '[data-k="remaining"] b'), "$3\u00a0100 · 360 XP", "tylko otwarte zadania i premia");
+    await emit(page, "daily", { ...daily, tasks: daily.tasks.map(task => ({ ...task, progress: task.goal })) });
+    eq(await page.locator('[data-k="remaining"]').count(), 0, "po komplecie nie ma kwoty do zdobycia");
+    await emit(page, "daily", daily);
+    await menu(page);
 
     await emit(page, "tasks", {});
     eq([await goals(), await page.evaluate(() => JSON.parse(localStorage.getItem("cnr.hud")).tasks)], [0, "hide"], "schowany i zapamiętany");

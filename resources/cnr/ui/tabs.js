@@ -92,11 +92,25 @@ function shelf(things, kind, blocked) {
   }));
 }
 
+const unfinished = task => num(task.progress) < num(task.goal);
+const rewardText = reward => `${money(reward.money)} · ${num(reward.xp)} XP`;
+
+function remainingReward(tasks, bonus) {
+  const open = list(tasks).filter(unfinished);
+  if (!open.length) return null;
+  let cash = bonus.done ? 0 : num(bonus.money), xp = bonus.done ? 0 : num(bonus.xp);
+  for (const task of open) {
+    cash += num(task.money);
+    xp += num(task.xp);
+  }
+  return rewardText({ money: cash, xp });
+}
+
 // wiersz wyzwania albo osiągnięcia z paskiem postępu
 const taskRow = (task, label) => h("li.task", { "data-k": task.key, class: task.progress >= task.goal ? "done" : "" },
   h("div.line", null, h("span", null, label), h("b", null, t("ui_progress", task.progress, task.goal))),
   bar(task.progress / task.goal),
-  h("small", null, `${money(task.money)} · ${task.xp} XP`));
+  h("small", null, rewardText(task)));
 
 function gearItem() {
   return item("gear", "gear", "", t("ui_gear"), null, { desc: t("ui_gear_note") });
@@ -117,7 +131,7 @@ function serviceBlock() {
 // Podpowiedź wynika z tego samego postępu, który serwer wysyła do Wyzwań.
 function firstStep() {
   const tasks = list(S.daily?.first?.tasks);
-  const needs = key => tasks.some(task => task.key === key && num(task.progress) < num(task.goal));
+  const needs = key => tasks.some(task => task.key === key && unfinished(task));
   const job = filled(S.job);
   if (st().role !== "civ") return {};
   if (!job && (needs("truck") || needs("car"))) return {
@@ -136,11 +150,16 @@ const robButton = () => st().role === "civ" && S.tab !== "cars" && list(S.catalo
 
 // Zadania na HUD: pierwsze kroki, a po nich wyzwania dnia. null = nie ma czego pokazać.
 function hudTasks() {
-  const d = obj(S.daily), open = task => num(task.progress) < num(task.goal);
+  const d = obj(S.daily), role = st().role;
   if (hudPrefs.detail === "minimal" || S.race || S.drift || S.driftEnd || S.dead || filled(S.rob)) return null; // sam zegar nie chowa: pasek zdarzenia trwa kilka minut
-  const first = list(obj(d.first).tasks).some(open), tasks = list(first ? d.first.tasks : d.tasks), now = tasks.find(open);
+  const starter = list(d.first?.tasks), daily = list(d.tasks);
+  // Na służbie najpierw pokaż zadanie dla aktualnej roli.
+  const duty = role !== "civ" && daily.find(task => task.key === JOBS[role] && unfinished(task));
+  const first = !duty && starter.some(unfinished);
+  const tasks = first ? starter : daily;
+  const now = duty || tasks.find(unfinished);
   if (!now) return null;
-  const role = st().role, step = first ? firstStep() : {};
+  const step = first ? firstStep() : {};
   const work = !first && !filled(S.job) && [JOBS[role], SERVICE_JOBS[role], role === "civ" && "export"].includes(now.key);
   return { tasks, now, reward: obj(first ? d.first : d.all), title: t(first ? "ui_first" : "ui_tab_daily"),
     note: t(first ? "ui_first_all" : "ui_set_bonus"), hint: step.text, tab: step.action ? "daily" : work && "work" };
@@ -250,13 +269,13 @@ const VIEWS = {
     const d = S.daily;
     if (!d) return [note(t("ui_loading"))];
     const day = obj(d.day), all = obj(d.all), first = filled(d.first);
-    const step = firstStep();
+    const step = firstStep(), remaining = remainingReward(d.tasks, all);
     return [
       first && [
         head(t("ui_first")), note(step.text || S.job?.text || t("ui_first_note"), "first"),
         step.action,
         h("ul.tasks", { "data-k": "firsttasks" }, list(first.tasks).map(task => taskRow(task, t("daily_" + task.key, task.goal)))),
-        h("div.line", { "data-k": "firstall" }, h("span", null, t("ui_first_all")), h("b", null, `${money(first.money)} · ${num(first.xp)} XP`)),
+        h("div.line", { "data-k": "firstall" }, h("span", null, t("ui_first_all")), h("b", null, rewardText(first))),
         head(t("ui_today")),
       ],
       h("div.hero", null,
@@ -264,8 +283,9 @@ const VIEWS = {
         h("span", null, h("small", null, t("ui_bonus_today")), t("day_" + day.key))),
       h("ul.tasks", null, list(d.tasks).map(task => taskRow(task, t("daily_" + task.key, task.goal)))),
       h("div.task.set", { class: all.done ? "done" : "" },
-        h("div.line", null, h("span", null, t("ui_set_bonus")), h("b", null, all.done ? t("ui_set_done") : `${money(all.money)} · ${num(all.xp)} XP`)),
+        h("div.line", null, h("span", null, t("ui_set_bonus")), h("b", null, all.done ? t("ui_set_done") : rewardText(all))),
         h("small", null, t("ui_streak", num(d.streak)))),
+      remaining && h("div.line", { "data-k": "remaining" }, h("span", null, t("ui_remaining_daily")), h("b", null, remaining)),
       note(t("ui_time_left", clock(S.dailyEnds - Date.now())), "left"),
     ];
   },

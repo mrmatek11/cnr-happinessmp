@@ -153,7 +153,7 @@ em.hot { color: var(--accent); }
 .goals .now b { color: var(--accent); }
 .goals li small { display: block; margin-top: .15rem; color: #e4e6ea; }
 .goals .line { margin-top: .35rem; }
-.goals .line b { color: var(--money); }
+.goals .payout, .goals .line b { color: var(--money); }
 .goals.tight :is(li:not(.now), .line) { display: none; }
 .goals.away { display: none; }
 

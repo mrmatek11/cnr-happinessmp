@@ -40,7 +40,14 @@ Mock.fire(1, event, "menu")
 assert(#Mock.sent == sent and p.money == 0)
 
 -- Inne ID po ponownym wejściu. Ostatni próg nie zatrzymuje rankingu.
+local execute, writes = Database.Execute, 0
+Database.Execute = function(sql, args)
+  if sql:find("achievements", 1, true) and args[2] == "arrest" then writes = writes + 1 end
+  return execute(sql, args)
+end
 CnR.did(p, "arrest")
+Database.Execute = execute
+assert(writes == 1, "pierwsza akcja zakłada licznik jednym zapisem")
 Mock.builtin("playerDisconnect", 1)
 p = Mock.join(9, "cop")
 p.account = 1
