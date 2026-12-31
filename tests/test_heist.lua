@@ -60,6 +60,11 @@ for _, p in ipairs({ a, b }) do
     hold(1000, a, b)
   end
 end
+a.job = { kind = "delivery", startedAt = Mock.now }
+Mock.fire(1, "cnr:heist")
+assert(Mock.chat[#Mock.chat].text == CnR.t("pl", "job_busy") and not b.job, "odmowa skoku mówi, jak zakończyć pracę")
+a.job = nil
+hold(1000, a, b)
 Mock.fire(1, "cnr:heist")
 assert(a.job.kind == "vault" and b.job and a.bounty == bank.stars[1] and b.stars == a.stars)
 assert(Mock.last(3, "cnr:alarm")[2])

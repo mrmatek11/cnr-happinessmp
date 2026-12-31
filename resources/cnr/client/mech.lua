@@ -3,7 +3,7 @@ local cfg = Config.mech
 local RESEND = 3000
 
 local car                    -- ostatnie auto, które sami prowadziliśmy
-local reported, nextReport = false, 0
+local reported, nextReport = nil, 0 -- zgłoszone auto
 local calls, marked = {}, {} -- lista z serwera { {id, x, y, z, called} } i ID ze znacznikiem na mapie
 local scene                  -- zadanie: { x, y, z, car, loading, done }, tylko na tym ekranie
 
@@ -28,25 +28,26 @@ local function report(now)
   local mine = CnR.state.role ~= "" and myCar()
   if mine and math.min(Game.GetCarHealth(mine), Game.GetEngineHealth(mine)) < cfg.damaged then
     local x, y, z = Game.GetCarCoordinates(mine)
-    if CnR.distance(CnR.here(), { x = x, y = y, z = z }) <= cfg.carDistance then
+    -- przesiadka do innego zepsutego auta: najpierw odwołanie, potem nowe zgłoszenie
+    if (not reported or reported == mine) and CnR.distance(CnR.here(), { x = x, y = y, z = z }) <= cfg.carDistance then
       if now >= nextReport then
-        reported, nextReport = true, now + RESEND
+        reported, nextReport = mine, now + RESEND
         Events.CallRemote("cnr:mech:broken", { x, y, z })
       end
       return
     end
   end
   if not reported then return end
-  reported, nextReport = false, 0
-  Events.CallRemote("cnr:mech:fixed", {})
+  reported, nextReport = nil, 0
+  Events.CallRemote("cnr:mech:fixed", { 0, 0 })
 end
 
-CnR.hear("cnr:mech:fix", function()
+CnR.hear("cnr:mech:fix", function(order)
   local mine = myCar()
-  if not mine then return end -- pętla sama odwoła zgłoszenie
+  if not mine or mine ~= reported then return end -- pętla sama odwoła zgłoszenie
   Game.FixCar(mine)
-  reported, nextReport = false, 0
-  Events.CallRemote("cnr:mech:fixed", {})
+  reported, nextReport = nil, 0
+  Events.CallRemote("cnr:mech:fixed", { order, CnR.truckIssue and CnR.truckIssue(mine) or 0 })
 end)
 
 CnR.sends("/mechanic", "cnr:mech:request")

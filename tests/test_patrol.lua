@@ -1,6 +1,7 @@
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "shared/text_data",
   "server/core", "server/data", "server/shop", "server/patrol")
-function CnR.did() end
+local did = 0
+function CnR.did() did = did + 1 end
 local function distance(a, b)
   return math.sqrt((a.x - b.x)^2 + (a.y - b.y)^2)
 end
@@ -87,6 +88,9 @@ assert(take(p, 1))
 Mock.sent = {}
 Mock.fire(2, "cnr:patrol:failed")
 assert(not Mock.last(1, "cnr:patrol:empty"), "stara odmowa nie zwalnia cudzego miejsca")
+assert(did == 0, "radiowóz liczy się dopiero, gdy stoi")
+Mock.fire(1, "cnr:car:ready", p.carIssue)
+assert(did == 1, "potwierdzony radiowóz")
 
 if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")

@@ -184,15 +184,16 @@ CnR.hear("cnr:goods:give", function(key)
     Game.FixCar(used)
     Game.WashVehicleTextures(used, 255)
     Game.SetVehicleDirtLevel(used, 0.0)
+    Events.CallRemote("cnr:car:repaired", { CnR.truckIssue(used) })
   end
 end)
 
-local garageIssue, lastHealth, wreckIssue
+local garageIssue, lastHealth, wreckIssue, truckIssue
 CnR.hear("cnr:car:wait", function(ms) CnR.timer("car", ms) end)
 local function setCar(handle, key, issue, health)
   wreckIssue = issue
   garageIssue = key and Config.cars[key].group == "trucks" and issue or nil
-  lastHealth = health
+  lastHealth, truckIssue = health, garageIssue
   car, privateKey = handle, key
   if CnR.ui then CnR.ui("garage", { active = key }) end
 end
@@ -207,6 +208,11 @@ function CnR.privateKey(handle)
   if handle == car and exists() then return privateKey end
 end
 
+-- numer wydania własnej ciężarówki (z garażu albo z kursu), 0 = to inne auto
+function CnR.truckIssue(handle)
+  return handle == car and exists() and truckIssue or 0
+end
+
 -- własny driftowóz, jeśli stoi w grze (client/drift.lua)
 function CnR.driftCar()
   if privateKey and Config.cars[privateKey].group == "drift" and exists() then return car end
@@ -215,8 +221,10 @@ end
 local pendingCars = {}
 
 -- NIESPRAWDZONE w grze: wspólny znacznik i warsztat także dla auta z pasa.
-function CnR.dispatchCar(handle, key)
+-- Stan auta z kursu zgłasza client/trucker.lua, więc numer jest tu tylko do naprawy.
+function CnR.dispatchCar(handle, key, issue)
   setCar(handle, key)
+  truckIssue = issue
 end
 
 function CnR.clearGarageTruck(all)
@@ -440,6 +448,7 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
       if Game.DoesVehicleExist(car) then Game.MarkCarAsNoLongerNeeded(car) end
     end
     setCar(handle, request.key, issue, health)
+    Events.CallRemote("cnr:car:ready", { issue or 0 })
     if garageIssue and health > 0 then Game.SetCarHealth(handle, health) end -- NIESPRAWDZONE w grze
     if colour >= 0 then CnR.paint(car, colour, (colour2 or -1) >= 0 and colour2 or colour, gloss, livery, extras) end
     Game.MarkModelAsNoLongerNeeded(model)

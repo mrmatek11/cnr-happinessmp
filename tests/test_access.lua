@@ -13,7 +13,7 @@ local kicked = {}
 Player.Kick = function(id, why) kicked[id] = why end
 local function fire(id, ...) Mock.now = Mock.now + 1000; Mock.fire(id, ...) end
 local function account(id) return CnR.players[id] and CnR.players[id].account end
-for id = 1, 4 do Mock.fire(id, "cnr:join", "rs" .. id, "pl") end
+for id = 1, 5 do Mock.fire(id, "cnr:join", "rs" .. id, "pl") end
 
 fire(1, "cnr:hello")
 assert(Mock.ui(1, "account").access == true)
@@ -35,6 +35,7 @@ assert(not account(2))
 fire(3, "cnr:hello")
 Mock.run(Config.account.guestTime + 1000)
 assert(kicked[3] and not kicked[1])
+assert(kicked[5], "limit działa także bez wczytanej strony (bez cnr:hello)")
 
 password = nil -- bez pliku serwer jest otwarty
 fire(4, "cnr:hello")

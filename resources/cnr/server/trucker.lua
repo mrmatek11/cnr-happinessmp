@@ -21,7 +21,7 @@ end
 
 CnR.truckDesk = desk
 
--- Stanowisko trzyma jeden kurs: do odbioru przez cfg.wait, po wydaniu auta jeszcze cfg.lease.
+-- Stanowisko trzyma jeden kurs: do odbioru przez cfg.wait (pierwszy kurs: cfg.firstWait), po wydaniu auta jeszcze cfg.lease.
 -- Wpis sam wygasa, gdy kurs się skończył albo gracz wyszedł, więc wyjścia z kursu nie muszą nic zwalniać.
 local function taken(bay, now)
   local l = leases[bay]
@@ -42,7 +42,7 @@ local function pump(id, now)
       local e = table.remove(q, 1)
       local j = e.j
       j.queued, j.bay, j.warned = nil, bay, nil
-      j.waitUntil = j.waitUntil or now + cfg.wait
+      j.waitUntil = j.waitUntil or now + (j.first and cfg.firstWait or cfg.wait)
       leases[bay] = { p = e.p, j = j, till = j.waitUntil }
       CnR.send(e.p, "cnr:trucker:bay", id, slot)
       CnR.say(e.p, "truck_bay", math.ceil((j.waitUntil - now) / 1000))
@@ -362,6 +362,7 @@ local function take(p, rows, i, own)
       j.colour = colours[(c.id - 1) % #colours + 1]
     end
   end
+  j.first = p.firstTruck
   p.job, p.firstTruck = j, nil
   if not old then spawn(p) else j.issue, j.absent = old.issue, old.absent end
   if j.load then route(p, j, "truckload", from, j.load) else route(p, j, "truck", old.target, target) end

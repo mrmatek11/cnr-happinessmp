@@ -118,7 +118,7 @@ CnR.hear("cnr:trucker:spawn", function(slot, name, base, id, colour, key, health
     if not truck then return Events.CallRemote("cnr:trucker:blocked", { id }) end
     if key then
       private = key
-      CnR.dispatchCar(truck, key)
+      CnR.dispatchCar(truck, key, id)
       CnR.paint(truck, colour, second >= 0 and second or colour, gloss, livery, extras)
       if health > 0 then Game.SetCarHealth(truck, health) end -- NIESPRAWDZONE w grze
     elseif colour then Game.ChangeCarColour(truck, colour, colour) end -- NIESPRAWDZONE w grze

@@ -4,6 +4,7 @@
 local cfg = Config.mech
 local RESEND = 2000          -- co ile mechanicy dostają listę aut (ruch znacznika, nowi mechanicy)
 local ORDER_VALID = 10000    -- tyle po rozkazie przyjmujemy "naprawione"
+local orders = 0
 local coord = CnR.num(-Config.pos.limit, Config.pos.limit)
 
 -- każdemu mechanikowi cała lista: wezwania z daleka i to, co stoi obok
@@ -32,16 +33,16 @@ CnR.on("cnr:mech:broken", { coord, coord, coord }, {}, function(player, x, y, z)
   player.wreck = w
 end)
 
--- sprawne, zniszczone albo zostawione; zapłata tylko po naszym rozkazie
-CnR.on("cnr:mech:fixed", {}, {}, function(player)
+-- Numer rozkazu = auto naprawione na ten rozkaz, 0 = tylko odwołanie (sprawne, zniszczone albo zostawione).
+CnR.on("cnr:mech:fixed", { CnR.int(0), CnR.int(0) }, {}, function(player, order, issue)
   local w = player.wreck
   if not w then return end
   player.wreck = nil
   sendCalls()
-  local fix = w.fix
+  local fix = w.fix and w.fix[order]
   if not fix or System.GetTime() - fix.at > ORDER_VALID then return end
   local mech = fix.mech
-  CnR.fixTruck(player)
+  CnR.fixTruck(player, issue)
   CnR.say(player, "mech_fixed", mech.name)
   if CnR.players[mech.id] ~= mech then return end
   if not fix.earns or not CnR.pairReady("repair", mech, player) then return CnR.say(mech, "mech_free") end
@@ -62,8 +63,10 @@ CnR.on("cnr:mech:repair", { CnR.int(0) }, { role = "mech", alive = true }, funct
   if not player.onFoot then return CnR.say(player, "mech_on_foot") end
   if not CnR.near(player, w, cfg.repairDistance) then return CnR.say(player, "too_far") end
   local now = System.GetTime()
-  w.fix = { mech = player, at = now, earns = now - w.since >= cfg.minBroken }
-  CnR.send(target, "cnr:mech:fix") -- naprawia klient właściciela, bo to jego auto; wypłata po cnr:mech:fixed
+  orders = orders + 1
+  w.fix = w.fix or {} -- dwóch mechaników naraz: zarabia ten, którego rozkaz klient wykonał
+  w.fix[orders] = { mech = player, at = now, earns = now - w.since >= cfg.minBroken }
+  CnR.send(target, "cnr:mech:fix", orders) -- naprawia klient właściciela, bo to jego auto; wypłata po cnr:mech:fixed
 end)
 
 CnR.on("cnr:mech:request", {}, { alive = true }, function(player)

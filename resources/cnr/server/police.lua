@@ -5,11 +5,12 @@ local arrests = {}   -- policjant -> { target, endsAt }
 
 -- Liczbę gwiazdek (kolor nicku) znają wszyscy, pozycję tylko policja, a od hunt.stars każdy.
 local function showWanted(player)
+  local pos = CnR.position(player) -- stara pozycja gubi trop, zamiast udawać aktualną
   for _, other in pairs(CnR.players) do
-    local visible = player.pos ~= nil and player.stars > 0 and other ~= player
+    local visible = pos ~= nil and player.stars > 0 and other ~= player
       and (other.role == "cop" or player.stars >= hunt.stars)
     local x, y, z = 0, 0, 0
-    if visible then x, y, z = player.pos.x, player.pos.y, player.pos.z end
+    if visible then x, y, z = pos.x, pos.y, pos.z end
     -- tyle dostanie ten, kto patrzy: policjant za areszt, reszta za zabicie
     local prize = 0
     if visible and other.role ~= "cop" then prize = player.bounty * hunt.bounty

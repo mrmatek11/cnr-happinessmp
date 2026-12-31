@@ -41,7 +41,6 @@ CnR.on("cnr:patrol:take", { CnR.int(1, #Config.places), CnR.int(1) },
     p.patrolTake = { id = id, spot = spot, till = empty[spot] }
     sync(id, place, now)
     CnR.send(p, "cnr:car:spawn", car.model, -1, "", -1, -1, -1, -1, -1, CnR.carIssue(p), id, i)
-    CnR.did(p, "car")
   end)
 
 -- Klient nie postawił auta (zajęte miejsce, śmierć, brak modelu): miejsce znów wolne, następna próba po chwili.

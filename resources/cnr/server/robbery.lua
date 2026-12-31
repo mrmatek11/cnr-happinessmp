@@ -92,7 +92,8 @@ local function startRob(player, placeId, force)
   if place.disabled or not kind then return CnR.say(player, "police_rob_nothing") end
   if kind.eventOnly and not CnR.bankOpen then return CnR.say(player, "police_rob_closed") end
   if not CnR.near(player, place, robbery.radius) then return CnR.say(player, "too_far") end
-  if player.rob or player.job then return CnR.say(player, "police_busy") end
+  if player.job then return CnR.say(player, "job_busy") end -- mówi, jak porzucić zadanie
+  if player.rob then return CnR.say(player, "police_busy") end
   local count, clerk = robbersAt(placeId)
   local first = count == 0
   if not CnR.robPlaceFree(placeId, robbery.robbers) then

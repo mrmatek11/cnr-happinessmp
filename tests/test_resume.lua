@@ -169,6 +169,13 @@ tick()
 job = assert(rookie.job)
 assert(job.kind == "truckload" and Mock.last(3, "cnr:job")[2] == job.x)
 assert(Mock.chat[#Mock.chat].text == CnR.t("pl", "first_truck_chat", job.pay, job.xp))
+-- nowy dopiero się rozgląda: stanowisko czeka dłużej niż zwykłe wait, ale nie bez końca
+local first, began = Config.trucker.firstWait, Mock.now
+assert(first and first > Config.trucker.wait)
+while Mock.now < began + first - 2000 do tick() end
+assert(rookie.job == job and job.kind == "truckload" and job.bay, "pierwszy kurs czeka firstWait")
+while Mock.now < began + first + 1000 do tick() end
+assert(job.kind == "trucklost" and not job.bay, "potem stanowisko się zwalnia")
 fire(3, "cnr:job:quit")
 CnR.enterProgress(rookie)
 Mock.now = Mock.now + Config.job.cooldown

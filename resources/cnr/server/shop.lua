@@ -28,9 +28,24 @@ local function cancelCall(p)
 end
 CnR.onReset(cancelCall)
 
-CnR.on("cnr:car:health", { CnR.int(1), CnR.num() }, { role = "civ" }, function(p, id, health)
+-- Bez warunku roli: prywatna ciężarówka stoi w świecie także wtedy, gdy właściciel jest na służbie.
+CnR.on("cnr:car:health", { CnR.int(1), CnR.num() }, {}, function(p, id, health)
   local car = p.garageTruck
   if car and car.issue == id then CnR.damageTruck(p, car, health) end
+end)
+
+-- Klient naprawił auto z opłaconej naprawy; 0 = to nie śledzona ciężarówka. Jedna opłata, jedno potwierdzenie.
+CnR.on("cnr:car:repaired", { CnR.int(0) }, { cooldown = 0 }, function(p, issue)
+  if not p.repairPaid then return end
+  p.repairPaid = nil
+  CnR.fixTruck(p, issue)
+end)
+
+-- Auto naprawdę stoi; 0 = wydanie bez numeru. Dopiero teraz liczy się do wyzwań.
+CnR.on("cnr:car:ready", { CnR.int(0) }, {}, function(p, issue)
+  if p.carPending ~= issue then return end
+  p.carPending = nil
+  CnR.did(p, "car")
 end)
 
 local colours = {}
@@ -78,7 +93,7 @@ CnR.on("cnr:goods:buy", { CnR.str(16) }, { alive = true }, function(player, key)
   if not enoughLevel(player, goods.level) then return end
   if player.money < goods.price then return CnR.say(player, "no_money") end
   if not CnR.addMoney(player, -goods.price) then return CnR.say(player, "payment_failed") end
-  if goods.repair then CnR.fixTruck(player) end
+  if goods.repair then player.repairPaid = true end -- które auto, powie klient w cnr:car:repaired
   CnR.send(player, "cnr:goods:give", key)
   CnR.say(player, "goods_bought", CnR.t(player.lang, "item_" .. key), goods.price)
   if CnR.clubAction then CnR.clubAction(player) end
@@ -119,7 +134,7 @@ end)
 
 function CnR.carIssue(p)
   garageIssue = garageIssue + 1
-  p.carIssue = garageIssue
+  p.carIssue, p.carPending = garageIssue, garageIssue
   return garageIssue
 end
 
@@ -142,7 +157,7 @@ CnR.on("cnr:car:failed", { CnR.int(1), CnR.oneOf({ "garage_failed", "car_blocked
   if not undo or undo.id ~= issue then return end
   p.carUndo = nil
   local truck = undo.truck
-  if truck and p.role == "civ" and CnR.ownedCar(p, truck.car_key) then
+  if truck and CnR.ownedCar(p, truck.car_key) then
     truck.issue, p.garageTruck = undo.issue, truck
   end
   local pos = CnR.position(p)
@@ -179,7 +194,6 @@ local function deliver(p, call)
   p.parking = nil
   -- Także odbiór z parkingu nie może od razu zastąpić wydanego auta.
   p.cooldowns.car = System.GetTime() + cfg.wait
-  CnR.did(p, "car")
 end
 
 CnR.every(Config.tick, function()
@@ -287,8 +301,8 @@ CnR.on("cnr:car:service", { CnR.str(16) }, { alive = true }, function(player, mo
   if not best then return end
   if player.role == "cop" then return order(player, best) end
   if player.carCall or not CnR.ready(player, "car", Config.carCooldown) then return CnR.say(player, "wait") end
+  player.carPending = 0
   CnR.send(player, "cnr:car:spawn", best.model, -1, "")
-  CnR.did(player, "car")
 end)
 
 CnR.on("cnr:weapon:buy", { CnR.str(16) }, { role = "civ", alive = true }, function(player, key)

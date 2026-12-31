@@ -112,9 +112,9 @@ local function serverPassword()
   return line ~= "" and line or nil
 end
 
-local function guestLimit(player)
-  if player.account or player.guestLimit or not serverPassword() then return end
-  player.guestLimit = true
+-- Woła cnr:join, więc limit działa też, gdy strona GUI nigdy się nie wczyta.
+function CnR.guestLimit(player)
+  if not serverPassword() then return end
   Thread.Create(function()
     Thread.Pause(Config.account.guestTime)
     if CnR.players[player.id] == player and not player.account and serverPassword() then
@@ -278,7 +278,6 @@ end)
 
 -- strona GUI jest gotowa (także po przeładowaniu)
 CnR.on("cnr:hello", {}, { guest = true }, function(player)
-  guestLimit(player)
   CnR.sendUi(player, "account", { name = player.name, exists = findAccount(player.name) ~= nil,
     access = serverPassword() ~= nil, tryKey = not player.account and not player.keyTried })
   if not player.account then return end

@@ -195,6 +195,12 @@ for i, cargo in ipairs(cfg.cargo) do
   fire(q, "state", false, 740)
   fire(q, "state", false, truck.full)
   assert(CnR.ownedCar(q, key).health == 740)
+  CnR.fixTruck(q, 0)
+  assert(CnR.ownedCar(q, key).health == 740, "naprawa innego auta nie rusza ciężarówki z kursu")
+  CnR.fixTruck(q, j.issue)
+  assert(CnR.ownedCar(q, key).health == truck.full)
+  fire(q, "state", false, 740)
+  assert(CnR.ownedCar(q, key).health == 740)
   q.leaving = true
   CnR.endJob(q)
   q.leaving = nil
@@ -257,11 +263,45 @@ car("failed", 9998, "garage_busy")
 assert(not q.garageTruck)
 car("failed", 9999, "cancelled")
 assert(q.garageTruck == before and before.issue == issued[9])
+-- na służbie prywatna ciężarówka dalej stoi: szkody się zapisują, a odmowa wymiany jej nie gubi
+q.role = "med"
+q.garageTruck, q.carUndo = nil, { id = 9999, truck = before, issue = issued[9] }
+car("failed", 9999, "cancelled")
+assert(q.garageTruck == before, "zmiana roli w trakcie ładowania nie gubi starej ciężarówki")
+car("health", issued[9], 730)
+assert(CnR.ownedCar(q, "flatbed").health == 730, "szkody na służbie")
+q.role = "civ"
 -- naprawa cofa szkody, ale nie podnosi wraka
-CnR.fixTruck(q)
+CnR.fixTruck(q, issued[9])
 assert(CnR.ownedCar(q, "flatbed").health == truck.full)
 car("health", issued[9], 740)
 assert(CnR.ownedCar(q, "flatbed").health == 740)
+-- jedna opłata naprawia jedno auto: to, którego numer potwierdzi klient
+local garage
+for _, place in ipairs(Config.places) do
+  if Config.goods.repair.places[place.kind] and not place.disabled then garage = place end
+end
+local function pay()
+  Mock.now = Mock.now + 1000
+  at(q, garage, false)
+  local money = q.money
+  Mock.fire(q.id, "cnr:goods:buy", "repair")
+  assert(q.money == money - Config.goods.repair.price and Mock.last(q.id, "cnr:goods:give")[1] == "repair")
+  assert(CnR.ownedCar(q, "flatbed").health == 740, "sama opłata nie rusza zapisu")
+end
+car("repaired", issued[9])
+assert(CnR.ownedCar(q, "flatbed").health == 740, "bez opłaty")
+pay()
+car("repaired", 0)
+car("repaired", issued[9])
+assert(CnR.ownedCar(q, "flatbed").health == 740, "opłata poszła na inne auto")
+pay()
+car("repaired", issued[9])
+assert(CnR.ownedCar(q, "flatbed").health == truck.full)
+car("health", issued[9], 740)
+car("repaired", issued[9])
+assert(CnR.ownedCar(q, "flatbed").health == 740, "druga naprawa za tę samą opłatę")
 q.garageTruck = CnR.ownedCar(q, "packer")
-CnR.fixTruck(q)
+q.garageTruck.issue = issued[9]
+CnR.fixTruck(q, issued[9])
 assert(q.garageTruck.health == 0 and CnR.ownedCar(q, "packer").health == 0)

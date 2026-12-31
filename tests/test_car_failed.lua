@@ -2,7 +2,8 @@
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "server/core", "server/data", "server/shop")
 local cfg = Config.carCall
 function CnR.inChase(p) return p.stars > 0 end
-function CnR.did() end
+local did = 0
+function CnR.did(_, kind) assert(kind == "car") did = did + 1 end
 function CnR.sendCars() end
 function CnR.addMoney(p, amount, fn) if fn() then p.money = p.money + amount return true end end
 function CnR.rankOf(p) return p.rank end
@@ -80,6 +81,32 @@ Mock.fire(1, "cnr:car:call", "blista")
 local due = p.carCall.due
 fail("garage_busy", old2)
 assert(p.carCall and p.carCall.due == due, "nowe wezwanie nietknięte")
+
+-- odebranie auta liczy się dopiero, gdy klient je postawił, i raz na wydanie
+assert(did == 0, "same odmowy nie zaliczają odbioru")
+local function ready(issue)
+  Mock.now = Mock.now + Config.defaultCooldown
+  Mock.fire(1, "cnr:car:ready", issue)
+end
+Mock.sent = {}
+Mock.waitCar(p)
+issue = assert(spawn())[9]
+ready(issue + 1)
+ready(0)
+assert(did == 0, "obcy numer")
+ready(issue)
+ready(issue)
+assert(did == 1, "raz na wydanie")
+-- służbowe bez numeru wydania: tak samo
+p.role, p.rank, p.cooldowns.car = "med", 1, nil
+CnR.allowTeleport(p, Config.base.x, Config.base.y, Config.base.z)
+Mock.sent = {}
+Mock.fire(1, "cnr:car:service", "best")
+assert(spawn() and did == 1, "wysłane to jeszcze nie odebrane")
+ready(0)
+ready(0)
+assert(did == 2, "karetka raz")
+p.role = "civ"
 
 if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")

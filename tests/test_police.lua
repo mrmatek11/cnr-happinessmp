@@ -1,4 +1,4 @@
-Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_police", "server/core")
+Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_police", "shared/text_work", "server/core")
 
 -- atrapy modułów danych i medyka
 function CnR.sendState() end
@@ -132,7 +132,10 @@ rob(civ, hospital)
 assert(not civ.rob and said(civ, "police_rob_nothing"))
 civ.job = {}
 rob(civ, food)
-assert(not civ.rob and said(civ, "police_busy"))
+assert(not civ.rob and said(civ, "job_busy"), "odmowa mówi, jak zakończyć pracę")
+for _, lang in ipairs({ "pl", "en" }) do
+  assert(CnR.t(lang, "job_busy"):find(lang == "pl" and "M > Praca" or "M > Work", 1, true), lang)
+end
 civ.job = nil
 send(civ, bankAt)
 rob(civ, bank)
@@ -178,9 +181,13 @@ assert(civ.stars == 2 and count(1, "cnr:escape") == 6, "nowe przestępstwo")
 civ.silent, civ.pos.at = true, Mock.now - 6000
 Mock.run(2000)
 assert(civ.stars == 2, "stara pozycja")
+local stale = Mock.last(2, "cnr:wanted")
+assert(stale[3] == 2 and stale[4] == false and stale[5] == 0 and stale[6] == 0, "policja nie dostaje starej pozycji")
 civ.silent = false
 run(1000)
 assert(civ.stars == 2 and Mock.last(1, "cnr:escape")[1] > 0)
+run(2000)
+assert(Mock.last(2, "cnr:wanted")[4] == true, "świeża pozycja wraca")
 run(Config.wanted.decayTime)
 assert(civ.stars == 1 and civ.bounty == 1 and Mock.last(1, "cnr:escape")[1] == Config.wanted.decayTime)
 run(61000)

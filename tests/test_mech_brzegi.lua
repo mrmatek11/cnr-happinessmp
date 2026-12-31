@@ -24,18 +24,20 @@ Mock.now = Mock.now + cfg.minBroken
 fire(1, "cnr:mech:repair", 3)
 fire(2, "cnr:mech:repair", 3)
 assert(fixes() == 2 and m1.money == 0 and m2.money == 0 and fixed == 0)
-fire(1, "cnr:mech:fixed")
+local order = Mock.last(3, "cnr:mech:fix")[1]
+fire(1, "cnr:mech:fixed", order, 0)
 assert(t.wreck and t.wreck.fix and m2.money == 0 and fixed == 0, "obcy nie potwierdza")
-fire(3, "cnr:mech:fixed")
+fire(3, "cnr:mech:fixed", order, 0)
 assert(m2.money == cfg.reward and m1.money == 0 and xp == cfg.xp and fixed == 1)
-fire(3, "cnr:mech:fixed")
+fire(3, "cnr:mech:fixed", order, 0)
+fire(3, "cnr:mech:fixed", order - 1, 0)
 assert(m2.money == cfg.reward and fixed == 1, "wypłata dokładnie raz")
 -- mechanik wychodzi po przyjęciu zlecenia: auto naprawione, ale bez wypłaty
 fire(4, "cnr:mech:broken", 100.0, 0.0, 0.0)
 Mock.now = Mock.now + cfg.minBroken
 fire(1, "cnr:mech:repair", 4)
 Mock.builtin("playerDisconnect", 1)
-fire(4, "cnr:mech:fixed")
+fire(4, "cnr:mech:fixed", Mock.last(4, "cnr:mech:fix")[1], 0)
 assert(m1.money == 0 and fixed == 2 and xp == cfg.xp and said(4, "mech_fixed", "nick1") == 1)
 -- śmierć mechanika i areszt właściciela blokują akcje
 fire(5, "cnr:mech:broken", 100.0, 0.0, 0.0)

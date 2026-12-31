@@ -250,8 +250,10 @@ function CnR.damageTruck(p, car, value)
 end
 
 -- Naprawa w warsztacie albo u mechanika cofa zapisane szkody. Wraka nie rusza: ten wraca przez /recover.
-function CnR.fixTruck(p)
-  local car = p.garageTruck or p.job and p.job.own and p.job.vehicle
+-- issue = numer wydania naprawionego auta; inne auto (0) niczego nie zmienia.
+function CnR.fixTruck(p, issue)
+  local car, j = p.garageTruck, p.job
+  if not car or car.issue ~= issue then car = j and j.own and j.issue == issue and j.vehicle end
   if car and Database.Execute("UPDATE cars SET health = ? WHERE account_id = ? AND car_key = ? AND health > 0",
     { Config.trucker.full, p.account, car.car_key }) == 1 then
     car.health = Config.trucker.full

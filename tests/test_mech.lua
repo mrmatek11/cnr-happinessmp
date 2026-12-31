@@ -4,7 +4,8 @@ function CnR.addMoney(p, delta) p.money = p.money + delta return true end
 function CnR.addXp(p, n) p.xp = p.xp + n end
 function CnR.sendState() end
 local fixed = 0
-function CnR.fixTruck() fixed = fixed + 1 end
+local truck
+function CnR.fixTruck(_, issue) fixed, truck = fixed + 1, issue end
 function CnR.bonus() return 1 end
 local did = {}
 function CnR.did(p, kind) did[p.id .. kind] = (did[p.id .. kind] or 0) + 1 end
@@ -26,6 +27,8 @@ local function fire(id, name, ...)
   Mock.fire(id, name, ...)
 end
 local function calls(id) local last = Mock.last(id, "cnr:mech:calls") return last and last[1] end
+-- klient potwierdza ostatni rozkaz
+local function confirm(id, issue) fire(id, "cnr:mech:fixed", Mock.last(id, "cnr:mech:fix")[1], issue or 0) end
 
 local m, t = Mock.join(1, "mech", 0.0), Mock.join(2, "civ", 100.0)
 places = { [1] = 0.0, [2] = 100.0 }
@@ -69,34 +72,52 @@ assert(said(1, "mech_on_foot") == 1 and not Mock.last(2, "cnr:mech:fix"))
 -- wypłata dopiero po potwierdzeniu właściciela, raz na parę
 fire(1, "cnr:mech:repair", 2)
 assert(Mock.last(2, "cnr:mech:fix") and m.money == 0)
-fire(2, "cnr:mech:fixed")
+confirm(2, 77)
+assert(truck == 77, "numer naprawionej ciężarówki")
 assert(m.money == cfg.reward and m.xp == cfg.xp and did["1repair"] == 1 and t.money == 0, "właściciel nie płaci")
 assert(fixed == 1, "naprawa cofa zapisane szkody")
 assert(#calls(1) == 0 and said(2, "mech_fixed", "nick1") == 1)
-fire(2, "cnr:mech:fixed")
+confirm(2)
 fire(1, "cnr:mech:repair", 2)
 assert(m.money == cfg.reward and said(1, "mech_not_broken") == 1)
 Mock.now = Mock.now + Config.rewardCooldown
 fire(2, "cnr:mech:broken", 103.0, 0.0, 0.0)
 Mock.now = Mock.now + cfg.minBroken
 fire(1, "cnr:mech:repair", 2)
-fire(2, "cnr:mech:fixed")
+confirm(2)
 assert(m.money == cfg.reward and said(1, "mech_free") == 1, "ta sama para")
+
+-- auto przepadło tuż po rozkazie: odwołanie to nie naprawa, a spóźniony numer już nic nie daje
+do
+  local x = Mock.join(4, "civ", 100.0)
+  places[4] = 100.0
+  Mock.now = Mock.now + Config.rewardCooldown
+  fire(4, "cnr:mech:broken", 100.0, 0.0, 0.0)
+  Mock.now = Mock.now + cfg.minBroken
+  fire(1, "cnr:mech:repair", 4)
+  local before = fixed
+  fire(4, "cnr:mech:fixed", 0, 0)
+  assert(not x.wreck, "odwołane zgłoszenie znika")
+  confirm(4)
+  assert(m.money == cfg.reward and fixed == before and said(4, "mech_fixed", "nick1") == 0, "odwołanie bez zapłaty")
+  Mock.builtin("playerDisconnect", 4)
+  places[4] = nil
+end
 
 -- za szybko, spóźnione potwierdzenie i zwykłe odwołanie: bez nagrody
 local u = Mock.join(3, "cop", 100.0)
 places[3] = 100.0
 fire(3, "cnr:mech:broken", 100.0, 0.0, 0.0)
 fire(1, "cnr:mech:repair", 3)
-fire(3, "cnr:mech:fixed")
+confirm(3)
 assert(m.money == cfg.reward and said(1, "mech_free") == 2, "minBroken")
 fire(3, "cnr:mech:broken", 100.0, 0.0, 0.0)
 Mock.now = Mock.now + cfg.minBroken
 fire(1, "cnr:mech:repair", 3)
 Mock.now = Mock.now + 10000
-fire(3, "cnr:mech:fixed")
+confirm(3)
 fire(3, "cnr:mech:broken", 100.0, 0.0, 0.0)
-fire(3, "cnr:mech:fixed")
+fire(3, "cnr:mech:fixed", 0, 0)
 assert(m.money == cfg.reward and not u.wreck)
 
 -- auto obok widać bez wezwania, a po wyjściu właściciela znika
@@ -169,13 +190,31 @@ assert(count("cnr:mech:fixed") == 1, "za daleko od auta")
 me.x = 5.0
 Mock.run(2000)
 assert(count("cnr:mech:broken") == 3, "wrócił pieszo")
-Mock.fire(0, "cnr:mech:fix")
+local function answer() return select(2, count("cnr:mech:fixed")).args end
+assert(answer()[1] == 0, "odjazd to odwołanie")
+Mock.fire(0, "cnr:mech:fix", 7)
 assert(veh.engine == 1000.0 and count("cnr:mech:fixed") == 2)
+assert(answer()[1] == 7 and answer()[2] == 0, "potwierdzenie z numerem rozkazu")
 Mock.run(3000)
 assert(count("cnr:mech:broken") == 3 and count("cnr:mech:fixed") == 2)
 veh.engine, veh.driver = 100.0, 9
 Mock.run(3000)
 assert(count("cnr:mech:broken") == 3, "cudzy kierowca zgłasza sam")
+
+-- przesiadka do drugiego zepsutego auta: rozkaz na pierwsze go nie naprawia
+me.inCar, veh.driver = true, 1
+Mock.run(3000)
+assert(count("cnr:mech:broken") > 3)
+local used, answers, repairs = 6, count("cnr:mech:fixed"), called("FixCar")
+n.GetCarCharIsUsing = function() return used end
+Mock.fire(0, "cnr:mech:fix", 8)
+assert(called("FixCar") == repairs and count("cnr:mech:fixed") == answers, "inne auto niż zgłoszone")
+Mock.run(1000)
+assert(count("cnr:mech:fixed") == answers + 1 and answer()[1] == 0, "stare zgłoszenie odwołane")
+Mock.run(1000)
+Mock.fire(0, "cnr:mech:fix", 9)
+assert(called("FixCar") == repairs + 1 and answer()[1] == 9, "nowe zgłoszenie, nowy rozkaz")
+me.inCar, veh.driver = false, 0
 
 -- mechanik: znacznik tylko dla wezwania, klawisz także bez niego
 Mock.fire(0, "cnr:mech:calls", { { id = 4, x = 300.0, y = 0.0, z = 0.0, called = true }, { id = 6, x = 6.0, y = 0.0, z = 0.0, called = false } })

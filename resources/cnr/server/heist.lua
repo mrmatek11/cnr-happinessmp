@@ -27,6 +27,7 @@ function CnR.quitHeist(player)
 end
 
 local function refusal(player, now)
+  if player.job then return "job_busy" end
   if player.role ~= "civ" or not CnR.free(player) then return "police_busy" end
   if not CnR.near(player, vault, Config.robbery.radius) then return "too_far" end
   if now < (player.cooldowns.heist or 0) or now < (player.cooldowns.rob or 0) then return "wait" end

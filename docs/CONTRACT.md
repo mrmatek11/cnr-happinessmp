@@ -94,7 +94,8 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | pos, speed, onFoot | {x,y,z,at}, m/s, bool | ostatnia przyjęta pozycja; onFoot zgłasza klient |
 | dead, deadAt | bool, ms | ranny |
 | orderedAt, reviver, billed, waiting | ms, table, bool, bool | tylko medic.lua: rozkaz wstania, kto podnosi, czy szpital już policzył, czy czeka na medyka |
-| wreck, mechCalls | {x, y, z, since, called, fix}/nil, bool | tylko mech.lua: uszkodzone auto gracza (od kiedy, czy wezwano mechanika, kto i kiedy naprawia); czy mechanik ma niepustą listę |
+| wreck, mechCalls | {x, y, z, since, called, fix}/nil, bool | tylko mech.lua: uszkodzone auto gracza (od kiedy, czy wezwano mechanika, fix: numer rozkazu -> kto i kiedy naprawia); czy mechanik ma niepustą listę |
+| repairPaid, carPending | bool/nil, int/nil | tylko shop.lua: opłacona naprawa czeka na `cnr:car:repaired`; numer wydania czeka na `cnr:car:ready` |
 | movedAt | ms | ostatni ruch; stojący policjant nie zajmuje miejsca w limicie |
 | inJail | bool/nil | czeka na komunikat o wyjściu; sam koniec kary jest w cooldowns.jail |
 | rob | table/nil | trwający napad: placeId, kind, startedAt, paidAt, shownAt, total, cash, given, clerk (wspólna reakcja miejsca do odejścia ostatniego rabusia) |
@@ -310,7 +311,7 @@ Transport (NIESPRAWDZONE w grze). server/trucker.lua i client/trucker.lua używa
 - Do klienta `cnr:trucker:route` (id), `cnr:trucker:bay` (dyspozytornia, numer stanowiska: rezerwacja, klient pokazuje je na zielono i na mapie; pusty cnr:job ją kasuje), `cnr:trucker:spawn` (to samo stanowisko, model, dyspozytornia: 1 = baza, 2 = plac w Acter, kolejne według Config.trucker.sites, numer wydania, opcjonalny kolor firmy), wysyłane dopiero, gdy kierowca jest pieszo do `arrive` metrów od stanowiska i nie stoi na nim. `cnr:trucker:blocked` (numer wydania) odkłada stanowisko na `lease` i daje inne wolne albo czoło kolejki. Serwer przydziela pas, ogranicza czas dojścia i wymiany, odrzuca stare raporty. Pusty cnr:job usuwa auto. Komendy /trucker, /kurier, /courier, /job cywila i /load ID.
 - job.cargo, count i health wracają przez CnR.resumeTruck. Etapy truckload (załadunek na stanowiskach przy dyspozytorze, tylko pierwszy kurs; `job.load` do chwili załadunku, w serii towar czeka na miejscu), truck (dostawa), truckback (powrót lub kolejny kurs), truckcheck (po rozłączeniu po wypłacie najpierw odwiedź ostatni punkt). Brak drugiej wypłaty za ten sam kurs.
 - `cnr:trucker:inspect` () od policjanta pieszo: serwer bierze najbliższego kierowcę z załadowanym towarem (etap `truck`) w `inspect.distance`, raz na `inspect.cooldown`. Załadowana kontrabanda (`cargo.illegal`) kończy kurs, daje gwiazdki `smuggling` i nagrodę przez `CnR.pairReady`.
-- Od 0.7.2 (NIESPRAWDZONE w grze) `Config.trucker.sites[id].lane` zawiera x, y oraz opcjonalny obrót. Z to przybliżony grunt. Klient mierzy model i grunt, sprawdza zapas `margin` oraz zajętość. Od 0.7.7 stanowisko jest zarezerwowane dla kursu przez `wait` (czas na dojście), po wydaniu auta jeszcze `lease`; pełne stanowiska = kolejka FIFO na dyspozytornię (numer na czacie tylko przy zmianie, odejście dalej niż `startRadius` z niej usuwa), wymiana co `replace`. `CnR.tickTruck` obsługuje dojście do stanowiska i porzucenie po `abandon`; kolejkę rozdaje osobny tick w server/trucker.lua. Czasy w ms.
+- Od 0.7.2 (NIESPRAWDZONE w grze) `Config.trucker.sites[id].lane` zawiera x, y oraz opcjonalny obrót. Z to przybliżony grunt. Klient mierzy model i grunt, sprawdza zapas `margin` oraz zajętość. Od 0.7.7 stanowisko jest zarezerwowane dla kursu przez `wait` (czas na dojście; pierwszy kurs nowego gracza `firstWait`, `job.first`), po wydaniu auta jeszcze `lease`; pełne stanowiska = kolejka FIFO na dyspozytornię (numer na czacie tylko przy zmianie, odejście dalej niż `startRadius` z niej usuwa), wymiana co `replace`. `CnR.tickTruck` obsługuje dojście do stanowiska i porzucenie po `abandon`; kolejkę rozdaje osobny tick w server/trucker.lua. Czasy w ms.
 - Numer wydania wiąże raport z pojazdem w bieżącym kursie gracza. Serwer odrzuca zdrowie poza zakresem i przyjmuje tylko pogorszenie stanu. Nie ma niezależnego pomiaru uszkodzeń ani dostępu do fotela kierowcy. Sprawdza świeżą pozycję z ograniczeniem prędkości, czas i postój. Drzwi zamknięte, właściciel wsiada przez E. `CnR.removeRide` czeka na pusty pojazd, przy zatrzymaniu zasobu oddaje zajęty grze. Rozłączenie wznawia kurs z pamięci, restart serwera czyści kursy i rezerwacje.
 - Ładunek ma `model`: małe paczki BURRITO, duże MULE; w serii tylko ładunki na to samo auto. `cnr:trucker:lost` (wrak czy samo zniknięcie, numer wydania) i śmierć zmieniają etap truck na trucklost (`CnR.truckLost`): kurs czeka w bazie, stan spada o połowę, a `cnr:trucker:start` pieszo daje nowe auto. Zniknięcie auta z gry nie robi z niego wraka i nie obniża stanu ładunku.
 
@@ -334,7 +335,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 
 | Zdarzenie | Argumenty | Opts | Serwer sprawdza |
 |---|---|---|---|
-| `cnr:join` | rockstarId:string, lang | guest | jedno wejście na połączenie |
+| `cnr:join` | rockstarId:string, lang | guest | jedno wejście na połączenie; przy ustawionym haśle serwera od tej chwili liczy się `account.guestTime` na zalogowanie, także gdy strona GUI się nie wczyta |
 | `cnr:pos` | x, y, z:num, onFoot:bool lub insideFoot/insideCar | guest | zakres mapy i prędkość, we wnętrzu tekst zamiast bool |
 | `cnr:lang` | "pl"/"en" | guest | - |
 | `cnr:hello` | - | guest | strona GUI jest gotowa: serwer odsyła `account` i, po zalogowaniu, cały stan |
@@ -365,13 +366,16 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:med:revive` | target:int | med, alive | cel ranny, blisko, nie on sam |
 | `cnr:med:respawn` | - | - | ranny od `respawnAfter`; zdrowy bez gwiazdek dostaje `cnr:med:fall` i umiera |
 | `cnr:mech:broken` | x, y, z:num | - | uszkodzone auto najwyżej `mech.carDistance` od gracza; klient kierowcy ponawia co 3 s. Serwer nie widzi aut i ufa klientowi, nagrodę ogranicza `CnR.pairReady` |
-| `cnr:mech:fixed` | - | - | auto sprawne, zniszczone albo zostawione; płaci mechanikowi tylko do 10 s po `cnr:mech:fix` |
+| `cnr:mech:fixed` | rozkaz:int, issue:int | - | zawsze kasuje zgłoszenie. rozkaz = numer z `cnr:mech:fix`: klient naprawił zgłoszone auto, płaci mechanikowi z tego rozkazu do 10 s po nim. rozkaz = 0: samo odwołanie (auto sprawne, zniszczone, zostawione albo gracz przesiadł się do innego), bez zapłaty i naprawy w bazie. issue jak w `cnr:car:repaired` |
 | `cnr:mech:repair` | target:int | mech, alive | cudze zgłoszone auto do `mech.repairDistance`, mechanik pieszo. Nagroda od `mech.minBroken` po uszkodzeniu, płaci serwer |
 | `cnr:mech:request` | - | alive | /mechanic: ma zgłoszone auto, jest mechanik, który może pomóc, `mech.callCooldown` |
 | `cnr:skin` | numer:int | alive | rola; cywil w sklepie z ubraniami lub bazie, służby w bazie, policja też w "police"; poziom, kasa |
 | `cnr:car:buy` | carKey, colour:int | civ, alive | salon albo baza, poziom, wolne miejsce, kasa, jeszcze nie ma |
 | `cnr:car:sell` | carKey | civ, alive | salon albo baza, właściciel |
-| `cnr:goods:buy` | goodsKey | alive | typ miejsca z `places` albo baza, poziom, kasa |
+| `cnr:goods:buy` | goodsKey | alive | typ miejsca z `places` albo baza, poziom, kasa. Naprawa zapisuje stan ciężarówki dopiero po `cnr:car:repaired` |
+| `cnr:car:repaired` | issue:int | bez cooldownu | po `cnr:goods:give` z naprawą: numer wydania naprawionej własnej ciężarówki (z garażu albo z kursu), 0 = inne auto. Jedno na opłatę; zgodny numer cofa zapisane szkody (`CnR.fixTruck`), wraka nie rusza |
+| `cnr:car:ready` | issue:int | - | klient postawił auto z `cnr:car:spawn`; 0 = wydanie bez numeru. Raz na wydanie zalicza odbiór auta (`CnR.did` "car") |
+| `cnr:car:health` | issue:int, stan:num | - | bez warunku roli, bo ciężarówka stoi także, gdy właściciel jest na służbie; tylko bieżące wydanie garażowe i tylko w dół |
 | `cnr:car:wreck` | issue:int | konto | jednorazowo dla ostatniego wydania, może tylko wydłużyć oczekiwanie |
 | `cnr:car:call` | carKey | civ, alive | właściciel, także poza bazą, bez pościgu, kolejka jak poniżej |
 | `cnr:car:park` | carKey | civ, alive | właściciel, świeża pozycja przy bazie, salonie lub warsztacie, bez gwiazdek, napadu i wyścigu |
@@ -380,7 +384,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:nitro:use` | numerSieciowyAuta:int | alive | kierowca w aucie, nie w wyścigu, drifcie ani skoku, ma strzały i minął `Config.nitro.cooldown`; zdejmuje strzał i wysyła `cnr:nitro:start` do wszystkich |
 | `cnr:nitro:query` | numerSieciowyAuta:int | - | odczyt: odsyła `cnr:nitro:state` z liczbą strzałów (0 = brak) |
 | `cnr:patrol:take` | indeks Config.places, indeks patrol (od 1) | cop, alive | pieszo przy wolnym miejscu czynnego komisariatu, model i poziom w polu car miejsca (przydziela koniec config.lua z Config.serviceCars.cop), wspólny cooldown car. Serwer rezerwuje miejsce na Config.patrol.respawn przed wysłaniem auta |
-| `cnr:car:failed` | issue:int, reason: garage_failed \| car_blocked \| garage_busy \| cancelled | konto | klient nie wystawił auta z tego wydania. Serwer wraca do śledzenia poprzedniej ciężarówki, zapisuje do logu numer gracza, powód i zaokrągloną pozycję (bez nicku i IP), i ponawia do `Config.carCall.retries` razy co `retryDelay`; `cancelled` nie ponawia |
+| `cnr:car:failed` | issue:int, reason: garage_failed \| car_blocked \| garage_busy \| cancelled | konto | klient nie wystawił auta z tego wydania. Serwer wraca do śledzenia poprzedniej ciężarówki (w każdej roli), zapisuje do logu numer gracza, powód i zaokrągloną pozycję (bez nicku i IP), i ponawia do `Config.carCall.retries` razy co `retryDelay`; `cancelled` nie ponawia |
 | `cnr:patrol:failed` | - | zalogowany | klient nie postawił auta z ostatniego `cnr:patrol:take`. Serwer zwalnia miejsce, a przerwę skraca do Config.patrol.retry |
 | `cnr:car:service` | model z serviceCars albo "best" | alive | policja także na ulicy, bez testu gwiazdek, pozostałe służby w bazie lub dla medyka "hospital", dla mechanika "garage"; cywil tylko na zmianie taksówkowej; cooldown |
 | `cnr:weapon:buy` | weaponKey | civ, alive | poziom i kasa; baza lub "guns" bez gwiazdek, albo dzisiejszy handlarz (tylko cywil do market.stars, zniżka). Kolejny zakup według `CnR.weaponOffer` |
@@ -470,7 +474,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:party` | id, name, x, y, z, active | pozycja członka ekipy na mapę; active = false usuwa |
 | `cnr:turf` | id, x, y, z, promień, kolor | pole terenu na mapie w kolorze gangu; po wejściu na konto i po zmianie; promień 0 usuwa |
 | `cnr:turf:timer` | msLeft | odliczanie przejęcia (`timer_turf`); 0 kończy |
-| `cnr:wanted` | target, name, stars, visible, x, y, z, bounty, [huntPrize] | huntPrize to nagroda za głowę niezależna od kwoty za areszt. Do wszystkich (kolor nicku i poziom nad nim dla widocznych, żywych graczy w zasięgu `Config.wanted.tag.distance`, bez siebie; od `hunt.stars` czerwony napis z nagrodą); visible i pozycja tylko dla policji, a od `hunt.stars` dla każdego; stars = 0 usuwa |
+| `cnr:wanted` | target, name, stars, visible, x, y, z, bounty, [huntPrize] | huntPrize to nagroda za głowę niezależna od kwoty za areszt. Do wszystkich (kolor nicku i poziom nad nim dla widocznych, żywych graczy w zasięgu `Config.wanted.tag.distance`, bez siebie; od `hunt.stars` czerwony napis z nagrodą); visible i pozycja tylko dla policji, a od `hunt.stars` dla każdego; bez świeżej pozycji (`pos.maxAge`) visible = false i zera; stars = 0 usuwa |
 | `cnr:ticket` | msLeft | mandat do zapłaty; 0 = koniec |
 | `cnr:bots` | poziom, uzupełnij:bool | tylko do ściganego, 0 usuwa patrol. Serwer odnawia przydział, pozwala uzupełnić straty co 45 s. Brak odnowienia po zerwaniu połączenia usuwa patrol |
 | `cnr:waves` | fala, ilu, x, y, z, msLeft | do uczestnika co `waves.renew`: środek koła i fala; ilu = 0 to przerwa, fala = 0 koniec. Cisza przez `waves.expiry` usuwa bandytów. Zapłata tylko za przeżyty czas w kole i przejście `waves.move` m pieszo |
@@ -489,16 +493,16 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:med:hospital` | x, y, z, heading | odródź się w szpitalu |
 | `cnr:med:fall` | - | `/respawn` zdrowego gracza: gra go zabija, dalej zwykła śmierć i szpital |
 | `cnr:mech:calls` | lista {id, x, y, z, called} | do mechanika, co 2 s i po zmianie, zawsze cała: wezwania (called, znacznik na mapie) i uszkodzone auta do `mech.nearDistance` |
-| `cnr:mech:fix` | - | do właściciela: napraw swoje auto i odpowiedz `cnr:mech:fixed` |
+| `cnr:mech:fix` | rozkaz | do właściciela: napraw auto, jeśli to nadal to zgłoszone, i odpowiedz `cnr:mech:fixed` z tym numerem |
 | `cnr:patrol:empty` | indeks Config.places, maska pustych miejsc | bit i−1 oznacza zabrane auto. Stan początkowy i zmiany dla policjantów oraz graczy w zasięgu Config.patrol.sync. Klient stawia zamknięte lokalne auta tylko przy wolnym obrysie. NIESPRAWDZONE w grze |
 | `cnr:car:wait` | ms | timer car, zero kończy |
-| `cnr:car:spawn` | model, colour, key, colour2?, gloss?, livery?, extras?, health?, issue?, station?, bay? | Przy station i bay użyj pozycji i kierunku Config.places[station].patrol[bay]. W pozostałych przypadkach obowiązuje zwykły wybór miejsca. Klucz prywatnego auta albo pusty tekst dla służbowego. Postaw auto na najbliższej drodze, a w bazie na wolnym miejscu z `Config.parking`; gdy parking bazy zajęty, spróbuj węzłów ulicy. Gdy poprzednie jest zajęte lub nie znika, odmów wymiany. Usuń je dopiero po znalezieniu miejsca i przed stworzeniem nowego. Przy colour = -1 zostaw fabryczny, przy colour2 = -1 daj drugi kolor taki jak pierwszy, pozostałe -1 = bez zmian. extras: bit i-1 = dodatek i |
+| `cnr:car:spawn` | model, colour, key, colour2?, gloss?, livery?, extras?, health?, issue?, station?, bay? | Przy station i bay użyj pozycji i kierunku Config.places[station].patrol[bay]. W pozostałych przypadkach obowiązuje zwykły wybór miejsca. Klucz prywatnego auta albo pusty tekst dla służbowego. Postaw auto na najbliższej drodze, a w bazie na wolnym miejscu z `Config.parking`; gdy parking bazy zajęty, spróbuj węzłów ulicy. Gdy poprzednie jest zajęte lub nie znika, odmów wymiany. Usuń je dopiero po znalezieniu miejsca i przed stworzeniem nowego. Przy colour = -1 zostaw fabryczny, przy colour2 = -1 daj drugi kolor taki jak pierwszy, pozostałe -1 = bez zmian. extras: bit i-1 = dodatek i. Postawione auto potwierdź `cnr:car:ready` |
 | `cnr:car:paint` | colour, colour2, gloss, livery, extras | opłacony wygląd auta z ostatniego zamówienia; -1 = bez zmian |
 | `cnr:nitro:state` | numerSieciowyAuta, strzały | znana liczba strzałów auta (0 = brak) |
 | `cnr:nitro:start` | numerSieciowyAuta, pozostałeStrzały | do wszystkich: płomień z wydechu, kierowca przyspiesza auto przez `Config.nitro.burst` ms |
 | `cnr:car:park` | key | schowaj zgodne prywatne auto, jeśli jest puste i do 12 m od gracza przy garażu |
 | `cnr:car:sold` | key | anuluj ładowanie albo usuń puste sprzedane auto. Zajęte oddaj grze |
-| `cnr:goods:give` | goodsKey | dodaj zdrowie, pancerz albo napraw i umyj auto (używane, a pieszo to, którym gracz przyjechał do warsztatu) |
+| `cnr:goods:give` | goodsKey | dodaj zdrowie, pancerz albo napraw i umyj auto (używane, a pieszo to, którym gracz przyjechał do warsztatu). Po naprawie odpowiedz `cnr:car:repaired` |
 | `cnr:weapon:give` | weaponId, ammo, issue?, count? | liczba docelowa. Tylko prywatna broń cywila ma numer wydania. Broń służbowa, redzone i admin są poza rozliczeniem |
 | `cnr:vest` | armour | kamizelka służbowa: dopełnia do tej wartości, 0 zdejmuje |
 | `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery, blooddrop, pickup, truck i smuggle także czas etapu, kind = "" usuwa |
