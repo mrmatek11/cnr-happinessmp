@@ -314,6 +314,14 @@ assert(sent("cnr:rob:start") == 2, "nie w czasie napadu")
 aimed = nil
 Mock.fire(0, "cnr:rob", id, 0)
 assert(not peds[target].hands and prompt())
+-- bank tylko w czasie zdarzenia, tak jak na serwerze
+shop.kind, aimed = "bank", target
+Mock.run(2500)
+assert(sent("cnr:rob:start") == 2, "bank zamknięty, a klient zgłasza napad")
+CnR.bankUntil = Mock.now + 5000
+Mock.run(1000)
+assert(sent("cnr:rob:start") == 3, "bank otwarty")
+shop.kind, aimed, CnR.bankUntil = "shop", nil, nil
 
 -- ped przy celu zadania
 CnR.state.role = "cop"

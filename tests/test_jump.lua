@@ -93,3 +93,15 @@ me.z, vz = ground + 1.0, 0.0
 Mock.run(Config.pos.interval + 3000)
 assert(Client.count(Client.calls, "Game.DeleteObject") == 1)
 assert(Client.count(Client.sent, "cnr:jump:land") == 1)
+
+-- lądowanie w trakcie ładowania modelu: bez spadochronu, a model zwolniony
+local loaded = false
+n.HasModelLoaded = function() return loaded end
+me.z, vz = ground + cfg.auto - 1, -40.0
+local objects, marks = Client.count(Client.calls, "Game.CreateObject"), Client.count(Client.calls, "Game.MarkModelAsNoLongerNeeded")
+action().run()
+Mock.run(100)
+me.z, vz, loaded = ground + 1.0, 0.0, true
+Mock.run(200)
+assert(Client.count(Client.calls, "Game.CreateObject") == objects)
+assert(Client.count(Client.calls, "Game.MarkModelAsNoLongerNeeded") == marks + 1, "model spadochronu zostaje w pamięci")

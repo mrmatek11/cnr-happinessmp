@@ -86,6 +86,13 @@ local function findBooths(list)
   return found
 end
 
+-- nil także wtedy, gdy zasób zatrzymał się w trakcie ładowania
+local function loadModel(hash)
+  local model = CnR.loadModel("szlaban", hash)
+  if not stopped then return model end
+  if model then Game.MarkModelAsNoLongerNeeded(model) end
+end
+
 local function createArms(state)
   local booth = state.booth
   if not booth or not Game.DoesObjectExist(booth) then return end
@@ -96,8 +103,8 @@ local function createArms(state)
   -- od razu w stanie: czekamy na modele, a onStop ma skasować także pierwsze ramię
   state.boothPos, state.boothHeading, state.arms, state.angle = pos, heading, created, 0.0
   for _, def in ipairs(ARMS) do
-    local model = CnR.loadModel("szlaban", def.model)
-    if not model or stopped then -- zasób mógł się zatrzymać w trakcie ładowania
+    local model = loadModel(def.model)
+    if not model then
       removeArms(state)
       state.booth = nil
       return
@@ -125,8 +132,8 @@ local function createBooth(state, place)
   local found, ground = Game.GetGroundZFor3dCoord(place.x + 0.0, place.y + 0.0, place.z + 3.0)
   if not found then return end -- kamera przy logowaniu wyładowuje teren: czekamy, następny skan za sekundę
   local z = ground + 0.61
-  local model = CnR.loadModel("szlaban", BOOTH_MODEL)
-  if not model or stopped then return end
+  local model = loadModel(BOOTH_MODEL)
+  if not model then return end
   local booth = Game.CreateObjectNoOffset(model, place.x + 0.0, place.y + 0.0, z + 0.0, false)
   Game.MarkModelAsNoLongerNeeded(model)
   if booth and booth ~= 0 and Game.DoesObjectExist(booth) then

@@ -9,8 +9,12 @@ Mock.load("shared/config", "shared/util", "shared/locale", "client/main", "clien
 CnR.commandHints = CnR.commandHints or function() return {} end
 Mock.builtin("scriptInit")
 Events.Call("webUIReady", { PAGE })
+assert(focus == -1, "bez menu strona nie bierze klawiatury")
 CnR.logged = true
 CnR.openMenu("main")
 assert(focus == PAGE)
+focus = -1 -- strona przeładowana przy otwartym menu
+Events.Call("webUIReady", { PAGE })
+assert(focus == PAGE, "menu po przeładowaniu strony odzyskuje fokus")
 Mock.builtin("resourceStop", "cnr")
 assert(focus == -1)

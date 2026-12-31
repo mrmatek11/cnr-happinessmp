@@ -236,15 +236,16 @@ local sentence, jailed = 0, false -- numer odsiadki: stary wątek nie może odda
 CnR.hear("cnr:jailed", function(x, y, z, heading, ms)
   sentence = sentence + 1
   jailed = true
-  local mine = sentence
+  local mine, endsAt = sentence, System.GetTime() + ms
   CnR.closeMenu()
   CnR.timer("jail", ms)
   CnR.thread(function()
+    while not CnR.spawned do Thread.Pause(0) end -- spawn przenosi na start i oddaje sterowanie
     Game.RequestCollisionAtPosn(x + 0.0, y + 0.0, z + 0.0)
     CnR.raise(x, y, z, heading)
     local id = Game.GetPlayerId()
     Game.SetPlayerControlForNetwork(id, false, false)
-    Thread.Pause(ms)
+    Thread.Pause(math.max(0, endsAt - System.GetTime()))
     if mine == sentence then
       jailed = false
       Game.SetPlayerControlForNetwork(id, true, false)
