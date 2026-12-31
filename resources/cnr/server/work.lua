@@ -40,7 +40,7 @@ CnR.endJob = endJob
 -- rola z przerwanego zadania albo nil, gdy nie ma do czego wracać (także: brak miejsca w policji)
 function CnR.pausedRole(player)
   local old = paused[player.account]
-  if old and (System.GetTime() - old.at > Config.job.resume or CnR.jailed(player) or not CnR.roleFree(old.role)) then
+  if old and (System.GetTime() - old.at > Config.job.resume or not CnR.roleFree(old.role)) then
     paused[player.account], old = nil, nil
   end
   return old and old.role
@@ -205,7 +205,7 @@ end
 CnR.on("cnr:patrol", { CnR.oneOf({ "arrest", "force" }) }, { role = "cop", alive = true }, function(p, result)
   local job, now = p.job, System.GetTime()
   if not job or job.kind ~= "patrol" or priority() or job.target.disabled or not p.onFoot
-    or not CnR.near(p, job, patrol.radius) or not job.since or now - job.since < Config.police.arrestTime
+    or not CnR.near(p, job, patrol.radius) or not job.since or now - job.since < patrol.cuffTime
     or now - job.startedAt < job.minTime or now - job.startedAt >= job.limit then return end
   if job.metres < job.required then
     if not job.warned then CnR.say(p, "patrol_route", math.ceil(job.required - job.metres)) end

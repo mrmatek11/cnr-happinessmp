@@ -65,12 +65,11 @@ CnR.addCrime(a, Config.crimes.murder, true)
 assert(a.stars == 0 and test(a, "stars", a, 2) == FAILED)
 assert(test(a, "nowanted", a) == DONE and test(a, "stars", a, 2) == DONE and a.stars == 2)
 
--- więzienie i przerwy; wyciszenie zostaje
-CnR.jail(b, 30000)
+-- Stary termin nie blokuje akcji. Reset zostawia wyciszenie.
+b.cooldowns.jail = Mock.now + 30000
 b.cooldowns.mute = Mock.now + 90000
-assert(test(a, "kill", b) == FAILED and not Mock.last(2, "cnr:test:do"))
-assert(test(a, "bring", b) == FAILED, "z więzienia najpierw wypuścić")
-assert(test(a, "reset", b) == DONE and not CnR.jailed(b) and CnR.muted(b))
+assert(test(a, "kill", b) == DONE)
+assert(test(a, "reset", b) == DONE and not b.cooldowns.jail and CnR.muted(b))
 
 -- stan i rzeczy idą do klienta wybranego gracza
 assert(test(a, "god", b) == DONE and b.god and Mock.last(2, "cnr:test:do")[1] == "god")

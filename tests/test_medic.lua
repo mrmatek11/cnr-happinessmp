@@ -59,9 +59,9 @@ run(1000)
 assert(t.dead and not Mock.last(2, "cnr:med:hospital"), "chwila na policzenie strzału")
 run(3000)
 assert(Mock.last(2, "cnr:med:hospital") and not Mock.last(1, "cnr:med:call"))
-assert(t.money == 500 - Config.medic.hospitalFee and t.loot == 0 and t.stars == 0)
+assert(t.money == 490 and t.loot == 0 and t.stars == 0)
 run(12000)
-assert(count(2, "cnr:med:hospital") == 2 and t.money == 400, "ponowny rozkaz bez drugiego rachunku")
+assert(count(2, "cnr:med:hospital") == 2 and t.money == 490, "ponowny rozkaz bez drugiego rachunku")
 send(2, "cnr:med:up")
 assert(not t.dead)
 
@@ -147,7 +147,7 @@ send(3, "cnr:med:revive", 2)
 send(2, "cnr:med:up")
 assert(not t.dead and m2.money == 0, "minDown")
 
--- medyk zmienił rolę, leży albo siedzi w areszcie: podnosi, ale bez wypłaty
+-- medyk zmienił rolę albo leży
 local function noPay(id, label, breakMedic)
   local med = Mock.join(id, "med", 0.0)
   send(2, "cnr:med:down")
@@ -159,8 +159,7 @@ local function noPay(id, label, breakMedic)
   assert(not t.dead and med.money == 0 and med.xp == 0 and not did[id .. "revive"], label)
 end
 noPay(4, "zmiana roli", function(med) med.role = "civ" end)
-noPay(5, "medyk leży", function(med) med.dead = true end)
-noPay(6, "medyk w areszcie", function(med) med.cooldowns.jail = Mock.now + 60000 end)
+noPay(5, "medyk leży", function(med) med.dead, med.deadAt = true, Mock.now end)
 
 -- spóźnione potwierdzenie
 send(2, "cnr:med:down")
@@ -183,7 +182,7 @@ send(2, "cnr:med:respawn")
 assert(said(2, "med_respawn_wait", 29) == 1 and t.money == 30 and t.loot == 500, "za wcześnie")
 wait(30000)
 send(2, "cnr:med:respawn")
-assert(t.money == 0 and t.loot == 0 and t.stars == 0 and t.pos.x == Config.hospital.x)
+assert(t.money == 30 and t.loot == 0 and t.stars == 0 and t.pos.x == Config.hospital.x)
 assert(Mock.last(2, "cnr:med:hospital")[4] == Config.hospital.heading)
 t.money = 500
 send(2, "cnr:med:respawn")
@@ -222,6 +221,18 @@ places = { [1] = 0.0, [2] = 1.0 }
 send(2, "cnr:med:down"); run(4000)
 Mock.builtin("playerDisconnect", 2)
 assert(Mock.last(1, "cnr:med:call")[6] == false)
+
+places = {}
+for i, row in ipairs({ {0, 0, 0}, {100, 0, 2}, {150000, 0, 2000}, {1, 999, 20} }) do
+  local p = Mock.join(20 + i, "civ", 9000.0)
+  p.money, p.loot = row[1], row[2]
+  CnR.setDead(p, true)
+  p.keptLoot = p.loot
+  run(Config.medic.respawnDelay + Config.tick)
+  assert(p.money + p.loot == row[1] + row[2] - row[3] and said(p.id, "med_hospital", row[3]) == 1)
+  send(p.id, "cnr:med:up")
+  assert(not p.dead)
+end
 
 -- klient
 Mock.subs, Mock.threads, CnR = {}, {}, nil
@@ -298,6 +309,7 @@ assert(page.dead.text and not actions[1]())
 Mock.fire(0, "cnr:med:wait", 2000, "Ola")
 assert(page.dead.ms == 2000 and not actions[1]())
 Mock.run(2500)
+assert(actions[1]().allowed)
 actions[1]().run()
 assert(sent[#sent].name == "cnr:med:respawn")
 dead = false

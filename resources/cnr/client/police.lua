@@ -41,13 +41,20 @@ end
 
 -- Pozycja z mapy nie służy do rysowania nad nickiem. Liczy się tylko postać na tym kliencie.
 local tag, labels = Config.wanted.tag, {}
-local function tagPosition(target, self, me)
+local function playerPosition(target, self)
   local ok, id = pcall(Player.GetIDFromServerID, target)
   if not ok or not id or id < 0 or id == self or not Game.IsNetworkPlayerActive(id) then return end
   local ped = Game.GetPlayerChar(id)
-  if not ped or ped <= 0 or not Game.DoesCharExist(ped) or Game.IsCharDead(ped) then return end
+  if not ped or ped <= 0 or not Game.DoesCharExist(ped) then return end
   local x, y, z = Game.GetCharCoordinates(ped)
-  if CnR.distance(me, { x = x, y = y, z = z }) <= tag.distance then return id, x, y, z end
+  return id, ped, { x = x, y = y, z = z }
+end
+
+local function tagPosition(target, self, me)
+  local id, ped, pos = playerPosition(target, self)
+  if pos and not Game.IsCharDead(ped) and CnR.distance(me, pos) <= tag.distance then
+    return id, pos.x, pos.y, pos.z
+  end
 end
 
 local function drawTag(stars, x, y, z, log, bounty)
@@ -118,11 +125,20 @@ local function forget(target)
 end
 
 -- najbliższy poszukiwany, którego gwiazdki spełniają warunek
-local function nearestWanted(fits)
+local function nearestWanted(fits, prompt)
   local me, target, best = CnR.here(), nil, math.huge
   for id, w in pairs(wantedPlayers) do
-    local d = w.visible and fits(w.stars) and CnR.distance(me, w) or math.huge
-    if d < best then target, best = id, d end
+    if w.visible and fits(w.stars) then
+      local _, ped, pos = playerPosition(id, Game.GetPlayerId())
+      local d = CnR.distance(me, pos or w)
+      local arrest = w.stars >= Config.police.arrestStars
+      local radius = arrest and Config.police.arrestDistance or Config.police.ticketDistance
+      if d < best and (not prompt or d <= radius) then
+        local fast = prompt and arrest and ped and Game.IsCharInAnyCar(ped)
+          and Game.GetCarSpeed(Game.GetCarCharIsUsing(ped)) > Config.police.footSpeed
+        if not fast then target, best = id, d end
+      end
+    end
   end
   return target
 end
@@ -216,54 +232,29 @@ end)
 -- mandat dla mnie, a u policjanta: areszt albo mandat dla poszukiwanego obok
 CnR.addAction(function()
   if ticket then
-    return { text = CnR.t(CnR.lang, "police_action_pay", Config.police.fine), run = function() Events.CallRemote("cnr:ticket:pay", {}) end }
+    return { allowed = true, text = CnR.t(CnR.lang, "police_action_pay", Config.police.fine), run = function() Events.CallRemote("cnr:ticket:pay", {}) end }
   end
   local _, char = CnR.me()
   if CnR.state.role ~= "cop" or Game.IsCharInAnyCar(char) then return end
-  local target = nearestWanted(function() return true end)
+  local target = nearestWanted(function() return true end, true)
   local w = target and wantedPlayers[target]
-  -- pozycja celu przychodzi co kilka sekund, więc podpowiedź działa z zapasem; odległość sprawdza serwer
-  if not w or CnR.distance(CnR.here(), w) > 3 * Config.police.arrestDistance then
+  local arrest = w and w.stars >= Config.police.arrestStars
+  if not w then
     return freightNear() and { text = CnR.t(CnR.lang, "inspect_action"),
       run = function() Events.CallRemote("cnr:trucker:inspect", {}) end } or nil
   end
-  local arrest = w.stars >= Config.police.arrestStars
   return { text = CnR.t(CnR.lang, arrest and "police_action_arrest" or "police_action_ticket", w.name),
     run = function() Events.CallRemote(arrest and "cnr:arrest:start" or "cnr:ticket:give", { target }) end }
 end)
 
-local sentence, jailed = 0, false -- numer odsiadki: stary wątek nie może oddać sterowania w trakcie nowej
-CnR.hear("cnr:jailed", function(x, y, z, heading, ms)
-  sentence = sentence + 1
-  jailed = true
-  local mine, endsAt = sentence, System.GetTime() + ms
+CnR.hear("cnr:jailed", function(x, y, z, heading)
   CnR.closeMenu()
-  CnR.timer("jail", ms)
-  CnR.thread(function()
-    while not CnR.spawned do Thread.Pause(0) end -- spawn przenosi na start i oddaje sterowanie
-    if mine ~= sentence then return end
-    if System.GetTime() >= endsAt then
-      jailed = false
-      return
-    end
-    Game.RequestCollisionAtPosn(x + 0.0, y + 0.0, z + 0.0)
-    CnR.raise(x, y, z, heading)
-    local id = Game.GetPlayerId()
-    Game.SetPlayerControlForNetwork(id, false, false)
-    Thread.Pause(math.max(0, endsAt - System.GetTime()))
-    if mine == sentence then
-      jailed = false
-      Game.SetPlayerControlForNetwork(id, true, false)
-    end
-  end)
+  Game.RequestCollisionAtPosn(x + 0.0, y + 0.0, z + 0.0)
+  CnR.raise(x, y, z, heading)
 end)
 
 CnR.onStop(function()
   for target in pairs(painted) do paint(target, 0) end -- inaczej po przeładowaniu kolor gwiazdek uznamy za własny
-  if jailed then
-    jailed = false
-    Game.SetPlayerControlForNetwork(Game.GetPlayerId(), true, false)
-  end
 end)
 
 CnR.loop(function()

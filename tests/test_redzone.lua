@@ -246,16 +246,16 @@ die(a)
 assert(not a.zoneDeath and a.stars == 2)
 run(Config.medic.respawnDelay + 500)
 h = Mock.last(1, "cnr:med:hospital")
-assert(h[1] == Config.hospital.x and a.money == 500 - Config.medic.hospitalFee and a.loot == 0)
+assert(h[1] == Config.hospital.x and a.money == 490 and a.loot == 0)
 Mock.now = Mock.now + Config.defaultCooldown
 Mock.fire(1, "cnr:med:up")
 assert(not a.protectUntil or a.protectUntil < Mock.now + 1)
 CnR.clearStars(a, true)
 
--- areszt i więzienie też nie są drogą na skróty
+-- Stary termin nie odbiera odrodzenia w strefie.
 revive(a)
 a.cooldowns.jail = Mock.now + 1000
-assert(not CnR.redzoneDeath(a))
+assert(CnR.redzoneDeath(a))
 a.cooldowns.jail = nil
 
 -- policjant na służbie: ostrzeżenie, zamknięcie po cfg.closing ----------

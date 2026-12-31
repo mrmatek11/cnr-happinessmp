@@ -77,7 +77,7 @@ CnR.every(Config.tick, function()
   for p in pairs(crew) do
     local job = p.job
     local elapsed = now - job.startedAt
-    if p.dead or CnR.jailed(p) or p.role ~= "civ" then
+    if p.dead or p.role ~= "civ" then
       CnR.quitHeist(p)
     elseif job.kind == "vault" then
       if CnR.near(p, vault, Config.robbery.radius) then

@@ -105,12 +105,12 @@ finish()
 assert(a.loot == 0 and b.loot == 0 and c.loot == 0, "wspólny kolega nie łączy obcych")
 a.party, b.party, CnR.sameGang = nil, nil, nil
 
--- ranny, więzień i policjant nie zbierają ani nie blokują; /hill
+-- ranni i policjant nie zbierają ani nie blokują
 start(); reset()
 b.dead = true
-c.cooldowns.jail = Mock.now + cfg.duration * 2
+c.dead = true
 play(cfg.minScore, a, b, c)
-b.dead, c.cooldowns.jail = false, 0
+b.dead, c.dead = false, false
 Mock.fire(1, "cnr:hill")
 assert(Mock.chat[#Mock.chat].text:find(tostring(cfg.minScore)), Mock.chat[#Mock.chat].text)
 play(3, a, b)

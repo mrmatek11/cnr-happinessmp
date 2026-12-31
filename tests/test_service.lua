@@ -101,7 +101,7 @@ assert(job.target == offer and offer.kind == "point")
 Mock.now = Mock.now + math.ceil(job.minTime)
 at(cop, job)
 cop.onFoot = true
-Mock.run(Config.police.arrestTime + Config.tick * 2)
+Mock.run(Config.jobs.patrol.cuffTime + Config.tick * 2)
 fire(2, "cnr:job:reach")
 fire(2, "cnr:patrol", "arrest")
 assert(cop.job and job.metres == 0 and cop.money == paid)
@@ -128,7 +128,7 @@ for _, result in ipairs({ "arrest", "force" }) do
   assert(cop.job, "za krótko na miejscu")
   Mock.now = math.max(Mock.now, job.startedAt + math.ceil(job.minTime))
   at(cop, job)
-  Mock.run(Config.police.arrestTime)
+  Mock.run(Config.jobs.patrol.cuffTime)
   fire(2, "cnr:patrol", "invalid")
   assert(cop.job)
   civ.stars = 1

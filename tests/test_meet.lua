@@ -58,7 +58,7 @@ for _, reason in ipairs({ "wyjazd", "śmierć", "areszt", "sprzedaż", "rozłąc
   enter(a) vote(b, a) vote(c, a)
   if reason == "wyjazd" then a.pos.x = 0
   elseif reason == "śmierć" then a.dead = true
-  elseif reason == "areszt" then a.cooldowns.jail = Mock.now + 3000
+  elseif reason == "areszt" then CnR.reset(a)
   elseif reason == "sprzedaż" then a.sold = true
   else
     Mock.builtin("playerDisconnect", a.id)

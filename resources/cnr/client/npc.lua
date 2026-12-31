@@ -80,7 +80,7 @@ local function canCuff()
   local _, char = CnR.me()
   return entry and entry.hands and exists(entry)
     and not Game.IsCharDead(entry.ped) and not Game.IsCharInAnyCar(char)
-    and CnR.distance(CnR.here(), job) <= Config.police.arrestDistance
+    and CnR.distance(CnR.here(), job) <= patrol.cuffDistance
 end
 
 local function cuff()

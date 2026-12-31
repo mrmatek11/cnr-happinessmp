@@ -24,7 +24,8 @@ W 0.7.10 cywil płaci za broń z jednym kompletem. Następny komplet kosztuje 10
 | Przemyt | $300 + $400/km i do $800 premii | odstęp 10 min, wymagany termin |
 | Reanimacja | $200 i 40 XP | od 5 s i po potwierdzeniu wstania |
 | Naprawa auta gracza | $150 i 30 XP, płaci serwer | od 5 s po uszkodzeniu, przerwa 10 min dla pary, 30 s dla zarabiającego |
-| Areszt | $150 i 40 XP za potwierdzoną gwiazdkę | przerwa 10 min dla pary, 30 s dla zarabiającego |
+| Areszt | $150 × 1,5 = $225 i 40 XP za potwierdzoną gwiazdkę | 30 s przerwy dla zarabiającego, wspólne okno pary 10 min |
+| Śmierć poszukiwanego bez udziału gracza | połowa pieniędzy i XP za areszt | najbliższy żywy policjant do 100 m, ten sam limit pary |
 | Wyścig graczy | wpisowe $200, pula 100%, 70/30 lub 60/30/10 | odpowiednio 2, 3 lub co najmniej 4 na starcie |
 | Wyścig solo | zwrot wpisowego i $150 za ukończenie | nagroda co 10 min, otwarcie wyścigu co 5 min |
 | Wyścig serwera | pula $1000 przed mnożnikami | dwóch na mecie z różnych IP, inaczej limit solo |
@@ -34,7 +35,17 @@ W 0.7.10 cywil płaci za broń z jednym kompletem. Następny komplet kosztuje 10
 | Redzone | $150 i 15 XP | różne IP, limit pary i premie za serię |
 | Obława | $2000 za ucieczkę, $800 za zatrzymanie | co najmniej trzech aktywnych graczy |
 
-Mandat kosztuje $150, szpital pobiera do $100, a naprawa $250. W warsztacie lakier kosztuje $400, połysk $150, malowanie $500, dodatki $200, a zgubienie policji dodatkowo $500 za gwiazdkę (do 3, raz na 10 min). Za sprzedaż auta wraca połowa ceny zaokrąglona w dół. Garaż ma jedno miejsce na starcie i kolejne co trzy poziomy. Parkowanie nic nie kosztuje.
+Mandat kosztuje $150. Do upływu 15 s można zapłacić z banku i gotówki razem. Gdy brakuje choćby dolara, mandat zostaje bez potrącenia. Po terminie dochodzi gwiazdka.
+
+Szpital pobiera raz 2% sumy banku i zachowanej gotówki, zaokrąglone w dół do dolara, najwyżej $2000. Najpierw płacisz z banku. Łup pozostawiony na ziemi nie wchodzi do rachunku. Przy $0, $100 i $150 000 zapłacisz odpowiednio $0, $2 i $2000. Pomoc medyka i odrodzenie na zasadach redzone pozostają darmowe.
+
+Naprawa kosztuje $250. W warsztacie lakier kosztuje $400, połysk $150, malowanie $500, dodatki $200, a zgubienie policji dodatkowo $500 za gwiazdkę (do 3, raz na 10 min). Za sprzedaż auta wraca połowa ceny zaokrąglona w dół. Garaż ma jedno miejsce na starcie i kolejne co trzy poziomy. Parkowanie nic nie kosztuje.
+
+## Powtarzanie aresztu
+
+Pierwsza wypłata otwiera okno dla obu kont, także po zmianie ról lub ponownym wejściu. Pieniądze i XP maleją razem. Przy sześciu potwierdzonych gwiazdkach bez premii kolejne wypłaty to $1350, $675, $337 i $337 oraz 240, 120, 60 i 60 XP. Potem do końca okna para dostaje zero. Zabicie przez gracza zachowuje dotychczasową blokadę wspólną z aresztem. Swoja ekipa i niepotwierdzone gwiazdki nie dają wypłaty.
+
+Bez ograniczenia liczby ćwiartek jeden policjant przy przerwie 30 s mógłby dostać w sześciu oknach 6 × ($1350 + $675 + 18 × $337) = $48 546. Przy czterech wypłatach na parę to najwyżej 6 × $2699 = **$16 194 w godzinę od pierwszej wypłaty**, nawet gdy zdobycie gwiazdek nic nie kosztuje. Zmiana ról nie zwiększa limitu. Dla porównania dwie osoby wykonujące po 30 zwykłych zadań po 1 km dostaną 2 × 30 × $270 = **$16 200**. Przy dwóch taksówkach i takim samym tempie wychodzi $20 400 bez serii i napiwków. Zakładamy dwie minuty na kurs, bez premii dnia, poziomu, gangu, awansów i wyzwań. To model do sprawdzenia w grze. Wolniejsze kursy mogą dać mniej.
 
 ## Jak mierzyć tempo
 

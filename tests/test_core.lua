@@ -135,16 +135,16 @@ assert(p.lang == "en")
 wait(); Mock.fire(1, "cnr:lang", "de"); wait(); Mock.fire(1, "cnr:lang", 1)
 assert(p.lang == "en")
 
--- więzienie: opts.alive odmawia do końca kary, reszta działa
+-- Zapisany termin nie blokuje alive.
 local free, any = 0, 0
 CnR.on("t:free", {}, { alive = true, cooldown = 0 }, function() free = free + 1 end)
 CnR.on("t:any", {}, { cooldown = 0 }, function() any = any + 1 end)
 p.account, p.cooldowns.jail = 5, Mock.now + 1000
 Mock.fire(1, "t:free"); Mock.fire(1, "t:any")
-assert(free == 0 and any == 1, "więzień")
+assert(free == 1 and any == 1)
 wait(1000)
 Mock.fire(1, "t:free")
-assert(free == 1, "po karze wolno")
+assert(free == 2)
 
 -- prędkość z przyjętych pozycji
 wait(); pos(0)
@@ -167,17 +167,17 @@ assert(CnR.ready(p, "job", 1000))
 
 -- pairReady: na rodzaj i parę kont, nie na numer połączenia
 q.account = 6
-assert(CnR.pairReady("arrest", p, q) and not CnR.pairReady("arrest", p, q))
+assert(CnR.pairReady("ticket", p, q) and not CnR.pairReady("ticket", p, q))
 assert(CnR.pairReady("revive", p, q), "inny rodzaj")
-assert(not CnR.pairReady("arrest", p, { account = 7 }), "ten sam zarabiający za szybko")
+assert(not CnR.pairReady("ticket", p, { account = 7 }), "ten sam zarabiający za szybko")
 wait(1000)
-assert(CnR.pairReady("arrest", p, { account = 7 }), "inna para")
-assert(not CnR.pairReady("arrest", { id = 9, account = 5, cooldowns = {} }, { id = 10, account = 6 }), "to samo konto po wejściu")
-assert(not CnR.pairReady("arrest", { id = 10, account = 6, cooldowns = {} }, { id = 9, account = 5 }), "zamiana ról")
+assert(CnR.pairReady("ticket", p, { account = 7 }), "inna para")
+assert(not CnR.pairReady("ticket", { id = 9, account = 5, cooldowns = {} }, { id = 10, account = 6 }), "to samo konto po wejściu")
+assert(not CnR.pairReady("ticket", { id = 10, account = 6, cooldowns = {} }, { id = 9, account = 5 }), "zamiana ról")
 wait(3999)
-assert(not CnR.pairReady("arrest", p, q))
+assert(not CnR.pairReady("ticket", p, q))
 wait(1)
-assert(CnR.pairReady("arrest", p, q))
+assert(CnR.pairReady("ticket", p, q))
 
 -- every: błąd w fn nie kończy pętli
 local ticks = 0

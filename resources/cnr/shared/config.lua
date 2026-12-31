@@ -224,11 +224,12 @@ Config = {
         -- broń służbowa oprócz roles.cop.weapons: klucz z weapons i poziom służby. Kupiona zostaje u cywila.
         arms = { { key = "shotgun", rank = 3 }, { key = "mp5", rank = 7 }, { key = "m4", rank = 12 }, { key = "sniper", rank = 18 } },
         vests = { { armour = 50, rank = 1 }, { armour = 100, rank = 5 } }, -- kamizelka z rolą i z bronią służbową, rosnąco
-        arrestTime = 3000,
-        arrestDistance = 3,
+        arrestTime = 2000,
+        arrestDistance = 5, ticketDistance = 3,
         footSpeed = 8,              -- m/s; szybszy cel w aucie nie daje się aresztować
         chaseDistance = 150,        -- poszukiwany bliżej = trwa pościg
-        jailTime = 30000,
+        arrestMoney = 1.5, repeatFactors = { 1, 0.5, 0.25, 0.25 },
+        deathRadius = 100, deathFactor = 0.5,
         bounty = 150, bountyXp = 40, -- areszt: za każdą gwiazdkę potwierdzoną przez serwer
         killBounty = 50, killXp = 10, -- zabicie płaci gorzej niż areszt
     },
@@ -516,7 +517,7 @@ Config = {
         nearDistance = 200,         -- medyk w tym promieniu: ranny czeka na niego; inaczej od razu szpital
         respawnDelay = 3000,        -- "od razu": tyle leży, żeby serwer zdążył policzyć strzał zabójcy
         respawnAfter = 30000,       -- mimo medyka obok ranny może wtedy wybrać szpital
-        hospitalFee = 100,
+        hospitalRate = 0.02, hospitalCap = 2000,
         dropTime = 300000, dropRadius = 4, dropWarn = 60000, -- gotówka z ręki leży tyle ms tam, gdzie ranny padł; podniesie ją tylko on
         reward = 200, xp = 40,
     },
@@ -532,7 +533,7 @@ Config = {
         reward = 150, xp = 30,
         wreck = { models = { "EMPEROR2", "ESPERANTO", "WILLARD" }, health = 300.0 }, -- auto przy zadaniu "wreck"
     },
-    pairCooldown = 600000,          -- ta sama para graczy: nagroda za areszt, zabicie, podniesienie lub naprawę najwyżej tak często
+    pairCooldown = 600000,          -- ta sama para graczy: okno aresztów, nagroda za zabicie, podniesienie lub naprawę najwyżej tak często
     rewardCooldown = 30000,         -- a jeden gracz: nagroda tego samego rodzaju najwyżej tak często
 
     -- Prywatne auta cywila, kupowane w salonie. group = zakładka w salonie.
@@ -694,7 +695,7 @@ Config = {
 
     jobs = {                        -- zadania z NPC, działają na pustym serwerze
         patrol = { role = "cop", offer = 120000, limit = 300000, minTime = 20000, travel = 0.8,
-            radius = 6, engage = 15, accuracy = 8, health = 130, force = 0.5 },
+            radius = 6, cuffDistance = 3, cuffTime = 3000, engage = 15, accuracy = 8, health = 130, force = 0.5 },
         patient = { role = "med" }, -- pacjent w terenie
         wreck = { role = "mech", onFoot = true }, -- zepsute auto w terenie; liczy się dopiero po wyjściu ze swojego
     },

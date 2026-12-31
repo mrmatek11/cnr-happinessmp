@@ -61,7 +61,7 @@ assert(not p.interior and not p.onFoot)
 call()
 p.cooldowns.jail = p.carCall.due + cfg.wait
 Mock.waitCar(p)
-assert(not spawn())
+assert(spawn(), "stary termin nie blokuje auta")
 p.cooldowns.jail = nil
 call()
 local hit = p.carCall.due -- walka odsuwa wydanie, nie kasuje zamówienia

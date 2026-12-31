@@ -26,10 +26,9 @@ a.dead = false
 -- areszt w trakcie
 start(a, 1)
 assert(a.bike)
-a.cooldowns.jail = Mock.now + cfg.time
+CnR.reset(a)
 Mock.run(cfg.tick)
-assert(not a.bike and said(1, "bike_cancel") == 2)
-a.cooldowns.jail = nil
+assert(not a.bike and Mock.last(1, "cnr:bike:stop"))
 -- wyjście gracza w trakcie: stan czyszczony, nic nie leci do nieobecnego
 start(a, 1)
 assert(a.bike)

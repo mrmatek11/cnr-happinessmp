@@ -97,7 +97,8 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | wreck, mechCalls | {x, y, z, since, called, fix}/nil, bool | tylko mech.lua: uszkodzone auto gracza (od kiedy, czy wezwano mechanika, fix: numer rozkazu -> kto i kiedy naprawia); czy mechanik ma niepustą listę |
 | repairPaid, carPending | bool/nil, int/nil | tylko shop.lua: opłacona naprawa czeka na `cnr:car:repaired`; numer wydania czeka na `cnr:car:ready` |
 | movedAt | ms | ostatni ruch; stojący policjant nie zajmuje miejsca w limicie |
-| inJail | bool/nil | czeka na komunikat o wyjściu; sam koniec kary jest w cooldowns.jail |
+| deathCop | player/nil | najbliższy żywy policjant w chwili śmierci, do rozliczenia spóźnionych obrażeń |
+| arrestPaid | bool/nil | nagroda za śmierć już wypłacona, do wstania |
 | rob | table/nil | trwający napad: placeId, kind, startedAt, paidAt, shownAt, total, cash, given, clerk (wspólna reakcja miejsca do odejścia ostatniego rabusia) |
 | firstTruck | bool/nil | Czeka na pierwszy kurs. Przy logowaniu sprawdzamy postęp transportu w pierwszych krokach (daily, dzień 0). Start lub wznowienie kursu kasuje flagę do końca połączenia. |
 | job | table/nil | zadanie: kind, x, y, z, startedAt, minTime, pay, xp. Skok (server/heist.lua): heist = true, kind = vault albo delivery, startedAt, share (łup przy dostawie). Zadanie z etapami (server/service.lua): service = true, task = blood albo witness, kind = blood, blooddrop albo witness, stop, km, legAt, minTime, deadline |
@@ -118,9 +119,8 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 
 | Funkcja | Plik | Opis |
 |---|---|---|
-| `CnR.on(name, checks, opts, fn)` | core | `fn(player, ...)`; opts: `cooldown`, `role`, `alive` (nie ranny i nie w więzieniu), `guest` (wolno bez konta). Odmowę z powodu konta, roli lub stanu gracz widzi na czacie |
+| `CnR.on(name, checks, opts, fn)` | core | `fn(player, ...)`; opts: `cooldown`, `role`, `alive` (nie ranny), `guest` (wolno bez konta). Odmowę z powodu konta, roli lub stanu gracz widzi na czacie |
 | `CnR.int(min,max)`, `CnR.num(min,max)`, `CnR.str(maxLen)`, `CnR.oneOf(list)` | core | sprawdzanie argumentu |
-| `CnR.jailed(player)` | core | czy siedzi w więzieniu |
 | `CnR.muted(player)` | core | czy jest wyciszony; czas w `cooldowns.mute` |
 | `CnR.position(player)` | core | świeża pozycja albo nil |
 | `CnR.canChat(player)` | core | sprawdza wyciszenie i powiadamia wyciszonego |
@@ -141,7 +141,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.collectRace(player)`, `CnR.stopPlaceRace(place)` | race | po logowaniu (chyba że trwa wyścig z wpisowym tego konta); poprawka miejsca z trasy odwołuje wyścig i zwraca wpisowe |
 | `CnR.send(player, name, ...)` | core | zdarzenie do gracza |
 | `CnR.sendRole(role, name, ...)` | core | zdarzenie do wszystkich z daną rolą |
-| `CnR.able(player)` -> bool | core | gra swoją rolą: zalogowany, na nogach, poza więzieniem |
+| `CnR.able(player)` -> bool | core | gra swoją rolą: zalogowany, na nogach |
 | `CnR.active(player)` -> bool | core | ruszał się w ciągu `police.afk` |
 | `CnR.byAccount(id)` -> gracz/nil | core | zalogowany gracz z tym kontem |
 | `CnR.linked(a, b)` -> bool | core | swoi albo ten sam IP: bez nagrody jednego za drugiego |
@@ -149,7 +149,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.chatText(player, text, usage)` -> string/nil | core | tekst na czat ekipy i gangu: wyciszenie, `CnR.cleanChat`, przycięcie do `party.chatLength` znaków |
 | `CnR.minutesLeft(endsAt)` -> liczba | core | ile minut zostało, w górę |
 | `CnR.dress(player)` | role | model, ubranie i broń roli |
-| `CnR.free(player)` -> bool | core | zalogowany, na nogach, bez więzienia, zadania, napadu, toru i wyścigu: może wejść w zdarzenie |
+| `CnR.free(player)` -> bool | core | zalogowany, na nogach, bez zadania, napadu, toru i wyścigu: może wejść w zdarzenie |
 | `CnR.placesWhere(fits)` -> lista, `CnR.pick(lista)` -> element/nil | core | włączone miejsca na zewnątrz spełniające fits(place); losowy element |
 | `CnR.say(player, key, ...)`, `CnR.sayRole(role, key, ...)`, `CnR.sayAll(key, ...)` | core | przetłumaczony komunikat: powiadomienie albo czat, zależnie od `CnR.onChat(key)` |
 | `CnR.sendUi(player, name, data)` | core | dane prosto dla strony GUI, patrz punkt 7 |
@@ -193,7 +193,6 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.addWeapon(player, key, ammo)` | data | zapis broni cywila i zapasu w transakcji `CnR.addMoney`. Po zatwierdzeniu `CnR.issueWeapon` nadaje nowy numer wydania |
 | `CnR.carSlots(player)`, `CnR.sendCars(player)` | data | miejsca na auta; lista aut dla strony |
 | `CnR.killed(player)` | police | woła medic przy śmierci: nagroda za głowę albo morderstwo |
-| `CnR.jail(player, ms)` | police | przenosi do więzienia; kara trwa także po ponownym wejściu |
 | `CnR.inChase(player)` | police | poszukiwany albo policjant blisko poszukiwanego |
 | `CnR.bankOpen` | police | bool ustawiany przez work: zwykły /rob w banku tylko w czasie zdarzenia |
 | `CnR.robPlaceFree(placeId, limit)`, `CnR.robAlarm(player, placeId)` | robbery | sprawdzenie przerwy i liczby rabujących, alarm dla policji |
@@ -256,11 +255,17 @@ Noc w klubie (server/club.lua, `club`): codziennie od `hour` przez `hours` godzi
 
 Bitwa o sklep (`battle`, server/hill.lua): co najmniej `battle.civs` aktywnych cywilów i 0 policji na starcie. Miejsce to włączone miejsce na zewnątrz z typu z `robbery.kinds` poza bankiem; `battle.radius`, `battle.duration`. Punkty i warunek obcego w kole jak na wzgórzu (`/hill` pokazuje też bitwę). Wygrywa jeden z co najmniej `battle.minScore` punktów: `battle.cash` do ręki i XP, z mnożnikami jak wzgórze (dzień "hill"). Potem przez `battle.own` jest właścicielem sklepu: po udanym napadzie kogoś innego w tym miejscu dostaje do ręki dodatkowo `battle.cut` z łupu rabusia (rabuś nic nie traci), razem najwyżej `battle.cap` za jedno przejęcie. Tylko gdy właściciel jest w grze jako cywil; nigdy z jego ekipy (także byłej z bitwy), nigdy z tego samego IP i tylko w limicie `CnR.pairReady("battle")`. Własność jest w pamięci serwera. Komunikaty: start i czas od klienta (`event_battle`, bez `event_end`), na końcu zwycięzca albo brak zwycięzcy, zwycięzcy wypłata, właścicielowi udział.
 
-Obława: co najmniej `manhunt.players` aktywnych. Losowy aktywny cywil bez gwiazdek, zadania, napadu i więzienia, którego ekipa nie jest połową aktywnych, dostaje zaproszenie; bez `/manhunt` reżyser bierze co innego. Atak na uciekającego jest dozwolony wszystkim i nie daje gwiazdek. Zatrzymujący (trafienie jak w `CnR.killed`) dostaje nagrodę na konto, raz na parę (`CnR.pairReady`). Przetrwanie płaci do ręki, a ten sam gracz może uciekać raz na `manhunt.cooldown`. Przegrywa: wyjście, areszt, zmiana roli, bez ruchu lub w bazie przez `manhunt.still`, ekipa w większości. Śmierć bez sprawcy kończy bez nagród po `lateHit`.
+Obława: co najmniej `manhunt.players` aktywnych. Losowy aktywny cywil bez gwiazdek, zadania i napadu, którego ekipa nie jest połową aktywnych, dostaje zaproszenie; bez `/manhunt` reżyser bierze co innego. Atak na uciekającego jest dozwolony wszystkim i nie daje gwiazdek. Zatrzymujący (trafienie jak w `CnR.killed`) dostaje nagrodę na konto, raz na parę (`CnR.pairReady`). Przetrwanie płaci do ręki, a ten sam gracz może uciekać raz na `manhunt.cooldown`. Przegrywa: wyjście, areszt, zmiana roli, bez ruchu lub w bazie przez `manhunt.still`, ekipa w większości. Śmierć bez sprawcy kończy bez nagród po `lateHit`.
 
 ### Śmierć
 
-Po 5 s bez aktywnego policjanta do 150 m serwer przydziela lokalny patrol według Config.bots. Przy `bots.native = true` klient zamiast naszych botów włącza policję z gry: gwiazdki gry równe naszym, przy poziomie 0 wyłączone. Przy `false` jadą nasze boty. Po przejęciu przez policjanta potrzeba 30 s jego nieobecności. Patrol nie wpływa na wygasanie gwiazdek. Podczas patrolu nie da się potwierdzić sprawcy śmierci, więc nawet prawdziwy gracz nie dostaje wtedy nagrody ani zarzutu zabójstwa. Przy wycofaniu patrolu wcześniejsze trafienie pozostaje tylko do obrony. Obowiązuje zwykłe `cnr:med:down` i utrata łupu w szpitalu.
+Po 5 s bez aktywnego policjanta do 150 m serwer przydziela lokalny patrol według Config.bots. Przy `bots.native = true` klient zamiast naszych botów włącza policję z gry: gwiazdki gry równe naszym, przy poziomie 0 wyłączone. Przy `false` jadą nasze boty. Po przejęciu przez policjanta potrzeba 30 s jego nieobecności. Patrol nie wpływa na wygasanie gwiazdek. Podczas patrolu nie da się potwierdzić sprawcy śmierci, więc nie ma nagrody za zabicie ani zarzutu zabójstwa. Świeże trafienie gracza wyklucza też wypłatę za śmierć w pobliżu. Przy wycofaniu patrolu wcześniejsze trafienie pozostaje tylko do obrony. Obowiązuje zwykłe `cnr:med:down` i utrata łupu w szpitalu.
+
+Areszt trwa 2 s w promieniu 5 m. Serwer porównuje świeże pozycje, przy przesunięciu próbek pieszych interpoluje do wspólnej chwili. Wyjście podczas skutecznego zatrzymania także kasuje kurs, gwiazdki i gotówkę. Nie ma kary czasowej. W trakcie aresztu i po śmierci zamykamy menu gry i blokujemy M, panel zadań oraz zwykłe E. Zostają logowanie, czat, mandat i dostępny szpital.
+
+Areszt płaci 1,5 × podstawy pieniężnej, XP bez podwyżki. `CnR.arrestFactor` pilnuje przerwy 30 s dla zarabiającego i 10 min dla pary. W oknie bounty tej samej pary kont kolejne wypłaty wynoszą połowę i dwie ćwiartki, dalej zero. Śmierć bez sprawcy wśród graczy daje najbliższemu żywemu policjantowi do 100 m połowę według tych samych zasad, bez zmiany łupu. Szpital raz pobiera 2% banku i zachowanej gotówki, do $2000.
+
+Mandat wymaga pełnych $150 z banku i gotówki razem. Brak środków nie zmienia salda ani terminu. Od chwili `endsAt` wpłata odpada i dochodzi gwiazdka.
 
 Ranny leży `respawnDelay`, a potem serwer sam odsyła go do szpitala. Wyjątek: gdy w promieniu `nearDistance` jest medyk, który może pomóc (przytomny, wolny, ze świeżą pozycją), albo trwa areszt rannego. Wtedy ranny czeka, a gdy medyk odejdzie lub zniknie, jedzie do szpitala od razu. Po `respawnAfter` może wybrać szpital sam, także przy medyku.
 
@@ -272,7 +277,7 @@ Startuje sama, gdy `redzone.quiet` nie ma policji (wg `CnR.online()`) i jest co 
 
 Obrażenia i zabójstwa cywil-cywil nie dają gwiazdek ani morderstwa tylko, gdy w chwili trafienia obaj są w środku (`hitBy.zone`). Takie trafienie nie daje prawa do obrony na zewnątrz. Zgłoszenia klienta `shooting` i `assault` cywila w środku są ignorowane, `theft` się liczy. Istniejące gwiazdki zostają, ekipa się nie rani, zadanie i napad nie chronią.
 
-Nagroda za zabójstwo (kasa do ręki, XP, seria, mnożniki `redzone.streaks`, nagroda za lidera) tylko przez `CnR.pairReady("redzone")` i nigdy za gracza z tego samego IP. Śmierć bez gwiazdek w środku: bez rachunku i czekania na medyka, wstanie po `redzone.respawn` w miejscu z `Config.places` przy brzegu koła (`redzone.edge`), inaczej w środku, a w ostateczności w szpitalu; przepada tylko kasa za zabójstwa od wejścia. Poszukiwany, więzień i aresztowany umierają zwykłymi zasadami. Po wstaniu `redzone.protect` ochrony przed graczami, kończy ją własne trafienie. Przy wejściu pistolet raz na strefę i `redzone.gun.cooldown`.
+Nagroda za zabójstwo (kasa do ręki, XP, seria, mnożniki `redzone.streaks`, nagroda za lidera) tylko przez `CnR.pairReady("redzone")` i nigdy za gracza z tego samego IP. Śmierć bez gwiazdek w środku: bez rachunku i czekania na medyka, wstanie po `redzone.respawn` w miejscu z `Config.places` przy brzegu koła (`redzone.edge`), inaczej w środku, a w ostateczności w szpitalu; przepada tylko kasa za zabójstwa od wejścia. Poszukiwany i aresztowany umierają zwykłymi zasadami. Po wstaniu `redzone.protect` ochrony przed graczami, kończy ją własne trafienie. Przy wejściu pistolet raz na strefę i `redzone.gun.cooldown`.
 
 ### Firmy transportowe
 
@@ -331,7 +336,7 @@ Podwójne uderzenie: dwaj z ekipy, dwa różne miejsca, napady nakładające si�
 
 `/heist` działa też poza zdarzeniem. Serwer ustala skład przy starcie i od razu nalicza przerwy serwera i kont. Alarm i gwiazdki jak za bank, nagrody policji przez istniejący limit pary bounty. Odejście od sejfu wyklucza z podziału, pusty bank kończy skok. Pozostali dzielą jeden łup. Śmierć, areszt, wyjście z gry lub ekipy i /quit przerywają udział i odbierają niesiony udział. Serwer sam sprawdza czas przejazdu i pozycję w dokach. Po terminie przepada tylko premia.
 
-Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe `race.fee` z banku) albo do niego dołącza przez `race.join` ms; reżyser otwiera darmowy z nagrodą `race.prize` razy `CnR.crowd()` z chwili otwarcia. W helikopterze po starcie klient sam wysyła `cnr:race:quit`. Start to najbliższe włączone miejsce od otwierającego (do `race.startMax`), potem 3–5 punktów i meta z włączonych miejsc, odcinki `race.legMin`–`race.legMax`. Po zapisach jest `race.gather` na dojazd autem na start, potem odliczanie; kogo tam nie ma, wypada z zwrotem. Punkty serwer sprawdza w tick na odcinku między dwiema ostatnimi `cnr:pos` (w aucie, `race.radius`); przejazd szybszy niż odległość przy `job.maxSpeed` wyklucza. Śmierć, areszt, więzienie, zmiana roli, wyjście, zadanie, skok i napad wykluczają: przed startem wpisowe wraca, po starcie zostaje w puli. `CnR.occupied` odmawia zadań. Pula: procenty z `race.shares` według liczby na starcie, niezajęte miejsca i reszta dla zwycięzcy, wypłata po mecie wszystkich, po limicie czasu albo `race.overtime` po pierwszym na mecie. Nikt nie dojechał albo wyścig odwołany: wszystkie wpisowe wracają. Jeden na starcie: wpisowe wraca, na mecie `race.solo` raz na `race.soloCooldown`. Nagroda serwera wymaga dwóch na mecie z różnych IP, inaczej zwycięzca dostaje tyle, co solo; zwycięzca przez `CnR.pairReady`, dalsi przez `CnR.ready`. Bez gwiazdek i XP. Wpisowe i niewypłacone kwoty leżą w tabeli `owed`, więc po awarii serwera wracają przy logowaniu.
+Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe `race.fee` z banku) albo do niego dołącza przez `race.join` ms; reżyser otwiera darmowy z nagrodą `race.prize` razy `CnR.crowd()` z chwili otwarcia. W helikopterze po starcie klient sam wysyła `cnr:race:quit`. Start to najbliższe włączone miejsce od otwierającego (do `race.startMax`), potem 3–5 punktów i meta z włączonych miejsc, odcinki `race.legMin`–`race.legMax`. Po zapisach jest `race.gather` na dojazd autem na start, potem odliczanie; kogo tam nie ma, wypada z zwrotem. Punkty serwer sprawdza w tick na odcinku między dwiema ostatnimi `cnr:pos` (w aucie, `race.radius`); przejazd szybszy niż odległość przy `job.maxSpeed` wyklucza. Śmierć, areszt, zmiana roli, wyjście, zadanie, skok i napad wykluczają: przed startem wpisowe wraca, po starcie zostaje w puli. `CnR.occupied` odmawia zadań. Pula: procenty z `race.shares` według liczby na starcie, niezajęte miejsca i reszta dla zwycięzcy, wypłata po mecie wszystkich, po limicie czasu albo `race.overtime` po pierwszym na mecie. Nikt nie dojechał albo wyścig odwołany: wszystkie wpisowe wracają. Jeden na starcie: wpisowe wraca, na mecie `race.solo` raz na `race.soloCooldown`. Nagroda serwera wymaga dwóch na mecie z różnych IP, inaczej zwycięzca dostaje tyle, co solo; zwycięzca przez `CnR.pairReady`, dalsi przez `CnR.ready`. Bez gwiazdek i XP. Wpisowe i niewypłacone kwoty leżą w tabeli `owed`, więc po awarii serwera wracają przy logowaniu.
 
 | Zdarzenie | Argumenty | Opts | Serwer sprawdza |
 |---|---|---|---|
@@ -359,9 +364,9 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:clerk:dead` | id napadu:int | civ, alive | uczestnik w zasięgu, po dobyciu broni, raz na wspólny napad, +1 gwiazdka bez bounty |
 | `cnr:crime:report` | rodzaj z `Config.crimes` z `report = true` | civ, alive | cooldown rodzaju; bez nagrody |
 | `cnr:ticket:give` | target:int | cop, alive | cel z gwiazdkami poniżej `arrestStars`, blisko, bez innego mandatu |
-| `cnr:ticket:pay` | - | alive | ma mandat |
+| `cnr:ticket:pay` | - | konto | przed terminem, pełna kwota z banku i ręki, również ranny |
 | `cnr:arrest:start` | target:int | cop, alive | cel z co najmniej `arrestStars`, blisko i wolno przez cały czas; ranny też |
-| `cnr:med:down` | - | - | nie jest już ranny ani w więzieniu |
+| `cnr:med:down` | - | konto | pomija spóźnione zgłoszenie przy teleporcie po areszcie |
 | `cnr:med:up` | - | - | tylko po rozkazie serwera (revived albo hospital) |
 | `cnr:med:revive` | target:int | med, alive | cel ranny, blisko, nie on sam |
 | `cnr:med:respawn` | - | - | ranny od `respawnAfter`; zdrowy bez gwiazdek dostaje `cnr:med:fall` i umiera |
@@ -487,7 +492,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:loot:route` | - | gwiazdki zniknęły, a gracz ma łup: trasa do najbliższego bankomatu, banku lub bazy |
 | `cnr:escape` | msLeft | tyle ukrywania się do spadku gwiazdki (`wanted.decayTime`). Zaczyna się od nowa po każdej gwiazdce i przestępstwie. 0 = przerwane: policjant w `police.chaseDistance`, trafienie przez policjanta, miejsce przestępstwa w `wanted.decayDistance`, napad, ranny albo stara pozycja |
 | `cnr:arrest` | otherId, msLeft | do obu stron; 0 = koniec lub przerwanie |
-| `cnr:jailed` | x, y, z, heading, ms | przenieś i zablokuj ruch na ms |
+| `cnr:jailed` | x, y, z, heading | postaw w Config.jail i od razu oddaj sterowanie |
 | `cnr:med:call` | target, name, x, y, z, active | wezwanie: dodaj albo usuń |
 | `cnr:med:revived` | - | wstań w miejscu |
 | `cnr:med:wait` | msLeft, name | medyk jest obok: czekaj, a po msLeft możesz wybrać szpital |
@@ -578,13 +583,13 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `pad` | {key} = naciśnięty przycisk pada jako nazwa klawisza (`Config.pad.keys`); strona obsługuje go tak jak klawiaturę | ui.lua |
 | `prompt` | {text, key, pad}; bez text = schowaj; pad = gracz używa pada, więc klawisze na HUD pokazują jego przyciski | ui.lua |
 | `tasks` | {} = schowaj albo pokaż panel zadań (klawisz `Config.keys.tasks`, `/tasks`); strona pomija to, gdy panelu i tak nie byłoby widać | ui.lua |
-| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, truck, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug | ui.lua |
+| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, vault, delivery, blooddrop, pickup, truck, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug | ui.lua |
 | `prompt` | {text, key}; bez text = schowaj | ui.lua |
-| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, truck, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug, drift | ui.lua |
+| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, vault, delivery, blooddrop, pickup, truck, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug, drift | ui.lua |
 | `prompt` | {text, key}; bez text = schowaj | ui.lua |
-| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, truck, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug, escape | ui.lua |
+| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, vault, delivery, blooddrop, pickup, truck, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug, escape | ui.lua |
 | `prompt` | {text, key}; bez text = schowaj | ui.lua |
-| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, jail, vault, delivery, blooddrop, pickup, truck, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug, turf, car | ui.lua |
+| `timer` | {key, ms}; tekst = `timer_<key>`; ms = 0 kończy. key: rob, arrest, ticket, vault, delivery, blooddrop, pickup, truck, smuggle, waves, redzone, race, hill, battle, manhunt, chain, mug, turf, car | ui.lua |
 | `rob` | {cash} = łup z trwającego napadu; {} = koniec | serwer police |
 | `drop` | {cash, ms, total, distance} = gotówka po śmierci: ile, ile zostało, z ilu i jak daleko; {} = koniec | freeroam.lua |
 | `dead` | {text, ms} = nakładka rannego z odliczaniem (ms może nie być); {} = koniec | medic.lua |

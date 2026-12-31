@@ -322,14 +322,12 @@ b.stars, b.bounty = 0, 0
 bank(); bank()
 assert(b.loot == 0 and b.money == 999 and row("Ala").money == 999 and said(2, "bank_empty"))
 
--- więzienie trwa także po ponownym wejściu
-local jailed
-CnR.jail = function(player, ms) jailed = ms end
+-- Stary termin nie przywraca kary po zalogowaniu.
 b.cooldowns.jail = Mock.now + 20000
 leave(2)
 join(2, "ALA")
 auth(2, "login", "secret1")
-assert(jailed == 19000)
+assert(CnR.players[2].account and not Mock.last(2, "cnr:jailed"))
 local hurt = CnR.players[2]
 hurt.dead, hurt.loot, hurt.keptLoot = true, 300, 100
 leave(2)

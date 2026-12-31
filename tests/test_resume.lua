@@ -137,10 +137,10 @@ local deadline = job.deadline
 civ = back(1)
 assert(civ.job.smuggle and civ.job.rushed and civ.job.deadline <= deadline and Mock.last(1, "cnr:job")[5] == civ.job.deadline)
 
--- więzień nie wraca do zadania
+-- Stary termin kary nie przerywa kursu.
 civ.cooldowns.jail = Mock.now + 600000
 civ = back(1)
-assert(not civ.job and CnR.jailed(civ), "więzienie")
+assert(civ.job and civ.job.smuggle)
 
 -- Pierwszy kurs czeka na wolnego cywila.
 local rookie = enter(3, "register")

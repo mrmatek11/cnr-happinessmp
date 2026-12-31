@@ -312,7 +312,6 @@ local texts = {
   timer_rob = { pl = "Napad", en = "Robbery" },
   timer_arrest = { pl = "Areszt", en = "Arrest" },
   timer_ticket = { pl = "Mandat", en = "Ticket" },
-  timer_jail = { pl = "Więzienie", en = "Jail" },
   timer_pickup = { pl = "Odbiór towaru", en = "Pickup" },
   timer_smuggle = { pl = "Dostawa", en = "Delivery" },
 }

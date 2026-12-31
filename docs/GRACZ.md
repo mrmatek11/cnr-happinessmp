@@ -8,7 +8,7 @@ Dołącz przez klienta HappinessMP. Zmień język poleceniem `/lang pl`, załó�
 2. Dostaniesz busa na pasie obok dyspozytora. Zostań w nim 5 sekund, aż się załaduje, a potem zatrzymaj się tak samo w punkcie dostawy. Ukończenie kursu zalicza też odbiór auta. Zakończ pracę przed napadem.
 3. Podejdź do sprzedawcy w sklepie i wpisz `/rob`. Wytrzymaj przynajmniej połowę odliczania, żeby zaliczyć zadanie. Uciekaj z łupem. Oddal się ponad 200 m od miejsca przestępstwa, unikaj policji i poczekaj na zniknięcie gwiazdek. W banku lub bazie użyj `/bank`.
 
-Za komplet dostajesz dodatkowe $1000 i 100 XP raz na konto. Stan banku jest bezpieczniejszy od gotówki przy sobie. Przy aresztowaniu tracisz łup. Gdy zginiesz z łupem od NPC albo w wypadku, leży 5 minut w miejscu śmierci i możesz po niego wrócić jako cywil: trasa jest na mapie, a na ekranie widać kwotę, odległość i czas. Zabity przez gracza za gwiazdki tracisz łup od razu. Łup wpłacisz też w bankomacie (ikona banku na mapie), bez gwiazdek. Przy jednej gwiazdce masz 15 s na opłacenie wystawionego mandatu przez `/pay`. Od dwóch policjant może Cię aresztować, od trzech może strzelać.
+Za komplet dostajesz dodatkowe $1000 i 100 XP raz na konto. Stan banku jest bezpieczniejszy od gotówki przy sobie. Przy aresztowaniu tracisz łup. Gdy zginiesz z łupem od NPC albo w wypadku, leży 5 minut w miejscu śmierci i możesz po niego wrócić jako cywil: trasa jest na mapie, a na ekranie widać kwotę, odległość i czas. Zabity przez gracza za gwiazdki tracisz łup od razu. Łup wpłacisz też w bankomacie (ikona banku na mapie), bez gwiazdek. Przy jednej gwiazdce masz 15 s na opłacenie wystawionego mandatu przez E lub `/pay`. Potrzebujesz pełnych $150 łącznie w banku i przy sobie. Jeśli brakuje pieniędzy, nic nie tracisz i mandat nadal czeka. Po terminie dostajesz drugą gwiazdkę. Od dwóch policjant może Cię aresztować, od trzech może strzelać.
 
 ## Transport ciężarowy (NIESPRAWDZONE w grze)
 
@@ -44,9 +44,13 @@ W **M → Ustawienia** dopasuj rozmiar HUD (85, 100 lub 115%), tło, panel zada�
 
 Jedź za GPS. Masz 5 minut. W promieniu 15 m uzbrojony napastnik może strzelać. Wyceluj w niego, poczekaj na podniesienie rąk i podejdź pieszo na 3 m. Użyj klawisza akcji albo `/cuff`. Po zatrzymaniu lub zabiciu zostań pieszo do 6 m od bankomatu do potwierdzenia. Za żywego dostajesz pełną stawkę patrolu ($50 i 5 XP plus $220 i 20 XP za kilometr w linii prostej przed premiami), za zabicie połowę. Kolejny patrol po minucie od wypłaty. Gdy pojawi się poszukiwany, zgłoszenie przepada. Inne zajęcie dla samotnego policjanta to `/witness`.
 
-Przy jednej gwiazdce wystaw mandat, od dwóch wyjdź z auta i utrzymaj się przez 3 s do 3 m od celu podczas aresztowania. Kara trwa 30 s. Od trzech gwiazdek policjant może strzelać. Od pięciu każdy widzi nagrodę za głowę i może polować z zachowaniem zasad ekip i gangów. Przy aktywnym pościgu NPC sprawca śmierci jest niepewny i nie ma wypłaty za zabicie.
+Przy jednej gwiazdce wystaw mandat, od dwóch wyjdź z auta i utrzymaj się przez 2 s w odległości do 5 m od celu. Po zatrzymaniu tracisz gwiazdki, gotówkę przy sobie i kurs, także po wyjściu w trakcie zatrzymania. Od razu możesz grać, nawet jeśli wcześniej leżałeś ranny. Od trzech gwiazdek policjant może strzelać. Od pięciu każdy widzi nagrodę za głowę i może polować z zachowaniem zasad ekip i gangów. Przy aktywnym pościgu NPC sprawca śmierci jest niepewny i nie ma wypłaty za zabicie.
 
-Policjant w **M → Poszukiwani** może wybrać **Prowadź** przy widocznym celu. Odległość w linii prostej może się różnić od długości trasy. Przycisk **Wyłącz GPS** kończy prowadzenie. Kwota za areszt jest podstawą przed premiami i limitami.
+Policjant w **M → Poszukiwani** może wybrać **Prowadź** przy widocznym celu. Odległość w linii prostej może się różnić od długości trasy. Przycisk **Wyłącz GPS** kończy prowadzenie. Kwota za areszt jest podstawą przed premiami i limitami. Za każdą potwierdzoną gwiazdkę dostajesz $225 i 40 XP. Jeśli poszukiwany ginie bez udziału gracza, najbliższy żywy policjant w promieniu 100 m dostaje połowę. W ciągu 10 minut ta sama para dostaje kolejno pełną stawkę, połowę, dwie ćwiartki i potem nic, także po zmianie ról. Między wypłatami dla policjanta musi minąć 30 s.
+
+W trakcie aresztowania i po śmierci menu się zamyka. M, panel zadań i zwykłe akcje E są niedostępne. Nadal możesz pisać na czacie, zapłacić mandat i wybrać E, gdy pojawi się opcja szpitala.
+
+Szpital pobiera raz 2% pieniędzy w banku i gotówki, która Ci zostaje, do $2000. Rachunek jest zaokrąglany w dół. Przy $100 płacisz $2, a przy pustym koncie i kieszeniach wstajesz za darmo. Medyk podnosi bez opłaty.
 
 ## Gdzie zaparkować
 

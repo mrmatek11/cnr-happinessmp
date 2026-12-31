@@ -35,6 +35,7 @@ function CnR.setDead(player, dead)
   player.dead, player.orderedAt, player.reviver, player.billed, player.waiting = dead, nil, nil, false, false
   player.keptLoot = nil
   if not dead then
+    player.deathCop, player.arrestPaid = nil, nil
     if player.zoneDeath then player.protectUntil = System.GetTime() + Config.redzone.protect end
     player.zoneDeath, player.zoneKilled = nil, nil
     if player.botDown then player.botDown, player.hitBy = nil, nil end
@@ -46,6 +47,7 @@ function CnR.setDead(player, dead)
   local pos = player.pos
   player.fellAt = pos and { x = pos.x, y = pos.y, z = pos.z }
   player.zoneDeath = CnR.redzoneDeath and CnR.redzoneDeath(player) -- przed killed, póki gwiazdki są prawdziwe
+  player.deathCop = CnR.deathCop and CnR.deathCop(player)
   CnR.killed(player)
   CnR.reset(player)
   -- po reset: fale już odłożyły keptLoot; zabity za gwiazdki ma tu 0 (komunikat w CnR.killed)
@@ -74,14 +76,13 @@ function CnR.revive(player)
 end
 
 CnR.on("cnr:med:down", {}, {}, function(player)
-  -- areszt sam stawia rannego na nogi; zgłoszenie wysłane tuż przed tym położyłoby go na serwerze z powrotem
-  if CnR.jailed(player) then return end
   CnR.setDead(player, true)
 end)
 
 CnR.on("cnr:med:up", {}, {}, function(player)
   if not player.orderedAt or System.GetTime() - player.orderedAt > ORDER_VALID then return end
   local reviver = player.reviver
+  if player.deathCop and not CnR.arrested(player) then CnR.settleDeath(player) end
   CnR.setDead(player, false)
 
   if not reviver or not reviver.earns then return end
@@ -122,15 +123,17 @@ local function station(player)
 end
 
 local function toHospital(player)
-  if player.stars > 0 then CnR.clearStars(player, true) end -- śmierć kończy pościg, także gdy zabił patrol
+  if player.deathCop then CnR.settleDeath(player) end
+  if player.stars > 0 then CnR.clearStars(player, true) end
   -- jeden rachunek na śmierć: gdy wstanie się nie uda, ponowne /respawn jest darmowe
   if not player.billed and not player.zoneDeath then
     player.billed = true
-    local fee = math.min(Config.medic.hospitalFee, player.money)
-    if fee > 0 and not CnR.addMoney(player, -fee) then fee = 0 end -- błąd bazy: leczenie za darmo, bez fałszywej kwoty
-    local kept = math.min(player.loot, player.keptLoot or 0) -- zapłata za fale zostaje
-    local lost = player.loot - kept
-    player.loot = kept
+    local kept = math.min(player.loot, player.keptLoot or 0)
+    local lost, wealth = player.loot - kept, player.money + kept
+    local fee = math.min(Config.medic.hospitalCap, wealth, math.floor(wealth * Config.medic.hospitalRate))
+    local bank = math.min(player.money, fee)
+    if bank > 0 and not CnR.addMoney(player, -bank) then fee, bank = 0, 0 end
+    player.loot = kept - (fee - bank)
     CnR.sendState(player)
     CnR.say(player, "med_hospital", fee)
     if lost > 0 and player.fellAt and player.account then -- nowa kupka zastępuje starą
@@ -141,9 +144,7 @@ local function toHospital(player)
     end
   end
 
-  -- /respawn nie może być ucieczką z więzienia
-  local h = CnR.jailed(player) and Config.jail
-    or player.zoneDeath and CnR.redzoneSpot(player.zoneDeath) or station(player) or Config.hospital
+  local h = player.zoneDeath and CnR.redzoneSpot(player.zoneDeath) or station(player) or Config.hospital
   CnR.allowTeleport(player, h.x, h.y, h.z)
   order(player, "cnr:med:hospital", h.x, h.y, h.z, h.heading or 0.0)
 end
@@ -168,7 +169,8 @@ CnR.every(Config.tick, function()
     local delay = player.zoneDeath and Config.redzone.respawn or Config.medic.respawnDelay
     if player.dead and now - player.deadAt >= delay
       and now - (player.orderedAt or -ORDER_VALID) >= ORDER_VALID and not CnR.arrested(player) then
-      local medic = not player.zoneDeath and medicNear(player) -- w redzone nie czeka na medyka
+      if player.deathCop then CnR.settleDeath(player) end
+      local medic = not player.zoneDeath and medicNear(player)
       if not medic then toHospital(player) elseif not player.waiting then wait(player, medic) end
     end
   end

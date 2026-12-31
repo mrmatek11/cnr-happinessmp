@@ -16,10 +16,10 @@ armed(a); armed(b)
 run(cfg.delay + Config.tick)
 assert(a.botLevel == lvl and b.botLevel == lvl and Mock.last(1, "cnr:bots")[1] == lvl, "dwóch naraz")
 -- areszt w trakcie odbiera patrol tylko temu graczowi
-a.cooldowns.jail = Mock.now + Config.minute
+a.stars, a.bounty = 0, 0
 run(Config.tick)
 assert(not a.botLevel and b.botLevel == lvl and Mock.last(1, "cnr:bots")[1] == 0)
-a.cooldowns.jail = nil
+armed(a)
 -- śmierć w trakcie
 a.dead = true
 run(Config.tick)

@@ -91,7 +91,28 @@ command("/tasks")
 assert(Client.count(Client.page, "tasks") == 2)
 Client.ready()
 assert(Client.count(Client.page, "tasks") == 2)
--- tabela graczy: tylko dopóki klawisz jest trzymany, nie w menu ani na czacie
+local uses, enabled = 0, true
+CnR.addAction(function()
+  if enabled then return { text = "test", run = function() uses = uses + 1 end } end
+end)
+for _, arrest in ipairs({ true, false }) do
+  CnR.openMenu("main")
+  if arrest then CnR.timer("arrest", 2000) else me.dead = true end
+  Mock.run(300)
+  command("/menu")
+  command("/tasks")
+  Client.key = Config.keys.use.id
+  Mock.run(50)
+  assert(not CnR.menu and toggles() == 2 and uses == 0)
+  CnR.timer("arrest", 0)
+  me.dead = false
+end
+Mock.run(300)
+Client.key = Config.keys.use.id
+Mock.run(50)
+assert(uses == 1)
+enabled = false
+-- tabela graczy
 local held
 Client.natives.IsGameKeyboardKeyPressed = function(key) return held == key end
 local function shows(key) held = key; Mock.run(50); return (Client.shown("board") or {}).on or false end

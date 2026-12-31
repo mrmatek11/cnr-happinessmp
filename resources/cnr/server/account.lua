@@ -233,7 +233,6 @@ local function enter(player, row, message, save)
   if player.role == "cop" then CnR.giveVest(player) end -- wraca do przerwanego zadania
   CnR.sendCars(player)
   CnR.enterProgress(player)
-  if CnR.jailed(player) then CnR.jail(player, player.cooldowns.jail - System.GetTime()) end
   if CnR.muted(player) then CnR.send(player, "cnr:mute", player.cooldowns.mute - System.GetTime()) end
   CnR.say(player, message, player.name)
   CnR.say(player, "role_hint")

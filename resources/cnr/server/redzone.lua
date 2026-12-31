@@ -138,10 +138,10 @@ function CnR.redzoneKill(killer, target)
 end
 
 -- Woła CnR.setDead przed CnR.killed. Zwraca środek strefy, gdy to śmierć na zasadach strefy:
--- poszukiwany, więzień i aresztowany idą zwykłą drogą, więc śmierć nie jest ucieczką.
+-- poszukiwany i aresztowany idą zwykłą drogą, więc śmierć nie jest ucieczką.
 function CnR.redzoneDeath(player)
   local area = inside(player)
-  if not area or player.stars > 0 or CnR.jailed(player) or CnR.arrested(player) then return end
+  if not area or player.stars > 0 or CnR.arrested(player) then return end
   local lost = math.min(player.loot, player.zoneCash or 0)
   player.loot, player.zoneCash = player.loot - lost, nil
   CnR.sendState(player)
