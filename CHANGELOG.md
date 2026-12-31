@@ -25,7 +25,7 @@
 - Każdego gracza widać na radarze i na dużej mapie, w kolorze roli albo gwiazdek. Redzone ma na mapie dodatkowe czerwone pole. NIESPRAWDZONE w grze.
 - Kamizelki kupuje się do ekwipunku, najwyżej 3 razem, i zakłada z zakładki Ekwipunek. NIESPRAWDZONE w grze.
 - 46 nowych aut w salonie: 39 z gry i 7 z dodatku `cnr_auta2` (Asterope, Glendale, Schwartzer, 9F, Carbonizzare, JB 700, Typhoon). Auta z dodatków do GTA IV mają znacznik TLAD albo TBoGT. NIESPRAWDZONE w grze.
-- Kto nie ma żadnego auta, może raz odebrać za darmo Chavosa, Blistę albo Faggio. Tego auta nie można sprzedać.
+- Każde konto, także stare, może raz odebrać za darmo Chavosa, Blistę albo Faggio. Potrzebne jest wolne miejsce w garażu. Tego auta nie można sprzedać.
 
 ## 0.7.18
 

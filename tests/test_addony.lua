@@ -37,15 +37,25 @@ fire("cnr:car:buy", "asterope", 27) refused()
 assert(p.money == before and #CnR.carsOf(p) == 1)
 fire("cnr:car:buy", "issi", 27)
 assert(CnR.ownedCar(p, "issi"))
-fire("cnr:car:sell", "issi")
-fire("cnr:car:sell", "blista")
 local balance = p.money
+-- stare konto z autami też odbiera raz: nie to, co już ma, i tylko na wolne miejsce
+fire("cnr:car:starter", "blista")
+assert(not CnR.starterKey(p) and #CnR.carsOf(p) == 2)
+local slots = CnR.carSlots
+CnR.carSlots = function() return 2 end
+fire("cnr:car:starter", "chavos")
+assert(not CnR.starterKey(p) and #CnR.carsOf(p) == 2, "brak miejsca")
+CnR.carSlots = slots
 fire("cnr:car:starter", "chavos")
 Mock.fire(1, "cnr:car:starter", "blista")
 fire("cnr:car:starter", "faggio")
 fire("cnr:car:sell", "chavos")
 assert(CnR.starterKey({ account = p.account }) == "chavos" and not CnR.removeCar(p, "chavos"))
-assert(p.money == balance and #CnR.carsOf(p) == 1 and CnR.ownedCar(p, "chavos"))
+assert(p.money == balance and #CnR.carsOf(p) == 3 and CnR.ownedCar(p, "chavos"))
+fire("cnr:car:sell", "issi")
+fire("cnr:car:sell", "blista")
+balance = p.money
+
 -- Sam wpis bez plików nie wystarcza. Po instalacji działa także zakup z drugiej paczki.
 settings = "<config><addon>cnr_auta2</addon></config>"
 local installed = false

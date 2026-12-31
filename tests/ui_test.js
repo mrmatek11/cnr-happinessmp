@@ -224,8 +224,17 @@ const tests = {
         const a = el.getBoundingClientRect(), b = document.activeElement.getBoundingClientRect();
         return el.scrollTop > 0 && b.top >= a.top - 1 && b.bottom <= a.bottom + 1;
       }), "strzałki przewijają listę");
+      await page.screenshot({ path: `${process.argv[2]}/starter-dealer-${lang}.png` });
       await menu(page, "main");
       await tab(page, "mycars");
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `${process.argv[2]}/starter-new-${lang}.png` });
+      await emit(page, "cars", { list: [{ key: "blista" }, { key: "superd2" }], slots: 4 });
+      eq(await page.locator(".starter button").count(), 2, "bez auta, które gracz już ma");
+      ok(await page.locator(".fleet").evaluate(el => !!(el.compareDocumentPosition(document.querySelector(".starter")) & 4)), "własne auta najpierw");
+      await noOverflow(page, lang);
+      await page.screenshot({ path: `${process.argv[2]}/starter-old-${lang}.png` });
+      await emit(page, "cars", { list: [], slots: 1 });
       await calls(page);
       await page.click("[data-act=starter][data-arg=chavos]");
       eq(await sends(page), [["cnr:car:starter", "chavos"]]);

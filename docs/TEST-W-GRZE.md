@@ -201,7 +201,7 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 
 ## Salon i auto na start
 
-1. Na nowym koncie sprawdź jedno przypomnienie. Po kolejnym logowaniu nie powinno wrócić. Na starym koncie bez auta również sprawdź wybór w M → Moje auta i w salonie.
+1. Na nowym i starym koncie przypomnienie przychodzi przy każdym wejściu, aż odbierzesz auto. Na starym koncie bez auta również sprawdź wybór w M → Moje auta i w salonie.
 2. Kliknij szybko dwa różne modele. Sprawdź jedno auto, jedno zajęte miejsce i niezmienione saldo. Po ponownym wejściu przywołaj, schowaj i spróbuj sprzedać przez salon oraz /sell. Kupiony zwyczajnie egzemplarz na innym koncie można sprzedać.
 3. W PL i EN przy 1280×720 i 115% przejdź strzałkami od początku do końca listy i z powrotem. Sprawdź podgląd, Enter, cenę i Posiadane. Porównaj znaczniki Slamvana, Super Drop Diamond i Chavosa w salonie i w Moich autach.
 4. Najpierw uruchom tylko cnr_auta. Kup Issi, spróbuj kupić Asterope z menu i przez /buy. Sprawdź brak potrącenia za Asterope. Po instalacji cnr_auta2 i restarcie sprawdź podgląd, zakup i przywołanie dziesięciu modeli. Sprawdź też SCHAFTER, SCHAFTER2 i zapisany wcześniej SCHAFTER3.

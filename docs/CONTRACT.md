@@ -375,7 +375,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:mech:repair` | target:int | mech, alive | cudze zgłoszone auto do `mech.repairDistance`, mechanik pieszo. Nagroda od `mech.minBroken` po uszkodzeniu, płaci serwer |
 | `cnr:mech:request` | - | alive | /mechanic: ma zgłoszone auto, jest mechanik, który może pomóc, `mech.callCooldown` |
 | `cnr:skin` | numer:int | alive | rola; cywil w sklepie z ubraniami lub bazie, służby w bazie, policja też w "police"; poziom, kasa |
-| `cnr:car:starter` | carKey z Config.starterCars | civ, alive | w dowolnym miejscu, pusty garaż z wolnym miejscem, raz na konto |
+| `cnr:car:starter` | carKey z Config.starterCars | civ, alive | w dowolnym miejscu, wolne miejsce w garażu, auto nieposiadane, raz na konto (także stare) |
 | `cnr:car:buy` | carKey, colour:int | civ, alive | salon albo baza, poziom, wolne miejsce, kasa, jeszcze nie ma. Dla cnr_auta2 wymagany wpis w settings.xml i pliki dodatku |
 | `cnr:car:sell` | carKey | civ, alive | salon albo baza, właściciel, wyłącznie auta kupione |
 | `cnr:vest:wear` | goodsKey z `armour` | alive | zakłada kamizelkę z ekwipunku (tabela `vests`), raz na 2 s; klient dostaje `cnr:goods:give` |
@@ -722,7 +722,7 @@ CREATE TABLE IF NOT EXISTS daily (          -- key = wyzwanie, a "all" = komplet
 
 Przy starcie i po zmianie lokalnej daty serwer tworzy `cnr-YYYY-MM-DD.db`. Nie nadpisuje ani nie usuwa kopii. Błąd trafia do konsoli.
 
-Przy odbiorze serwer zapisuje w jednej transakcji wpis w `starter_cars` i zwykłe auto w `cars`. Warunek pustego garażu sprawdza ponownie SQLite. Błąd cofa oba zapisy. Sprzedaż blokują obsługa zdarzenia i warunek DELETE. Tylko utworzenie konta wywołuje powiadomienie o odbiorze.
+Przy odbiorze serwer zapisuje w jednej transakcji wpis w `starter_cars` i zwykłe auto w `cars`. Błąd cofa oba zapisy. Sprzedaż blokują obsługa zdarzenia i warunek DELETE. Przypomnienie przychodzi przy każdym wejściu, aż gracz odbierze auto.
 
 Baza z pierwszej paczki nie ma kolumny `cars.colour`, a starsze od warsztatu nie mają `colour2`, `gloss`, `livery` i `extras`; data.lua dodaje brakujące przy starcie, a dotychczasowe wiersze zostają bez zmian.
 

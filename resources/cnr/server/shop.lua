@@ -66,9 +66,8 @@ local colours = {}
 for i, colour in ipairs(Config.carColours) do colours[i] = colour[1] end
 
 CnR.on("cnr:car:starter", { CnR.oneOf(Config.starterCars) }, { role = "civ", alive = true }, function(player, key)
-  if CnR.carSlots(player) < 1 or CnR.starterKey(player) or #CnR.carsOf(player) > 0 then
-    return CnR.say(player, "not_available")
-  end
+  if CnR.starterKey(player) or ownedCar(player, key) then return CnR.say(player, "not_available") end
+  if #CnR.carsOf(player) >= CnR.carSlots(player) then return CnR.say(player, "car_slots", CnR.carSlots(player)) end
   if not CnR.claimStarter(player, key) then return CnR.say(player, "payment_failed") end
   CnR.sendCars(player)
   CnR.say(player, "starter_received", CnR.t(player.lang, "item_" .. key))

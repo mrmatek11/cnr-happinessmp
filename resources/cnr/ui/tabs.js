@@ -17,11 +17,12 @@ function carName(car) {
 
 function starterChoice() {
   const { owned, free } = carInfo();
-  if (!S.cars || S.cars.starter || owned.length || !free || st().role !== "civ") return null;
+  const keys = list(S.catalog.starterCars).filter(key => !owned.some(car => car.key === key));
+  if (!S.cars || S.cars.starter || !keys.length || st().role !== "civ") return null;
   return h("div.starter", { "data-k": "starter" },
     h("div.line", null, t("ui_starter"), h("small", null, t("ui_starter_note"))),
-    h("div.acts", null, list(S.catalog.starterCars).map(key =>
-      button(t("item_" + key), "starter", key, { desc: t("ui_starter_note") }))));
+    h("div.acts", null, keys.map(key =>
+      button(t("item_" + key), "starter", key, { desc: t("ui_starter_note"), reason: free ? null : t("ui_need_slot") }))));
 }
 
 function carInfo() {
@@ -419,13 +420,14 @@ const VIEWS = {
     return [
       head(t("ui_tab_mycars"), t("ui_slots", free, slots)),
       !civ && note(reason, "civ"),
-      starterChoice() || (!owned.length && note(t("ui_no_cars"), "none")),
+      !owned.length && (starterChoice() || note(t("ui_no_cars"), "none")),
       owned.length > 0 && h("ul.items.fleet", { "data-k": "fleet" }, owned.map(car => {
         const active = S.activeCar === car.key, group = model(car)?.group;
         return item(car.key, "callcar", car.key, [h("i.dot", { style: "background:" + colourHex(car.colour) }), carName(model(car) || car)],
           [group && h("small", null, t("ui_" + group)), h("span.status", null, t(active ? "ui_out" : "ui_parked"))],
           { reason, desc: t(active ? "ui_recall" : "ui_call"), cls: active ? "outside" : "" });
       })),
+      owned.length > 0 && starterChoice(),
       h("ul.items", { "data-k": "carhelp" },
         out && civ && item("park", "park", "", t("ui_park"), null, { reason: needClean() }),
         civ && owned.length > 0 && item("garage", "garage", "", t("ui_garage"), null, { desc: t("ui_garage_note") }),

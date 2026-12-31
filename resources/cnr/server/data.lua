@@ -288,12 +288,11 @@ function CnR.paintCar(player, car, colour, colour2, gloss, livery, extras)
     pick(livery, car.livery), pick(extras, car.extras), player.account, car.car_key }) == 1
 end
 
--- Wpis odbioru zostaje na koncie. Sprawdzenie pustego garażu i oba zapisy w jednej transakcji.
+-- Wpis odbioru zostaje na koncie, więc auto jest raz, także dla starych kont. Oba zapisy w jednej transakcji.
 function CnR.claimStarter(player, key)
   return transaction(function()
-    return Database.Execute([[INSERT OR IGNORE INTO starter_cars (account_id, car_key)
-      SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM cars WHERE account_id = ?)]],
-      { player.account, key, player.account }) == 1 and CnR.addCar(player, key, Config.carColours[1][1])
+    return Database.Execute("INSERT OR IGNORE INTO starter_cars (account_id, car_key) VALUES (?, ?)",
+      { player.account, key }) == 1 and CnR.addCar(player, key, Config.carColours[1][1])
   end)
 end
 
