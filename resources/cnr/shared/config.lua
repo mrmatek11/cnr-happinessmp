@@ -58,6 +58,8 @@ Config = {
         -- NIESPRAWDZONE w grze: numery klawiszy i skróty J (apteczka), K (kamizelka)
         medkit = { id = 36, name = "J" }, vest = { id = 37, name = "K" },
         wheel = { id = 15, name = "TAB" } }, -- board i wheel: trzymany pokazuje tabelę graczy albo koło broni,
+    -- Klawisze do wyboru w Ustawieniach; reszta jest zajęta przez grę albo tryb.
+    bindable = { B = 48, I = 23, J = 36, K = 37, L = 38, O = 24, U = 22, Y = 21 },
     -- Pad; numery przycisków w docs/NUMERY.md. Menu po przytrzymaniu, bo krótkie Select zmienia kamerę.
     pad = {
         use = { id = 4, name = "LB" }, menu = 13, menuName = "Select", hold = 500,

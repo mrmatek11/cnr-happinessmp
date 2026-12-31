@@ -115,7 +115,7 @@ function bottom() {
   const tasks = !S.menu && !S.dead && !S.timers.arrest && hudPrefs.tasks === "show" && hudTasks();
   const now = Date.now(), job = filled(S.job), rob = filled(S.rob), race = S.race, prompt = obj(S.prompt), drift = S.drift, slid = S.driftEnd;
   const c = S.catalog;
-  const keyHint = (key, label, id = label) => h("span", { "data-k": id }, h("kbd", null, key), " " + t(label));
+  const keyHint = (key, label, id = label, ...args) => h("span", { "data-k": id }, h("kbd", null, key), " " + t(label, ...args));
   const strip = (k, name, label, value, ratio) => h("div.strip", { "data-k": k },
     tile(name), h("span", null, label), h("b", null, value), ratio !== undefined && bar(ratio, "drain"));
   return [
@@ -142,7 +142,10 @@ function bottom() {
       S.command && h("p.command", { "data-k": "command" }, S.command),
       h("p.keyline", { "data-k": "keys" },
         keyHint(prompt.pad ? c.padMenuKey : c.menuKey, prompt.pad ? "ui_key_menu_pad" : "ui_key_menu", "ui_key_menu"),
-        keyHint(c.useKey, "ui_key_act"), keyHint(c.chatKey, "ui_key_chat"), keyHint(c.boardKey, "ui_key_board"),
+        keyHint(c.useKey, "ui_key_act"),
+        keyHint(keyPrefs.medkit, "ui_key_medkit_count", "ui_key_medkit", num(obj(S.kits).medkit)),
+        keyHint(keyPrefs.vest, "ui_key_vest_count", "ui_key_vest", list(S.vests).reduce((sum, n) => sum + num(n), 0)),
+        keyHint(c.chatKey, "ui_key_chat"), keyHint(c.boardKey, "ui_key_board"),
         keyHint(c.tasksKey, tasks ? "ui_key_tasks_hide" : "ui_key_tasks", "ui_key_tasks"), keyHint(c.wheelKey, "ui_key_wheel"),
         h("span", { "data-k": "help" }, "/help"), h("span", { "data-k": "discord" }, "/discord"))),
   ];
@@ -259,6 +262,7 @@ function openMenu(name) {
   S.expanded = false;
   S.tab = next && next !== "main" ? TABS[next][0] || null : null; // main zaczyna od listy działów
   S.confirm = null; S.mode = null; S.error = "";
+  keyWait = null; keyMsg = "";
   if (S.tab === "workshop") call("workshop", "open");
   render();
   if (next) focusFirst();
@@ -270,6 +274,7 @@ function setTab(tab) {
   if (tab === "workshop") call("workshop", "open");
   S.outfit = null;
   S.tab = tab; S.confirm = null; S.error = "";
+  keyWait = null; keyMsg = "";
   if (tab === "achievements") send("cnr:achievements", "menu");
   if (tab === "gang") send("cnr:gang", "menu");
   if (tab === "test") call("testplaces");
@@ -302,6 +307,17 @@ const ACTIONS = {
   close, back,
   tab: arg => setTab(arg),
   hud: setHud,
+  bind: arg => {
+    if (arg === "reset") {
+      Object.assign(keyPrefs, KEY_DEFAULTS);
+      keyWait = null; keyMsg = "";
+      saveKeys();
+      call("keys", keyPrefs.medkit, keyPrefs.vest);
+      return;
+    }
+    if (arg !== "medkit" && arg !== "vest") return;
+    keyWait = arg; keyMsg = "";
+  },
   unlocks: () => { S.expanded = !S.expanded; },
   track: arg => call("track", Number(arg)),
   filter: arg => { S.filter = arg; S.car = null; },
@@ -418,6 +434,7 @@ const ACTIONS = {
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]");
   if (!el || el.getAttribute("aria-disabled") === "true" || !Object.hasOwn(ACTIONS, el.dataset.act)) return;
+  if (el.dataset.act !== "bind") { keyWait = null; keyMsg = ""; }
   ACTIONS[el.dataset.act](el.dataset.arg);
   render();
 });
@@ -466,6 +483,28 @@ document.addEventListener("mouseup", () => { dragX = null; });
 document.addEventListener("keydown", e => {
   if (!S.menu) return;
   if (e.isTrusted && S.pad) { S.pad = false; render(); }
+  if (keyWait) {
+    e.preventDefault();
+    if (e.key === "Escape" || e.key === "Backspace") {
+      keyWait = null; keyMsg = ""; render();
+      return;
+    }
+    if (!e.isTrusted) return; // pad bez zmian
+    const name = e.key.toUpperCase(), allowed = list(S.catalog.bindable);
+    if (name.length !== 1 || !allowed.includes(name)) {
+      keyMsg = t("ui_key_bad", allowed.join(", "));
+      render();
+      return;
+    }
+    const other = keyWait === "medkit" ? "vest" : "medkit", old = keyPrefs[keyWait];
+    if (keyPrefs[other] === name) keyPrefs[other] = old; // zajęty klawisz: zamiana miejscami
+    keyPrefs[keyWait] = name;
+    keyWait = null; keyMsg = "";
+    saveKeys();
+    call("keys", keyPrefs.medkit, keyPrefs.vest);
+    render();
+    return;
+  }
   if (e.key === "Escape") return close();
   const at = document.activeElement, typing = e.isTrusted && at.tagName === "INPUT";
   // przytrzymany Backspace w polu ma tylko skasować tekst
@@ -567,7 +606,7 @@ const RECEIVE = {
   },
   texts: d => { S.texts = obj(d.list); S.lang = d.lang; S.error = ""; document.documentElement.lang = d.lang || "en"; },
   // w grze tablice z Lua dochodzą jako obiekty, także te zagnieżdżone
-  catalog: d => { S.catalog = { ...EMPTY_CATALOG, ...d, colours: list(d.colours).map(list) }; },
+  catalog: d => { S.catalog = { ...EMPTY_CATALOG, ...d, colours: list(d.colours).map(list) }; syncKeys(d.bindable); },
   account: d => {
     S.account = d;
     if (!d.tryKey || S.keyTried || S.state) return;

@@ -225,3 +225,24 @@ function setHud(arg) {
   hudPrefs[k] = value;
   try { localStorage.setItem("cnr.hud", JSON.stringify(hudPrefs)); } catch { /* Do zamknięcia WebUI. */ }
 }
+
+// Klawisze apteczki i kamizelki: wybór gracza lokalnie, dozwolone przychodzą w katalogu.
+const KEY_DEFAULTS = { medkit: "J", vest: "K" };
+const keyPrefs = { ...KEY_DEFAULTS };
+let keyWait = null, keyMsg = "", keysLoaded = false;
+function saveKeys() {
+  try { localStorage.setItem("cnr.keys", JSON.stringify(keyPrefs)); } catch { /* Do zamknięcia WebUI. */ }
+  S.catalog.medkitKey = keyPrefs.medkit; S.catalog.vestKey = keyPrefs.vest;
+}
+function syncKeys(bindable) {
+  if (!keysLoaded) {
+    keysLoaded = true;
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem("cnr.keys")); } catch { /* Zostają domyślne. */ }
+    const allowed = list(bindable);
+    if (saved && allowed.includes(saved.medkit) && allowed.includes(saved.vest) && saved.medkit !== saved.vest)
+      Object.assign(keyPrefs, saved);
+  }
+  S.catalog.medkitKey = keyPrefs.medkit; S.catalog.vestKey = keyPrefs.vest;
+  call("keys", keyPrefs.medkit, keyPrefs.vest);
+}

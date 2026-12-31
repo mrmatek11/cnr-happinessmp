@@ -169,7 +169,7 @@ em.hot { color: var(--accent); }
 .objective .glyph { color: var(--accent); }
 .prompt { display: flex; align-items: center; gap: .65rem; max-width: 100%; font-weight: 500; font-size: 1rem; line-height: 1.25; }
 .command { font-size: 1.1rem; font-weight: 600; color: var(--accent); }
-.keyline { display: flex; white-space: nowrap; gap: .5rem; font-size: .95rem; font-weight: 500; color: #d8dbe0; }
+.keyline { display: flex; flex-wrap: wrap; justify-content: center; max-width: calc(100vw / var(--hud-scale) - 1rem); white-space: nowrap; gap: .5rem; font-size: .95rem; font-weight: 500; color: #d8dbe0; }
 kbd { font-family: var(--body); display: inline-block; min-width: 1.7rem; padding: 0 .4rem; text-align: center; font-size: .95rem; font-weight: 700;
   background: #f1f2f4; color: #000; border-radius: .2rem; }
 
@@ -390,7 +390,7 @@ main[data-k="body-cars"] .seg .btn { padding-inline: .25rem; }
 .sure p { flex: 1; }
 [data-k="body-daily"] > .btn { margin-bottom: var(--space); }
 .setting { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem var(--space); margin-bottom: var(--space); }
-.setting .head { margin: 0; }
+.setting .head, dd.setting { margin: 0; }
 .setting .seg { margin: 0 0 0 auto; max-width: 100%; flex-wrap: wrap; }
 [data-k=body-settings] .keys { row-gap: .15rem; }
 [data-k=body-settings] label { margin-bottom: var(--space); }

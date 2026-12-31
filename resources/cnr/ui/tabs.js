@@ -245,7 +245,7 @@ const VIEWS = {
       head(t("ui_vests"), `${spare.reduce((sum, v) => sum + num(obj(S.vests)[v.key]), 0)} / ${num(S.catalog.vestLimit)}`),
       !spare.length && note(t("ui_vest_none"), "novests"),
       spare.length > 0 && h("ul.items", { "data-k": "vests" }, spare.map(v => item("vest-" + v.key, "vest", v.key, t("item_" + v.key),
-        h("b", null, `×${num(obj(S.vests)[v.key])}`), { reason: armour >= v.armour ? t("ui_vest_worn") : null, desc: t("ui_vest_hint", S.catalog.vestKey) }))),
+        h("b", null, `×${num(obj(S.vests)[v.key])}`), { reason: armour >= v.armour ? t("ui_vest_worn") : null, desc: t("ui_vest_hint", keyPrefs.vest) }))),
       head(t("ui_kits"), `${kits.reduce((sum, k) => sum + num(obj(S.kits)[k.key]), 0)} / ${num(S.catalog.kitLimit)}`),
       !kits.length && note(t("ui_kit_none"), "nokits"),
       kits.length > 0 && h("ul.items", { "data-k": "kits" }, kits.map(k => item("kit-" + k.key, "kit", k.key, t("item_" + k.key),
@@ -253,7 +253,7 @@ const VIEWS = {
       head(t("ui_medkits"), `${medkits.reduce((sum, m) => sum + num(obj(S.kits)[m.key]), 0)} / ${num(S.catalog.medkitLimit)}`),
       !medkits.length && note(t("ui_medkit_none"), "nomedkits"),
       medkits.length > 0 && h("ul.items", { "data-k": "medkits" }, medkits.map(m => item("medkit-" + m.key, "medkit", m.key, t("item_" + m.key),
-        h("b", null, `×${num(obj(S.kits)[m.key])} · ${t("ui_use")}`), { desc: t("ui_medkit_hint", S.catalog.medkitKey) }))),
+        h("b", null, `×${num(obj(S.kits)[m.key])} · ${t("ui_use")}`), { desc: t("ui_medkit_hint", keyPrefs.medkit) }))),
       !weapons.length && note(t("ui_no_weapons"), "none"),
       weapons.length > 0 && h("ul.items", { "data-k": "weapons" }, weapons.map(w => {
         const icon = weaponIcon(w.key);
@@ -741,9 +741,12 @@ const VIEWS = {
       Object.keys(HUD_OPTIONS).map(hudSettings),
       head(t("ui_keys")),
       h("dl.keys", null, [[S.catalog.menuKey, "ui_key_menu"], [S.catalog.useKey, "ui_key_use"],
-        [S.catalog.tasksKey, "ui_hud_tasks"], [S.catalog.medkitKey, "ui_key_medkit"], [S.catalog.vestKey, "ui_key_vest"],
+        [S.catalog.tasksKey, "ui_hud_tasks"], [keyPrefs.medkit, "ui_key_medkit", "medkit"], [keyPrefs.vest, "ui_key_vest", "vest"],
         [S.catalog.boardKey, "ui_key_board"], [S.catalog.padMenuKey, "ui_key_pad"], ["Esc", "ui_key_close"]]
-        .map(([key, label]) => [h("dt", null, h("kbd", null, key)), h("dd", null, t(label))])),
+        .map(([key, label, bind]) => [h("dt", null, h("kbd", { "data-k": "key-" + (bind || label) }, key)), h("dd", { class: bind && "setting" }, t(label),
+          bind && h("div.seg", null, button(t(keyWait === bind ? "ui_key_press" : "ui_key_change"), "bind", bind, { k: "bind-" + bind, pressed: keyWait === bind })))])),
+      h("div.setting", { "data-k": "keyreset" }, h("div.seg", null, button(t("ui_keys_reset"), "bind", "reset", { k: "bind-reset" }))),
+      keyMsg && h("p.error", { "data-k": "keyerr", role: "alert" }, keyMsg),
       head(t("ui_password_change")),
       h("form", { "data-form": "auth", "data-mode": "password", "data-k": "password", novalidate: true },
         passwordField("p0", "ui_password_old", "current-password"),

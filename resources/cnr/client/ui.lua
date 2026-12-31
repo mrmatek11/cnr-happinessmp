@@ -7,6 +7,7 @@ local kept = {}         -- ostatnie dane dla strony: po jej przeładowaniu idą 
 local once = { loginKey = true, adminPassword = true, toast = true, levelup = true, pad = true, tasks = true, driftEnd = true, wheel = true }
 local actions, handlers, timers = {}, {}, {}
 local keys, pad = Config.keys, Config.pad
+local bound = { medkit = keys.medkit.name, vest = keys.vest.name } -- wybór z Ustawień, tylko u klienta
 local arresting = false
 local vests = {} -- zapas kamizelek z cnr:ui "vests"
 
@@ -123,6 +124,9 @@ local function catalog()
   for kind, k in pairs(Config.robbery.kinds) do
     if not k.eventOnly then robKinds[#robKinds + 1] = kind end
   end
+  local bindable = {}
+  for name in pairs(Config.bindable) do bindable[#bindable + 1] = name end
+  table.sort(bindable)
   return {
     cars = sorted(Config.cars, "car"), weapons = sorted(Config.weapons, "weapon"), goods = sorted(Config.goods, "goods"),
     starterCars = Config.starterCars, carGroups = Config.carGroups, skins = skins, serviceCars = Config.serviceCars, colours = Config.carColours, sell = Config.carSell, slots = Config.carSlots, vestLimit = Config.vestLimit, kitLimit = Config.kitLimit, medkitLimit = Config.medkitLimit,
@@ -139,7 +143,7 @@ local function catalog()
     discord = Config.discord.link, keyDays = Config.account.keyDays,
     version = Config.version, menuKey = keys.menu.name, useKey = keys.use.name,
     padMenuKey = pad.menuName, tasksKey = keys.tasks.name, boardKey = keys.board.name, chatKey = keys.chat.name,
-    medkitKey = keys.medkit.name, vestKey = keys.vest.name,
+    medkitKey = bound.medkit, vestKey = bound.vest, bindable = bindable,
     wheelKey = keys.wheel.name, robKinds = robKinds,
   }
 end
@@ -252,6 +256,11 @@ end)
 CnR.onPage("close", CnR.closeMenu)
 CnR.onPage("error", CnR.report)
 CnR.onPage("lang", CnR.setLang)
+CnR.onPage("keys", function(medkit, vest)
+  if type(medkit) == "string" and type(vest) == "string" and Config.bindable[medkit] and Config.bindable[vest] and medkit ~= vest then
+    bound.medkit, bound.vest = medkit, vest
+  end
+end)
 
 Events.Subscribe("webUIReady", function(id)
   if id ~= page then return end
@@ -266,7 +275,9 @@ Events.Subscribe("webUIReady", function(id)
   if CnR.menu then CnR.focusPage(true) end -- NIESPRAWDZONE w grze: przeładowana strona mogła stracić fokus
 end)
 
-local function pressed(key) return Game.IsGameKeyboardKeyJustPressed(key.id) end
+local function pressed(key)
+  return key ~= nil and Game.IsGameKeyboardKeyJustPressed(type(key) == "table" and key.id or key)
+end
 
 -- klawisz kamizelki (NIESPRAWDZONE w grze)
 local function useVest()
@@ -360,9 +371,12 @@ Events.Subscribe("scriptInit", function()
               chat = CnR.chatOpen() -- akcja mogła otworzyć czat
             elseif wantsMenu or pressed(keys.menu) then CnR.openMenu("main")
             elseif pressed(keys.tasks) then CnR.ui("tasks", {})
-            elseif CnR.logged and not locked and pressed(keys.medkit) then CnR.try(useMedkit)
-            elseif CnR.logged and not locked and pressed(keys.vest) then CnR.try(useVest) end
+            elseif CnR.logged and not locked and pressed(Config.bindable[bound.medkit]) then CnR.try(useMedkit)
+            elseif CnR.logged and not locked and pressed(Config.bindable[bound.vest]) then CnR.try(useVest) end
           end
+        else -- klawisz wybrany w menu nie może od razu użyć apteczki po zamknięciu menu
+          pressed(Config.bindable[bound.medkit])
+          pressed(Config.bindable[bound.vest])
         end
         local wantsBoard = CnR.logged and not CnR.menu and not chat and not paused
           and Game.IsGameKeyboardKeyPressed(keys.board.id) or false

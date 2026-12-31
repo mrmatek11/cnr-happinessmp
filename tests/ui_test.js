@@ -254,7 +254,7 @@ const tests = {
       await page.close();
     }
   },
-  async "wysokość menu i jeden wiersz klawiszy przy 1280 px"() {
+  async "wysokość menu i pasek klawiszy przy 1280 px"() {
     for (const lang of ["pl", "en"]) {
       const page = await open(1280, 720, lang);
       await fill(page, { job: {} });
@@ -263,11 +263,13 @@ const tests = {
           await page.evaluate(([size, tasks]) => { setHud("size:" + size); setHud("tasks:" + tasks); render(); }, [size, tasks]);
           const where = `${lang} ${size}% ${tasks}`;
           ok(await page.locator(".keyline").evaluate(el => {
-            const r = el.getBoundingClientRect();
-            return el.children.length === 8 && r.left >= 0 && r.right <= innerWidth &&
-              el.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)) &&
-              [...el.children].every(e => e.offsetWidth && e.offsetTop === el.firstElementChild.offsetTop);
-          }), "klawisze w jednym wierszu " + where);
+            const r = el.getBoundingClientRect(), rows = new Set([...el.children].map(e => e.offsetTop));
+            return el.children.length === 10 && r.left >= 0 && r.right <= innerWidth && rows.size <= 2 &&
+              [...el.children].every(e => {
+                const b = e.getBoundingClientRect();
+                return e.offsetWidth && b.left >= -1 && b.right <= innerWidth + 1 && b.top >= r.top - 1 && b.bottom <= r.bottom + 1;
+              });
+          }), "klawisze w najwyżej dwóch wierszach " + where);
           for (const cmd of ["/help", "/discord"]) ok((await text(page, ".keyline")).includes(cmd), cmd + " " + where);
         }
       }
@@ -438,6 +440,7 @@ const tests = {
     await emit(page, "account", { name: "Niko", exists: false });
     eq(await page.locator("input[type=password]").count(), 2, "nowe konto: dwa pola");
     eq(await page.evaluate(() => document.activeElement.name), "p1", "pierwsze pole zaznaczone, choć konto przyszło po otwarciu");
+    await calls(page);
     await page.keyboard.press("Escape");
     eq(await page.locator(".panel.login").count(), 1, "Esc nie zamyka logowania");
     eq(await calls(page), [], "Esc przy logowaniu nic nie wysyła");
@@ -1535,7 +1538,7 @@ const tests = {
     await fill(page, { job: {} });
     const goals = () => page.locator(".goals").count();
     ok(await goals() === 0 && (await text(page, ".me .todo")).includes("0/1") && (await text(page, ".me .todo kbd")) === catalog.tasksKey, "domyślnie jedna linijka obok radaru");
-    eq(await page.locator(".keyline kbd").allInnerTexts(), [catalog.menuKey, catalog.useKey, catalog.chatKey, catalog.boardKey, catalog.tasksKey, catalog.wheelKey], "po wejściu lista klawiszy");
+    eq(await page.locator(".keyline kbd").allInnerTexts(), [catalog.menuKey, catalog.useKey, catalog.medkitKey, catalog.vestKey, catalog.chatKey, catalog.boardKey, catalog.tasksKey, catalog.wheelKey], "po wejściu lista klawiszy");
     ok((await text(page, ".keyline")).includes("/discord"), "komendy na stałe");
     await emit(page, "command", { text: "/rob: napad" });
     ok((await text(page, ".bottom .command")).includes("/rob"), "komenda tego miejsca");
@@ -1548,7 +1551,7 @@ const tests = {
     ok((await text(page, ".goals .line")).includes("$1\u00a0000 · 100 XP"), "nagroda");
     eq(await page.locator(".hotkeys").count(), 0, "bez drugiego paska");
     eq(await page.locator(".keyline kbd:visible").allInnerTexts(),
-      [catalog.menuKey, catalog.useKey, catalog.chatKey, catalog.boardKey, catalog.tasksKey, catalog.wheelKey], "klawisze z katalogu");
+      [catalog.menuKey, catalog.useKey, catalog.medkitKey, catalog.vestKey, catalog.chatKey, catalog.boardKey, catalog.tasksKey, catalog.wheelKey], "klawisze z katalogu");
     ok((await text(page, ".keyline")).includes(lua.pl.ui_key_tasks_hide), "F7 chowa panel");
     await emit(page, "prompt", { key: "LB", pad: true });
     eq((await page.locator(".keyline kbd:visible").allInnerTexts())[0], catalog.padMenuKey, "pad");
@@ -1606,7 +1609,7 @@ const tests = {
     await emit(page, "daily", sample.daily);
     const check = async (name, full = true) => {
       eq(await page.locator(".keyline kbd:visible, .todo kbd:visible, .goals kbd:visible, .hotkeys kbd:visible").allInnerTexts(),
-        full ? [catalog.menuKey, catalog.useKey, catalog.chatKey, catalog.boardKey, catalog.tasksKey, catalog.wheelKey] : [catalog.menuKey],
+        full ? [catalog.menuKey, catalog.useKey, catalog.medkitKey, catalog.vestKey, catalog.chatKey, catalog.boardKey, catalog.tasksKey, catalog.wheelKey] : [catalog.menuKey],
         "każdy klawisz raz: " + name);
       for (const part of [".me .self", ".me .saved", ".me .cash", '.keyline [data-k=ui_key_menu]', ...full ? [".me .xpline", '.keyline [data-k=help]'] : []])
         ok(await page.locator(part).isVisible(), name + ": " + part);
@@ -1709,6 +1712,111 @@ const tests = {
       eq(page.errors, [], "błędy JS");
       await page.close();
     }
+  },
+
+  async "HUD: klawisze apteczki i kamizelki, zmiana w ustawieniach"() {
+    const reload = async (page, lang = "pl") => {
+      await page.reload();
+      await emit(page, "catalog", { ...catalog, colours: catalog.colours.map(c => ({ 1: c[0], 2: c[1] })) });
+      await emit(page, "texts", { lang, list: lua[lang] });
+    };
+    const page = await open(1280, 720, "pl");
+    await fill(page, { job: {} });
+    await emit(page, "kits", { list: { medkit: 2 } });
+    await emit(page, "vests", { list: { light: 1 } });
+    const hint = async sel => (await page.locator(`.keyline [data-k=${sel}]`).innerText()).replace(/\s+/g, " ").trim();
+    eq(await hint("ui_key_medkit"), "J Apteczka ×2", "podpowiedź apteczki z liczbą");
+    eq(await hint("ui_key_vest"), "K Kamizelka ×1", "podpowiedź kamizelki z liczbą");
+    await emit(page, "kits", { list: {} });
+    await emit(page, "vests", { list: {} });
+    eq([await hint("ui_key_medkit"), await hint("ui_key_vest")], ["J Apteczka ×0", "K Kamizelka ×0"], "także zerowe");
+    await emit(page, "vests", { list: { light: 1, heavy: 2 } });
+    ok((await hint("ui_key_vest")).includes("×3"), "suma kamizelek");
+    if (shots) await page.screenshot({ path: path.join(shots, "keys-hud.png"), animations: "disabled" });
+
+    await menu(page, "main");
+    await tab(page, "settings");
+    const btn = arg => page.locator(`[data-act=bind][data-arg=${arg}]`), key = arg => page.locator(`[data-k=key-${arg}]`);
+    eq([await key("medkit").innerText(), await key("vest").innerText()], ["J", "K"], "klawisze na liście");
+    eq(await btn("vest").innerText(), lua.pl.ui_key_change, "przycisk zmiany");
+    await calls(page);
+    await page.click('[data-act=bind][data-arg=medkit]');
+    eq(await btn("medkit").innerText(), lua.pl.ui_key_press, "czeka na klawisz");
+    await page.keyboard.press("y");
+    eq(await key("medkit").innerText(), "Y", "nowy klawisz apteczki");
+    eq(await page.evaluate(() => JSON.parse(localStorage.getItem("cnr.keys"))), { medkit: "Y", vest: "K" }, "zapis");
+    ok((await calls(page)).some(c => c[0] === "keys" && c[1] === "Y" && c[2] === "K"), "wybór idzie do klienta");
+
+    await calls(page);
+    await page.click('[data-act=bind][data-arg=vest]');
+    eq(await btn("vest").innerText(), lua.pl.ui_key_press, "czeka na klawisz kamizelki");
+    await page.keyboard.press("Escape");
+    eq([await key("vest").innerText(), await page.locator("main[data-k=body-settings]").count()], ["K", 1], "Esc anuluje i zostaje w ustawieniach");
+    eq(await calls(page), [], "anulowanie nic nie wysyła");
+    await page.click('[data-act=bind][data-arg=vest]');
+    await page.keyboard.press("Backspace");
+    eq([await key("vest").innerText(), await page.locator("main[data-k=body-settings]").count()], ["K", 1], "Backspace anuluje i zostaje w ustawieniach");
+
+    await page.click('[data-act=bind][data-arg=vest]');
+    await page.keyboard.press("q");
+    const bad = await page.locator("[data-k=keyerr]").innerText();
+    ok(bad.includes(lua.pl.ui_key_bad.split("%s")[0]) && bad.includes("B, I, J, K, L, O, U, Y"), "komunikat z listą dozwolonych");
+    eq(await btn("vest").innerText(), lua.pl.ui_key_press, "nadal czeka");
+    await page.keyboard.press("u");
+    eq(await key("vest").innerText(), "U", "po złym klawiszu dobry działa");
+
+    await page.click('[data-act=bind][data-arg=medkit]');
+    await page.keyboard.press("u");
+    eq([await key("medkit").innerText(), await key("vest").innerText()], ["U", "Y"], "zamiana klawiszy");
+    eq(await page.evaluate(() => JSON.parse(localStorage.getItem("cnr.keys"))), { medkit: "U", vest: "Y" }, "zapis po zamianie");
+
+    await page.click('[data-act=bind][data-arg=reset]');
+    eq([await key("medkit").innerText(), await key("vest").innerText()], ["J", "K"], "domyślne");
+    eq(await page.evaluate(() => JSON.parse(localStorage.getItem("cnr.keys"))), { medkit: "J", vest: "K" }, "domyślne zapisane");
+
+    await page.click('[data-act=bind][data-arg=medkit]');
+    await page.keyboard.press("y");
+    if (shots) await page.screenshot({ path: path.join(shots, "keys-settings.png"), animations: "disabled" });
+    await menu(page);
+    await emit(page, "kits", { list: { medkit: 1 } });
+    await emit(page, "vests", { list: { light: 1 } });
+    eq(await hint("ui_key_medkit"), "Y Apteczka ×1", "HUD po zmianie");
+
+    await reload(page);
+    ok((await calls(page)).some(c => c[0] === "keys" && c[1] === "Y" && c[2] === "K"), "po przeładowaniu wybór wysłany");
+    await emit(page, "state", state());
+    await emit(page, "kits", { list: { medkit: 1 } });
+    await emit(page, "vests", { list: { light: 1 } });
+    eq(await hint("ui_key_medkit"), "Y Apteczka ×1", "odczyt po przeładowaniu");
+
+    await page.evaluate(() => localStorage.setItem("cnr.keys", JSON.stringify({ medkit: "Q", vest: "K" })));
+    await reload(page);
+    await emit(page, "state", state());
+    await emit(page, "kits", { list: { medkit: 1 } });
+    eq((await hint("ui_key_medkit")).split(" ")[0], "J", "zła nazwa z pamięci daje domyślny");
+    await page.evaluate(() => localStorage.setItem("cnr.keys", JSON.stringify({ medkit: "Y", vest: "Y" })));
+    await reload(page);
+    await emit(page, "state", state());
+    eq([(await hint("ui_key_medkit")).split(" ")[0], (await hint("ui_key_vest")).split(" ")[0]], ["J", "K"], "ten sam klawisz z pamięci daje domyślne");
+
+    for (const lang of ["pl", "en"]) {
+      const p = await open(1280, 720, lang);
+      await fill(p, { job: {}, state: state() });
+      await emit(p, "kits", { list: { medkit: 2 } });
+      await emit(p, "vests", { list: { light: 1, heavy: 2 } });
+      await p.evaluate(() => { setHud("size:115"); setHud("tasks:show"); render(); });
+      ok(await p.locator(".keyline").evaluate(el => {
+        const r = el.getBoundingClientRect(), rows = new Set([...el.children].map(e => e.offsetTop));
+        return rows.size <= 2 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
+          [...el.children].every(e => { const b = e.getBoundingClientRect(); return b.left >= -1 && b.right <= innerWidth + 1 && b.top >= r.top - 1 && b.bottom <= r.bottom + 1; }) &&
+          document.documentElement.scrollWidth <= innerWidth;
+      }), "pasek klawiszy mieści się przy 1280 i 115% " + lang);
+      await noOverflow(p, "klawisze " + lang);
+      eq(p.errors, [], "błędy JS " + lang);
+      await p.close();
+    }
+    eq(page.errors, [], "błędy JS");
+    await page.close();
   },
 
   async "czat: wiadomości od dołu i odstęp od karty gracza"() {

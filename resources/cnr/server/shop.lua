@@ -155,7 +155,7 @@ CnR.on("cnr:goods:buy", { CnR.str(16) }, { alive = true }, function(player, key)
     if (CnR.kitsOf(player).medkit or 0) >= Config.medkitLimit then return CnR.say(player, "medkit_full", Config.medkitLimit) end
     if not CnR.addMoney(player, -goods.price, function() return CnR.addKit(player, key) end) then return CnR.say(player, "payment_failed") end
     CnR.sendKits(player)
-    CnR.say(player, "medkit_bought", name, goods.price, Config.keys.medkit.name)
+    CnR.say(player, "medkit_bought", name, goods.price)
   else
     if not CnR.addMoney(player, -goods.price) then return CnR.say(player, "payment_failed") end
     if goods.repair then player.repairPaid = true end -- które auto, powie klient w cnr:car:repaired

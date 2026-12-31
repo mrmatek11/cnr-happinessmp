@@ -39,7 +39,7 @@ for _ = 1, Config.medkitLimit do fire("cnr:goods:buy", "medkit") end
 assert(p.money == 5000 - Config.kitLimit * Config.goods.repairkit.price - Config.medkitLimit * Config.goods.medkit.price)
 assert(kits().medkit == Config.medkitLimit and kits().repairkit == Config.kitLimit)
 assert(countEvents("cnr:goods:give") == 0, "zakup nie leczy od razu")
-assert(lastSaid("medkit_bought", CnR.t("pl", "item_medkit"), Config.goods.medkit.price, "J"))
+assert(lastSaid("medkit_bought", CnR.t("pl", "item_medkit"), Config.goods.medkit.price))
 fire("cnr:goods:buy", "medkit")
 assert(lastSaid("medkit_full", Config.medkitLimit) and kits().medkit == Config.medkitLimit, "limit apteczek")
 -- Z 3 apteczkami zestaw nadal mieści się w swoim limicie 2.
@@ -128,6 +128,11 @@ local function press(key)
   Mock.run(50)
   Client.key = nil
 end
+local function pressId(id)
+  Client.key = id
+  Mock.run(50)
+  Client.key = nil
+end
 
 -- J: apteczka, pieszo i w aucie, przy zdrowiu poniżej pełnego.
 Client.sent = {}
@@ -188,3 +193,48 @@ CnR.logged = false
 press("medkit"); press("vest")
 assert(#Client.sent == 0, "klawisze przed zalogowaniem")
 CnR.logged = true
+
+-- Katalog podaje dozwolone klawisze i domyślne nazwy.
+Client.ready() -- strona po przeładowaniu dostaje katalog od nowa
+local cat = Client.shown("catalog")
+local allowed = {}
+for _, name in ipairs(cat.bindable) do allowed[name] = true end
+assert(allowed.B and allowed.I and allowed.J and allowed.K and allowed.L and allowed.O and allowed.U and allowed.Y, "dozwolone klawisze")
+assert(cat.medkitKey == "J" and cat.vestKey == "K", "domyślne klawisze w katalogu")
+
+-- Zmiana klawiszy z Ustawień: nowy działa, stary nie; zła nazwa odrzucona.
+health = 50
+Mock.fire(0, "cnr:ui", "vests", { list = { heavy = 1 } })
+armour = 0
+Client.fromPage("keys", "Y", "U")
+Client.sent = {}
+pressId(Config.bindable.Y)
+assert(Client.count(Client.sent, "cnr:medkit:use") == 1, "nowy klawisz apteczki")
+Client.sent = {}
+pressId(Config.keys.medkit.id)
+assert(Client.count(Client.sent, "cnr:medkit:use") == 0, "stary klawisz apteczki milczy")
+Client.sent = {}
+pressId(Config.bindable.U)
+local _, wear2 = Client.count(Client.sent, "cnr:vest:wear")
+assert(wear2 and wear2.args[1] == "heavy", "nowy klawisz kamizelki")
+Client.sent = {}
+pressId(Config.keys.vest.id)
+assert(Client.count(Client.sent, "cnr:vest:wear") == 0, "stary klawisz kamizelki milczy")
+Client.fromPage("keys", "Q", "U")
+Client.fromPage("keys", "Y", "Y")
+Client.sent = {}
+pressId(Config.bindable.Y)
+assert(Client.count(Client.sent, "cnr:medkit:use") == 1, "zła nazwa odrzucona")
+Client.sent = {}
+pressId(Config.bindable.U)
+assert(Client.count(Client.sent, "cnr:vest:wear") == 1, "zła nazwa nie zmienia kamizelki")
+
+-- Klawisz z momentu wyboru w menu nie używa apteczki po zamknięciu.
+Client.sent = {}
+CnR.openMenu("main")
+Client.key = Config.bindable.Y
+Mock.run(50)
+CnR.closeMenu()
+Mock.run(50)
+Client.key = nil
+assert(Client.count(Client.sent, "cnr:medkit:use") == 0, "bez użycia po zamknięciu menu")
