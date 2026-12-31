@@ -1553,6 +1553,37 @@ const tests = {
     }
   },
 
+  async "czat: wiadomości od dołu i odstęp od karty gracza"() {
+    for (const [w, h] of [[1280, 720], [1920, 1080], [3440, 1440]]) {
+      const page = await open(w, h, "pl", "chat.html");
+      const rows = () => page.locator("#log p").evaluateAll(ps => ps.map(p => {
+        const { top, bottom } = p.getBoundingClientRect();
+        return { top, bottom };
+      }));
+      const edge = await page.locator("#log").evaluate(el => el.getBoundingClientRect().bottom - parseFloat(getComputedStyle(el).paddingBottom));
+      await emit(page, "line", { text: "Niko" });
+      const [first] = await rows();
+      ok(Math.abs(first.bottom - edge) < 1, "pierwsza wiadomość na dole");
+      await emit(page, "line", { text: "Roman" });
+      const [older, newer] = await rows();
+      ok(older.top < first.top && older.bottom <= newer.top && Math.abs(newer.bottom - edge) < 1, "druga pod pierwszą");
+      const hints = Array.from({ length: 5 }, (_, i) => ({ name: "/" + i, text: "test" }));
+      await emit(page, "open", { text: "/", hints, max: 120 });
+      eq(await rows(), [older, newer], "pole pisania nie przesuwa wiadomości");
+      ok((await page.locator("#hints").boundingBox()).y >= 0, "podpowiedzi mieszczą się na ekranie");
+      const chat = await page.locator("#chat").boundingBox();
+      const hud = await open(w, h);
+      await fill(hud, { state: state({ stars: 3 }) });
+      for (const size of [85, 100, 115]) {
+        await hud.evaluate(size => { setHud("size:" + size); render(); }, size);
+        const me = await hud.locator(".me").boundingBox();
+        ok(chat.y + chat.height <= me.y, `czat nad kartą gracza ${w}x${h} ${size}%`);
+      }
+      await hud.close();
+      await page.close();
+    }
+  },
+
   async "czat: wiersze, podpowiedzi, historia, wysyłka"() {
     const page = await open(1280, 720, "pl", "chat.html");
     const say = line => emit(page, "line", { text: line }), value = () => page.inputValue("#input");

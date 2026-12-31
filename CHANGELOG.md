@@ -3,6 +3,7 @@
 ## 0.7.19
 
 - Wygląd menu i HUD-u — NIESPRAWDZONE w grze.
+- Czat jest niżej. Nowe wiadomości pojawiają się na dole i przesuwają starsze w górę. Otwarcie pola pisania nie przesuwa wiadomości. Podpowiedzi komend są nad czatem. Wygląd czatu — NIESPRAWDZONE w grze.
 - Menu ma mniejsze odstępy. Stopka zostawia miejsce na opis tylko w zakładkach, które mają opisy.
 - W ustawieniach opcje są obok nazwy. W wyzwaniach nagroda jest obok paska postępu.
 - Listy ekipy i gangu zajmują mniej miejsca. Przycisk opuszczenia ekipy jest obok przycisku wysyłania wiadomości.
