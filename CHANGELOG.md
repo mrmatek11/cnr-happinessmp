@@ -4,6 +4,9 @@
 
 - Apteczka ze szpitala i sklepu trafia do Ekwipunku, najwyżej 3 sztuki. Używasz jej klawiszem J albo w M, zakładka Ekwipunek, raz na 30 s. NIESPRAWDZONE w grze.
 - Klawisz K zakłada najlepszą kamizelkę z zapasu. NIESPRAWDZONE w grze.
+- Pasek na dole ekranu pokazuje oba klawisze z liczbą sztuk. Zmienisz je w M, zakładka Ustawienia (B, I, J, K, L, O, U, Y). NIESPRAWDZONE w grze.
+- Trzy nowe stałe redzone na Algonquin: Castle Gardens, Fishmarket South i The Meat Quarter. NIESPRAWDZONE w grze.
+- Członek gangu widzi na mapie pole i ikonę każdego terenu: do przejęcia albo własny. NIESPRAWDZONE w grze.
 
 ## 0.7.24
 

@@ -31,6 +31,14 @@ for i = 1, 8 do
     { "nick" .. i, "rs" .. i, i == 3 and 100 or 20000 })
   enter(i)
 end
+local function turfSends(id)
+  local n = 0
+  for _, e in ipairs(Mock.sent) do
+    if e.id == id and e.name == "cnr:turf" then n = n + 1 end
+  end
+  return n
+end
+assert(turfSends(6) == #cfg.turf.places and Mock.last(6, "cnr:turf")[7] == 0, "tereny raz na wejściu, bez gangu")
 assert(next(Mock.ui(1, "gang")) == nil, "bez gangu strona dostaje pustą tabelę")
 
 -- założenie: nazwa, tag, pieniądze, duplikaty
@@ -155,7 +163,6 @@ assert(math.abs(CnR.bonus(p[1], "rob") / before - (1 + cfg.levelBonus)) < 1e-9, 
 CnR.addXp(p[6], 500); assert(gang.xp == cfg.levelXp, "obcy nie dodaje")
 
 -- tereny
-assert(count(6, "cnr:turf") == #turf.places and Mock.last(6, "cnr:turf")[7] == 0, "tereny raz na wejściu, bez gangu")
 clear()
 local id = turf.places[1]
 local spot = Config.places[id]
@@ -266,13 +273,6 @@ assert(count("SELECT COUNT(*) AS n FROM gangs") == 1 and Mock.last(6, "cnr:turf"
 create(2, "Mewy", "MEW"); assert(p[2].gang and p[2].gang.id ~= mew.id, "nazwa znów wolna")
 
 -- ponowna wysyłka po zmianie składu: dołączenie, wyjście, wyrzucenie; bez wysyłki przy wyjściu z gry
-local function turfSends(id)
-  local n = 0
-  for _, e in ipairs(Mock.sent) do
-    if e.id == id and e.name == "cnr:turf" then n = n + 1 end
-  end
-  return n
-end
 clear()
 join(2, 6)
 assert(turfSends(6) == #turf.places and Mock.last(6, "cnr:turf")[7] == 1, "dołączenie: wszystkie tereny, cudzy")

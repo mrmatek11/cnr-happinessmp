@@ -277,7 +277,7 @@ const tests = {
       for (const [name, limit] of [["settings", 960], ["daily", 550]]) {
         await tab(page, name);
         await page.evaluate(() => document.fonts.ready.then(() => true));
-        eq(await page.locator(name === "settings" ? ".setting" : ".tasks li").count(), name === "settings" ? 5 : 6, name);
+        eq(await page.locator(name === "settings" ? ".setting:has(.head)" : ".tasks li").count(), name === "settings" ? 5 : 6, name);
         const height = await page.locator("main").evaluate(el => el.scrollHeight);
         ok(height <= limit, `${name} ${lang}: ${height} px, limit ${limit} px`);
         ok(await page.locator(".controls").evaluate(el => !el.querySelector("footer") &&

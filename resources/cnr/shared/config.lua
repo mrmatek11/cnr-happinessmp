@@ -959,7 +959,7 @@ Config = {
             places = { 1, 2, 19, 20, 21, 22, 36, 41, 42 }, -- ID miejsc na dworze; nazwy to teksty turf_ID
             radius = 40, freeColour = 13, -- kolor niczyjego terenu: jasny błękit (docs/NUMERY.md)
             mapRadius = 70,             -- pole na mapie ma co najmniej tyle metrów; przejmowanie nadal liczy radius; NIESPRAWDZONE w grze
-            sprite = 114,               -- ikona terenu z nazwą dla członków gangu: Gang War (docs/NUMERY.md); NIESPRAWDZONE w grze
+            sprite = 94,                -- ikona terenu z nazwą dla członków gangu: Base (z podstawowej gry; Gang War 114 jest tylko w TLAD); NIESPRAWDZONE w grze
             tick = 1000, time = 60000, -- tyle trzeba stać bez innego gangu
             hot = 10000,            -- tyle po walce teren jest jeszcze sporny, więc strzały nie dają gwiazdek
             payEvery = 600000, pay = 75, -- do banku gangu za każdy teren

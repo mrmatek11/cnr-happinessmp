@@ -2,7 +2,7 @@
 
 Stan na 31.12.2026. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
 
-- **Na serwerze publicznym** działa **0.7.24**, a **0.7.25** (apteczki w ekwipunku, klawisze J i K) czeka na wgranie. Zakres 0.7.24 (zestaw naprawczy, pierwszy kurs do wyboru, właściwe kolory na mapie, trasa GPS przy zdarzeniach, auta na placu startowym, zapis uszkodzeń aut, ubezpieczalnia, baza mechanika, rozmiar pól redzone, auto z zakładki Test).
+- **Na serwerze publicznym** działa **0.7.24**, a **0.7.25** (apteczki w ekwipunku, klawisze J i K na ekranie i do zmiany, trzy redzone na Algonquin, tereny gangów na mapie) czeka na wgranie. Zakres 0.7.24 (zestaw naprawczy, pierwszy kurs do wyboru, właściwe kolory na mapie, trasa GPS przy zdarzeniach, auta na placu startowym, zapis uszkodzeń aut, ubezpieczalnia, baza mechanika, rozmiar pól redzone, auto z zakładki Test).
 - **0.7.19** łączy poprawki wyglądu, przywołanie auta, dwie partie błędów serwera i nowe zasady: areszt bez więzienia, wyższa płaca policji, szpital od majątku. Doszli gracze na mapie, pole redzone, kamizelki w ekwipunku, 46 aut i darmowe auto na start. Testy automatyczne przechodzą. NIESPRAWDZONE w grze.
 - **0.7.18 poprawia przywołanie auta.** Powód odmowy trafia do logu klienta i serwera. Przyczyna z 31.12 nie jest potwierdzona. NIESPRAWDZONE w grze.
 - 0.7.16 i 0.7.17 są wgrane. Tłem logowania jest respawn, kamera krąży przed postacią. NIESPRAWDZONE w grze.
