@@ -26,7 +26,10 @@ local function cancelCall(p)
   p.carCall = nil
   if not p.leaving then CnR.send(p, "cnr:car:wait", 0) end
 end
-CnR.onReset(cancelCall)
+CnR.onReset(function(p)
+  cancelCall(p)
+  p.carUndo, p.carRetries = nil, nil
+end)
 
 CnR.on("cnr:car:health", { CnR.int(1), CnR.num() }, { role = "civ" }, function(p, id, health)
   local car = p.garageTruck
@@ -119,6 +122,7 @@ end)
 
 function CnR.carIssue(p)
   garageIssue = garageIssue + 1
+  p.carUndo = nil
   p.carIssue = garageIssue
   return garageIssue
 end
@@ -135,12 +139,19 @@ CnR.on("cnr:car:wreck", { CnR.int(1) }, {}, function(p, issue)
   end
 end)
 
+-- Tylko pierwsza odpowiedź na aktualne wydanie ma skutek.
+local function takeDelivery(p, issue)
+  local call = p.carUndo
+  if not call or call.id ~= issue or call.role ~= p.role then return end
+  p.carUndo = nil
+  return call
+end
+
 -- Klient nie wystawił auta: poprzednia ciężarówka dalej stoi i dalej zgłasza szkody.
 -- Powód z zamkniętej listy idzie do logu (numer gracza, powód, zaokrąglona pozycja, bez nicku i IP).
 CnR.on("cnr:car:failed", { CnR.int(1), CnR.oneOf({ "garage_failed", "car_blocked", "garage_busy", "cancelled" }) }, {}, function(p, issue, reason)
-  local undo = p.carUndo
-  if not undo or undo.id ~= issue then return end
-  p.carUndo = nil
+  local undo = takeDelivery(p, issue)
+  if not undo then return end
   local truck = undo.truck
   if truck and p.role == "civ" and CnR.ownedCar(p, truck.car_key) then
     truck.issue, p.garageTruck = undo.issue, truck
@@ -156,30 +167,36 @@ CnR.on("cnr:car:failed", { CnR.int(1), CnR.oneOf({ "garage_failed", "car_blocked
     return CnR.say(p, reason)
   end
   p.carCall = { role = p.role, car = undo.car, key = undo.key, due = System.GetTime() + cfg.retryDelay }
+  CnR.send(p, "cnr:car:wait", cfg.retryDelay)
+end)
+
+CnR.on("cnr:car:received", { CnR.int(1) }, {}, function(p, issue)
+  if takeDelivery(p, issue) then CnR.did(p, "car") end
 end)
 
 local function deliver(p, call)
   local car, key = call.car, call.key
   if not CnR.position(p) then return CnR.say(p, "work_no_pos") end
   if not available(car) then return CnR.say(p, "not_available") end
-  if key then
-    local owned = ownedCar(p, key)
-    if not owned then return CnR.say(p, "car_not_owned") end
-    if owned.health == 0 then return CnR.say(p, "truck_wreck", key, car.recovery) end
+  local owned = key and ownedCar(p, key)
+  if key and not owned then return CnR.say(p, "car_not_owned") end
+  if owned and owned.health == 0 then return CnR.say(p, "truck_wreck", key, car.recovery) end
+  if not key and CnR.rankOf(p) < car.level then return CnR.say(p, "low_rank", car.level) end
+
+  call.id = CnR.carIssue(p)
+  p.carUndo = call
+  if owned then
     local old = p.garageTruck
-    local undo = { truck = old, issue = old and old.issue, car = car, key = key }
-    owned.issue = CnR.carIssue(p)
-    undo.id, p.carUndo = owned.issue, undo
+    call.truck, call.issue = old, old and old.issue
+    owned.issue = call.id
     p.garageTruck = car.group == "trucks" and owned or nil
-    CnR.send(p, "cnr:car:spawn", car.model, owned.colour, key, owned.colour2, owned.gloss, owned.livery, owned.extras, owned.health, owned.issue)
-  else
-    if CnR.rankOf(p) < car.level then return CnR.say(p, "low_rank", car.level) end
-    CnR.send(p, "cnr:car:spawn", car.model, -1, "", -1, -1, -1, -1, -1, CnR.carIssue(p))
   end
+  local spec = owned or {}
+  CnR.send(p, "cnr:car:spawn", car.model, spec.colour or -1, key or "", spec.colour2 or -1,
+    spec.gloss or -1, spec.livery or -1, spec.extras or -1, spec.health or -1, call.id)
   p.parking = nil
   -- Także odbiór z parkingu nie może od razu zastąpić wydanego auta.
   p.cooldowns.car = System.GetTime() + cfg.wait
-  CnR.did(p, "car")
 end
 
 CnR.every(Config.tick, function()

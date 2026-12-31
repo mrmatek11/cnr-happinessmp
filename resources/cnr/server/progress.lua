@@ -146,10 +146,10 @@ function CnR.bonus(player, kind)
   return today * (1 + Config.levelBonus * ((player.level or 1) - 1))
 end
 
+-- Premia jest już zapisana razem z XP.
 function CnR.levelUp(player, level)
   if not player.account then return end
   local reward = math.floor(Config.levelReward * level)
-  CnR.pay(player, reward)
   CnR.send(player, "cnr:levelup", level, reward)
 end
 

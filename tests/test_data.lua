@@ -5,6 +5,7 @@ Database.Execute([[CREATE TABLE cars (id INTEGER PRIMARY KEY, account_id INTEGER
   UNIQUE (account_id, car_key))]], {})
 Mock.load("server/data", "server/role", "server/account")
 
+Config.levelReward = 0 -- saldo testujemy niezależnie od awansów
 local mates, ups = {}, {}
 CnR.mates = function() return mates end
 CnR.levelUp = function(p, level) ups[#ups + 1] = p.id .. ":" .. level end
@@ -105,7 +106,8 @@ CnR.addXp(a, 401)
 assert(a.level == 3 and row("Ala").xp == 500 and table.concat(ups, " ") == "1:2 1:3", "każdy poziom ma nagrodę")
 
 -- ekipa: część XP tylko dla tych obok, bez dalszego podziału
-b.account, b.xp, b.level, b.money, mates = 999, 0, 1, 0, { b }
+local mateId = Database.Insert("INSERT INTO accounts (name,rockstar_id,salt,hash,money,created_at,seen_at) VALUES ('Mate','999','','',0,0,0)", {})
+b.account, b.xp, b.level, b.money, mates = mateId, 0, 1, 0, { b }
 CnR.addXp(a, 100)
 assert(b.xp == 0, "bez pozycji nic")
 CnR.allowTeleport(a, 0, 0, 0); CnR.allowTeleport(b, Config.party.shareDistance - 1, 0, 0)

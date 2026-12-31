@@ -2,7 +2,8 @@
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "server/core", "server/data", "server/shop")
 local cfg = Config.carCall
 function CnR.inChase(p) return p.stars > 0 end
-function CnR.did() end
+local received = 0
+function CnR.did(_, kind) if kind == "car" then received = received + 1 end end
 function CnR.sendCars() end
 function CnR.addMoney(p, amount, fn) if fn() then p.money = p.money + amount return true end end
 function CnR.rankOf(p) return p.rank end
@@ -26,6 +27,7 @@ local issue = assert(spawn())[9]
 fail("garage_busy", issue)
 assert(p.carCall and p.carCall.due == Mock.now + cfg.retryDelay, "zaplanowano ponowienie")
 assert(p.carRetries == 1)
+assert(received == 0 and Mock.last(1, "cnr:car:wait")[1] == cfg.retryDelay)
 assert(Mock.log:find("car:failed #1 reason=garage_busy"), Mock.log)
 assert(Mock.log:find("pos=0,0,0"), Mock.log)
 
@@ -81,6 +83,25 @@ local due = p.carCall.due
 fail("garage_busy", old2)
 assert(p.carCall and p.carCall.due == due, "nowe wezwanie nietknięte")
 
+-- Opóźniona odmowa starej roli nie wydaje prywatnego auta policjantowi.
+Mock.waitCar(p)
+local previous = assert(spawn())[9]
+CnR.reset(p)
+p.role, p.rank = "cop", 1
+fail("garage_busy", previous)
+assert(not p.carCall)
+Mock.fire(1, "cnr:car:service", "best")
+Mock.waitCar(p)
+fail("garage_busy")
+assert(p.carCall and received == 0, "radiowóz też ponawiamy")
+Mock.waitCar(p)
+local current = assert(spawn())[9]
+Mock.fire(1, "cnr:car:received", current)
+Mock.now = Mock.now + Config.defaultCooldown
+Mock.fire(1, "cnr:car:received", current)
+fail("garage_busy", current)
+assert(received == 1 and not p.carCall, "odbiór rozlicza wydanie tylko raz")
+
 if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")
 Client.reset()
@@ -100,8 +121,10 @@ n.IsAreaOccupied = function()
   occupied = occupied + 1
   return occupied <= #Config.parking
 end
-hear("spawn", "BLISTA", 27, "blista")
+hear("spawn", "BLISTA", 27, "blista", -1, -1, -1, -1, -1, 43)
 Mock.run(500)
+local accepted, response = Client.count(Client.sent, "cnr:car:received")
+assert(accepted == 1 and response.args[1] == 43)
 assert(count("CreateCar") == 1, "zajęty parking: auto na ulicy")
 
 -- odmowa zajętego auta (gracz siedzi w starym): powód do serwera, bez powielenia auta

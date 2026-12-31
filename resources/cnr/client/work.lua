@@ -440,6 +440,7 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
       if Game.DoesVehicleExist(car) then Game.MarkCarAsNoLongerNeeded(car) end
     end
     setCar(handle, request.key, issue, health)
+    if issue and not spot then Events.CallRemote("cnr:car:received", { issue }) end
     if garageIssue and health > 0 then Game.SetCarHealth(handle, health) end -- NIESPRAWDZONE w grze
     if colour >= 0 then CnR.paint(car, colour, (colour2 or -1) >= 0 and colour2 or colour, gloss, livery, extras) end
     Game.MarkModelAsNoLongerNeeded(model)

@@ -115,3 +115,46 @@ CnR.pay(p, 40)
 Database.Execute = execute
 Mock.builtin("playerDisconnect", 1, "nick1", 2)
 assert(bank() == before + 390, "zaległa wypłata przy wyjściu")
+
+-- Awaria do chwili wyjścia. Po powrocie wypłata dochodzi raz także przy innym ID.
+local q = Mock.join(2, "civ", 0.0)
+q.account, q.money = p.account, bank()
+before = bank()
+fail("UPDATE accounts SET", true)
+CnR.pay(q, 100)
+Mock.builtin("playerDisconnect", 2)
+assert(bank() == before)
+assert(Database.Select("SELECT amount FROM pending_pay WHERE account_id = ?", { p.account })[1].amount == 100)
+fail("DELETE FROM pending_pay", false)
+Mock.run(6000)
+assert(bank() == before, "błąd usuwania zaległości wycofuje wypłatę")
+Database.Execute = execute
+local back = Mock.join(3, "civ", 0.0)
+back.account, back.money = p.account, bank()
+Mock.run(16000)
+assert(bank() == before + 100 and back.money == bank())
+assert(#Database.Select("SELECT * FROM pending_pay", {}) == 0)
+
+-- Awaria XP nie wypłaca premii. Błąd rangi wycofuje całą zmianę.
+Mock.load("shared/text_progress", "server/progress")
+local function balance()
+  local row = Database.Select("SELECT xp,money FROM accounts WHERE id = ?", { back.account })[1]
+  assert(row.xp == back.xp and row.money == back.money)
+end
+before = bank()
+for _, throws in ipairs({ false, true }) do
+  fail("UPDATE accounts SET xp", throws)
+  CnR.addXp(back, 30, true)
+  CnR.addXp(back, 100, true)
+  assert(back.xp == 0 and bank() == before)
+  balance()
+end
+back.role, back.rankXp = "cop", 0
+fail("INTO role_xp", false)
+CnR.addXp(back, 400)
+assert(back.xp == 0 and back.rankXp == 0 and bank() == before)
+balance()
+Database.Execute = execute
+CnR.addXp(back, 400, true)
+assert(back.level == 3 and bank() == before + 5 * Config.levelReward)
+balance()
