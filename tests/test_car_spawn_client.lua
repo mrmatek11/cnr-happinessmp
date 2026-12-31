@@ -84,5 +84,5 @@ spawn(nil, "BLISTA", 27, "blista", -1, -1, -1, -1, -1, 44)
 assert(count("CreateCar") == 1 and Client.log[#Client.log]:find("exists=yes"), "wezwanie po: postawione")
 
 -- auto z panelu admina: pusty klucz, kolor -2 (miejsce testowe)
-spawn(nil, "BLISTA", -2, "", -1, -1, -1, -1, -1, 44)
+spawn(nil, "BLISTA", -2, "")
 assert(count("CreateCar") == 1 and Client.log[#Client.log]:find("car:spawn model=BLISTA ok "), "admin: postawione")

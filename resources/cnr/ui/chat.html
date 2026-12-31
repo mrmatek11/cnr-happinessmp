@@ -45,6 +45,10 @@ input { width: 100%; padding: .5rem .8rem; font: inherit; font-stretch: inherit;
 #hints:empty { display: none; }
 #hints p { padding: .12rem .5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #d5d9e0; text-shadow: 0 .06rem .15rem rgba(0, 0, 0, .85); }
 #hints b { font-weight: 600; color: #ffb13e; }
+@media (max-height: 670px) {
+  #hints { padding-block: .5vh; }
+  #hints p { padding-block: 0; line-height: 3.55vh; }
+}
 @media (prefers-reduced-motion: reduce) { #log p { animation: none; } }
 </style>
 </head>

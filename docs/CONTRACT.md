@@ -379,7 +379,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:nitro:use` | numerSieciowyAuta:int | alive | kierowca w aucie, nie w wyścigu, drifcie ani skoku, ma strzały i minął `Config.nitro.cooldown`; zdejmuje strzał i wysyła `cnr:nitro:start` do wszystkich |
 | `cnr:nitro:query` | numerSieciowyAuta:int | - | odczyt: odsyła `cnr:nitro:state` z liczbą strzałów (0 = brak) |
 | `cnr:patrol:take` | indeks Config.places, indeks patrol (od 1) | cop, alive | pieszo przy wolnym miejscu czynnego komisariatu, model i poziom w polu car miejsca (przydziela koniec config.lua z Config.serviceCars.cop), wspólny cooldown car. Serwer rezerwuje miejsce na Config.patrol.respawn przed wysłaniem auta |
-| `cnr:car:failed` | issue:int, reason: garage_failed \| car_blocked \| garage_busy \| cancelled | konto | klient nie wystawił auta z tego wydania. Serwer wraca do śledzenia poprzedniej ciężarówki, zapisuje do logu numer gracza, powód i zaokrągloną pozycję (bez nicku i IP), i ponawia do `Config.carCall.retries` razy co `retryDelay`; `cancelled` nie ponawia |
+| `cnr:car:failed` | issue:int, reason: garage_failed \| car_blocked \| garage_busy \| cancelled | konto | Klient nie wystawił auta. Serwer przyjmuje odmowę tylko raz dla zapamiętanego numeru wydania i tej samej roli. Przywraca śledzenie poprzedniej ciężarówki, jeśli cywil nadal ją ma. Zapisuje numer gracza, powód, zaokrągloną pozycję i liczbę ponowień. Zasady ponawiania poniżej |
 | `cnr:patrol:failed` | - | zalogowany | klient nie postawił auta z ostatniego `cnr:patrol:take`. Serwer zwalnia miejsce, a przerwę skraca do Config.patrol.retry |
 | `cnr:car:service` | model z serviceCars albo "best" | alive | policja także na ulicy, bez testu gwiazdek, pozostałe służby w bazie lub dla medyka "hospital", dla mechanika "garage"; cywil tylko na zmianie taksówkowej; cooldown |
 | `cnr:weapon:buy` | weaponKey | civ, alive | poziom i kasa; baza lub "guns" bez gwiazdek, albo dzisiejszy handlarz (tylko cywil do market.stars, zniżka). Kolejny zakup według `CnR.weaponOffer` |
@@ -490,7 +490,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:mech:fix` | - | do właściciela: napraw swoje auto i odpowiedz `cnr:mech:fixed` |
 | `cnr:patrol:empty` | indeks Config.places, maska pustych miejsc | bit i−1 oznacza zabrane auto. Stan początkowy i zmiany dla policjantów oraz graczy w zasięgu Config.patrol.sync. Klient stawia zamknięte lokalne auta tylko przy wolnym obrysie. NIESPRAWDZONE w grze |
 | `cnr:car:wait` | ms | timer car, zero kończy |
-| `cnr:car:spawn` | model, colour, key, colour2?, gloss?, livery?, extras?, health?, issue?, station?, bay? | Przy station i bay użyj pozycji i kierunku Config.places[station].patrol[bay]. W pozostałych przypadkach obowiązuje zwykły wybór miejsca. Klucz prywatnego auta albo pusty tekst dla służbowego. Postaw auto na najbliższej drodze, a w bazie na wolnym miejscu z `Config.parking`; gdy parking bazy zajęty, spróbuj węzłów ulicy. Gdy poprzednie jest zajęte lub nie znika, odmów wymiany. Usuń je dopiero po znalezieniu miejsca i przed stworzeniem nowego. Przy colour = -1 zostaw fabryczny, przy colour2 = -1 daj drugi kolor taki jak pierwszy, pozostałe -1 = bez zmian. extras: bit i-1 = dodatek i |
+| `cnr:car:spawn` | model, colour, key, colour2?, gloss?, livery?, extras?, health?, issue?, station?, bay? | Przy station i bay użyj pozycji i kierunku Config.places[station].patrol[bay]. W pozostałych przypadkach obowiązuje zwykły wybór miejsca. Klucz prywatnego auta albo pusty tekst dla służbowego. Postaw auto na najbliższej drodze, a w bazie na wolnym miejscu z `Config.parking`; gdy parking bazy zajęty, spróbuj węzłów ulicy. Najpierw utwórz nowe auto i ustaw je na ziemi. Dopiero wtedy usuń poprzednie. Jeśli sprawne auto nie znika, wycofaj nowe i zgłoś `garage_busy`. Wrak, który nie znika, oddaj grze i zachowaj nowe auto. Przy colour = -1 zostaw fabryczny, przy colour2 = -1 daj drugi kolor taki jak pierwszy, pozostałe -1 = bez zmian. extras: bit i-1 = dodatek i |
 | `cnr:car:paint` | colour, colour2, gloss, livery, extras | opłacony wygląd auta z ostatniego zamówienia; -1 = bez zmian |
 | `cnr:nitro:state` | numerSieciowyAuta, strzały | znana liczba strzałów auta (0 = brak) |
 | `cnr:nitro:start` | numerSieciowyAuta, pozostałeStrzały | do wszystkich: płomień z wydechu, kierowca przyspiesza auto przez `Config.nitro.burst` ms |
@@ -764,7 +764,15 @@ NIESPRAWDZONE w grze. Podczas zmiany modelu i odrodzenia odczyt jest wstrzymany.
 ## Przywołanie 0.7.11 (NIESPRAWDZONE w grze)
 
 Jedno player.carCall dla /car KLUCZ i policyjnego /service z menu lub czatu. Serwer sprawdza CnR.able, kurs ciężarówką, wyścig, misję, napad i rolę (zwykłe zadanie nie blokuje, walka odsuwa wydanie o Config.carCall.combat, wrak nie blokuje wymiany), przy wydaniu także świeżą pozycję, własność ze stanem albo rangę. Reset, sprzedaż i parkowanie anulują zamówienie. Config.carCall.wait od zamówienia i wreck od raportu (ms), obowiązuje najpóźniejszy termin łącznie z pozostałą przerwą po odbiorze na parkingu. Termin wraku w cooldowns konta. Zwykłe wydanie z komisariatu zachowuje carCooldown i rezerwację, nie omija kolejki ani kary za wrak.
-Numer issue w cnr:car:spawn także dla radiowozów i osobówek. Tylko ciężarówki korzystają z car:health i płatnego odzyskania. Klient sprawdza wnętrze, pasażerów i wolne węzły drogi. Serwer widzi trafienia graczy, nie widzi auta ani przemilczanego wraku.
+Przywołane auto prywatne i radiowóz z `/service` dostają numer `issue` przy każdej próbie. Radiowóz ma pusty klucz. Odbiór z miejsca pod komisariatem (`station`, `bay`) ma osobną obsługę odmowy przez `cnr:patrol:failed`, bez automatycznych ponowień.
+
+Po `cnr:car:failed` serwer ponawia wezwanie najwyżej `Config.carCall.retries` razy (3). Każdą próbę planuje po `Config.carCall.retryDelay` (5 s), wysyła `cnr:car:wait` i ponownie sprawdza warunki wydania. Po wyczerpaniu prób podaje graczowi powód odmowy. Nie ponawia po `cancelled` ani gdy czeka już nowe wezwanie. Nowe zamówienie zeruje licznik.
+
+Gracz w poprzednim sprawnym aucie lub obecność pasażera blokuje wymianę. Sam przechodzień za kierownicą, martwy kierowca ani wrak z pasażerem jej nie blokują. Jeśli nowego auta nie uda się ustawić na ziemi, klient wycofuje je bez usuwania starego.
+
+Auto czekające na usunięcie blokuje kolejne wydania. Klient sprawdza je co `Config.pos.interval` i czeka na opróżnienie sprawnego auta. Gdy `DeleteCar` zawodzi przez `Config.carCall.giveUp` (10 s od pierwszej nieudanej próby), klient wywołuje `MarkCarAsNoLongerNeeded` i usuwa auto z kolejki. Dalsze sprzątanie należy do gry.
+
+Tylko ciężarówki korzystają z car:health i płatnego odzyskania. Klient sprawdza wnętrze, pasażerów i wolne węzły drogi. Serwer widzi trafienia graczy, nie widzi auta ani przemilczanego wraku.
 
 ## Pokoje postaci 0.7.12 (NIESPRAWDZONE w grze)
 
