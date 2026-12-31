@@ -370,8 +370,9 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:mech:repair` | target:int | mech, alive | cudze zgłoszone auto do `mech.repairDistance`, mechanik pieszo. Nagroda od `mech.minBroken` po uszkodzeniu, płaci serwer |
 | `cnr:mech:request` | - | alive | /mechanic: ma zgłoszone auto, jest mechanik, który może pomóc, `mech.callCooldown` |
 | `cnr:skin` | numer:int | alive | rola; cywil w sklepie z ubraniami lub bazie, służby w bazie, policja też w "police"; poziom, kasa |
-| `cnr:car:buy` | carKey, colour:int | civ, alive | salon albo baza, poziom, wolne miejsce, kasa, jeszcze nie ma |
-| `cnr:car:sell` | carKey | civ, alive | salon albo baza, właściciel |
+| `cnr:car:starter` | carKey z Config.starterCars | civ, alive | w dowolnym miejscu, pusty garaż z wolnym miejscem, raz na konto |
+| `cnr:car:buy` | carKey, colour:int | civ, alive | salon albo baza, poziom, wolne miejsce, kasa, jeszcze nie ma. Dla cnr_auta2 wymagany wpis w settings.xml i pliki dodatku |
+| `cnr:car:sell` | carKey | civ, alive | salon albo baza, właściciel, wyłącznie auta kupione |
 | `cnr:goods:buy` | goodsKey | alive | typ miejsca z `places` albo baza, poziom, kasa. Naprawa zapisuje stan ciężarówki dopiero po `cnr:car:repaired` |
 | `cnr:car:repaired` | issue:int | bez cooldownu | po `cnr:goods:give` z naprawą: numer wydania naprawionej własnej ciężarówki (z garażu albo z kursu), 0 = inne auto. Jedno na opłatę; zgodny numer cofa zapisane szkody (`CnR.fixTruck`), wraka nie rusza |
 | `cnr:car:ready` | issue:int | - | klient postawił auto z `cnr:car:spawn`; 0 = wydanie bez numeru. Raz na wydanie zalicza odbiór auta (`CnR.did` "car") |
@@ -540,11 +541,11 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | name | data | Kto wysyła |
 |---|---|---|
 | `texts` | {lang, list = {klucz: tekst}}; w tekstach `%s` i `%d` po kolei, `%%` = %, `{RRGGBB}` = kolor dalszej części | ui.lua |
-| `catalog` | {cars, weapons, goods: [{key, kind, price, level, group?, places?: {typ: true}}], carGroups, skins: {civ, cop, med: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, passwordMin, passwordMax, menuKey, useKey} | ui.lua |
+| `catalog` | {cars, weapons, goods: [{key, kind, price, level, group?, episode?, places?: {typ: true}}], starterCars, carGroups, skins: {civ, cop, med: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, passwordMin, passwordMax, menuKey, useKey} | ui.lua |
 | `account` | {name, exists, access: czy rejestracja wymaga hasła serwera} | serwer data |
-| `catalog` | {cars, weapons, goods: [{key, kind, price, level, group?, places?: {typ: true}}], carGroups, skins: {civ, cop, med: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, passwordMin, passwordMax, menuKey, useKey, padMenuKey, tasksKey, wheelKey} (nazwy klawiszy z configu) | ui.lua |
-| `catalog` | {cars, weapons, goods: [{key, kind, price, level, group?, places?: {typ: true}}], carGroups, skins: {civ, cop, med, mech: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, passwordMin, passwordMax, menuKey, useKey} | ui.lua |
-| `catalog` | {cars, weapons, goods: [{key, kind, price, level, group?, places?: {typ: true}}], carGroups, skins: {civ, cop, med: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, gang: {cost, size, nameMax, colours: [{key, hex}], bonus, hold, pay, payMinutes}, passwordMin, passwordMax, menuKey, useKey} | ui.lua |
+| `catalog` | {cars, weapons, goods: [{key, kind, price, level, group?, episode?, places?: {typ: true}}], starterCars, carGroups, skins: {civ, cop, med: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, passwordMin, passwordMax, menuKey, useKey, padMenuKey, tasksKey, wheelKey} (nazwy klawiszy z configu) | ui.lua |
+| `catalog` | {cars, weapons, goods: [{key, kind, price, level, group?, episode?, places?: {typ: true}}], starterCars, carGroups, skins: {civ, cop, med, mech: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, passwordMin, passwordMax, menuKey, useKey} | ui.lua |
+| `catalog` | {cars, weapons, goods: [{key, kind, price, level, group?, episode?, places?: {typ: true}}], starterCars, carGroups, skins: {civ, cop, med: [{id, model, price, level}]}, colours: [[numer, "RRGGBB"]], sell, slots: {base, every}, maxLevel, maxStars, partySize, gang: {cost, size, nameMax, colours: [{key, hex}], bonus, hold, pay, payMinutes}, passwordMin, passwordMax, menuKey, useKey} | ui.lua |
 | `account` | {name, exists} | serwer data |
 | `state` | {role, money, cash, xp, level, stars, levelXp, nextXp, rank?, rankXp?, rankLevelXp?, rankNextXp?}; pierwszy `state` = zalogowany; pola rank tylko w służbie | ui.lua |
 | `achievements` | {tasks: [{key, tier, progress, goal, money, xp}], top: [{key, rows: [{name, score}]}]} najbliższy lub ostatni próg i pierwsza piątka tygodnia przy otwarciu zakładki | serwer achievements |
@@ -553,7 +554,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `garage` | {active?: klucz auta} po zmianie aktywnego prywatnego pojazdu. Przycisk `garage` przełącza GPS, `park` prosi o schowanie | klient work |
 | `workshop` | {car: klucz albo "-", look: [kolor, drugi, połysk, malowanie, dodatki], liveries, extras: [numery]}; {} = brak auta. Strona woła `workshop` z "open", "off", "look" i pięcioma liczbami (podgląd, -1 = bez zmian) albo "buy" i 0/1 (zgubienie policji) | klient workshop |
 | `nitro` | {shots, max, key} dla auta z nitro; {} = schowaj. Strona woła lokalne `nitro` (kupno w warsztacie) | klient nitro |
-| `cars` | {list: [{key, colour}], slots} | serwer data |
+| `cars` | {list: [{key, colour}], slots, starter?: klucz odebranego auta} | serwer data |
 | `skin` | {role, id} obecny strój | serwer data |
 | `look` | {price, parts: [{id, drawable, texture, options: [{id, count}]}]} tylko części z wyborem, count = liczba tekstur | klient data |
 | `ammo` | mapa klucz broni → {count, price, market, reason?} z liczbą dokupowanych sztuk, cenami zwykłą i u handlarza oraz ewentualnym kluczem odmowy | klient data |
@@ -649,6 +650,10 @@ CREATE TABLE IF NOT EXISTS bans (
   until INTEGER NOT NULL,                                 -- 0 = na zawsze
   reason TEXT NOT NULL, admin TEXT NOT NULL, created_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS starter_cars (
+  account_id INTEGER PRIMARY KEY,
+  car_key TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS cars (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   account_id INTEGER NOT NULL,
@@ -705,6 +710,8 @@ CREATE TABLE IF NOT EXISTS daily (          -- key = wyzwanie, a "all" = komplet
 ```
 
 Przy starcie i po zmianie lokalnej daty serwer tworzy `cnr-YYYY-MM-DD.db`. Nie nadpisuje ani nie usuwa kopii. Błąd trafia do konsoli.
+
+Przy odbiorze serwer zapisuje w jednej transakcji wpis w `starter_cars` i zwykłe auto w `cars`. Warunek pustego garażu sprawdza ponownie SQLite. Błąd cofa oba zapisy. Sprzedaż blokują obsługa zdarzenia i warunek DELETE. Tylko utworzenie konta wywołuje powiadomienie o odbiorze.
 
 Baza z pierwszej paczki nie ma kolumny `cars.colour`, a starsze od warsztatu nie mają `colour2`, `gloss`, `livery` i `extras`; data.lua dodaje brakujące przy starcie, a dotychczasowe wiersze zostają bez zmian.
 

@@ -11,6 +11,19 @@ function xpInfo(level = st().level, xp = st().xp, from = st().levelXp, to = st()
 // poziom od mundurów: u cywila poziom konta, w służbie poziom służby
 const skinLevel = () => num(st().rank || st().level);
 
+function carName(car) {
+  return [t("item_" + car.key), car.episode && h("span.episode", null, car.episode)];
+}
+
+function starterChoice() {
+  const { owned, free } = carInfo();
+  if (!S.cars || S.cars.starter || owned.length || !free || st().role !== "civ") return null;
+  return h("div.starter", { "data-k": "starter" },
+    h("div.line", null, t("ui_starter"), h("small", null, t("ui_starter_note"))),
+    h("div.acts", null, list(S.catalog.starterCars).map(key =>
+      button(t("item_" + key), "starter", key, { desc: t("ui_starter_note") }))));
+}
+
 function carInfo() {
   const owned = list(obj(S.cars).list);
   const base = obj(S.catalog.slots);
@@ -394,16 +407,17 @@ const VIEWS = {
   // Auta są pierwsze na liście, więc strzałka w dół i Enter od razu przywołują wybrane.
   mycars() {
     const s = st(), { owned, slots, free } = carInfo(), civ = s.role === "civ";
+    const sellable = owned.filter(car => car.key !== S.cars?.starter);
     const canSell = S.menu === "dealer" || S.menu === "base";
     const reason = civ ? null : t("ui_need_civ"), out = S.activeCar && owned.some(car => car.key === S.activeCar);
     const model = car => list(S.catalog.cars).find(c => c.key === car.key);
     return [
       head(t("ui_tab_mycars"), t("ui_slots", free, slots)),
       !civ && note(reason, "civ"),
-      !owned.length && note(t("ui_no_cars"), "none"),
+      starterChoice() || (!owned.length && note(t("ui_no_cars"), "none")),
       owned.length > 0 && h("ul.items.fleet", { "data-k": "fleet" }, owned.map(car => {
         const active = S.activeCar === car.key, group = model(car)?.group;
-        return item(car.key, "callcar", car.key, [h("i.dot", { style: "background:" + colourHex(car.colour) }), t("item_" + car.key)],
+        return item(car.key, "callcar", car.key, [h("i.dot", { style: "background:" + colourHex(car.colour) }), carName(model(car) || car)],
           [group && h("small", null, t("ui_" + group)), h("span.status", null, t(active ? "ui_out" : "ui_parked"))],
           { reason, desc: t(active ? "ui_recall" : "ui_call"), cls: active ? "outside" : "" });
       })),
@@ -412,13 +426,13 @@ const VIEWS = {
         civ && owned.length > 0 && item("garage", "garage", "", t("ui_garage"), null, { desc: t("ui_garage_note") }),
         item("mechanic", "fun", "cnr:mech:request", t("ui_mechanic"), null, { desc: t("ui_mechanic_note") })),
       !canSell && civ && free > 0 && !s.stars && S.catalog.useKey && note(t("ui_base_cars", S.catalog.useKey), "base"),
-      canSell && owned.length > 0 && [head(t("ui_sell")), h("ul.items", { "data-k": "sell" }, owned.flatMap(car => {
+      canSell && sellable.length > 0 && [head(t("ui_sell")), h("ul.items", { "data-k": "sell" }, sellable.flatMap(car => {
         const price = money(Math.floor(num(model(car)?.price) * num(S.catalog.sell)));
-        return [item("sell-" + car.key, "confirm", "sell:" + car.key, t("item_" + car.key), price, { reason }),
+        return [item("sell-" + car.key, "confirm", "sell:" + car.key, carName(model(car) || car), price, { reason }),
           S.confirm === "sell:" + car.key && h("li.sure", { "data-k": "sure" }, h("p", null, t("ui_sell_confirm", price)),
             button(t("ui_sell"), "sell", car.key, { cls: "danger" }), button(t("ui_cancel"), "unconfirm", ""))];
       }))],
-      !canSell && owned.length ? note(t("ui_sell_where"), "where") : null,
+      !canSell && sellable.length ? note(t("ui_sell_where"), "where") : null,
     ];
   },
 
@@ -433,9 +447,10 @@ const VIEWS = {
       : owned.length >= slots ? t("ui_need_slot") : buyReason(car);
     return [
       h("div.seg", { "data-k": "seg" }, list(S.catalog.carGroups).map(f => button(t("ui_" + f), "filter", f, { pressed: S.filter === f }))),
+      starterChoice(),
       xpHint(cars.filter(c => !has(c.key))),
-      h("ul.items.pick", { "data-k": "pick-" + S.filter }, cars.map(c => item(c.key, "car", c.key, t("item_" + c.key),
-        has(c.key) ? h("em.own", null, t("ui_owned"))
+      h("ul.items.pick", { "data-k": "pick-" + S.filter }, cars.map(c => item(c.key, "car", c.key, carName(c),
+        has(c.key) ? [h("em.own", null, t("ui_owned")), h("b", null, money(c.price))]
           : [purchaseLock(c.level), h("b", null, money(c.price))],
         { pressed: c.key === S.car, desc: t("ui_hint_car") }))),
       car && h("div.buy", { "data-k": "buy" },

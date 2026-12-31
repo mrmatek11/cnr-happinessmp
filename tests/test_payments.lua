@@ -59,11 +59,22 @@ check(900, 0, 1, 0)
 fire("cnr:car:sell", "blista"); fire("cnr:car:sell", "blista")
 assert(Mock.last(1, "cnr:car:sold")[1] == "blista")
 check(2150, 0, 0, 0)
+fire("cnr:car:starter", "futo")
+check(2150, 0, 0, 0)
+for _, query in ipairs({ "INSERT OR IGNORE INTO starter_cars", "INSERT OR IGNORE INTO cars", "COMMIT" }) do
+  fail(query, true)
+  fire("cnr:car:starter", "chavos"); failed()
+  assert(not CnR.starterKey(p))
+  check(2150, 0, 0, 0)
+  Database.Execute = execute
+end
 fail("INSERT OR IGNORE INTO cars", true)
 fire("cnr:car:buy", "faggio", Config.carColours[1][1]); failed()
 check(2150, 0, 0, 0)
 Database.Execute = execute
 fire("cnr:car:buy", "faggio", Config.carColours[1][1])
+fire("cnr:car:starter", "chavos")
+assert(not CnR.starterKey(p))
 check(1350, 0, 1, 0)
 -- Nieudany zwrot przed startem solo nie może zniknąć przy dopisaniu nagrody.
 assert(CnR.setOwed(p.account, 200))

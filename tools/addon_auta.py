@@ -1,6 +1,6 @@
 """Składa addon cnr_auta z paczki "First Degree" (https://www.nexusmods.com/gta4/mods/1025).
 
-    python tools/addon_auta.py ROZPAKOWANA_PACZKA "FOLDER GTA IV" ADDONY
+    python tools/addon_auta.py ROZPAKOWANA_PACZKA "FOLDER GTA IV" ADDONY [--second]
 
 Modeli nie ma w repozytorium: paczki nie wolno wrzucać na inne strony. Autorem wybranych aut jest Thundersmacker,
 który pozwala ich używać pod warunkiem podania autora.
@@ -13,7 +13,8 @@ from pathlib import Path
 NAME = "cnr_auta"
 CARS = ["issi", "sultan2", "elegy2", "phoenix", "gauntlet", "yosemite2", "comet2", "turismo2", "torero", "cheetah1",
         "panto", "asea", "tornado", "picador", "boor", "rocoto", "baller", "kanjo",
-        "kuruma", "elegy", "remus", "z190", "rt3000", "felon", "vacca", "adder"]
+        "kuruma", "elegy", "remus", "z190", "rt3000", "felon", "vacca", "adder",
+        "asterope", "glendale", "schwarzer", "dominator", "dubsta", "ninef", "infernus2", "carbonizzare", "jb700", "typhoon"]
 KEY_SHA1 = "dea375ef1e6ef2223a1221c2c575c47bf17efa5e"
 MAGIC = 0xA94E2A52
 
@@ -36,7 +37,7 @@ def decrypt(data, key):
     return head + data[end:]
 
 
-def read_img(path, game):
+def read_img(path, game, cars):
     """nazwa pliku małymi literami -> zawartość"""
     with open(path, "rb") as f:
         head, key = f.read(20), None
@@ -52,7 +53,7 @@ def read_img(path, game):
         for i in range(count):
             _, _, offset, blocks, flags = struct.unpack_from("<IIIHH", table, 16 * i)
             name = names[i].decode().lower()
-            if name.rsplit(".", 1)[0] in CARS:
+            if name.rsplit(".", 1)[0] in cars:
                 f.seek(offset * 2048)
                 files[name] = f.read(blocks * 2048 - (flags & 0x7FF)) # flags: ile bajtów ostatniego bloku jest puste
         return files
@@ -81,11 +82,13 @@ def rows(path):
             yield section, re.split(r"[,\s]", line, maxsplit=1)[0], line
 
 
-def main(pack, game, out):
+def main(pack, game, out, second=False):
+    name = "cnr_auta2" if second else NAME
+    cars = CARS[26:] if second else CARS[:26]
     update = pack / "Drag and Drop/update"
-    data, addon = update / "common/data", out / NAME
-    files = read_img(update / "pc/models/cdimages/fdvap_vehicles.img", game)
-    missing = [c for c in CARS if f"{c}.wft" not in files or f"{c}.wtd" not in files]
+    data, addon = update / "common/data", out / name
+    files = read_img(update / "pc/models/cdimages/fdvap_vehicles.img", game, cars)
+    missing = [c for c in cars if f"{c}.wft" not in files or f"{c}.wtd" not in files]
     assert not missing, missing
     broken = [name for name, content in files.items() if not whole(content)]
     assert not broken, f"uszkodzone w paczce: {broken}"
@@ -100,11 +103,11 @@ def main(pack, game, out):
     def write(name, lines):
         (addon / name).write_text("\n".join(lines) + "\n", "latin-1", newline="\r\n")
 
-    write("items.ide", ["cars", *(ide[c] for c in CARS), "end"])
-    write("handling.dat", [handling[re.split(r"\s*,\s*", ide[c])[3].upper()] for c in CARS])
-    sections = [[s, *(colours[c][1] for c in CARS if colours[c][0] == s), "end"] for s in sorted({colours[c][0] for c in CARS})]
+    write("items.ide", ["cars", *(ide[c] for c in cars), "end"])
+    write("handling.dat", [handling[re.split(r"\s*,\s*", ide[c])[3].upper()] for c in cars])
+    sections = [[s, *(colours[c][1] for c in cars if colours[c][0] == s), "end"] for s in sorted({colours[c][0] for c in cars})]
     write("carcols.dat", [line for s in sections for line in s])
-    write("content.dat", [f"IDE addons:/{NAME}/items.ide", f"HANDLING addons:/{NAME}/handling.dat", f"CARCOLS addons:/{NAME}/carcols.dat"])
+    write("content.dat", [f"IDE addons:/{name}/items.ide", f"HANDLING addons:/{name}/handling.dat", f"CARCOLS addons:/{name}/carcols.dat"])
     write("meta.xml", ["<meta>", '  <file type="content" src="content.dat"/>', '  <file src="items.ide"/>',
                        '  <file src="handling.dat"/>', '  <file src="carcols.dat"/>', '  <stream src="*"/>', "</meta>"])
     write("AUTORZY.txt", ["Original mods made by Thundersmacker: https://gtaforums.com/topic/844874-thundersmackers-workshop/",
@@ -116,4 +119,4 @@ def main(pack, game, out):
 
 
 if __name__ == "__main__":
-    main(*map(Path, sys.argv[1:4]))
+    main(*map(Path, sys.argv[1:4]), second="--second" in sys.argv[4:])

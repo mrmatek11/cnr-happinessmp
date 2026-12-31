@@ -187,6 +187,14 @@ do
     addon[key] = nil
   end
   assert(not next(addon), next(addon))
+  assert(Config.cars.schafter.model == "SCHAFTER3" and Config.cars.schafter1.model == "SCHAFTER")
+  assert(Config.cars.drift_buffalo.episode == "TBoGT" and Config.cars.slamvan.episode == "TLAD")
+  local count = 0
+  for _, car in pairs(Config.cars) do
+    if car.addon == "tlad_vehicles" then assert(car.episode == "TLAD") end
+    if car.addon == "cnr_auta2" then count = count + 1; assert(car.level <= 30) end
+  end
+  assert(count == 10)
   local groups, models = {}, {}
   for _, group in ipairs(Config.carGroups) do groups[group] = true end
   for key, car in pairs(Config.cars) do

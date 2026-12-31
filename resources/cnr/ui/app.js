@@ -316,6 +316,7 @@ const ACTIONS = {
   mode: arg => { S.mode = arg; S.error = ""; },
   confirm: arg => { S.confirm = arg; },
   unconfirm: () => { S.confirm = null; },
+  starter: arg => send("cnr:car:starter", arg),
   buycar: arg => send("cnr:car:buy", arg, S.colour),
   sell: arg => { if (send("cnr:car:sell", arg)) S.confirm = null; },
   garage: () => call("garage"),
@@ -501,7 +502,9 @@ document.addEventListener("keydown", e => {
     .filter(el => !el.matches(".swatch:not([aria-pressed=true]), .seg button:not([aria-pressed=true])"));
   if (!all.length) return document.querySelector("#app main")?.scrollBy(0, dir * 60);
   const from = all.indexOf(at);
-  step(all, from < 0 ? (dir > 0 ? -1 : 0) : from).focus();
+  const next = step(all, from < 0 ? (dir > 0 ? -1 : 0) : from);
+  next.focus();
+  if (next.dataset.act === "car") next.scrollIntoView({ block: "nearest" });
 });
 
 document.addEventListener("focusin", e => {

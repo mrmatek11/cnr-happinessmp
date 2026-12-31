@@ -237,6 +237,7 @@ local function enter(player, row, message, save)
   if CnR.muted(player) then CnR.send(player, "cnr:mute", player.cooldowns.mute - System.GetTime()) end
   CnR.say(player, message, player.name)
   CnR.say(player, "role_hint")
+  if message == "auth_created" then CnR.say(player, "starter_hint") end
   if CnR.resumeJob then CnR.resumeJob(player) end
   if save then remember(player, row) end
 end

@@ -1,5 +1,5 @@
 -- Towar z dodatku: bez wpisu w settings.xml serwer go nie sprzeda, a mechanik dostaje zwykłe auto.
-local settings = "<config>\n<!-- <addon>tlad_vehicles</addon> -->\n<addon>tlad_weapons</addon>\n</config>"
+local settings = "<config>\n<addon>cnr_auta</addon>\n<!-- <addon>tlad_vehicles</addon> -->\n<addon>tlad_weapons</addon>\n</config>"
 local open = io.open
 io.open = function(path, mode)
   if path ~= "settings.xml" then return open(path, mode) end
@@ -32,4 +32,33 @@ fire("cnr:car:service", "TOWTRUCK") refused()
 p.role = "civ"
 fire("cnr:car:buy", "blista", 27)
 assert(#CnR.carsOf(p) == 1, "zwykłe auto bez zmian")
+local before = p.money
+fire("cnr:car:buy", "asterope", 27) refused()
+assert(p.money == before and #CnR.carsOf(p) == 1)
+fire("cnr:car:buy", "issi", 27)
+assert(CnR.ownedCar(p, "issi"))
+fire("cnr:car:sell", "issi")
+fire("cnr:car:sell", "blista")
+local balance = p.money
+fire("cnr:car:starter", "chavos")
+Mock.fire(1, "cnr:car:starter", "blista")
+fire("cnr:car:starter", "faggio")
+fire("cnr:car:sell", "chavos")
+assert(CnR.starterKey({ account = p.account }) == "chavos" and not CnR.removeCar(p, "chavos"))
+assert(p.money == balance and #CnR.carsOf(p) == 1 and CnR.ownedCar(p, "chavos"))
+-- Sam wpis bez plików nie wystarcza. Po instalacji działa także zakup z drugiej paczki.
+settings = "<config><addon>cnr_auta2</addon></config>"
+local installed = false
+local mockOpen = io.open
+io.open = function(path, mode)
+  if path:match("^addons/cnr_auta2/") then return installed and { close = function() end } or nil end
+  return mockOpen(path, mode)
+end
+Mock.subs["cnr:car:buy"] = nil
+Mock.load("server/shop")
+fire("cnr:car:buy", "asterope", 27) refused()
+assert(p.money == balance)
+installed = true
+fire("cnr:car:buy", "asterope", 27)
+assert(CnR.ownedCar(p, "asterope") and p.money == balance - 9000)
 io.open = open

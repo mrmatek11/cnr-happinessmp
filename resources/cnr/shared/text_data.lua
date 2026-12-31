@@ -19,6 +19,7 @@ CnR.addTexts({
   auth_in_use = { pl = "{FF5555}To konto jest już w grze.", en = "{FF5555}This account is already in the game." },
   auth_created = { pl = "{55FF55}Konto %s utworzone.", en = "{55FF55}Account %s created." },
   auth_welcome = { pl = "{55FF55}Witaj ponownie, %s.", en = "{55FF55}Welcome back, %s." },
+  starter_hint = { pl = "Odbierz darmowe auto w M → Moje auta lub w salonie.", en = "Claim a free car in M → My cars or at the dealership." },
   role_hint = {
     pl = "{33CCFF}Grasz jako cywil. Na policjanta, medyka albo mechanika przejdziesz u pracownika bazy (E). Poziom i kasa zostają.",
     en = "{33CCFF}You play as a civilian. Switch to police, medic or mechanic with the base attendant (E). Level and money stay.",

@@ -15,6 +15,16 @@ do
   end
 end
 local function available(item)
+  if item.addon == "cnr_auta2" then
+    if not settings or not settings:find("<addon>cnr_auta2</addon>", 1, true) then return false end
+    local model = "stream/" .. item.model:lower()
+    for _, path in ipairs({ "meta.xml", "content.dat", "items.ide", "handling.dat", "carcols.dat", model .. ".wft", model .. ".wtd" }) do
+      local file = io.open("addons/cnr_auta2/" .. path, "rb")
+      if not file then return false end
+      file:close()
+    end
+    return true
+  end
   return not item.addon or not settings or settings:find("<addon>" .. item.addon .. "</addon>", 1, true) ~= nil
 end
 
@@ -55,6 +65,15 @@ end)
 local colours = {}
 for i, colour in ipairs(Config.carColours) do colours[i] = colour[1] end
 
+CnR.on("cnr:car:starter", { CnR.oneOf(Config.starterCars) }, { role = "civ", alive = true }, function(player, key)
+  if CnR.carSlots(player) < 1 or CnR.starterKey(player) or #CnR.carsOf(player) > 0 then
+    return CnR.say(player, "not_available")
+  end
+  if not CnR.claimStarter(player, key) then return CnR.say(player, "payment_failed") end
+  CnR.sendCars(player)
+  CnR.say(player, "starter_received", CnR.t(player.lang, "item_" .. key))
+end)
+
 CnR.on("cnr:car:buy", { CnR.str(16), CnR.oneOf(colours) }, { role = "civ", alive = true }, function(player, key, colour)
   local car = Config.cars[key]
   if not car then return end
@@ -76,6 +95,7 @@ CnR.on("cnr:car:sell", { CnR.str(16) }, { role = "civ", alive = true }, function
   if not car then return end
   if not CnR.atPlace(player, "dealer") then return CnR.say(player, "car_where") end
   if not ownedCar(player, key) then return CnR.say(player, "car_not_owned") end
+  if CnR.starterKey(player) == key then return CnR.say(player, "starter_locked") end
   if player.job and player.job.own == key then return CnR.say(player, "not_now") end
   local price = math.floor(car.price * Config.carSell)
   if not CnR.addMoney(player, price, function() return CnR.removeCar(player, key) end) then

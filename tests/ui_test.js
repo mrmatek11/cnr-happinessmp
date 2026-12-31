@@ -50,7 +50,7 @@ const { catalog } = lua;
 // liczba argumentów zdarzeń z punktu 5 kontraktu
 const ARGS = {
   "cnr:achievements": 1,
-  "cnr:auth": 2, "cnr:access": 1, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
+  "cnr:auth": 2, "cnr:access": 1, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:starter": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
   "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 1, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
   "cnr:company": 2, "cnr:trucker": 0, "cnr:trucker:load": 1, "cnr:trucker:own": 1, "cnr:trucker:recover": 1, "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:meet": 0, "cnr:club": 0, "cnr:jump": 0, "cnr:mission": 0, "cnr:bike": 0, "cnr:dance": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:mech:request": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
   "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4, "cnr:forget": 0,
@@ -208,6 +208,41 @@ async function framed(page, selector) {
 }
 
 const tests = {
+  async "salon i odbiór auta"() {
+    for (const lang of ["pl", "en"]) {
+      const page = await open(1280, 720, lang);
+      await fill(page, { cars: { list: [], slots: 1 } });
+      await page.evaluate(() => setHud("size:115"));
+      await menu(page, "dealer");
+      await noOverflow(page, lang);
+      eq(await page.locator(".starter button").count(), 3, "trzy auta");
+      eq(await text(page, ".pick [data-arg=slamvan] .episode"), "TLAD");
+      eq(await text(page, ".pick [data-arg=superd2] .episode"), "TBoGT");
+      await page.locator(".pick button").first().focus();
+      for (let i = 0; i < 20; i++) await page.keyboard.press("ArrowDown");
+      ok(await page.locator(".pick").evaluate(el => {
+        const a = el.getBoundingClientRect(), b = document.activeElement.getBoundingClientRect();
+        return el.scrollTop > 0 && b.top >= a.top - 1 && b.bottom <= a.bottom + 1;
+      }), "strzałki przewijają listę");
+      await menu(page, "main");
+      await tab(page, "mycars");
+      await calls(page);
+      await page.click("[data-act=starter][data-arg=chavos]");
+      eq(await sends(page), [["cnr:car:starter", "chavos"]]);
+      await emit(page, "cars", { list: [{ key: "chavos" }, { key: "superd2" }], starter: "chavos", slots: 2 });
+      await menu(page, "dealer");
+      ok(await page.locator(".pick [data-arg=superd2]").evaluate(el =>
+        el.querySelector(".own") && el.querySelector("b") && el.scrollWidth <= el.clientWidth &&
+        el.querySelector(".name").clientHeight < 1.6 * parseFloat(getComputedStyle(el.querySelector(".name")).fontSize)), "nazwa, epizod, cena i stan");
+      await tab(page, "mycars");
+      eq(await text(page, ".fleet .episode"), "TBoGT");
+      eq(await page.locator(".starter, [data-arg='sell:chavos']").count(), 0);
+      eq(await page.locator("[data-arg='sell:superd2']").count(), 1);
+      await noOverflow(page, lang);
+      eq(page.errors, []);
+      await page.close();
+    }
+  },
   async "wysokość menu i jeden wiersz klawiszy przy 1280 px"() {
     for (const lang of ["pl", "en"]) {
       const page = await open(1280, 720, lang);

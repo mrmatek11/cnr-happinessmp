@@ -36,8 +36,64 @@ W 0.7.10 cywil płaci za broń z jednym kompletem. Następny komplet kosztuje 10
 
 Mandat kosztuje $150, szpital pobiera do $100, a naprawa $250. W warsztacie lakier kosztuje $400, połysk $150, malowanie $500, dodatki $200, a zgubienie policji dodatkowo $500 za gwiazdkę (do 3, raz na 10 min). Za sprzedaż auta wraca połowa ceny zaokrąglona w dół. Garaż ma jedno miejsce na starcie i kolejne co trzy poziomy. Parkowanie nic nie kosztuje.
 
+## Nowe auta w salonie
+
+Cywil z pustym garażem może raz na konto odebrać Chavosa, Blistę lub Faggio za $0. Odbiór zajmuje zwykłe miejsce i wyklucza sprzedaż tego egzemplarza. Ceny dotyczą zwykłych zakupów.
+
+| Model | Grupa | Poziom | Cena | Źródło |
+|---|---|---:|---:|---|
+| Dundreary Admiral (ADMIRAL) | cars | 5 | $8200 | GTA IV |
+| Dinka Chavos (CHAVOS) | cars | 1 | $2300 | GTA IV |
+| Imponte DF8-90 (DF8) | cars | 8 | $18500 | GTA IV |
+| Karin Dilettante (DILETTANTE) | cars | 6 | $11500 | GTA IV |
+| Albany Emperor (EMPEROR) | cars | 2 | $3100 | GTA IV |
+| Albany Esperanto (ESPERANTO) | cars | 2 | $2800 | GTA IV |
+| Bravado Feroci (FEROCI) | cars | 7 | $15500 | GTA IV |
+| Dinka Hakumai (HAKUMAI) | cars | 5 | $9800 | GTA IV |
+| Vulcar Ingot (INGOT) | cars | 2 | $3900 | GTA IV |
+| Karin Intruder (INTRUDER) | cars | 8 | $17500 | GTA IV |
+| Emperor Lokus (LOKUS) | cars | 7 | $16300 | GTA IV |
+| Willard Marbella (MARBELLA) | cars | 1 | $1600 | GTA IV |
+| Declasse Merit (MERIT) | cars | 6 | $12500 | GTA IV |
+| Übermacht Oracle (ORACLE) | cars | 12 | $36000 | GTA IV |
+| Dinka Perennial (PERENNIAL) | cars | 4 | $6200 | GTA IV |
+| Annis Pinnacle (PINNACLE) | cars | 9 | $21500 | GTA IV |
+| Schyster PMP 600 (PMP600) | cars | 11 | $32500 | GTA IV |
+| Declasse Premier (PREMIER) | cars | 5 | $8700 | GTA IV |
+| Albany Presidente (PRES) | cars | 13 | $41000 | GTA IV |
+| Albany Primo (PRIMO) | cars | 3 | $4600 | GTA IV |
+| Benefactor Schafter (SCHAFTER) | cars | 14 | $46500 | GTA IV |
+| Willard Solair (SOLAIR) | cars | 3 | $5400 | GTA IV |
+| Zirconium Stratum (STRATUM) | cars | 6 | $13200 | GTA IV |
+| Vapid Uranus (URANUS) | cars | 4 | $7500 | GTA IV |
+| Maibatsu Vincent (VINCENT) | cars | 7 | $14200 | GTA IV |
+| Dundreary Virgo (VIRGO) | cars | 4 | $6800 | GTA IV |
+| Albany Washington (WASHINGTON) | cars | 10 | $24500 | GTA IV |
+| Willard (WILLARD) | cars | 2 | $3400 | GTA IV |
+| Willard Faction (FACTION) | cars | 6 | $10800 | GTA IV |
+| Vapid Fortune (FORTUNE) | cars | 5 | $9000 | GTA IV |
+| Benefactor Schafter (SCHAFTER2) | cars | 15 | $54000 | TBoGT |
+| Enus Super Drop Diamond (SUPERD2) | cars | 29 | $210000 | TBoGT |
+| Emperor Habanero (HABANERO) | suv | 6 | $14500 | GTA IV |
+| Vapid Minivan (MINIVAN) | suv | 5 | $8500 | GTA IV |
+| Declasse Moonbeam (MOONBEAM) | suv | 3 | $5200 | GTA IV |
+| Declasse Rancher (RANCHER) | suv | 7 | $16500 | GTA IV |
+| Vapid Bobcat (BOBCAT) | suv | 5 | $9800 | GTA IV |
+| Albany Cavalcade FXT (FXT) | suv | 10 | $29000 | GTA IV |
+| Vapid Contender (E109) | suv | 11 | $33000 | GTA IV |
+| Karin Asterope (ASTEROPE) | cars | 5 | $9000 | cnr_auta2 |
+| Benefactor Glendale (GLENDALE) | cars | 7 | $14000 | cnr_auta2 |
+| Benefactor Schwartzer (SCHWARZER) | cars | 14 | $48000 | cnr_auta2 |
+| Vapid Dominator (DOMINATOR) | sport | 16 | $65000 | cnr_auta2 |
+| Benefactor Dubsta (DUBSTA) | suv | 19 | $85000 | cnr_auta2 |
+| Obey 9F (NINEF) | sport | 28 | $280000 | cnr_auta2 |
+| Pegassi Infernus (INFERNUS2) | sport | 29 | $350000 | cnr_auta2 |
+| Grotti Carbonizzare (CARBONIZZARE) | sport | 29 | $420000 | cnr_auta2 |
+| Dewbauchee JB 700 (JB700) | sport | 30 | $600000 | cnr_auta2 |
+| Typhoon (TYPHOON) | sport | 30 | $1000000 | cnr_auta2 |
+
 ## Jak mierzyć tempo
 
 Poziom n wymaga łącznie `50 × n × (n − 1)` XP. Awans daje `$100 × nowy poziom`. Aktywności korzystające z `CnR.bonus` mnożą nagrodę przez premię dnia i doliczają 1% za każdy poziom powyżej pierwszego. Gang dodaje 1% za każdy swój poziom powyżej pierwszego, najwyżej 9%. Zdarzenia korzystające z `CnR.crowd` mają +3% za każdą aktywną osobę powyżej czterech, maksymalnie +30%, a od 20.00 do 21.00 mnożnik ×1,5.
 
-Przykład bez premii, awansów i wyzwań. Kurs na 1 km daje $270. Do Faggio za $800 brakuje na starcie $300, więc wystarczą dwa takie kursy. Przy aktywnych Pierwszych krokach już samo przywołanie auta służbowego może dać brakujące $300. Zapisz czas do pierwszego zakupu, sumę wpłat i straty po 30 minutach osobno na nowym i rozwiniętym koncie. Czas przejazdów wymaga pomiaru w grze.
+Przykład bez premii, awansów i wyzwań. Kurs na 1 km daje $270. Przy zwykłym zakupie do Faggio za $800 brakuje na starcie $300, więc wystarczą dwa takie kursy. Przy aktywnych Pierwszych krokach już samo przywołanie auta służbowego może dać brakujące $300. Zapisz czas do pierwszego zakupu, sumę wpłat i straty po 30 minutach osobno na nowym i rozwiniętym koncie. Czas przejazdów wymaga pomiaru w grze.

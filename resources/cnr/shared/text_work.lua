@@ -149,6 +149,8 @@ CnR.addTexts({
   smuggle_done = { pl = "{55FF55}Przemyt dostarczony: $%d do ręki, %d XP. Wpłać w banku lub bazie.", en = "{55FF55}Contraband delivered: $%d in cash, %d XP. Deposit at a bank or the base." },
   double_hit = { pl = "{55FF55}Podwójne uderzenie! Premia do ręki: $%d.", en = "{55FF55}Double hit! Bonus in hand: $%d." },
   car_call_usage = { pl = "Użycie: /car AUTO (lista: /cars GRUPA)", en = "Usage: /car CAR (list: /cars GROUP)" },
+  starter_received = { pl = "Odebrano %s. Przywołaj auto w M → Moje auta.", en = "You claimed %s. Call it from M → My cars." },
+  starter_locked = { pl = "Auta na start nie można sprzedać.", en = "You cannot sell your starter car." },
   car_owned = { pl = "{FF5555}Masz już to auto.", en = "{FF5555}You already own this car." },
   car_not_owned = { pl = "{FF5555}Nie masz tego auta.", en = "{FF5555}You do not own this car." },
   car_bought = { pl = "{55FF55}Kupione: %s za $%d. Przywołasz w menu (M > Moje auta).", en = "{55FF55}Bought: %s for $%d. Call it from the menu (M > My cars)." },

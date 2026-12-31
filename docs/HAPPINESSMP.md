@@ -228,6 +228,10 @@ Funkcje klienta przydatne przy miejscach. Są na liście HappinessMP, ale **nie 
 
 Dodatek `cnr_auta` od wersji 0.6.10 zawiera 26 aut do salonu. Składa go `tools/addon_auta.py` z paczki pobranej z Nexusa, bo samych modeli nie wolno wrzucać do repozytorium. Gotowy folder idzie do `addons/`, a do `settings.xml` wpis `<addon>cnr_auta</addon>`. Autor modeli: Thundersmacker. Modeli z paczki nie wolno używać w rzeczach sprzedawanych za prawdziwe pieniądze.
 
+**Druga paczka.** Zachowaj istniejący `cnr_auta`. Polecenie `python tools/addon_auta.py PACZKA "FOLDER GTA IV" ADDONY --second` tworzy tylko `cnr_auta2` z dziesięcioma kolejnymi modelami. Bez opcji nadal powstaje pierwsze 26. Przed instalacją porównaj autorów z opisem swojej kopii First Degree. Wybór obejmuje wyłącznie prace Thundersmackera według przekazanej listy. Zostaw plik AUTORZY.txt.
+
+Umieść folder w `addons/cnr_auta2`, dopisz `<addon>cnr_auta2</addon>` w `settings.xml` i uruchom serwer ponownie. Brak wpisu, plików danych albo pary WFT i WTD danego modelu blokuje zakup przed pobraniem pieniędzy. Sprawdź również podgląd i wydanie auta w grze. Sam napis TLAD lub TBoGT pochodzi z pola `episode` i nie potwierdza wczytania dodatku.
+
 Treści z The Lost and Damned to dodatki `tlad_vehicles` (auta i motocykle) i `tlad_weapons` (broń). Oba foldery idą do `addons/`, a do `settings.xml` dwa wpisy: `<addon>tlad_vehicles</addon>` i `<addon>tlad_weapons</addon>`. Modeli nie ma w repozytorium.
 
 Po wymianie dodatku i pełnym restarcie sprawdź podgląd w salonie i podstawianie obok siebie przez `/admin car remus`. Komenda działa także przy `Config.dev = false` dla nicków z `admins.txt`. Bez nazwy lub po błędzie wyświetla klucze z `Config.cars` według grup.

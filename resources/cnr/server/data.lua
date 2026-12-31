@@ -19,6 +19,10 @@ Database.Execute([[CREATE TABLE IF NOT EXISTS cars (
   colour INTEGER NOT NULL DEFAULT 0,
   UNIQUE (account_id, car_key)
 )]], {})
+Database.Execute([[CREATE TABLE IF NOT EXISTS starter_cars (
+  account_id INTEGER PRIMARY KEY,
+  car_key TEXT NOT NULL
+)]], {})
 Database.Execute([[CREATE TABLE IF NOT EXISTS skins (
   account_id INTEGER NOT NULL, role TEXT NOT NULL, skin INTEGER NOT NULL,
   PRIMARY KEY (account_id, role)
@@ -280,8 +284,23 @@ function CnR.paintCar(player, car, colour, colour2, gloss, livery, extras)
     pick(livery, car.livery), pick(extras, car.extras), player.account, car.car_key }) == 1
 end
 
+-- Wpis odbioru zostaje na koncie. Sprawdzenie pustego garażu i oba zapisy w jednej transakcji.
+function CnR.claimStarter(player, key)
+  return transaction(function()
+    return Database.Execute([[INSERT OR IGNORE INTO starter_cars (account_id, car_key)
+      SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM cars WHERE account_id = ?)]],
+      { player.account, key, player.account }) == 1 and CnR.addCar(player, key, Config.carColours[1][1])
+  end)
+end
+
+function CnR.starterKey(player)
+  local row = Database.Select("SELECT car_key FROM starter_cars WHERE account_id = ?", { player.account })[1]
+  return row and row.car_key
+end
+
 function CnR.removeCar(player, key)
-  return Database.Execute("DELETE FROM cars WHERE account_id = ? AND car_key = ?", { player.account, key }) == 1
+  return Database.Execute([[DELETE FROM cars WHERE account_id = ? AND car_key = ?
+    AND NOT EXISTS (SELECT 1 FROM starter_cars s WHERE s.account_id = cars.account_id AND s.car_key = cars.car_key)]], { player.account, key }) == 1
 end
 
 -- REPLACE, bo ponowny zakup tej samej broni (amunicja) też musi się liczyć jako udany zapis
@@ -331,7 +350,7 @@ end
 function CnR.sendCars(player)
   local list = {}
   for i, car in ipairs(CnR.carsOf(player)) do list[i] = { key = car.car_key, colour = car.colour } end
-  CnR.sendUi(player, "cars", { list = list, slots = CnR.carSlots(player) })
+  CnR.sendUi(player, "cars", { list = list, slots = CnR.carSlots(player), starter = CnR.starterKey(player) })
 end
 
 -- gotówkę z ręki można stracić, w banku jest bezpieczna

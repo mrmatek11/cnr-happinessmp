@@ -50,12 +50,16 @@ Policjant w **M → Poszukiwani** może wybrać **Prowadź** przy widocznym celu
 
 ## Gdzie zaparkować
 
+**Darmowe auto na start.** Jako cywil z pustym garażem otwórz **M → Moje auta** lub salon. Wybierz Dinka Chavos, Blistę albo Faggio. Wybór jest jednorazowy także na starszym koncie. Auto zajmuje zwykłe miejsce i nie możesz go sprzedać. Następne miejsce dostaniesz na poziomie 3.
+
+W salonie strzałki góra i dół przewijają listę. Enter przenosi do przycisku zakupu. TLAD oznacza The Lost and Damned, a TBoGT oznacza The Ballad of Gay Tony.
+
 W salonie lub bazie kup auto i wybierz kolor. W **M → Moje auta** przywołaj je albo wpisz np. `/car blista`, jeśli masz Blistę. Po zakupie auto czeka w garażu. Możesz przywołać je również poza garażem, jeśli nie trwa pościg.
 
 - **GPS do garażu** albo `/garage` prowadzi do najbliższego czynnego punktu. Powtórzenie wyłącza trasę. Dostępne są baza, trzy salony i dwa warsztaty.
 - **Schowaj** albo `/park` działa przy garażu. Wyjdź z pojazdu, poczekaj na pasażerów i stań do 12 m od auta. Nie możesz mieć gwiazdek ani uczestniczyć w napadzie lub wyścigu.
 - Auto służbowe i pojazdy z ulicy nie trafiają do prywatnego garażu. Parkowanie jest darmowe. Przywołania dzieli minuta, także po schowaniu.
-- Po zalogowaniu możesz ponownie przywołać swoje auta z zapisanym kolorem. Sprzedaż w salonie lub bazie zwraca połowę ceny. Stan uszkodzeń i dokładne miejsce postoju nie są zapisywane.
+- Po zalogowaniu możesz ponownie przywołać swoje auta z zapisanym kolorem. Sprzedaż kupionego auta w salonie lub bazie zwraca połowę ceny. Stan uszkodzeń i dokładne miejsce postoju nie są zapisywane.
 
 Gdy auto jest uszkodzone, wybierz **M → Moje auta → Wezwij mechanika** albo wpisz `/mechanic` i zostań przy aucie. Naprawa nic Cię nie kosztuje. Bez mechanika w grze kupisz ją w warsztacie za $250.
 
