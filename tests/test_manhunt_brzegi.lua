@@ -9,6 +9,9 @@ function CnR.inBase(p) return p.base == true end; function CnR.addXp(p, n) p.xp 
 Mock.load("server/police", "server/robbery", "server/medic", "server/director", "server/manhunt")
 CnR.crowd = function() return 1 end
 local civ, cop, med, cop2 = Mock.join(1, "civ", 0.0), Mock.join(2, "cop", 0.0), Mock.join(3, "med", 0.0), Mock.join(4, "cop", 0.0)
+for id = 1, 4 do
+  Database.Execute("INSERT INTO accounts (id,name,rockstar_id,salt,hash,money,created_at,seen_at) VALUES (?,?,?,'','',0,0,0)", { id, "p"..id, "rs"..id })
+end
 local x, still = 0.0, {}
 local function play(ms)
   for _ = 1, ms // 1000 do

@@ -252,7 +252,7 @@ car("health", issued[9] + 1, 0)
 assert(CnR.ownedCar(q, "flatbed").health == 740)
 -- klient odmówił wymiany: stara ciężarówka dalej zgłasza szkody
 local before = q.garageTruck
-q.garageTruck, q.carUndo = nil, { id = 9999, truck = before, issue = issued[9] }
+q.garageTruck, q.carUndo = nil, { role = q.role, expires = Mock.now + 10000, id = 9999, truck = before, issue = issued[9] }
 car("failed", 9998, "garage_busy")
 assert(not q.garageTruck)
 car("failed", 9999, "cancelled")

@@ -72,8 +72,7 @@ function CnR.loadRank(player)
 end
 
 local function saveRank(player, xp)
-  Database.Execute("INSERT OR REPLACE INTO role_xp (account_id, role, xp) VALUES (?, ?, ?)", { player.account, player.role, xp })
-  player.rankXp = xp
+  return Database.Execute("INSERT OR REPLACE INTO role_xp (account_id, role, xp) VALUES (?, ?, ?)", { player.account, player.role, xp }) == 1
 end
 
 -- poziom, który odblokowuje mundury i auta służbowe; u cywila poziom konta
@@ -194,11 +193,31 @@ function CnR.collect(player)
   return paid
 end
 
+-- Stan gracza zmieniamy dopiero po zapisie XP, premii i ewentualnej rangi.
+local function writeXp(player, xp, rankXp, bonus)
+  local function write()
+    return Database.Execute("UPDATE accounts SET xp = ?, money = money + ? WHERE id = ?",
+      { xp, bonus, player.account }) == 1 and (not rankXp or saveRank(player, rankXp))
+  end
+  if rankXp then
+    if not transaction(write) then return false end
+    player.rankXp = rankXp
+  else
+    local ok, saved = pcall(write)
+    if not ok or not saved then
+      Console.Log("[cnr] Błąd zapisu XP konta " .. player.account)
+      return false
+    end
+  end
+  player.xp, player.level = xp, CnR.levelFor(xp)
+  player.money = player.money + bonus
+  return true
+end
+
 -- tylko panel testowy: ustawia XP w obie strony, bez nagród za awans
 function CnR.setXp(player, xp)
-  if Database.Execute("UPDATE accounts SET xp = ? WHERE id = ?", { xp, player.account }) ~= 1 then return false end
-  player.xp, player.level = xp, CnR.levelFor(xp)
-  if serving(player) then saveRank(player, xp * Config.rankXp // Config.levelXp) end -- ten sam poziom służby
+  local rankXp = serving(player) and xp * Config.rankXp // Config.levelXp
+  if not writeXp(player, xp, rankXp, 0) then return false end
   CnR.sendState(player)
   CnR.sendCars(player)
   return true
@@ -208,14 +227,14 @@ end
 function CnR.addXp(player, amount, own)
   amount = math.tointeger(amount)
   if not amount or amount <= 0 or not player.account then return end
-  Database.Execute("UPDATE accounts SET xp = xp + ? WHERE id = ?", { amount, player.account })
-  player.xp = player.xp + amount
   local before, rank = player.level, CnR.rankOf(player)
-  player.level = CnR.levelFor(player.xp)
-  if not own and serving(player) then
-    saveRank(player, (player.rankXp or 0) + amount)
-    if CnR.rankOf(player) > rank then CnR.say(player, "rank_up", CnR.rankOf(player)) end
-  end
+  local xp = player.xp + amount
+  local level = CnR.levelFor(xp)
+  local rankXp = not own and serving(player) and (player.rankXp or 0) + amount
+  local bonus = 0
+  for n = before + 1, level do bonus = bonus + math.floor(Config.levelReward * n) end
+  if not writeXp(player, xp, rankXp, bonus) then return false end
+  if rankXp and CnR.rankOf(player) > rank then CnR.say(player, "rank_up", CnR.rankOf(player)) end
   CnR.sendState(player)
   for level = before + 1, player.level do CnR.levelUp(player, level) end
   if player.level > before then CnR.sendCars(player) end -- mogło dojść miejsce na auto
@@ -304,8 +323,12 @@ CnR.on("cnr:weapon:ammo", { CnR.str(16), CnR.int(1), CnR.int(0) },
 
 local function saveAmmo(player)
   for key, gun in pairs(player.guns or {}) do
-    if gun.dirty and Database.Execute("UPDATE weapons SET ammo = ? WHERE account_id = ? AND weapon = ?",
-      { gun.ammo, player.account, key }) == 1 then gun.dirty = nil end
+    if gun.dirty then
+      local ok, n = pcall(Database.Execute, "UPDATE weapons SET ammo = ? WHERE account_id = ? AND weapon = ?",
+        { gun.ammo, player.account, key })
+      if ok and n == 1 then gun.dirty = nil
+      else Console.Log(("[cnr] Błąd zapisu amunicji konto=%d broń=%s"):format(player.account, key)) end
+    end
   end
 end
 
@@ -335,14 +358,53 @@ CnR.on("cnr:bank", {}, { alive = true }, function(player)
   CnR.say(player, "bank_done", cash)
 end)
 
+-- Po rozłączeniu konto może wrócić z innym ID gracza.
+Database.Execute("CREATE TABLE IF NOT EXISTS pending_pay (account_id INTEGER PRIMARY KEY, amount INTEGER NOT NULL)", {})
+local pending = {}
+for _, row in ipairs(Database.Select("SELECT account_id, amount FROM pending_pay", {})) do
+  pending[row.account_id] = row.amount
+end
+
+local function defer(account, amount)
+  pending[account] = (pending[account] or 0) + amount
+  local ok, n = pcall(Database.Execute, "INSERT OR REPLACE INTO pending_pay VALUES (?, ?)", { account, pending[account] })
+  if not ok or n ~= 1 then
+    Console.Log(("[cnr] Wypłata tylko w pamięci, konto=%d kwota=%d"):format(account, pending[account]))
+  end
+end
+
+local function retryPay()
+  for account, amount in pairs(pending) do
+    if transaction(function()
+      if Database.Execute("UPDATE accounts SET money = money + ? WHERE id = ?", { amount, account }) ~= 1 then return false end
+      -- Brak wiersza jest prawidłowy tylko dla zaległości przechowanej w pamięci.
+      if Database.Execute("DELETE FROM pending_pay WHERE account_id = ?", { account }) == 1 then return true end
+      return #Database.Select("SELECT 1 FROM pending_pay WHERE account_id = ?", { account }) == 0
+    end) then
+      pending[account] = nil
+      for _, p in pairs(CnR.players) do
+        if p.account == account then
+          p.money = p.money + amount
+          CnR.sendState(p)
+        end
+      end
+    end
+  end
+end
+CnR.every(5000, retryPay)
+
 local function save(player)
   if not player.account then return end
   saveAmmo(player)
   -- wyjście rannego kosztuje tyle, co szpital
   if player.dead and not player.zoneDeath then player.loot = math.min(player.loot, player.keptLoot or 0) end
   -- z zaległą wypłatą (CnR.pay), której nie zdążyliśmy ponowić
-  Database.Execute("UPDATE accounts SET stars = ?, bounty = ?, cash = ?, money = money + ?, seen_at = ? WHERE id = ?",
+  local ok, n = pcall(Database.Execute, "UPDATE accounts SET stars = ?, bounty = ?, cash = ?, money = money + ?, seen_at = ? WHERE id = ?",
     { player.stars, player.bounty, player.loot, player.unpaid or 0, os.time(), player.account })
+  if not ok or n ~= 1 then
+    Console.Log("[cnr] Błąd końcowego zapisu konta " .. player.account)
+    if player.unpaid then defer(player.account, player.unpaid) end
+  end
   player.unpaid = nil
 end
 CnR.onLeave(save)
@@ -350,6 +412,7 @@ CnR.onLeave(save)
 Events.Subscribe("resourceStop", function(name)
   if name ~= "cnr" then return end
   for _, player in pairs(CnR.players) do save(player) end
+  retryPay()
 end)
 
 -- NIESPRAWDZONE w grze. Osobna tabela, stare postępy zostają.

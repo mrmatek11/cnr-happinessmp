@@ -2,6 +2,13 @@
 
 Zasada: jedna rzecz na raz, potem sprawdzenie w grze. Nowe zabawy dopiero, gdy podstawy działają.
 
+## Po 0.7.19
+
+1. **Próba na Windows we dwie osoby.** Sprawdzić własne auto i radiowóz, pasażera w poprzednim aucie, pełny parking, zmianę roli i wrak. Oczekiwany wynik to jeden pojazd i jedno zaliczenie albo powód odmowy. Przy zniknięciu auta zachować log klienta po 2 s oraz serwera z tej samej próby.
+2. **Odzyskiwanie danych.** Na kopii bazy sprawdzić restart serwera z zaległością i odtworzenie dziennej kopii. Kolejny krok to wspólny zapis zakończenia zadania i nagrody oraz obsługa braku odpowiedzi klienta bez tworzenia drugiego auta.
+3. **Porządki.** Spiąć testy Lua, Pythona i WebUI w CI. Przejrzeć osobno obsługę pojazdów w pracy i na parkingach. Zmierzyć obciążenie przy kilku graczach przed zmianą częstotliwości aktualizacji.
+4. **Rozgrywka.** Sprawdzić widoczność NPC i przeciwników u Triady, markery i zadania F7. Po stabilizacji wrócić do wnętrz komisariatów i ekranu „Teraz”.
+
 ## Kolejność
 
 1. **Markery.** Ustalić w grze, które są złe (numer przez `/place next`), poprawić pozycje przez `/place set` i przenieść je do `shared/config.lua`. Ikony na mapie tylko dla miejsc, do których warto jechać.

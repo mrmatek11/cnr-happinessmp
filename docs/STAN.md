@@ -1,6 +1,10 @@
 # Stan prac
 
-Stan na 30.12.2026. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
+0.7.19 do prób. Wdrożenie publiczne niepotwierdzone. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
+
+- **0.7.19** Zapis XP i wypłat, kopie, przywoływanie aut i lista garażu. [Kolejne próby](PLAN.md).
+
+### Wcześniejsze zapiski
 
 - **Na serwerze publicznym** od 30.12.2026 21:50 jest 0.7.15.
 - **0.7.18 poprawia przywołanie auta.** Powód odmowy trafia do logu klienta i serwera. Przyczyna z 31.12 nie jest potwierdzona. NIESPRAWDZONE w grze.

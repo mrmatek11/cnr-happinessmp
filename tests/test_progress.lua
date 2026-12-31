@@ -153,11 +153,11 @@ assert(math.abs(CnR.bonus(p, "truck") - 1.5 * 1.1) < 1e-9 and math.abs(CnR.bonus
 -- awans
 money = {}
 CnR.levelUp(p, 4)
-assert(#money == 1 and money[1] == 4 * Config.levelReward)
+assert(#money == 0, "powiadomienie nie płaci drugi raz")
 local args = Mock.last(1, "cnr:levelup")
 assert(args[1] == 4 and args[2] == 400)
 CnR.levelUp({ id = 2, cooldowns = {} }, 4)
-assert(#money == 1)
+assert(#money == 0)
 
 -- pierwsze kroki: raz na konto, niezależnie od dnia, z premią za wszystkie
 Config.daily.first = first

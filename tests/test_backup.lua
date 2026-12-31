@@ -25,10 +25,12 @@ assert(attempts == 2)
 assert(io.open("cnr-2026-01-03.db", "wb")):close()
 day = "2026-01-03"
 Mock.run(Config.backupCheck)
-assert(attempts == 2)
+assert(attempts == 3)
 day = "2026-01-04"
 Mock.run(Config.backupCheck)
 assert(Mock.log:find("Błąd kopii") and Mock.log:find("brak miejsca"))
+Mock.run(Config.backupCheck)
+assert(attempts == 5, "ponowienie tego samego dnia")
 day = "2026-01-05"
 Mock.run(Config.backupCheck)
-assert(attempts == 4)
+assert(attempts == 6)
