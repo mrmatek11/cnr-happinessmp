@@ -850,6 +850,8 @@ const tests = {
       ok(body.includes(stateText(43)), "stan w procentach");
       ok(body.includes(stateText(0)), "stan wraka");
       eq(await page.locator("[data-act=callcar]").count(), 2, "oba auta można wezwać");
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `${process.argv[2]}/insurance-${lang}.png` });
       eq(await page.locator("[data-act=insurecar]").count(), 1, "ubezpieczalnia tylko przy zniszczonym");
       eq(await text(page, "[data-act=insurecar]"), lua[lang].ui_insurance.replace("%s", "$200"), "przycisk ubezpieczalni");
       await page.locator("[data-act=callcar][data-arg=faggio]").focus();

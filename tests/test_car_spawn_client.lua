@@ -115,7 +115,8 @@ assert(repaired(made) == 46, "osobówka ma numer wydania")
 -- Zapisany stan wraca na aucie, silnik idzie za ogólnym stanem, a stan tylko spada.
 n.GetCarHealth = function() return 900 end
 n.GetEngineHealth = function() return 740.0 end
-local saved = spawn(nil, "BLISTA", 27, "blista", -1, -1, -1, -1, 600, 47)
+spawn(nil, "BLISTA", 27, "blista", -1, -1, -1, -1, 600, 47)
+local saved = current -- spawn oddaje poprzednie auto
 local body = select(2, Client.count(Client.calls, "Game.SetCarHealth"))
 local engine = select(2, Client.count(Client.calls, "Game.SetEngineHealth"))
 assert(body and body.args[1] == saved and body.args[2] == 600, "zapisany stan na karoserii")
@@ -134,7 +135,8 @@ assert(Client.count(Client.sent, "cnr:car:health") == 0, "klient nie zgłasza wz
 
 -- Stary wrak w świecie znika przy nowym aucie; drugiego sprawnego auta nie ma.
 local old = saved
-local full = spawn("wrak", "BLISTA", 27, "blista", -1, -1, -1, -1, Config.carHealth.full, 48)
+spawn("wrak", "BLISTA", 27, "blista", -1, -1, -1, -1, Config.carHealth.full, 48)
+local full = current
 assert(full ~= old and not cars[old], "stary wrak nie zostaje")
 local set = select(2, Client.count(Client.calls, "Game.SetCarHealth"))
 assert(set and set.args[2] == Config.carHealth.full, "po ubezpieczeniu pełny stan")
