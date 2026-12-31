@@ -20,6 +20,8 @@ Config.daily.first = {} -- pierwsze kroki osobno na końcu
 local money, xp = {}, {}
 function CnR.addMoney(player, delta) assert(math.type(delta) == "integer"); money[#money + 1] = delta return true end
 function CnR.addXp(player, amount, own) assert(math.type(amount) == "integer" and own == true); xp[#xp + 1] = amount end
+CnR.claimReward = Mock.claimReward
+
 
 local function daily() return Mock.ui(1, "daily") end
 local function said(part)

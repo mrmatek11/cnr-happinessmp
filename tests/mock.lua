@@ -136,3 +136,11 @@ function Mock.waitCar(p)
   p.pos.at = Mock.now
   Mock.run(Config.tick)
 end
+
+-- Testy samych liczników, bez modułu server/data.
+function Mock.claimReward(player, cash, points, claim)
+  if not claim() then return false end
+  CnR.pay(player, cash)
+  CnR.addXp(player, points, true)
+  return true
+end

@@ -1,7 +1,8 @@
 # Stan prac
 
-0.7.21 do prób. Wdrożenie publiczne niepotwierdzone. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
+0.7.22 do prób. Wdrożenie publiczne niepotwierdzone. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
 
+- **0.7.22** Wspólny zapis nagrody i progu zadania. W grze sprawdzić ukończenie kompletu razem z awansem oraz saldo po ponownym wejściu.
 - **0.7.21** F7 pokazuje nagrodę za bieżące zadanie. Sprawdzić zmianę roli w trakcie pierwszych kroków i kwotę pozostałą w M → Wyzwania po zakończeniu zadania.
 - **0.7.20** Garaż, zapis płatnej naprawy i odczyty wyzwań. Sprawdzić stan ciężarówki po naprawie i ponownym wejściu, schowanie i ponowne przywołanie oraz odświeżenie menu po zakupie.
 - **0.7.19** Zapis XP i wypłat, kopie, przywoływanie aut i lista garażu. [Kolejne próby](PLAN.md).

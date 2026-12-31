@@ -94,41 +94,53 @@ local function sendDaily(player, state, now)
   return first and state.first
 end
 
--- czy właśnie domknięty: wiersz "all" powstaje raz, więc i premia jest raz
-local function setDone(player, day, counts, list)
-  for _, c in ipairs(list) do
-    if progressOf(counts, c.key) < c.goal then return false end
-  end
-  if not CnR.claimDaily(player, day, "all") then return false end
-  counts.all = 1
-  return true
-end
-
--- Nagrody osobiste nie podnoszą rangi służby i nie dzielą XP z ekipą.
-function CnR.personalReward(player, money, xp)
-  CnR.pay(player, money)
-  CnR.addXp(player, xp, true)
-end
-
 local function findTask(list, kind)
   for _, task in ipairs(list) do
     if task.key == kind then return task end
   end
 end
 
-local function advance(player, day, counts, task)
+local function completesSet(counts, list, task)
+  if counts.all then return false end
+  for _, other in ipairs(list) do
+    if other ~= task and progressOf(counts, other.key) < other.goal then return false end
+  end
+  return true
+end
+
+local function advance(player, day, counts, list, task, streak)
   if not task then return false end
   local key = CnR.progressKey(task.key)
   local progress = counts[key] or 0
   if progress >= task.goal then return false end
-  if Database.Execute([[INSERT INTO daily (account_id, day, key, progress) VALUES (?, ?, ?, 1)
-    ON CONFLICT(account_id, day, key) DO UPDATE SET progress = progress + 1 WHERE progress = ?]],
-    { player.account, day, key, progress }) ~= 1 then return false end
-  counts[key] = progress + 1
-  if counts[key] == task.goal then
-    CnR.personalReward(player, task.money, task.xp)
-    CnR.say(player, "daily_done", CnR.t(player.lang, "daily_" .. task.key, task.goal), task.money, task.xp)
+  local function increment()
+    return Database.Execute([[INSERT INTO daily (account_id, day, key, progress) VALUES (?, ?, ?, 1)
+      ON CONFLICT(account_id, day, key) DO UPDATE SET progress = progress + 1 WHERE progress = ?]],
+      { player.account, day, key, progress }) == 1
   end
+
+  if progress + 1 < task.goal then
+    if not increment() then return false end
+    counts[key] = progress + 1
+    return true
+  end
+
+  local complete = completesSet(counts, list, task)
+  local money, xp = 0, 0
+  if complete then
+    if day == 0 then money, xp = Config.daily.firstMoney, Config.daily.firstXp
+    else money, xp = setReward(streak) end
+  end
+  if not CnR.claimReward(player, task.money + money, task.xp + xp, function()
+    return increment() and (not complete or CnR.claimDaily(player, day, "all"))
+  end) then return false end
+  CnR.say(player, "daily_done", CnR.t(player.lang, "daily_" .. task.key, task.goal), task.money, task.xp)
+  if complete then
+    counts.all = 1
+    if day == 0 then CnR.say(player, "first_all", money, xp)
+    else CnR.say(player, "daily_all", money, xp, math.min(streak + 1, Config.daily.maxStreak)) end
+  end
+  counts[key] = progress + 1
   return true
 end
 
@@ -141,17 +153,8 @@ function CnR.did(player, kind)
   local intro, daily = findTask(cfg.first, kind), findTask(list, kind)
   if not intro and not daily then return end
   local state = readDaily(player, day)
-  local first = advance(player, 0, state.first, intro)
-  if first and setDone(player, 0, state.first, cfg.first) then
-    CnR.personalReward(player, cfg.firstMoney, cfg.firstXp)
-    CnR.say(player, "first_all", cfg.firstMoney, cfg.firstXp)
-  end
-  local today = advance(player, day, state.today, daily)
-  if today and setDone(player, day, state.today, list) then
-    local money, xp = setReward(state.before)
-    CnR.personalReward(player, money, xp)
-    CnR.say(player, "daily_all", money, xp, math.min(state.before + 1, cfg.maxStreak))
-  end
+  local first = advance(player, 0, state.first, cfg.first, intro)
+  local today = advance(player, day, state.today, list, daily, state.before)
   if first or today then sendDaily(player, state, now) end
 end
 
@@ -191,7 +194,8 @@ CnR.every(Config.minute, function()
         player.played = 0
         local factor = CnR.bonus(player, "play") * (player.role == "civ" and 1 or cfg.service)
         local money, xp = math.floor(cfg.money * factor), math.floor(cfg.xp * factor)
-        CnR.personalReward(player, money, xp)
+        CnR.pay(player, money)
+        CnR.addXp(player, xp, true)
         CnR.say(player, "play_pay", cfg.minutes, money, xp)
       end
     end

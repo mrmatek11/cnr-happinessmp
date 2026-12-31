@@ -4,6 +4,10 @@ CnR.addTexts({
     en = "{33CCFF}Daily challenges and bonus in the menu (M). A full set pays more with each streak day. /achievements, /top",
   },
 
+  reward_retry = {
+    pl = "{FF5555}Nie zapisano nagrody. Powtórz akcję, aby ponownie spróbować ją zdobyć.",
+    en = "{FF5555}Reward not saved. Repeat the action to try again.",
+  },
   first_hello = {
     pl = "{FFCC00}Na start masz trzy łatwe zadania z nagrodami. Są w M > Wyzwania.",
     en = "{FFCC00}You have three easy starter tasks with rewards. See M > Daily.",

@@ -194,14 +194,15 @@ function CnR.collect(player)
 end
 
 -- Stan gracza zmieniamy dopiero po zapisie XP, premii i ewentualnej rangi.
-local function writeXp(player, xp, rankXp, bonus)
+local function writeXp(player, xp, rankXp, bonus, claim)
   local function write()
+    if claim and not claim() then return false end
     return Database.Execute("UPDATE accounts SET xp = ?, money = money + ? WHERE id = ?",
       { xp, bonus, player.account }) == 1 and (not rankXp or saveRank(player, rankXp))
   end
-  if rankXp then
+  if rankXp or claim then
     if not transaction(write) then return false end
-    player.rankXp = rankXp
+    if rankXp then player.rankXp = rankXp end
   else
     local ok, saved = pcall(write)
     if not ok or not saved then
@@ -223,21 +224,32 @@ function CnR.setXp(player, xp)
   return true
 end
 
--- own = true: tylko dla niego, bez części dla ekipy. To premie, nie praca, więc nie podnoszą poziomu służby.
-function CnR.addXp(player, amount, own)
-  amount = math.tointeger(amount)
-  if not amount or amount <= 0 or not player.account then return end
+-- Wypłata za próg i zapis postępu mają wspólny COMMIT.
+local function award(player, amount, own, bonus, claim)
   local before, rank = player.level, CnR.rankOf(player)
   local xp = player.xp + amount
   local level = CnR.levelFor(xp)
   local rankXp = not own and serving(player) and (player.rankXp or 0) + amount
-  local bonus = 0
   for n = before + 1, level do bonus = bonus + math.floor(Config.levelReward * n) end
-  if not writeXp(player, xp, rankXp, bonus) then return false end
+  if not writeXp(player, xp, rankXp, bonus, claim) then return false end
   if rankXp and CnR.rankOf(player) > rank then CnR.say(player, "rank_up", CnR.rankOf(player)) end
   CnR.sendState(player)
   for level = before + 1, player.level do CnR.levelUp(player, level) end
   if player.level > before then CnR.sendCars(player) end -- mogło dojść miejsce na auto
+  return true
+end
+
+function CnR.claimReward(player, money, xp, claim)
+  if award(player, xp, true, money, claim) then return true end
+  CnR.say(player, "reward_retry")
+  return false
+end
+
+-- Premie osobiste nie zwiększają rangi i nie dzielą XP z ekipą.
+function CnR.addXp(player, amount, own)
+  amount = math.tointeger(amount)
+  if not amount or amount <= 0 or not player.account then return end
+  if not award(player, amount, own, 0) then return false end
   if own then return end
   for _, mate in ipairs(CnR.mates(player)) do
     if not mate.dead and CnR.near(player, mate, Config.party.shareDistance) then

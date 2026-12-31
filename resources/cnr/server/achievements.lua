@@ -16,19 +16,24 @@ end
 
 local function advance(player, key, field)
   local storedKey = CnR.progressKey(key)
-  -- Pierwsza akcja zakłada licznik. Po ostatnim progu ranking wciąż działa.
-  if Database.Execute([[INSERT INTO achievements (account_id, key, progress) VALUES (?, ?, 1)
-    ON CONFLICT(account_id, key) DO UPDATE SET progress = progress + 1 WHERE progress < ?]],
-    { player.account, storedKey, cfg.tiers[#cfg.tiers][field] }) ~= 1 then return end
-  local progress = Database.Select("SELECT progress FROM achievements WHERE account_id = ? AND key = ?",
-    { player.account, storedKey })[1].progress
+  local row = Database.Select("SELECT progress FROM achievements WHERE account_id = ? AND key = ?",
+    { player.account, storedKey })[1]
+  local progress = row and row.progress or 0
+  if progress >= cfg.tiers[#cfg.tiers][field] then return end
+  local function increment()
+    return Database.Execute([[INSERT INTO achievements (account_id, key, progress) VALUES (?, ?, 1)
+      ON CONFLICT(account_id, key) DO UPDATE SET progress = progress + 1 WHERE progress = ?]],
+      { player.account, storedKey, progress }) == 1
+  end
   for i, tier in ipairs(cfg.tiers) do
-    if progress == tier[field] then
-      CnR.personalReward(player, tier.money, tier.xp)
-      CnR.say(player, "ach_unlock", CnR.t(player.lang, "ach_" .. key), i, tier.money, tier.xp)
+    if progress + 1 == tier[field] then
+      if CnR.claimReward(player, tier.money, tier.xp, increment) then
+        CnR.say(player, "ach_unlock", CnR.t(player.lang, "ach_" .. key), i, tier.money, tier.xp)
+      end
       return
     end
   end
+  increment()
 end
 
 local known, ranked = {}, {}

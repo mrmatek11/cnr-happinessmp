@@ -9,6 +9,8 @@ for i = 1, 7 do Database.Execute("INSERT INTO accounts VALUES (?, ?)", { i, "nic
 Mock.load("server/achievements")
 function CnR.addMoney(p, amount) p.money = p.money + amount return true end
 function CnR.addXp(p, amount, own) assert(own); p.xp = p.xp + amount end
+CnR.claimReward = Mock.claimReward
+
 
 local event = "cnr:achievements"
 local function read(id, ...)

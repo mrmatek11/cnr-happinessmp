@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 0.7.22
+
+- Osiągnięcia, pierwsze kroki i wyzwania dnia zapisują ostatni krok razem z pieniędzmi, XP oraz premiami za komplet i awans.
+- Po błędzie transakcji gracz otrzymuje komunikat o konieczności powtórzenia akcji. Próg pozostaje otwarty. Każdy próg jest rozliczany oddzielnie.
+- Ranking tygodnia nadal liczy akcje niezależnie od wypłat. Testy z SQLite obejmują awarię końcowego zapisu, ponowienie i brak podwójnej nagrody.
+
 ## 0.7.21
 
 - F7 pokazuje pieniądze i XP za wyróżnione zadanie. Policjant, medyk i mechanik widzą w pierwszej kolejności otwarte wyzwanie swojej roli.
