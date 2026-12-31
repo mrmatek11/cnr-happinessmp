@@ -1,4 +1,4 @@
--- Brzegi mechanika: złe dane, dwóch mechaników, odejście, śmierć i areszt.
+-- Brzegi mechanika: złe dane, dwóch mechaników, odejście, śmierć.
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_mech")
 Mock.load("server/core")
 local cfg = Config.mech
@@ -39,13 +39,13 @@ fire(1, "cnr:mech:repair", 4)
 Mock.builtin("playerDisconnect", 1)
 fire(4, "cnr:mech:fixed", Mock.last(4, "cnr:mech:fix")[1], 0)
 assert(m1.money == 0 and fixed == 2 and xp == cfg.xp and said(4, "mech_fixed", "nick1") == 1)
--- śmierć mechanika i areszt właściciela blokują akcje
+-- śmierć mechanika lub właściciela blokuje akcje
 fire(5, "cnr:mech:broken", 100.0, 0.0, 0.0)
 m2.dead = true
 fire(2, "cnr:mech:repair", 5)
 assert(not t3.wreck.fix and said(2, "not_now") == 1)
 m2.dead = false
-t3.cooldowns.jail = Mock.now + cfg.callCooldown
+t3.dead = true
 fire(5, "cnr:mech:request")
 assert(not t3.wreck.called and said(5, "not_now") == 1)
-t3.cooldowns.jail = nil
+t3.dead = false

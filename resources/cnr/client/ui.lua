@@ -7,6 +7,10 @@ local kept = {}         -- ostatnie dane dla strony: po jej przeładowaniu idą 
 local once = { loginKey = true, adminPassword = true, toast = true, levelup = true, pad = true, tasks = true, driftEnd = true, wheel = true }
 local actions, handlers, timers = {}, {}, {}
 local keys, pad = Config.keys, Config.pad
+local arresting = false
+local function blocked()
+  return arresting or CnR.spawned and Game.IsPlayerDead(Game.GetPlayerId())
+end
 
 function CnR.uiReady() return ready end
 CnR.onStop(function()
@@ -16,6 +20,7 @@ end)
 
 -- CnR.ui("job", { text = "..." }): dane dla strony; nazwy i kształt są w kontrakcie
 function CnR.ui(name, data)
+  if name == "tasks" and blocked() then return end
   if not once[name] then kept[name] = data end
   if ready then WebUI.CallEvent(page, "cnr", { name, data }) end
 end
@@ -41,6 +46,7 @@ end
 function CnR.openMenu(name)
   if not ready then return CnR.show("ui_missing") end
   if not CnR.logged then name = "login" end
+  if name ~= "login" and blocked() then return end
   if CnR.menu ~= name and CnR.closePreview then CnR.closePreview() end
   if CnR.menu and CnR.menu ~= name and CnR.cancelLook then CnR.cancelLook() end
   if CnR.menu ~= name and CnR.cancelPaint then CnR.cancelPaint() end
@@ -70,13 +76,16 @@ end
 
 -- Odliczanie na ekranie; msLeft = 0 kończy.
 function CnR.timer(key, msLeft)
-  if key == "arrest" and msLeft > 0 then CnR.closeMenu() end
+  if key == "arrest" then
+    arresting = msLeft > 0
+    if arresting and CnR.menu ~= "login" then CnR.closeMenu() end
+  end
   timers[key] = msLeft > 0 and System.GetTime() + msLeft or nil
   CnR.ui("timer", { key = key, ms = msLeft })
 end
 
 function CnR.inCustody()
-  return timers.arrest or timers.jail
+  return arresting
 end
 
 local function sorted(items, kind)
@@ -207,6 +216,8 @@ end)
 
 Events.Subscribe("cnr:ui:page", function(name, ...)
   if WebUI.GetEventSource() ~= page then return end
+  if CnR.logged and blocked() and name ~= "ready" and name ~= "close"
+    and not (name == "send" and (...) == "cnr:ticket:pay") then return end
   if handlers[name] then CnR.try(handlers[name], ...) end
 end)
 
@@ -282,13 +293,14 @@ Events.Subscribe("scriptInit", function()
       -- Kasę i gwiazdki rysuje gra (układ i kolory: addon cnr_hud). NIESPRAWDZONE w grze.
       if CnR.logged then Game.SetMultiplayerHudCash(CnR.state.money) end
       if CnR.spawned and ready then
-        if now >= nextScan then
+        local locked = blocked()
+        if locked and CnR.menu and CnR.menu ~= "login" then CnR.closeMenu() end
+        if now >= nextScan or locked and action and not action.allowed then
           nextScan, action = now + 200, nil
           if not CnR.menu then
             for _, fn in ipairs(actions) do
               local ok, found = CnR.try(fn) -- błąd jednej podpowiedzi nie zabiera klawisza innym
-              action = ok and found or nil
-              if action then break end
+              if ok and found and (not locked or found.allowed) then action = found break end
             end
           end
           local text = action and action.text
@@ -313,7 +325,7 @@ Events.Subscribe("scriptInit", function()
         if not CnR.menu then
           chat, paused = CnR.chatOpen() or CnR.wheelOpen, Game.IsPauseMenuActive() -- przy kole broni klawisze też milczą
           if not chat and not paused then
-            if action and (pressed(keys.use) or Game.IsButtonJustPressed(0, pad.use.id)) then
+            if action and (not locked or action.allowed) and (pressed(keys.use) or Game.IsButtonJustPressed(0, pad.use.id)) then
               CnR.try(action.run)
               chat = CnR.chatOpen() -- akcja mogła otworzyć czat
             elseif wantsMenu or pressed(keys.menu) then CnR.openMenu("main")

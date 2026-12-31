@@ -38,7 +38,7 @@ end
 
 -- klient potwierdza przez cnr:test:ready i dopiero wtedy go przenosimy; na grunt czeka już na miejscu
 local function travel(player, spot, heading)
-  if not spot or player.dead or CnR.jailed(player) then return false end
+  if not spot or player.dead then return false end
   player.testTo = { x = spot.x, y = spot.y, z = spot.z, heading = heading or -1,
     validTo = System.GetTime() + Config.placeEdit.loadTime }
   CnR.send(player, "cnr:test:load", spot.x, spot.y, spot.z)
@@ -48,7 +48,7 @@ end
 CnR.on("cnr:test:ready", {}, {}, function(player)
   local to = player.testTo
   player.testTo = nil
-  if not to or player.dead or CnR.jailed(player) or System.GetTime() > to.validTo then return end
+  if not to or player.dead or System.GetTime() > to.validTo then return end
   CnR.allowTeleport(player, to.x, to.y, to.z)
   CnR.send(player, "cnr:test:go", to.x, to.y, to.z, to.heading)
 end)
@@ -96,7 +96,7 @@ function actions.stars(_, p, value)
 end
 
 function actions.role(_, p, value)
-  if not Config.roles[value] or p.dead or CnR.jailed(p) then return false end
+  if not Config.roles[value] or p.dead then return false end
   if p.stars > 0 then CnR.clearStars(p, true) end
   CnR.setRole(p, value)
   return true
@@ -108,7 +108,7 @@ function actions.heal(_, p)
 end
 
 function actions.kill(_, p)
-  if p.dead or CnR.jailed(p) then return false end -- serwer nie przyjmuje śmierci w więzieniu
+  if p.dead then return false end
   CnR.send(p, "cnr:test:do", "kill", true)
   return true
 end
@@ -126,13 +126,12 @@ function actions.god(_, p)
   return true
 end
 
--- wypuszcza z więzienia i zeruje przerwy, także limity nagród za tę samą parę; wyciszenie zostaje
+-- zeruje przerwy, także limity nagród za tę samą parę; wyciszenie zostaje
 function actions.reset(_, p)
   for key in pairs(p.cooldowns) do
     if key ~= "mute" then p.cooldowns[key] = nil end
   end
   CnR.clearPairs()
-  CnR.send(p, "cnr:test:do", "free", true)
   return true
 end
 

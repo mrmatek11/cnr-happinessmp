@@ -35,12 +35,8 @@ function CnR.oneOf(list)
   end
 end
 
-function CnR.jailed(player)
-  return System.GetTime() < (player.cooldowns.jail or 0) -- w cooldowns, więc ponowne wejście nie skraca kary
-end
-
 function CnR.muted(player)
-  return System.GetTime() < (player.cooldowns.mute or 0) -- jak wyżej
+  return System.GetTime() < (player.cooldowns.mute or 0)
 end
 
 function CnR.canChat(player)
@@ -88,9 +84,9 @@ function CnR.chatText(player, text, usage)
   return cut and text:sub(1, cut - 1) or text
 end
 
--- gra swoją rolą: zalogowany, na nogach i poza więzieniem
+-- gra swoją rolą: zalogowany, na nogach
 function CnR.able(player)
-  return player.account ~= nil and player.role ~= nil and not player.dead and not CnR.jailed(player)
+  return player.account ~= nil and player.role ~= nil and not player.dead
 end
 
 -- i bez zajęcia: może wejść w zdarzenie
@@ -173,7 +169,7 @@ function CnR.on(name, checks, opts, fn)
 
     if not opts.guest and not player.account then return refuse(player, "login_first") end
     if opts.role and player.role ~= opts.role then return refuse(player, "wrong_role") end
-    if opts.alive and (player.dead or CnR.jailed(player)) then return refuse(player, "not_now") end
+    if opts.alive and player.dead then return refuse(player, "not_now") end
 
     local ok, err = pcall(fn, player, table.unpack(args, 1, n))
     if not ok then Console.Log(("[cnr] %s: %s"):format(name, tostring(err))) end
@@ -238,14 +234,34 @@ end
 -- Nagroda za gracza `other` dla `earner`: jedna para kont raz na pairCooldown, a jeden zarabiający raz na
 -- rewardCooldown. Bez tego opłacałoby się farmić ze znajomym albo na świeżych kontach.
 -- ponytail: wpisy znikają dopiero po restarcie serwera; czyścić, gdyby par były dziesiątki tysięcy
-function CnR.pairReady(kind, earner, other)
+local function pairKey(kind, earner, other)
   -- min/max: zamiana ról nie daje parze drugiego limitu
-  local key = ("%s:%d:%d"):format(kind, math.min(earner.account, other.account),
+  return ("%s:%d:%d"):format(kind, math.min(earner.account, other.account),
     math.max(earner.account, other.account))
-  local now = System.GetTime()
-  if now < (pairTimes[key] or 0) or not CnR.ready(earner, "reward:" .. kind, Config.rewardCooldown) then return false end
-  pairTimes[key] = now + Config.pairCooldown
+end
+
+function CnR.pairReady(kind, earner, other)
+  local key, now = pairKey(kind, earner, other), System.GetTime()
+  local window = pairTimes[key]
+  if window and now < window.endsAt then return false end
+  if not CnR.ready(earner, "reward:" .. kind, Config.rewardCooldown) then return false end
+  pairTimes[key] = { endsAt = now + Config.pairCooldown }
   return true
+end
+
+-- Zabicie zamyka okno bounty. Tylko areszt może mieć kolejne wypłaty.
+function CnR.arrestFactor(cop, target)
+  local key = pairKey("bounty", cop, target)
+  local now, factors = System.GetTime(), Config.police.repeatFactors
+  local window = pairTimes[key]
+  if not window or now >= window.endsAt then
+    window = { endsAt = now + Config.pairCooldown, count = 0 }
+  end
+  local factor = window.count and factors[window.count + 1]
+  if not factor or not CnR.ready(cop, "reward:bounty", Config.rewardCooldown) then return end
+  window.count = window.count + 1
+  pairTimes[key] = window
+  return factor
 end
 
 -- tylko dla panelu testowego: ta sama para znowu dostaje nagrody

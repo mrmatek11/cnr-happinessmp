@@ -82,9 +82,6 @@ CnR.hear("cnr:test:do", function(what, on)
   if what == "heal" then Game.SetCharHealth(char, Config.medic.health)
   elseif what == "kill" then Game.SetCharHealth(char, 99)
   elseif what == "god" then Game.SetPlayerInvincible(id, on)
-  elseif what == "free" then
-    CnR.timer("jail", 0)
-    Game.SetPlayerControlForNetwork(id, true, false)
   end
 end)
 

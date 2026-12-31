@@ -36,7 +36,7 @@ end
 
 local function update(p, now)
   local s = patrols[p]
-  if not p.account or p.role ~= "civ" or p.dead or CnR.jailed(p)
+  if not p.account or p.role ~= "civ" or p.dead
     or (p.stars == 0 and not (s and s.test)) then return reset(p) end
   if s and s.test and p.stars > 0 then reset(p); s = nil end
   s = s or {}

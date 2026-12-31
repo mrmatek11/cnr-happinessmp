@@ -81,16 +81,13 @@ assert(thief.loot > 0)
 go(2, Config.places[2], 1.0)
 local before, copBefore = thief.money, cop.money
 act(2, "cnr:arrest:start", 1)
-play(3500)
-assert(thief.stars == 0 and thief.loot == 0 and thief.money == before and CnR.jailed(thief), "areszt")
-assert(cop.money == copBefore + 2 * Config.police.bounty)
-act(1, "cnr:rob:start", 3)
-assert(not thief.rob, "z więzienia się nie rabuje")
-act(1, "cnr:med:down")
+play(Config.police.arrestTime)
+assert(thief.stars == 0 and thief.loot == 0 and thief.money == before and CnR.able(thief), "areszt")
+assert(cop.money == copBefore + 450 and not thief.cooldowns.jail)
+Mock.fire(1, "cnr:med:down")
 assert(not thief.dead, "spóźnione zgłoszenie sprzed aresztu")
 spots[1] = { x = Config.jail.x, y = Config.jail.y, z = Config.jail.z }
-play(31000)
-assert(not CnR.jailed(thief))
+play(Config.pos.interval)
 
 -- ranny: wstaje tylko na rozkaz serwera, medyk dostaje nagrodę raz
 go(3, Config.jail, 1.0)
@@ -128,7 +125,7 @@ assert(thief.job.kind == "truckback")
 act(1, "cnr:job:quit")
 assert(not thief.job and thief.money == cash + job.pay, "kurs")
 
--- Tylko ukończone akcje, mimo prób z więzienia i powtórzonych zgłoszeń.
+-- Tylko ukończone akcje.
 act(1, "cnr:achievements", "menu")
 local stats = Mock.ui(1, "achievements")
 assert(stats.top[1].rows[1].score == 1 and stats.top[2].rows[1].score == 1 and stats.top[3].rows[1].score == 2)

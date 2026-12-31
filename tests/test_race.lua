@@ -220,23 +220,20 @@ assert(not a.race and said(a, "race_too_fast") and a.money == 800)
 drive(b)
 assert(b.money == 1000 + cfg.fee)
 
--- śmierć i więzienie: przed startem zwrot, po starcie przepada
+-- śmierć i areszt przed startem zwracają wpisowe, po starcie przepada
 enter({ a, b, c })
 CnR.setDead(a, true)
 assert(not a.race and a.money == 1000)
 CnR.setDead(a, false)
-CnR.jail(b, 1000)
+CnR.reset(b)
 Mock.run(Config.tick)
 assert(not b.race and b.money == 1000)
-b.cooldowns.jail = nil
 expire()
 begin({ a, b, c })
 CnR.setDead(a, true)
-CnR.jail(b, 1000)
 CnR.reset(b)
 assert(not a.race and not b.race and a.money == 800 and b.money == 800)
 CnR.setDead(a, false)
-b.cooldowns.jail = nil
 drive(c)
 assert(c.money == 1000 - cfg.fee + 3 * cfg.fee)
 -- rozpoczęte zadanie albo napad też

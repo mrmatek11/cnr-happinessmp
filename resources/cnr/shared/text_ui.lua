@@ -147,8 +147,8 @@ local texts = {
   ui_next_event = { pl = "do następnego zdarzenia", en = "until the next event" },
   ui_news = { pl = "Nowości w %s", en = "New in %s" },
   ui_news_car = { pl = "Jeśli auto nie dotrze, gra spróbuje jeszcze do 3 razy.", en = "If your car fails to arrive, the game retries up to 3 times." },
-  ui_news_zone = { pl = "Skróty na HUD-zie są w jednym rzędzie.", en = "HUD shortcuts now fit on one line." },
-  ui_news_key = { pl = "Podpowiedzi komend widać nad czatem.", en = "Command hints appear above the chat." },
+  ui_news_zone = { pl = "Po areszcie od razu jesteś wolny, bez więzienia.", en = "No more jail time: you walk free right after an arrest." },
+  ui_news_key = { pl = "Policjant zarabia za areszt o połowę więcej.", en = "Cops earn 50% more for an arrest." },
   ui_play_as = { pl = "Grasz jako", en = "Playing as" },
   ui_to_register = { pl = "Nowy na serwerze?", en = "New here?" },
   ui_to_login = { pl = "Masz już konto?", en = "Already have an account?" },
@@ -314,7 +314,6 @@ local texts = {
   timer_rob = { pl = "Napad", en = "Robbery" },
   timer_arrest = { pl = "Areszt", en = "Arrest" },
   timer_ticket = { pl = "Mandat", en = "Ticket" },
-  timer_jail = { pl = "Więzienie", en = "Jail" },
   timer_pickup = { pl = "Odbiór towaru", en = "Pickup" },
   timer_smuggle = { pl = "Dostawa", en = "Delivery" },
 }

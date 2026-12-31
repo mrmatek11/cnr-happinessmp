@@ -39,7 +39,7 @@ die(765)
 run(2000)
 assert(said("med_drop_risk", 765) == 1 and said("med_drop", 765, 5) == 1)
 assert(drop()[5] == 765 and drop()[6] > 0 and drop()[6] <= Config.medic.dropTime, "kwota i pozostały czas")
-assert(owner.loot == 0 and owner.money == 500 - Config.medic.hospitalFee and drop()[1] == 0.0 and drop()[4])
+assert(owner.loot == 0 and owner.money == 490 and drop()[1] == 0.0 and drop()[4])
 at[2] = 0.0
 run(2000)
 assert(thief.loot == 0 and not Mock.last(2, "cnr:drop"), "cudzej nie widać i nie da się podnieść")

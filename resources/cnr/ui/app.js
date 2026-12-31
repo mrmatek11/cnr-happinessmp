@@ -112,7 +112,7 @@ function fitGoals() {
 
 function bottom() {
   if (!S.state) return null;
-  const tasks = !S.menu && hudPrefs.tasks === "show" && hudTasks();
+  const tasks = !S.menu && !S.dead && !S.timers.arrest && hudPrefs.tasks === "show" && hudTasks();
   const now = Date.now(), job = filled(S.job), rob = filled(S.rob), race = S.race, prompt = obj(S.prompt), drift = S.drift, slid = S.driftEnd;
   const c = S.catalog;
   const keyHint = (key, label, id = label) => h("span", { "data-k": id }, h("kbd", null, key), " " + t(label));

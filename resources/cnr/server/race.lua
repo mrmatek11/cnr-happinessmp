@@ -301,7 +301,7 @@ CnR.every(Config.tick, function()
   local now = System.GetTime()
   for i = #race.racers, 1, -1 do
     local p = race.racers[i]
-    if p.dead or CnR.jailed(p) or p.job or p.rob or p.role ~= "civ" then out(p, "race_out") end
+    if p.dead or p.job or p.rob or p.role ~= "civ" then out(p, "race_out") end
   end
 
   if race.phase == "join" then

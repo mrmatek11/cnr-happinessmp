@@ -17,7 +17,9 @@ assert(civ.job, "ranny nie rezygnuje")
 Mock.now = Mock.now + 2000
 civ.pos.at, cop.pos.at = Mock.now, Mock.now
 CnR.addCrime(civ, { stars = { 3, 3 } }, true)
+civ.interior = true
 Mock.fire(2, "cnr:arrest:start", 1)
 Mock.run(Config.police.arrestTime + 1000)
-assert(CnR.jailed(civ) and not civ.dead, "w więzieniu")
+assert(CnR.able(civ) and civ.pos.x == Config.jail.x and not civ.cooldowns.jail)
+assert(not civ.interior and civ.onFoot, "po areszcie można wezwać auto")
 assert(not civ.job, "areszt kończy kurs")

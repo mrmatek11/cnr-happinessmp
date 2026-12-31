@@ -15,7 +15,7 @@ Events.Subscribe("scriptInit", function()
       if CnR.spawned then
         if isDead() then
           if not down then
-            if CnR.closeMenu then CnR.closeMenu() end -- otwarte menu zabiera klawisz akcji
+            if CnR.closeMenu and CnR.menu ~= "login" then CnR.closeMenu() end -- otwarte menu zabiera klawisz akcji
             CnR.ui("dead", { text = CnR.t(CnR.lang, "med_down") })
           end
           down = true
@@ -90,7 +90,7 @@ end
 
 CnR.addAction(function()
   if CnR.waiting and System.GetTime() >= CnR.waiting then
-    return { text = CnR.t(CnR.lang, "med_action_hospital"), run = function() Events.CallRemote("cnr:med:respawn", {}) end }
+    return { allowed = true, text = CnR.t(CnR.lang, "med_action_hospital"), run = function() if CnR.waiting then Events.CallRemote("cnr:med:respawn", {}) end end }
   end
   if CnR.state.role ~= "med" or isDead() then return end
   local target = nearest()

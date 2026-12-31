@@ -114,8 +114,7 @@ for _ = 1, Config.police.arrestTime // 1000 + 1 do
   at(a, job.target) at(cop, job.target)
   Mock.run(1000)
 end
-assert(CnR.jailed(a) and not a.job and a.loot == 0)
-Mock.now = a.cooldowns.jail
+assert(CnR.able(a) and not a.job and a.loot == 0)
 
 job = pickup(a)
 Mock.fire(1, "cnr:med:down")

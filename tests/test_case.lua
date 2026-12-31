@@ -64,13 +64,12 @@ local last = Mock.last(1, "cnr:event")
 assert(last[5] == 0 and last[2] == 0 and last[3] == 0, "koniec bez punktu")
 assert(#paid == 0 and civ.loot == 0 and command(1) == CnR.t("pl", "case_none"), "nikt nie znalazł")
 
--- odmowy: za daleko, ranny, więzienie, bez roli, bez konta, w napadzie, w zadaniu, stara pozycja
+-- odmowy: za daleko, ranny, bez roli, bez konta, w napadzie, w zadaniu, stara pozycja
 e = start()
 local function tries() at(civ, e.x, e.y, e.z); Mock.run(500); assert(CnR.case and civ.loot == 0) end
 at(civ, e.x + Config.event.radius + 1, e.y, e.z); Mock.run(500)
 assert(CnR.case and civ.loot == 0)
 civ.dead = true; tries(); civ.dead = false
-civ.cooldowns.jail = Mock.now + 10000; tries(); civ.cooldowns.jail = 0
 civ.role = nil; tries(); civ.role = "civ"
 civ.account = nil; tries(); civ.account = 1
 civ.rob = {}; tries(); civ.rob = nil

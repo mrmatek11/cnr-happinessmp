@@ -622,7 +622,7 @@ const tests = {
       for (const [role, over] of [["civ", {}], ["cop", {}], ["med", {}], ["mech", {}], ["", {}]]) {
         const page = await open(1280, 720, lang);
         await fill(page, { state: state({ role, ...over }), skin: { role, id: 1 } });
-        for (const key of ["rob", "arrest", "ticket", "jail"]) await emit(page, "timer", { key, ms: 30000 });
+        for (const key of ["rob", "arrest", "ticket"]) await emit(page, "timer", { key, ms: 30000 });
         await emit(page, "rob", { cash: 450 });
         await emit(page, "prompt", { text: lua[lang].ui_talk.replace("%s", lua[lang].place_bar), key: "E" });
         await emit(page, "dead", { text: "{FFAA00}/respawn", ms: 20000 });

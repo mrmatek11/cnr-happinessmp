@@ -25,7 +25,7 @@ run(cfg.delay + Config.tick)
 assert(not target.botLevel)
 cop.dead, cop.deadAt = true, Mock.now + 5000 -- jeszcze przed szpitalem
 run(5000)
-cop.dead, cop.cooldowns.jail = false, Mock.now + 5000
+cop.dead, cop.movedAt = false, Mock.now - Config.police.afk
 run(5000)
 cop.movedAt = Mock.now - Config.police.afk
 run(5000)
@@ -68,7 +68,7 @@ assert(target.dead and not target.botLevel)
 Mock.source = hunter.id
 Mock.builtin("playerDamage", target.id)
 run(Config.medic.respawnDelay + Config.tick)
-assert(Mock.last(1, "cnr:med:hospital") and target.loot == 0 and target.money == 500 - Config.medic.hospitalFee)
+assert(Mock.last(1, "cnr:med:hospital") and target.loot == 0 and target.money == 490)
 assert(target.stars == 0 and target.bounty == 0 and hunter.money == 0 and hunter.xp == 0)
 Mock.fire(1, "cnr:med:up")
 assert(not target.botDown and not target.dead)

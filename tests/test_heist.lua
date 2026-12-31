@@ -112,7 +112,7 @@ local before = cop.money
 hold(Config.rewardCooldown, c, d, cop)
 Mock.fire(3, "cnr:arrest:start", 4)
 hold(Config.police.arrestTime + Config.tick, c, d, cop)
-assert(CnR.jailed(c) and not c.job and cop.money == before, "zamiana ról nie omija limitu pary")
+assert(CnR.able(c) and not c.job and cop.money == before, "zabicie blokuje też odwrotny areszt")
 assert(d.job and CnR.vaultId)
 Mock.fire(5, "cnr:med:down")
 assert(not d.job and not CnR.vaultId and not Mock.last(3, "cnr:alarm")[2])

@@ -1,4 +1,4 @@
--- Brzegi freeroam: złe dane, dwóch graczy naraz, śmierć/więzienie, wyjście, jedna wypłata i zapis na resourceStop.
+-- Brzegi freeroam: złe dane, dwóch graczy naraz, śmierć, wyjście, jedna wypłata i zapis na resourceStop.
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "shared/text_police", "shared/text_medic",
   "shared/text_work", "shared/text_service", "shared/text_party", "shared/text_progress", "shared/text_achievements",
   "shared/text_freeroam", "shared/text_drift", "server/core", "server/sha256", "server/data", "server/role",
@@ -41,12 +41,10 @@ local gain, xpGain = Config.stash.money + Config.stash.allMoney, Config.stash.xp
 assert(b.money - mb == gain and c.money - mc == gain and b.xp - xb == xpGain and c.xp - xc == xpGain, "dwóch naraz po razie")
 Mock.run(Config.tick * 4)
 assert(b.money - mb == gain and c.money - mc == gain and b.xp - xb == xpGain, "kolejne ticki bez drugiej wypłaty")
--- śmierć i więzienie blokują mug i skrytkę
+-- śmierć blokuje mug i skrytkę
 local md = d.money; at(d, place); CnR.setDead(d, true); Mock.run(Config.tick * 4)
 fire(d, "cnr:mug"); assert(d.money == md and d.loot == 0 and said(d, "not_now") == 1, "martwy nic nie robi")
-CnR.setDead(d, false); d.cooldowns.jail = Mock.now + Config.police.jailTime; Mock.run(Config.tick * 4)
-fire(d, "cnr:mug"); assert(d.money == md and d.loot == 0 and said(d, "not_now") == 2, "więzień nic nie robi")
-d.cooldowns.jail = nil
+CnR.setDead(d, false)
 -- wyjście gracza przed tickiem skrytki nic nie płaci
 at(d, place); Mock.builtin("playerDisconnect", d.id); Mock.run(Config.tick * 4)
 assert(d.money == md and not CnR.players[d.id], "wyjście w trakcie bez wypłaty")
