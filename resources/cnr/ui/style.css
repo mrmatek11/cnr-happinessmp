@@ -456,3 +456,48 @@ form label span { display: block; font-size: .86rem; color: var(--dim); margin-b
 .wheel .center .weapon-icon { width: 4rem; height: 3.2rem; margin: 0; vertical-align: 0; }
 .wheel .center b { font-size: 1.05rem; line-height: 1.15; }
 .wheel .center small { color: var(--accent); font-size: 1.05rem; font-weight: 700; }
+
+/* Próbny dialog garażu w menu głównym. */
+.classic .panel.main {
+  width: min(36rem, 94vw); max-height: 88vh; overflow: hidden;
+  font: bold 1rem/1.3 Tahoma, Arial, sans-serif; color: #fff;
+  text-shadow: 1px 1px 1px #000; background: #070808df;
+  border: 2px solid #050505; border-radius: .45rem;
+  box-shadow: inset 0 0 0 1px #ffffff38, 0 5px 16px #0007;
+}
+.classic header { padding: .6rem .8rem; background: linear-gradient(#262626,#101010); border-bottom: 1px solid #555; gap: .75rem; }
+.classic .identity { gap: .65rem; }
+.classic header h1, .classic .logo { font: bold 1.06rem Tahoma, Arial, sans-serif; text-shadow: inherit; }
+.classic .logo { border: 0; border-right: 1px solid #777; transform: none; padding: 0 .65rem 0 0; color: #ffce68; }
+.classic .capacity { margin-left: auto; color: #ffce68; }
+.classic .close kbd { background: none; color: #bbb; font: bold .85rem Arial; }
+.classic .panel.main main { padding: .6rem .75rem .4rem; background: none; }
+.classic .panel.main .items { background: transparent; }
+.classic .columns, .classic .panel.main .fleet .item {
+  display: grid; grid-template-columns: 2.45rem 1fr 8.4rem 7rem; gap: 0;
+  align-items: center; padding: .4rem .65rem; min-height: 2.05rem;
+}
+.classic .columns { color: #ffce68; font-size: .92rem; }
+.classic .fleet .right, .classic .fleet .name { display: contents; }
+.classic .fleet .name .dot { display: none; }
+.classic .fleet .name .number { color: #aaa; }
+.classic .fleet .status { text-align: left; color: #90e987; font-size: .95rem; }
+.classic .fleet .outside:not(:focus) .status { color: #83caff; }
+.classic .fleet .right small { color: #ccc; font-size: .94rem; }
+.classic .items li + li { border: none; }
+.classic .item { font: inherit; text-shadow: inherit; }
+.classic .fleet li:nth-child(odd) { background: #ffffff09; }
+.classic .item:hover { background: #ffffff20; }
+.classic .item:focus { background: linear-gradient(#c13332, #8b1319); box-shadow: inset 0 0 0 1px #ec69647a; }
+.classic .fleet .item:focus :is(.number, small, .status), .classic .item:focus, .classic .item:focus .name { color: white; }
+.classic [data-k=carhelp] { display: flex; justify-content: center; gap: .6rem; padding: .9rem 0 .35rem; border-top: 1px solid #ffffff30; }
+.classic .panel.main [data-k=carhelp] .item { padding: .35rem .85rem; min-height: 2rem; border-radius: .26rem; border: 1px solid #848484; background: linear-gradient(#484848,#1a1a1a); font-size: .9rem; }
+.classic [data-k=carhelp] .right { display: none; }
+.classic .panel.main [data-k=carhelp] .item:is(:focus,:hover) { border-color: #ffce68; color: #ffce68; }
+.classic footer, .classic .controls { text-align: center; background: transparent; border: none; font-size: .86rem; }
+.classic footer { color: #ffce68; min-height: 2rem; }
+.classic footer.bad { color: #ffa299; }
+.classic .controls { background: #0007; padding: .6rem; }
+.classic .hints { justify-content: center; }
+.classic .controls kbd { text-shadow: none; }
+.classic [data-k=carhelp] { flex-wrap: wrap; }

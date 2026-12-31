@@ -415,31 +415,33 @@ const VIEWS = {
   // Auta są pierwsze na liście, więc strzałka w dół i Enter od razu przywołują wybrane.
   mycars() {
     const s = st(), { owned, slots, free } = carInfo(), civ = s.role === "civ";
+    const classic = S.menu === "main";
     const canSell = S.menu === "dealer" || S.menu === "base";
     const reason = civ ? null : t("ui_need_civ"), out = S.activeCar && owned.some(car => car.key === S.activeCar);
     const model = car => list(S.catalog.cars).find(c => c.key === car.key);
     return [
-      head(t("ui_tab_mycars"), t("ui_slots", free, slots)),
+      classic ? owned.length > 0 && h("div.columns", null, h("span", null, "#"), h("span", null, t("ui_classic_model")),
+        h("span", null, t("ui_classic_class")), h("span", null, t("ui_classic_status"))) : head(t("ui_tab_mycars"), t("ui_slots", free, slots)),
       !civ && note(reason, "civ"),
       !owned.length && note(t("ui_no_cars"), "none"),
-      owned.length > 0 && h("ul.items.fleet", { "data-k": "fleet" }, owned.map(car => {
+      owned.length > 0 && h("ul.items.fleet", { "data-k": "fleet" }, owned.map((car, index) => {
         const active = S.activeCar === car.key, group = model(car)?.group;
-        return item(car.key, "callcar", car.key, [h("i.dot", { style: "background:" + colourHex(car.colour) }), t("item_" + car.key)],
+        return item(car.key, "callcar", car.key, [classic && h("span.number", null, String(index + 1).padStart(2, "0")), h("i.dot", { style: "background:" + colourHex(car.colour) }), t("item_" + car.key)],
           [group && h("small", null, t("ui_" + group)), h("span.status", null, t(active ? "ui_out" : "ui_parked"))],
-          { reason, desc: t(active ? "ui_recall" : "ui_call"), cls: active ? "outside" : "" });
+          { reason, desc: t(active ? "ui_recall" : "ui_call") + (classic ? " · " + t("item_" + car.key) : ""), cls: active ? "outside" : "" });
       })),
       h("ul.items", { "data-k": "carhelp" },
-        out && civ && item("park", "park", "", t("ui_park"), null, { reason: needClean() }),
+        out && civ && item("park", "park", "", t("ui_park") + (classic ? " " + t("item_" + S.activeCar) : ""), null, { reason: needClean() }),
         civ && owned.length > 0 && item("garage", "garage", "", t("ui_garage"), null, { desc: t("ui_garage_note") }),
         item("mechanic", "fun", "cnr:mech:request", t("ui_mechanic"), null, { desc: t("ui_mechanic_note") })),
-      !canSell && civ && free > 0 && !s.stars && S.catalog.useKey && note(t("ui_base_cars", S.catalog.useKey), "base"),
+      !classic && !canSell && civ && free > 0 && !s.stars && S.catalog.useKey && note(t("ui_base_cars", S.catalog.useKey), "base"),
       canSell && owned.length > 0 && [head(t("ui_sell")), h("ul.items", { "data-k": "sell" }, owned.flatMap(car => {
         const price = money(Math.floor(num(model(car)?.price) * num(S.catalog.sell)));
         return [item("sell-" + car.key, "confirm", "sell:" + car.key, t("item_" + car.key), price, { reason }),
           S.confirm === "sell:" + car.key && h("li.sure", { "data-k": "sure" }, h("p", null, t("ui_sell_confirm", price)),
             button(t("ui_sell"), "sell", car.key, { cls: "danger" }), button(t("ui_cancel"), "unconfirm", ""))];
       }))],
-      !canSell && owned.length ? note(t("ui_sell_where"), "where") : null,
+      !classic && !canSell && owned.length ? note(t("ui_sell_where"), "where") : null,
     ];
   },
 
