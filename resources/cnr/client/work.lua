@@ -164,7 +164,7 @@ CnR.hear("cnr:event", function(kind, x, y, z, msLeft, radius)
   -- uciekający się rusza: sam znacznik, bez koła na ziemi i bez trasy
   local size = kind ~= "manhunt" and (ring and radius or Config.event.radius) + 0.0 or nil
   targets.event = { kind = kind, x = x + 0.0, y = y + 0.0, z = z + 0.0, size = size }
-  CnR.marker("event", x, y, z, 1, size ~= nil)
+  CnR.marker("event", x, y, z, 1, size ~= nil and not CnR.hasRoute("event")) -- nie zabiera trasy pracy, wyścigu ani garażu
 end)
 
 CnR.hear("cnr:weapon:give", function(id, ammo, issue, count)

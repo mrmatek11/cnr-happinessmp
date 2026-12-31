@@ -150,6 +150,8 @@ function CnR.placeBlip(place, sprite, kind)
   return blip
 end
 
+local routed = {} -- klucze znaczników z trasą GPS
+
 -- Znacznik na mapie; ten sam klucz przesuwa istniejący. sprite: https://happinessmp.net/docs/game/blips
 function CnR.marker(key, x, y, z, sprite, route, colour)
   local blip = markers[key]
@@ -161,17 +163,26 @@ function CnR.marker(key, x, y, z, sprite, route, colour)
   blip = Game.AddBlipForCoord(x + 0.0, y + 0.0, z + 0.0)
   Game.ChangeBlipSprite(blip, sprite)
   if route then Game.SetRoute(blip, true) end
+  routed[key] = route or nil
   if colour then Game.ChangeBlipColour(blip, colour) end
   markers[key] = blip
 end
 
 function CnR.routeTo(key, enabled)
-  if markers[key] then Game.SetRoute(markers[key], enabled) end
+  if not markers[key] then return end
+  Game.SetRoute(markers[key], enabled)
+  routed[key] = enabled or nil
+end
+
+-- Czy GPS prowadzi już do czegoś innego niż `key`. Gra pokazuje jedną trasę, więc nowa zabrałaby starą.
+function CnR.hasRoute(key)
+  for other in pairs(routed) do if other ~= key then return true end end
+  return false
 end
 
 function CnR.unmark(key)
   if markers[key] then Game.RemoveBlip(markers[key]) end
-  markers[key] = nil
+  markers[key], routed[key] = nil, nil
 end
 
 CnR.onStop(function()

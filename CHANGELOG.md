@@ -3,6 +3,7 @@
 ## 0.7.22
 
 - Redzone na mapie są czerwone, bezpieczna strefa zielona, a tereny gangów i poszukiwani mają kolory z menu. Wcześniej numery kolorów były z innej tabeli gry. NIESPRAWDZONE w grze.
+- Zdarzenie na mieście nie zabiera już trasy GPS pracy, wyścigu ani garażu. Widać tylko jego ikonę. NIESPRAWDZONE w grze.
 - W warsztacie przy bazie stoi Sultan z otwartą maską, a na placu dodatkowe Futo. Ruiner i Hakumai z tych miejsc nigdy się nie pojawiały, bo były za duże. NIESPRAWDZONE w grze.
 
 ## 0.7.21
