@@ -9,6 +9,13 @@
 - Listy ekipy i gangu zajmują mniej miejsca. Przycisk opuszczenia ekipy jest obok przycisku wysyłania wiadomości.
 - W sklepie z bronią saldo jest obok opisu. W profilu widać ramkę przycisku „Wszystkie odblokowania”.
 - Na HUD-zie karta gracza jest szersza, panel zadań niższy, a klawisze na dole są w jednym wierszu.
+- Cel i podpowiedź E są wyśrodkowane nad klawiszami. Gdy brakuje miejsca, widać mniej powiadomień. Najnowsze zostają na ekranie, starsze czekają na swoją kolej.
+- W salonie przycisk kupna znów jest pomarańczowy. W panelu admina przyciski zajmują dwa rzędy, więc widać listę graczy.
+- Przyciski admina, gangu i ekipy mają cienkie ramki. „Wyrzuć” mieści się obok gracza. Wygląd — NIESPRAWDZONE w grze.
+- Przy logowaniu widać nowości z wersji 0.7.18 i 0.7.19 po polsku i angielsku.
+- Jeśli po nieudanej wymianie gra nie usunie nowego auta, klient ponawia usuwanie i do tego czasu nie tworzy kolejnego.
+- Po zmianie roli spóźniona odmowa nie wznawia zamówienia. Serwer ponawia też przywołanie radiowozu przez /service. Przed kolejną próbą widać odliczanie, a powód odmowy pojawia się po ostatniej próbie.
+- Jeśli kara skończy się podczas logowania, gracz nie trafia już do więzienia po pojawieniu się na mapie.
 
 ## 0.7.18
 

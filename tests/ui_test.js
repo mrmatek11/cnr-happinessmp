@@ -200,6 +200,13 @@ async function shoot(page, name) {
   }
 }
 
+async function framed(page, selector) {
+  ok(await page.locator(selector).evaluateAll(buttons => buttons.length > 0 && buttons.every(b => {
+    const s = getComputedStyle(b);
+    return s.borderTopStyle === "solid" && parseFloat(s.borderTopWidth) === 1;
+  })), "cienka ramka " + selector);
+}
+
 const tests = {
   async "wysokość menu i jeden wiersz klawiszy przy 1280 px"() {
     for (const lang of ["pl", "en"]) {
@@ -482,6 +489,14 @@ const tests = {
     eq(await page.locator("nav [data-arg=admin]").count(), 0, "zwykły gracz nie widzi zakładki");
     await emit(page, "admin", sample.admin);
     await tab(page, "admin");
+    await framed(page, ".actions .btn");
+    ok(await page.locator("main").evaluate(main => {
+      const buttons = [...main.querySelectorAll(".actions .btn")];
+      const players = main.querySelector("[data-k=players]").getBoundingClientRect();
+      return buttons.length === 7 && new Set(buttons.map(b => b.offsetTop)).size === 2 &&
+        buttons.every(b => b.offsetWidth < main.clientWidth / 2) &&
+        !main.scrollTop && players.height > 0 && players.bottom <= main.getBoundingClientRect().bottom;
+    }), "dwa rzędy akcji i lista graczy bez przewijania");
     await calls(page);
     const press = key => page.click(`.actions [data-k=${key}]`);
     await press("kick");
@@ -677,6 +692,7 @@ const tests = {
     await reason("cavalcade", lua.pl.ui_need_level.replace("%d", 9));
     eq(await text(page, ".pick [data-arg=cavalcade] small"), lua.pl.ui_missing_xp.replace("%d", 400), "XP do auta");
     await reason("manana", "");
+    eq(await buy.evaluate(b => getComputedStyle(b).backgroundColor), "rgb(255, 177, 62)", "pomarańczowe tło kupna");
     await emit(page, "state", state({ money: 100 }));
     await reason("manana", lua.pl.ui_need_money.replace("%s", "$1\u00a0700"));
     await buy.click({ force: true });
@@ -1118,6 +1134,7 @@ const tests = {
     await emit(page, "state", state());
 
     await tab(page, "party");
+    await framed(page, "main .btn");
     eq(await page.locator("[data-act=kick]").count(), 2, "lider wyrzuca");
     eq(await page.locator("[data-act=invite]").count(), 2, "zaprosić można tylko wolnych");
     await page.click("[data-act=invite][data-arg='4']");
@@ -1146,6 +1163,7 @@ const tests = {
     await fill(page, { gang: {}, state: state({ money: 4000 }) });
     await menu(page, "main");
     await tab(page, "gang");
+    await framed(page, "[data-form=gang] .btn");
     eq(await sends(page), [["cnr:gang", "menu"]], "zakładka prosi o dane");
     await page.fill("[name=name]", "Nocne Wilki");
     await page.fill("[name=tag]", "WLK");
@@ -1160,6 +1178,13 @@ const tests = {
     await shoot(page, "gang-brak");
     await emit(page, "gang", sample.gang);
     eq(await page.locator("[data-act=gangaccept]").count(), 0, "z gangiem nie ma zaproszenia");
+    await framed(page, "main .btn");
+    ok(await page.locator('.acts [data-arg^="kick:"]').evaluateAll(kicks => kicks.length === 2 && kicks.every(k => {
+      const r = k.getBoundingClientRect(), row = k.closest(".row");
+      const name = row.querySelector("bdi").getBoundingClientRect();
+      return r.top === k.parentElement.firstElementChild.getBoundingClientRect().top &&
+        r.top < name.bottom && r.bottom > name.top && r.right <= row.getBoundingClientRect().right;
+    })), "Wyrzuć obok gracza i pozostałych akcji");
     await shoot(page, "gang-szef");
     await page.click("[data-arg='promote:" + XSS + "']");
     await page.click("[data-act=confirm][data-arg='kick:" + XSS + "']");
@@ -1539,12 +1564,41 @@ const tests = {
       await emit(page, "job", { kind: "patrol", text: lua[lang].ui_first_note });
       await emit(page, "prompt", { text: lua[lang].ui_first_note, key: "LB", pad: true });
       await check("job");
+      ok(await page.evaluate(() => {
+        const rect = q => document.querySelector(q).getBoundingClientRect();
+        const center = r => (r.left + r.right) / 2;
+        return [rect(".objective"), rect(".prompt")].every(r =>
+          Math.abs(center(r) - center(rect(".keyline"))) < 1 && r.left >= rect(".me").right);
+      }), "cel i podpowiedź na osi klawiszy, poza kartą gracza");
       await emit(page, "job", {});
       for (let i = 1; i <= 5; i++) await emit(page, "toast", { text: `{55FF55}${i}. ` + lua[lang].ui_wearing });
       await check("notes5short");
       await page.evaluate(() => { S.notes = []; });
       for (let i = 1; i <= 5; i++) await emit(page, "toast", { text: `{55FF55}${i}. ` + lua[lang].ui_first_rob });
       await check("notes5");
+      if (w === 1280 && lang === "pl" && size === "115") {
+        ok(await page.locator(".notes").evaluate(notes =>
+          notes.getBoundingClientRect().bottom < document.querySelector(".prompt").getBoundingClientRect().top),
+        "powiadomienia nad podpowiedzią bez aktywnego zadania");
+        await emit(page, "job", sample.job);
+        ok(await page.locator(".notes").evaluate(notes => {
+          const r = notes.getBoundingClientRect();
+          return notes.childElementCount < 5 && notes.lastElementChild.innerText.includes("5. ") &&
+            [".objective", ".prompt", ".keyline"].every(q => r.bottom < document.querySelector(q).getBoundingClientRect().top);
+        }), "długie powiadomienia kończą się nad celem, najnowsze zostaje");
+        ok(await page.evaluate(() => {
+          const seen = new Set();
+          while (S.notes.length) {
+            for (const el of document.querySelectorAll(".toast")) seen.add(el.dataset.k);
+            const waiting = S.notes.filter(n => !n.until);
+            if (waiting.length === S.notes.length) return false;
+            S.notes = waiting;
+            render();
+          }
+          return seen.size === 5;
+        }), "po zwolnieniu miejsca wracają starsze powiadomienia");
+        await emit(page, "job", {});
+      }
       await page.evaluate(() => { S.notes = []; render(); });
       await check("after", 1);
       ok(!await page.locator(".goals.tight, .goals.away").count(), "po powiadomieniach wraca cały " + w);

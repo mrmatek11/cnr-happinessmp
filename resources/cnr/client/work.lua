@@ -385,7 +385,7 @@ CnR.hear("cnr:car:spawn", function(name, colour, key, colour2, gloss, livery, ex
       Events.CallRemote("cnr:car:failed", { issue, text or "cancelled" })
       if garageIssue then lastHealth = -1 end -- szkody z czasu ładowania zgłosi jeszcze raz
     end
-    if text then CnR.show(text) end
+    if text and (spot or not issue) then CnR.show(text) end
   end
   CnR.thread(function()
     local model = CnR.loadModel(name)

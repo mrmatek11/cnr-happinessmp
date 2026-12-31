@@ -442,7 +442,9 @@ CnR.marker("b", 1, 2, 3, 1)
 Mock.fire(0, "cnr:car:spawn", Config.cars.comet.model, -1)
 Mock.run(500)
 assert(called("CreateCar") == 1)
-Client.natives.DoesVehicleExist = function() return true end
+local gone = {}
+Client.natives.DeleteCar = function(h) gone[h] = true end
+Client.natives.DoesVehicleExist = function(h) return not gone[h] end
 Client.natives.GetCarCoordinates = function() return 5.0, 6.0, 7.0 end
 CnR.spawned = true
 Mock.builtin("scriptInit")

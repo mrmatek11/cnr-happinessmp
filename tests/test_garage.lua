@@ -142,6 +142,16 @@ Client.calls = {}
 me = { x = 0.0, y = 0.0, z = 0.0 }
 n.GetNthClosestCarNodeWithHeading = function(_, _, _, i) return true, (i-1)*8.0, 0.0, 0.0, 0.0 end
 n.IsAreaOccupied = function(x) return x < 10 end
+local cars, handle, refuseOld, refuseAll = {}, 0, true, false
+n.CreateCar = function()
+  handle = handle + 1
+  cars[handle] = true
+  return handle
+end
+n.DoesVehicleExist = function(h) return cars[h] == true end
+n.DeleteCar = function(h)
+  if not refuseAll and not (refuseOld and h == 1) then cars[h] = nil end
+end
 local function street()
   hear("spawn", "BLISTA", 27, "blista", -1, -1, -1, -1, -1, 44)
   Mock.run(500)
@@ -161,11 +171,34 @@ n.IsAreaOccupied = function() return true end
 street()
 assert(count("CreateCar") == 1 and count("DeleteCar") == 0)
 n.IsAreaOccupied = function() return false end
-n.DeleteCar = function() end
 n.IsCarDead = function() return false end
 street()
 local failed, id = Client.count(Client.sent, "cnr:car:failed")
-assert(count("CreateCar") == 2 and count("DeleteCar") == 2 and failed > 0 and id.args[1] == 44, "stare auto nie zniknęło: nowe wycofane")
+assert(cars[1] and not cars[2] and handle == 2 and failed > 0 and id.args[1] == 44)
+refuseAll = true
+street()
+assert(cars[1] and cars[3])
+street()
+assert(handle == 3, "bez kolejnego auta przed sprzątnięciem")
+refuseAll = false
+Mock.run(Config.pos.interval + 500)
+assert(cars[1] and not cars[3])
+refuseOld = false
+street()
+assert(not cars[1] and cars[4] and handle == 4)
+
+refuseAll = true
+n.SetCarOnGroundProperly = function() return false end
+street()
+assert(cars[4] and cars[5])
+n.SetCarOnGroundProperly = function() return true end
+street()
+assert(handle == 5, "nieudane ustawienie auta też wymaga sprzątnięcia")
+-- gra nigdy go nie skasuje: po chwili oddajemy je grze i można wzywać dalej
+Mock.run(Config.carCall.giveUp + 2 * Config.pos.interval)
+refuseAll = false
+street()
+assert(cars[5] and not cars[4] and cars[6] and handle == 6, "nieusuwalne auto nie blokuje wezwań na zawsze")
 -- gra nie utworzyła nowego: stare zostaje
 local deleted, create = count("DeleteCar"), n.CreateCar
 n.CreateCar = function() return 0 end
@@ -173,5 +206,6 @@ street()
 assert(count("DeleteCar") == deleted)
 n.CreateCar = create
 n.IsCarDead = function() return true end
+refuseAll = true
 street()
-assert(count("CreateCar") == 4 and count("MarkCarAsNoLongerNeeded") == 1, "wrak nie blokuje nowego auta")
+assert(handle == 7 and cars[7] and count("MarkCarAsNoLongerNeeded") == 2, "wrak nie blokuje nowego auta")

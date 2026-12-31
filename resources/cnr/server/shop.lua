@@ -26,7 +26,10 @@ local function cancelCall(p)
   p.carCall = nil
   if not p.leaving then CnR.send(p, "cnr:car:wait", 0) end
 end
-CnR.onReset(cancelCall)
+CnR.onReset(function(p)
+  cancelCall(p)
+  p.carUndo, p.carRetries = nil, nil
+end)
 
 CnR.on("cnr:car:health", { CnR.int(1), CnR.num() }, { role = "civ" }, function(p, id, health)
   local car = p.garageTruck
@@ -139,7 +142,7 @@ end)
 -- Powód z zamkniętej listy idzie do logu (numer gracza, powód, zaokrąglona pozycja, bez nicku i IP).
 CnR.on("cnr:car:failed", { CnR.int(1), CnR.oneOf({ "garage_failed", "car_blocked", "garage_busy", "cancelled" }) }, {}, function(p, issue, reason)
   local undo = p.carUndo
-  if not undo or undo.id ~= issue then return end
+  if not undo or undo.id ~= issue or undo.role ~= p.role then return end
   p.carUndo = nil
   local truck = undo.truck
   if truck and p.role == "civ" and CnR.ownedCar(p, truck.car_key) then
@@ -155,7 +158,8 @@ CnR.on("cnr:car:failed", { CnR.int(1), CnR.oneOf({ "garage_failed", "car_blocked
     p.carRetries = nil
     return CnR.say(p, reason)
   end
-  p.carCall = { role = p.role, car = undo.car, key = undo.key, due = System.GetTime() + cfg.retryDelay }
+  p.carCall = { role = undo.role, car = undo.car, key = undo.key, due = System.GetTime() + cfg.retryDelay }
+  CnR.send(p, "cnr:car:wait", cfg.retryDelay)
 end)
 
 local function deliver(p, call)
@@ -163,18 +167,21 @@ local function deliver(p, call)
   if not CnR.position(p) then return CnR.say(p, "work_no_pos") end
   if not available(car) then return CnR.say(p, "not_available") end
   if key then
+    if p.role ~= "civ" then return CnR.say(p, "car_blocked") end
     local owned = ownedCar(p, key)
     if not owned then return CnR.say(p, "car_not_owned") end
     if owned.health == 0 then return CnR.say(p, "truck_wreck", key, car.recovery) end
     local old = p.garageTruck
-    local undo = { truck = old, issue = old and old.issue, car = car, key = key }
+    local undo = { role = call.role, truck = old, issue = old and old.issue, car = car, key = key }
     owned.issue = CnR.carIssue(p)
     undo.id, p.carUndo = owned.issue, undo
     p.garageTruck = car.group == "trucks" and owned or nil
     CnR.send(p, "cnr:car:spawn", car.model, owned.colour, key, owned.colour2, owned.gloss, owned.livery, owned.extras, owned.health, owned.issue)
   else
     if CnR.rankOf(p) < car.level then return CnR.say(p, "low_rank", car.level) end
-    CnR.send(p, "cnr:car:spawn", car.model, -1, "", -1, -1, -1, -1, -1, CnR.carIssue(p))
+    local issue = CnR.carIssue(p)
+    p.carUndo = { id = issue, role = call.role, car = car }
+    CnR.send(p, "cnr:car:spawn", car.model, -1, "", -1, -1, -1, -1, -1, issue)
   end
   p.parking = nil
   -- Także odbiór z parkingu nie może od razu zastąpić wydanego auta.

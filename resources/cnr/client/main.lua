@@ -423,7 +423,12 @@ function CnR.removeRide(car, pending, stopped)
   if CnR.rideBusy(car) and not Game.IsCarDead(car) then
     if stopped then Game.MarkCarAsNoLongerNeeded(car) else pending[car] = true end
   else
-    pending[car] = nil
     Game.DeleteCar(car)
+    if not Game.DoesVehicleExist(car) then pending[car] = nil; return end
+    -- Gra odmówiła: próbujemy dalej, ale nie w nieskończoność, bo czekające auto blokuje następne wezwania.
+    local since = type(pending[car]) == "number" and pending[car] or System.GetTime()
+    local quit = stopped or System.GetTime() - since >= Config.carCall.giveUp
+    if quit then Game.MarkCarAsNoLongerNeeded(car) end
+    pending[car] = not quit and since or nil
   end
 end

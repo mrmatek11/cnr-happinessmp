@@ -13,26 +13,36 @@ local function hear(...) Mock.fire(0, "cnr:car:spawn", ...) end
 Mock.builtin("scriptInit")
 CnR.spawned = true
 
-local nextHandle = 100
--- state: nil, "puste", "cialo", "wrak", "kradziez", "gracz", "kolega". Zwraca numer starego auta.
+local current, cars = 100, { [100] = true }
+CnR.dispatchCar(current, "blista")
+n.CreateCar = function()
+  current = current + 1
+  cars[current] = true
+  return current
+end
+n.DoesVehicleExist = function(h) return cars[h] == true end
+n.DeleteCar = function(h) cars[h] = nil end
+
 local function spawn(state, ...)
-  local h = nextHandle
-  nextHandle = nextHandle + 1
-  CnR.dispatchCar(nil)
+  local h = current
   Client.sent, Client.log, Client.calls = {}, {}, {}
   n.IsCharInCar = function(char, car) return state == "gracz" and car == h end
   n.IsCarDead = function() return state == "wrak" end
   n.GetDriverOfCar = function()
+    if state == "brak" then return nil end
+    if state == "minus" then return -1 end
+    if state == "martwy" then return 8 end
     if state == "gracz" then return 1 end
     if state == "kradziez" or state == "kolega" then return 7 end
     return 0
   end
   n.DoesCharExist = function(ped) return ped > 0 end
-  n.IsThisPedAPlayer = function() return state == "kolega" end
-  n.GetNumberOfPassengers = function() return state == "cialo" and 1 or 0 end
-  if state then CnR.dispatchCar(h, "blista") end
+  n.IsCharDead = function(ped) return ped == 8 end
+  n.IsThisPedAPlayer = function() return state == "kolega" or state == "martwy" end
+  n.GetNumberOfPassengers = function() return (state == "cialo" or state == "wrak") and 1 or 0 end
   hear(...)
   Mock.run(2500)
+  assert(next(cars) == current and not next(cars, current), "zostało tylko bieżące auto")
   return h
 end
 
@@ -40,6 +50,11 @@ end
 spawn("puste", "BLISTA", 27, "blista", -1, -1, -1, -1, -1, 44)
 assert(count("CreateCar") == 1 and Client.count(Client.sent, "cnr:car:failed") == 0, "puste auto: postawione")
 assert(Client.log[#Client.log]:find("car:spawn model=BLISTA ok ") and Client.log[#Client.log]:find("exists=yes"), "puste auto: log")
+
+for _, state in ipairs({ "brak", "minus", "martwy" }) do
+  local old = spawn(state, "BLISTA", 27, "blista", -1, -1, -1, -1, -1, 44)
+  assert(not cars[old] and count("CreateCar") == 1, state)
+end
 
 -- inny gracz prowadzi stare auto: nie wolno go skasować
 spawn("kolega", "BLISTA", 27, "blista", -1, -1, -1, -1, -1, 44)
@@ -54,8 +69,8 @@ spawn("wrak", "BLISTA", 27, "blista", -1, -1, -1, -1, -1, 44)
 assert(count("CreateCar") == 1, "wrak z ciałem: postawione")
 
 -- auto zabrane przez przechodnia: żywy kierowca-ped nie blokuje
-spawn("kradziez", "BLISTA", 27, "blista", -1, -1, -1, -1, -1, 44)
-assert(count("CreateCar") == 1 and Client.count(Client.sent, "cnr:car:failed") == 0, "kradzież: postawione")
+local stolen = spawn("kradziez", "BLISTA", 27, "blista", -1, -1, -1, -1, -1, 44)
+assert(count("CreateCar") == 1 and Client.count(Client.sent, "cnr:car:failed") == 0 and not cars[stolen], "kradzież: postawione")
 assert(Client.log[#Client.log]:find("car:spawn model=BLISTA ok "), "kradzież: log")
 
 -- gracz siedzi w starym aucie: nadal odmowa z powodem

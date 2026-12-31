@@ -69,6 +69,39 @@ function goals(g) {
     h("div.line", null, h("small", null, g.note), h("b", null, `${money(g.reward.money)} · ${num(g.reward.xp)} XP`)));
 }
 
+function fitNotes() {
+  const notes = document.querySelector("#app .notes");
+  if (!notes) return;
+  const bottom = document.querySelector("#app .bottom");
+  if (bottom) {
+    const limit = bottom.getBoundingClientRect().top - 8;
+    while (notes.childElementCount > 1 && notes.getBoundingClientRect().bottom > limit) {
+      notes.firstElementChild.remove();
+    }
+    const excess = notes.getBoundingClientRect().bottom - limit;
+    if (excess > 0) notes.style.top = (notes.offsetTop - Math.ceil(excess)) + "px";
+  }
+  // Czas czytania biegnie tylko dla widocznych wiadomości.
+  const now = Date.now(), hidden = S.notes.length - notes.childElementCount;
+  S.notes.forEach((note, i) => {
+    const key = "note" + note.id;
+    if (i < hidden) {
+      if (note.until) {
+        clearTimeout(timeouts[key]);
+        delete timeouts[key];
+        note.ms = Math.max(0, note.until - now);
+        note.until = null;
+      }
+    } else if (!note.until) {
+      note.until = now + note.ms;
+      later(key, note.ms, () => {
+        S.notes = S.notes.filter(n => n !== note);
+        delete timeouts[key];
+      });
+    }
+  });
+}
+
 // Przy braku miejsca zostaje samo bieżące zadanie.
 function fitGoals() {
   const el = document.querySelector("#app .goals");
@@ -181,7 +214,7 @@ function view() {
     menu(),
     // w grze pod stanem konta, w menu i przed logowaniem na dole ekranu
     S.notes.length > 0 && h("div.notes", { "data-k": "notes", class: S.menu || !S.state ? "low" : "", role: "status" },
-      S.notes.map(n => h("div.toast", { "data-k": "n" + n.id, class: n.icon, style: "--life:" + n.ms + "ms" },
+      S.notes.slice(S.menu && S.menuNotes ? -9 : -5).map(n => h("div.toast", { "data-k": "n" + n.id, class: n.icon, style: "--life:" + n.ms + "ms" },
         tile(n.topic), h("div", null, rich(n.text))))));
 }
 
@@ -197,6 +230,7 @@ function describe() {
 function render() {
   const before = document.activeElement;
   morph(document.getElementById("app"), view());
+  fitNotes();
   fitGoals();
   syncPreview();
   if (S.menu && (S.unfocused || before !== document.body && !before.isConnected)) focusFirst(); // fokus nie może zginąć
@@ -605,11 +639,8 @@ const RECEIVE = {
     // kolor całego tekstu przejmuje kafelek z ikoną
     const note = { id: ++noteId, text: text.replace(/^\{[0-9a-f]{6}\}/i, ""), icon, topic: topic(d.key, icon), ms: 3500 + 50 * text.length };
     const same = text => text.replace(/\d+\.\.\.$/, ""); // odliczanie 3... 2... 1... to jedno powiadomienie
-    S.notes = [...S.notes.filter(n => same(n.text) !== same(note.text)), note].slice(S.menu ? -9 : -5); // powtórka zastępuje starą
-    later("note" + note.id, note.ms, () => {
-      S.notes = S.notes.filter(n => n !== note);
-      delete timeouts["note" + note.id];
-    });
+    S.menuNotes = !!S.menu;
+    S.notes = [...S.notes.filter(n => same(n.text) !== same(note.text)), note];
   },
   levelup: d => { S.levelup = d; later("levelup", 7000, () => { S.levelup = null; }); },
 };
