@@ -233,6 +233,7 @@ local function enter(player, row, message, save)
   if player.role == "cop" then CnR.giveVest(player) end -- wraca do przerwanego zadania
   CnR.sendCars(player)
   CnR.sendVests(player)
+  CnR.sendKits(player)
   CnR.enterProgress(player)
   if CnR.muted(player) then CnR.send(player, "cnr:mute", player.cooldowns.mute - System.GetTime()) end
   CnR.say(player, message, player.name)
@@ -285,6 +286,7 @@ CnR.on("cnr:hello", {}, { guest = true }, function(player)
   CnR.sendState(player)
   CnR.sendCars(player)
   CnR.sendVests(player)
+  CnR.sendKits(player)
   CnR.enterProgress(player)
 end)
 

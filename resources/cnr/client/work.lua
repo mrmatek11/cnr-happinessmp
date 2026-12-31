@@ -213,6 +213,47 @@ function CnR.truckIssue(handle)
   return handle == car and exists() and truckIssue or 0
 end
 
+-- własne auto z garażu z numerem wydania (nie ciężarówka z kursu)
+function CnR.kitCar()
+  if garageIssue and exists() then return car, garageIssue end
+end
+
+local kitIssue
+local function kitStop(send)
+  if not kitIssue then return end
+  local issue = kitIssue
+  kitIssue = nil
+  CnR.timer("kit", 0)
+  if send then Events.CallRemote("cnr:kit:cancel", { issue }) end
+end
+
+function CnR.useKit(key)
+  local goods = Config.goods[key]
+  local handle, issue = CnR.kitCar()
+  if not goods or not goods.kit or not handle then return CnR.show("kit_no_car") end
+  local x, y, z = Game.GetCarCoordinates(handle)
+  Events.CallRemote("cnr:kit:use", { issue, x, y, z })
+end
+
+CnR.hear("cnr:kit:start", function(issue, ms)
+  kitIssue = issue
+  CnR.timer("kit", ms)
+end)
+
+CnR.hear("cnr:kit:cancel", function(issue)
+  if kitIssue == issue then kitStop(false) end
+end)
+
+CnR.hear("cnr:kit:done", function(issue, health)
+  if kitIssue ~= issue then return end
+  local handle = garageIssue == issue and exists() and car or nil
+  kitStop(false)
+  if not handle then return end
+  -- NIESPRAWDZONE w grze: tylko stan karoserii i silnika, bez FixCar; wgniecenia zostają.
+  Game.SetCarHealth(handle, health)
+  Game.SetEngineHealth(handle, health + 0.0)
+end)
+
 -- własny driftowóz, jeśli stoi w grze (client/drift.lua)
 function CnR.driftCar()
   if privateKey and Config.cars[privateKey].group == "drift" and exists() then return car end
@@ -486,8 +527,17 @@ Events.Subscribe("scriptInit", function()
   CnR.loop(function()
     local reportedAt, garageCheck = 0, 0
     while true do
-      local _, char
-      if CnR.spawned then _, char = CnR.me() end
+      local id, char
+      if CnR.spawned then id, char = CnR.me() end
+      if kitIssue and CnR.spawned then
+        local handle = garageIssue == kitIssue and exists() and car or nil
+        local ok = handle and not Game.IsPlayerDead(id) and not Game.IsCharInAnyCar(char) and not CnR.inCustody()
+        if ok then
+          local x, y, z = Game.GetCarCoordinates(handle)
+          ok = CnR.distance(CnR.here(char), { x = x, y = y, z = z }) <= Config.carHealth.kitDistance
+        end
+        if not ok then kitStop(true) end
+      end
       local drawing = markCar(char)
       if System.GetTime() >= garageCheck then
         garageCheck = System.GetTime() + Config.pos.interval

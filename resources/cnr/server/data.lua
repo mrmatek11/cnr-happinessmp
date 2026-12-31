@@ -31,6 +31,10 @@ Database.Execute([[CREATE TABLE IF NOT EXISTS vests (
   account_id INTEGER NOT NULL, vest TEXT NOT NULL, count INTEGER NOT NULL,
   PRIMARY KEY (account_id, vest)
 )]], {})
+Database.Execute([[CREATE TABLE IF NOT EXISTS kits (
+  account_id INTEGER NOT NULL, kit TEXT NOT NULL, count INTEGER NOT NULL,
+  PRIMARY KEY (account_id, kit)
+)]], {})
 Database.Execute([[CREATE TABLE IF NOT EXISTS looks (
   account_id INTEGER NOT NULL, skin INTEGER NOT NULL, parts TEXT NOT NULL,
   PRIMARY KEY (account_id, skin)
@@ -409,6 +413,34 @@ end
 
 function CnR.sendVests(player)
   CnR.sendUi(player, "vests", { list = (CnR.vestsOf(player)) })
+end
+
+-- zestawy naprawcze w ekwipunku: { repairkit = 1 } i ile razem
+function CnR.kitsOf(player)
+  local kits, total = {}, 0
+  for _, row in ipairs(Database.Select("SELECT kit, count FROM kits WHERE account_id = ? AND count > 0", { player.account })) do
+    kits[row.kit], total = row.count, total + row.count
+  end
+  return kits, total
+end
+
+function CnR.addKit(player, key)
+  return Database.Execute([[INSERT INTO kits (account_id, kit, count) VALUES (?, ?, 1)
+    ON CONFLICT (account_id, kit) DO UPDATE SET count = count + 1]], { player.account, key }) == 1
+end
+
+-- Zestaw znika i auto rośnie w jednej transakcji; wraka i auta z >= progiem nie rusza.
+function CnR.useKit(player, key, carKey, health)
+  return transaction(function()
+    return Database.Execute("UPDATE kits SET count = count - 1 WHERE account_id = ? AND kit = ? AND count > 0",
+      { player.account, key }) == 1
+      and Database.Execute([[UPDATE cars SET health = ? WHERE account_id = ? AND car_key = ?
+        AND health >= ? AND health < ?]], { health, player.account, carKey, Config.carHealth.wreckBelow, health }) == 1
+  end)
+end
+
+function CnR.sendKits(player)
+  CnR.sendUi(player, "kits", { list = (CnR.kitsOf(player)) })
 end
 
 function CnR.sendCars(player)

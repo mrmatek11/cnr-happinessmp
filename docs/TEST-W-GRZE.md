@@ -23,6 +23,7 @@ Do pierwszych prób wystarczy jeden PC. Wypłaty zależne od IP sprawdź na dwó
 3. Bez pieniędzy na ubezpieczenie wezwij zniszczone zwykłe auto: przyjeżdża ledwo jeżdżące (`Config.carHealth.limp`, NIESPRAWDZONE: sprawdź, czy nie płonie i da się jeździć). Ciężarówka nadal wymaga `/recover` u dyspozytora.
 4. Z dwoma autami w garażu uszkodź oba. Napraw jedno u mechanika, potem drugie w warsztacie: zapis zmienia się tylko we właściwym aucie (po numerze wydania). Sprawdź, że zapłata za naprawę innego auta niczego nie podnosi.
 5. Sprawdź PL i EN: stan przy aucie, przycisk ubezpieczalni, listę z kluczami strzałek, wszystkie dzisiejsze akcje oraz kafelki M po trzy w rzędzie. Sprawdź kłamliwy klient: starszy numer wydania i wzrost stanu są odrzucane.
+6. Kup zestaw naprawczy w warsztacie (dwa i próba trzeciego), uszkodź prywatne auto poniżej 60% i użyj go z M → Ekwipunek stojąc obok przywołanego auta. Sprawdź pasek 8 s, stan 60% i zniknięcie jednej sztuki; odejdź, wsiądź albo zgiń w trakcie i sprawdź, że sztuka zostaje, a auto się nie naprawia. Wrak i stan >= 60% odmawiają (wrak: ubezpieczalnia). Ciężarówka z kursu i cudze auto odmawiają.
 
 ### 0.7.11 — przywołanie (dojazd własnego auta potwierdzony)
 

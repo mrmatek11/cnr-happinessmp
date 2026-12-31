@@ -92,7 +92,7 @@ local function sorted(items, kind)
   local list = {}
   for key, item in pairs(items) do
     list[#list + 1] = { key = key, kind = kind, price = item.price, level = item.level, group = item.group,
-      places = item.places, episode = item.episode, armour = item.armour }
+      places = item.places, episode = item.episode, armour = item.armour, kit = item.kit }
   end
   table.sort(list, function(a, b)
     if a.level ~= b.level then return a.level < b.level end
@@ -116,7 +116,7 @@ local function catalog()
   end
   return {
     cars = sorted(Config.cars, "car"), weapons = sorted(Config.weapons, "weapon"), goods = sorted(Config.goods, "goods"),
-    starterCars = Config.starterCars, carGroups = Config.carGroups, skins = skins, serviceCars = Config.serviceCars, colours = Config.carColours, sell = Config.carSell, slots = Config.carSlots, vestLimit = Config.vestLimit,
+    starterCars = Config.starterCars, carGroups = Config.carGroups, skins = skins, serviceCars = Config.serviceCars, colours = Config.carColours, sell = Config.carSell, slots = Config.carSlots, vestLimit = Config.vestLimit, kitLimit = Config.kitLimit,
     maxLevel = Config.maxLevel, maxStars = #Config.wanted.levels, partySize = Config.party.size,
     passwordMin = Config.account.minPassword, passwordMax = Config.account.maxPassword,
     market = { stars = Config.market.stars, price = Config.market.price },
@@ -228,6 +228,10 @@ CnR.onPage("send", function(event, ...)
       account.tryKey = false
       pcall(Events.CallRemote, event, { ... })
     end
+    return
+  end
+  if event == "cnr:kit:use" then
+    if CnR.useKit then CnR.useKit(...) end
     return
   end
   if event == "cnr:weapon:buy" or event == "cnr:role:pick" or event == "cnr:skin" then CnR.reportAmmo() end

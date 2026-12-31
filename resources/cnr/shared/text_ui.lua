@@ -73,6 +73,10 @@ local texts = {
   ui_vest_none = { pl = "Brak zapasu. Kamizelki kupisz w sklepie z bronią.", en = "No spares. Buy vests at a gun store." },
   ui_vest_hint = { pl = "Załóż kamizelkę.", en = "Put the vest on." },
   ui_vest_worn = { pl = "Masz na sobie co najmniej tak dobrą.", en = "The one you wear is at least as good." },
+  ui_kits = { pl = "Zestawy naprawcze", en = "Repair kits" },
+  ui_kit_none = { pl = "Brak zestawu. Kupisz go w warsztacie.", en = "No repair kit. Buy one at a workshop." },
+  ui_kit_hint = { pl = "Użyj przy swoim przywołanym aucie z garażu. Podnosi stan do 60% w 8 s.", en = "Use next to your own summoned garage car. Raises condition to 60% in 8 s." },
+  ui_use = { pl = "Użyj", en = "Use" },
   ui_no_weapons = { pl = "Nie masz broni.", en = "You have no weapons." },
   ui_weapon_held = { pl = "W ręku", en = "In hand" },
   ui_police_arms = { pl = "Broń służbowa", en = "Service weapons" },
@@ -218,7 +222,7 @@ local texts = {
   ui_need_job = { pl = "Najpierw skończ zadanie", en = "Finish your job first" },
   ui_hint_car = { pl = "Obejrzyj, wybierz kolor i kup. Przywołaj z bazy lub menu.", en = "Preview, pick a colour and buy. Call from the base or menu." },
   ui_hint_weapon = { pl = "Kupujesz broń lub uzupełniasz amunicję.", en = "Buy a weapon or refill its ammo." },
-  ui_hint_goods = { pl = "Kupujesz i od razu używasz.", en = "You buy it and use it at once." },
+  ui_hint_goods = { pl = "Jedzenie, apteczka i naprawa działają od razu. Reszta trafia do Ekwipunku.", en = "Food, first aid and repairs work at once. The rest goes to Equipment." },
   ui_hint_outfit = { pl = "Płacisz za każdą zmianę stroju.", en = "You pay every time you change outfit." },
   ui_hint_uniform = { pl = "Stroje służbowe są darmowe.", en = "Service uniforms are free." },
 
@@ -323,6 +327,7 @@ local texts = {
   timer_ticket = { pl = "Mandat", en = "Ticket" },
   timer_pickup = { pl = "Odbiór towaru", en = "Pickup" },
   timer_smuggle = { pl = "Dostawa", en = "Delivery" },
+  timer_kit = { pl = "Naprawa", en = "Repair" },
 }
 
 local places = {
@@ -413,6 +418,7 @@ local items = {
   m4 = { "Karabinek", "Carbine" }, sniper = { "Karabin snajperski", "Sniper rifle" },
   snack = { "Przekąska", "Snack" }, medkit = { "Apteczka", "First aid kit" }, light = { "Lekka kamizelka", "Light vest" },
   heavy = { "Ciężka kamizelka", "Heavy vest" }, repair = { "Naprawa i mycie", "Repair and wash" },
+  repairkit = { "Zestaw naprawczy", "Repair kit" },
 }
 
 local skins = {

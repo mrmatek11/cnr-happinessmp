@@ -29,6 +29,7 @@ local function available(item)
 end
 
 local ownedCar = CnR.ownedCar
+local coord = CnR.num(-Config.pos.limit, Config.pos.limit)
 local garageIssue = 0
 
 local function cancelCall(p)
@@ -145,6 +146,11 @@ CnR.on("cnr:goods:buy", { CnR.str(16) }, { alive = true }, function(player, key)
     if not CnR.addMoney(player, -goods.price, function() return CnR.addVest(player, key) end) then return CnR.say(player, "payment_failed") end
     CnR.sendVests(player)
     CnR.say(player, "vest_bought", name, goods.price)
+  elseif goods.kit then -- zestaw naprawczy także idzie do ekwipunku, użycie z M > Ekwipunek
+    if select(2, CnR.kitsOf(player)) >= Config.kitLimit then return CnR.say(player, "kit_full", Config.kitLimit) end
+    if not CnR.addMoney(player, -goods.price, function() return CnR.addKit(player, key) end) then return CnR.say(player, "payment_failed") end
+    CnR.sendKits(player)
+    CnR.say(player, "kit_bought", name, goods.price)
   else
     if not CnR.addMoney(player, -goods.price) then return CnR.say(player, "payment_failed") end
     if goods.repair then player.repairPaid = true end -- które auto, powie klient w cnr:car:repaired
@@ -159,6 +165,78 @@ CnR.on("cnr:vest:wear", { CnR.str(16) }, { alive = true, cooldown = 2000 }, func
   if not goods or not goods.armour or not CnR.useVest(player, key) then return CnR.say(player, "not_available") end
   CnR.send(player, "cnr:goods:give", key)
   CnR.sendVests(player)
+end)
+
+local kitCfg = Config.carHealth
+local function kitCancel(p)
+  local kit = p.kit
+  if not kit then return end
+  p.kit = nil
+  CnR.send(p, "cnr:kit:cancel", kit.issue)
+end
+CnR.onReset(kitCancel)
+
+-- Zestaw naprawczy: 8 s przy własnym przywołanym aucie; czas i stan liczy serwer, sztuka schodzi przy końcu.
+-- NIESPRAWDZONE w grze: serwer nie widzi auta, wierzy numerowi wydania i pozycji auta od klienta.
+local function kitBlocked(p, kit)
+  if p.dead or not p.onFoot or (CnR.arrested and CnR.arrested(p)) or (CnR.inRedzone and CnR.inRedzone(p)) then return true end
+  local car = p.garageTruck
+  if not car or car ~= kit.car or car.issue ~= kit.issue or p.job and p.job.own == car.car_key then return true end
+  return not CnR.near(p, kit, kitCfg.kitDistance)
+end
+
+CnR.on("cnr:kit:use", { CnR.int(1), coord, coord, coord }, { alive = true }, function(player, issue, x, y, z)
+  if player.kit then return end
+  if select(2, CnR.kitsOf(player)) <= 0 then return CnR.say(player, "not_available") end
+  if not player.onFoot then return CnR.say(player, "kit_no_car") end
+  if (CnR.arrested and CnR.arrested(player)) or (CnR.inRedzone and CnR.inRedzone(player)) then return CnR.say(player, "not_now") end
+  local car = player.garageTruck
+  if not car or car.issue ~= issue or player.job and player.job.own == car.car_key then
+    return CnR.say(player, "kit_no_car")
+  end
+  if not CnR.near(player, { x = x, y = y, z = z }, kitCfg.kitDistance) then return CnR.say(player, "too_far") end
+  local full = CnR.carFull(car.car_key)
+  if CnR.carWrecked(car.health) then return CnR.say(player, "kit_wreck") end
+  local health = car.health < 0 and full or car.health
+  if health >= kitCfg.kitHealth then return CnR.say(player, "kit_good", math.floor(kitCfg.kitHealth * 100 / full)) end
+  player.kit = { car = car, issue = issue, x = x, y = y, z = z, due = System.GetTime() + kitCfg.kitTime }
+  CnR.send(player, "cnr:kit:start", issue, kitCfg.kitTime)
+end)
+
+CnR.on("cnr:kit:cancel", { CnR.int(1) }, { cooldown = 0 }, function(player, issue)
+  if player.kit and player.kit.issue == issue then kitCancel(player) end
+end)
+
+CnR.every(Config.tick, function()
+  local now = System.GetTime()
+  for _, p in pairs(CnR.players) do
+    local kit = p.kit
+    if kit and kitBlocked(p, kit) then
+      kitCancel(p)
+    elseif kit and now >= kit.due then
+      p.kit = nil
+      local car = kit.car
+      local full = CnR.carFull(car.car_key)
+      local health = car.health < 0 and full or car.health
+      local pct = math.floor(kitCfg.kitHealth * 100 / full)
+      if CnR.carWrecked(car.health) then
+        CnR.send(p, "cnr:kit:cancel", kit.issue)
+        CnR.say(p, "kit_wreck")
+      elseif health >= kitCfg.kitHealth then
+        CnR.send(p, "cnr:kit:cancel", kit.issue)
+        CnR.say(p, "kit_good", pct)
+      elseif CnR.useKit(p, "repairkit", car.car_key, kitCfg.kitHealth) then
+        car.health = kitCfg.kitHealth
+        CnR.send(p, "cnr:kit:done", kit.issue, kitCfg.kitHealth)
+        CnR.sendKits(p)
+        CnR.sendCars(p)
+        CnR.say(p, "kit_done", pct)
+      else
+        CnR.send(p, "cnr:kit:cancel", kit.issue)
+        CnR.say(p, "payment_failed")
+      end
+    end
+  end
 end)
 
 local cfg = Config.carCall

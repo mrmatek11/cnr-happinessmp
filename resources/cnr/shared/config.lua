@@ -154,12 +154,15 @@ Config = {
         sniper  = { id = 17, ammo = 30,  price = 15000, level = 20 },
     },
     vestLimit = 3,                  -- tyle kamizelek razem w ekwipunku
+    kitLimit = 2,                   -- tyle zestawów naprawczych razem w ekwipunku
     goods = {                       -- drobne zakupy; places = typy miejsc, w których są w ofercie
         snack  = { places = { food = true, bar = true, club = true }, price = 30, level = 1, health = 60 },
         medkit = { places = { shop = true, hospital = true }, price = 120, level = 1, health = 200 },
         light  = { places = { guns = true, police = true }, price = 400,  level = 3, armour = 50 },
         heavy  = { places = { guns = true, police = true }, price = 1000, level = 7, armour = 100 },
         repair = { places = { garage = true }, price = 250, level = 1, repair = true },
+        -- zestaw naprawczy: kupno w warsztacie, limit Config.kitLimit; użycie z M > Ekwipunek (server/shop.lua)
+        repairkit = { places = { garage = true }, price = 300, level = 1, kit = true },
     },
 
     wanted = {
@@ -736,6 +739,9 @@ Config = {
         insuranceMin = 200,
         insuranceMax = 2000,
         limp = 300,              -- zniszczone zwykłe auto bez naprawy przyjeżdża ledwo jeżdżące; NIESPRAWDZONE w grze
+        kitHealth = 600,         -- zestaw naprawczy podnosi stan do 60% (600 z 1000), nigdy nie obniża
+        kitTime = 8000,          -- naprawa zestawem w ms
+        kitDistance = 6,         -- gracz najwyżej tyle metrów od własnego przywołanego auta
     },
     garage = { places = { base = true, garage = true, dealer = true }, carDistance = 12, sprite = 79, carLabel = 80 },
     -- Lakiernia w miejscach typu garage. Płaci się za każdą zmienioną rzecz, prywatne auto zapamiętuje wygląd.

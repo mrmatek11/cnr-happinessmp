@@ -39,7 +39,7 @@ Mandat kosztuje $150. Do upływu 15 s można zapłacić z banku i gotówki razem
 
 Szpital pobiera raz 2% sumy banku i zachowanej gotówki, zaokrąglone w dół do dolara, najwyżej $2000. Najpierw płacisz z banku. Łup pozostawiony na ziemi nie wchodzi do rachunku. Przy $0, $100 i $150 000 zapłacisz odpowiednio $0, $2 i $2000. Pomoc medyka i odrodzenie na zasadach redzone pozostają darmowe.
 
-Naprawa kosztuje $250. W warsztacie lakier kosztuje $400, połysk $150, malowanie $500, dodatki $200, a zgubienie policji dodatkowo $500 za gwiazdkę (do 3, raz na 10 min). Za sprzedaż auta wraca połowa ceny zaokrąglona w dół. Garaż ma jedno miejsce na starcie i kolejne co trzy poziomy. Parkowanie nic nie kosztuje.
+Naprawa kosztuje $250. Zestaw naprawczy w warsztacie kosztuje $300 (najwyżej 2 w ekwipunku) i podnosi stan przywołanego auta z garażu do 60%; pełną naprawę robi mechanik albo warsztat. W warsztacie lakier kosztuje $400, połysk $150, malowanie $500, dodatki $200, a zgubienie policji dodatkowo $500 za gwiazdkę (do 3, raz na 10 min). Za sprzedaż auta wraca połowa ceny zaokrąglona w dół. Garaż ma jedno miejsce na starcie i kolejne co trzy poziomy. Parkowanie nic nie kosztuje.
 
 Ubezpieczalnia w M → Moje auta naprawia zniszczone zwykłe auto (stan 0 albo poniżej 10% pełnego, `Config.carHealth.wreckBelow`) do pełna za 10% ceny auta, najmniej $200 i najwięcej $2000 (`Config.carHealth.insuranceRate`, `insuranceMin`, `insuranceMax`). Przykładowo Blista $250, Faggio $200, drogie auto $2000. Ciężarówki nadal odzyskuje się u dyspozytora za `recovery` ze swojej ceny. Zniszczone zwykłe auto bez opłaty można wezwać: przyjeżdża z `Config.carHealth.limp` (NIESPRAWDZONE w grze). Mechanik i warsztat naprawiają zapisany stan właściwego auta.
 

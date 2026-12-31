@@ -67,7 +67,7 @@ W salonie lub bazie kup auto i wybierz kolor. W **M → Moje auta** przywołaj j
 - **Zniszczone auto (0% albo poniżej 10%)** ma przycisk **Ubezpieczalnia: $X**. Koszt to 10% ceny auta, najmniej $200 i najwięcej $2000. Po zapłacie stan wraca do pełna i auto wzywa się zwykłym przyciskiem. Dotyczy to zwykłych aut; ciężarówki odzyskujesz u dyspozytora za swoje `recovery` (`/recover KLUCZ`). NIESPRAWDZONE w grze.
 - Zniszczone zwykłe auto można też wezwać bez ubezpieczenia: przyjeżdża ledwo jeżdżące z zapisanym stanem z `Config.carHealth.limp` (powyżej progu podpalenia; NIESPRAWDZONE w grze). Nie zastępuje to naprawy — zapisany stan dalej jest zniszczony. Stary wrak w świecie znika przy nowym aucie. Nikt nie zostaje bez auta.
 
-Gdy auto jest uszkodzone, wybierz **M → Moje auta → Wezwij mechanika** albo wpisz `/mechanic` i zostań przy aucie. Naprawa nic Cię nie kosztuje. Bez mechanika w grze kupisz ją w warsztacie za $250. Mechanik i warsztat naprawiają zapisany stan właściwego auta (po numerze wydania), nie innego z garażu, i nie podnoszą wraku.
+Gdy auto jest uszkodzone, wybierz **M → Moje auta → Wezwij mechanika** albo wpisz `/mechanic` i zostań przy aucie. Naprawa nic Cię nie kosztuje. Bez mechanika w grze kupisz ją w warsztacie za $250. Zestaw naprawczy z warsztatu ($300, najwyżej 2 sztuki, M → Ekwipunek) podnosi stan przywołanego auta z garażu do co najmniej 60% po 8 s stania obok; wraka i stanu co najmniej 60% nie naprawia, a odejście, wejście do auta albo śmierć przerywa i nie zużywa sztuki. Mechanik i warsztat naprawiają zapisany stan właściwego auta (po numerze wydania), nie innego z garażu, i nie podnoszą wraku.
 
 ## Warsztat
 

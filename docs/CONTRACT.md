@@ -96,6 +96,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | orderedAt, reviver, billed, waiting | ms, table, bool, bool | tylko medic.lua: rozkaz wstania, kto podnosi, czy szpital już policzył, czy czeka na medyka |
 | wreck, mechCalls | {x, y, z, since, called, fix}/nil, bool | tylko mech.lua: uszkodzone auto gracza (od kiedy, czy wezwano mechanika, fix: numer rozkazu -> kto i kiedy naprawia); czy mechanik ma niepustą listę |
 | repairPaid, carPending | bool/nil, int/nil | tylko shop.lua: opłacona naprawa czeka na `cnr:car:repaired`; numer wydania czeka na `cnr:car:ready` |
+| kit | table/nil | tylko shop.lua: trwająca naprawa zestawem: { car, issue, x, y, z, due }; przerwanie nie zużywa sztuki |
 | garageTruck | wiersz/nil | tylko shop.lua: prywatne auto z bieżącym numerem wydania (zwykłe z garażu albo ciężarówka); szkody i naprawa dotyczą tylko jego |
 | movedAt | ms | ostatni ruch; stojący policjant nie zajmuje miejsca w limicie |
 | deathCop | player/nil | najbliższy żywy policjant w chwili śmierci, do rozliczenia spóźnionych obrażeń |
@@ -305,7 +306,7 @@ Najwyżej `party.size` osób, tylko zalogowani, w pamięci serwera (wyjście z g
 
 Serwer co `Config.tick` sprawdza, czy może zaproponować pierwszy kurs przez `CnR.firstTruck`: raz na połączenie, zdarzeniem `cnr:trucker:first` (ms, zapłata) do klienta. Kurs rusza dopiero po odpowiedzi `cnr:trucker:first` (bez argumentów) przed upływem `Config.trucker.firstWait`, a brak odpowiedzi znaczy "nie". Propozycja wychodzi, gdy cywil spełnia `CnR.free`, ma świeżą pozycję, nie ma gwiazdek i minęła przerwa. Czat podaje zapłatę, XP i `/quit`. Po rezygnacji lub porażce kolejny kurs w tej sesji tylko na żądanie.
 
-CnR.ownedCar(p, key) zwraca wiersz lub nil. CnR.damageTruck(p, car, value) obniża stan (tylko w dół), CnR.fixTruck(p, issue) cofa szkody właściwego auta po naprawie, CnR.restoreTruck(p, key) przywraca tylko wrak ciężarówki. Stan zwykłych aut: `Config.carHealth` (`full`, `wreckBelow`, `insuranceRate`, `insuranceMin`, `insuranceMax`, `limp`); `CnR.carWrecked(health)`, `CnR.insuranceFee(key)`, `CnR.insureCar(p, key)`. Uszkodzenie silnika jest liczbowo tym samym stanem co karoseria (klient bierze mniejsze z obu). CnR.truckDesk(p) zwraca pobliski punkt.
+CnR.ownedCar(p, key) zwraca wiersz lub nil. CnR.damageTruck(p, car, value) obniża stan (tylko w dół), CnR.fixTruck(p, issue) cofa szkody właściwego auta po naprawie, CnR.restoreTruck(p, key) przywraca tylko wrak ciężarówki. Stan zwykłych aut: `Config.carHealth` (`full`, `wreckBelow`, `insuranceRate`, `insuranceMin`, `insuranceMax`, `limp`, `kitHealth`, `kitTime`, `kitDistance`); `CnR.carWrecked(health)`, `CnR.insuranceFee(key)`, `CnR.insureCar(p, key)`. Zestawy naprawcze: `Config.kitLimit`, tabela `kits`, `CnR.kitsOf(p)`, `CnR.addKit(p, key)`, `CnR.useKit(p, key, carKey, health)` (sztuka i stan auta w jednej transakcji), `CnR.sendKits(p)`. Uszkodzenie silnika jest liczbowo tym samym stanem co karoseria (klient bierze mniejsze z obu). CnR.truckDesk(p) zwraca pobliski punkt.
 
 Własne ciężarówki (0.6.0, NIESPRAWDZONE w grze). Grupa trucks, klucz = model małymi literami. cnr:car:buy także u każdego dyspozytora. cnr:trucker:own (ID oferty) jak cnr:trucker:load, ale wymaga sprawnego auta z cars. W serii zostaje ten sam najem lub job.own. orders.pay to najem (pierwsza dostawa bez potrącenia według truck_stats), ownPay przed potrąceniem, key wskazuje auto. Potrącenie przed premią firmy.
 cnr:trucker:recover (klucz) przy dyspozytorze przywraca wrak ciężarówki w transakcji z opłatą. cnr:car:health (numer wydania garażowego, stan) i raporty kursu mogą tylko obniżać stan wydanego auta. Serwer nie widzi uszkodzeń bez raportu klienta. Spawn garażowy dodaje stan i numer (także zwykłym autom), spawn kursu własnym autem dodaje klucz, stan i wygląd z warsztatu. /load ID own i /recover KLUCZ.
@@ -382,6 +383,8 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:goods:buy` | goodsKey | alive | typ miejsca z `places` albo baza, poziom, kasa. Naprawa zapisuje stan prywatnego auta (zwykłego albo ciężarówki) dopiero po `cnr:car:repaired` |
 | `cnr:car:repaired` | issue:int | bez cooldownu | po `cnr:goods:give` z naprawą: numer wydania naprawionego prywatnego auta (zwykłego z garażu albo ciężarówki z kursu), 0 = inne auto. Jedno na opłatę; zgodny numer cofa zapisane szkody (`CnR.fixTruck`), wraka nie rusza |
 | `cnr:vest:wear` | goodsKey z `armour` | alive | zakłada kamizelkę z ekwipunku (tabela `vests`), raz na 2 s; klient dostaje `cnr:goods:give` |
+| `cnr:kit:use` | issue:int, x, y, z:num | alive | zestaw z ekwipunku (tabela `kits`), pieszo, bez aresztu i poza redzone, do `Config.carHealth.kitDistance` od własnego przywołanego auta z garażu (`player.garageTruck.issue`, nie ciężarówka z kursu), nie wrak (poniżej `wreckBelow`) i stan poniżej `kitHealth`; serwer mierzy `kitTime` i wysyła `cnr:kit:start`. Sztuka schodzi dopiero przy końcu, w transakcji z zapisem stanu (`CnR.useKit`). Klient podaje tylko numer wydania i pozycję auta |
+| `cnr:kit:cancel` | issue:int | - | przerwanie naprawy zestawem (odejście od auta, wejście do auta, śmierć); sztuka zostaje |
 | `cnr:goods:buy` | goodsKey | alive | Kamizelka trafia do ekwipunku, razem najwyżej `Config.vestLimit`. typ miejsca z `places` albo baza, poziom, kasa. Naprawa zapisuje stan ciężarówki dopiero po `cnr:car:repaired` |
 | `cnr:car:repaired` | issue:int | bez cooldownu | po `cnr:goods:give` z naprawą: numer wydania naprawionej własnej ciężarówki (z garażu albo z kursu), 0 = inne auto. Jedno na opłatę; zgodny numer cofa zapisane szkody (`CnR.fixTruck`), wraka nie rusza |
 | `cnr:car:ready` | issue:int | - | klient postawił auto z `cnr:car:spawn`; 0 = wydanie bez numeru. Raz na wydanie zalicza odbiór auta (`CnR.did` "car") |
@@ -518,6 +521,9 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:goods:give` | goodsKey | dodaj zdrowie, pancerz albo napraw i umyj auto (używane, a pieszo to, którym gracz przyjechał do warsztatu). Po naprawie odpowiedz `cnr:car:repaired` |
 | `cnr:weapon:give` | weaponId, ammo, issue?, count? | liczba docelowa. Tylko prywatna broń cywila ma numer wydania. Broń służbowa, redzone i admin są poza rozliczeniem |
 | `cnr:vest` | armour | kamizelka służbowa: dopełnia do tej wartości, 0 zdejmuje |
+| `cnr:kit:start` | issue, ms | timer kit: naprawa zestawem trwa |
+| `cnr:kit:cancel` | issue | przerwanie bez zużycia sztuki; timer kit zero |
+| `cnr:kit:done` | issue, health | ustaw `Game.SetCarHealth` i `Game.SetEngineHealth` na health (skonfigurowane `kitHealth`, np. 600), bez `FixCar` |
 | `cnr:job` | kind, x, y, z, [msLeft] | cel zadania, dla vault, delivery, blooddrop, pickup, truck i smuggle także czas etapu, kind = "" usuwa |
 | `cnr:bike:route` | numer | GPS do toru |
 | `cnr:bike:go` | numer | Sanchez, odliczanie, lokalne przeszkody i timery gold, silver, bronze |
@@ -561,6 +567,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `achievements` | {tasks: [{key, tier, progress, goal, money, xp}], top: [{key, rows: [{name, score}]}]} najbliższy lub ostatni próg i pierwsza piątka tygodnia przy otwarciu zakładki | serwer achievements |
 | `events` | {kind, ms, hour, bonus, record?: {name, time}, drift?: {best, top: [{name, score}]}} = trwa i tyle zostało; bez kind: za ms następne; hour i bonus (%) = godzina zdarzeń; record = rekord najbliższej trasy wyścigu, puste name = brak; przy otwarciu Rozrywki | serwer director |
 | `vests` | {list: {light?, heavy?}}: ile kamizelek w ekwipunku; po wejściu, zakupie i założeniu | serwer data, shop |
+| `kits` | {list: {repairkit?}}: ile zestawów naprawczych w ekwipunku; po wejściu, zakupie i użyciu | serwer data, shop |
 | `redzones` | {ms?, closing?, metres?, always: [{key, metres}], top: [{name, kills}]}; bez ms ruchoma zamknięta, metres "?" bez pozycji; przy otwarciu Rozrywki | serwer redzone |
 | `garage` | {active?: klucz auta} po zmianie aktywnego prywatnego pojazdu. Przycisk `garage` przełącza GPS, `park` prosi o schowanie | klient work |
 | `workshop` | {car: klucz albo "-", look: [kolor, drugi, połysk, malowanie, dodatki], liveries, extras: [numery]}; {} = brak auta. Strona woła `workshop` z "open", "off", "look" i pięcioma liczbami (podgląd, -1 = bez zmian) albo "buy" i 0/1 (zgubienie policji) | klient workshop |
@@ -664,6 +671,10 @@ CREATE TABLE IF NOT EXISTS bans (
 CREATE TABLE IF NOT EXISTS vests (
   account_id INTEGER NOT NULL, vest TEXT NOT NULL, count INTEGER NOT NULL,
   PRIMARY KEY (account_id, vest)
+);
+CREATE TABLE IF NOT EXISTS kits (
+  account_id INTEGER NOT NULL, kit TEXT NOT NULL, count INTEGER NOT NULL,
+  PRIMARY KEY (account_id, kit)
 );
 CREATE TABLE IF NOT EXISTS starter_cars (
   account_id INTEGER PRIMARY KEY,
@@ -802,7 +813,7 @@ Gracz w poprzednim sprawnym aucie lub obecność pasażera blokuje wymianę. Sam
 
 Auto czekające na usunięcie blokuje kolejne wydania. Klient sprawdza je co `Config.pos.interval` i czeka na opróżnienie sprawnego auta. Gdy `DeleteCar` zawodzi przez `Config.carCall.giveUp` (10 s od pierwszej nieudanej próby), klient wywołuje `MarkCarAsNoLongerNeeded` i usuwa auto z kolejki. Dalsze sprzątanie należy do gry.
 
-Stan zapisują wszystkie prywatne auta cywila (`cars.health`); uszkodzenie silnika idzie za ogólnym stanem (klient wysyła mniejsze z karoserii i silnika). Zwykłe auto zniszczone (0 albo poniżej `Config.carHealth.wreckBelow`) naprawia ubezpieczalnia w M → Moje auta za 10% ceny, min. $200, maks. $2000 (`Config.carHealth`), w jednej transakcji z płatnością; bez opłaty zniszczone zwykłe auto przyjeżdża z `Config.carHealth.limp` (NIESPRAWDZONE w grze: próg podpalenia). Ciężarówki korzystają z `/recover` u dyspozytora jak dotąd. Mechanik i warsztat (po opłacie) cofają zapisane szkody właściwego auta po numerze wydania (`CnR.fixTruck`), a wzrost stanu przyjmuje też tylko ubezpieczalnia; powtórne wezwanie, zamiana, /quit, wyjście i śmierć stanu nie zmieniają. Klient sprawdza wnętrze, pasażerów i wolne węzły drogi. Serwer widzi trafienia graczy, nie widzi auta ani przemilczanego wraku.
+Stan zapisują wszystkie prywatne auta cywila (`cars.health`); uszkodzenie silnika idzie za ogólnym stanem (klient wysyła mniejsze z karoserii i silnika). Zwykłe auto zniszczone (0 albo poniżej `Config.carHealth.wreckBelow`) naprawia ubezpieczalnia w M → Moje auta za 10% ceny, min. $200, maks. $2000 (`Config.carHealth`), w jednej transakcji z płatnością; bez opłaty zniszczone zwykłe auto przyjeżdża z `Config.carHealth.limp` (NIESPRAWDZONE w grze: próg podpalenia). Ciężarówki korzystają z `/recover` u dyspozytora jak dotąd. Mechanik i warsztat (po opłacie) cofają zapisane szkody właściwego auta po numerze wydania (`CnR.fixTruck`), a wzrost stanu przyjmuje też tylko ubezpieczalnia; powtórne wezwanie, zamiana, /quit, wyjście i śmierć stanu nie zmieniają. Zestaw naprawczy z warsztatu ($300, limit `Config.kitLimit`) podnosi stan przywołanego auta z garażu do `Config.carHealth.kitHealth` po `kitTime` ms stania do `kitDistance` m, w jednej transakcji z zużyciem sztuki (`kits`); przerwanie, wrak i stan >= progu nie zużywają sztuki. Klient po `cnr:kit:done` ustawia karoserię i silnik bez `FixCar`. Klient sprawdza wnętrze, pasażerów i wolne węzły drogi. Serwer widzi trafienia graczy, nie widzi auta ani przemilczanego wraku.
 
 ## Pokoje postaci 0.7.12 (NIESPRAWDZONE w grze)
 

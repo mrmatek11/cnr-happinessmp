@@ -235,6 +235,7 @@ const VIEWS = {
     if (!d) return [note(t("ui_loading"), "loading")];
     const armour = num(d.armour), weapons = list(d.weapons);
     const spare = list(S.catalog.goods).filter(g => g.armour && num(obj(S.vests)[g.key]) > 0);
+    const kits = list(S.catalog.goods).filter(g => g.kit && num(obj(S.kits)[g.key]) > 0);
     const locked = level => rank < level;
     const arms = list(obj(S.catalog.police).arms), vests = list(obj(S.catalog.police).vests);
     return [
@@ -244,6 +245,10 @@ const VIEWS = {
       !spare.length && note(t("ui_vest_none"), "novests"),
       spare.length > 0 && h("ul.items", { "data-k": "vests" }, spare.map(v => item("vest-" + v.key, "vest", v.key, t("item_" + v.key),
         h("b", null, `×${num(obj(S.vests)[v.key])}`), { reason: armour >= v.armour ? t("ui_vest_worn") : null, desc: t("ui_vest_hint") }))),
+      head(t("ui_kits"), `${kits.reduce((sum, k) => sum + num(obj(S.kits)[k.key]), 0)} / ${num(S.catalog.kitLimit)}`),
+      !kits.length && note(t("ui_kit_none"), "nokits"),
+      kits.length > 0 && h("ul.items", { "data-k": "kits" }, kits.map(k => item("kit-" + k.key, "kit", k.key, t("item_" + k.key),
+        h("b", null, `×${num(obj(S.kits)[k.key])} · ${t("ui_use")}`), { desc: t("ui_kit_hint") }))),
       !weapons.length && note(t("ui_no_weapons"), "none"),
       weapons.length > 0 && h("ul.items", { "data-k": "weapons" }, weapons.map(w => {
         const icon = weaponIcon(w.key);
