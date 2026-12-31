@@ -1,5 +1,5 @@
 -- Redzone u klienta: pole na mapie i odliczanie w środku. O wszystkim decyduje serwer.
-local RED, ALPHA = 29, 150 -- jedyny żywy czerwony gry (NUMERY.md), mocniejszy niż teren gangu; NIESPRAWDZONE w grze
+local RED, ALPHA = 9, 150 -- czerwony z tablicy pól mapy (NUMERY.md, zrzut 31.12), mocniejszy niż teren gangu
 local blips, key, timed
 local fixed = {} -- pola i ikony stałych stref z configu
 

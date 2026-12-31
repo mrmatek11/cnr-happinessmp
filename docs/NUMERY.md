@@ -553,6 +553,8 @@ https://happinessmp.net/docs/game/hud
 
 ### Kolory (GTA IV)
 
+**Znaczniki i pola mapy mają inną numerację** (sprawdzone w grze 31.12 komendą `/palette`): `ChangeBlipColour` i kolor w `AddBlipForGangTerritory` biorą numer z tej tabeli minus 20, od 6 (`NET_PLAYER1`) do 37 (`NET_PLAYER32`). Czerwony to 9, pomarańczowy 6, zielony 8, żółty 26, niebieski 27. Numery 0-5 to biały, czerwony przygaszony, ciemnozielony, niebieski, szary i różowy.
+
 | Numer | Nazwa | Kolor | Numer | Nazwa | Kolor |
 |---|---|---|---|---|---|
 | 0 | `HUD_COLOUR_PURE_WHITE` | `#FFFFFF` | 1 | `HUD_COLOUR_WHITE` | `#E1E1E1` |

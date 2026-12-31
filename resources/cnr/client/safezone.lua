@@ -1,6 +1,6 @@
 -- Strefa bezpieczna na spawnie: zielone koło na radarze i nieśmiertelność bez gwiazdek. Trafienia anuluje serwer.
 local cfg = Config.safezone
-local COLOUR, ALPHA = 28, 110 -- zielony i przezroczystość pola; NUMERY.md
+local COLOUR, ALPHA = 8, 110 -- zielony i przezroczystość pola; NUMERY.md
 local blip
 local shielded = false    -- nieśmiertelność ustawiona przeze mnie
 local hunted = false      -- uciekam w obławie: bez ochrony, tak jak na serwerze

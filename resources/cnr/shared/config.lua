@@ -1,7 +1,7 @@
 -- Wszystkie liczby trybu. Czas w ms, odległość w metrach, kasa w $.
 -- Plik widzi też klient: nie wpisywać tu niczego tajnego.
 Config = {
-    version = "0.7.21",
+    version = "0.7.22",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
     playerMap = true,               -- każdy gracz na radarze i dużej mapie; NIESPRAWDZONE w grze
@@ -166,12 +166,12 @@ Config = {
         tag = { distance = 40, height = 1.5, offset = 0.045, scale = 0.35, alpha = 255, scan = 500 },
         -- jedna linia = jeden poziom gwiazdek; chat = kolor w czacie, colour = nick i znacznik (numery kolorów gry: /colour N)
         levels = {
-            { chat = "FFFF66", colour = 10 },
-            { chat = "FFCC33", colour = 11 },
-            { chat = "FF9933", colour = 13 },
-            { chat = "FF7733", colour = 13 }, -- ten sam kolor gry co przy 3 gwiazdkach
-            { chat = "CC3333", colour = 6 },
-            { chat = "CC3333", colour = 6 },
+            { chat = "FFFF66", colour = 26 },
+            { chat = "FFCC33", colour = 23 },
+            { chat = "FF9933", colour = 6 },
+            { chat = "FF7733", colour = 6 }, -- ten sam kolor gry co przy 3 gwiazdkach
+            { chat = "CC3333", colour = 9 },
+            { chat = "CC3333", colour = 9 },
         },
         decayTime = 60000,          -- tyle bez przerwy bez przestępstwa i z dala od policji = jedna gwiazdka mniej
         decayDistance = 200,        -- i tak daleko od miejsca ostatniego przestępstwa
@@ -931,10 +931,10 @@ Config = {
         levelXp = 1000, maxLevel = 10,
         levelBonus = 0.01,          -- tyle do nagród za każdy poziom ponad pierwszy
         colours = {                 -- blip = numer koloru gry (docs/NUMERY.md), hex = ten sam kolor w menu
-            { key = "red", hex = "B41D00", blip = 29 }, { key = "orange", hex = "E66E00", blip = 26 },
-            { key = "yellow", hex = "FFFF4B", blip = 46 }, { key = "green", hex = "09AF00", blip = 28 },
-            { key = "teal", hex = "29978B", blip = 32 }, { key = "blue", hex = "3DA6EB", blip = 47 },
-            { key = "purple", hex = "8000D2", blip = 27 }, { key = "pink", hex = "FF6FF6", blip = 53 },
+            { key = "red", hex = "B41D00", blip = 9 }, { key = "orange", hex = "E66E00", blip = 6 },
+            { key = "yellow", hex = "FFFF4B", blip = 26 }, { key = "green", hex = "09AF00", blip = 8 },
+            { key = "teal", hex = "29978B", blip = 12 }, { key = "blue", hex = "3DA6EB", blip = 27 },
+            { key = "purple", hex = "8000D2", blip = 7 }, { key = "pink", hex = "FF6FF6", blip = 33 },
         },
         turf = {
             places = { 1, 2, 19, 20, 21, 22, 36, 41, 42 }, -- ID miejsc na dworze; nazwy to teksty turf_ID
@@ -1335,10 +1335,10 @@ Config.scenery = {
         { model = "BLISTA", x = -293.46, y = -601.97, z = 3.9, heading = 30, colour = 111, colour2 = 111, bay = { x = 1.2, y = 2.5 } },
         { model = "SULTAN", x = -286.14, y = -597.76, z = 3.9, heading = 210, colour = 27, colour2 = 27, bay = { x = 1.2, y = 2.5 } },
         { model = "FUTO", x = -271.55, y = -589.32, z = 3.9, heading = 30, colour = 35, colour2 = 35, bay = { x = 1.2, y = 2.5 } },
-        { model = "HAKUMAI", x = -253.9, y = -608.12, z = 3.9, heading = 270, colour = 88, colour2 = 88, bay = { x = 1.2, y = 2.5 } },
+        { model = "FUTO", x = -253.9, y = -608.12, z = 3.9, heading = 270, colour = 88, colour2 = 88, bay = { x = 1.2, y = 2.5 } },
         { model = "INGOT", x = -253.9, y = -612.29, z = 3.9, heading = 270, colour = 35, colour2 = 35, bay = { x = 1.2, y = 2.5 } },
         { model = "SENTINEL", x = -253.5, y = -620.62, z = 3.9, heading = 90, colour = 1, colour2 = 1, bay = { x = 1.2, y = 2.5 } },
-        { model = "RUINER", x = -254.05, y = -629.16, z = 3.9, heading = 90, colour = 9, colour2 = 9, bay = { x = 1.2, y = 2.5 }, bonnet = 4 },
+        { model = "SULTAN", x = -254.05, y = -629.16, z = 3.9, heading = 90, colour = 9, colour2 = 9, bay = { x = 1.2, y = 2.5 }, bonnet = 4 },
         { model = "FORKLIFT", x = -301.5, y = -619.5, z = 4, heading = 0, colour = 88, colour2 = 88, bay = { x = 1.6, y = 3.5 } },
     },
     people = {

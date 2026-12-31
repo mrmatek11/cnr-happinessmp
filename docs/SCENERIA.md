@@ -39,7 +39,7 @@ Przy `on = false` znika też wystrój salonu. Plac ciężarówek i dyspozytor ba
 
 **NIESPRAWDZONE w grze.** Warsztat to miejsce `Config.places[44]` (`kind = "garage"`, `atBase = true`, -263, -627). Jego postać stoi osobno w `Config.places[44].npc` (-257.5, -629.5, z 4.9), przy stanowisku z autem i poza pasem jezdni; koło, napis i rozmowa idą za postacią, a sama współrzędna miejsca zostaje celem `/place` i tras. Postać ma model `M_Y_MECHANIC_02` z `Config.npc.models.garage`.
 
-Na wyspie jest miejsce na drobny sprzęt wokół dotychczasowego stanowiska, ale nie na nowy budynek, podnośnik ani kontener. W `pc/data/maps/props` nie ma podnośnika, narzędzi, regału ani tablicy warsztatowej; są tylko modele z tabeli niżej, więc ich nie stawiamy. Stanowisko z autem to istniejący `RUINER` z otwartą maską (`bonnet = 4`), a sprzęt i oznakowanie to 15 nowych obiektów w `Config.scenery.objects` (z 26 starymi daje 41 obiektów bazy; statystów nadal 6, razem z innymi obszarami nadal w limicie 100 obiektów i 10 osób):
+Na wyspie jest miejsce na drobny sprzęt wokół dotychczasowego stanowiska, ale nie na nowy budynek, podnośnik ani kontener. W `pc/data/maps/props` nie ma podnośnika, narzędzi, regału ani tablicy warsztatowej; są tylko modele z tabeli niżej, więc ich nie stawiamy. Stanowisko z autem to istniejący `SULTAN` z otwartą maską (`bonnet = 4`), a sprzęt i oznakowanie to 15 nowych obiektów w `Config.scenery.objects` (z 26 starymi daje 41 obiektów bazy; statystów nadal 6, razem z innymi obszarami nadal w limicie 100 obiektów i 10 osób):
 
 | Model | Ile | Gdzie |
 | --- | --- | --- |

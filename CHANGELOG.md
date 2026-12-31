@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 0.7.22
+
+- Redzone na mapie są czerwone, bezpieczna strefa zielona, a tereny gangów i poszukiwani mają kolory z menu. Wcześniej numery kolorów były z innej tabeli gry. NIESPRAWDZONE w grze.
+- W warsztacie przy bazie stoi Sultan z otwartą maską, a na placu dodatkowe Futo. Ruiner i Hakumai z tych miejsc nigdy się nie pojawiały, bo były za duże. NIESPRAWDZONE w grze.
+
 ## 0.7.21
 
 - Czerwone pola redzone na dużej mapie mają rozmiar strefy. Wcześniej były to prostokąty na pół mapy. NIESPRAWDZONE w grze.

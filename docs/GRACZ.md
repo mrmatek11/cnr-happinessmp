@@ -73,7 +73,7 @@ Gdy auto jest uszkodzone, wybierz **M → Moje auta → Wezwij mechanika** albo 
 
 Jeden warsztat stoi przy bazie, drugi w Broker. Poznasz je po niebieskim kole i napisie. Podjedź autem jako kierowca i naciśnij **E**, w aucie albo pieszo przy mechaniku. Auto od razu pokazuje wybrany wygląd, a zamknięcie menu bez zakupu wszystko cofa.
 
-Warsztat przy bazie (ID 44) ma osobne stanowisko z autem (RUINER z otwartą maską), opony, beczki, skrzynie, lampę i pachołki. Mechanik stoi przy nim, a nie na jezdni. Tam zaczniesz służbę mechanika, odbierzesz auto służbowe i kupisz naprawę. Podnośnika, narzędzi ani regału nie ma wśród potwierdzonych modeli gry.
+Warsztat przy bazie (ID 44) ma osobne stanowisko z autem (SULTAN z otwartą maską), opony, beczki, skrzynie, lampę i pachołki. Mechanik stoi przy nim, a nie na jezdni. Tam zaczniesz służbę mechanika, odbierzesz auto służbowe i kupisz naprawę. Podnośnika, narzędzi ani regału nie ma wśród potwierdzonych modeli gry.
 
 - Naprawa z myciem kosztuje $250, nowy lakier (oba kolory) $400, połysk $150, malowanie $500, dodatki $200. Malowanie i dodatki widać tylko przy modelach, które je mają.
 - Prywatne auto zapamiętuje wygląd i wraca w nim z garażu. Obce i służbowe też pomalujesz, ale bez zapisu.
