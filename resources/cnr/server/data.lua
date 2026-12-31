@@ -27,6 +27,10 @@ Database.Execute([[CREATE TABLE IF NOT EXISTS skins (
   account_id INTEGER NOT NULL, role TEXT NOT NULL, skin INTEGER NOT NULL,
   PRIMARY KEY (account_id, role)
 )]], {})
+Database.Execute([[CREATE TABLE IF NOT EXISTS vests (
+  account_id INTEGER NOT NULL, vest TEXT NOT NULL, count INTEGER NOT NULL,
+  PRIMARY KEY (account_id, vest)
+)]], {})
 Database.Execute([[CREATE TABLE IF NOT EXISTS looks (
   account_id INTEGER NOT NULL, skin INTEGER NOT NULL, parts TEXT NOT NULL,
   PRIMARY KEY (account_id, skin)
@@ -345,6 +349,28 @@ end)
 
 function CnR.carSlots(player)
   return Config.carSlots.base + player.level // Config.carSlots.every
+end
+
+-- kamizelki w ekwipunku: { light = 1, heavy = 2 } i ile razem
+function CnR.vestsOf(player)
+  local vests, total = {}, 0
+  for _, row in ipairs(Database.Select("SELECT vest, count FROM vests WHERE account_id = ? AND count > 0", { player.account })) do
+    vests[row.vest], total = row.count, total + row.count
+  end
+  return vests, total
+end
+
+function CnR.addVest(player, key)
+  return Database.Execute([[INSERT INTO vests (account_id, vest, count) VALUES (?, ?, 1)
+    ON CONFLICT (account_id, vest) DO UPDATE SET count = count + 1]], { player.account, key }) == 1
+end
+
+function CnR.useVest(player, key)
+  return Database.Execute("UPDATE vests SET count = count - 1 WHERE account_id = ? AND vest = ? AND count > 0", { player.account, key }) == 1
+end
+
+function CnR.sendVests(player)
+  CnR.sendUi(player, "vests", { list = (CnR.vestsOf(player)) })
 end
 
 function CnR.sendCars(player)

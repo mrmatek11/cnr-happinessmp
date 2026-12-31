@@ -206,3 +206,9 @@ Jeśli punkt 3, 4 albo 5 zawiedzie, zatrzymaj się i napisz, co się stało. Med
 3. W PL i EN przy 1280×720 i 115% przejdź strzałkami od początku do końca listy i z powrotem. Sprawdź podgląd, Enter, cenę i Posiadane. Porównaj znaczniki Slamvana, Super Drop Diamond i Chavosa w salonie i w Moich autach.
 4. Najpierw uruchom tylko cnr_auta. Kup Issi, spróbuj kupić Asterope z menu i przez /buy. Sprawdź brak potrącenia za Asterope. Po instalacji cnr_auta2 i restarcie sprawdź podgląd, zakup i przywołanie dziesięciu modeli. Sprawdź też SCHAFTER, SCHAFTER2 i zapisany wcześniej SCHAFTER3.
 5. Sprawdź dostępność nowych celów eksportu w ruchu ulicznym. Przywołanie własnego auta nie powinno uruchomić eksportu. Osobno sprawdź, czy LIMO2 może strzelać.
+
+## Mapa i kamizelki — NIESPRAWDZONE
+
+1. Otwórz dużą mapę. Każdy zalogowany gracz ma znacznik, także z drugiego końca miasta: cywil, policjant, medyk i mechanik mają różne kolory, poszukiwany kolor gwiazdek. Po wyjściu gracza znacznik znika.
+2. Na dużej mapie i na radarze sprawdź czerwone pola pięciu stałych redzone. Zanotuj, co widać: koło, prostokąt czy oba.
+3. Kup trzy kamizelki, czwartej sklep nie sprzeda. W M, Ekwipunek załóż jedną i sprawdź pasek pancerza. Po ponownym wejściu zapas zostaje.

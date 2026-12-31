@@ -138,6 +138,8 @@ CnR.addTexts({
   goods_list = { pl = "{33CCFF}Zakupy w sklepach (/get RZECZ):", en = "{33CCFF}Shop items (/get ITEM):" },
   goods_usage = { pl = "Użycie: /get RZECZ (lista: /shop)", en = "Usage: /get ITEM (list: /shop)" },
   goods_where = { pl = "{FF5555}Tutaj tego nie sprzedają.", en = "{FF5555}They do not sell that here." },
+  vest_bought = { pl = "Kupione: %s za $%d. Założysz w M, zakładka Ekwipunek.", en = "Bought: %s for $%d. Put it on in M, Equipment tab." },
+  vest_full = { pl = "Masz już %d kamizelki. Załóż jedną, zanim kupisz następną.", en = "You already carry %d vests. Put one on before you buy another." },
   goods_bought = { pl = "{55FF55}Kupione: %s za $%d.", en = "{55FF55}Bought: %s for $%d." },
   job_short_patrol = { pl = "Bankomat: wyceluj i załóż kajdanki", en = "ATM: aim and cuff" },
   job_short_patient = { pl = "Dojedź do pacjenta", en = "Reach the patient" },

@@ -4,8 +4,8 @@ Config = {
     version = "0.7.19",
     lang = "en",                    -- język przy pierwszym wejściu; gracz zmienia go przez /lang
     dev = true,                     -- komendy testowe (/kill /self /id /mark); na publicznym serwerze: false
-    playerMap = true,               -- radar i mapa pauzy, NIESPRAWDZONE w grze
-    playerColours = { civ = 1, cop = 3, med = 4, mech = 5, party = 2, wounded = 7, repair = 8 },
+    playerMap = true,               -- każdy gracz na radarze i dużej mapie; NIESPRAWDZONE w grze
+    playerColours = { civ = 0, cop = 3, med = 4, mech = 5 }, -- numery kolorów gry (/colour N); poszukiwany ma kolor gwiazdek
     placeEdit = { loadTime = 10000, headingMax = 360 },
     defaultCooldown = 500,          -- między tymi samymi zgłoszeniami jednego gracza
     tick = 250,                     -- co ile serwer sprawdza napady, areszty i zadania
@@ -153,6 +153,7 @@ Config = {
         m4      = { id = 15, ammo = 240, price = 10000, level = 16 },
         sniper  = { id = 17, ammo = 30,  price = 15000, level = 20 },
     },
+    vestLimit = 3,                  -- tyle kamizelek razem w ekwipunku
     goods = {                       -- drobne zakupy; places = typy miejsc, w których są w ofercie
         snack  = { places = { food = true, bar = true, club = true }, price = 30, level = 1, health = 60 },
         medkit = { places = { shop = true, hospital = true }, price = 120, level = 1, health = 200 },
@@ -661,10 +662,7 @@ Config = {
         asterope    = { group = "cars", model = "ASTEROPE", price = 9000, level = 5, addon = "cnr_auta2" },
         glendale    = { group = "cars", model = "GLENDALE", price = 14000, level = 7, addon = "cnr_auta2" },
         schwarzer   = { group = "cars", model = "SCHWARZER", price = 48000, level = 14, addon = "cnr_auta2" },
-        dominator   = { group = "sport", model = "DOMINATOR", price = 65000, level = 16, addon = "cnr_auta2" },
-        dubsta      = { group = "suv", model = "DUBSTA", price = 85000, level = 19, addon = "cnr_auta2" },
         ninef       = { group = "sport", model = "NINEF", price = 280000, level = 28, addon = "cnr_auta2" },
-        infernus2   = { group = "sport", model = "INFERNUS2", price = 350000, level = 29, addon = "cnr_auta2" },
         carbonizzare= { group = "sport", model = "CARBONIZZARE", price = 420000, level = 29, addon = "cnr_auta2" },
         jb700       = { group = "sport", model = "JB700", price = 600000, level = 30, addon = "cnr_auta2" },
         typhoon     = { group = "sport", model = "TYPHOON", price = 1000000, level = 30, addon = "cnr_auta2" },

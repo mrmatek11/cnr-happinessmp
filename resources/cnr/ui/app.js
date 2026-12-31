@@ -355,6 +355,7 @@ const ACTIONS = {
   smuggle: () => send("cnr:smuggle"),
   fun: arg => send(arg),
   service: arg => send("cnr:car:service", arg),
+  vest: arg => { send("cnr:vest:wear", arg); setTimeout(() => S.tab === "gear" && call("inventory"), 1000); },
   gear: () => { send("cnr:gear"); setTimeout(() => S.tab === "gear" && call("inventory"), 1000); }, // sprzęt przychodzi z serwera po chwili
   hold: arg => call("hold", arg),
   invite: arg => send("cnr:party:invite", Number(arg)),
@@ -594,6 +595,7 @@ const RECEIVE = {
   look: d => { S.look = d; },
   ammo: d => { S.ammo = d; },
   inventory: d => { S.inventory = d; },
+  vests: d => { S.vests = obj(d.list); },
   daily: d => { S.daily = d.day ? d : null; S.dailyEnds = Date.now() + num(d.left) * 1000; },
   achievements: d => { S.achievements = d; },
   events: d => { S.events = d; S.eventsEnds = Date.now() + num(d.ms); },

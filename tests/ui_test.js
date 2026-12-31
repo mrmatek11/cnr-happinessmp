@@ -50,7 +50,7 @@ const { catalog } = lua;
 // liczba argumentów zdarzeń z punktu 5 kontraktu
 const ARGS = {
   "cnr:achievements": 1,
-  "cnr:auth": 2, "cnr:access": 1, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:starter": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
+  "cnr:auth": 2, "cnr:access": 1, "cnr:role:pick": 1, "cnr:bank": 0, "cnr:skin": 1, "cnr:car:starter": 1, "cnr:vest:wear": 1, "cnr:car:buy": 2, "cnr:car:sell": 1,
   "cnr:car:call": 1, "cnr:goods:buy": 1, "cnr:car:service": 1, "cnr:gear": 0, "cnr:weapon:buy": 1, "cnr:job:start": 1,
   "cnr:company": 2, "cnr:trucker": 0, "cnr:trucker:load": 1, "cnr:trucker:own": 1, "cnr:trucker:recover": 1, "cnr:job:quit": 0, "cnr:smuggle": 0, "cnr:stash": 0, "cnr:meet": 0, "cnr:club": 0, "cnr:jump": 0, "cnr:mission": 0, "cnr:bike": 0, "cnr:dance": 0, "cnr:events": 1, "cnr:redzone:info": 1, "cnr:race": 0, "cnr:race:quit": 0, "cnr:waves": 0, "cnr:hill": 0, "cnr:manhunt": 0, "cnr:heist": 0, "cnr:mech:request": 0, "cnr:backup": 0, "cnr:case": 0, "cnr:blackmarket": 0, "cnr:party:invite": 1, "cnr:party:accept": 0, "cnr:party:leave": 0, "cnr:party:kick": 1,
   "cnr:party:chat": 1, "cnr:password": 2, "cnr:admin": 4, "cnr:forget": 0,
@@ -841,6 +841,14 @@ const tests = {
     eq(await page.locator("[data-k=sniper] .right").innerText(), "7", "amunicja przy broni");
     eq(await page.locator("[data-k=pistol] [data-act=hold]").getAttribute("aria-pressed"), "true", "broń w ręku oznaczona");
     eq(await page.locator("[data-k=armour]").evaluate(el => el.nextElementSibling.querySelector("i").style.width), "65%", "pasek kamizelki");
+    ok(body.includes(lua.pl.ui_vest_none), "brak zapasu kamizelek");
+    await emit(page, "vests", { list: { light: 1, heavy: 2 } });
+    ok((await text(page, "main")).includes("3 / 3"), "zapas i limit");
+    eq(await page.locator("[data-k=vest-light] .item").getAttribute("aria-disabled"), "true", "słabsza niż noszona");
+    await sends(page);
+    await page.click("[data-k=vest-heavy] [data-act=vest]");
+    eq(await sends(page), [["cnr:vest:wear", "heavy"]], "założenie kamizelki");
+    await page.screenshot({ path: `${process.argv[2]}/gear-vests.png` });
     await calls(page);
     await page.click("[data-k=bat] [data-act=hold]");
     eq(await calls(page), [["hold", "bat"]], "wybór broni w ręku");

@@ -233,11 +233,16 @@ const VIEWS = {
     const d = S.inventory, cop = st().role === "cop", rank = num(st().rank);
     if (!d) return [note(t("ui_loading"), "loading")];
     const armour = num(d.armour), weapons = list(d.weapons);
+    const spare = list(S.catalog.goods).filter(g => g.armour && num(obj(S.vests)[g.key]) > 0);
     const locked = level => rank < level;
     const arms = list(obj(S.catalog.police).arms), vests = list(obj(S.catalog.police).vests);
     return [
       h("div.line", { "data-k": "armour" }, h("span", null, t("ui_armour")), h("b", null, `${armour}%`)),
       bar(armour / 100),
+      head(t("ui_vests"), `${spare.reduce((sum, v) => sum + num(obj(S.vests)[v.key]), 0)} / ${num(S.catalog.vestLimit)}`),
+      !spare.length && note(t("ui_vest_none"), "novests"),
+      spare.length > 0 && h("ul.items", { "data-k": "vests" }, spare.map(v => item("vest-" + v.key, "vest", v.key, t("item_" + v.key),
+        h("b", null, `×${num(obj(S.vests)[v.key])}`), { reason: armour >= v.armour ? t("ui_vest_worn") : null, desc: t("ui_vest_hint") }))),
       !weapons.length && note(t("ui_no_weapons"), "none"),
       weapons.length > 0 && h("ul.items", { "data-k": "weapons" }, weapons.map(w => {
         const icon = weaponIcon(w.key);

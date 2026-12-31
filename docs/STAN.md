@@ -3,7 +3,7 @@
 Stan na 31.12.2026. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
 
 - **Na serwerze publicznym** działa 0.7.18. **0.7.19** czeka na wgranie.
-- **0.7.19** łączy poprawki wyglądu, przywołanie auta, dwie partie błędów serwera i nowe zasady: areszt bez więzienia, wyższa płaca policji, szpital od majątku. Testy automatyczne przechodzą. NIESPRAWDZONE w grze.
+- **0.7.19** łączy poprawki wyglądu, przywołanie auta, dwie partie błędów serwera i nowe zasady: areszt bez więzienia, wyższa płaca policji, szpital od majątku. Doszli gracze na mapie, pole redzone, kamizelki w ekwipunku, 46 aut i darmowe auto na start. Testy automatyczne przechodzą. NIESPRAWDZONE w grze.
 - **0.7.18 poprawia przywołanie auta.** Powód odmowy trafia do logu klienta i serwera. Przyczyna z 31.12 nie jest potwierdzona. NIESPRAWDZONE w grze.
 - 0.7.16 i 0.7.17 są wgrane. Tłem logowania jest respawn, kamera krąży przed postacią. NIESPRAWDZONE w grze.
 - **0.7.15** Szlaban na spawnie czeka na teren, zadania i F7 działają podczas zdarzeń z zegarem. NIESPRAWDZONE w grze.

@@ -10,7 +10,6 @@ local function drop(id)
 end
 
 CnR.hear("cnr:party", function(id, _, x, y, z, active)
-  if CnR.playerMap then return end
   if not active then return drop(id) end
   seen[id] = System.GetTime()
   CnR.marker("party" .. id, x, y, z, SPRITE, false, COLOUR)

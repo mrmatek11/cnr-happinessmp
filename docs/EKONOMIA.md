@@ -95,10 +95,7 @@ Cywil z pustym garażem może raz na konto odebrać Chavosa, Blistę lub Faggio 
 | Karin Asterope (ASTEROPE) | cars | 5 | $9000 | cnr_auta2 |
 | Benefactor Glendale (GLENDALE) | cars | 7 | $14000 | cnr_auta2 |
 | Benefactor Schwartzer (SCHWARZER) | cars | 14 | $48000 | cnr_auta2 |
-| Vapid Dominator (DOMINATOR) | sport | 16 | $65000 | cnr_auta2 |
-| Benefactor Dubsta (DUBSTA) | suv | 19 | $85000 | cnr_auta2 |
 | Obey 9F (NINEF) | sport | 28 | $280000 | cnr_auta2 |
-| Pegassi Infernus (INFERNUS2) | sport | 29 | $350000 | cnr_auta2 |
 | Grotti Carbonizzare (CARBONIZZARE) | sport | 29 | $420000 | cnr_auta2 |
 | Dewbauchee JB 700 (JB700) | sport | 30 | $600000 | cnr_auta2 |
 | Typhoon (TYPHOON) | sport | 30 | $1000000 | cnr_auta2 |

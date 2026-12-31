@@ -300,6 +300,14 @@ run(2500)
 assert(Mock.last(6, "cnr:wanted")[4] == true and Mock.last(7, "cnr:wanted")[4] == false)
 assert(Mock.last(7, "cnr:wanted")[8] == 0)
 assert(Mock.last(7, "cnr:wanted")[3] == 4 and Mock.last(5, "cnr:wanted")[4] == false)
+-- każdy jest na mapie: poszukiwany w kolorze gwiazdek, reszta w kolorze roli, bez zmiany `visible`
+local seen, spot = {}, {}
+for _, e in ipairs(Mock.sent) do
+  if e.name == "cnr:wanted" and e.id == 7 then seen[e.args[1]], spot[e.args[1]] = e.args[10], e.args end
+end
+assert(seen[5] == Config.wanted.levels[4].colour and seen[6] == Config.playerColours.cop and spot[6][4] == false)
+assert(spot[6][5] ~= 0 or spot[6][6] ~= 0 or spot[6][7] ~= 0 or cop.pos.x == 0, "pozycja razem z kolorem")
+assert(not seen[7], "siebie nie widać")
 CnR.addCrime(civ, Config.crimes.convoy, true)
 assert(civ.stars == 5 and civ.bounty == 2 and Mock.last(7, "cnr:wanted")[4] == true)
 assert(said(pal, "police_hunted", "nick5", 2 * Config.hunt.bounty))
@@ -724,6 +732,12 @@ CnR.state.role = "civ"
 local blips = Client.count(Client.calls, "Game.AddBlipForCoord")
 remote("cnr:wanted", 5, "a", 3, false, 0, 0, 0)
 assert(colours[5] == levels[3].colour and Client.count(Client.calls, "Game.AddBlipForCoord") == blips)
+-- zwykły gracz: znacznik bez gwiazdek nad nickiem, znika po wyjściu
+local removed = Client.count(Client.calls, "Game.RemoveBlip")
+remote("cnr:wanted", 9, "c", 0, false, 1, 2, 3, 0, 0, 3)
+assert(Client.count(Client.calls, "Game.AddBlipForCoord") == blips + 1 and not (colours[9] and colours[9] == levels[1].colour))
+remote("cnr:wanted", 9, "c", 0, false, 0, 0, 0, 0)
+assert(Client.count(Client.calls, "Game.RemoveBlip") == removed + 1)
 
 -- Cywil widzi napis bez pozycji z serwera, tylko nad żywą, widoczną postacią.
 local distance, exists, visible, dead = 10, true, true, false
