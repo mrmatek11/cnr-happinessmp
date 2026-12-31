@@ -50,6 +50,24 @@ d.cooldowns.jail = nil
 -- wyjście gracza przed tickiem skrytki nic nie płaci
 at(d, place); Mock.builtin("playerDisconnect", d.id); Mock.run(Config.tick * 4)
 assert(d.money == md and not CnR.players[d.id], "wyjście w trakcie bez wypłaty")
+-- nieudany zapis skrytki albo premii za komplet: nic nie przepada, po powrocie bazy każda nagroda dokładnie raz
+local execute = Database.Execute
+for i, case in ipairs({ { "stash:", true }, { "stash:", false }, { "stash:all", true }, { "stash:all", false } }) do
+  local e = enter(10 + i)
+  local before, first = e.money, case[1] == "stash:all" and Config.stash.money or 0
+  Database.Execute = function(sql, params)
+    if sql:find("INTO daily", 1, true) and params[3]:sub(1, #case[1]) == case[1] then
+      if case[2] then error("odmowa zapisu") end
+      return 0
+    end
+    return execute(sql, params)
+  end
+  at(e, place); Mock.run(Config.tick * 4)
+  assert(e.money - before == first, "wypłata bez zapisu")
+  Database.Execute = execute
+  at(e, place); Mock.run(Config.tick * 8)
+  assert(e.money - before == gain, "skrytka przepadła po błędzie zapisu")
+end
 -- zatrzymanie zasobu zapisuje gotówkę z ręki i nie wypłaca jej drugi raz
 Mock.builtin("resourceStop", "cnr")
 local row = Database.Select("SELECT cash FROM accounts WHERE id = ?", { a.account })[1]

@@ -70,6 +70,8 @@ Mock.run(500)
 car.angle = 0
 Mock.run(cfg.link + 200)
 assert(stops() == 1)
+local function cancels() return (Client.count(Client.sent, "cnr:drift:cancel")) end
+assert(cancels() == 1, "serwer nie wie o końcu słabego combo")
 
 -- drobne otarcie zostawia combo, zderzenie kasuje
 car.angle = 50
@@ -83,6 +85,7 @@ assert(not Client.shown("drift").mult and Client.shown("toast").text == CnR.t(Cn
 car.angle = 0
 Mock.run(cfg.link * 2)
 assert(stops() == 1, "zderzenie nie płaci")
+assert(cancels() == 2, "zderzenie")
 
 -- wyjście z auta też kasuje; za długie combo kończy się samo
 car.angle = 50
@@ -91,8 +94,10 @@ inside = false
 Mock.run(1000)
 inside = true
 assert(stops() == 1 and not Client.shown("drift").mult)
+assert(cancels() == 3, "wyjście z auta")
 Mock.run(cfg.maxTime + 200)
 assert(stops() == 2, "limit czasu combo")
+assert(cancels() == 3, "płatne combo kończy tylko stop")
 car.angle = 0
 Mock.run(cfg.link * 2)
 

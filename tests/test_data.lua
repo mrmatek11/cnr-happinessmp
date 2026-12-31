@@ -106,6 +106,8 @@ assert(a.level == 3 and row("Ala").xp == 500 and table.concat(ups, " ") == "1:2 
 
 -- ekipa: część XP tylko dla tych obok, bez dalszego podziału
 b.account, b.xp, b.level, b.money, mates = 999, 0, 1, 0, { b }
+Database.Execute([[INSERT INTO accounts (id, name, rockstar_id, salt, hash, money, created_at, seen_at)
+  VALUES (999, 'kolega', '2', '', '', 0, 0, 0)]], {})
 CnR.addXp(a, 100)
 assert(b.xp == 0, "bez pozycji nic")
 CnR.allowTeleport(a, 0, 0, 0); CnR.allowTeleport(b, Config.party.shareDistance - 1, 0, 0)
@@ -387,3 +389,106 @@ assert(cop.role == "cop" and next.role == "civ")
 wait(Config.police.afk); Mock.fire(22, "cnr:pos", s.x, s.y, s.z, true)
 pick(22, "cop")
 assert(next.role == "cop")
+
+-- Błąd bazy przy wyjściu, szybkim powrocie i zatrzymaniu trybu: nic nie ginie i nic się nie podwaja.
+for id in pairs(CnR.players) do leave(id) end
+Player.GetIP = function(id) return "10.8.0." .. id end
+local execute = Database.Execute
+local AMMO, STATE = "UPDATE weapons SET ammo = ?", "UPDATE accounts SET stars"
+local function refuse(throw, ...)
+  local needles = { ... }
+  Database.Execute = function(sql, params)
+    for _, needle in ipairs(needles) do
+      if sql:find(needle, 1, true) then
+        if throw then error("odmowa zapisu") end
+        return 0
+      end
+    end
+    return execute(sql, params)
+  end
+end
+local function rich(id, name, action)
+  local p = join(id, name)
+  auth(id, action or "register", "secret9")
+  assert(p.account, name)
+  p.loot, p.stars, p.bounty = 4000, 3, 2
+  return p
+end
+local function holds(name, cash, stars, bounty, money, label)
+  local r = row(name)
+  assert(r.cash == cash and r.stars == stars and r.bounty == bounty and r.money == money, label)
+end
+local function shells(p) return Database.Select("SELECT ammo FROM weapons WHERE account_id = ?", { p.account })[1].ammo end
+for i, throw in ipairs({ true, false }) do
+  local name = "Zapis" .. i
+  local p = rich(40 + i, name)
+  local start = p.money
+  CnR.addWeapon(p, "pistol", 100)
+  p.guns = { pistol = { ammo = 7, dirty = true } }
+
+  -- sama amunicja nie przerywa zapisu konta, a powrót nie oddaje zużytych nabojów
+  p.unpaid = 50
+  refuse(throw, AMMO)
+  leave(40 + i)
+  holds(name, 4000, 3, 2, start + 50, "błąd amunicji przerwał zapis konta")
+  p = join(50 + i, name)
+  auth(50 + i, "login", "secret9")
+  assert(p.account and p.loot == 4000 and p.stars == 3 and p.bounty == 2 and p.money == start + 50, "powrót")
+  assert(p.guns.pistol.ammo == 7 and shells(p) == 100, "naboje z pamięci, gdy baza ich nie przyjęła")
+  Database.Execute = execute
+  Mock.run(Config.ammo.save + 100)
+  assert(shells(p) == 7)
+
+  -- konto nie do zapisania: powrót czeka, potem oddaje wszystko dokładnie raz
+  p.unpaid, p.guns.pistol.ammo, p.guns.pistol.dirty = 30, 3, true
+  refuse(throw, AMMO, STATE)
+  leave(50 + i)
+  local q = join(40 + i, name)
+  auth(40 + i, "login", "secret9")
+  assert(not q.account and said(40 + i, "auth_unavailable"), "wejście przed zapisem starego stanu")
+  Mock.run(11000)
+  holds(name, 0, 0, 0, start + 50, "baza nadal odmawia")
+  Database.Execute = execute
+  auth(40 + i, "login", "secret9")
+  assert(q.loot == 4000 and q.stars == 3 and q.bounty == 2 and q.money == start + 80 and q.guns.pistol.ammo == 3, "stan po odzyskaniu bazy")
+  Mock.run(11000)
+  holds(name, 0, 0, 0, start + 80, "ponowiony zapis nie może oddać gotówki drugi raz")
+
+  -- bez powrotu zapis dochodzi sam, raz
+  q.unpaid = 20
+  refuse(throw, STATE)
+  leave(40 + i)
+  Database.Execute = execute
+  Mock.run(11000)
+  holds(name, 4000, 3, 2, start + 100, "zapis po wyjściu")
+end
+
+-- zatrzymanie z kilkoma graczami: błąd amunicji u wszystkich i chwilowa odmowa konta jednego z nich
+local one, two, gone = rich(61, "Zapis1", "login"), rich(62, "Zapis2", "login"), rich(63, "Zapis3")
+for _, p in ipairs({ one, two }) do p.guns, p.unpaid = { pistol = { ammo = 1, dirty = true } }, 10 end
+local before = { one.money, two.money, gone.money }
+refuse(true, STATE)
+leave(63)
+local refused = false
+Database.Execute = function(sql, params)
+  if sql:find(AMMO, 1, true) then error("odmowa zapisu") end
+  if sql:find(STATE, 1, true) and params[6] == one.account and not refused then
+    refused = true
+    error("odmowa zapisu")
+  end
+  return execute(sql, params)
+end
+Mock.builtin("resourceStop", "cnr")
+Database.Execute = execute
+holds("Zapis1", 4000, 3, 2, before[1] + 10, "ponowienie przy zatrzymaniu")
+holds("Zapis2", 4000, 3, 2, before[2] + 10, "błąd jednego gracza nie przerywa następnym")
+holds("Zapis3", 4000, 3, 2, before[3], "ten, kto wyszedł wcześniej")
+
+-- XP bez zapisu nie daje awansu, więc premia za poziom nie wróci po ponownym wejściu
+local xpBefore, awards = two.xp, #ups
+refuse(false, "UPDATE accounts SET xp")
+CnR.addXp(two, 100, true)
+assert(two.xp == xpBefore and two.level == CnR.levelFor(xpBefore) and #ups == awards, "awans bez zapisu XP")
+Database.Execute = execute
+CnR.addXp(two, 100, true)
+assert(two.xp == xpBefore + 100 and row("Zapis2").xp == two.xp and #ups == awards + 1)

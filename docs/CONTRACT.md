@@ -111,7 +111,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | skin | int | numer stroju z `Config.skins[role]` dla obecnej roli |
 | party | table/nil | wspólna tabela ekipy: `leader` = gracz, `members` = lista graczy; tylko party.lua |
 | gang, gangRank | table/nil, int/nil | wspólny wpis gangu z bazy (`id`, `name`, `tag`, `colour`, `bank`, `xp`, `level`) i ranga 1-3; tylko gang.lua |
-| cooldowns | table | nazwa -> czas; po zalogowaniu wspólne dla konta, przetrwa ponowne wejście |
+| cooldowns | table | nazwa -> czas; po zalogowaniu wspólne dla konta, przetrwa ponowne wejście. Wyciszenie nałożone na gościa przechodzi na konto, zostaje dłuższe |
 
 ## 4. API wewnętrzne serwera
 
@@ -157,9 +157,10 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.every(ms, fn)` | core | pętla serwera; błąd jest logowany i pętla działa dalej |
 | `CnR.onLeave(fn)` | core | `fn(player)` przed usunięciem gracza |
 | `CnR.onReset(fn)`, `CnR.reset(player)` | core | przerwanie bieżących działań: śmierć, areszt, zmiana roli, wyjście |
-| `CnR.pay(player, amount)` | core | nagroda: jak addMoney, ale nieudany zapis czeka w `player.unpaid` i jest ponawiany co 5 s oraz przy wyjściu. Opłaty zawsze przez addMoney ze sprawdzeniem wyniku |
+| `CnR.pay(player, amount)` | core | nagroda: jak addMoney, ale nieudany zapis czeka w `player.unpaid` i jest ponawiany co 5 s oraz przy wyjściu (i po nim, patrz `CnR.settleSave`). Opłaty zawsze przez addMoney ze sprawdzeniem wyniku |
 | `CnR.addMoney(player, delta, write?)` -> bool | data | zapis od razu w bazie, od `Config.moneyLog` w obu kierunkach log konta, zmiany i salda; false przy braku kasy albo błędzie. Opcjonalne write() wykonuje tylko SQL i zwraca true, inaczej wycofujemy także zmianę salda |
-| `CnR.addXp(player, amount, own)` | data | XP i poziom; członkowie ekipy w pobliżu dostają część (`Config.party.share`), chyba że `own` = true |
+| `CnR.settleSave(account)` -> bool, broń/nil | data | przy logowaniu, przed odczytem konta. Nieudany zapis przy wyjściu (gotówka, gwiazdki, nagroda, zaległa wypłata, amunicja) czeka w pamięci pod numerem konta i jest ponawiany co 5 s, przy logowaniu i przy zatrzymaniu trybu. false = konto nadal niezapisane, logowanie odmawia (`auth_unavailable`). Sama amunicja nie blokuje wejścia: gracz dostaje broń z pamięci |
+| `CnR.addXp(player, amount, own)` | data | XP i poziom; gdy baza nie zapisze, nic się nie zmienia i nie ma awansu; członkowie ekipy w pobliżu dostają część (`Config.party.share`), chyba że `own` = true |
 | `CnR.levelFor(xp)`, `CnR.canBeCop(copsNow, total)` | data | copsNow bez pytającego, total = zalogowani z pytającym |
 | `CnR.sendState(player)` | data | wysyła `cnr:state` |
 | `CnR.rankOf(player)` | data | poziom, od którego zależą mundury i auta służbowe: w służbie osobny poziom roli (`role_xp`, `Config.rankXp`), u cywila poziom konta. Rośnie z `CnR.addXp` bez `own` |
@@ -308,7 +309,7 @@ Transport (NIESPRAWDZONE w grze). server/trucker.lua i client/trucker.lua używa
 - `cnr:trucker:state` (kierowca, zdrowie auta, numer wydania) potwierdza postój. Tylko klient zna auto, zajętość pasa i uszkodzenia. Serwer pilnuje czasu, pozycji, prędkości i najgorszego stanu. CnR.truckStopped sprawdza postój również w tick work.lua. `cnr:job:reach` ignorowane.
 - Do klienta `cnr:trucker:route` (id), `cnr:trucker:bay` (dyspozytornia, numer stanowiska: rezerwacja, klient pokazuje je na zielono i na mapie; pusty cnr:job ją kasuje), `cnr:trucker:spawn` (to samo stanowisko, model, dyspozytornia: 1 = baza, 2 = plac w Acter, kolejne według Config.trucker.sites, numer wydania, opcjonalny kolor firmy), wysyłane dopiero, gdy kierowca jest pieszo do `arrive` metrów od stanowiska i nie stoi na nim. `cnr:trucker:blocked` (numer wydania) odkłada stanowisko na `lease` i daje inne wolne albo czoło kolejki. Serwer przydziela pas, ogranicza czas dojścia i wymiany, odrzuca stare raporty. Pusty cnr:job usuwa auto. Komendy /trucker, /kurier, /courier, /job cywila i /load ID.
 - job.cargo, count i health wracają przez CnR.resumeTruck. Etapy truckload (załadunek na stanowiskach przy dyspozytorze, tylko pierwszy kurs; `job.load` do chwili załadunku, w serii towar czeka na miejscu), truck (dostawa), truckback (powrót lub kolejny kurs), truckcheck (po rozłączeniu po wypłacie najpierw odwiedź ostatni punkt). Brak drugiej wypłaty za ten sam kurs.
-- `cnr:trucker:inspect` () od policjanta pieszo: serwer bierze najbliższego kierowcę z ładunkiem w `inspect.distance`, raz na `inspect.cooldown`. Załadowana kontrabanda (`cargo.illegal`) kończy kurs, daje gwiazdki `smuggling` i nagrodę przez `CnR.pairReady`.
+- `cnr:trucker:inspect` () od policjanta pieszo: serwer bierze najbliższego kierowcę z załadowanym towarem (etap `truck`) w `inspect.distance`, raz na `inspect.cooldown`. Załadowana kontrabanda (`cargo.illegal`) kończy kurs, daje gwiazdki `smuggling` i nagrodę przez `CnR.pairReady`.
 - Od 0.7.2 (NIESPRAWDZONE w grze) `Config.trucker.sites[id].lane` zawiera x, y oraz opcjonalny obrót. Z to przybliżony grunt. Klient mierzy model i grunt, sprawdza zapas `margin` oraz zajętość. Od 0.7.7 stanowisko jest zarezerwowane dla kursu przez `wait` (czas na dojście), po wydaniu auta jeszcze `lease`; pełne stanowiska = kolejka FIFO na dyspozytornię (numer na czacie tylko przy zmianie, odejście dalej niż `startRadius` z niej usuwa), wymiana co `replace`. `CnR.tickTruck` obsługuje dojście do stanowiska i porzucenie po `abandon`; kolejkę rozdaje osobny tick w server/trucker.lua. Czasy w ms.
 - Numer wydania wiąże raport z pojazdem w bieżącym kursie gracza. Serwer odrzuca zdrowie poza zakresem i przyjmuje tylko pogorszenie stanu. Nie ma niezależnego pomiaru uszkodzeń ani dostępu do fotela kierowcy. Sprawdza świeżą pozycję z ograniczeniem prędkości, czas i postój. Drzwi zamknięte, właściciel wsiada przez E. `CnR.removeRide` czeka na pusty pojazd, przy zatrzymaniu zasobu oddaje zajęty grze. Rozłączenie wznawia kurs z pamięci, restart serwera czyści kursy i rezerwacje.
 - Ładunek ma `model`: małe paczki BURRITO, duże MULE; w serii tylko ładunki na to samo auto. `cnr:trucker:lost` (wrak czy samo zniknięcie, numer wydania) i śmierć zmieniają etap truck na trucklost (`CnR.truckLost`): kurs czeka w bazie, stan spada o połowę, a `cnr:trucker:start` pieszo daje nowe auto. Zniknięcie auta z gry nie robi z niego wraka i nie obniża stanu ładunku.
@@ -321,7 +322,7 @@ Taksówka: zadanie `taxi` w server/service.lua, na zmianę etapy `taxi` (pasaże
 
 Okradanie przechodniów: przechodniów widzi tylko klient, więc zgłoszenie da się podrobić. Zysk ogranicza serwer: `mug.cooldown`, co najmniej `mug.move` od poprzedniego miejsca i mała kwota do ręki. Przestępstwo jest niepotwierdzone, więc nie podnosi nagrody za głowę.
 
-Skrytki dnia: `stash.count` miejsc z `Config.places`, wspólnych dla wszystkich i wybranych z numeru dnia. Klient dostaje współrzędne dopiero w promieniu `stash.show`. Odbiór sprawdza serwer z pozycji, pieszo, raz na konto i dzień (`daily`, klucz `stash:<id>`, komplet `stash:all`).
+Skrytki dnia: `stash.count` miejsc z `Config.places`, wspólnych dla wszystkich i wybranych z numeru dnia. Klient dostaje współrzędne dopiero w promieniu `stash.show`. Odbiór sprawdza serwer z pozycji, pieszo, raz na konto i dzień (`daily`, klucz `stash:<id>`, komplet `stash:all`). Bez udanego wpisu skrytka zostaje nieznaleziona, a odbiór i premia za komplet się ponawiają.
 
 Wypłata za grę: co `playPay.minutes` minut, w których gracz się ruszał. Stanie w miejscu nie liczy się i nie zeruje licznika.
 
@@ -351,7 +352,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:gear` | - | cop, alive | baza albo "police", cooldown; oddaje nóż, pistolet i broń z police.arms według poziomu służby oraz kamizelkę; kupiona broń należy tylko do cywila |
 | `cnr:look` | jeden tekst: części C:D:T rozdzielone przecinkiem | civ, alive | Config.look: limit długości, różne części 0–10, wariant 0–15, tekstura 0–25, liczby dziesiętne bez zer wiodących. Bez gwiazdek, sklep z ubraniami lub baza, stała cena |
 | `cnr:bank` | - | alive | bank albo baza, brak gwiazdek, ma gotówkę |
-| `cnr:heist` | - | civ, alive | przy wolnym banku z innym wolnym cywilem z ekipy, przerwy obu kont i serwera |
+| `cnr:heist` | - | civ, alive | przy wolnym banku z innym wolnym (`CnR.free`, więc nie w wyścigu, na torze ani w misji) cywilem z ekipy, przerwy obu kont i serwera |
 | `cnr:rob:start` | placeId:int | civ, alive | typ do obrabowania, odległość, cooldown miejsca i gracza, najwyżej `robbers` naraz; łup liczy serwer |
 | `cnr:dev:clerk` | placeId:int | civ, alive | tylko Config.dev, jak rob:start, wymusza obronę przy nowym napadzie w miejscu z Config.clerk.kinds |
 | `cnr:clerk:dead` | id napadu:int | civ, alive | uczestnik w zasięgu, po dobyciu broni, raz na wspólny napad, +1 gwiazdka bez bounty |
@@ -401,6 +402,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:stash` | - | - | `/stash`: ile znalezionych i odległość do najbliższej skrytki |
 | `cnr:drift:start` | - | alive | początek combo: w aucie, świeża pozycja |
 | `cnr:drift:stop` | points:int od `drift.minScore` | alive | koniec combo: trwa od `cnr:drift:start`, minimalny czas i droga według serwera; punkty są cięte |
+| `cnr:drift:cancel` | - | - | koniec combo bez wyniku (za mało punktów, zderzenie, wyjście z auta). Tylko kasuje `player.drift`, który blokuje nitro i zamówienie auta |
 | `cnr:drift:info` | - | - | `/drift`: własny rekord i najlepsi |
 | `cnr:meet` | - | - | `/meet` i Rozrywka, trasa lub lista aut i czas rundy |
 | `cnr:meet:start` | 1 | alive | lista przy organizatorze |
@@ -441,7 +443,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:mission:peds` | numery sieciowe w kolejności enemies, 0 dla brakujących | civ, alive | tylko otwierający; serwer podaje je partnerowi |
 | `cnr:jump` | - | - | `/jump`: trasa do najbliższego skoku |
 | `cnr:jump:start` | numer 1..#`jump.spots` | alive | pieszo przy starcie, bez gwiazdek i zajęcia; serwer dopuszcza teleport w górę |
-| `cnr:jump:land` | - | alive | tylko po starcie, między `jump.minTime` a `jump.time`; odległość od celu serwer liczy ze swojej pozycji |
+| `cnr:jump:land` | - | alive | tylko po starcie, między `jump.minTime` a `jump.time`; odległość od celu serwer liczy ze swojej pozycji. Po `jump.time` bez zgłoszenia serwer sam kasuje skok |
 | `cnr:atm:found` | x, y, z:num | - | tylko administrator, blisko niego i dalej niż `atm.range` od znanych; pozostałym cicho odmawia |
 | `cnr:test:ready` | - | - | tylko administrator, jednorazowo po wczytaniu terenu, przed upływem limitu |
 | `cnr:waves` | - | civ, alive | /waves: bez gwiazdek, zadania i napadu, świeża pozycja, przerwa na konto, limit bandytów; koło wokół gracza |

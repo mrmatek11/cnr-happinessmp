@@ -208,7 +208,10 @@ end
 function CnR.addXp(player, amount, own)
   amount = math.tointeger(amount)
   if not amount or amount <= 0 or not player.account then return end
-  Database.Execute("UPDATE accounts SET xp = xp + ? WHERE id = ?", { amount, player.account })
+  -- bez zapisu nie ma awansu, inaczej po ponownym wejściu ten sam poziom płaciłby drugi raz
+  if Database.Execute("UPDATE accounts SET xp = xp + ? WHERE id = ?", { amount, player.account }) ~= 1 then
+    return Console.Log(("[cnr] Błąd zapisu XP: konto %d, %d XP"):format(player.account, amount))
+  end
   player.xp = player.xp + amount
   local before, rank = player.level, CnR.rankOf(player)
   player.level = CnR.levelFor(player.xp)
@@ -302,11 +305,17 @@ CnR.on("cnr:weapon:ammo", { CnR.str(16), CnR.int(1), CnR.int(0) },
     gun.ammo, gun.dirty = ammo, true
   end)
 
+-- false, gdy coś zostało niezapisane. Błąd bazy nie wychodzi na zewnątrz, bo zatrzymałby zapis konta i innych graczy.
 local function saveAmmo(player)
+  local all = true
   for key, gun in pairs(player.guns or {}) do
-    if gun.dirty and Database.Execute("UPDATE weapons SET ammo = ? WHERE account_id = ? AND weapon = ?",
-      { gun.ammo, player.account, key }) == 1 then gun.dirty = nil end
+    if gun.dirty then
+      local ok, changed = pcall(Database.Execute, "UPDATE weapons SET ammo = ? WHERE account_id = ? AND weapon = ?",
+        { gun.ammo, player.account, key })
+      if ok and changed == 1 then gun.dirty = nil else all = false end
+    end
   end
+  return all
 end
 
 CnR.every(Config.ammo.save, function()
@@ -335,21 +344,54 @@ CnR.on("cnr:bank", {}, { alive = true }, function(player)
   CnR.say(player, "bank_done", cash)
 end)
 
+-- Konto -> gracz, którego stanu baza nie przyjęła. Ponawiamy do skutku, a logowanie na to konto czeka.
+-- shortcut: tylko w pamięci, więc zatrzymanie trybu przy niedziałającej bazie zostawia kwoty jedynie w logu
+local unsaved = {}
+
+-- true = konto zapisane; sama amunicja nie blokuje logowania
+local function store(player)
+  local ammo = saveAmmo(player)
+  -- z zaległą wypłatą (CnR.pay), której nie zdążyliśmy ponowić
+  local ok, changed = pcall(Database.Execute,
+    "UPDATE accounts SET stars = ?, bounty = ?, cash = ?, money = money + ?, seen_at = ? WHERE id = ?",
+    { player.stars, player.bounty, player.loot, player.unpaid or 0, os.time(), player.account })
+  ok = ok and changed == 1
+  if ok then player.unpaid = nil end
+  unsaved[player.account] = not (ok and ammo) and player or nil
+  return ok
+end
+
+-- Wołać przed odczytem konta przy logowaniu. false = stary stan nadal czeka, więc nie wolno wejść.
+-- Drugi wynik: broń z pamięci, bo jej zapis mógł się nie udać.
+function CnR.settleSave(account)
+  local old = unsaved[account]
+  if not old then return true end
+  if not store(old) then return false end
+  unsaved[account] = nil
+  return true, old.guns
+end
+
+CnR.every(5000, function()
+  for _, player in pairs(unsaved) do store(player) end
+end)
+
 local function save(player)
   if not player.account then return end
-  saveAmmo(player)
   -- wyjście rannego kosztuje tyle, co szpital
   if player.dead and not player.zoneDeath then player.loot = math.min(player.loot, player.keptLoot or 0) end
-  -- z zaległą wypłatą (CnR.pay), której nie zdążyliśmy ponowić
-  Database.Execute("UPDATE accounts SET stars = ?, bounty = ?, cash = ?, money = money + ?, seen_at = ? WHERE id = ?",
-    { player.stars, player.bounty, player.loot, player.unpaid or 0, os.time(), player.account })
-  player.unpaid = nil
+  if not store(player) then Console.Log(("[cnr] Błąd zapisu konta %d, ponawiam"):format(player.account)) end
 end
 CnR.onLeave(save)
 -- przeładowanie trybu: nikt nie wychodzi, a stan graczy jest tylko w pamięci
 Events.Subscribe("resourceStop", function(name)
   if name ~= "cnr" then return end
   for _, player in pairs(CnR.players) do save(player) end
+  for account, player in pairs(unsaved) do -- ostatnia próba, także za tych, którzy wyszli wcześniej
+    if not store(player) then
+      Console.Log(("[cnr] NIEZAPISANE konto %d: gotówka %d, gwiazdki %d, nagroda %d, zaległa wypłata %d"):format(
+        account, player.loot, player.stars, player.bounty, player.unpaid or 0))
+    end
+  end
 end)
 
 -- NIESPRAWDZONE w grze. Osobna tabela, stare postępy zostają.

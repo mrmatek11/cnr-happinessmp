@@ -50,6 +50,16 @@ assert(not a.job)
 hold(1000, a, b)
 Mock.fire(1, "cnr:rob:start", id)
 assert(not a.rob and bank.eventOnly)
+-- wyścig, tor i misja: nie zaczyna skoku ani nie zostaje do niego dopisany
+for _, p in ipairs({ a, b }) do
+  for _, busy in ipairs({ "race", "bike", "mission" }) do
+    p[busy] = {}
+    Mock.fire(1, "cnr:heist")
+    p[busy] = nil
+    assert(not a.job and not b.job, busy)
+    hold(1000, a, b)
+  end
+end
 Mock.fire(1, "cnr:heist")
 assert(a.job.kind == "vault" and b.job and a.bounty == bank.stars[1] and b.stars == a.stars)
 assert(Mock.last(3, "cnr:alarm")[2])

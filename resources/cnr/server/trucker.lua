@@ -399,7 +399,7 @@ CnR.on("cnr:trucker:inspect", {}, { role = "cop", alive = true }, function(cop)
   local target, best = nil, check.distance
   for _, p in pairs(CnR.players) do
     local j = p.job
-    if p ~= cop and j and j.cargo and j.driver and now - j.driver <= Config.pos.maxAge and CnR.position(p)
+    if p ~= cop and j and j.cargo and j.kind == "truck" and j.driver and now - j.driver <= Config.pos.maxAge and CnR.position(p)
       and CnR.near(cop, p, best) then
       target, best = p, CnR.distance(cop.pos, p.pos)
     end
@@ -409,7 +409,7 @@ CnR.on("cnr:trucker:inspect", {}, { role = "cop", alive = true }, function(cop)
   if now < (target.inspectedUntil or 0) then return CnR.say(cop, "inspect_again", target.name) end
   target.inspectedUntil = now + check.cooldown
   local j = target.job
-  if not j.cargo.illegal or j.kind ~= "truck" then
+  if not j.cargo.illegal then
     CnR.say(target, "inspect_ok", cop.name)
     return CnR.say(cop, "inspect_clean", target.name)
   end

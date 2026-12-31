@@ -57,7 +57,9 @@ CnR.on("cnr:drift:stop", { CnR.int(cfg.minScore, 1000000000) }, { alive = true }
   CnR.sendUi(player, "driftEnd", { score = score, money = money, xp = xp, note = note, best = best })
 end)
 
-CnR.onReset(function(player) player.drift = nil end)
+local function drop(player) player.drift = nil end
+CnR.on("cnr:drift:cancel", {}, {}, drop) -- combo bez wyniku: za słabe, zderzenie albo wyjście z auta
+CnR.onReset(drop)
 
 -- własny rekord i najlepsi na serwerze; menu dostaje to razem z cnr:events
 function CnR.driftBoard(player)

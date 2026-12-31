@@ -208,12 +208,20 @@ CnR.on("cnr:forget", {}, {}, function(player)
 end)
 
 local function enter(player, row, message, save)
+  -- Najpierw zaległy zapis z poprzedniego wyjścia, więc konto czytamy od nowa.
+  local saved, guns = CnR.settleSave(row.id)
+  row = saved and findAccount(player.name)
+  if not row then return unavailable(player) end
   -- Dopiero po udanym zapisie przenosimy stan z bazy do pamięci.
   if Database.Execute("UPDATE accounts SET seen_at = ?, cash = 0, stars = 0, bounty = 0 WHERE id = ?",
     { os.time(), row.id }) ~= 1 then return unavailable(player) end
   player.account, player.money, player.xp, player.stars = row.id, row.money, row.xp, row.stars
   player.level, player.bounty, player.loot = CnR.levelFor(row.xp), row.bounty, row.cash
-  accountCooldowns[row.id] = accountCooldowns[row.id] or player.cooldowns
+  player.guns = guns
+  local kept = accountCooldowns[row.id]
+  -- wyciszenie nałożone jeszcze na gościa przechodzi na konto; zostaje dłuższe
+  if kept then kept.mute = math.max(kept.mute or 0, player.cooldowns.mute or 0) end
+  accountCooldowns[row.id] = kept or player.cooldowns
   player.cooldowns = accountCooldowns[row.id]
   -- od razu do gry, bez wyboru; inną rolę bierze się w bazie albo wraca z przerwanym zadaniem
   player.role = CnR.pausedRole and CnR.pausedRole(player) or "civ"

@@ -26,9 +26,9 @@ local function close(lost)
   local points = math.floor(combo.points)
   combo = nil
   CnR.ui("drift", {})
-  if points < cfg.minScore then return end
-  if lost then return CnR.show("drift_lost") end
-  Events.CallRemote("cnr:drift:stop", { points })
+  if not lost and points >= cfg.minScore then return Events.CallRemote("cnr:drift:stop", { points }) end
+  Events.CallRemote("cnr:drift:cancel", {}) -- inaczej serwer dalej blokuje nitro i zamówienie auta
+  if points >= cfg.minScore then CnR.show("drift_lost") end
 end
 
 local function step(now, dt)

@@ -91,6 +91,12 @@ a.dead = false
 Mock.fire(1, "cnr:drift:start")
 CnR.reset(a)
 assert(not a.drift, "śmierć i areszt kasują combo")
+Mock.now = Mock.now + 1000
+a.pos.at = Mock.now
+Mock.fire(1, "cnr:drift:start")
+assert(a.drift)
+Mock.fire(1, "cnr:drift:cancel")
+assert(not a.drift, "przerwane combo blokuje nitro i zamówienie auta")
 assert(a.money == money)
 
 -- teleport w trakcie nie udaje drogi

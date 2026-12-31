@@ -69,16 +69,24 @@ local function reward(player, money, xp)
   return money, xp
 end
 
+-- Znaleziona dopiero po zapisie. Po odmowie następny takt czyta stan z bazy i, gdy wpisu tam nie ma, próbuje znowu.
+local function claim(player, key)
+  local ok, new = pcall(CnR.claimDaily, player, today, key)
+  if ok and new then
+    player.stashes[key] = true
+    return true
+  end
+  player.stashDay = nil
+  if not ok and CnR.ready(player, "stash_error", Config.minute) then Console.Log("[cnr] Błąd zapisu skrytki: " .. tostring(new)) end
+  return false
+end
+
 local function open(player, key, count)
-  player.stashes[key] = true
+  if not claim(player, key) then return end
   show(player, nil)
-  if not CnR.claimDaily(player, today, key) then return end
   local money, xp = reward(player, stash.money, stash.xp)
   CnR.say(player, "stash_found", count, #spots, money, xp)
   CnR.did(player, "stash")
-  if count == #spots and CnR.claimDaily(player, today, "stash:all") then
-    CnR.say(player, "stash_set", reward(player, stash.allMoney, stash.allXp))
-  end
 end
 
 CnR.on("cnr:stash", {}, {}, function(player)
@@ -96,6 +104,10 @@ CnR.every(Config.tick, function()
       local place, d, key, count = nearest(player)
       if place and d <= stash.radius and player.onFoot then open(player, key, count + 1)
       else show(player, d <= stash.show and place or nil) end
+      -- osobno od ostatniej skrytki, żeby nieudany zapis premii też się ponowił
+      if count > 0 and count == #spots and not player.stashes["stash:all"] and claim(player, "stash:all") then
+        CnR.say(player, "stash_set", reward(player, stash.allMoney, stash.allXp))
+      end
     end
   end
 end)

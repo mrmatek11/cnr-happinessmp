@@ -73,6 +73,15 @@ Mock.sent = {}
 login(2, "Troll", "secret2")
 assert(CnR.muted(CnR.players[2]) and Mock.last(2, "cnr:mute")[1] > 590000)
 admin(1, "mute", "2", 0, "") assert(not CnR.muted(CnR.players[2]))
+-- wyciszony jeszcze przed zalogowaniem; krótsza kara gościa nie skraca dłuższej z konta
+for _, minutes in ipairs({ 10, 1 }) do
+  enter(2, "Troll")
+  admin(1, "mute", "2", minutes, "")
+  Mock.sent = {}
+  auth(2, "login", "secret2")
+  assert(CnR.players[2].account and CnR.muted(CnR.players[2]) and Mock.last(2, "cnr:mute")[1] > 580000, "wyciszenie gościa")
+end
+admin(1, "mute", "2", 0, "") assert(not CnR.muted(CnR.players[2]))
 
 -- ban: działa od razu, po nicku i po Rockstar ID, nowe konto nie pomaga, a po czasie mija
 admin(1, "ban", "2", 1, "cheats") said(1, "admin_ban_done", "Troll", 1)

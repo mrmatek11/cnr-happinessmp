@@ -224,11 +224,16 @@ assert(crimes[1][2] == Config.crimes.smuggling)
 -- donos przy załadunku kontrabandy, ładunek zostaje
 carry("contraband")
 q.job.load, q.job.kind = { x = q.job.x, y = q.job.y, z = q.job.z }, "truckload"
+q.inspectedUntil = nil
+inspect() -- przed załadunkiem nie ma czego sprawdzać i kontrola się nie zużywa
+assert(q.job.kind == "truckload" and Mock.chat[#Mock.chat].text == CnR.t("pl", "inspect_none"))
 local tip = cfg.inspect.tip
 cfg.inspect.tip = 1
 loadUp(q)
 cfg.inspect.tip = tip
 assert(#crimes == 2 and q.job.kind == "truck")
+inspect()
+assert(not q.job and #crimes == 3, "wczesna kontrola chroni załadowaną kontrabandę")
 Mock.fire(2, "cnr:job:quit")
 
 Mock.now = Mock.now + Config.job.cooldown

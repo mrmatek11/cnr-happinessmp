@@ -44,6 +44,17 @@ function CnR.bonus() return 2 end
 jump(2)
 assert(paid == 2 * cfg.money and xp == 2 * cfg.xp, "premia dla kasy i XP")
 function CnR.bonus() return 1 end
+-- bez zgłoszenia lądowania skok wygasa sam, ale nie wcześniej niż u klienta
+at(spot.x, spot.y, spot.z)
+Mock.now = Mock.now + 1000
+p.pos.at = Mock.now
+Mock.fire(1, "cnr:jump:start", 1)
+Mock.now = Mock.now + cfg.time - 1000
+Mock.run(Config.tick * 2)
+assert(p.jump, "skok jeszcze trwa")
+Mock.run(1000)
+assert(not p.jump, "skok po czasie blokuje misje i nitro")
+p.pos.at = Mock.now
 Mock.fire(1, "cnr:jump")
 assert(Mock.last(1, "cnr:jump:route")[1] == 1)
 

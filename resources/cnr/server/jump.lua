@@ -32,3 +32,10 @@ CnR.on("cnr:jump:land", {}, { alive = true }, function(player)
 end)
 
 CnR.onReset(function(player) player.jump = nil end)
+
+-- klient po cfg.time kończy skok u siebie, bez zgłoszenia
+CnR.every(Config.tick, function()
+  for _, player in pairs(CnR.players) do
+    if player.jump and System.GetTime() - player.jump.at > cfg.time then player.jump = nil end
+  end
+end)
