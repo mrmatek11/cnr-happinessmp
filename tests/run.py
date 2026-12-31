@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Testy CnR. Wymaga: pip install lupa"""
+import gc
 import re
 import sqlite3
 import sys
@@ -135,6 +136,8 @@ def run_lua(path, database):
         dofile(str(path))
     finally:
         db.close()
+        del lua
+        gc.collect()  # lupa pada przy zamykaniu Pythona, gdy sprząta stare środowiska Lua naraz
 
 
 defs = definitions()

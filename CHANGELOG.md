@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 0.7.24
+
+- Nowy towar w warsztacie: zestaw naprawczy za $300, najwyżej 2 sztuki. Używasz go w M, zakładka Ekwipunek, stojąc przy swoim aucie. Po 8 s stan auta rośnie do 60%. NIESPRAWDZONE w grze.
+
 ## 0.7.23
 
 - Pierwszy kurs busem nie włącza się już sam. Nowy gracz dostaje przy bazie propozycję i zaczyna go klawiszem E, jeśli chce. NIESPRAWDZONE w grze.

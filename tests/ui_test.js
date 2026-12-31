@@ -892,7 +892,7 @@ const tests = {
     await page.click("[data-k=vest-heavy] [data-act=vest]");
     eq(await sends(page), [["cnr:vest:wear", "heavy"]], "założenie kamizelki");
     await emit(page, "kits", { list: { repairkit: 1 } });
-    ok((await text(page, "main")).includes(lua.pl.ui_kits), "sekcja zestawów naprawczych");
+    ok((await text(page, "main")).includes(lua.pl.ui_kits.toUpperCase()), "sekcja zestawów naprawczych");
     ok((await text(page, "[data-k=kit-repairkit]")).includes(lua.pl.ui_use), "przycisk Użyj");
     ok((await text(page, "[data-k=kit-repairkit]")).includes("×1"), "liczba zestawów");
     await sends(page);
