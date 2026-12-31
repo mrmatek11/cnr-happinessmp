@@ -1579,7 +1579,8 @@ const tests = {
     await emit(page, "state", state({ stars: 3, money: 24550, xp: 3250 }));
     eq(await text(page, ".delta"), "+$200", "zmiana kasy");
     ok((await text(page, ".me .self")).includes("3250 / 3600 XP"), "XP po zmianie");
-    eq(await page.locator(".me .self .tile").count(), 1, "rola z ikoną");
+    ok((await text(page, ".me .self.civ")).includes("Cywil"), "nazwa roli cywila");
+    eq(await page.locator(".me .self").evaluate(el => getComputedStyle(el).color), "rgb(232, 234, 238)", "kolor cywila");
     eq(await page.locator(".flee").count(), 1, "rada pod gwiazdkami");
     await page.waitForTimeout(2700);
     eq(await page.locator(".delta").count(), 0, "zmiana znika");

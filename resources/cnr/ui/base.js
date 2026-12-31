@@ -204,7 +204,6 @@ const TOPICS = Object.fromEntries(Object.entries({
   wanted: "manhunt heist rob getaway wanted battle waves bounty rz hot mission weapon", fun: "club drift jump",
 }).flatMap(([name, words]) => words.split(" ").map(word => [word, name])));
 const topic = (key, other) => { const word = String(key).split("_")[0]; return Object.hasOwn(TOPICS, word) ? TOPICS[word] : other; };
-const ROLE_GLYPHS = { civ: "profile", cop: "admin", med: "medic", mech: "workshop" };
 const glyph = name => icon(GLYPHS[name], "glyph");
 const tile = name => icon(GLYPHS[name], "glyph tile"); // ikona na kolorowym kafelku, kolor z --signal
 

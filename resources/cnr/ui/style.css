@@ -39,24 +39,20 @@ svg.glyph { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; str
 #app.minimal .mates { display: none; }
 /* Napisy jak w grze: krój DIN (gra ma swój, ale bez polskich liter), cień zamiast ramek. Ikona zawsze na kolorowym kafelku (.tile).
    Odsunięte od krawędzi tak jak radar i broń gry. */
-#app { --side: 9.6vh; --outline: .06rem .06rem .06rem #000, 0 0 .18rem #000, 0 0 .4rem rgba(0, 0, 0, .75); }
-.me, .mates, .strips, .bottom { scale: var(--hud-scale); text-shadow: var(--outline); }
-.me { position: absolute; left: 32.5vh; bottom: 5.4vh; width: 21vh; transform-origin: left bottom; font-weight: 500; line-height: 1.25; color: #fff; }
+#app { --side: 9.6vh; --outline: -0.09rem -0.09rem #080808, -0.09rem 0rem #080808, -0.09rem 0.09rem #080808, 0rem -0.09rem #080808, 0rem 0.09rem #080808, 0.09rem -0.09rem #080808, 0.09rem 0rem #080808, 0.09rem 0.09rem #080808; }
+.me, .mates, .strips, .bottom { font-family: Tahoma, Arial, sans-serif; scale: var(--hud-scale); text-shadow: var(--outline); }
+.me { position: absolute; left: 32.5vh; bottom: 5.4vh; width: 21vh; transform-origin: left bottom; font-weight: 700; line-height: 1.25; color: #fff; }
 .me p { margin-top: .45rem; font-size: 1.1rem; animation: fade .3s; }
 .tile { box-sizing: content-box !important; align-self: stretch; height: auto !important; min-height: 1.5rem; width: 1.5rem !important; padding: .45rem .5rem; color: #0c0e12; background: var(--signal, var(--accent)); stroke-width: 2 !important; }
-.me .self { --signal: #e8eaee; display: flex; width: max-content; max-width: 100%; margin-top: .45rem; font-size: 1.1rem; background: var(--strip); }
+.me .self { --signal: #e8eaee; color: var(--signal); margin-top: .45rem; font-size: 1.15rem; }
 .me .self.cop { --signal: #6fb2ff; }
 .me .self.med { --signal: #7fd99b; }
 .me .self.mech { --signal: #f2a03d; }
-.me .self > div { padding: .3rem .7rem; align-self: center; text-shadow: none; }
-.me .self .tile { width: 1.25rem !important; min-height: 1.25rem; padding: .35rem .4rem; }
-.me small { display: block; color: #d8dbe0; }
-.me b { font-weight: 600; }
-.me .bar { width: 100%; margin: .2rem 0; }
-.me .bonus { color: var(--accent); }
-.me :is(.saved, .cash) { color: #fff; }
-.me .saved b { color: var(--money); }
-.me .cash.risk b, .me .flee { color: #ffca80; }
+.me small { display: block; color: #fff; font-weight: bold; }
+.me .bar { width: 100%; height: .75rem; margin: .25rem 0; border: .15rem solid black; background: #544326; }
+.me .bar i { background: #ffcd66; }
+.me .bonus, .me .cash.risk b, .me .flee { color: #ffca80; }
+.me .saved b { color: #8eda89; font: 900 1.55rem Arial, sans-serif; letter-spacing: -.04em; }
 /* klawisz jak w podpowiedziach gry: kolorowa litera, nie przycisk */
 #app :is(.me, .bottom) kbd { min-width: 0; padding: 0; background: none; box-shadow: none; border: 0; color: var(--accent); font-size: inherit; font-weight: 600; text-shadow: inherit; }
 #app:has(.keyline) .todo kbd { display: none; }
@@ -78,7 +74,7 @@ svg.glyph { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; str
 .delta.down { color: var(--bad); }
 @keyframes delta { from { opacity: 0; transform: translateX(.8rem) scaleX(.82); } 8%, 80% { opacity: 1; transform: scaleX(.82); } to { opacity: 0; } }
 
-.mates { position: absolute; top: 26vh; right: var(--side); transform-origin: right top; line-height: 1.35; text-align: right; font-size: 1.1rem; font-weight: 500; max-width: 17rem; }
+.mates { position: absolute; top: 26vh; right: var(--side); transform-origin: right top; line-height: 1.35; text-align: right; font-size: 1.1rem; font-weight: bold; max-width: 17rem; }
 .mates li { display: flex; justify-content: flex-end; align-items: baseline; gap: .5rem; }
 .mates li.hurt { color: #ff9f94; }
 .mates small { color: inherit; opacity: .85; font-size: .95rem; white-space: nowrap; }
@@ -162,7 +158,7 @@ em.hot { color: var(--accent); }
 .objective .glyph { color: var(--accent); }
 .prompt { display: flex; align-items: center; gap: .65rem; max-width: 100%; font-weight: 500; font-size: 1.1rem; line-height: 1.25; }
 .command { font-size: 1.1rem; font-weight: 600; color: var(--accent); }
-.keyline { display: flex; flex-wrap: wrap; justify-content: center; gap: .1rem 1rem; font-size: .95rem; font-weight: 500; color: #d8dbe0; }
+.keyline { display: flex; flex-wrap: wrap; justify-content: center; gap: .1rem 1rem; font-size: .95rem; font-weight: bold; color: white; }
 kbd { font-family: var(--body); display: inline-block; min-width: 1.7rem; padding: 0 .4rem; text-align: center; font-size: .95rem; font-weight: 700;
   background: #f1f2f4; color: #000; border-radius: .2rem; }
 
