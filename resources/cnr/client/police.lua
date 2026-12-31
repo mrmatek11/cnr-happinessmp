@@ -117,8 +117,7 @@ CnR.onPage("track", function(id)
   if tracked == id then track(nil) else track(id) end
 end)
 
-CnR.playerMap = Config.playerMap
-local mapped = {}
+local mapped = {} -- gracz na mapie -> kiedy przyszła pozycja
 local function forget(target)
   if tracked == target then track(nil) end
   mapped[target], wantedPlayers[target] = nil, nil
@@ -213,10 +212,10 @@ CnR.hear("cnr:wanted", function(target, name, stars, visible, x, y, z, bounty, h
     paint(target, stars)
   end
   if tracked == target and not visible then track(nil) end
-  if not Config.playerMap or colour == nil then colour = visible and stars > 0 and Config.wanted.levels[stars].colour end
-  if colour and CnR.spawned then
+  colour = colour or visible and stars > 0 and Config.wanted.levels[stars].colour
+  if colour then
     mapped[target] = now
-    CnR.marker("wanted:" .. target, x, y, z, 6, false, colour, true)
+    CnR.marker("wanted:" .. target, x, y, z, 6, false, colour)
   else
     mapped[target] = nil
     CnR.unmark("wanted:" .. target)
@@ -291,7 +290,7 @@ CnR.loop(function()
       if not CnR.nativeCops then Game.SetMaxWantedLevel(0) end -- liczą się tylko nasze gwiazdki (client/bots.lua)
       if CnR.state.role ~= "cop" then forgetAlarms(); track(nil) end
       for target, at in pairs(mapped) do
-        if not CnR.spawned or now - at > 3 * Config.wanted.broadcast then forget(target) end
+        if now - at > 3 * Config.wanted.broadcast then forget(target) end
       end
       for target, w in pairs(wantedPlayers) do -- serwer powtarza co wanted.broadcast; cisza = już go nie ma
         if now - w.at > 3 * Config.wanted.broadcast then forget(target) end

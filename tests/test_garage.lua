@@ -186,6 +186,9 @@ assert(CnR.ownedCar(p, "faggio").health == 600, "mechanik z obcym numerem")
 CnR.fixTruck(p, fag[9])
 assert(CnR.ownedCar(p, "faggio").health == Config.carHealth.full and CnR.ownedCar(p, "blista").health == 0,
   "mechanik naprawia właściwe auto")
+local wreck = callCar("blista")
+CnR.fixTruck(p, wreck[9])
+assert(CnR.ownedCar(p, "blista").health == Config.carHealth.full, "rozbite auto, które dojechało, też da się naprawić")
 
 if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")

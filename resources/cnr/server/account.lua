@@ -232,11 +232,12 @@ local function enter(player, row, message, save)
   CnR.dress(player)
   if player.role == "cop" then CnR.giveVest(player) end -- wraca do przerwanego zadania
   CnR.sendCars(player)
+  CnR.sendVests(player)
   CnR.enterProgress(player)
   if CnR.muted(player) then CnR.send(player, "cnr:mute", player.cooldowns.mute - System.GetTime()) end
   CnR.say(player, message, player.name)
   CnR.say(player, "role_hint")
-  if message == "auth_created" then CnR.say(player, "starter_hint") end
+  if not CnR.starterKey(player) then CnR.say(player, "starter_hint") end -- także stare konta, aż ktoś odbierze
   if CnR.resumeJob then CnR.resumeJob(player) end
   if save then remember(player, row) end
 end
@@ -283,6 +284,7 @@ CnR.on("cnr:hello", {}, { guest = true }, function(player)
   if not player.account then return end
   CnR.sendState(player)
   CnR.sendCars(player)
+  CnR.sendVests(player)
   CnR.enterProgress(player)
 end)
 

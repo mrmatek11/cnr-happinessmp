@@ -90,9 +90,8 @@ local colours = {}
 for i, colour in ipairs(Config.carColours) do colours[i] = colour[1] end
 
 CnR.on("cnr:car:starter", { CnR.oneOf(Config.starterCars) }, { role = "civ", alive = true }, function(player, key)
-  if CnR.carSlots(player) < 1 or CnR.starterKey(player) or #CnR.carsOf(player) > 0 then
-    return CnR.say(player, "not_available")
-  end
+  if CnR.starterKey(player) or ownedCar(player, key) then return CnR.say(player, "not_available") end
+  if #CnR.carsOf(player) >= CnR.carSlots(player) then return CnR.say(player, "car_slots", CnR.carSlots(player)) end
   if not CnR.claimStarter(player, key) then return CnR.say(player, "payment_failed") end
   CnR.sendCars(player)
   CnR.say(player, "starter_received", CnR.t(player.lang, "item_" .. key))
@@ -140,11 +139,26 @@ CnR.on("cnr:goods:buy", { CnR.str(16) }, { alive = true }, function(player, key)
   if not here then return CnR.say(player, "goods_where") end
   if not enoughLevel(player, goods.level) then return end
   if player.money < goods.price then return CnR.say(player, "no_money") end
-  if not CnR.addMoney(player, -goods.price) then return CnR.say(player, "payment_failed") end
-  if goods.repair then player.repairPaid = true end -- które auto, powie klient w cnr:car:repaired
-  CnR.send(player, "cnr:goods:give", key)
-  CnR.say(player, "goods_bought", CnR.t(player.lang, "item_" .. key), goods.price)
+  local name = CnR.t(player.lang, "item_" .. key)
+  if goods.armour then -- kamizelka idzie do ekwipunku, zakłada ją dopiero cnr:vest:wear
+    if select(2, CnR.vestsOf(player)) >= Config.vestLimit then return CnR.say(player, "vest_full", Config.vestLimit) end
+    if not CnR.addMoney(player, -goods.price, function() return CnR.addVest(player, key) end) then return CnR.say(player, "payment_failed") end
+    CnR.sendVests(player)
+    CnR.say(player, "vest_bought", name, goods.price)
+  else
+    if not CnR.addMoney(player, -goods.price) then return CnR.say(player, "payment_failed") end
+    if goods.repair then player.repairPaid = true end -- które auto, powie klient w cnr:car:repaired
+    CnR.send(player, "cnr:goods:give", key)
+    CnR.say(player, "goods_bought", name, goods.price)
+  end
   if CnR.clubAction then CnR.clubAction(player) end
+end)
+
+CnR.on("cnr:vest:wear", { CnR.str(16) }, { alive = true, cooldown = 2000 }, function(player, key)
+  local goods = Config.goods[key]
+  if not goods or not goods.armour or not CnR.useVest(player, key) then return CnR.say(player, "not_available") end
+  CnR.send(player, "cnr:goods:give", key)
+  CnR.sendVests(player)
 end)
 
 local cfg = Config.carCall

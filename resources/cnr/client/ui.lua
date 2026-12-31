@@ -92,7 +92,7 @@ local function sorted(items, kind)
   local list = {}
   for key, item in pairs(items) do
     list[#list + 1] = { key = key, kind = kind, price = item.price, level = item.level, group = item.group,
-      places = item.places, episode = item.episode }
+      places = item.places, episode = item.episode, armour = item.armour }
   end
   table.sort(list, function(a, b)
     if a.level ~= b.level then return a.level < b.level end
@@ -116,7 +116,7 @@ local function catalog()
   end
   return {
     cars = sorted(Config.cars, "car"), weapons = sorted(Config.weapons, "weapon"), goods = sorted(Config.goods, "goods"),
-    starterCars = Config.starterCars, carGroups = Config.carGroups, skins = skins, serviceCars = Config.serviceCars, colours = Config.carColours, sell = Config.carSell, slots = Config.carSlots,
+    starterCars = Config.starterCars, carGroups = Config.carGroups, skins = skins, serviceCars = Config.serviceCars, colours = Config.carColours, sell = Config.carSell, slots = Config.carSlots, vestLimit = Config.vestLimit,
     maxLevel = Config.maxLevel, maxStars = #Config.wanted.levels, partySize = Config.party.size,
     passwordMin = Config.account.minPassword, passwordMax = Config.account.maxPassword,
     market = { stars = Config.market.stars, price = Config.market.price },

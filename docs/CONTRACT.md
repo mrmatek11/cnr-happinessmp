@@ -376,11 +376,14 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:mech:repair` | target:int | mech, alive | cudze zgłoszone auto do `mech.repairDistance`, mechanik pieszo. Nagroda od `mech.minBroken` po uszkodzeniu, płaci serwer |
 | `cnr:mech:request` | - | alive | /mechanic: ma zgłoszone auto, jest mechanik, który może pomóc, `mech.callCooldown` |
 | `cnr:skin` | numer:int | alive | rola; cywil w sklepie z ubraniami lub bazie, służby w bazie, policja też w "police"; poziom, kasa |
-| `cnr:car:starter` | carKey z Config.starterCars | civ, alive | w dowolnym miejscu, pusty garaż z wolnym miejscem, raz na konto |
+| `cnr:car:starter` | carKey z Config.starterCars | civ, alive | w dowolnym miejscu, wolne miejsce w garażu, auto nieposiadane, raz na konto (także stare) |
 | `cnr:car:buy` | carKey, colour:int | civ, alive | salon albo baza, poziom, wolne miejsce, kasa, jeszcze nie ma. Dla cnr_auta2 wymagany wpis w settings.xml i pliki dodatku |
 | `cnr:car:sell` | carKey | civ, alive | salon albo baza, właściciel, wyłącznie auta kupione |
 | `cnr:goods:buy` | goodsKey | alive | typ miejsca z `places` albo baza, poziom, kasa. Naprawa zapisuje stan prywatnego auta (zwykłego albo ciężarówki) dopiero po `cnr:car:repaired` |
 | `cnr:car:repaired` | issue:int | bez cooldownu | po `cnr:goods:give` z naprawą: numer wydania naprawionego prywatnego auta (zwykłego z garażu albo ciężarówki z kursu), 0 = inne auto. Jedno na opłatę; zgodny numer cofa zapisane szkody (`CnR.fixTruck`), wraka nie rusza |
+| `cnr:vest:wear` | goodsKey z `armour` | alive | zakłada kamizelkę z ekwipunku (tabela `vests`), raz na 2 s; klient dostaje `cnr:goods:give` |
+| `cnr:goods:buy` | goodsKey | alive | Kamizelka trafia do ekwipunku, razem najwyżej `Config.vestLimit`. typ miejsca z `places` albo baza, poziom, kasa. Naprawa zapisuje stan ciężarówki dopiero po `cnr:car:repaired` |
+| `cnr:car:repaired` | issue:int | bez cooldownu | po `cnr:goods:give` z naprawą: numer wydania naprawionej własnej ciężarówki (z garażu albo z kursu), 0 = inne auto. Jedno na opłatę; zgodny numer cofa zapisane szkody (`CnR.fixTruck`), wraka nie rusza |
 | `cnr:car:ready` | issue:int | - | klient postawił auto z `cnr:car:spawn`; 0 = wydanie bez numeru. Raz na wydanie zalicza odbiór auta (`CnR.did` "car") |
 | `cnr:car:health` | issue:int, stan:num | - | bez warunku roli, bo prywatne auto stoi także, gdy właściciel jest na służbie; tylko bieżące wydanie i tylko w dół |
 | `cnr:car:wreck` | issue:int | konto | jednorazowo dla ostatniego wydania, może tylko wydłużyć oczekiwanie |
@@ -483,7 +486,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:party` | id, name, x, y, z, active | pozycja członka ekipy na mapę; active = false usuwa |
 | `cnr:turf` | id, x, y, z, promień, kolor | pole terenu na mapie w kolorze gangu; po wejściu na konto i po zmianie; promień 0 usuwa |
 | `cnr:turf:timer` | msLeft | odliczanie przejęcia (`timer_turf`); 0 kończy |
-| `cnr:wanted` | target, name, stars, visible, x, y, z, bounty, [huntPrize] | huntPrize to nagroda za głowę niezależna od kwoty za areszt. Do wszystkich (kolor nicku i poziom nad nim dla widocznych, żywych graczy w zasięgu `Config.wanted.tag.distance`, bez siebie; od `hunt.stars` czerwony napis z nagrodą); visible i pozycja tylko dla policji, a od `hunt.stars` dla każdego; bez świeżej pozycji (`pos.maxAge`) visible = false i zera; stars = 0 usuwa |
+| `cnr:wanted` | target, name, stars, visible, x, y, z, bounty, [huntPrize], [colour] | Przy `Config.playerMap` co 2 s o każdym graczu do każdego: colour = kolor znacznika na radarze i dużej mapie (kolor gwiazdek albo `Config.playerColours` roli), nie zmienia `visible`. Bez colour (ranny u medyka, wezwanie u mechanika, ekipa) działają ich własne znaczniki. huntPrize to nagroda za głowę niezależna od kwoty za areszt. Do wszystkich (kolor nicku i poziom nad nim dla widocznych, żywych graczy w zasięgu `Config.wanted.tag.distance`, bez siebie; od `hunt.stars` czerwony napis z nagrodą); visible i pozycja tylko dla policji, a od `hunt.stars` dla każdego; bez świeżej pozycji (`pos.maxAge`) visible = false i zera; stars = 0 bez colour usuwa |
 | `cnr:ticket` | msLeft | mandat do zapłaty; 0 = koniec |
 | `cnr:bots` | poziom, uzupełnij:bool | tylko do ściganego, 0 usuwa patrol. Serwer odnawia przydział, pozwala uzupełnić straty co 45 s. Brak odnowienia po zerwaniu połączenia usuwa patrol |
 | `cnr:waves` | fala, ilu, x, y, z, msLeft | do uczestnika co `waves.renew`: środek koła i fala; ilu = 0 to przerwa, fala = 0 koniec. Cisza przez `waves.expiry` usuwa bandytów. Zapłata tylko za przeżyty czas w kole i przejście `waves.move` m pieszo |
@@ -557,6 +560,7 @@ Pusta tabela Lua może przyjść jako `{}`, `[]` albo `null`; strona ma to znie�
 | `state` | {role, money, cash, xp, level, stars, levelXp, nextXp, rank?, rankXp?, rankLevelXp?, rankNextXp?}; pierwszy `state` = zalogowany; pola rank tylko w służbie | ui.lua |
 | `achievements` | {tasks: [{key, tier, progress, goal, money, xp}], top: [{key, rows: [{name, score}]}]} najbliższy lub ostatni próg i pierwsza piątka tygodnia przy otwarciu zakładki | serwer achievements |
 | `events` | {kind, ms, hour, bonus, record?: {name, time}, drift?: {best, top: [{name, score}]}} = trwa i tyle zostało; bez kind: za ms następne; hour i bonus (%) = godzina zdarzeń; record = rekord najbliższej trasy wyścigu, puste name = brak; przy otwarciu Rozrywki | serwer director |
+| `vests` | {list: {light?, heavy?}}: ile kamizelek w ekwipunku; po wejściu, zakupie i założeniu | serwer data, shop |
 | `redzones` | {ms?, closing?, metres?, always: [{key, metres}], top: [{name, kills}]}; bez ms ruchoma zamknięta, metres "?" bez pozycji; przy otwarciu Rozrywki | serwer redzone |
 | `garage` | {active?: klucz auta} po zmianie aktywnego prywatnego pojazdu. Przycisk `garage` przełącza GPS, `park` prosi o schowanie | klient work |
 | `workshop` | {car: klucz albo "-", look: [kolor, drugi, połysk, malowanie, dodatki], liveries, extras: [numery]}; {} = brak auta. Strona woła `workshop` z "open", "off", "look" i pięcioma liczbami (podgląd, -1 = bez zmian) albo "buy" i 0/1 (zgubienie policji) | klient workshop |
@@ -657,6 +661,10 @@ CREATE TABLE IF NOT EXISTS bans (
   until INTEGER NOT NULL,                                 -- 0 = na zawsze
   reason TEXT NOT NULL, admin TEXT NOT NULL, created_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS vests (
+  account_id INTEGER NOT NULL, vest TEXT NOT NULL, count INTEGER NOT NULL,
+  PRIMARY KEY (account_id, vest)
+);
 CREATE TABLE IF NOT EXISTS starter_cars (
   account_id INTEGER PRIMARY KEY,
   car_key TEXT NOT NULL
@@ -718,7 +726,7 @@ CREATE TABLE IF NOT EXISTS daily (          -- key = wyzwanie, a "all" = komplet
 
 Przy starcie i po zmianie lokalnej daty serwer tworzy `cnr-YYYY-MM-DD.db`. Nie nadpisuje ani nie usuwa kopii. Błąd trafia do konsoli.
 
-Przy odbiorze serwer zapisuje w jednej transakcji wpis w `starter_cars` i zwykłe auto w `cars`. Warunek pustego garażu sprawdza ponownie SQLite. Błąd cofa oba zapisy. Sprzedaż blokują obsługa zdarzenia i warunek DELETE. Tylko utworzenie konta wywołuje powiadomienie o odbiorze.
+Przy odbiorze serwer zapisuje w jednej transakcji wpis w `starter_cars` i zwykłe auto w `cars`. Błąd cofa oba zapisy. Sprzedaż blokują obsługa zdarzenia i warunek DELETE. Przypomnienie przychodzi przy każdym wejściu, aż gracz odbierze auto.
 
 Baza z pierwszej paczki nie ma kolumny `cars.colour`, a starsze od warsztatu nie mają `colour2`, `gloss`, `livery` i `extras`; data.lua dodaje brakujące przy starcie, a dotychczasowe wiersze zostają bez zmian. Kolumna `health` jest dodawana z wartością -1, więc istniejące auta są sprawne; stan zapisują wszystkie prywatne auta cywila (uszkodzenie silnika idzie za ogólnym stanem jako mniejsza wartość).
 

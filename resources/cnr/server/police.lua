@@ -3,19 +3,17 @@ local arrests = {}   -- policjant -> { target, endsAt }
 
 -- gwiazdki --------------------------------------------------------------
 
--- Widok mapy jest niezależny od policyjnego GPS i nagród.
+-- Każdy widzi na mapie każdego. To tylko widok: policyjny pościg i nagrody liczą `visible`.
 local function onMap(p)
   return p.account and p.role and not p.leaving
     and not (p.loadingPlace and System.GetTime() <= p.loadUntil)
 end
 
+-- nil: ranny u medyka, wezwanie u mechanika i ekipa mają już własny znacznik
 local function mapColour(p, viewer)
-  local colours = Config.playerColours
-  if viewer.role == "med" and p.dead then return colours.wounded end
-  if viewer.role == "mech" and p.wreck and p.wreck.called then return colours.repair end
-  if p.stars > 0 then return wanted.levels[p.stars].colour end
-  if CnR.sameParty and CnR.sameParty(p, viewer) then return colours.party end
-  return colours[p.role]
+  if viewer.role == "med" and p.dead or viewer.role == "mech" and p.wreck and p.wreck.called
+    or CnR.sameParty and CnR.sameParty(p, viewer) then return end
+  return p.stars > 0 and wanted.levels[p.stars].colour or Config.playerColours[p.role]
 end
 
 local function showWanted(player)
@@ -25,7 +23,7 @@ local function showWanted(player)
       and (other.role == "cop" or player.stars >= hunt.stars)
     local x, y, z = 0, 0, 0
     local colour = Config.playerMap and pos and other ~= player and onMap(player) and onMap(other)
-      and mapColour(player, other) or false
+      and mapColour(player, other) or nil
     if visible or colour then x, y, z = pos.x, pos.y, pos.z end
     -- tyle dostanie ten, kto patrzy: policjant za areszt, reszta za zabicie
     local prize = 0

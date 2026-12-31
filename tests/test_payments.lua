@@ -81,6 +81,27 @@ assert(CnR.setOwed(p.account, 200))
 assert(CnR.settleRace({ [p.account] = 150 }, {}))
 check(1350, 0, 1, 350)
 
+-- Kamizelki: do ekwipunku, z limitem; bez zapisu nie ma opłaty, a założenie zdejmuje jedną sztukę.
+do
+  local level, base = p.level, p.base
+  p.level, p.base, p.money = 50, true, 5000
+  execute("UPDATE accounts SET money = 5000 WHERE id = ?", { p.account })
+  fail("INSERT INTO vests", true)
+  fire("cnr:goods:buy", "light"); failed()
+  Database.Execute = execute
+  assert(p.money == 5000 and select(2, CnR.vestsOf(p)) == 0)
+  for _ = 1, Config.vestLimit + 1 do fire("cnr:goods:buy", "light") end
+  local vests, total = CnR.vestsOf(p)
+  assert(vests.light == Config.vestLimit and total == Config.vestLimit and p.money == 5000 - Config.vestLimit * Config.goods.light.price)
+  assert(not Mock.last(1, "cnr:goods:give"), "zakup nie zakłada")
+  fire("cnr:vest:wear", "heavy"); fire("cnr:vest:wear", "snack")
+  assert(not Mock.last(1, "cnr:goods:give"), "nie ma takiej")
+  Mock.now = Mock.now + 2000
+  fire("cnr:vest:wear", "light"); fire("cnr:vest:wear", "light")
+  assert(Mock.last(1, "cnr:goods:give")[1] == "light" and CnR.vestsOf(p).light == Config.vestLimit - 1, "jedna na kliknięcie")
+  p.level, p.base = level, base
+end
+
 -- Broń, strój i wygląd: bez zapisu nie ma opłaty.
 Mock.load("shared/text_service", "shared/text_police", "server/role")
 function CnR.atMarket() return false end

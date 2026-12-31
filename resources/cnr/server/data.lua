@@ -27,6 +27,10 @@ Database.Execute([[CREATE TABLE IF NOT EXISTS skins (
   account_id INTEGER NOT NULL, role TEXT NOT NULL, skin INTEGER NOT NULL,
   PRIMARY KEY (account_id, role)
 )]], {})
+Database.Execute([[CREATE TABLE IF NOT EXISTS vests (
+  account_id INTEGER NOT NULL, vest TEXT NOT NULL, count INTEGER NOT NULL,
+  PRIMARY KEY (account_id, vest)
+)]], {})
 Database.Execute([[CREATE TABLE IF NOT EXISTS looks (
   account_id INTEGER NOT NULL, skin INTEGER NOT NULL, parts TEXT NOT NULL,
   PRIMARY KEY (account_id, skin)
@@ -277,15 +281,16 @@ function CnR.damageTruck(p, car, value)
   end
 end
 
--- Naprawa w warsztacie albo u mechanika cofa zapisane szkody. Wraka nie rusza: zwykłe auta mają ubezpieczalnię, ciężarówki /recover.
+-- Naprawa w warsztacie albo u mechanika cofa zapisane szkody. Wrak ciężarówki wraca tylko przez /recover, a zwykłe auto, które dojechało rozbite, też da się naprawić.
 -- issue = numer wydania naprawionego auta; inne auto (0) niczego nie zmienia.
 function CnR.fixTruck(p, issue)
   local car, j = p.garageTruck, p.job
   if not car or car.issue ~= issue then car = j and j.own and j.issue == issue and j.vehicle end
   if car then
     local full = fullHealth(car.car_key)
-    if Database.Execute("UPDATE cars SET health = ? WHERE account_id = ? AND car_key = ? AND health > 0",
-      { full, p.account, car.car_key }) == 1 then
+    local above = Config.cars[car.car_key].group == "trucks" and 0 or -1
+    if Database.Execute("UPDATE cars SET health = ? WHERE account_id = ? AND car_key = ? AND health > ?",
+      { full, p.account, car.car_key, above }) == 1 then
       car.health = full
       CnR.sendCars(p)
     end
@@ -322,12 +327,11 @@ function CnR.paintCar(player, car, colour, colour2, gloss, livery, extras)
     pick(livery, car.livery), pick(extras, car.extras), player.account, car.car_key }) == 1
 end
 
--- Wpis odbioru zostaje na koncie. Sprawdzenie pustego garażu i oba zapisy w jednej transakcji.
+-- Wpis odbioru zostaje na koncie, więc auto jest raz, także dla starych kont. Oba zapisy w jednej transakcji.
 function CnR.claimStarter(player, key)
   return transaction(function()
-    return Database.Execute([[INSERT OR IGNORE INTO starter_cars (account_id, car_key)
-      SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM cars WHERE account_id = ?)]],
-      { player.account, key, player.account }) == 1 and CnR.addCar(player, key, Config.carColours[1][1])
+    return Database.Execute("INSERT OR IGNORE INTO starter_cars (account_id, car_key) VALUES (?, ?)",
+      { player.account, key }) == 1 and CnR.addCar(player, key, Config.carColours[1][1])
   end)
 end
 
@@ -383,6 +387,28 @@ end)
 
 function CnR.carSlots(player)
   return Config.carSlots.base + player.level // Config.carSlots.every
+end
+
+-- kamizelki w ekwipunku: { light = 1, heavy = 2 } i ile razem
+function CnR.vestsOf(player)
+  local vests, total = {}, 0
+  for _, row in ipairs(Database.Select("SELECT vest, count FROM vests WHERE account_id = ? AND count > 0", { player.account })) do
+    vests[row.vest], total = row.count, total + row.count
+  end
+  return vests, total
+end
+
+function CnR.addVest(player, key)
+  return Database.Execute([[INSERT INTO vests (account_id, vest, count) VALUES (?, ?, 1)
+    ON CONFLICT (account_id, vest) DO UPDATE SET count = count + 1]], { player.account, key }) == 1
+end
+
+function CnR.useVest(player, key)
+  return Database.Execute("UPDATE vests SET count = count - 1 WHERE account_id = ? AND vest = ? AND count > 0", { player.account, key }) == 1
+end
+
+function CnR.sendVests(player)
+  CnR.sendUi(player, "vests", { list = (CnR.vestsOf(player)) })
 end
 
 function CnR.sendCars(player)

@@ -14,7 +14,7 @@ NAME = "cnr_auta"
 CARS = ["issi", "sultan2", "elegy2", "phoenix", "gauntlet", "yosemite2", "comet2", "turismo2", "torero", "cheetah1",
         "panto", "asea", "tornado", "picador", "boor", "rocoto", "baller", "kanjo",
         "kuruma", "elegy", "remus", "z190", "rt3000", "felon", "vacca", "adder",
-        "asterope", "glendale", "schwarzer", "dominator", "dubsta", "ninef", "infernus2", "carbonizzare", "jb700", "typhoon"]
+        "asterope", "glendale", "schwarzer", "ninef", "carbonizzare", "jb700", "typhoon"]
 KEY_SHA1 = "dea375ef1e6ef2223a1221c2c575c47bf17efa5e"
 MAGIC = 0xA94E2A52
 
@@ -104,7 +104,8 @@ def main(pack, game, out, second=False):
         (addon / name).write_text("\n".join(lines) + "\n", "latin-1", newline="\r\n")
 
     write("items.ide", ["cars", *(ide[c] for c in cars), "end"])
-    write("handling.dat", [handling[re.split(r"\s*,\s*", ide[c])[3].upper()] for c in cars])
+    drives = [re.split(r"\s*,\s*", ide[c])[3].upper() for c in cars]
+    write("handling.dat", [handling[d] for d in drives if d in handling]) # reszta jeździ jak auto z gry, np. Glendale jak Marbella
     sections = [[s, *(colours[c][1] for c in cars if colours[c][0] == s), "end"] for s in sorted({colours[c][0] for c in cars})]
     write("carcols.dat", [line for s in sections for line in s])
     write("content.dat", [f"IDE addons:/{name}/items.ide", f"HANDLING addons:/{name}/handling.dat", f"CARCOLS addons:/{name}/carcols.dat"])

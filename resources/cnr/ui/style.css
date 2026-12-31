@@ -404,7 +404,7 @@ main[data-k="body-cars"], main[data-k="body-outfits"] { display: flex; flex: 0 1
 main[data-k="body-cars"] .pick { max-height: 12.5rem; min-height: 5rem; scroll-snap-type: y proximity; }
 .episode { margin-left: .4rem; font-size: .75rem; opacity: .76; white-space: nowrap; }
 .starter { flex: none; margin-bottom: .45rem; font-size: .9rem; }
-.starter .btn { flex: 1; justify-content: center; padding-inline: .2rem; }
+.starter .btn { flex: 1; justify-content: center; padding-inline: .2rem; border: 1px solid var(--accent); }
 main[data-k="body-cars"] .right, .fleet .right { gap: .45rem; }
 main[data-k="body-cars"] .name, .fleet .name { font-size: .94rem; }
 @media (max-height: 800px) {

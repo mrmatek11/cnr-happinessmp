@@ -194,7 +194,7 @@ do
     if car.addon == "tlad_vehicles" then assert(car.episode == "TLAD") end
     if car.addon == "cnr_auta2" then count = count + 1; assert(car.level <= 30) end
   end
-  assert(count == 10)
+  assert(count == 7)
   local groups, models = {}, {}
   for _, group in ipairs(Config.carGroups) do groups[group] = true end
   for key, car in pairs(Config.cars) do

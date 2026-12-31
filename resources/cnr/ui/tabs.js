@@ -17,11 +17,12 @@ function carName(car) {
 
 function starterChoice() {
   const { owned, free } = carInfo();
-  if (!S.cars || S.cars.starter || owned.length || !free || st().role !== "civ") return null;
+  const keys = list(S.catalog.starterCars).filter(key => !owned.some(car => car.key === key));
+  if (!S.cars || S.cars.starter || !keys.length || st().role !== "civ") return null;
   return h("div.starter", { "data-k": "starter" },
     h("div.line", null, t("ui_starter"), h("small", null, t("ui_starter_note"))),
-    h("div.acts", null, list(S.catalog.starterCars).map(key =>
-      button(t("item_" + key), "starter", key, { desc: t("ui_starter_note") }))));
+    h("div.acts", null, keys.map(key =>
+      button(t("item_" + key), "starter", key, { desc: t("ui_starter_note"), reason: free ? null : t("ui_need_slot") }))));
 }
 
 function carInfo() {
@@ -233,11 +234,16 @@ const VIEWS = {
     const d = S.inventory, cop = st().role === "cop", rank = num(st().rank);
     if (!d) return [note(t("ui_loading"), "loading")];
     const armour = num(d.armour), weapons = list(d.weapons);
+    const spare = list(S.catalog.goods).filter(g => g.armour && num(obj(S.vests)[g.key]) > 0);
     const locked = level => rank < level;
     const arms = list(obj(S.catalog.police).arms), vests = list(obj(S.catalog.police).vests);
     return [
       h("div.line", { "data-k": "armour" }, h("span", null, t("ui_armour")), h("b", null, `${armour}%`)),
       bar(armour / 100),
+      head(t("ui_vests"), `${spare.reduce((sum, v) => sum + num(obj(S.vests)[v.key]), 0)} / ${num(S.catalog.vestLimit)}`),
+      !spare.length && note(t("ui_vest_none"), "novests"),
+      spare.length > 0 && h("ul.items", { "data-k": "vests" }, spare.map(v => item("vest-" + v.key, "vest", v.key, t("item_" + v.key),
+        h("b", null, `×${num(obj(S.vests)[v.key])}`), { reason: armour >= v.armour ? t("ui_vest_worn") : null, desc: t("ui_vest_hint") }))),
       !weapons.length && note(t("ui_no_weapons"), "none"),
       weapons.length > 0 && h("ul.items", { "data-k": "weapons" }, weapons.map(w => {
         const icon = weaponIcon(w.key);
@@ -414,7 +420,7 @@ const VIEWS = {
     return [
       head(t("ui_tab_mycars"), t("ui_slots", free, slots)),
       !civ && note(reason, "civ"),
-      starterChoice() || (!owned.length && note(t("ui_no_cars"), "none")),
+      !owned.length && (starterChoice() || note(t("ui_no_cars"), "none")),
       owned.length > 0 && h("ul.items.fleet", { "data-k": "fleet" }, owned.flatMap(car => {
         const active = S.activeCar === car.key, group = model(car)?.group;
         const state = car.health === undefined ? 100 : Math.max(0, Math.min(100, Math.round(num(car.health))));
@@ -426,6 +432,7 @@ const VIEWS = {
           t("ui_insurance", money(car.insurance)), null, { reason, desc: t("ui_insurance_note") });
         return insure ? [row, insure] : [row];
       })),
+      owned.length > 0 && starterChoice(),
       h("ul.items", { "data-k": "carhelp" },
         out && civ && item("park", "park", "", t("ui_park"), null, { reason: needClean() }),
         civ && owned.length > 0 && item("garage", "garage", "", t("ui_garage"), null, { desc: t("ui_garage_note") }),

@@ -311,7 +311,7 @@ assert(row("Ala").cash == 0)
 Mock.builtin("resourceStop", "cnr")
 held = row("Ala")
 assert(held.cash == 999 and held.stars == 2 and held.bounty == 1, "przeładowanie trybu zapisuje stan")
-assert(b.cooldowns.robbery and b.money == 0 and b.level == 4 and heard(2, "auth_welcome", "ALA") and not heard(2, "starter_hint"))
+assert(b.cooldowns.robbery and b.money == 0 and b.level == 4 and heard(2, "auth_welcome", "ALA") and heard(2, "starter_hint"), "stare konto też dostaje przypomnienie")
 assert(Mock.last(2, "cnr:role")[1] == "civ")
 assert(Mock.last(2, "cnr:role")[3] == parts)
 

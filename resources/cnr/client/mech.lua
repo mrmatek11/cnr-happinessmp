@@ -57,7 +57,7 @@ CnR.sends("/mechanic", "cnr:mech:request")
 local function setCalls(list)
   local open = {}
   for _, c in pairs(list) do
-    if c.called and not CnR.playerMap then
+    if c.called then
       open[c.id] = true
       CnR.marker("mech" .. c.id, c.x, c.y, c.z, cfg.sprite)
     end

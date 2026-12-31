@@ -22,12 +22,13 @@ Mock.fire(0, "cnr:redzone", c.x, c.y, c.z, cfg.radius, left, false)
 assert(count("AddBlipForRadius") == #cfg.always + 1 and Client.shown("timer").ms == 0)
 -- przeniesienie strefy: stare koło znika, powstaje nowe
 Mock.fire(0, "cnr:redzone", c.x + 1.0, c.y, c.z, cfg.radius, left, true)
-assert(count("AddBlipForRadius") == #cfg.always + 2 and count("RemoveBlip") == 1 and Client.shown("timer").ms == left)
+assert(count("AddBlipForRadius") == #cfg.always + 2 and count("RemoveBlip") == 2 and Client.shown("timer").ms == left)
 -- msLeft == 0 chowa koło i czyści odliczanie
 Mock.fire(0, "cnr:redzone", c.x + 1.0, c.y, c.z, cfg.radius, 0, true)
-assert(count("AddBlipForRadius") == #cfg.always + 2 and count("RemoveBlip") == 2 and Client.shown("timer").ms == 0)
+assert(count("AddBlipForRadius") == #cfg.always + 2 and count("RemoveBlip") == 4 and Client.shown("timer").ms == 0)
 -- zatrzymanie zasobu: usuwa ruchome koło i wszystkie stałe blipy
 Mock.fire(0, "cnr:redzone", c.x, c.y, c.z, cfg.radius, left, true)
 Mock.builtin("resourceStop", "cnr")
-assert(count("RemoveBlip") == 3 + 2 * #cfg.always and count("AddBlipForRadius") == #cfg.always + 3)
-assert(count("ChangeBlipColour") == count("AddBlipForRadius"), "każde pole strefy ma kolor")
+assert(count("RemoveBlip") == 6 + 3 * #cfg.always and count("AddBlipForRadius") == #cfg.always + 3)
+assert(count("AddBlipForGangTerritory") == count("AddBlipForRadius"), "pole także na dużą mapę")
+assert(count("ChangeBlipColour") == 2 * count("AddBlipForRadius"), "każde pole strefy ma kolor")
