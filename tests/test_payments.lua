@@ -63,7 +63,16 @@ fail("INSERT OR IGNORE INTO cars", true)
 fire("cnr:car:buy", "faggio", Config.carColours[1][1]); failed()
 check(2150, 0, 0, 0)
 Database.Execute = execute
+local selectRows, reads = Database.Select, 0
+Database.Select = function(sql, args)
+  if sql:find("FROM cars", 1, true) then reads = reads + 1 end
+  return selectRows(sql, args)
+end
 fire("cnr:car:buy", "faggio", Config.carColours[1][1])
+Database.Select = selectRows
+local menu = Mock.ui(1, "cars").list
+assert(#menu == 1 and menu[1].key == "faggio" and menu[1].colour == Config.carColours[1][1])
+assert(reads == 1, "jeden odczyt garażu na zakup z odświeżeniem menu")
 check(1350, 0, 1, 0)
 -- Nieudany zwrot przed startem solo nie może zniknąć przy dopisaniu nagrody.
 assert(CnR.setOwed(p.account, 200))
@@ -158,3 +167,29 @@ Database.Execute = execute
 CnR.addXp(back, 400, true)
 assert(back.level == 3 and bank() == before + 5 * Config.levelReward)
 balance()
+
+-- Naprawa płatna i stan ciężarówki muszą zostać zapisane razem.
+back.role = "civ"
+CnR.allowTeleport(back, Config.base.x, Config.base.y, Config.base.z)
+assert(CnR.addCar(back, "burrito", 27))
+back.garageTruck = CnR.ownedCar(back, "burrito")
+CnR.damageTruck(back, back.garageTruck, 400)
+local function repair()
+  Mock.sent = {}
+  Mock.now = Mock.now + Config.defaultCooldown
+  back.pos.at = Mock.now
+  Mock.fire(back.id, "cnr:goods:buy", "repair")
+end
+before = bank()
+for _, step in ipairs({ "UPDATE cars SET health", "COMMIT" }) do
+  fail(step, step == "COMMIT")
+  repair()
+  assert(bank() == before and back.money == before, "opłata mimo odmowy zapisu")
+  assert(CnR.ownedCar(back, "burrito").health == 400 and back.garageTruck.health == 400)
+  assert(not Mock.last(back.id, "cnr:goods:give"))
+end
+Database.Execute = execute
+repair()
+assert(bank() == before - Config.goods.repair.price and back.money == bank())
+assert(CnR.ownedCar(back, "burrito").health == Config.trucker.full)
+assert(back.garageTruck.health == Config.trucker.full and Mock.last(back.id, "cnr:goods:give"))

@@ -28,7 +28,7 @@ local function cancelCall(p)
 end
 CnR.onReset(function(p)
   cancelCall(p)
-  p.carUndo, p.carRetries = nil, nil
+  p.carUndo, p.carRetries, p.parking = nil, nil, nil
 end)
 
 CnR.on("cnr:car:health", { CnR.int(1), CnR.num() }, { role = "civ" }, function(p, id, health)
@@ -45,15 +45,26 @@ CnR.on("cnr:car:buy", { CnR.str(16), CnR.oneOf(colours) }, { role = "civ", alive
   if not CnR.atPlace(player, "dealer") and not (car.group == "trucks" and CnR.truckDesk(player)) then return CnR.say(player, "car_where") end
   if not available(car) then return CnR.say(player, "not_available") end
   if not enoughLevel(player, car.level) then return end
-  if ownedCar(player, key) then return CnR.say(player, "car_owned") end
-  if #CnR.carsOf(player) >= CnR.carSlots(player) then return CnR.say(player, "car_slots", CnR.carSlots(player)) end
+  local cars, slots = CnR.garageList(player), CnR.carSlots(player)
+  for _, owned in ipairs(cars) do
+    if owned.key == key then return CnR.say(player, "car_owned") end
+  end
+  if #cars >= slots then return CnR.say(player, "car_slots", slots) end
   if player.money < car.price then return CnR.say(player, "no_money") end
   if not CnR.addMoney(player, -car.price, function() return CnR.addCar(player, key, colour) end) then
     return CnR.say(player, "payment_failed")
   end
-  CnR.sendCars(player)
+  cars[#cars + 1] = { key = key, colour = colour }
+  CnR.sendCars(player, cars)
   CnR.say(player, "car_bought", CnR.t(player.lang, "item_" .. key), car.price)
 end)
+
+-- Sprzedaż i potwierdzony zwrot kończą tylko wydanie tego egzemplarza.
+local function forgetCar(p, key)
+  if p.parking == key then p.parking = nil end
+  if p.garageTruck and p.garageTruck.car_key == key then p.garageTruck = nil end
+  if p.carUndo and p.carUndo.key == key then p.carUndo = nil end
+end
 
 CnR.on("cnr:car:sell", { CnR.str(16) }, { role = "civ", alive = true }, function(player, key)
   local car = Config.cars[key]
@@ -65,9 +76,8 @@ CnR.on("cnr:car:sell", { CnR.str(16) }, { role = "civ", alive = true }, function
   if not CnR.addMoney(player, price, function() return CnR.removeCar(player, key) end) then
     return CnR.say(player, "payment_failed")
   end
-  if player.garageTruck and player.garageTruck.car_key == key then player.garageTruck = nil end
   if player.carCall and player.carCall.key == key then cancelCall(player) end
-  if player.carUndo and player.carUndo.key == key then player.carUndo = nil end
+  forgetCar(player, key)
   CnR.send(player, "cnr:car:sold", key)
   CnR.sendCars(player)
   CnR.say(player, "car_sold", CnR.t(player.lang, "item_" .. key), price)
@@ -81,8 +91,11 @@ CnR.on("cnr:goods:buy", { CnR.str(16) }, { alive = true }, function(player, key)
   if not here then return CnR.say(player, "goods_where") end
   if not enoughLevel(player, goods.level) then return end
   if player.money < goods.price then return CnR.say(player, "no_money") end
-  if not CnR.addMoney(player, -goods.price) then return CnR.say(player, "payment_failed") end
-  if goods.repair then CnR.fixTruck(player) end
+  if goods.repair then
+    if not CnR.fixTruck(player, goods.price) then return CnR.say(player, "payment_failed") end
+  elseif not CnR.addMoney(player, -goods.price) then
+    return CnR.say(player, "payment_failed")
+  end
   CnR.send(player, "cnr:goods:give", key)
   CnR.say(player, "goods_bought", CnR.t(player.lang, "item_" .. key), goods.price)
   if CnR.clubAction then CnR.clubAction(player) end
@@ -240,8 +253,7 @@ end)
 -- Klient może odmówić (auto za daleko albo zajęte), więc ciężarówkę przestajemy śledzić dopiero po schowaniu.
 CnR.on("cnr:car:parked", { CnR.str(16) }, { role = "civ" }, function(player, key)
   if player.parking ~= key then return end -- tylko po zgodzie serwera na schowanie
-  player.parking = nil
-  if player.garageTruck and player.garageTruck.car_key == key then player.garageTruck = nil end
+  forgetCar(player, key)
 end)
 
 -- Warsztat. Klient mówi, co zmienić (-1 = bez zmian), i czy to jego prywatne auto (klucz, a "-" = obce lub służbowe).

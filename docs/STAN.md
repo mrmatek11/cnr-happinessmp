@@ -1,7 +1,8 @@
 # Stan prac
 
-0.7.19 do prób. Wdrożenie publiczne niepotwierdzone. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
+0.7.20 do prób. Wdrożenie publiczne niepotwierdzone. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
 
+- **0.7.20** Garaż, zapis płatnej naprawy i odczyty wyzwań. Sprawdzić stan ciężarówki po naprawie i ponownym wejściu, schowanie i ponowne przywołanie oraz odświeżenie menu po zakupie.
 - **0.7.19** Zapis XP i wypłat, kopie, przywoływanie aut i lista garażu. [Kolejne próby](PLAN.md).
 
 ### Wcześniejsze zapiski

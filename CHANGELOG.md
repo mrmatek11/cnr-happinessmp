@@ -1,5 +1,13 @@
 # Historia zmian
 
+## 0.7.20
+
+- Płatna naprawa śledzonej ciężarówki zapisuje stan auta i opłatę w jednej transakcji. Przy błędzie serwer nie wysyła polecenia naprawy. Odzyskanie wraku nadal wymaga osobnej opłaty.
+- Po potwierdzeniu schowania auta spóźniona odmowa starej dostawy nie przywoła go ponownie. Potwierdzenie nie anuluje nowszego wezwania.
+- Menu garażu pobiera klucze i kolory. Zakup z odświeżeniem listy czyta garaż raz. Serwer pobiera dane pojedynczego auta po kluczu i koncie.
+- Panel wyzwań odczytuje w jednym zapytaniu pierwsze kroki, dzisiejsze zadania i serię. Ukończone zadania nie wymagają kolejnego zapisu.
+- Do sprawdzenia w GTA IV na dwóch klientach. Serwer wciąż nie widzi, które auto klient faktycznie naprawił.
+
 ## 0.7.19
 
 Wersja do prób w grze. Klient i serwer wymagają wspólnej aktualizacji.

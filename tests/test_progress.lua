@@ -45,8 +45,15 @@ for _, lang in ipairs({ "pl", "en" }) do
   for _, day in ipairs(Config.days) do assert(CnR.t(lang, "day_" .. day.key) ~= "day_" .. day.key) end
 end
 
+-- Liczymy tylko odczyty tabeli z zadaniami, łącznie z odświeżeniem panelu.
+local selectRows, reads = Database.Select, 0
+Database.Select = function(sql, args)
+  if sql:find("FROM daily", 1, true) then reads = reads + 1 end
+  return selectRows(sql, args)
+end
 local p = Mock.join(1, "civ")
 CnR.enterProgress(p)
+assert(reads == 1, "jeden odczyt na otwarcie panelu")
 CnR.enterProgress(p)
 assert(said("Bonus dnia") == 1, "powitanie raz na połączenie")
 assert(#daily().tasks == 3 and daily().streak == 0 and daily().all.done == false)
@@ -75,7 +82,10 @@ assert(#money == 0 and Mock.ui(2, "daily") == nil)
 assert(#Database.Select("SELECT * FROM daily", {}) == 0)
 
 -- postęp przeżywa ponowne wejście
+reads = 0
 CnR.did(p, tasks[1].key)
+assert(reads == 1, "jeden odczyt na akcję wraz z panelem")
+Database.Select = selectRows
 Mock.builtin("playerDisconnect", 1)
 p = Mock.join(1, "civ")
 CnR.enterProgress(p)

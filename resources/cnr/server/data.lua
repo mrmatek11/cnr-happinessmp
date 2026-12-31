@@ -246,14 +246,14 @@ function CnR.addXp(player, amount, own)
   end
 end
 
+local carQuery = "SELECT car_key, colour, colour2, gloss, livery, extras, health FROM cars WHERE account_id = ?"
+
 function CnR.carsOf(player)
-  return Database.Select("SELECT car_key, colour, colour2, gloss, livery, extras, health FROM cars WHERE account_id = ? ORDER BY id", { player.account })
+  return Database.Select(carQuery .. " ORDER BY id", { player.account })
 end
 
 function CnR.ownedCar(player, key)
-  for _, car in ipairs(CnR.carsOf(player)) do
-    if car.car_key == key then return car end
-  end
+  return Database.Select(carQuery .. " AND car_key = ?", { player.account, key })[1]
 end
 
 function CnR.damageTruck(p, car, value)
@@ -265,18 +265,27 @@ function CnR.damageTruck(p, car, value)
   end
 end
 
--- Naprawa w warsztacie albo u mechanika cofa zapisane szkody. Wraka nie rusza: ten wraca przez /recover.
-function CnR.fixTruck(p)
+-- Naprawa i odzyskanie wraku zmieniają ten sam stan, ale mają różne warunki.
+local function fullHealth(p, key, wreck)
+  local condition = wreck and "health = 0" or "health <> 0"
+  return Database.Execute("UPDATE cars SET health = ? WHERE account_id = ? AND car_key = ? AND " .. condition,
+    { Config.trucker.full, p.account, key }) == 1
+end
+
+function CnR.fixTruck(p, price)
   local car = p.garageTruck or p.job and p.job.own and p.job.vehicle
-  if car and Database.Execute("UPDATE cars SET health = ? WHERE account_id = ? AND car_key = ? AND health > 0",
-    { Config.trucker.full, p.account, car.car_key }) == 1 then
-    car.health = Config.trucker.full
-  end
+  if not car then return not price or CnR.addMoney(p, -price) end
+  if car.health == 0 then return false end
+  local function repair() return fullHealth(p, car.car_key, false) end
+  if price then
+    if not CnR.addMoney(p, -price, repair) then return false end
+  elseif not repair() then return false end
+  car.health = Config.trucker.full
+  return true
 end
 
 function CnR.restoreTruck(p, key)
-  return Database.Execute("UPDATE cars SET health = ? WHERE account_id = ? AND car_key = ? AND health = 0",
-    { Config.trucker.full, p.account, key }) == 1
+  return fullHealth(p, key, true)
 end
 
 function CnR.addCar(player, key, colour)
@@ -340,10 +349,13 @@ function CnR.carSlots(player)
   return Config.carSlots.base + player.level // Config.carSlots.every
 end
 
-function CnR.sendCars(player)
-  local list = {}
-  for i, car in ipairs(CnR.carsOf(player)) do list[i] = { key = car.car_key, colour = car.colour } end
-  CnR.sendUi(player, "cars", { list = list, slots = CnR.carSlots(player) })
+-- Menu i zakup potrzebują tylko klucza i koloru, bez danych tuningu.
+function CnR.garageList(player)
+  return Database.Select("SELECT car_key AS key, colour FROM cars WHERE account_id = ? ORDER BY id", { player.account })
+end
+
+function CnR.sendCars(player, list)
+  CnR.sendUi(player, "cars", { list = list or CnR.garageList(player), slots = CnR.carSlots(player) })
 end
 
 -- gotówkę z ręki można stracić, w banku jest bezpieczna

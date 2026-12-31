@@ -48,6 +48,17 @@ assert(p.garageTruck, "klient mógł odmówić schowania")
 Mock.fire(1, "cnr:car:parked", "burrito")
 assert(not p.garageTruck, "schowana ciężarówka")
 
+local issued = assert(p.carIssue)
+Mock.fire(1, "cnr:car:failed", issued, "garage_busy")
+assert(not p.carCall and not p.carUndo, "schowane auto nie wraca po spóźnionej odmowie")
+assert(park(Config.base, "blista"))
+CnR.reset(p)
+assert(not p.parking, "reset unieważnia zgodę na schowanie")
+assert(park(Config.base, "blista"))
+Mock.fire(1, "cnr:car:call", "blista")
+Mock.fire(1, "cnr:car:parked", "blista")
+assert(p.carCall and p.carCall.key == "blista", "potwierdzenie nie anuluje nowszego wezwania")
+
 if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")
 Client.reset()
