@@ -102,6 +102,36 @@ Mock.fire(1, "cnr:car:received", current)
 fail("garage_busy", current)
 assert(received == 1 and not p.carCall, "odbiór rozlicza wydanie tylko raz")
 
+-- Brak odpowiedzi nie może zlecić drugiego auta ani dać spóźnionej nagrody.
+CnR.reset(p)
+p.role = "civ"
+call()
+Mock.waitCar(p)
+local expired = assert(spawn())[9]
+Mock.run(cfg.wait + Config.tick)
+assert(not p.carUndo and not p.carCall, "wydanie bez odpowiedzi wygasa")
+Mock.fire(1, "cnr:car:received", expired)
+assert(received == 1)
+
+-- Wrak starego pojazdu podczas wczytywania wydłuża też ponowienie.
+call()
+Mock.waitCar(p)
+local wreck = assert(spawn())[9]
+Mock.fire(1, "cnr:car:wreck", wreck)
+fail("garage_busy", wreck)
+assert(p.carCall.due == Mock.now + cfg.wreck and Mock.last(1, "cnr:car:wait")[1] == cfg.wreck)
+CnR.reset(p)
+
+-- Sprzedaż podczas ładowania zamyka dostawę przed odpowiedzią klienta.
+call()
+Mock.waitCar(p)
+local sold = assert(spawn())[9]
+CnR.allowTeleport(p, Config.base.x, Config.base.y, Config.base.z)
+Mock.fire(1, "cnr:car:sell", "blista")
+assert(not CnR.ownedCar(p, "blista"))
+Mock.fire(1, "cnr:car:received", sold)
+assert(received == 1 and not p.carUndo, "sprzedane auto nie zalicza odbioru")
+
 if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")
 Client.reset()

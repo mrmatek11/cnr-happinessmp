@@ -5,6 +5,8 @@
 Wersja do prób w grze. Klient i serwer wymagają wspólnej aktualizacji.
 
 - Przywołane własne auto i radiowóz korzystają z tej samej obsługi odmowy. Powraca licznik. Postęp liczy się po potwierdzeniu odbioru. Zmiana roli unieważnia poprzednie wydanie.
+- Serwer ignoruje potwierdzenia po sprzedaży i po 15 sekundach od wydania. Ponowienie uwzględnia czas oczekiwania po zniszczeniu auta.
+- Błąd zapisu amunicji jednej broni nie blokuje pozostałych. Serwer ponawia zapis podczas sesji.
 - Premia za awans zapisuje się razem z XP. Po błędzie końcowego zapisu serwer ponawia zaległą wypłatę według konta, również po rozłączeniu.
 - Kopia dzienna ponawia się po błędzie. Uszkodzony nagłówek powoduje wybór kolejnej nazwy.
 - Krótki ekran z opisem nad listą aut mieści trzy pełne wiersze.

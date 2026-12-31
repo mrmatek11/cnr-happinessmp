@@ -323,8 +323,12 @@ CnR.on("cnr:weapon:ammo", { CnR.str(16), CnR.int(1), CnR.int(0) },
 
 local function saveAmmo(player)
   for key, gun in pairs(player.guns or {}) do
-    if gun.dirty and Database.Execute("UPDATE weapons SET ammo = ? WHERE account_id = ? AND weapon = ?",
-      { gun.ammo, player.account, key }) == 1 then gun.dirty = nil end
+    if gun.dirty then
+      local ok, n = pcall(Database.Execute, "UPDATE weapons SET ammo = ? WHERE account_id = ? AND weapon = ?",
+        { gun.ammo, player.account, key })
+      if ok and n == 1 then gun.dirty = nil
+      else Console.Log(("[cnr] Błąd zapisu amunicji konto=%d broń=%s"):format(player.account, key)) end
+    end
   end
 end
 
@@ -391,8 +395,7 @@ CnR.every(5000, retryPay)
 
 local function save(player)
   if not player.account then return end
-  local ammoOk = pcall(saveAmmo, player)
-  if not ammoOk then Console.Log("[cnr] Błąd zapisu amunicji " .. player.account) end
+  saveAmmo(player)
   -- wyjście rannego kosztuje tyle, co szpital
   if player.dead and not player.zoneDeath then player.loot = math.min(player.loot, player.keptLoot or 0) end
   -- z zaległą wypłatą (CnR.pay), której nie zdążyliśmy ponowić

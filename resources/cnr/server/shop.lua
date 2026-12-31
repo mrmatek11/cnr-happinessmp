@@ -67,6 +67,7 @@ CnR.on("cnr:car:sell", { CnR.str(16) }, { role = "civ", alive = true }, function
   end
   if player.garageTruck and player.garageTruck.car_key == key then player.garageTruck = nil end
   if player.carCall and player.carCall.key == key then cancelCall(player) end
+  if player.carUndo and player.carUndo.key == key then player.carUndo = nil end
   CnR.send(player, "cnr:car:sold", key)
   CnR.sendCars(player)
   CnR.say(player, "car_sold", CnR.t(player.lang, "item_" .. key), price)
@@ -144,7 +145,7 @@ local function takeDelivery(p, issue)
   local call = p.carUndo
   if not call or call.id ~= issue or call.role ~= p.role then return end
   p.carUndo = nil
-  return call
+  if System.GetTime() < call.expires then return call end
 end
 
 -- Klient nie wystawił auta: poprzednia ciężarówka dalej stoi i dalej zgłasza szkody.
@@ -166,8 +167,10 @@ CnR.on("cnr:car:failed", { CnR.int(1), CnR.oneOf({ "garage_failed", "car_blocked
     p.carRetries = nil
     return CnR.say(p, reason)
   end
-  p.carCall = { role = p.role, car = undo.car, key = undo.key, due = System.GetTime() + cfg.retryDelay }
-  CnR.send(p, "cnr:car:wait", cfg.retryDelay)
+  local now = System.GetTime()
+  local due = math.max(now + cfg.retryDelay, p.cooldowns.carWreck or 0)
+  p.carCall = { role = p.role, car = undo.car, key = undo.key, due = due }
+  CnR.send(p, "cnr:car:wait", due - now)
 end)
 
 CnR.on("cnr:car:received", { CnR.int(1) }, {}, function(p, issue)
@@ -184,6 +187,7 @@ local function deliver(p, call)
   if not key and CnR.rankOf(p) < car.level then return CnR.say(p, "low_rank", car.level) end
 
   call.id = CnR.carIssue(p)
+  call.expires = System.GetTime() + cfg.wait
   p.carUndo = call
   if owned then
     local old = p.garageTruck
@@ -196,12 +200,17 @@ local function deliver(p, call)
     spec.gloss or -1, spec.livery or -1, spec.extras or -1, spec.health or -1, call.id)
   p.parking = nil
   -- Także odbiór z parkingu nie może od razu zastąpić wydanego auta.
-  p.cooldowns.car = System.GetTime() + cfg.wait
+  p.cooldowns.car = call.expires
 end
 
 CnR.every(Config.tick, function()
   local now = System.GetTime()
   for _, p in pairs(CnR.players) do
+    -- Brak odpowiedzi nie oznacza, że auto nie powstało. Nie wysyłaj drugiego.
+    if p.carUndo and now >= p.carUndo.expires then
+      Console.Log(("[cnr] car:timeout #%d issue=%d"):format(p.id, p.carUndo.id))
+      p.carUndo = nil
+    end
     local call = p.carCall
     if call then
       local reason = blocked(p, call.role)
