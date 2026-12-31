@@ -25,6 +25,10 @@ for _, list in ipairs({ Config.crimes, Config.robbery.kinds }) do
   end
 end
 assert(Config.police.bounty > Config.hunt.bounty and Config.hunt.bounty > Config.police.killBounty, "areszt płaci najlepiej")
+-- Warsztat mechanika należy do bazy: nie jest celem napadów ani zdarzeń.
+local workshop = Config.places[44]
+assert(workshop.kind == "garage" and workshop.atBase and workshop.npc and workshop.npc.kind == "garage")
+assert(#CnR.placesWhere(function(place) return place == workshop end) == 0, "warsztat przy bazie poza napadami")
 
 local used = {}
 local function place(kind)

@@ -1,9 +1,9 @@
 -- Rola, strój, wygląd i broń służbowa.
 
--- służba zaczyna się i przebiera w bazie, a policja także na komisariacie
+-- służba zaczyna się i przebiera w bazie, mechanik także w warsztacie, a policja na komisariacie
 local function atStation(player, role)
-  if role == "med" or role == "mech" then return CnR.inBase(player) end
-  return CnR.atPlace(player, "police")
+  if role == "med" then return CnR.inBase(player) end
+  return CnR.atPlace(player, role == "mech" and "garage" or "police")
 end
 
 -- model i broń roli, w ostatnim stroju

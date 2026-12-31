@@ -542,3 +542,8 @@ assert(Client.count(Client.calls, "Game.SetCurrentCharWeapon") == sets, "bez bro
 Client.fromPage("hold", "bat")
 assert(Client.count(Client.calls, "Game.SetCurrentCharWeapon") == sets + 1 and heldId == Config.weapons.bat.id)
 assert(Client.shown("inventory").weapons[1].held == true and not Client.shown("inventory").weapons[2].held, "stan po zmianie")
+
+-- Warsztat mechanika: postać ma model, warsztat obejmuje stanowisko, a nie środek bazy.
+local workshop = Config.places[44]
+assert(workshop.kind == "garage" and workshop.atBase and Config.npc.models[workshop.npc.kind])
+assert(CnR.atWorkshop(workshop.npc) and not CnR.atWorkshop(Config.base), "mechanik przy warsztacie, nie w bazie")

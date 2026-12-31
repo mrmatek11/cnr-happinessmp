@@ -52,7 +52,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | server/mech.lua, client/mech.lua, shared/text_mech.lua | uszkodzone auta graczy, wezwanie mechanika, naprawa, auto przy zadaniu `wreck` | 3. Medyk |
 | server/work.lua, client/work.lua | zadania, eksport, zdarzenia; po stronie klienta też auta, broń, zakupy | 4. Auta i prace |
 | server/shop.lua | zakup, sprzedaż i podstawienie auta, towary, broń | 4. Auta i prace |
-| client/scenery.lua | lokalne dekoracje `Config.scenery.objects` i pojazdy `Config.scenery.cars` (model, x, y, z gruntu, heading). Auta mają colour, colour2 i opcjonalne bay oraz bonnet (numer otwieranej maski). Wspólny limit, półwymiary stanowiska `bay.x/y`, blokada `lock`. `people` (model, x, y, z postaci, heading, idle) to sloty crew w npc.lua bez interakcji. `lights` i `night` sterują światłem; układ i modele w [SCENERIA.md](SCENERIA.md) | wspólne |
+| client/scenery.lua | lokalne dekoracje `Config.scenery.objects` i pojazdy `Config.scenery.cars` (model, x, y, z gruntu, heading). Auta mają colour, colour2 i opcjonalne bay oraz bonnet (numer otwieranej maski). Wspólny limit, półwymiary stanowiska `bay.x/y`, blokada `lock`. `people` (model, x, y, z postaci, heading, idle) to sloty crew w npc.lua bez interakcji. `lights` i `night` sterują światłem; warsztat przy bazie (miejsce 44, `atBase`) ma 15 dodatkowych obiektów w `objects` i postać w `Config.places[44].npc`; układ i modele w [SCENERIA.md](SCENERIA.md) | wspólne |
 | client/workshop.lua, shared/text_workshop.lua (serwer: `cnr:car:paint` w server/shop.lua) | warsztat: podgląd i zakup wyglądu auta, komendy `/workshop /paint /respray /livery /extra`; `Config.workshop` | 4. Auta i prace |
 | server/service.lua, shared/text_service.lua | zadania z etapami: transport krwi, poszukiwanie świadka i taksówka | 4. Auta i prace |
 | server/director.lua, shared/text_director.lua | reżyser zdarzeń: kto aktywny, co i kiedy rusza, /events; teksty także hill i manhunt | 4. Auta i prace |
@@ -353,7 +353,7 @@ Wyścigi (server/race.lua): jeden naraz. `/race` cywila otwiera wyścig (wpisowe
 | `cnr:achievements` | "menu"/"achievements"/"top" | - | tylko odczyt dla zalogowanego. Zakładka Osiągnięcia w `main` albo czat (`/achievements`, `/top`) |
 | `cnr:password` | stare, nowe:string | - | długość, stare hasło, wspólny z logowaniem limit prób na IP |
 | `cnr:admin` | akcja, kto:string, liczba:int, powód:string (może być "") | - | nick zalogowanego jest w `admins.txt`; akcje: kick, mute (minuty, 0 zdejmuje), ban (dni, 0 na zawsze), unban, reset; "kto" z samych cyfr = ID gracza na serwerze, inaczej nick; innego administratora nie da się wyrzucić, wyciszyć ani zbanować |
-| `cnr:role:pick` | role | alive | baza, a dla cywila i policji też "police", brak pościgu i gwiazdek, brak zadania, limit policji |
+| `cnr:role:pick` | role | alive | baza, a dla cywila i policji też "police"; mechanik także w warsztacie ("garage"), brak pościgu i gwiazdek, brak zadania, limit policji |
 | `cnr:radio` | tekst:string | cop, cooldown | bez wyciszenia, do party.chatLength znaków, po oczyszczeniu niepusty; czat tylko zalogowanych policjantów |
 | `cnr:backup` | - | cop, alive, cooldown | bez wyciszenia, świeża pozycja serwera; wiadomość i znacznik dla pozostałych zalogowanych policjantów |
 | `cnr:gear` | - | cop, alive | baza albo "police", cooldown; oddaje nóż, pistolet i broń z police.arms według poziomu służby oraz kamizelkę; kupiona broń należy tylko do cywila |
