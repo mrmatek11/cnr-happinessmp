@@ -15,7 +15,13 @@
 - Przy logowaniu widać nowości z wersji 0.7.18 i 0.7.19 po polsku i angielsku.
 - Jeśli po nieudanej wymianie gra nie usunie nowego auta, klient ponawia usuwanie i do tego czasu nie tworzy kolejnego.
 - Po zmianie roli spóźniona odmowa nie wznawia zamówienia. Serwer ponawia też przywołanie radiowozu przez /service. Przed kolejną próbą widać odliczanie, a powód odmowy pojawia się po ostatniej próbie.
-- Jeśli kara skończy się podczas logowania, gracz nie trafia już do więzienia po pojawieniu się na mapie.
+- Areszt trwa 2 s z 5 m. Nie ma już czekania w więzieniu: zatrzymany traci gwiazdki i gotówkę z ręki, i od razu jest wolny. NIESPRAWDZONE w grze.
+- Policjant dostaje za areszt $225 za gwiazdkę zamiast $150. Kolejne areszty tej samej osoby w 10 minut płacą połowę, ćwierć i ćwierć, potem nic. Gdy poszukiwany zginie bez udziału gracza, najbliższy policjant do 100 m dostaje połowę.
+- Mandat wymaga pełnej kwoty. Podczas aresztu i po śmierci menu i E są zablokowane, czat działa.
+- Szpital kosztuje 2% pieniędzy, najwyżej $2000.
+- Wyjście z serwera zapisuje postęp, a nieudany zapis jest ponawiany. Wyciszenie i dzienny limit skrytek przetrwają ponowne wejście.
+- Naprawa liczy się tylko temu autu, które naprawdę naprawiono, a wezwanie auta do wyzwań dopiero wtedy, gdy auto stoi.
+- Na pierwszy odbiór ciężarówki są 2 minuty. Napad w trakcie kursu mówi, jak porzucić zadanie. Znacznik poszukiwanego znika, gdy jego pozycja jest nieaktualna.
 
 ## 0.7.18
 
