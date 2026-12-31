@@ -1540,13 +1540,15 @@ const tests = {
       const check = async (what, visible) => {
         const seen = await page.evaluate(() => {
           const box = q => [...document.querySelectorAll("#app " + q)].map(e => [q, e.getBoundingClientRect()]).filter(([, r]) => r.width);
-          const mine = [...box(".goals"), ...box(".hotkeys"), ...box(".me")], out = [];
+          const keys = box(".keyline");
+          const mine = [...box(".goals"), ...keys, ...box(".me")], out = [];
           for (const [a, r] of mine) for (const [b, o] of [...box(".mates"), ...box(".toast"), ...box(".objective"), ...box(".prompt"), ...box(".invite"), ...mine]) {
             if (a !== b && r.left < o.right - 1 && o.left < r.right - 1 && r.top < o.bottom - 1 && o.top < r.bottom - 1) out.push(a + b);
           }
-          return [out, box(".goals").length];
+          return [out, box(".goals").length, keys.length];
         });
         const where = `${what} ${w}x${h} ${lang} ${size}%`;
+        eq(seen[2], 1, "widać pasek klawiszy: " + where);
         eq(seen[0], [], where);
         if (visible !== undefined) eq(seen[1], visible, "widać panel: " + where);
         await noOverflow(page, where);
@@ -1608,7 +1610,7 @@ const tests = {
   },
 
   async "czat: wiadomości od dołu i odstęp od karty gracza"() {
-    for (const [w, h] of [[1280, 720], [1920, 1080], [3440, 1440]]) {
+    for (const [w, h] of [[640, 480], [800, 600], [1280, 720], [1920, 1080], [3440, 1440]]) {
       const page = await open(w, h, "pl", "chat.html");
       const rows = () => page.locator("#log p").evaluateAll(ps => ps.map(p => {
         const { top, bottom } = p.getBoundingClientRect();
@@ -1624,6 +1626,7 @@ const tests = {
       const hints = Array.from({ length: 5 }, (_, i) => ({ name: "/" + i, text: "test" }));
       await emit(page, "open", { text: "/", hints, max: 120 });
       eq(await rows(), [older, newer], "pole pisania nie przesuwa wiadomości");
+      eq(await page.locator("#hints p:visible").count(), 5, "pięć podpowiedzi");
       ok((await page.locator("#hints").boundingBox()).y >= 0, "podpowiedzi mieszczą się na ekranie");
       const chat = await page.locator("#chat").boundingBox();
       const hud = await open(w, h);

@@ -1,8 +1,8 @@
 # Stan prac
 
-Stan na 30.12.2026. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
+Stan na 31.12.2026. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
 
-- **Na serwerze publicznym** od 30.12.2026 21:50 jest 0.7.15.
+- **Na serwerze publicznym** działa 0.7.18. **0.7.19** czeka na wgranie.
 - **0.7.18 poprawia przywołanie auta.** Powód odmowy trafia do logu klienta i serwera. Przyczyna z 31.12 nie jest potwierdzona. NIESPRAWDZONE w grze.
 - 0.7.16 i 0.7.17 są wgrane. Tłem logowania jest respawn, kamera krąży przed postacią. NIESPRAWDZONE w grze.
 - **0.7.15** Szlaban na spawnie czeka na teren, zadania i F7 działają podczas zdarzeń z zegarem. NIESPRAWDZONE w grze.
