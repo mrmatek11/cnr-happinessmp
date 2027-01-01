@@ -20,13 +20,14 @@ function arrival() {
 
 function lobbyView() {
   const d = S.lobby, n = d?.online, link = S.catalog.discord;
-  const time = d?.ends > Date.now() ? clock(d.ends - Date.now()) : "";
-  const event = d?.kind ? [t("activity_" + d.kind), time] : time ? [t("ui_next_event"), time] : null;
+  const remaining = d ? d.ends - Date.now() : 0;
+  const time = remaining > 0 ? clock(remaining) : "";
+  const event = d?.kind ? t("activity_" + d.kind) : time && t("ui_next_event");
   return h("aside.lobby", null,
     h("div.now", null,
       n && h("div.online", null, h("strong", null, n.total), h("span", null, t("ui_active_count"),
         n.total > 0 && h("small", null, ["civ", "cop", "med", "mech"].filter(role => n[role] > 0).map(role => `${t("role_" + role)} ${n[role]}`).join(" · ")))),
-      event && h("div.event", null, h("strong", null, event[1]), h("span", null, event[0],
+      event && h("div.event", null, h("strong", null, time), h("span", null, event,
         d.hour != null && d.bonus != null && h("small", null, t("ui_fun_hour", d.hour, d.bonus))))),
     h("div.news", null, h("div", null, h("small", null, t("ui_news", S.catalog.version)),
       h("ul", null, ["car", "zone", "key"].map(k => h("li", null, t("ui_news_" + k))))),

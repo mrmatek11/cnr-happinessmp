@@ -398,7 +398,10 @@ function later(name, ms, fn) {
 
 let deltaId = 0, noteId = 0;
 function changed(old, fresh) {
-  if (!num(old.stars) && fresh.stars > 0) show("flee");
+  if (!num(old.stars) && fresh.stars > 0) {
+    S.showFlee = true;
+    later("flee", 8000, () => { S.showFlee = false; });
+  }
   for (const kind of ["money", "cash"]) {
     const value = num(fresh[kind]) - num(old[kind]);
     if (!value) continue;

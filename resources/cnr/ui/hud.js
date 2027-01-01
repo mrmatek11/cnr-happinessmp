@@ -22,12 +22,6 @@ function liveInvite() {
   return i && Date.now() < S.inviteEnds ? i : null;
 }
 
-const SHOW_MS = 8000;
-function show(part) {
-  S.show[part] = true;
-  later("show-" + part, SHOW_MS, () => { S.show[part] = false; });
-}
-
 function hud() {
   const s = S.state;
   if (!s) return null;
@@ -36,7 +30,7 @@ function hud() {
   return [
     h("div.me", { "data-k": "me" },
       S.delta.map(d => h("b.delta", { "data-k": "d" + d.id, class: d.value < 0 ? "down" : "up" }, (d.value > 0 ? "+" : "") + money(d.value))),
-      S.show.flee && s.stars > 0 && s.role === "civ" && h("p.flee", { "data-k": "flee" }, t("ui_flee")),
+      S.showFlee && s.stars > 0 && s.role === "civ" && h("p.flee", { "data-k": "flee" }, t("ui_flee")),
       tasks && h("div.todo", { "data-k": "todo" },
         h("strong", null, h("kbd", null, S.catalog.tasksKey), tasks.title, h("b", null, taskProgress(tasks.now))),
         taskName(tasks.now)),

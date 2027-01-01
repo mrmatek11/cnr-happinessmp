@@ -17,7 +17,7 @@ const SERVICE_JOBS = { civ: "taxi", cop: "witness", med: "blood" };
 const EMPTY_CATALOG = { cars: [], weapons: [], goods: [], skins: {}, colours: [] };
 
 const S = {
-  texts: {}, lang: "en", catalog: EMPTY_CATALOG, timers: {}, delta: [], show: {},
+  texts: {}, lang: "en", catalog: EMPTY_CATALOG, timers: {}, delta: [], showFlee: false,
   menu: null, tab: null, filter: "cars", car: null, colour: null, part: 0, paint: [-1, -1, -1, -1, -1], confirm: null, mode: null, error: "", notes: [],
 };
 
