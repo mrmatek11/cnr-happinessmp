@@ -1571,6 +1571,30 @@ const tests = {
     await page.close();
   },
 
+  async "HUD: koniec odliczania między pełnymi sekundami"() {
+    const page = await open();
+    const counts = await page.evaluate(() => {
+      const original = Date.now;
+      let now = 10100;
+      Date.now = () => now;
+      try {
+        updateClocks();
+        window.__emit("open", { menu: "login" });
+        window.__emit("lobby", { ms: 200 });
+        window.__emit("dead", { text: "/respawn", ms: 200 });
+        const visible = () => document.querySelectorAll(".lobby .event, .dead strong").length;
+        const before = visible();
+        now += 250;
+        updateClocks();
+        return [before, visible()];
+      } finally {
+        Date.now = original;
+      }
+    });
+    eq(counts, [2, 0], "oba liczniki znikają w pierwszym odświeżeniu po terminie");
+    await page.close();
+  },
+
   async "HUD: gwiazdki, kasa, poziom, odliczania, nakładki"() {
     const page = await open();
     await fill(page, { job: {}, party: {} });

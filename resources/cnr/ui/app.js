@@ -522,18 +522,25 @@ window.Events.Subscribe("cnr", (name, data) => {
 
 window.addEventListener("resize", render); // miejsce na panel zadań zależy od wysokości ekranu
 
-// odliczania
-let lastTick = 0;
-setInterval(() => {
+// Liczniki startują w różnych momentach sekundy.
+let lastTick = Date.now();
+function updateClocks() {
   const now = Date.now();
-  let refresh = false;
+  const changed = (ends, unit = 1000) => ends > lastTick &&
+    Math.ceil((ends - now) / unit) !== Math.ceil((ends - lastTick) / unit);
+
+  let refresh = changed(S.deadEnds) || liveInvite();
+  if (S.menu === "login") refresh ||= changed(S.lobby?.ends);
+  if (S.menu && S.tab === "daily") refresh ||= changed(S.dailyEnds);
+  if (S.menu && S.tab === "fun") refresh ||= changed(S.zoneEnds) || changed(S.eventsEnds, 60000);
+  if (S.race) refresh ||= Math.ceil((now - S.race.started) / 1000) !== Math.ceil((lastTick - S.race.started) / 1000);
+
   for (const key in S.timers) {
     const ends = S.timers[key];
     if (now >= ends) delete S.timers[key];
-    if (Math.ceil((ends - now) / 1000) !== Math.ceil((ends - lastTick) / 1000)) refresh = true;
+    refresh ||= changed(ends);
   }
-  const countdown = S.deadEnds > lastTick || S.race || (S.menu === "login" && S.lobby?.ends > lastTick)
-    || (S.menu && (S.tab === "daily" || S.tab === "fun"));
-  if (refresh || liveInvite() || (countdown && Math.floor(now / 1000) !== Math.floor(lastTick / 1000))) render();
   lastTick = now;
-}, 250);
+  if (refresh) render();
+}
+setInterval(updateClocks, 250);
