@@ -250,7 +250,7 @@ const tests = {
       return [css.backgroundColor, css.color, css.borderWidth, css.fontFamily];
     });
     const row = await focusStyle("main .item");
-    eq(row.slice(0, 3), ["rgb(241, 242, 244)", "rgb(0, 0, 0)", "0px"], "biały pasek w Pracy");
+    eq(row.slice(0, 3), ["rgb(149, 28, 32)", "rgb(255, 255, 255)", "0px"], "czerwony pasek w Pracy");
     await tab(page, "profile");
     eq(await focusStyle(".mission button"), row, "akcja jak w Pracy");
     eq(await focusStyle(".disclosure button"), row, "mały przycisk tak samo wyróżniony");

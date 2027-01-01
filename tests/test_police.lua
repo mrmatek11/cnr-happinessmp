@@ -5,7 +5,8 @@ function CnR.sendState() end
 function CnR.addMoney(p, delta) p.money = p.money + delta; return true end
 function CnR.addXp(p, amount) p.xp = p.xp + amount end
 function CnR.setDead(p, dead) p.dead = dead end
-function CnR.bonus() return 1 end
+local arrestBonus = 1
+function CnR.bonus(_, kind) return kind == "arrest" and arrestBonus or 1 end
 function CnR.hotBonus() return 0 end
 local did = {}
 function CnR.did(p, kind) did[p.id .. kind] = (did[p.id .. kind] or 0) + 1 end
@@ -453,13 +454,18 @@ run(4000)
 assert(civ.stars == 2 and not CnR.jailed(civ), "reset policjanta")
 
 -- drugi policjant nie blokuje, a "jestem ranny" nie chroni
+arrestBonus = 1.5
+run(Config.wanted.broadcast + 100)
+local advertised = Mock.last(19, "cnr:wanted")[8]
 arrest(other, 18)
 arrest(cop, 18)
 other.onFoot = false
 civ.dead = true
 CnR.reset(civ)
 run(3500)
-assert(cop.money == 300 and cop.xp == 80 and other.money == 0 and did["19arrest"] == 1)
+arrestBonus = 1
+assert(advertised == 450 and cop.money == advertised, "premia za areszt widoczna przed wypłatą")
+assert(cop.xp == 120 and other.money == 0 and did["19arrest"] == 1)
 assert(civ.stars == 0 and civ.bounty == 0 and civ.loot == 0 and civ.money == 0 and CnR.jailed(civ) and not civ.dead)
 assert(Mock.last(18, "cnr:jailed")[5] == 30000 and civ.pos.x == Config.jail.x)
 send(cop, Config.jail)
@@ -471,7 +477,7 @@ assert(not CnR.jailed(civ) and said(civ, "police_free"))
 CnR.addCrime(civ, crime(2), true)
 arrest(cop, 18)
 run(3500)
-assert(CnR.jailed(civ) and cop.money == 300 and did["19arrest"] == 1, "limit pary")
+assert(CnR.jailed(civ) and cop.money == advertised and did["19arrest"] == 1, "limit pary")
 run(31000)
 CnR.addCrime(civ, crime(3), false)
 send(other, Config.jail)
@@ -487,7 +493,7 @@ arrest(cop, 18)
 civ.dead = true
 Mock.builtin("playerDisconnect", 18, "nick18", 2)
 run(4000)
-assert(cop.money == 300 and Mock.last(19, "cnr:arrest")[2] == 0)
+assert(cop.money == advertised and Mock.last(19, "cnr:arrest")[2] == 0)
 assert(CnR.jailed(civ) and civ.stars == 0 and civ.loot == 0, "wyjście nie ratuje przed aresztem")
 reset(cop, other)
 civ, cop, other = Mock.join(33, "civ", 0.0), Mock.join(34, "cop", 0.0), Mock.join(35, "cop", 0.0)

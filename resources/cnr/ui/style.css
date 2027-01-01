@@ -20,7 +20,7 @@ body {
   font-variant-numeric: tabular-nums; user-select: none; cursor: default;
 }
 #app { position: fixed; inset: 0; pointer-events: none; }
-h2, th, nav button, .big, .right b, .band strong, .delta, .money, .xpline, .me b, .strip b,
+h2, th, nav button, .big, .right b, .band strong, .delta, .xpline, .me b, .strip b,
 .race b, .drift b, .board h2 b, .board td:nth-child(n+3), .goals b, .line b, .unlocks b, .wheel .center small {
   font-family: var(--condensed); font-weight: 700; letter-spacing: .03em;
 }
@@ -42,8 +42,8 @@ svg.glyph { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; str
 .me p { margin-top: .45rem; font-size: 1.1rem; animation: fade .3s; }
 .tile { box-sizing: content-box !important; align-self: stretch; height: auto !important; min-height: 1.5rem; width: 1.5rem !important; padding: .45rem .5rem; color: #0c0e12; background: var(--signal, var(--accent)); stroke-width: 2 !important; }
 .me .self { --signal: #e8eaee; color: var(--signal); margin-top: .65rem; }
-.me :is(.rank, .saved, .cash), .todo strong { display: flex; justify-content: space-between; align-items: baseline; gap: .3rem; flex-wrap: wrap; }
-.me .rank { font-size: 1.1rem; }
+.me :is(.identity-line, .saved, .cash), .todo strong { display: flex; justify-content: space-between; align-items: baseline; gap: .3rem; flex-wrap: wrap; }
+.me .identity-line { font-size: 1.1rem; }
 .todo { line-height: 1.25; margin-top: .5rem; }
 .todo strong { color: #ffcd66; margin-bottom: .15rem; }
 .todo b { color: white; }
@@ -61,7 +61,6 @@ svg.glyph { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; str
 /* klawisz jak w podpowiedziach gry: kolorowa litera, nie przycisk */
 #app :is(.me, .bottom) kbd { min-width: 0; padding: 0; background: none; box-shadow: none; border: 0; color: var(--accent); font-size: inherit; font-weight: 600; text-shadow: inherit; }
 #app:has(.keyline) .todo kbd { display: none; }
-.strips .strip .bar { display: none; }
 #app.minimal .me :is(.todo, .xpline, .bonus), #app.minimal .keyline > :not([data-k=ui_key_menu]), #app.minimal .mates { display: none; }
 #app.in-menu :is(.mates, .me) { visibility: hidden; }
 .strips { transform-origin: right bottom; }
@@ -72,7 +71,6 @@ svg.glyph { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; str
 .stars svg { width: 1.7rem; height: 1.7rem; overflow: visible; stroke: #000; stroke-width: 2.6; paint-order: stroke; }
 .stars .on { fill: #fff; }
 .stars .off { fill: rgba(255, 255, 255, .22); stroke: rgba(0, 0, 0, .55); }
-.money { font-size: 1.9rem; color: var(--money); }
 
 .me .delta { display: block; font-size: 1.5rem; animation: delta 2.5s ease-out forwards; }
 .delta.up { color: var(--money); }
@@ -116,8 +114,7 @@ em.hot { color: var(--accent); }
 .drift small.none { color: var(--dim); }
 .strip { display: flex; align-items: center; gap: .7rem; padding-right: .8rem; background: var(--strip); text-shadow: none; }
 .strip span { flex: 1; font-size: 1.05rem; line-height: 1.15; }
-.strip b { white-space: nowrap; }
-.strip b { font-size: 1.45rem; line-height: 1.2; }
+.strip b { white-space: nowrap; font-size: 1.45rem; line-height: 1.2; }
 .strip i { font-style: normal; text-transform: none; } /* "350 m", nie "350 M" */
 .strip kbd { min-width: 0; padding: 0 .3rem; font-size: .9rem; }
 
@@ -130,7 +127,6 @@ em.hot { color: var(--accent); }
 .board td { padding: .4rem .5rem; border-top: 1px solid #ffffff1a; white-space: nowrap; }
 .board td:first-child { max-width: 24rem; overflow: hidden; text-overflow: ellipsis; }
 .board :is(th, td):nth-child(n+3) { text-align: right; }
-.board .mine td { background: #ffffff14; }
 .badge { display: inline-block; margin-right: .5rem; padding: 0 .45rem; font-size: .85em; font-weight: 600; font-style: normal; color: #0c0e12; background: #e8eaee; }
 .badge.cop { background: #6fb2ff; }
 .badge.med { background: #7fd99b; }
@@ -213,11 +209,10 @@ kbd { font-family: var(--body); display: inline-block; min-width: 1.7rem; paddin
 /* Nagłówek przepuszcza obraz z gry, więc tło mają dopiero części pod nim. */
 :where(.panel:not(.login) > :not(header)) { background: var(--panel); }
 .left .panel { max-height: 72vh; }
-/* Ekran wejścia: ciemny klin z formularzem na mieście, wiadomości leżą wprost na obrazie. */
 .arrival { position: absolute; inset: 0; overflow: hidden; pointer-events: auto; animation: fade .4s; }
 .arrival::after { content: ""; position: absolute; inset: 50% 0 0; background: linear-gradient(transparent, #07090de0 58%); }
-.panel.login { position: absolute; z-index: 1; inset: 0 auto 0 0; width: max(36rem, 34vw); max-height: none; padding: 0 9rem 2.2rem 4.6rem;
-  justify-content: space-between; background: #0d1016f2; clip-path: polygon(0 0, 100% 0, calc(100% - 7rem) 100%, 0 100%); box-shadow: none; }
+.panel.login { position: absolute; z-index: 1; inset: 0 auto 0 0; width: max(36rem, 34vw); max-height: none; padding: 0 4.6rem 2.2rem;
+  justify-content: space-between; background: #090909ed; border-right: 2px solid #555; box-shadow: none; }
 .login .logo { align-self: flex-start; margin-top: 8vh; font-size: 4.4rem; border-width: .32rem; padding: .5rem 1.1rem .75rem; }
 .login main { display: flex; flex-direction: column; gap: .9rem; flex: none; padding: 0; width: 20.5rem; overflow: visible; }
 .login main > * { flex: none; }
@@ -447,7 +442,19 @@ form label span { display: block; font-size: .86rem; color: var(--dim); margin-b
 .wheel .center b { font-size: 1.05rem; line-height: 1.15; }
 .wheel .center small { color: var(--accent); font-size: 1.05rem; font-weight: 700; }
 
-/* Próbny dialog garażu w menu głównym. */
+/* Wspólne kolory dialogów i tabeli graczy. */
+.board, .panel, .toast { --accent: #ffce68; --panel: #090909ed; }
+.board, .login, .toast { font-family: Tahoma, Arial, sans-serif; }
+.board, .backdrop.left .panel { border: 2px solid #080808; box-shadow: inset 0 0 0 1px #ffffff38, 0 5px 16px #0007; }
+.board h2, .backdrop.left header { background: linear-gradient(#262626,#101010); color: var(--accent); }
+.board th { color: var(--accent); opacity: 1; }
+.board .mine td, .backdrop.left .item:focus, .backdrop.left .btn:where(:not(.seg *)):focus, .arrival .btn:focus { background: #951c20; color: white; }
+.backdrop.left .item:focus :is(small, .lock, .own, b, .name) { color: white; }
+.backdrop.left .panel :is(.items,.rows,.task) { background: #121212; }
+.toast { border-left: .22rem solid var(--signal); }
+.toast .tile { background: transparent; color: var(--signal); padding-right: 0; }
+.login .logo { transform: none; border: 0; border-bottom: .2rem solid; padding-left: 0; }
+
 .classic .panel.main {
   width: min(36rem, 94vw); max-height: 88vh; overflow: hidden;
   font: bold 1rem/1.3 Tahoma, Arial, sans-serif; color: #fff;

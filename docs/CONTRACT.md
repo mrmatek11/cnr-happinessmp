@@ -68,7 +68,7 @@ Jedno źródło prawdy o nazwach. Najpierw zmiana tutaj, potem w kodzie.
 | client/npc.lua | ludzie w miejscach i przy celach zadań, znaczniki miejsc, napad przez celowanie | 7. Pedy |
 | client/preview.lua | podgląd auta w salonie i kamera na postać | 7. Pedy |
 | client/wheel.lua | koło broni pod `Config.keys.wheel` (TAB): fokus strony HUD i wybór broni przez `CnR.holdWeapon` | 8. GUI |
-| ui/index.html, ui/style.css, ui/base.js, ui/tabs.js, ui/app.js, ui/wheel.js, shared/text_ui.lua | strona GUI i jej teksty: base.js stan i klocki, tabs.js zakładki, app.js HUD, wheel.js koło broni, sterowanie i dane | 8. GUI |
+| ui/index.html, ui/style.css, ui/base.js, ui/tabs.js, ui/login.js, ui/hud.js, ui/app.js, ui/wheel.js, shared/text_ui.lua | strona GUI i jej teksty: base.js stan i klocki, tabs.js zakładki, login.js logowanie, hud.js HUD, app.js menu i zdarzenia, wheel.js koło broni, sterowanie i dane | 8. GUI |
 
 Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` (liczby: `Config`). Funkcje z innych plików wołać dopiero w trakcie działania, nie przy ładowaniu.
 

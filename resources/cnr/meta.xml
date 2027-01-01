@@ -127,6 +127,8 @@
     <file src="ui/style.css"/>
     <file src="ui/base.js"/>
     <file src="ui/tabs.js"/>
+    <file src="ui/login.js"/>
+    <file src="ui/hud.js"/>
     <file src="ui/app.js"/>
     <file src="ui/wheel.js"/>
     <file src="ui/img/weapons/ak47.png"/>

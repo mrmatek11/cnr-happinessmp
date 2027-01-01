@@ -148,23 +148,6 @@ function firstStep() {
 const robButton = () => st().role === "civ" && S.tab !== "cars" && list(S.catalog.robKinds).includes(S.menu) // przy autach zabiera miejsce liście
   && button(t("ui_rob_here"), "rob", "", { cls: "danger" });
 
-// Zadania na HUD: pierwsze kroki, a po nich wyzwania dnia. null = nie ma czego pokazać.
-function hudTasks() {
-  const d = obj(S.daily), role = st().role;
-  if (hudPrefs.detail === "minimal" || S.race || S.drift || S.driftEnd || S.dead || filled(S.rob)) return null; // sam zegar nie chowa: pasek zdarzenia trwa kilka minut
-  const starter = list(d.first?.tasks), daily = list(d.tasks);
-  // Na służbie najpierw pokaż zadanie dla aktualnej roli.
-  const duty = role !== "civ" && daily.find(task => task.key === JOBS[role] && unfinished(task));
-  const first = !duty && starter.some(unfinished);
-  const tasks = first ? starter : daily;
-  const now = duty || tasks.find(unfinished);
-  if (!now) return null;
-  const step = first ? firstStep() : {};
-  const work = !first && !filled(S.job) && [JOBS[role], SERVICE_JOBS[role], role === "civ" && "export"].includes(now.key);
-  return { tasks, now, reward: obj(first ? d.first : d.all), title: t(first ? "ui_first" : "ui_tab_daily"),
-    note: t(first ? "ui_first_all" : "ui_set_bonus"), hint: step.text, tab: step.action ? "daily" : work && "work" };
-}
-
 function hudSettings(key) {
   return [head(t("ui_hud_" + key)), h("div.seg", { "data-k": "hud-" + key },
     HUD_OPTIONS[key].map(v => button(key === "size" ? v + "%" : t("ui_hud_" + v), "hud", key + ":" + v,
@@ -434,7 +417,7 @@ const VIEWS = {
         out && civ && item("park", "park", "", t("ui_park") + (classic ? " " + t("item_" + S.activeCar) : ""), null, { reason: needClean() }),
         civ && owned.length > 0 && item("garage", "garage", "", t("ui_garage"), null, { desc: t("ui_garage_note") }),
         item("mechanic", "fun", "cnr:mech:request", t("ui_mechanic"), null, { desc: t("ui_mechanic_note") })),
-      !classic && !canSell && civ && free > 0 && !s.stars && S.catalog.useKey && note(t("ui_base_cars", S.catalog.useKey), "base"),
+      !canSell && civ && free > 0 && !s.stars && S.catalog.useKey && note(t("ui_base_cars", S.catalog.useKey), "base"),
       canSell && owned.length > 0 && [head(t("ui_sell")), h("ul.items", { "data-k": "sell" }, owned.flatMap(car => {
         const price = money(Math.floor(num(model(car)?.price) * num(S.catalog.sell)));
         return [item("sell-" + car.key, "confirm", "sell:" + car.key, t("item_" + car.key), price, { reason }),
@@ -771,60 +754,6 @@ const VIEWS = {
     ];
   },
 };
-
-function passwordField(name, label, auto) {
-  return h("label", { "data-k": name }, h("span", null, t(label)),
-    h("input", { type: "password", name, autocomplete: auto, maxlength: num(S.catalog.passwordMax) + 1 }));
-}
-
-const langSwitch = () => h("div.seg", { "data-k": "lang" },
-  [["pl", "Polski"], ["en", "English"]].map(([id, name]) => button(name, "lang", id, { pressed: S.lang === id })));
-
-// Ekran wejścia: za nim obraz z gry, ujęcie CnR.openLoginCam.
-function arrival() {
-  return h("div.arrival", { "data-k": "menu-login" },
-    h("section.panel.login", { role: "dialog", "aria-label": "CNR" },
-      logo(), h("main", null, loginView()),
-      h("div.foot", null, langSwitch(), h("details.legal", { open: document.querySelector(".login details")?.open },
-        h("summary", null, t("ui_saved_data")), h("p", null, t("ui_data_info", S.catalog.keyDays))))),
-    lobbyView());
-}
-
-function lobbyView() {
-  const d = S.lobby, n = d?.online, link = S.catalog.discord;
-  const time = d?.ends > Date.now() ? clock(d.ends - Date.now()) : "";
-  const event = d?.kind ? [t("activity_" + d.kind), time] : time ? [t("ui_next_event"), time] : null;
-  return h("aside.lobby", null,
-    h("div.now", null,
-      n && h("div.online", null, h("strong", null, n.total), h("span", null, t("ui_active_count"),
-        n.total > 0 && h("small", null, ["civ", "cop", "med", "mech"].filter(role => n[role] > 0).map(role => `${t("role_" + role)} ${n[role]}`).join(" · ")))),
-      event && h("div.event", null, h("strong", null, event[1]), h("span", null, event[0],
-        d.hour != null && d.bonus != null && h("small", null, t("ui_fun_hour", d.hour, d.bonus))))),
-    h("div.news", null, h("div", null, h("small", null, t("ui_news", S.catalog.version)),
-      h("ul", null, ["car", "zone", "key"].map(k => h("li", null, t("ui_news_" + k))))),
-      link && h("div.discord", null, h("span", null, t("place_discord"), h("bdi", null, link)),
-        button(t(S.copy || "ui_copy"), "copy", ""))));
-}
-
-function loginView() {
-  const acc = S.account;
-  if (!acc) return [note(t("ui_connecting"))];
-  const mode = S.mode || (acc.exists ? "login" : "register"), other = mode === "login" ? "register" : "login";
-  return [
-    h("div.who", null, h("small", null, t("ui_play_as")), h("bdi", null, acc.name)),
-    h("form", { "data-form": "auth", "data-mode": mode, novalidate: true },
-      passwordField("p1", "ui_password", mode === "login" ? "current-password" : "new-password"),
-      mode === "register" && note(t("ui_pass_length", S.catalog.passwordMin, S.catalog.passwordMax) + " " + t("ui_pass_spaces"), "rules"),
-      mode === "register" && passwordField("p2", "ui_password2", "new-password"),
-      mode === "register" && acc.access && passwordField("access", "ui_access", "off"),
-      S.adminPassword ? h("p.legal", null, t("ui_admin_password")) :
-        h("label.remember", { "data-k": "remember" }, h("input", { type: "checkbox", name: "remember", checked: true }), t("ui_remember")),
-      h("p.error", { "data-k": "err", role: "alert" }, S.error),
-      button(t(`ui_${mode}_go`), "none", "", { submit: true, k: "go", cls: "wide" })),
-    h("p.switch", { "data-k": "switch" }, t("ui_to_" + other), button(t(`ui_${other}_go`), "mode", other)),
-    mode === "login" && h("p.legal", { "data-k": "forgot" }, t("ui_forgot")),
-  ];
-}
 
 function companyPanel(d) {
   const c = S.catalog.company, tier = c.levels[d.level - 1], next = c.levels[d.level];

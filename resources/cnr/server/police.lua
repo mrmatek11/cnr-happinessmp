@@ -1,10 +1,12 @@
 local wanted, police, hunt = Config.wanted, Config.police, Config.hunt
 local arrests = {}   -- policjant -> { target, endsAt }
 
--- gwiazdki --------------------------------------------------------------
+local function arrestPay(bounty, bonus)
+  return math.floor(bounty * police.bounty * bonus)
+end
 
 -- Liczbę gwiazdek (kolor nicku) znają wszyscy, pozycję tylko policja, a od hunt.stars każdy.
-local function showWanted(player)
+local function showWanted(player, bonuses)
   for _, other in pairs(CnR.players) do
     local visible = player.pos ~= nil and player.stars > 0 and other ~= player
       and (other.role == "cop" or player.stars >= hunt.stars)
@@ -13,7 +15,11 @@ local function showWanted(player)
     -- tyle dostanie ten, kto patrzy: policjant za areszt, reszta za zabicie
     local prize = 0
     if visible and other.role ~= "cop" then prize = player.bounty * hunt.bounty
-    elseif visible and player.stars >= police.arrestStars then prize = player.bounty * police.bounty end
+    elseif visible and player.stars >= police.arrestStars and player.bounty > 0 and not CnR.sameParty(other, player) then
+      local bonus = bonuses and bonuses[other] or CnR.bonus(other, "arrest")
+      if bonuses then bonuses[other] = bonus end
+      prize = arrestPay(player.bounty, bonus)
+    end
     CnR.send(other, "cnr:wanted", player.id, player.name, player.stars, visible, x, y, z, prize,
       visible and player.stars >= hunt.stars and player.bounty * hunt.bounty or 0)
   end
@@ -164,7 +170,7 @@ local function finishArrest(cop, target)
   local bounty = target.bounty
   if bounty > 0 and not CnR.sameParty(cop, target) and CnR.pairReady("bounty", cop, target) then
     local bonus = CnR.bonus(cop, "arrest")
-    local money = math.floor(bounty * police.bounty * bonus)
+    local money = arrestPay(bounty, bonus)
     CnR.pay(cop, money)
     CnR.addXp(cop, math.floor(bounty * police.bountyXp * bonus))
     CnR.say(cop, "police_reward", target.name, money)
@@ -342,13 +348,13 @@ CnR.every(Config.tick, function()
 end)
 
 CnR.every(wanted.broadcast, function()
-  local now = System.GetTime()
+  local now, bonuses = System.GetTime(), {}
   for _, player in pairs(CnR.players) do
     if player.stars > 0 then
       if now - (player.pos and player.pos.at or player.lastCrimeAt) >= wanted.silentKick then
         Player.Kick(player.id, CnR.t(player.lang, "police_silent_kick"))
       else
-        showWanted(player)
+        showWanted(player, bonuses)
       end
     end
   end

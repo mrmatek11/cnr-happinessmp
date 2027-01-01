@@ -1,5 +1,4 @@
 "use strict";
-// Stan strony, pomocnicze i klocki. Wczytywany pierwszy: base.js, tabs.js, app.js.
 // Strona tylko wyświetla i zgłasza zamiary. Cały widok powstaje z `S` funkcją view(),
 // a morph() nanosi różnice na żywy DOM, więc pola, fokus i przewijanie przetrwają nowe dane.
 

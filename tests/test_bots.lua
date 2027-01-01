@@ -1,5 +1,6 @@
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_police", "shared/text_medic", "server/core")
 function CnR.sendState() end
+function CnR.bonus() return 1 end
 function CnR.sameParty() return false end
 function CnR.addMoney(p, n) p.money = p.money + n return true end
 function CnR.addXp(p, n) p.xp = p.xp + n end
