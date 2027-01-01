@@ -609,9 +609,9 @@ function CnR.truckStats(p)
 end
 
 function CnR.recordTruck(p, metres, pay)
-  Database.Execute([[INSERT INTO truck_stats VALUES (?, 1, ?, ?, ?)
+  return Database.Execute([[INSERT INTO truck_stats VALUES (?, 1, ?, ?, ?)
     ON CONFLICT(account_id) DO UPDATE SET runs = runs + 1, metres = metres + excluded.metres,
-    earned = earned + excluded.earned, best = MAX(best, excluded.best)]], { p.account, metres, pay, pay })
+    earned = earned + excluded.earned, best = MAX(best, excluded.best)]], { p.account, metres, pay, pay }) == 1
 end
 
 -- zabójstwa i zgony do tabeli graczy
