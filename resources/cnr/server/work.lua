@@ -20,7 +20,6 @@ end
 CnR.pickTarget = pickTarget
 
 -- Zadania graczy, których rozłączyło: konto -> { job, role, at }. Skok, napad i wyścig przepadają.
--- ponytail: tylko w pamięci, restart serwera kasuje; do bazy, gdy restarty będą częste
 local paused = {}
 
 local function endJob(player)
@@ -77,11 +76,12 @@ function CnR.occupied(player)
 end
 
 local function startJob(player, kind, target, pay, xp)
+  local bonus = CnR.bonus(player, kind)
   player.job = {
     target = target, kind = kind, x = target.x, y = target.y, z = target.z,
     startedAt = System.GetTime(),
     minTime = CnR.distance(player.pos, target) / Config.job.maxSpeed * 1000,
-    pay = math.floor(pay * CnR.bonus(player, kind)), xp = math.floor(xp * CnR.bonus(player, kind)),
+    pay = math.floor(pay * bonus), xp = math.floor(xp * bonus),
   }
   send(player, kind, target.x, target.y, target.z)
 end

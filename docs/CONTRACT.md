@@ -157,7 +157,7 @@ Kolejność ładowania jest w meta.xml. Wszystko wisi na tabeli globalnej `CnR` 
 | `CnR.every(ms, fn)` | core | pętla serwera; błąd jest logowany i pętla działa dalej |
 | `CnR.onLeave(fn)` | core | `fn(player)` przed usunięciem gracza |
 | `CnR.onReset(fn)`, `CnR.reset(player)` | core | przerwanie bieżących działań: śmierć, areszt, zmiana roli, wyjście |
-| `CnR.pay(player, amount)` | core | nagroda: jak addMoney, ale nieudany zapis czeka w `player.unpaid` i jest ponawiany co 5 s oraz przy wyjściu. Opłaty zawsze przez addMoney ze sprawdzeniem wyniku |
+| `CnR.pay(player, amount)` | core | Nagroda trafia na konto, a po błędzie do kolejki `pending_pay`. Serwer ponawia wypłatę co 5 s oraz przy wyjściu. Opłaty zawsze przez addMoney ze sprawdzeniem wyniku |
 | `CnR.addMoney(player, delta, write?)` -> bool | data | zapis od razu w bazie, od `Config.moneyLog` w obu kierunkach log konta, zmiany i salda; false przy braku kasy albo błędzie. Opcjonalne write() wykonuje tylko SQL i zwraca true, inaczej wycofujemy także zmianę salda |
 | `CnR.addXp(player, amount, own)` | data | XP i poziom; członkowie ekipy w pobliżu dostają część (`Config.party.share`), chyba że `own` = true |
 | `CnR.levelFor(xp)`, `CnR.canBeCop(copsNow, total)` | data | copsNow bez pytającego, total = zalogowani z pytającym |

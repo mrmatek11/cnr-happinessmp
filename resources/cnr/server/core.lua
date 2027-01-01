@@ -267,21 +267,13 @@ function CnR.every(ms, fn)
   end)
 end
 
--- Wypłata nagrody. Nieudany zapis nie przepada: ponawiamy go, a przy wyjściu dopisuje go save w data.lua.
--- ponytail: zaległość jest w pamięci, więc przepadnie, gdy serwer padnie przed udanym zapisem
 function CnR.pay(player, amount)
   if not player.account then return end
   amount = math.floor(amount)
   if CnR.addMoney(player, amount) then return end
-  player.unpaid = (player.unpaid or 0) + amount
+  CnR.deferPay(player.account, amount)
   CnR.say(player, "payment_late")
 end
-
-CnR.every(5000, function()
-  for _, player in pairs(CnR.players) do
-    if player.unpaid and CnR.addMoney(player, player.unpaid) then player.unpaid = nil end
-  end
-end)
 
 function CnR.onLeave(fn)
   leaveCallbacks[#leaveCallbacks + 1] = fn

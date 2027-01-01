@@ -141,7 +141,7 @@ local function changeMoney(player, delta, write, deposit)
   if math.abs(delta) >= Config.moneyLog then
     Console.Log(("[cnr] konto=%s zmiana=%+d saldo=%d"):format(player.name:gsub("%c", ""), delta, player.money))
   end
-  CnR.sendState(player)
+  if delta ~= 0 or deposit then CnR.sendState(player) end
   return true
 end
 
@@ -389,7 +389,7 @@ for _, row in ipairs(Database.Select("SELECT account_id, amount FROM pending_pay
   pending[row.account_id] = row.amount
 end
 
-local function defer(account, amount)
+function CnR.deferPay(account, amount)
   pending[account] = (pending[account] or 0) + amount
   local ok, n = pcall(Database.Execute, "INSERT OR REPLACE INTO pending_pay VALUES (?, ?)", { account, pending[account] })
   if not ok or n ~= 1 then
@@ -397,23 +397,25 @@ local function defer(account, amount)
   end
 end
 
-local function retryPay()
-  for account, amount in pairs(pending) do
-    if transaction(function()
-      if Database.Execute("UPDATE accounts SET money = money + ? WHERE id = ?", { amount, account }) ~= 1 then return false end
-      -- Brak wiersza jest prawidłowy tylko dla zaległości przechowanej w pamięci.
-      if Database.Execute("DELETE FROM pending_pay WHERE account_id = ?", { account }) == 1 then return true end
-      return #Database.Select("SELECT 1 FROM pending_pay WHERE account_id = ?", { account }) == 0
-    end) then
-      pending[account] = nil
-      for _, p in pairs(CnR.players) do
-        if p.account == account then
-          p.money = p.money + amount
-          CnR.sendState(p)
-        end
+local function payPending(account, amount)
+  if transaction(function()
+    if Database.Execute("UPDATE accounts SET money = money + ? WHERE id = ?", { amount, account }) ~= 1 then return false end
+    -- Brak wiersza jest prawidłowy tylko dla zaległości przechowanej w pamięci.
+    if Database.Execute("DELETE FROM pending_pay WHERE account_id = ?", { account }) == 1 then return true end
+    return #Database.Select("SELECT 1 FROM pending_pay WHERE account_id = ?", { account }) == 0
+  end) then
+    pending[account] = nil
+    for _, p in pairs(CnR.players) do
+      if p.account == account then
+        p.money = p.money + amount
+        CnR.sendState(p)
       end
     end
   end
+end
+
+local function retryPay()
+  for account, amount in pairs(pending) do payPending(account, amount) end
 end
 CnR.every(5000, retryPay)
 
@@ -422,14 +424,12 @@ local function save(player)
   saveAmmo(player)
   -- wyjście rannego kosztuje tyle, co szpital
   if player.dead and not player.zoneDeath then player.loot = math.min(player.loot, player.keptLoot or 0) end
-  -- z zaległą wypłatą (CnR.pay), której nie zdążyliśmy ponowić
-  local ok, n = pcall(Database.Execute, "UPDATE accounts SET stars = ?, bounty = ?, cash = ?, money = money + ?, seen_at = ? WHERE id = ?",
-    { player.stars, player.bounty, player.loot, player.unpaid or 0, os.time(), player.account })
+  local ok, n = pcall(Database.Execute, "UPDATE accounts SET stars = ?, bounty = ?, cash = ?, seen_at = ? WHERE id = ?",
+    { player.stars, player.bounty, player.loot, os.time(), player.account })
   if not ok or n ~= 1 then
     Console.Log("[cnr] Błąd końcowego zapisu konta " .. player.account)
-    if player.unpaid then defer(player.account, player.unpaid) end
   end
-  player.unpaid = nil
+  if pending[player.account] then payPending(player.account, pending[player.account]) end
 end
 CnR.onLeave(save)
 -- przeładowanie trybu: nikt nie wychodzi, a stan graczy jest tylko w pamięci
