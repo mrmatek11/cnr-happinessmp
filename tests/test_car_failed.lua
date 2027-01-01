@@ -27,7 +27,7 @@ local issue = assert(spawn())[9]
 fail("garage_busy", issue)
 assert(p.carCall and p.carCall.due == Mock.now + cfg.retryDelay, "zaplanowano ponowienie")
 assert(p.carRetries == 1)
-assert(Mock.last(1, "cnr:car:wait")[1] == cfg.retryDelay)
+assert(did == 0 and Mock.last(1, "cnr:car:wait")[1] == cfg.retryDelay)
 assert(Mock.log:find("car:failed #1 reason=garage_busy"), Mock.log)
 assert(Mock.log:find("pos=0,0,0"), Mock.log)
 
@@ -132,6 +132,26 @@ CnR.reset(p)
 fail("garage_busy")
 assert(not p.carCall, "reset bez zmiany roli też kończy ponowienia")
 
+-- Wrak starego pojazdu podczas wczytywania wydłuża też ponowienie.
+p.role = "civ"
+call()
+Mock.waitCar(p)
+local wreck = assert(spawn())[9]
+Mock.fire(1, "cnr:car:wreck", wreck)
+fail("garage_busy", wreck)
+assert(p.carCall.due == Mock.now + cfg.wreck and Mock.last(1, "cnr:car:wait")[1] == cfg.wreck)
+CnR.reset(p)
+
+-- Sprzedaż podczas ładowania zamyka dostawę przed odpowiedzią klienta.
+call()
+Mock.waitCar(p)
+local sold, before = assert(spawn())[9], did
+CnR.allowTeleport(p, Config.base.x, Config.base.y, Config.base.z)
+Mock.fire(1, "cnr:car:sell", "blista")
+assert(not CnR.ownedCar(p, "blista"))
+ready(sold)
+assert(did == before and not p.carUndo, "sprzedane auto nie zalicza odbioru")
+
 if not DEFS then return end
 dofile(ROOT .. "/tests/mock_client.lua")
 Client.reset()
@@ -151,8 +171,10 @@ n.IsAreaOccupied = function()
   occupied = occupied + 1
   return occupied <= #Config.parking
 end
-hear("spawn", "BLISTA", 27, "blista")
+hear("spawn", "BLISTA", 27, "blista", -1, -1, -1, -1, -1, 43)
 Mock.run(500)
+local accepted, response = Client.count(Client.sent, "cnr:car:ready")
+assert(accepted == 1 and response.args[1] == 43)
 assert(count("CreateCar") == 1, "zajęty parking: auto na ulicy")
 
 -- odmowa zajętego auta (gracz siedzi w starym): powód do serwera, bez powielenia auta

@@ -72,7 +72,16 @@ fail("INSERT OR IGNORE INTO cars", true)
 fire("cnr:car:buy", "faggio", Config.carColours[1][1]); failed()
 check(2150, 0, 0, 0)
 Database.Execute = execute
+local selectRows, reads = Database.Select, 0
+Database.Select = function(sql, args)
+  if sql:find("FROM cars", 1, true) then reads = reads + 1 end
+  return selectRows(sql, args)
+end
 fire("cnr:car:buy", "faggio", Config.carColours[1][1])
+Database.Select = selectRows
+local menu = Mock.ui(1, "cars").list
+assert(#menu == 1 and menu[1].key == "faggio" and menu[1].colour == Config.carColours[1][1])
+assert(reads == 1, "jeden odczyt garażu na zakup z odświeżeniem menu")
 fire("cnr:car:starter", "chavos")
 assert(not CnR.starterKey(p))
 check(1350, 0, 1, 0)
@@ -147,3 +156,74 @@ CnR.pay(p, 40)
 Database.Execute = execute
 Mock.builtin("playerDisconnect", 1, "nick1", 2)
 assert(bank() == before + 390, "zaległa wypłata przy wyjściu")
+
+-- Awaria do chwili wyjścia. Po powrocie wypłata dochodzi raz także przy innym ID.
+local q = Mock.join(2, "civ", 0.0)
+q.account, q.money = p.account, bank()
+before = bank()
+fail("UPDATE accounts SET", true)
+CnR.pay(q, 100)
+Mock.builtin("playerDisconnect", 2)
+assert(bank() == before)
+assert(Database.Select("SELECT amount FROM pending_pay WHERE account_id = ?", { p.account })[1].amount == 100)
+fail("DELETE FROM pending_pay", false)
+Mock.run(6000)
+assert(bank() == before, "błąd usuwania zaległości wycofuje wypłatę")
+Database.Execute = execute
+local back = Mock.join(3, "civ", 0.0)
+back.account, back.money = p.account, bank()
+Mock.run(16000)
+assert(bank() == before + 100 and back.money == bank())
+assert(#Database.Select("SELECT * FROM pending_pay", {}) == 0)
+
+-- Awaria XP nie wypłaca premii. Błąd rangi wycofuje całą zmianę.
+Mock.load("shared/text_progress", "server/progress")
+local function balance()
+  local row = Database.Select("SELECT xp,money FROM accounts WHERE id = ?", { back.account })[1]
+  assert(row.xp == back.xp and row.money == back.money)
+end
+before = bank()
+for _, throws in ipairs({ false, true }) do
+  fail("UPDATE accounts SET xp", throws)
+  CnR.addXp(back, 30, true)
+  CnR.addXp(back, 100, true)
+  assert(back.xp == 0 and bank() == before)
+  balance()
+end
+back.role, back.rankXp = "cop", 0
+fail("INTO role_xp", false)
+CnR.addXp(back, 400)
+assert(back.xp == 0 and back.rankXp == 0 and bank() == before)
+balance()
+Database.Execute = execute
+CnR.addXp(back, 400, true)
+assert(back.level == 3 and bank() == before + 5 * Config.levelReward)
+balance()
+
+-- Naprawa: bez zapisu opłaty nie ma naprawy, a stan zmienia dopiero potwierdzenie klienta.
+back.role = "civ"
+CnR.allowTeleport(back, Config.base.x, Config.base.y, Config.base.z)
+assert(CnR.addCar(back, "burrito", 27))
+back.garageTruck = CnR.ownedCar(back, "burrito")
+back.garageTruck.issue = 9001
+CnR.damageTruck(back, back.garageTruck, 400)
+local function repair()
+  Mock.sent = {}
+  Mock.now = Mock.now + Config.defaultCooldown
+  back.pos.at = Mock.now
+  Mock.fire(back.id, "cnr:goods:buy", "repair")
+end
+before = bank()
+for _, throws in ipairs({ false, true }) do
+  fail("UPDATE accounts SET money", throws)
+  repair()
+  assert(bank() == before and back.money == before, "opłata mimo odmowy zapisu")
+  assert(CnR.ownedCar(back, "burrito").health == 400 and back.garageTruck.health == 400)
+  assert(not Mock.last(back.id, "cnr:goods:give"))
+end
+Database.Execute = execute
+repair()
+assert(bank() == before - Config.goods.repair.price and back.money == bank())
+Mock.fire(back.id, "cnr:car:repaired", 9001)
+assert(CnR.ownedCar(back, "burrito").health == Config.trucker.full)
+assert(back.garageTruck.health == Config.trucker.full and Mock.last(back.id, "cnr:goods:give"))

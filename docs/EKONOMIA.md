@@ -107,3 +107,8 @@ Cywil z pustym garażem może raz na konto odebrać Chavosa, Blistę lub Faggio 
 Poziom n wymaga łącznie `50 × n × (n − 1)` XP. Awans daje `$100 × nowy poziom`. Aktywności korzystające z `CnR.bonus` mnożą nagrodę przez premię dnia i doliczają 1% za każdy poziom powyżej pierwszego. Gang dodaje 1% za każdy swój poziom powyżej pierwszego, najwyżej 9%. Zdarzenia korzystające z `CnR.crowd` mają +3% za każdą aktywną osobę powyżej czterech, maksymalnie +30%, a od 20.00 do 21.00 mnożnik ×1,5.
 
 Przykład bez premii, awansów i wyzwań. Kurs na 1 km daje $270. Przy zwykłym zakupie do Faggio za $800 brakuje na starcie $300, więc wystarczą dwa takie kursy. Przy aktywnych Pierwszych krokach już samo przywołanie auta służbowego może dać brakujące $300. Zapisz czas do pierwszego zakupu, sumę wpłat i straty po 30 minutach osobno na nowym i rozwiniętym koncie. Czas przejazdów wymaga pomiaru w grze.
+Przykład bez premii, awansów i wyzwań. Kurs na 1 km daje $270. Do Faggio za $800 brakuje na starcie $300, więc wystarczą dwa takie kursy. Przy aktywnych Pierwszych krokach już samo przywołanie auta służbowego może dać brakujące $300. Zapisz czas do pierwszego zakupu, sumę wpłat i straty po 30 minutach osobno na nowym i rozwiniętym koncie. Czas przejazdów wymaga pomiaru w grze.
+
+## Zapis nagród za postęp
+
+Od 0.7.26 ostatni krok wyzwania, pierwszych kroków lub progu osiągnięcia jest zapisywany w jednej transakcji z odpowiednią nagrodą. Obejmuje ona też ewentualną premię za komplet i awans. Gracz widzi komunikat sukcesu po zatwierdzeniu transakcji. Po odmowie zapisu trzeba powtórzyć akcję, zanim wyzwanie wygaśnie. Poszczególne osiągnięcia, zadania oraz wynik tygodniowy są niezależne. Zmiana nie wyrównuje wcześniejszych brakujących wypłat.

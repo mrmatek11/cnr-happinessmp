@@ -1,6 +1,8 @@
 # Stan prac
 
-Stan na 31.12.2026. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
+Stan na 1.01.2027. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
+
+- **0.7.26** Połączone poprawki z GitHuba: wspólny zapis nagród, zaległe wypłaty, nagroda na F7, suma w M → Wyzwania. W grze sprawdzić ukończenie kompletu zadań z awansem i saldo po ponownym wejściu.
 
 - **Na serwerze publicznym** działa **0.7.25** (apteczki w ekwipunku, klawisze J i K na ekranie i do zmiany, trzy redzone na Algonquin, tereny gangów na mapie). Wcześniejszy zakres (zestaw naprawczy, pierwszy kurs do wyboru, właściwe kolory na mapie, trasa GPS przy zdarzeniach, auta na placu startowym, zapis uszkodzeń aut, ubezpieczalnia, baza mechanika, rozmiar pól redzone, auto z zakładki Test).
 - **0.7.19** łączy poprawki wyglądu, przywołanie auta, dwie partie błędów serwera i nowe zasady: areszt bez więzienia, wyższa płaca policji, szpital od majątku. Doszli gracze na mapie, pole redzone, kamizelki w ekwipunku, 46 aut i darmowe auto na start. Testy automatyczne przechodzą. NIESPRAWDZONE w grze.

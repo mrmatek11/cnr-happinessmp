@@ -1,21 +1,7 @@
 -- Auta, broń, zadania i zdarzenia: pieniądze i odmowy.
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "server/core", "server/data")
 
-local cars, carFails = {}, false
 function CnR.inBase(p) return p.base == true end
-function CnR.carsOf(p) return cars[p.id] or {} end
-function CnR.addCar(p, key, colour)
-  if carFails then return false end
-  cars[p.id] = cars[p.id] or {}
-  table.insert(cars[p.id], { car_key = key, colour = colour })
-  return true
-end
-function CnR.removeCar(p, key)
-  for i, car in ipairs(cars[p.id] or {}) do
-    if car.car_key == key then table.remove(cars[p.id], i) return true end
-  end
-  return false
-end
 function CnR.carSlots(p) return p.slots or 9 end
 function CnR.sendCars() end
 function CnR.rankOf(p) return p.rank or p.level end
@@ -52,28 +38,29 @@ civ.base, civ.money = true, 1000
 -- auta
 civ.base = false
 fire(1, "cnr:car:buy", "faggio", Config.carColours[2][1])
-assert(civ.money == 1000 and not cars[1], "kupno poza bazą")
+assert(civ.money == 1000 and #CnR.carsOf(civ) == 0, "kupno poza bazą")
 civ.base = true
 fire(1, "cnr:car:buy", "futo", Config.carColours[2][1])
 assert(civ.money == 1000, "za niski poziom")
-carFails = true
+local addCar = CnR.addCar
+function CnR.addCar() return false end
 fire(1, "cnr:car:buy", "faggio", Config.carColours[2][1])
 assert(civ.money == 1000, "zwrot, gdy baza nie zapisała auta")
-carFails = false
+CnR.addCar = addCar
 fire(1, "cnr:car:buy", "faggio", Config.carColours[2][1])
-assert(civ.money == 200 and #cars[1] == 1)
+assert(civ.money == 200 and #CnR.carsOf(civ) == 1)
 civ.money = 5000
 fire(1, "cnr:car:buy", "faggio", Config.carColours[2][1])
-assert(civ.money == 5000 and #cars[1] == 1, "drugi raz to samo auto")
+assert(civ.money == 5000 and #CnR.carsOf(civ) == 1, "drugi raz to samo auto")
 civ.slots = 1
 fire(1, "cnr:car:buy", "manana", Config.carColours[2][1])
-assert(civ.money == 5000 and #cars[1] == 1, "brak miejsca")
+assert(civ.money == 5000 and #CnR.carsOf(civ) == 1, "brak miejsca")
 civ.slots = 9
 fire(1, "cnr:car:buy", "manana", 9999)
-assert(#cars[1] == 1, "kolor spoza listy")
+assert(#CnR.carsOf(civ) == 1, "kolor spoza listy")
 fire(1, "cnr:car:buy", "manana", Config.carColours[2][1])
 fire(1, "cnr:car:sell", "manana"); fire(1, "cnr:car:sell", "manana")
-assert(#cars[1] == 1 and civ.money == 5000 - Config.cars.manana.price + Config.cars.manana.price * Config.carSell, "sprzedaż raz")
+assert(#CnR.carsOf(civ) == 1 and civ.money == 5000 - Config.cars.manana.price + Config.cars.manana.price * Config.carSell, "sprzedaż raz")
 
 -- drobne zakupy
 civ.money = Config.goods.snack.price

@@ -98,9 +98,10 @@ def api(path):
 
 
 def test(path):
-    if path.name == "test_company.lua":
+    starts = {"test_company.lua": 2, "test_pay_restart.lua": 3}.get(path.name)
+    if starts:
         with tempfile.TemporaryDirectory(dir=root) as folder:
-            for _ in range(2):  # drugi start nad zapisaną bazą
+            for _ in range(starts):  # kolejne uruchomienia nad tą samą bazą
                 run_lua(path, Path(folder) / "cnr.db")
         return
     if path.name != "test_backup.lua":
@@ -108,7 +109,7 @@ def test(path):
 
     with tempfile.TemporaryDirectory(dir=root) as folder, chdir(folder):
         run_lua(path, "cnr.db")
-        for day, expected in [("01", 100), ("02", 200), ("05", 200)]:
+        for day, expected in [("01", 100), ("02", 200), ("03-1", 200), ("05", 200)]:
             with closing(sqlite3.connect(f"cnr-2026-01-{day}.db")) as copy:
                 assert copy.execute("PRAGMA integrity_check").fetchone() == ("ok",)
                 assert copy.execute("SELECT money FROM accounts").fetchone() == (expected,)

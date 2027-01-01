@@ -63,10 +63,11 @@ function goals(g) {
     h("ul", null, g.tasks.map(task => h("li", { "data-k": task.key, class: task === g.now ? "now" : task.progress >= task.goal ? "done" : "" },
       h("i.check", null, task.progress >= task.goal && glyph("ok")),
       h("div", null, taskName(task),
+        task === g.now && task.money != null && h("small.payout", null, rewardText(task)),
         task === g.now && (g.hint || g.tab) && h("small", null, g.hint,
           g.tab && h("span.key", null, t("ui_key_menu") + " · " + t("ui_tab_" + g.tab)))),
       h("b", null, `${num(task.progress)}/${num(task.goal)}`)))),
-    h("div.line", null, h("small", null, g.note), h("b", null, `${money(g.reward.money)} · ${num(g.reward.xp)} XP`)));
+    h("div.line", null, h("small", null, g.note), h("b", null, rewardText(g.reward))));
 }
 
 function fitNotes() {

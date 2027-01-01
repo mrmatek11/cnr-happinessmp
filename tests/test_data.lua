@@ -9,6 +9,7 @@ assert(Database.Select("SELECT health FROM cars WHERE account_id = 999 AND car_k
   "stara baza: kolumna stanu dodana, auto sprawne")
 Database.Execute("DELETE FROM cars WHERE account_id = 999", {})
 
+Config.levelReward = 0 -- saldo testujemy niezależnie od awansów
 local mates, ups = {}, {}
 CnR.mates = function() return mates end
 CnR.levelUp = function(p, level) ups[#ups + 1] = p.id .. ":" .. level end
@@ -459,7 +460,7 @@ for i, throw in ipairs({ true, false }) do
   auth(40 + i, "login", "secret9")
   assert(not q.account and said(40 + i, "auth_unavailable"), "wejście przed zapisem starego stanu")
   Mock.run(11000)
-  holds(name, 0, 0, 0, start + 50, "baza nadal odmawia")
+  holds(name, 0, 0, 0, start + 80, "stan czeka, a zaległa wypłata idzie osobno")
   Database.Execute = execute
   auth(40 + i, "login", "secret9")
   assert(q.loot == 4000 and q.stars == 3 and q.bounty == 2 and q.money == start + 80 and q.guns.pistol.ammo == 3, "stan po odzyskaniu bazy")

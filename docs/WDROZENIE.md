@@ -32,7 +32,9 @@ Na Windows zamiast tych poleceń uruchom `tools\start.cmd`. Sam przygotuje środ
 
 ## Aktualizacja i przywracanie
 
+Od 0.7.26 przy starcie powstaje tabela `pending_pay`. Gdy końcowy zapis konta zawiedzie, serwer próbuje zapisać tam zaległą wypłatę. Jeśli zawiedzie również ten zapis, zaległość jest tylko w pamięci. Po komunikacie „Wypłata tylko w pamięci” przywróć zapis przed restartem i sprawdź saldo. Kolejka nie odtwarza łupu, gwiazdek ani amunicji po błędzie zapisu.
+
 1. Zatrzymaj serwer i zarchiwizuj dotychczasowe `resources/cnr`, `cnr.db`, ewentualne pliki pomocnicze SQLite, `settings.xml`, `admins.txt` i konfigurację procesu kont. Trzymaj kopie poza katalogiem zasobów. Zachowaj też poprzednią wersję narzędzi.
-2. Do aktualizacji zastąp cały katalog zasobu. Porównaj własny config i przenieś ustawienia, zwłaszcza `dev`. Do odtworzenia wybierz kopię dzienną `cnr-RRRR-MM-DD.db`. W SQLite wykonaj na niej `PRAGMA integrity_check` i oczekuj `ok`.
+2. Do aktualizacji zastąp cały katalog zasobu. Porównaj własny config i przenieś ustawienia, zwłaszcza `dev`. Do odtworzenia wybierz kopię dzienną `cnr-RRRR-MM-DD.db`. Gdy starszy plik ma błędny nagłówek, szukaj też kopii z końcówką `-1.db`, `-2.db` itd. W SQLite wykonaj na niej `PRAGMA integrity_check` i oczekuj `ok`.
 3. Pracuj w osobnym katalogu. Skopiuj sprawdzoną kopię jako `cnr.db` bez starych plików WAL, SHM i journal. Zacznij od lokalnego adresu. Sprawdź konto, bank, auta, bany i zgodność każdego administratora z właścicielem odtworzonego konta.
 4. Przy wycofaniu migracji przywróć zgodną parę kodu i bazy. Uzgodnij z graczami możliwą utratę postępu od momentu kopii. Codzienne kopie obejmują stan SQLite. Łup, gwiazdki i nagroda za głowę osób online są w pamięci aż do wyjścia albo zatrzymania zasobu. Kopie nie kasują się same.

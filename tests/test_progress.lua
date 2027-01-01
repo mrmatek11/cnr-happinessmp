@@ -20,6 +20,8 @@ Config.daily.first = {} -- pierwsze kroki osobno na końcu
 local money, xp = {}, {}
 function CnR.addMoney(player, delta) assert(math.type(delta) == "integer"); money[#money + 1] = delta return true end
 function CnR.addXp(player, amount, own) assert(math.type(amount) == "integer" and own == true); xp[#xp + 1] = amount end
+CnR.claimReward = Mock.claimReward
+
 
 local function daily() return Mock.ui(1, "daily") end
 local function said(part)
@@ -45,8 +47,15 @@ for _, lang in ipairs({ "pl", "en" }) do
   for _, day in ipairs(Config.days) do assert(CnR.t(lang, "day_" .. day.key) ~= "day_" .. day.key) end
 end
 
+-- Liczymy tylko odczyty tabeli z zadaniami, łącznie z odświeżeniem panelu.
+local selectRows, reads = Database.Select, 0
+Database.Select = function(sql, args)
+  if sql:find("FROM daily", 1, true) then reads = reads + 1 end
+  return selectRows(sql, args)
+end
 local p = Mock.join(1, "civ")
 CnR.enterProgress(p)
+assert(reads == 1, "jeden odczyt na otwarcie panelu")
 CnR.enterProgress(p)
 assert(said("Bonus dnia") == 1, "powitanie raz na połączenie")
 assert(#daily().tasks == 3 and daily().streak == 0 and daily().all.done == false)
@@ -75,7 +84,10 @@ assert(#money == 0 and Mock.ui(2, "daily") == nil)
 assert(#Database.Select("SELECT * FROM daily", {}) == 0)
 
 -- postęp przeżywa ponowne wejście
+reads = 0
 CnR.did(p, tasks[1].key)
+assert(reads == 1, "jeden odczyt na akcję wraz z panelem")
+Database.Select = selectRows
 Mock.builtin("playerDisconnect", 1)
 p = Mock.join(1, "civ")
 CnR.enterProgress(p)
@@ -153,11 +165,11 @@ assert(math.abs(CnR.bonus(p, "truck") - 1.5 * 1.1) < 1e-9 and math.abs(CnR.bonus
 -- awans
 money = {}
 CnR.levelUp(p, 4)
-assert(#money == 1 and money[1] == 4 * Config.levelReward)
+assert(#money == 0, "powiadomienie nie płaci drugi raz")
 local args = Mock.last(1, "cnr:levelup")
 assert(args[1] == 4 and args[2] == 400)
 CnR.levelUp({ id = 2, cooldowns = {} }, 4)
-assert(#money == 1)
+assert(#money == 0)
 
 -- pierwsze kroki: raz na konto, niezależnie od dnia, z premią za wszystkie
 Config.daily.first = first

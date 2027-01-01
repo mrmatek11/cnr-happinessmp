@@ -85,3 +85,20 @@ p = Mock.join(1, "civ")
 CnR.dress(p)
 assert(p.guns.pistol.ammo == 0 and p.guns.uzi.ammo == 299)
 assert(select(2, CnR.weaponOffer(Config.weapons.pistol, Config.weapons.pistol.ammo * Config.ammo.packs - 1)) == 1) -- nic za darmo
+
+-- Awaria pierwszego zapisu nie zatrzymuje pozostałych. Kolejny cykl ponawia zaległość.
+p.guns.pistol.dirty, p.guns.uzi.dirty = true, true
+local execute, failedKey, savedKey = Database.Execute
+Database.Execute = function(sql, args)
+  if sql:find("UPDATE weapons SET ammo", 1, true) then
+    failedKey = failedKey or args[3]
+    if args[3] == failedKey then error("odmowa zapisu") end
+    savedKey = args[3]
+  end
+  return execute(sql, args)
+end
+Mock.run(Config.ammo.save + 100)
+assert(savedKey and p.guns[failedKey].dirty and not p.guns[savedKey].dirty)
+Database.Execute = execute
+Mock.run(Config.ammo.save + 100)
+assert(not p.guns[failedKey].dirty)

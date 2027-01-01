@@ -39,7 +39,7 @@ local function cancelCall(p)
 end
 CnR.onReset(function(p)
   cancelCall(p)
-  p.carRetries = nil
+  p.carRetries, p.parking = nil, nil
   if p.carUndo then p.carUndo.stale = true end -- odmowa odda jeszcze starą ciężarówkę, ale nie ponowi wydania
 end)
 
@@ -84,6 +84,7 @@ end)
 CnR.on("cnr:car:ready", { CnR.int(0) }, {}, function(p, issue)
   if p.carPending ~= issue then return end
   p.carPending = nil
+  if p.carUndo and p.carUndo.id == issue then p.carUndo = nil end -- spóźniona odmowa nic już nie znaczy
   CnR.did(p, "car")
 end)
 
@@ -104,15 +105,26 @@ CnR.on("cnr:car:buy", { CnR.str(16), CnR.oneOf(colours) }, { role = "civ", alive
   if not CnR.atPlace(player, "dealer") and not (car.group == "trucks" and CnR.truckDesk(player)) then return CnR.say(player, "car_where") end
   if not available(car) then return CnR.say(player, "not_available") end
   if not enoughLevel(player, car.level) then return end
-  if ownedCar(player, key) then return CnR.say(player, "car_owned") end
-  if #CnR.carsOf(player) >= CnR.carSlots(player) then return CnR.say(player, "car_slots", CnR.carSlots(player)) end
+  local cars, slots = CnR.garageList(player), CnR.carSlots(player)
+  for _, owned in ipairs(cars) do
+    if owned.key == key then return CnR.say(player, "car_owned") end
+  end
+  if #cars >= slots then return CnR.say(player, "car_slots", slots) end
   if player.money < car.price then return CnR.say(player, "no_money") end
   if not CnR.addMoney(player, -car.price, function() return CnR.addCar(player, key, colour) end) then
     return CnR.say(player, "payment_failed")
   end
-  CnR.sendCars(player)
+  cars[#cars + 1] = { key = key, colour = colour, health = -1 }
+  CnR.sendCars(player, cars)
   CnR.say(player, "car_bought", CnR.t(player.lang, "item_" .. key), car.price)
 end)
+
+-- Sprzedaż i potwierdzony zwrot kończą tylko wydanie tego egzemplarza.
+local function forgetCar(p, key)
+  if p.parking == key then p.parking = nil end
+  if p.garageTruck and p.garageTruck.car_key == key then p.garageTruck = nil end
+  if p.carUndo and p.carUndo.key == key then p.carUndo, p.carPending = nil, nil end
+end
 
 CnR.on("cnr:car:sell", { CnR.str(16) }, { role = "civ", alive = true }, function(player, key)
   local car = Config.cars[key]
@@ -125,8 +137,8 @@ CnR.on("cnr:car:sell", { CnR.str(16) }, { role = "civ", alive = true }, function
   if not CnR.addMoney(player, price, function() return CnR.removeCar(player, key) end) then
     return CnR.say(player, "payment_failed")
   end
-  if player.garageTruck and player.garageTruck.car_key == key then player.garageTruck = nil end
   if player.carCall and player.carCall.key == key then cancelCall(player) end
+  forgetCar(player, key)
   CnR.send(player, "cnr:car:sold", key)
   CnR.sendCars(player)
   CnR.say(player, "car_sold", CnR.t(player.lang, "item_" .. key), price)
@@ -290,6 +302,7 @@ end)
 
 function CnR.carIssue(p)
   garageIssue = garageIssue + 1
+  p.carUndo = nil
   p.carIssue, p.carPending = garageIssue, garageIssue
   return garageIssue
 end
@@ -327,8 +340,10 @@ CnR.on("cnr:car:failed", { CnR.int(1), CnR.oneOf({ "garage_failed", "car_blocked
     p.carRetries = nil
     return CnR.say(p, reason)
   end
-  p.carCall = { role = undo.role, car = undo.car, key = undo.key, due = System.GetTime() + cfg.retryDelay }
-  CnR.send(p, "cnr:car:wait", cfg.retryDelay)
+  local now = System.GetTime()
+  local due = math.max(now + cfg.retryDelay, p.cooldowns.carWreck or 0)
+  p.carCall = { role = undo.role, car = undo.car, key = undo.key, due = due }
+  CnR.send(p, "cnr:car:wait", due - now)
 end)
 
 local function deliver(p, call)
@@ -391,8 +406,7 @@ end)
 -- Klient może odmówić (auto za daleko albo zajęte), więc ciężarówkę przestajemy śledzić dopiero po schowaniu.
 CnR.on("cnr:car:parked", { CnR.str(16) }, { role = "civ" }, function(player, key)
   if player.parking ~= key then return end -- tylko po zgodzie serwera na schowanie
-  player.parking = nil
-  if player.garageTruck and player.garageTruck.car_key == key then player.garageTruck = nil end
+  forgetCar(player, key)
 end)
 
 -- Warsztat. Klient mówi, co zmienić (-1 = bez zmian), i czy to jego prywatne auto (klucz, a "-" = obce lub służbowe).

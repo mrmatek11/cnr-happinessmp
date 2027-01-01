@@ -153,7 +153,7 @@ em.hot { color: var(--accent); }
 .goals .now b { color: var(--accent); }
 .goals li small { display: flex; flex-wrap: wrap; column-gap: .5rem; color: #e4e6ea; }
 .goals .line { margin-top: .2rem; }
-.goals .line b { color: var(--money); }
+.goals .payout, .goals .line b { color: var(--money); }
 .goals.tight :is(li:not(.now), .line) { display: none; }
 .goals.away { display: none; }
 
@@ -408,7 +408,7 @@ main[data-k="body-cars"] .pick { max-height: 12.5rem; min-height: 5rem; scroll-s
 main[data-k="body-cars"] .right, .fleet .right { gap: .45rem; }
 main[data-k="body-cars"] .name, .fleet .name { font-size: .94rem; }
 @media (max-height: 800px) {
-  main[data-k="body-cars"] .note + .pick { max-height: 10rem; }
+  main[data-k="body-cars"] .note + .pick { max-height: 7.5rem; }
 }
 .buy { flex: none; padding-top: .5rem; border-top: .08rem solid var(--line); }
 .line { display: flex; justify-content: space-between; align-items: center; gap: .8rem; }

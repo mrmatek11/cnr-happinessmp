@@ -9,6 +9,8 @@ for i = 1, 7 do Database.Execute("INSERT INTO accounts VALUES (?, ?)", { i, "nic
 Mock.load("server/achievements")
 function CnR.addMoney(p, amount) p.money = p.money + amount return true end
 function CnR.addXp(p, amount, own) assert(own); p.xp = p.xp + amount end
+CnR.claimReward = Mock.claimReward
+
 
 local event = "cnr:achievements"
 local function read(id, ...)
@@ -40,7 +42,14 @@ Mock.fire(1, event, "menu")
 assert(#Mock.sent == sent and p.money == 0)
 
 -- Inne ID po ponownym wejściu. Ostatni próg nie zatrzymuje rankingu.
+local execute, writes = Database.Execute, 0
+Database.Execute = function(sql, args)
+  if sql:find("achievements", 1, true) and args[2] == "arrest" then writes = writes + 1 end
+  return execute(sql, args)
+end
 CnR.did(p, "arrest")
+Database.Execute = execute
+assert(writes == 1, "pierwsza akcja zakłada licznik jednym zapisem")
 Mock.builtin("playerDisconnect", 1)
 p = Mock.join(9, "cop")
 p.account = 1

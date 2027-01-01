@@ -34,7 +34,9 @@ Policjant, medyk i mechanik mają obok osobny **poziom służby**. Rośnie tylko
 
 M otwiera kafelki działów z lewej strony ekranu. Strzałki wybierają, Enter otwiera dział lub zatwierdza, Backspace cofa o krok, Esc zamyka całe menu. Na padzie to samo robią krzyżak, A i B. Tekst, na przykład hasło, wpiszesz tylko z klawiatury.
 
-Z prawej strony ekranu są pierwsze kroki, a po nich wyzwania dnia. Bieżące zadanie jest wyróżnione. F7 albo `/tasks` chowa i pokazuje ten panel. W wyścigu, podczas napadu i odliczania panel znika sam.
+F7 lub `/tasks` pokazuje i chowa panel zadań. Wyróżnione zadanie pokazuje postęp i nagrodę za jego ukończenie. Na służbie pierwszeństwo ma otwarte wyzwanie dla twojej roli. Po powrocie do cywila znów zobaczysz pierwsze kroki, jeśli zostały do zrobienia.
+
+W M → Wyzwania sprawdzisz, ile pieniędzy i XP możesz jeszcze zdobyć dzisiaj z wyzwań. Suma obejmuje niezakończone zadania dnia oraz premię za komplet z uwzględnieniem serii. Pierwsze kroki i premie za awans są liczone osobno. Po ukończeniu wszystkich wyzwań suma znika.
 
 Profil podpowiada kolejny krok. Wybierz **Wszystkie odblokowania**, żeby zobaczyć pełną listę. W bazie i sklepach strzałki w lewo i prawo przełączają zakładki, a w grupie przycisków przechodzą między nimi. Enter na aucie lub stroju przechodzi do przycisku kupna, dopiero drugi Enter kupuje.
 

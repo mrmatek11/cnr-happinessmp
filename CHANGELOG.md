@@ -1,5 +1,17 @@
 # Historia zmian
 
+## 0.7.26
+
+Poprawki z gałęzi GitHub (tam nazwane 0.7.19 do 0.7.22) połączone z tą wersją. Klient i serwer wymagają wspólnej aktualizacji. NIESPRAWDZONE w grze.
+
+- Ostatni krok wyzwania, pierwszych kroków i osiągnięcia zapisuje się razem z pieniędzmi, XP oraz premią za komplet i awans. Po błędzie zapisu gracz widzi, że ma powtórzyć akcję.
+- Zaległa wypłata przetrwa wyjście gracza i restart serwera. Serwer trzyma ją w nowej tabeli `pending_pay`.
+- F7 pokazuje pieniądze i XP za bieżące zadanie. Na służbie pierwsze jest otwarte wyzwanie danej roli.
+- M → Wyzwania pokazuje sumę nagród, które zostały na dziś.
+- Ponowne przywołanie auta czeka też na czas po wraku. Sprzedaż i schowanie auta kończą jego wydanie, więc spóźniona odmowa nie przywoła go drugi raz.
+- Kopia dzienna ponawia się po błędzie. Uszkodzony plik nie jest nadpisywany.
+- Serwer rzadziej czyta bazę przy zakupie auta i w wyzwaniach.
+
 ## 0.7.25
 
 - Apteczka ze szpitala i sklepu trafia do Ekwipunku, najwyżej 3 sztuki. Używasz jej klawiszem J albo w M, zakładka Ekwipunek, raz na 30 s. NIESPRAWDZONE w grze.
