@@ -103,6 +103,13 @@ for count = 1, runs do
   assert(not j.since)
   for i = 1, cfg.unload / 1000 do report() end
   assert(p.money == total)
+  if count == 1 then
+    Database.Execute([[CREATE TRIGGER skip_stats BEFORE INSERT ON truck_stats BEGIN SELECT RAISE(IGNORE); END]], {})
+    local xp = p.xp
+    report()
+    assert(p.money > total and p.xp == xp and j.kind == "truck" and CnR.truckStats(p).runs == 0)
+    Database.Execute("DROP TRIGGER skip_stats", {})
+  end
   report()
   local paid = math.floor(expected * (1 - cfg.cargo[1].loss / 2))
   total, metres, best = total + paid, metres + j.metres, math.max(best, paid)

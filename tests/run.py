@@ -137,7 +137,7 @@ def run_lua(path, database):
         dofile(str(path))
     finally:
         db.close()
-        del lua
+        del dofile, lua
         gc.collect()  # lupa pada przy zamykaniu Pythona, gdy sprząta stare środowiska Lua naraz
 
 

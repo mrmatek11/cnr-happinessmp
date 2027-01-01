@@ -484,12 +484,12 @@ CnR.on("cnr:trucker:state", { CnR.oneOf({ true, false }), CnR.num(), CnR.int(1) 
     end
     return CnR.say(p, "truck_loaded")
   end
-  local pay = math.floor(j.pay * math.max(0, 1 - (1 - j.health / cfg.full) * j.cargo.loss))
-  -- Po udanej wypłacie błąd statystyk nie może otworzyć drugiej wypłaty.
-  if not j.settled then j.settled = CnR.companyPay(p, j, pay) end
-  pay = j.settled
-  if not pay then return end
-  CnR.recordTruck(p, j.metres, pay)
+  if j.settled == nil then
+    local gross = math.floor(j.pay * math.max(0, 1 - (1 - j.health / cfg.full) * j.cargo.loss))
+    j.settled = CnR.companyPay(p, j, gross)
+  end
+  local pay = j.settled
+  if not pay or not CnR.recordTruck(p, j.metres, pay) then return end
   offer(p, j)
   CnR.addXp(p, j.xp)
   CnR.did(p, "car")
