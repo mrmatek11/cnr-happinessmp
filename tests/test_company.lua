@@ -234,7 +234,18 @@ for i, cargo in ipairs(cfg.cargo) do
     fire(q, "recover", key)
     assert(q.money == start)
     at(q, spot, true)
+    local garage = Mock.ui(q.id, "cars")
+    local execute = Database.Execute
+    Database.Execute = function(sql, args)
+      if sql == "COMMIT" then error("brak miejsca") end
+      return execute(sql, args)
+    end
     fire(q, "recover", key)
+    Database.Execute = execute
+    assert(q.money == start and CnR.ownedCar(q, key).health == 0)
+    assert(Mock.ui(q.id, "cars") == garage, "wycofana naprawa nie zmienia widoku garażu")
+    fire(q, "recover", key)
+    assert(Mock.ui(q.id, "cars") ~= garage, "zatwierdzona naprawa odświeża garaż")
     fire(q, "recover", key)
     start = start - spec.recovery
     assert(q.money == start and CnR.ownedCar(q, key).health == truck.full)

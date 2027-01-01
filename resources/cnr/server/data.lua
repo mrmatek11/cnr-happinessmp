@@ -330,10 +330,8 @@ function CnR.fixTruck(p, issue)
 end
 
 function CnR.restoreTruck(p, key)
-  local ok = Database.Execute("UPDATE cars SET health = ? WHERE account_id = ? AND car_key = ? AND health = 0",
+  return Database.Execute("UPDATE cars SET health = ? WHERE account_id = ? AND car_key = ? AND health = 0",
     { Config.trucker.full, p.account, key }) == 1
-  if ok then CnR.sendCars(p) end
-  return ok
 end
 
 -- Ubezpieczalnia zwykłego auta: pełny stan tylko dla zniszczonego (wrak albo poniżej progu).
