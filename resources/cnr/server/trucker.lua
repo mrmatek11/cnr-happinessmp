@@ -313,6 +313,7 @@ CnR.on("cnr:trucker:recover", { CnR.str(16) }, civ, function(p, key)
     return CnR.say(p, "payment_failed")
   end
   if p.garageTruck and p.garageTruck.car_key == key then p.garageTruck = nil end
+  CnR.sendCars(p)
   CnR.say(p, "truck_restored", key, fee)
   panel(p, false)
 end)
