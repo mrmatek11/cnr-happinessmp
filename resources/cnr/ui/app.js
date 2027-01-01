@@ -212,7 +212,7 @@ const ACTIONS = {
   },
   ownTruck: arg => send("cnr:trucker:own", Number(arg)),
   recoverTruck: arg => send("cnr:trucker:recover", arg),
-  buyTruck: arg => send("cnr:car:buy", arg, list(S.catalog.colours)[0][0]),
+  buyTruck: arg => send("cnr:car:buy", arg, S.catalog.colours[0][0]),
   loadTruck: arg => send("cnr:trucker:load", Number(arg)),
   truckBack: () => close(),
   smuggle: () => send("cnr:smuggle"),
@@ -424,8 +424,7 @@ const RECEIVE = {
     if (free && d.key === "Enter") at.click();
   },
   texts: d => { S.texts = obj(d.list); S.lang = d.lang; S.error = ""; document.documentElement.lang = d.lang || "en"; },
-  // w grze tablice z Lua dochodzą jako obiekty, także te zagnieżdżone
-  catalog: d => { S.catalog = { ...EMPTY_CATALOG, ...d, colours: list(d.colours).map(list) }; },
+  catalog: d => { S.catalog = readCatalog(d); },
   account: d => {
     S.account = d;
     if (!d.tryKey || S.keyTried || S.state) return;
@@ -450,19 +449,11 @@ const RECEIVE = {
     S.state = d;
     if (old) changed(old, d);
   },
-  cars: d => { S.cars = d; },
   garage: d => { S.activeCar = d.active; },
-  skin: d => { S.skin = d; },
-  look: d => { S.look = d; },
-  ammo: d => { S.ammo = d; },
-  inventory: d => { S.inventory = d; },
   daily: d => { S.daily = d.day ? d : null; S.dailyEnds = Date.now() + num(d.left) * 1000; },
-  achievements: d => { S.achievements = d; },
   events: d => { S.events = d; S.eventsEnds = Date.now() + num(d.ms); },
   redzones: d => { S.redzones = d; S.zoneEnds = Date.now() + num(d.ms); },
-  party: d => { S.party = d; },
   gang: d => { S.gang = d; if (filled(d)) S.gangInvite = null; },
-  gangs: d => { S.gangs = d; },
   command: d => { S.command = d.text; },
   ganginvite: d => {
     S.gangInvite = d;
@@ -479,19 +470,14 @@ const RECEIVE = {
     if (S.menu && S.tab === "test") call("testplaces");
   },
   testplaces: d => { S.testPlaces = list(d.list); },
-  players: d => { S.players = d; },
   board: d => { S.board = !!d.on; },
-  wanted: d => { S.wanted = d; },
   race: d => { S.race = d.of ? { ...d, started: Date.now() - num(d.ms) } : null; },
   drift: d => { S.drift = d.mult ? d : null; },
   driftEnd: d => { S.driftEnd = d; later("drift", 5000, () => { S.driftEnd = null; }); },
-  trucker: d => { S.trucker = d; },
   job: d => { S.job = d.kind || d.text ? d : null; },
   export: d => { S.export = d.model ? d : null; },
-  prompt: d => { S.prompt = d; },
   tasks: () => { if (!S.menu && hudTasks()) setHud("tasks:" + (hudPrefs.tasks === "show" ? "hide" : "show")); },
   timer: d => {
-    // powtórka od serwera nie cofa paska do pełna
     if (d.ms > 0) S.timers[d.key] = Date.now() + d.ms;
     else delete S.timers[d.key];
   },
@@ -511,12 +497,18 @@ const RECEIVE = {
   },
   levelup: d => { S.levelup = d; later("levelup", 7000, () => { S.levelup = null; }); },
 };
-const LISTS = new Set(["players", "wanted"]); // te przychodzą jako lista, reszta jako obiekt
+const SNAPSHOTS = new Set(["cars", "skin", "look", "ammo", "inventory", "achievements", "party", "gangs", "trucker", "prompt"]);
 
 window.Events.Subscribe("cnr", (name, data) => {
-  if (name === "open") { S.pad = !!obj(data).pad; return openMenu(obj(data).menu); }
-  if (!Object.hasOwn(RECEIVE, name)) return;
-  RECEIVE[name](LISTS.has(name) ? list(data) : obj(data));
+  if (name === "open") {
+    const { pad, menu } = obj(data);
+    S.pad = !!pad;
+    return openMenu(menu);
+  }
+  if (name === "players" || name === "wanted") S[name] = list(data);
+  else if (SNAPSHOTS.has(name)) S[name] = obj(data);
+  else if (Object.hasOwn(RECEIVE, name)) RECEIVE[name](obj(data));
+  else return;
   render();
 });
 

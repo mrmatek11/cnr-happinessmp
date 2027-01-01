@@ -91,6 +91,25 @@ command("/tasks")
 assert(Client.count(Client.page, "tasks") == 2)
 Client.ready()
 assert(Client.count(Client.page, "tasks") == 2)
+do
+  Mock.fire(0, "cnr:state", "cop", 100, 250, 2, 3, 40, 1, 0)
+  local sent = Client.count(Client.page, "state")
+  Mock.fire(0, "cnr:state", "cop", 100, 250, 2, 3, 40, 1, 0)
+  assert(Client.count(Client.page, "state") == sent, "powtórka nie odświeża strony")
+  Mock.fire(0, "cnr:state", "cop", 100, 250, 2, 3, 40, 1, 5)
+  assert(Client.shown("state").rankXp == 5)
+  for _, name in ipairs({ "invite", "ganginvite" }) do
+    Mock.fire(0, "cnr:ui", name, { name = "Marek", ms = 1000 })
+  end
+  Mock.run(300)
+  Client.ready()
+  assert(Client.count(Client.page, "state") == sent + 2, "przeładowanie odtwarza stan")
+  assert(Client.shown("invite").ms == 700 and Client.shown("ganginvite").ms == 700)
+  Mock.run(800)
+  Client.ready()
+  assert(Client.count(Client.page, "invite") == 2 and Client.count(Client.page, "ganginvite") == 2,
+    "przeładowanie nie wznawia wygasłych zaproszeń")
+end
 -- tabela graczy: tylko dopóki klawisz jest trzymany, nie w menu ani na czacie
 local held
 Client.natives.IsGameKeyboardKeyPressed = function(key) return held == key end
