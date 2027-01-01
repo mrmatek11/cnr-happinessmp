@@ -440,7 +440,7 @@ for i, throw in ipairs({ true, false }) do
   p.guns = { pistol = { ammo = 7, dirty = true } }
 
   -- sama amunicja nie przerywa zapisu konta, a powrót nie oddaje zużytych nabojów
-  p.unpaid = 50
+  CnR.deferPay(p.account, 50)
   refuse(throw, AMMO)
   leave(40 + i)
   holds(name, 4000, 3, 2, start + 50, "błąd amunicji przerwał zapis konta")
@@ -453,7 +453,8 @@ for i, throw in ipairs({ true, false }) do
   assert(shells(p) == 7)
 
   -- konto nie do zapisania: powrót czeka, potem oddaje wszystko dokładnie raz
-  p.unpaid, p.guns.pistol.ammo, p.guns.pistol.dirty = 30, 3, true
+  CnR.deferPay(p.account, 30)
+  p.guns.pistol.ammo, p.guns.pistol.dirty = 3, true
   refuse(throw, AMMO, STATE)
   leave(50 + i)
   local q = join(40 + i, name)
@@ -468,7 +469,7 @@ for i, throw in ipairs({ true, false }) do
   holds(name, 0, 0, 0, start + 80, "ponowiony zapis nie może oddać gotówki drugi raz")
 
   -- bez powrotu zapis dochodzi sam, raz
-  q.unpaid = 20
+  CnR.deferPay(q.account, 20)
   refuse(throw, STATE)
   leave(40 + i)
   Database.Execute = execute
@@ -478,14 +479,17 @@ end
 
 -- zatrzymanie z kilkoma graczami: błąd amunicji u wszystkich i chwilowa odmowa konta jednego z nich
 local one, two, gone = rich(61, "Zapis1", "login"), rich(62, "Zapis2", "login"), rich(63, "Zapis3")
-for _, p in ipairs({ one, two }) do p.guns, p.unpaid = { pistol = { ammo = 1, dirty = true } }, 10 end
+for _, p in ipairs({ one, two }) do
+  p.guns = { pistol = { ammo = 1, dirty = true } }
+  CnR.deferPay(p.account, 10)
+end
 local before = { one.money, two.money, gone.money }
 refuse(true, STATE)
 leave(63)
 local refused = false
 Database.Execute = function(sql, params)
   if sql:find(AMMO, 1, true) then error("odmowa zapisu") end
-  if sql:find(STATE, 1, true) and params[6] == one.account and not refused then
+  if sql:find(STATE, 1, true) and params[5] == one.account and not refused then
     refused = true
     error("odmowa zapisu")
   end

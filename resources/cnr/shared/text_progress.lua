@@ -13,7 +13,7 @@ CnR.addTexts({
     en = "{FFCC00}You have three easy starter tasks with rewards. See M > Daily.",
   },
   first_all = { pl = "{55FF55}Pierwsze kroki za Tobą! Premia: $%d, %d XP.", en = "{55FF55}Starter tasks complete! Bonus: $%d, %d XP." },
-  daily_car = { pl = "Auta odebrane lub ukończone kursy ciężarówką: %d", en = "Cars called or truck runs completed: %d" },
+  daily_car = { pl = "Odbierz auto lub ukończ kurs ciężarówką: %d", en = "Call a car or finish a truck run: %d" },
   daily_truck = { pl = "Kursy ciężarówką (cywil): %d", en = "Truck deliveries (civilian): %d" },
   daily_rob = { pl = "Napady (cywil): %d", en = "Robberies (civilian): %d" },
   daily_escape = { pl = "Ucieczki przed policją (cywil): %d", en = "Escapes from the police (civilian): %d" },

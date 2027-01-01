@@ -1,5 +1,4 @@
 "use strict";
-// Stan strony, pomocnicze i klocki. Wczytywany pierwszy: base.js, tabs.js, app.js.
 // Strona tylko wyświetla i zgłasza zamiary. Cały widok powstaje z `S` funkcją view(),
 // a morph() nanosi różnice na żywy DOM, więc pola, fokus i przewijanie przetrwają nowe dane.
 
@@ -15,16 +14,25 @@ const TABS = {
 const tabsOf = menu => TABS[menu].filter(tab => tab !== "admin" && tab !== "test" || S[tab]);
 const JOBS = { civ: "truck", cop: "patrol", med: "patient", mech: "wreck" };
 const SERVICE_JOBS = { civ: "taxi", cop: "witness", med: "blood" };
-const EMPTY_CATALOG = { cars: [], weapons: [], goods: [], skins: {}, colours: [] };
+const list = v => Array.isArray(v) ? v : v && typeof v === "object" ? Object.values(v) : [];
+
+// WebUI przekazuje także tablice Lua z kluczami "1", "2", ...
+function readCatalog(data) {
+  const catalog = { skins: {}, ...data };
+  for (const key of ["cars", "weapons", "goods", "carGroups", "robKinds"]) catalog[key] = list(data[key]);
+  catalog.colours = list(data.colours).map(list);
+  catalog.carByKey = new Map(catalog.cars.map(car => [car.key, car]));
+  catalog.paintById = new Map(catalog.colours);
+  return catalog;
+}
 
 const S = {
-  texts: {}, lang: "en", catalog: EMPTY_CATALOG, timers: {}, delta: [], show: {},
+  texts: {}, lang: "en", catalog: readCatalog({}), timers: {}, delta: [], showFlee: false,
   menu: null, tab: null, filter: "cars", car: null, colour: null, part: 0, paint: [-1, -1, -1, -1, -1], confirm: null, mode: null, error: "", notes: [],
 };
 
 // ---------- pomocnicze ----------
 
-const list = v => Array.isArray(v) ? v : v && typeof v === "object" ? Object.values(v) : [];
 const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
 const filled = v => Object.keys(obj(v)).length ? v : null;
 const num = v => Number(v) || 0;
@@ -168,8 +176,8 @@ const row = (k, main, meta, ...actions) => h("li.row", { "data-k": k },
   h("div.main", null, h("div", null, main), meta && h("small", null, meta)), h("div.acts", null, actions));
 
 function colourHex(n) {
-  const pair = list(S.catalog.colours).find(c => c[0] === n);
-  return pair && /^[0-9A-Fa-f]{6}$/.test(pair[1]) ? "#" + pair[1] : "#555555";
+  const hex = S.catalog.paintById.get(n);
+  return /^[0-9A-Fa-f]{6}$/.test(hex) ? "#" + hex : "#555555";
 }
 
 // Własne ikony liniowe, wspólne dla nawigacji i HUD-u.
@@ -206,7 +214,6 @@ const TOPICS = Object.fromEntries(Object.entries({
   wanted: "manhunt heist rob getaway wanted battle waves bounty rz hot mission weapon", fun: "club drift jump",
 }).flatMap(([name, words]) => words.split(" ").map(word => [word, name])));
 const topic = (key, other) => { const word = String(key).split("_")[0]; return Object.hasOwn(TOPICS, word) ? TOPICS[word] : other; };
-const ROLE_GLYPHS = { civ: "profile", cop: "admin", med: "medic", mech: "workshop" };
 const glyph = name => icon(GLYPHS[name], "glyph");
 const tile = name => icon(GLYPHS[name], "glyph tile"); // ikona na kolorowym kafelku, kolor z --signal
 

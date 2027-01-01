@@ -5,51 +5,42 @@
 <meta name="viewport" content="width=device-width">
 <title>CnR chat</title>
 <style>
-/* Krój i lewa krawędź jak w HUD (style.css), powierzchnia jak lekkie szkło. Rozmycia gry strona nie zrobi
-   (backdrop-filter widzi tylko samą stronę), więc szkło to półprzezroczysty gradient, jasna górna krawędź i cień. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { font-size: clamp(14px, 1.65vh, 40px); }
 html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
-body { color: #fff; font: 500 1.05rem/1.35 Bahnschrift, "Segoe UI", Arial, sans-serif; font-stretch: 87.5%; user-select: none;
-  --glass: linear-gradient(180deg, rgba(58, 68, 84, .62), rgba(16, 21, 30, .7));
-  --edge: inset 0 1px 0 rgba(255, 255, 255, .24), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 .25rem .8rem rgba(0, 0, 0, .28); }
+body { color: white; font: bold 1.1rem/1.38 Tahoma, Arial, sans-serif; user-select: none; }
 #chat { position: absolute; left: 9.6vh; top: 19vh; width: 62vh; }
-#log { height: 27vh; overflow: hidden; display: flex; flex-direction: column; gap: .25rem; padding: .1rem;
-  text-shadow: 0 .06rem .15rem rgba(0, 0, 0, .85); overflow-wrap: anywhere; }
-#log p { flex: none; width: fit-content; max-width: 100%; padding: .22rem .7rem; border-radius: .7rem;
-  background: var(--glass); box-shadow: var(--edge); animation: in .22s cubic-bezier(.2, .8, .3, 1); }
-@keyframes in { from { opacity: 0; transform: translateX(-.8rem); } }
-/* plakietka roli w kolorze służby; wiersz admina ma bursztynowe szkło */
-#log i { --c: #fff; display: inline-block; margin: 0 .5rem 0 -.3rem; padding: 0 .55rem; border-radius: .5rem; font-style: normal; font-size: .85em; font-weight: 600; color: #0c0e12; background: var(--c); text-shadow: none; }
-#log .cop i { --c: #6fb2ff; }
-#log .med i { --c: #7fd99b; }
-#log .mech i { --c: #f2a03d; }
-#log .admin i { --c: #ffb13e; }
-#log .admin { background: linear-gradient(180deg, rgba(122, 88, 34, .7), rgba(40, 28, 12, .78)); }
+#log { height: 27vh; overflow: hidden; display: flex; flex-direction: column; padding: .2rem;
+  text-shadow: -0.09rem -0.09rem #080808, -0.09rem 0rem #080808, -0.09rem 0.09rem #080808, 0rem -0.09rem #080808, 0rem 0.09rem #080808, 0.09rem -0.09rem #080808, 0.09rem 0rem #080808, 0.09rem 0.09rem #080808; overflow-wrap: anywhere; }
+#log p { flex: none; }
+#log i { font-style: normal; margin-right: .35em; }
+#log i::before { content: "["; }
+#log i::after { content: "]"; }
+#log .cop i { color: #6fb2ff; }
+#log .med i { color: #7fd99b; }
+#log .mech i { color: #f2a03d; }
+#log .admin i { color: #ffb13e; }
 #log .old { opacity: 0; transition: opacity .5s; }
 #log .gone { display: none; }
-/* otwarty: jedna tafla zamiast osobnych dymków */
-.open #chat { border-radius: 1rem; background: var(--glass); box-shadow: var(--edge); }
-.open #log { overflow-y: auto; scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(transparent, #000 1.4rem); mask-image: linear-gradient(transparent, #000 1.4rem); }
-.open #log p { display: block; opacity: 1; transition: none; animation: none; background: none; box-shadow: none; }
-.open #log .admin { background: rgba(255, 177, 62, .16); }
+.open #chat { background: rgba(0,0,0,.52); }
+.open #log { overflow-y: auto; scrollbar-width: none; }
+.open #log p { display: block; opacity: 1; transition: none; }
 /* Automatyczny margines znika, gdy historia wymaga przewijania. */
 #log::before { content: ""; margin-top: auto; }
-#write { display: none; padding: .4rem .5rem .5rem; }
+#write { display: none; padding: .3rem; }
 .open #write { display: block; }
-input { width: 100%; padding: .5rem .8rem; font: inherit; font-stretch: inherit; color: #fff; border: 0; border-radius: .7rem; outline: 0;
-  background: rgba(6, 9, 14, .55); box-shadow: inset 0 .1rem .3rem rgba(0, 0, 0, .45), 0 1px 0 rgba(255, 255, 255, .12); caret-color: #ffb13e; user-select: text; }
+input { width: 100%; padding: .3rem .5rem; font: inherit; color: white; border: 2px solid #ddd;
+  outline: 2px solid black; background: #101010df; caret-color: #ffca80; user-select: text; }
 /* Pod polem pięć podpowiedzi mogłoby zasłonić kartę gracza. */
-#hints { position: absolute; bottom: 100%; width: 100%; left: 0; padding: .4rem .8rem; border-radius: 1rem; background: var(--glass); }
+#hints { position: absolute; bottom: 100%; width: 100%; left: 0; padding: .4rem .8rem; background: rgba(0,0,0,.52); }
 #hints:empty { display: none; }
 #hints p { padding: .12rem .5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #d5d9e0; text-shadow: 0 .06rem .15rem rgba(0, 0, 0, .85); }
 #hints b { font-weight: 600; color: #ffb13e; }
 @media (max-height: 670px) {
+  #log { height: 20vh; }
   #hints { padding-block: .5vh; }
   #hints p { padding-block: 0; line-height: 3.55vh; }
 }
-@media (prefers-reduced-motion: reduce) { #log p { animation: none; } }
 </style>
 </head>
 <body>

@@ -17,5 +17,5 @@ Database.Execute = function(sql, args)
   return execute(sql, args)
 end
 CnR.pay(p, 100)
-Mock.builtin("playerDisconnect", 1)
+-- Nagłe zatrzymanie procesu, bez playerDisconnect ani resourceStop.
 assert(Database.Select("SELECT amount FROM pending_pay", {})[1].amount == 100)

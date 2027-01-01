@@ -1,5 +1,17 @@
 # Historia zmian
 
+## 0.7.27
+
+Nowy wygląd z gałęzi `experiment/hud-classic`. Klient i serwer wymagają wspólnej aktualizacji. NIESPRAWDZONE w grze.
+
+- M otwiera listę działów na środku ekranu. Cyfry 1–9 otwierają pierwsze dziewięć działów.
+- Moje auta to tabela: pojazd, klasa, stan i status. Zostały ubezpieczalnia, darmowe auto na start, chowanie i mechanik.
+- HUD obok radaru i czat mają grubsze napisy z czarnym obrysem. Klawisze apteczki i kamizelki, `/help` i `/discord` zostały.
+- Logowanie ma prosty panel bez skosu.
+- Nieudana wypłata od razu trafia do tabeli `pending_pay`, nie dopiero przy wyjściu gracza.
+- Policjant widzi przy poszukiwanym kwotę razem z premią za areszt. Dla członka własnej ekipy kwota to 0.
+- Po przeładowaniu strony wygasłe zaproszenia i liczniki nie wracają.
+
 ## 0.7.26
 
 Poprawki z gałęzi GitHub (tam nazwane 0.7.19 do 0.7.22) połączone z tą wersją. Klient i serwer wymagają wspólnej aktualizacji. NIESPRAWDZONE w grze.

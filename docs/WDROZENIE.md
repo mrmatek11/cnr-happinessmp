@@ -32,7 +32,7 @@ Na Windows zamiast tych poleceń uruchom `tools\start.cmd`. Sam przygotuje środ
 
 ## Aktualizacja i przywracanie
 
-Od 0.7.26 przy starcie powstaje tabela `pending_pay`. Gdy końcowy zapis konta zawiedzie, serwer próbuje zapisać tam zaległą wypłatę. Jeśli zawiedzie również ten zapis, zaległość jest tylko w pamięci. Po komunikacie „Wypłata tylko w pamięci” przywróć zapis przed restartem i sprawdź saldo. Kolejka nie odtwarza łupu, gwiazdek ani amunicji po błędzie zapisu.
+Od 0.7.26 przy starcie powstaje tabela `pending_pay`. Po pierwszej nieudanej wypłacie serwer od razu zapisuje należność w tej tabeli. Ponawia wypłatę co pięć sekund, przy wyjściu gracza i przy zatrzymaniu zasobu. Jeśli zawiedzie również ten zapis, zaległość jest tylko w pamięci. Po komunikacie „Wypłata tylko w pamięci” przywróć zapis przed restartem i sprawdź saldo. Kolejka nie odtwarza łupu, gwiazdek ani amunicji po błędzie zapisu.
 
 1. Zatrzymaj serwer i zarchiwizuj dotychczasowe `resources/cnr`, `cnr.db`, ewentualne pliki pomocnicze SQLite, `settings.xml`, `admins.txt` i konfigurację procesu kont. Trzymaj kopie poza katalogiem zasobów. Zachowaj też poprzednią wersję narzędzi.
 2. Do aktualizacji zastąp cały katalog zasobu. Porównaj własny config i przenieś ustawienia, zwłaszcza `dev`. Do odtworzenia wybierz kopię dzienną `cnr-RRRR-MM-DD.db`. Gdy starszy plik ma błędny nagłówek, szukaj też kopii z końcówką `-1.db`, `-2.db` itd. W SQLite wykonaj na niej `PRAGMA integrity_check` i oczekuj `ok`.

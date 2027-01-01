@@ -7,6 +7,10 @@ p.account = Database.Insert([[INSERT INTO accounts
 p.money, p.loot, p.xp, p.level = 500, 250, 0, 1
 CnR.allowTeleport(p, Config.base.x, Config.base.y, Config.base.z)
 assert(CnR.addCar(p, "blista", 0))
+local previousState = Mock.last(p.id, "cnr:state")
+local saved = false
+assert(CnR.addMoney(p, 0, function() saved = true; return true end))
+assert(saved and Mock.last(p.id, "cnr:state") == previousState, "zapis bez zmiany salda nie odświeża HUD")
 local execute = Database.Execute
 local function fail(needle, throw)
   Database.Execute = function(sql, params)
@@ -147,10 +151,10 @@ fail("UPDATE accounts SET money", true)
 CnR.pay(p, 300); CnR.pay(p, 50.5)
 assert(Mock.chat[#Mock.chat].text == CnR.t("pl", "payment_late"))
 Mock.run(11000)
-assert(p.money == before and p.unpaid == 350)
+assert(p.money == before and Database.Select("SELECT amount FROM pending_pay WHERE account_id = ?", { p.account })[1].amount == 350)
 Database.Execute = execute
 Mock.run(11000)
-assert(p.money == before + 350 and bank() == before + 350 and not p.unpaid)
+assert(p.money == before + 350 and bank() == before + 350 and #Database.Select("SELECT amount FROM pending_pay", {}) == 0)
 fail("UPDATE accounts SET money", true)
 CnR.pay(p, 40)
 Database.Execute = execute

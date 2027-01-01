@@ -1,6 +1,7 @@
 -- Zabójstwa i zgony w tabeli graczy: jedna śmierć to jedno zabójstwo, także przy strzałach do leżącego.
 Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_data", "shared/text_police", "shared/text_medic",
   "shared/text_party", "server/core", "server/data", "server/director", "server/police", "server/medic", "server/party")
+function CnR.bonus() return 1 end
 local cop, civ = Mock.join(1, "cop", 0.0), Mock.join(2, "civ", 5.0)
 local function hit(by, target)
   Mock.source = by.id

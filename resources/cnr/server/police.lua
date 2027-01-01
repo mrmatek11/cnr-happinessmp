@@ -1,7 +1,9 @@
 local wanted, police, hunt = Config.wanted, Config.police, Config.hunt
 local arrests = {}   -- policjant -> { target, endsAt }
 
--- gwiazdki --------------------------------------------------------------
+local function arrestPay(units)
+  return math.floor(units * police.bounty * police.arrestMoney)
+end
 
 -- Każdy widzi na mapie każdego. To tylko widok: policyjny pościg i nagrody liczą `visible`.
 local function onMap(p)
@@ -16,7 +18,7 @@ local function mapColour(p, viewer)
   return p.stars > 0 and wanted.levels[p.stars].colour or Config.playerColours[p.role]
 end
 
-local function showWanted(player)
+local function showWanted(player, bonuses)
   local pos = CnR.position(player) -- stara pozycja gubi trop, zamiast udawać aktualną
   for _, other in pairs(CnR.players) do
     local visible = pos ~= nil and player.stars > 0 and other ~= player
@@ -28,7 +30,11 @@ local function showWanted(player)
     -- tyle dostanie ten, kto patrzy: policjant za areszt, reszta za zabicie
     local prize = 0
     if visible and other.role ~= "cop" then prize = player.bounty * hunt.bounty
-    elseif visible and player.stars >= police.arrestStars then prize = math.floor(player.bounty * police.bounty * police.arrestMoney) end
+    elseif visible and player.stars >= police.arrestStars and player.bounty > 0 and not CnR.sameParty(other, player) then
+      local bonus = bonuses and bonuses[other] or CnR.bonus(other, "arrest")
+      if bonuses then bonuses[other] = bonus end
+      prize = arrestPay(player.bounty * bonus)
+    end
     CnR.send(other, "cnr:wanted", player.id, player.name, player.stars, visible, x, y, z, prize,
       visible and player.stars >= hunt.stars and player.bounty * hunt.bounty or 0, colour)
   end
@@ -193,7 +199,7 @@ local function reward(cop, target, factor)
   local share = CnR.arrestFactor(cop, target)
   if not share then return end
   local units = target.bounty * CnR.bonus(cop, "arrest") * share * factor
-  local money = math.floor(units * police.bounty * police.arrestMoney)
+  local money = arrestPay(units)
   CnR.pay(cop, money)
   CnR.addXp(cop, math.floor(units * police.bountyXp))
   return money
@@ -407,7 +413,7 @@ CnR.every(Config.tick, function()
 end)
 
 CnR.every(wanted.broadcast, function()
-  local now = System.GetTime()
+  local now, bonuses = System.GetTime(), {}
   if Config.playerMap then
     for _, player in pairs(CnR.players) do
       if player.stars == 0 and player.account and player.role then showWanted(player) end
@@ -418,7 +424,7 @@ CnR.every(wanted.broadcast, function()
       if now - (player.pos and player.pos.at or player.lastCrimeAt) >= wanted.silentKick then
         Player.Kick(player.id, CnR.t(player.lang, "police_silent_kick"))
       else
-        showWanted(player)
+        showWanted(player, bonuses)
       end
     end
   end

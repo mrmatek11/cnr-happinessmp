@@ -4,6 +4,7 @@ Mock.load("shared/config", "shared/util", "shared/locale", "shared/text_work", "
 Config.event.kinds = { "case" }
 local paid = {}
 function CnR.sendState() end
+function CnR.sameParty() return false end
 function CnR.bonus() return 1 end
 function CnR.addXp(p, xp) p.xp = p.xp + xp; paid[#paid + 1] = p end
 function CnR.addMoney(p, delta) p.money = p.money + delta; return true end

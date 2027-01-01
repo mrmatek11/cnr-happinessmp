@@ -6,6 +6,7 @@ local page, ready, account, greeted
 local kept = {}         -- ostatnie dane dla strony: po jej przeładowaniu idą jeszcze raz
 local once = { loginKey = true, adminPassword = true, toast = true, levelup = true, pad = true, tasks = true, driftEnd = true, wheel = true }
 local actions, handlers, timers = {}, {}, {}
+local inviteEnds = {}
 local keys, pad = Config.keys, Config.pad
 local bound = { medkit = keys.medkit.name, vest = keys.vest.name } -- wybór z Ustawień, tylko u klienta
 local arresting = false
@@ -31,7 +32,10 @@ end)
 -- CnR.ui("job", { text = "..." }): dane dla strony; nazwy i kształt są w kontrakcie
 function CnR.ui(name, data)
   if name == "tasks" and blocked() then return end
-  if not once[name] then kept[name] = data end
+  if name == "invite" or name == "ganginvite" then
+    inviteEnds[name] = data.ms and System.GetTime() + data.ms or nil
+  end
+  if not once[name] and name ~= "timer" then kept[name] = data end
   if ready then WebUI.CallEvent(page, "cnr", { name, data }) end
 end
 
@@ -189,11 +193,17 @@ end
 
 CnR.hear("cnr:state", function(role, money, xp, level, stars, loot, rank, rankXp)
   CnR.logged = true
-  local service = rank > 0 or nil -- poziom służby ma policjant, medyk i mechanik
-  CnR.ui("state", { role = role, money = money, cash = loot, xp = xp, level = level, stars = stars,
-    levelXp = CnR.xpFor(level), nextXp = CnR.xpFor(level + 1),
-    rank = service and rank, rankXp = service and rankXp, rankLevelXp = service and CnR.xpFor(rank, Config.rankXp),
-    rankNextXp = service and CnR.xpFor(rank + 1, Config.rankXp) })
+  local prev = kept.state
+  if rank == 0 then rank, rankXp = nil, nil end
+  if not prev or prev.role ~= role or prev.money ~= money or prev.cash ~= loot or prev.xp ~= xp
+      or prev.level ~= level or prev.stars ~= stars or prev.rank ~= rank or prev.rankXp ~= rankXp then
+    CnR.ui("state", {
+      role = role, money = money, cash = loot, xp = xp, level = level, stars = stars,
+      levelXp = CnR.xpFor(level), nextXp = CnR.xpFor(level + 1),
+      rank = rank, rankXp = rankXp, rankLevelXp = rank and CnR.xpFor(rank, Config.rankXp),
+      rankNextXp = rank and CnR.xpFor(rank + 1, Config.rankXp),
+    })
+  end
   if CnR.menu == "login" then CnR.closeMenu() end
 end)
 
@@ -268,10 +278,18 @@ Events.Subscribe("webUIReady", function(id)
   if Config.dev then Console.Log("[TEST] cnr webUIReady") end
   CnR.ui("catalog", catalog())
   CnR.sendTexts()
+  local now = System.GetTime()
   for name, data in pairs(kept) do
-    if name ~= "catalog" and name ~= "texts" and name ~= "timer" then CnR.ui(name, data) end
+    if name ~= "catalog" and name ~= "texts" and name ~= "open" then
+      local ends = inviteEnds[name]
+      if ends then data.ms = math.max(0, ends - now) end
+      if not ends or data.ms > 0 then WebUI.CallEvent(page, "cnr", { name, data }) end
+    end
   end
-  for key, endsAt in pairs(timers) do CnR.ui("timer", { key = key, ms = math.max(0, endsAt - System.GetTime()) }) end
+  for key, endsAt in pairs(timers) do
+    if endsAt > now then CnR.ui("timer", { key = key, ms = endsAt - now }) end
+  end
+  if kept.open then CnR.ui("open", kept.open) end
   if CnR.menu then CnR.focusPage(true) end -- NIESPRAWDZONE w grze: przeładowana strona mogła stracić fokus
 end)
 

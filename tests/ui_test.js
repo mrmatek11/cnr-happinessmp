@@ -347,7 +347,7 @@ const tests = {
       return [css.backgroundColor, css.color, css.borderWidth, css.fontFamily];
     });
     const row = await focusStyle("main .item");
-    eq(row.slice(0, 3), ["rgb(241, 242, 244)", "rgb(0, 0, 0)", "0px"], "biały pasek w Pracy");
+    eq(row.slice(0, 3), ["rgb(149, 28, 32)", "rgb(255, 255, 255)", "0px"], "czerwony pasek w Pracy");
     await tab(page, "profile");
     eq(await focusStyle(".mission button"), row, "akcja jak w Pracy");
     ok(await page.locator(".disclosure button").evaluate(el => getComputedStyle(el).outlineStyle === "solid"),
@@ -741,7 +741,7 @@ const tests = {
     await reason("cavalcade", lua.pl.ui_need_level.replace("%d", 9));
     eq(await text(page, ".pick [data-arg=cavalcade] small"), lua.pl.ui_missing_xp.replace("%d", 400), "XP do auta");
     await reason("manana", "");
-    eq(await buy.evaluate(b => getComputedStyle(b).backgroundColor), "rgb(255, 177, 62)", "pomarańczowe tło kupna");
+    eq(await buy.evaluate(b => getComputedStyle(b).backgroundColor), "rgb(255, 206, 104)", "żółte tło kupna");
     await emit(page, "state", state({ money: 100 }));
     await reason("manana", lua.pl.ui_need_money.replace("%s", "$1\u00a0700"));
     await buy.click({ force: true });
@@ -851,7 +851,7 @@ const tests = {
       await noMissing(page, "moje auta " + lang);
       await noOverflow(page, "moje auta " + lang);
       const body = await text(page, "main");
-      const stateText = n => lua[lang].ui_car_state.replace("%d", String(n)).replace("%%", "%");
+      const stateText = n => n + "%"; // słowo „Stan” jest w nagłówku kolumny
       ok(body.includes(stateText(43)), "stan w procentach");
       ok(body.includes(stateText(0)), "stan wraka");
       eq(await page.locator("[data-act=callcar]").count(), 2, "oba auta można wezwać");
@@ -1439,17 +1439,17 @@ const tests = {
     await page.close();
   },
 
-  async "menu główne: kafelki działów, Backspace i pad"() {
+  async "menu główne: lista, skróty, Backspace i pad"() {
     const page = await open();
     await fill(page);
     const pad = key => emit(page, "pad", { key });
     const focused = () => page.evaluate(() => document.activeElement.dataset.arg);
     await pad("ArrowDown"); // bez menu nic nie robi
     await emit(page, "open", { menu: "main", pad: true });
-    eq([await focused(), await page.locator("main").count()], ["profile", 0], "same kafelki działów");
+    eq([await focused(), await page.locator("main").count()], ["profile", 0], "lista działów");
     ok(!(await text(page, ".hints")).includes("Enter"), "podpowiedzi pada");
     eq(await page.locator(".hints kbd svg.glyph").evaluateAll(icons => icons.map(i => i.parentElement.getAttribute("aria-label"))),
-      ["←", "↑", "↓", "→"], "kierunki siatki jako SVG");
+      ["↑", "↓"], "kierunki listy jako SVG");
     ok(await page.locator(".hints").evaluate(el => {
       const key = el.querySelector("kbd:not([aria-label])");
       return [...el.querySelectorAll("svg")].every(icon => {
@@ -1462,14 +1462,11 @@ const tests = {
     await emit(page, "state", state({ money: 5 }));
     await pad("ArrowDown");
     await emit(page, "state", state());
-    eq(await focused(), "achievements", "w dół o rząd, nowe dane nie ruszają zaznaczenia");
+    eq(await focused(), "gear", "w dół o jeden, nowe dane nie ruszają zaznaczenia");
     const walk = async (...keys) => { for (const k of keys) await pad("Arrow" + k); return focused(); };
-    eq(await walk("Left"), "daily", "w lewo o jeden, także do poprzedniego rzędu");
-    eq(await walk("Right", "Up"), "profile", "w górę o rząd");
-    eq(await walk("Up"), "test", "z góry na dół");
-    eq(await walk("Right"), "profile", "za ostatnim jest pierwszy");
-    eq(await walk("Right", "Right", "Up"), "test", "w niepełnym rzędzie ostatni kafelek");
-    eq(await walk("Down", "Down", "Down", "Down", "Right"), "settings", "krzyżakiem do ustawień");
+    eq(await walk("Up", "Up"), "test", "z góry na dół");
+    eq(await walk("Down"), "profile", "za ostatnim jest pierwszy");
+    eq(await walk("Up", "Up", "Up"), "settings", "krzyżakiem do ustawień");
     await pad("Enter");
     eq(await text(page, "h1"), lua.pl.ui_tab_settings, "A otwiera dział");
     ok(await page.evaluate(() => !!document.activeElement.closest("main")), "fokus w dziale");
@@ -1478,12 +1475,16 @@ const tests = {
     eq(await page.locator("[name=p0]").inputValue(), "a", "Backspace w polu kasuje literę");
     ok((await text(page, ".hints")).includes("Backspace"), "klawiatura zmienia podpowiedzi");
     await pad("Backspace");
-    eq([await focused(), await page.locator("main").count()], ["settings", 0], "B wraca na ten sam kafelek");
+    eq([await focused(), await page.locator("main").count()], ["settings", 0], "B wraca na ten sam wiersz");
     await calls(page);
     await page.keyboard.press("Backspace");
     eq([await calls(page), await page.locator(".panel").count()], [[["close"]], 0], "z listy zamyka");
 
     await emit(page, "open", { menu: "main" });
+    await page.keyboard.press("7");
+    eq(await text(page, "h1"), lua.pl.ui_classic_garage, "7 otwiera garaż");
+    await page.keyboard.press("Backspace");
+    eq(await focused(), "mycars", "powrót na garaż");
     await page.hover(".root [data-arg=party]");
     await page.mouse.move(300, 300);
     await page.hover(".root [data-arg=party]");
@@ -1494,11 +1495,10 @@ const tests = {
         render();
       }, n);
       eq(await page.evaluate(() => {
-        const nav = document.querySelector(".root"), box = nav.getBoundingClientRect(), rows = {};
-        for (const b of nav.children) { const r = b.getBoundingClientRect(); (rows[Math.round(r.top)] ??= []).push(r); }
-        return [Object.keys(rows).length, nav.scrollHeight <= nav.clientHeight,
-          Object.values(rows).every(r => r[0].left - box.left < 4 && box.right - r.at(-1).right < 4)];
-      }), [Math.ceil(n / 3), true, true], "siatka bez dziur i przewijania: " + n);
+        const nav = document.querySelector(".root");
+        return [nav.children.length, nav.scrollHeight <= nav.clientHeight,
+          [...nav.children].every(b => b.scrollWidth <= b.clientWidth)];
+      }), [n, true, true], "lista bez przewijania i przycięć: " + n);
       if (shots) await page.screenshot({ path: path.join(shots, `root-${n}.png`), animations: "disabled" });
     }
     await menu(page);
@@ -1539,6 +1539,8 @@ const tests = {
     await fill(page, { job: {} });
     const goals = () => page.locator(".goals").count();
     ok(await goals() === 0 && (await text(page, ".me .todo")).includes("0/1") && (await text(page, ".me .todo kbd")) === catalog.tasksKey, "domyślnie jedna linijka obok radaru");
+    const edges = await page.locator(".todo b, .saved b, .cash b").evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().right));
+    ok(edges.length === 3 && Math.max(...edges) - Math.min(...edges) < 1, "licznik i kwoty wyrównane do prawej");
     eq(await page.locator(".keyline kbd").allInnerTexts(), [catalog.menuKey, catalog.useKey, catalog.medkitKey, catalog.vestKey, catalog.chatKey, catalog.boardKey, catalog.tasksKey, catalog.wheelKey], "po wejściu lista klawiszy");
     ok((await text(page, ".keyline")).includes("/discord"), "komendy na stałe");
     await emit(page, "command", { text: "/rob: napad" });
@@ -1916,6 +1918,30 @@ const tests = {
     await page.close();
   },
 
+  async "HUD: koniec odliczania między pełnymi sekundami"() {
+    const page = await open();
+    const counts = await page.evaluate(() => {
+      const original = Date.now;
+      let now = 10100;
+      Date.now = () => now;
+      try {
+        updateClocks();
+        window.__emit("open", { menu: "login" });
+        window.__emit("lobby", { ms: 200 });
+        window.__emit("dead", { text: "/respawn", ms: 200 });
+        const visible = () => document.querySelectorAll(".lobby .event, .dead strong").length;
+        const before = visible();
+        now += 250;
+        updateClocks();
+        return [before, visible()];
+      } finally {
+        Date.now = original;
+      }
+    });
+    eq(counts, [2, 0], "oba liczniki znikają w pierwszym odświeżeniu po terminie");
+    await page.close();
+  },
+
   async "HUD: gwiazdki, kasa, poziom, odliczania, nakładki"() {
     const page = await open();
     await fill(page, { job: {}, party: {} });
@@ -1926,7 +1952,8 @@ const tests = {
     await emit(page, "state", state({ stars: 3, money: 24550, xp: 3250 }));
     eq(await text(page, ".delta"), "+$200", "zmiana kasy");
     ok((await text(page, ".me .self")).includes("3250 / 3600 XP"), "XP po zmianie");
-    eq(await page.locator(".me .self .tile").count(), 1, "rola z ikoną");
+    ok((await text(page, ".me .self.civ")).includes("Cywil"), "nazwa roli cywila");
+    eq(await page.locator(".me .self").evaluate(el => getComputedStyle(el).color), "rgb(232, 234, 238)", "kolor cywila");
     eq(await page.locator(".flee").count(), 1, "rada pod gwiazdkami");
     await page.waitForTimeout(2700);
     eq(await page.locator(".delta").count(), 0, "zmiana znika");

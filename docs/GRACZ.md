@@ -32,7 +32,7 @@ Policjant, medyk i mechanik mają obok osobny **poziom służby**. Rośnie tylko
 
 ## Menu i HUD
 
-M otwiera kafelki działów z lewej strony ekranu. Strzałki wybierają, Enter otwiera dział lub zatwierdza, Backspace cofa o krok, Esc zamyka całe menu. Na padzie to samo robią krzyżak, A i B. Tekst, na przykład hasło, wpiszesz tylko z klawiatury.
+M otwiera listę działów na środku ekranu. Cyfry 1–9 otwierają pierwsze dziewięć działów, np. 7 to Moje auta. Strzałki góra i dół wybierają, Enter otwiera dział lub zatwierdza, Backspace cofa o krok, Esc zamyka całe menu. Na padzie to samo robią krzyżak, A i B. Tekst, na przykład hasło, wpiszesz tylko z klawiatury.
 
 F7 lub `/tasks` pokazuje i chowa panel zadań. Wyróżnione zadanie pokazuje postęp i nagrodę za jego ukończenie. Na służbie pierwszeństwo ma otwarte wyzwanie dla twojej roli. Po powrocie do cywila znów zobaczysz pierwsze kroki, jeśli zostały do zrobienia.
 
