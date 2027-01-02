@@ -138,6 +138,9 @@ local function changeMoney(player, delta, write, deposit)
   delta = math.tointeger(delta)
   if not delta or not player.account or player.money + delta < 0 then return false end
   local function update()
+    if deposit then
+      return Database.Execute("UPDATE accounts SET money = money + ?, cash = 0 WHERE id = ?", { delta, player.account }) == 1
+    end
     return Database.Execute("UPDATE accounts SET money = money + ? WHERE id = ? AND money + ? >= 0",
       { delta, player.account, delta }) == 1
   end

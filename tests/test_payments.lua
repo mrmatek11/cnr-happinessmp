@@ -37,10 +37,12 @@ local function failed()
   assert(Mock.chat[#Mock.chat].text == CnR.t("pl", "payment_failed"), "brak komunikatu o odmowie")
 end
 
+Database.Execute("UPDATE accounts SET cash = ? WHERE id = ?", { p.loot, p.account })
 assert(CnR.setOwed(p.account, 150))
 for _, throw in ipairs({ false, true }) do
   fail("UPDATE accounts SET money", throw)
   fire("cnr:bank"); failed()
+  assert(Database.Select("SELECT cash FROM accounts WHERE id = ?", { p.account })[1].cash == 250)
   fire("cnr:car:sell", "blista"); failed()
   assert(not CnR.collect(p)); failed()
   check(500, 250, 1, 150)
@@ -57,6 +59,7 @@ assert(not Mock.last(1, "cnr:car:sold") and not Mock.last(1, "cnr:state"))
 Database.Execute = execute
 fire("cnr:bank"); fire("cnr:bank")
 check(750, 0, 1, 150)
+assert(Database.Select("SELECT cash FROM accounts WHERE id = ?", { p.account })[1].cash == 0, "wpłata zapisana również w portfelu")
 assert(Mock.last(1, "cnr:state")[6] == 0)
 assert(CnR.collect(p) and CnR.collect(p))
 check(900, 0, 1, 0)

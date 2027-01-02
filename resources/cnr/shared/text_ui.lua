@@ -351,7 +351,7 @@ local texts = {
 
 local places = {
   base = { "Baza", "Base" }, dealer = { "Salon aut", "Car dealer" }, guns = { "Handlarz bronią", "Gun dealer" },
-  clothes = { "Sklep z ubraniami", "Clothes shop" }, bank = { "Bank", "Bank" }, food = { "Bar szybkiej obsługi", "Diner" },
+  clothes = { "Sklep z ubraniami", "Clothes shop" }, bank = { "Bank", "Bank" }, food = { "Bistro", "Diner" },
   shop = { "Sklep", "Shop" }, bar = { "Bar", "Bar" }, club = { "Klub", "Club" }, hospital = { "Szpital", "Hospital" },
   police = { "Komisariat", "Police station" }, garage = { "Warsztat", "Garage" },
 }

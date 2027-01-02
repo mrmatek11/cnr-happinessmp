@@ -223,6 +223,15 @@ fire(1, "cnr:export:start")
 assert(not civ.job, "przerwa po dostawie")
 civ.loot, civ.stars = 0, 0
 
+local models = Config.export.models
+Config.export.models = { CnR.exportCar() }
+local previous = Mock.last(1, "cnr:export")
+Mock.now = Mock.now + Config.export.rotate
+Mock.run(Config.export.broadcast)
+local renewed = Mock.last(1, "cnr:export")
+assert(renewed ~= previous and renewed[1] == Config.export.models[1], "jedyny model pozostaje dostępny po rotacji")
+Config.export.models = models
+
 -- zdarzenia: czekamy na wybrany rodzaj
 local function waitFor(kind)
   for _ = 1, 100 do

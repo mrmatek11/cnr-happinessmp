@@ -169,7 +169,8 @@ local function newExport()
   for _, model in ipairs(export.models) do
     if model ~= exportCar then others[#others + 1] = model end
   end
-  exportCar, exportUntil = others[math.random(#others)], System.GetTime() + export.rotate
+  if #others > 0 then exportCar = others[math.random(#others)] end
+  exportUntil = System.GetTime() + export.rotate
   announceExport()
 end
 

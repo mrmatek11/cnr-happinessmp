@@ -377,6 +377,7 @@ main[data-k="body-cars"] .seg .btn { padding-inline: .25rem; }
 .setting { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem var(--space); margin-bottom: var(--space); }
 .setting .head, dd.setting { margin: 0; }
 .setting .seg { margin: 0 0 0 auto; max-width: 100%; flex-wrap: wrap; }
+[data-k=body-settings] { --space: .25rem; }
 [data-k=body-settings] .keys { row-gap: .15rem; }
 [data-k=body-settings] label { margin-bottom: var(--space); }
 [data-k=body-settings] .error:empty { display: none; }

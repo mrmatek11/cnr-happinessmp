@@ -226,16 +226,16 @@ const tests = {
         const a = el.getBoundingClientRect(), b = document.activeElement.getBoundingClientRect();
         return el.scrollTop > 0 && b.top >= a.top - 1 && b.bottom <= a.bottom + 1;
       }), "strzałki przewijają listę");
-      await page.screenshot({ path: `${process.argv[2]}/starter-dealer-${lang}.png` });
+      if (shots) await page.screenshot({ path: `${shots}/starter-dealer-${lang}.png` });
       await menu(page, "main");
       await tab(page, "mycars");
       await page.waitForTimeout(400);
-      await page.screenshot({ path: `${process.argv[2]}/starter-new-${lang}.png` });
+      if (shots) await page.screenshot({ path: `${shots}/starter-new-${lang}.png` });
       await emit(page, "cars", { list: [{ key: "blista" }, { key: "superd2" }], slots: 4 });
       eq(await page.locator(".starter button").count(), 2, "bez auta, które gracz już ma");
       ok(await page.locator(".fleet").evaluate(el => !!(el.compareDocumentPosition(document.querySelector(".starter")) & 4)), "własne auta najpierw");
       await noOverflow(page, lang);
-      await page.screenshot({ path: `${process.argv[2]}/starter-old-${lang}.png` });
+      if (shots) await page.screenshot({ path: `${shots}/starter-old-${lang}.png` });
       await emit(page, "cars", { list: [], slots: 1 });
       await calls(page);
       await page.click("[data-act=starter][data-arg=chavos]");
@@ -491,6 +491,7 @@ const tests = {
     eq(await sends(page), [["cnr:access", "wejscie"], ["cnr:auth", "register", "sekret12"]], "hasło serwera przed rejestracją");
     ok(!(await page.content()).includes("wejscie"), "hasła serwera nie ma w DOM");
     await noOverflow(page, "rejestracja z hasłem serwera");
+    await page.clock.setFixedTime(new Date(Date.now() + 1000));
     if (shots) await page.screenshot({ path: path.join(shots, "login-haslo-serwera.png"), animations: "disabled" });
 
     await page.click("[data-arg=login]");
@@ -856,7 +857,7 @@ const tests = {
       ok(body.includes(stateText(0)), "stan wraka");
       eq(await page.locator("[data-act=callcar]").count(), 2, "oba auta można wezwać");
       await page.waitForTimeout(400);
-      await page.screenshot({ path: `${process.argv[2]}/insurance-${lang}.png` });
+      if (shots) await page.screenshot({ path: `${shots}/insurance-${lang}.png` });
       eq(await page.locator("[data-act=insurecar]").count(), 1, "ubezpieczalnia tylko przy zniszczonym");
       eq(await text(page, "[data-act=insurecar]"), lua[lang].ui_insurance.replace("%s", "$200"), "przycisk ubezpieczalni");
       await page.locator("[data-act=callcar][data-arg=faggio]").focus();
@@ -910,7 +911,7 @@ const tests = {
     await sends(page);
     await page.click("[data-k=medkit-medkit] [data-act=medkit]");
     eq(await sends(page), [["cnr:medkit:use"]], "użycie apteczki");
-    await page.screenshot({ path: `${process.argv[2]}/gear-vests.png` });
+    if (shots) await page.screenshot({ path: `${shots}/gear-vests.png` });
     await calls(page);
     await page.click("[data-k=bat] [data-act=hold]");
     eq(await calls(page), [["hold", "bat"]], "wybór broni w ręku");

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Testy CnR. Wymaga: pip install lupa"""
-import gc
+import subprocess
 import re
 import sqlite3
 import sys
@@ -137,13 +137,16 @@ def run_lua(path, database):
         dofile(str(path))
     finally:
         db.close()
-        del dofile, lua
-        gc.collect()  # lupa pada przy zamykaniu Pythona, gdy sprząta stare środowiska Lua naraz
 
 
 defs = definitions()
 if not defs and "--strict" in sys.argv:
     sys.exit("Brak definicji HappinessMP. Pełny test wymaga tests/hmp-definitions.lua.")
+# Każdy scenariusz dostaje osobny proces z własnym środowiskiem Lupa.
+if "--case" in sys.argv:
+    test(Path(sys.argv[sys.argv.index("--case") + 1]))
+    sys.exit(0)
+
 for f in sorted([*root.glob("resources/**/*.lua"), *root.glob("tests/**/*.lua")]):
     run(f"syntax {f.relative_to(root)}", lambda: syntax(f))
 run("meta.xml", packed)
@@ -153,6 +156,6 @@ if defs:
 for f in sorted(root.glob("tests/test_*.lua")):
     if f.name == "test_client.lua" and not defs:
         continue
-    run(f"test {f.relative_to(root)}", lambda: test(f))
+    run(f"test {f.relative_to(root)}", lambda: subprocess.run([sys.executable, __file__, "--offline", "--case", str(f)], check=True))
 
 sys.exit(1 if failed else 0)
