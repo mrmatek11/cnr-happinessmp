@@ -2,10 +2,11 @@
 
 Stan na 1.01.2027. Co jest zrobione, co sprawdzone i co zostało. Pełna lista zmian: [CHANGELOG](../CHANGELOG.md), próby w grze krok po kroku: [TEST-W-GRZE](TEST-W-GRZE.md).
 
+- **0.7.28** Poprawki zapisu: wpłata do banku, statystyki kursu, odzyskanie ciężarówki. Testy automatyczne przechodzą. W grze sprawdzić wpłatę i kurs ciężarówką.
 - **0.7.27** Nowy wygląd: lista pod M, tabela Moje auta, HUD, czat i logowanie. Testy automatyczne przechodzą. W grze sprawdzić czytelność HUD i czatu, cyfry w M oraz garaż z rozbitym autem.
 - **0.7.26** Połączone poprawki z GitHuba: wspólny zapis nagród, zaległe wypłaty, nagroda na F7, suma w M → Wyzwania. W grze sprawdzić ukończenie kompletu zadań z awansem i saldo po ponownym wejściu.
 
-- **Na serwerze publicznym** działa **0.7.27** od 1.01.2027 (nowy wygląd; w 0.7.26 poprawki z GitHuba; wcześniej w 0.7.25 apteczki w ekwipunku, klawisze J i K na ekranie i do zmiany, trzy redzone na Algonquin, tereny gangów na mapie). Wcześniejszy zakres (zestaw naprawczy, pierwszy kurs do wyboru, właściwe kolory na mapie, trasa GPS przy zdarzeniach, auta na placu startowym, zapis uszkodzeń aut, ubezpieczalnia, baza mechanika, rozmiar pól redzone, auto z zakładki Test).
+- **Na serwerze publicznym** działa **0.7.28** od 2.01.2027 (poprawki zapisu; nowy wygląd; w 0.7.26 poprawki z GitHuba; wcześniej w 0.7.25 apteczki w ekwipunku, klawisze J i K na ekranie i do zmiany, trzy redzone na Algonquin, tereny gangów na mapie). Wcześniejszy zakres (zestaw naprawczy, pierwszy kurs do wyboru, właściwe kolory na mapie, trasa GPS przy zdarzeniach, auta na placu startowym, zapis uszkodzeń aut, ubezpieczalnia, baza mechanika, rozmiar pól redzone, auto z zakładki Test).
 - **0.7.19** łączy poprawki wyglądu, przywołanie auta, dwie partie błędów serwera i nowe zasady: areszt bez więzienia, wyższa płaca policji, szpital od majątku. Doszli gracze na mapie, pole redzone, kamizelki w ekwipunku, 46 aut i darmowe auto na start. Testy automatyczne przechodzą. NIESPRAWDZONE w grze.
 - **0.7.18 poprawia przywołanie auta.** Powód odmowy trafia do logu klienta i serwera. Przyczyna z 31.12 nie jest potwierdzona. NIESPRAWDZONE w grze.
 - 0.7.16 i 0.7.17 są wgrane. Tłem logowania jest respawn, kamera krąży przed postacią. NIESPRAWDZONE w grze.

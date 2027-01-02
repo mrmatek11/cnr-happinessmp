@@ -1,5 +1,15 @@
 # Historia zmian
 
+## 0.7.28
+
+NIESPRAWDZONE w grze.
+
+- Wpłata do banku od razu zeruje gotówkę zapisaną w bazie, więc restart serwera nie odda jej drugi raz.
+- Gdy zapis statystyk kursu ciężarówką zawiedzie, serwer ponawia zaliczenie bez drugiej wypłaty.
+- Po odzyskaniu ciężarówki garaż odświeża się dopiero po udanym zapisie.
+- Eksport aut działa także przy jednym modelu na liście.
+- Angielska nazwa baru szybkiej obsługi to „Bistro”. Ustawienia są ciaśniejsze.
+
 ## 0.7.27
 
 Nowy wygląd z gałęzi `experiment/hud-classic`. Klient i serwer wymagają wspólnej aktualizacji. NIESPRAWDZONE w grze.
